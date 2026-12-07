@@ -788,45 +788,19 @@ button{font:inherit;color:inherit}
 
 /* foot */
 /* ---------- the film (design 28): the last section. Its ground is the film's own black, and the section fades into it
-   from the page's ground, so the picture has no edge; the film itself begins as stars coming up out of that black ---------- */
+   from the page's ground, so the picture has no edge; the film itself begins as stars coming up out of that black.
+   Since 12-06 the film plays from YouTube: a still of it stands here until the visitor asks for it ---------- */
 .film{padding-bottom:0}
-.film-stage{margin-top:clamp(4px,1vw,12px);padding:clamp(48px,7vw,96px) 0 clamp(40px,6vw,80px);background:linear-gradient(var(--bg),#000 clamp(48px,7vw,96px),#000 calc(100% - clamp(40px,6vw,80px)),var(--bg))}      /* the ground is black before the picture begins and until the bar has ended: no edge on any side */
-.film-view{position:relative;max-width:1216px;margin-inline:auto;background:#000}
-.film-view video{display:block;width:100%;aspect-ratio:16/9;background:#000}
-.film-view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}      /* the picture as it stood, while another size is fetched */
-.film-view canvas[hidden]{display:none}
-.film-view::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000,transparent 3%,transparent 97%,#000),linear-gradient(#000,transparent 4%)}      /* a scene that fills the frame melts into the ground as the others do */
-.film-start{position:absolute;inset:0;z-index:1;display:grid;place-items:center;width:100%;padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s}
-.film-view.idle .film-start{opacity:1}
-.film-start span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:rgba(5,6,7,.55);box-shadow:inset 0 0 0 1px rgba(var(--hi),.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:box-shadow .2s}
-.film-start:hover span{box-shadow:inset 0 0 0 1px rgba(var(--hi),.75)}
+.film-stage{margin-top:clamp(4px,1vw,12px);padding:clamp(48px,7vw,96px) 0 clamp(40px,6vw,80px);background:linear-gradient(var(--bg),#000 clamp(48px,7vw,96px),#000 calc(100% - clamp(40px,6vw,80px)),var(--bg))}      /* the ground is black before the picture begins and after it has ended: no edge on any side */
+.film-view{position:relative;max-width:1216px;margin-inline:auto;aspect-ratio:16/9;background:#000}
+.film-view iframe{display:block;width:100%;height:100%;border:0}      /* YouTube's player, in the still's place once the visitor asks for the film */
+.film-start{position:absolute;inset:0;display:block}      /* the still and its button: a link to the film on YouTube, which a click turns into the player */
+.film-start img{display:block;width:100%;height:100%;object-fit:cover}
+.film-start::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000,transparent 3%,transparent 97%,#000),linear-gradient(#000,transparent 4%)}      /* a still that fills the frame melts into the ground */
+.film-start span{position:absolute;left:50%;top:50%;z-index:1;display:grid;place-items:center;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(5,6,7,.55);box-shadow:inset 0 0 0 1px rgba(var(--hi),.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:box-shadow .2s}
+.film-start:hover span,.film-start:focus-visible span{box-shadow:inset 0 0 0 1px rgba(var(--hi),.75)}
 .film-start svg{width:24px;height:24px;margin-left:3px;fill:var(--ink)}
-.film-view.busy::before{content:"";position:absolute;left:50%;top:50%;z-index:2;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid rgba(var(--hi),.18);border-top-color:var(--ink);animation:film-spin .9s linear infinite;pointer-events:none}
-.film-view.busy .film-start{opacity:0}
-@keyframes film-spin{to{transform:rotate(360deg)}}
-.film-bar{display:flex;align-items:center;gap:6px 12px;max-width:1216px;min-height:44px;margin:8px auto 0;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));color:var(--ink-2)}
-.film-bar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-width:36px;height:36px;padding:0;border:0;border-radius:999px;background:none;font-family:var(--mono);font-size:var(--text-2);letter-spacing:var(--tracking-small);color:var(--ink-2);cursor:pointer;transition:color .2s,background .2s}
-.film-bar button:hover{color:var(--ink);background:rgba(var(--hi),.07)}
-.film-bar svg{flex:none;width:18px;height:18px;fill:currentColor}
-.film-bar svg .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.film-play .pa,.film-bar.playing .film-play .pl{display:none}
-.film-bar.playing .film-play .pa{display:block}
-.film-time{flex:none;min-width:5.6em;font-family:var(--mono);font-size:var(--text-2);letter-spacing:var(--tracking-small);font-variant-numeric:tabular-nums;color:var(--ink-3);white-space:nowrap}
-.film-line{position:relative;flex:1 1 auto;min-width:48px;height:36px}
-.film-line::before,.film-line i{content:"";position:absolute;left:0;top:50%;height:2px;margin-top:-1px;border-radius:2px}
-.film-line::before{right:0;background:rgba(var(--hi),.12)}
-.film-line .buf{width:0;background:rgba(var(--hi),.28);transition:width .3s linear}
-.film-line .at{width:0;background:var(--ink)}
-.film-line input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.film-line:focus-within::before{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--green)}
-.film-sound{padding:0 12px 0 9px!important}
-.film-q{min-width:5.6em!important;padding:0 10px!important;white-space:nowrap;font-variant-numeric:tabular-nums}      /* design 31: the size of the picture, and the next one at a click */
-.film-sound[aria-pressed=true] .off,.film-sound[aria-pressed=false] .on{display:none}
-@media (max-width:519px){
-  .film-bar{gap:4px 6px}
-  .film-sound{padding:0!important} .film-sound span{display:none}
-  .film-q{display:none!important}      /* a phone: the size is chosen for it */
-}
+@media (max-width:519px){.film-start span{width:56px;height:56px;margin:-28px 0 0 -28px} .film-start svg{width:20px;height:20px}}      /* a phone: the button is smaller on the smaller still */
 /* ---------- community (12-06): the two ways in, each a code to scan with its name under it. The codes are the
    README's own cards (a night sky with light dots), so they stand on the page without a frame of their own. ---------- */
 .join{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:clamp(20px,5vw,64px);margin:clamp(36px,5vw,60px) auto 0;text-align:center}
@@ -912,17 +886,11 @@ a.join-it:hover img{box-shadow:0 0 0 4px rgba(var(--hi),.1)}
       </div>
     </div>
     <div class="film-stage">
-      <div class="film-view idle" data-film data-s1080="film/nanolize-film-1080.mp4" data-s720="film/nanolize-film-720.mp4" data-s480="film/nanolize-film-480.mp4" data-kbps="2560,840,320">
-        <video playsinline muted controls preload="none" aria-label="Introducing nanolize in 100 seconds: a film of one minute and forty seconds, with subtitles in the picture"><source src="film/nanolize-film-720.mp4" type="video/mp4"></video>
-        <button type="button" class="film-start" aria-label="Play the film" hidden><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></button>
-      </div>
-      <div class="film-bar" hidden>
-        <button type="button" class="film-play" aria-label="Play"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
-        <span class="film-time" aria-live="off">0:00 / 1:40</span>
-        <div class="film-line"><i class="buf"></i><i class="at"></i><input type="range" min="0" max="1000" step="1" value="0" aria-label="Position in the film"></div>
-        <button type="button" class="film-sound" aria-pressed="false" aria-label="Sound"><svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="ln" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path class="ln" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/></svg><span>Sound off</span></button>
-        <button type="button" class="film-q" aria-label="Picture: chosen by the connection. Activate for another size">auto</button>
-        <button type="button" class="film-full" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ln" d="M5 9.5V5h4.5M14.5 5H19v4.5M19 14.5V19h-4.5M9.5 19H5v-4.5"/></svg></button>
+      <div class="film-view" data-film="xcmsp6PqqwI">
+        <a class="film-start" href="https://www.youtube.com/watch?v=xcmsp6PqqwI" target="_blank" rel="noopener" aria-label="Play the film: Introducing nanolize in 100 seconds">
+          <img src="img/film-poster.jpg" width="1600" height="900" loading="lazy" decoding="async" alt="">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>
+        </a>
       </div>
     </div>
   </section>
@@ -2132,92 +2100,24 @@ a.join-it:hover img{box-shadow:0 0 0 4px rgba(var(--hi),.1)}
     document.addEventListener('visibilitychange', arm);
   }
 
-  /* ---------------- the film (design 28; three sizes and a choice among them, design 31) ----------------
-     Each size is one plain MP4 with its index in front and a key frame every 2 s: a browser plays it as it arrives
-     and fetches by ranges when the visitor moves in it. Near the window only the index is fetched; the film streams
-     from the moment it plays. It starts, without sound, once most of the picture is in the window, and stops when it
-     leaves; a visitor who stopped it, or who asked for less motion, starts it.
-     Which size. At first: the largest the window can show, held down to what the connection gives (how fast this
-     page itself arrived, or else what the connection says of itself), with room to spare. As it plays: it steps down
-     before it stalls (the film arrives slower than it plays and under two seconds are left), or after two stalls, or
-     when nothing has moved for eight seconds; it steps up only where no one sees a seam (in the first second, which
-     is black and silent, or when the visitor moves in the film or starts it again), and only if what arrived
-     shows room for the larger size. A size the visitor chose is kept. While another size is fetched the picture as it
-     stood is held on a canvas over the film, so that a change of size is not a moment of black. */
+  /* ---------------- the film (design 28; from YouTube since 12-06) ----------------
+     The film is on YouTube (data-film holds its id). Until the visitor asks for it the section holds a still of it
+     and a button, and nothing is fetched from YouTube. The still is a link to the film there, which is what a visitor
+     without scripts, or one who asks for a new tab, gets. A plain click puts YouTube's player in the still's place and
+     starts it. The player's frame names its own referrer policy: the page sends no referrer, and without one
+     YouTube's player does not play (its "Error 153"). */
   (() => {
     const view = $('[data-film]'); if (!view) return;
-    const v = $('video', view), bar = $('.film-bar', view.parentElement), start = $('.film-start', view), playB = $('.film-play', bar), time = $('.film-time', bar),
-      range = $('input', bar), buf = $('.buf', bar), at = $('.at', bar), sound = $('.film-sound', bar), full = $('.film-full', bar), pick = $('.film-q', bar);
-    const kbps = view.dataset.kbps.split(',').map(Number), sizes = [1080, 720, 480].map((h, i) => ({ h, kbps: kbps[i], src: view.dataset['s' + h] }));      // from the largest to the lightest
-    const net = navigator.connection || {}, LAST = sizes.length - 1, ROOM = 1.8;      // a size is taken when the connection gives 1.8 times its bit rate
-    const speed = () => {      // kb/s: how fast this page itself arrived, or else what the connection says of itself; 0 when neither is known
-      try { const n = performance.getEntriesByType('navigation')[0], ms = n.responseEnd - n.responseStart; if (n.transferSize > 30000 && ms > 40) return n.encodedBodySize * 8 / ms; } catch (e) {}
-      return net.downlink > 0 ? net.downlink * 1000 : 0; };
-    const lean = !!net.saveData || /(^|-)2g$|^3g$/.test(net.effectiveType || '');      // a connection that asks to save data, or says it is slow: the lightest size, and no larger one later
-    const fits = () => { const px = view.clientWidth * Math.min(devicePixelRatio || 1, 3); return lean ? LAST : px >= 1500 ? 0 : px >= 700 ? 1 : LAST; };      // the largest size the window can show
-    const first = () => { const k = speed(); let i = fits(); if (!k) return Math.max(i, 1); while (i < LAST && k < ROOM * sizes[i].kbps) i++; return i; };
-    let size = -1, chosen = -1, auto = !calm && !net.saveData, held = false, inView = false, moving = false, changing = false, stalls = [], seen = null, slow = 0, stuck = 0, gave = 0;
-    v.removeAttribute('controls'); v.textContent = ''; v.muted = true; bar.hidden = false; start.hidden = false;      // the page's own bar takes the place of the browser's controls
-    const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-    const length = () => v.duration || 100.6;
-    const still = document.createElement('canvas'); still.hidden = true; still.setAttribute('aria-hidden', 'true'); view.insertBefore(still, start);      // the picture as it stood, over the film while another size is fetched
-    const keep = () => { if (!v.videoWidth) return; try { still.width = v.videoWidth; still.height = v.videoHeight; still.getContext('2d').drawImage(v, 0, 0); still.hidden = false; } catch (e) {} };
-    const shown = () => { if (!still.hidden && !changing && !v.seeking && v.readyState >= 2) still.hidden = true; };      // the new size has its picture of that moment
-    ['loadeddata', 'seeked', 'canplay', 'playing', 'timeupdate'].forEach(e => v.addEventListener(e, shown));
-    const end = () => { const t = v.currentTime; let e = t; for (let i = 0; i < v.buffered.length; i++) if (v.buffered.start(i) <= t + .5 && v.buffered.end(i) > e) e = v.buffered.end(i); return e; };      // how far the film has arrived, from where it is
-    const name = () => { pick.textContent = ((chosen < 0 ? 'auto ' : '') + (size < 0 ? '' : sizes[size].h + 'p')).trim();
-      pick.setAttribute('aria-label', 'Picture: ' + (chosen < 0 ? 'chosen by the connection' : 'kept') + (size < 0 ? '' : ', ' + sizes[size].h + 'p') + '. Activate for another size'); };
-    const load = whole => { if (whole) v.preload = 'auto'; if (v.getAttribute('src')) return; if (size < 0) size = chosen < 0 ? first() : chosen; name(); if (!whole) v.preload = 'metadata'; v.src = sizes[size].src; };
-    const play = () => { load(true); const p = v.play(); if (p) p.catch(() => {}); };
-    const swap = i => { size = i; name(); stalls = []; seen = asked = null; slow = stuck = 0;      // the size i, at the same moment of the film
-      if (!v.getAttribute('src')) return;                                                  // nothing is fetched yet: the size is taken when it is
-      const t = v.currentTime, on = !v.paused && !v.ended; keep(); changing = true; view.classList.add('busy'); v.src = sizes[i].src;
-      v.addEventListener('loadedmetadata', () => { changing = false; if (t > .05) v.currentTime = t; if (on) play(); else view.classList.remove('busy'); }, { once: true }); };
-    const to = i => { i = Math.max(0, Math.min(LAST, i)); if (i !== size) swap(i); };
-    const up = () => { if (chosen >= 0 || size <= fits() || gave < ROOM * sizes[size - 1].kbps) return false; to(size - 1); return true; };      // a larger size, if the window can show it and what arrived leaves room for it
-    const draw = () => { const d = length(), t = v.currentTime, e = Math.min(end(), d);
-      if (!moving) range.value = Math.round(1000 * t / d); at.style.width = 100 * t / d + '%'; buf.style.width = 100 * e / d + '%'; time.textContent = fmt(t) + ' / ' + fmt(d); };
-    const state = () => { const on = !v.paused && !v.ended; view.classList.toggle('idle', !on); bar.classList.toggle('playing', on); playB.setAttribute('aria-label', on ? 'Pause' : 'Play'); start.setAttribute('aria-label', on ? 'Pause the film' : 'Play the film'); };
-    const toggle = () => { if (v.paused || v.ended) { held = false; if (v.getAttribute('src')) up(); play(); } else { held = true; v.pause(); } };      // a start by the visitor is a place for a larger size
-    start.addEventListener('click', toggle); playB.addEventListener('click', toggle);
-    ['play', 'pause', 'ended'].forEach(e => v.addEventListener(e, state));
-    ['timeupdate', 'progress', 'durationchange', 'seeked'].forEach(e => v.addEventListener(e, draw));
-    let asked = null;      // when the film was last started, and how far it had arrived then
-    const heard = () => { if (!asked || changing) return; const dt = (performance.now() - asked.now) / 1000; if (dt < .2) return;
-      gave = Math.max(gave, (end() - asked.e) / dt * sizes[size].kbps);                               // what the connection gave since then: at a start the browser takes all it can get
-      if (v.currentTime < .9 && !v.paused && up()) asked = null; };                                   // the first second is black and silent: a larger size there shows no seam
-    v.addEventListener('play', () => { asked = { now: performance.now(), e: end() }; });
-    ['progress', 'timeupdate'].forEach(e => v.addEventListener(e, heard));
-    v.addEventListener('playing', () => view.classList.remove('busy'));
-    v.addEventListener('canplay', () => { if (!changing) view.classList.remove('busy'); });
-    v.addEventListener('waiting', () => { if (v.paused) return; view.classList.add('busy');
-      if (chosen >= 0 || changing || v.seeking || v.currentTime < .2 || size >= LAST) return;      // a stall of the film itself, not of a move the visitor made
-      const now = performance.now(); stalls = stalls.filter(s => now - s < 20000); stalls.push(now); if (stalls.length >= 2) to(size + 1); });
-    v.addEventListener('error', () => { if (size >= 0 && size < LAST && v.getAttribute('src')) swap(size + 1); });      // a size that does not load: the next lighter one
-    setInterval(() => {      // twice a second while it plays: how fast the film arrives against how fast it plays
-      if (v.paused || v.ended || changing || !v.getAttribute('src')) { seen = null; stuck = 0; return; }
-      const now = performance.now(), e = end(), left = e - v.currentTime, whole = e >= length() - .6;
-      if (seen && now - seen.now > 300) { const came = (e - seen.e) / ((now - seen.now) / 1000);      // seconds of film that arrived in a second
-        if (!whole && left < 12 && came > 0) gave = Math.max(gave * .7, came * sizes[size].kbps);      // what the connection gave, in kb/s, while the browser still asked for more
-        slow = !whole && left < 2 && came < .9 ? slow + 1 : 0;
-        if (chosen < 0 && slow >= 3 && size < LAST) return to(size + 1);                          // slower than it plays and little left: a lighter size before it stalls
-      }
-      stuck = v.readyState < 3 ? stuck + 1 : 0;
-      if (stuck >= 16) { if (chosen < 0 && size < LAST) to(size + 1); else swap(size); return; }      // nothing has moved for eight seconds: a lighter size, or the same one asked for again
-      seen = { now, e }; }, 500);
-    range.addEventListener('input', () => { moving = true; load(true); const t = range.value / 1000 * length(); at.style.width = range.value / 10 + '%'; time.textContent = fmt(t) + ' / ' + fmt(length()); if (v.readyState) v.currentTime = t; });
-    range.addEventListener('change', () => { moving = false; if (v.readyState) { v.currentTime = range.value / 1000 * length(); up(); } });      // a move in the film is a place for a larger size
-    sound.addEventListener('click', () => { v.muted = !v.muted; sound.setAttribute('aria-pressed', !v.muted); $('span', sound).textContent = v.muted ? 'Sound off' : 'Sound on'; if (!v.muted && (v.paused || v.ended)) { held = false; play(); } });
-    full.addEventListener('click', () => { const f = v.requestFullscreen || v.webkitRequestFullscreen || v.webkitEnterFullscreen; if (f) f.call(v); });
-    pick.addEventListener('click', () => { chosen = chosen < 0 ? 0 : chosen === LAST ? -1 : chosen + 1;      // auto, then each size, and round again
-      if (chosen >= 0) { if (size < 0) size = chosen; else to(chosen); } name(); });
-    const watch = () => {      // once the page itself has arrived: only then is it known how fast it came
-      new IntersectionObserver(es => { if (es.some(e => e.isIntersecting) && auto) load(false); }, { rootMargin: '900px 0px' }).observe(view);      // near the window: its index, so that it starts at once
-      new IntersectionObserver(es => { const r = es[es.length - 1].intersectionRatio; inView = r >= .55;
-        if (inView && auto && !held && v.paused && !v.ended) play(); else if (r < .25 && !v.paused && !document.fullscreenElement) v.pause(); }, { threshold: [0, .25, .55, .9] }).observe(view); };
-    if (document.readyState === 'complete') watch(); else addEventListener('load', () => setTimeout(watch, 0), { once: true });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!v.paused) v.pause(); } else if (inView && auto && !held && v.paused && !v.ended) play(); });
-    state(); draw(); name();
+    $('.film-start', view).addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      const f = document.createElement('iframe');
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+      f.title = 'Introducing nanolize in 100 seconds';
+      f.src = 'https://www.youtube-nocookie.com/embed/' + view.dataset.film + '?autoplay=1&rel=0&playsinline=1';
+      view.replaceChildren(f);
+    });
   })();
 
   /* ---------------- agents: one task, traced in the original code and in the nano code ----------------
