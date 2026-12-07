@@ -2109,6 +2109,7 @@ a.join-it:hover img{box-shadow:0 0 0 4px rgba(var(--hi),.1)}
      YouTube asks a visitor to sign in before it plays, only the former sees that they have. */
   (() => {
     const view = $('[data-film]'); if (!view) return;
+    const YT = 'https://www.youtube.com';
     $('.film-start', view).addEventListener('click', e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
       e.preventDefault();
@@ -2116,8 +2117,28 @@ a.join-it:hover img{box-shadow:0 0 0 4px rgba(var(--hi),.1)}
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
       f.title = 'Introducing nanolize in 100 seconds';
-      f.src = 'https://www.youtube.com/embed/' + view.dataset.film + '?autoplay=1&rel=0&playsinline=1';
+      f.src = YT + '/embed/' + view.dataset.film + '?autoplay=1&rel=0&playsinline=1&enablejsapi=1';
       view.replaceChildren(f);
+      /* The film carries its own subtitles, and YouTube's automatic captions would lie over them. So the player is
+         asked to show no captions, in the messages its frame understands (enablejsapi; no script of YouTube's runs in
+         this page): when its captions are ready and when the film first plays. A moment after that it is asked no
+         more, so a viewer who turns the captions on keeps them. The page says that it listens from the start (to
+         whatever the frame holds yet: the words say nothing), so that it hears the film begin; and should it hear
+         the player only later, what the player then says of its state is taken the same way. */
+      const post = (o, to) => f.contentWindow.postMessage(JSON.stringify({ ...o, id: 1, channel: 'widget' }), to || YT);
+      const ask = (func, ...args) => post({ event: 'command', func, args });
+      const off = () => ask('setOption', 'captions', 'track', {});
+      let heard = false, until = 0, tries = 0;
+      const hello = () => { if (heard || ++tries > 120) clearInterval(t); else post({ event: 'listening' }, '*'); };
+      const t = setInterval(hello, 250); hello();
+      addEventListener('message', m => {
+        if (m.origin !== YT || m.source !== f.contentWindow) return;
+        let d; try { d = JSON.parse(m.data); } catch { return; }
+        if (!heard) { heard = true; ask('addEventListener', 'onStateChange'); ask('addEventListener', 'onApiChange'); }
+        const plays = d.event === 'onStateChange' ? d.info === 1 : !!d.info && d.info.playerState === 1;
+        if (d.event === 'onApiChange' && (!until || Date.now() < until)) off();
+        if (plays && !until) { until = Date.now() + 3000; off(); }
+      });
     });
   })();
 

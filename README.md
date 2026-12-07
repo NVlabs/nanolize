@@ -42,7 +42,8 @@ next build.
   fetched from YouTube until a visitor asks for the film. The player's frame names its own referrer policy, because
   YouTube's player does not play without a referrer. Its address is `www.youtube.com/embed/`, not
   `youtube-nocookie.com`: where YouTube asks a visitor to sign in before it plays, only the former sees that they
-  have.
+  have. The film has its own subtitles, so the page asks the player to show no captions when the film starts
+  (YouTube's automatic ones would lie over them). It asks then only: what a viewer chooses afterwards stands.
 - `img/` holds the two QR codes of the Community section (Discord, WeChat). The WeChat group's code is valid for
   seven days from the day it was made: replace `img/wechat-qr.png` with the new one when it runs out.
 - The fonts (Source Serif 4, DM Sans, Geist Mono) are under the SIL Open Font License 1.1; see `design/fonts/README.txt`.
