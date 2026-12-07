@@ -2139,6 +2139,21 @@ a.join-it:hover img{box-shadow:0 0 0 4px rgba(var(--hi),.1)}
         if (d.event === 'onApiChange' && (!until || Date.now() < until)) off();
         if (plays && !until) { until = Date.now() + 3000; off(); }
       });
+      /* The player takes its title and bar away 3 s after the film starts or after the pointer last moved (its own
+         number; the page has no say in it). But the click leaves the pointer in the middle of the player, on a
+         button of the player's own, and a pointer that rests on one of its buttons keeps them up for as long as it
+         stays. So the frame takes no pointer events until the pointer moves again or is pressed; a click in that
+         state is the click on the picture it would have been, and pauses the film. A finger does not rest: nothing
+         of this for touch. */
+      if (e.pointerType ? e.pointerType === 'mouse' : e.detail > 0 && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        f.style.pointerEvents = 'none';
+        const wake = v => {
+          if (v === e || v.type === 'pointermove' && Math.hypot(v.clientX - e.clientX, v.clientY - e.clientY) < 4) return;
+          f.style.pointerEvents = ''; view.removeEventListener('pointermove', wake); view.removeEventListener('click', wake);
+          if (v.type === 'click' && until) ask('pauseVideo');
+        };
+        view.addEventListener('pointermove', wake); view.addEventListener('click', wake);
+      }
     });
   })();
 
