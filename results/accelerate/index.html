@@ -844,45 +844,19 @@ button{font:inherit;color:inherit}
 
 /* foot */
 /* ---------- the film (design 28): the last section. Its ground is the film's own black, and the section fades into it
-   from the page's ground, so the picture has no edge; the film itself begins as stars coming up out of that black ---------- */
+   from the page's ground, so the picture has no edge; the film itself begins as stars coming up out of that black.
+   Since 12-06 the film plays from YouTube: a still of it stands here until the visitor asks for it ---------- */
 .film{padding-bottom:0}
-.film-stage{margin-top:clamp(4px,1vw,12px);padding:clamp(48px,7vw,96px) 0 clamp(40px,6vw,80px);background:linear-gradient(var(--bg),#000 clamp(48px,7vw,96px),#000 calc(100% - clamp(40px,6vw,80px)),var(--bg))}      /* the ground is black before the picture begins and until the bar has ended: no edge on any side */
-.film-view{position:relative;max-width:1216px;margin-inline:auto;background:#000}
-.film-view video{display:block;width:100%;aspect-ratio:16/9;background:#000}
-.film-view canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}      /* the picture as it stood, while another size is fetched */
-.film-view canvas[hidden]{display:none}
-.film-view::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000,transparent 3%,transparent 97%,#000),linear-gradient(#000,transparent 4%)}      /* a scene that fills the frame melts into the ground as the others do */
-.film-start{position:absolute;inset:0;z-index:1;display:grid;place-items:center;width:100%;padding:0;border:0;background:none;cursor:pointer;opacity:0;transition:opacity .3s}
-.film-view.idle .film-start{opacity:1}
-.film-start span{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:rgba(5,6,7,.55);box-shadow:inset 0 0 0 1px rgba(var(--hi),.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:box-shadow .2s}
-.film-start:hover span{box-shadow:inset 0 0 0 1px rgba(var(--hi),.75)}
+.film-stage{margin-top:clamp(4px,1vw,12px);padding:clamp(48px,7vw,96px) 0 clamp(40px,6vw,80px);background:linear-gradient(var(--bg),#000 clamp(48px,7vw,96px),#000 calc(100% - clamp(40px,6vw,80px)),var(--bg))}      /* the ground is black before the picture begins and after it has ended: no edge on any side */
+.film-view{position:relative;max-width:1216px;margin-inline:auto;aspect-ratio:16/9;background:#000}
+.film-view iframe{display:block;width:100%;height:100%;border:0}      /* YouTube's player, in the still's place once the visitor asks for the film */
+.film-start{position:absolute;inset:0;display:block}      /* the still and its button: a link to the film on YouTube, which a click turns into the player */
+.film-start img{display:block;width:100%;height:100%;object-fit:cover}
+.film-start::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#000,transparent 3%,transparent 97%,#000),linear-gradient(#000,transparent 4%)}      /* a still that fills the frame melts into the ground */
+.film-start span{position:absolute;left:50%;top:50%;z-index:1;display:grid;place-items:center;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(5,6,7,.55);box-shadow:inset 0 0 0 1px rgba(var(--hi),.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:box-shadow .2s}
+.film-start:hover span,.film-start:focus-visible span{box-shadow:inset 0 0 0 1px rgba(var(--hi),.75)}
 .film-start svg{width:24px;height:24px;margin-left:3px;fill:var(--ink)}
-.film-view.busy::before{content:"";position:absolute;left:50%;top:50%;z-index:2;width:44px;height:44px;margin:-22px;border-radius:50%;border:2px solid rgba(var(--hi),.18);border-top-color:var(--ink);animation:film-spin .9s linear infinite;pointer-events:none}
-.film-view.busy .film-start{opacity:0}
-@keyframes film-spin{to{transform:rotate(360deg)}}
-.film-bar{display:flex;align-items:center;gap:6px 12px;max-width:1216px;min-height:44px;margin:8px auto 0;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px));color:var(--ink-2)}
-.film-bar button{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-width:36px;height:36px;padding:0;border:0;border-radius:999px;background:none;font-family:var(--mono);font-size:var(--text-2);letter-spacing:var(--tracking-small);color:var(--ink-2);cursor:pointer;transition:color .2s,background .2s}
-.film-bar button:hover{color:var(--ink);background:rgba(var(--hi),.07)}
-.film-bar svg{flex:none;width:18px;height:18px;fill:currentColor}
-.film-bar svg .ln{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.film-play .pa,.film-bar.playing .film-play .pl{display:none}
-.film-bar.playing .film-play .pa{display:block}
-.film-time{flex:none;min-width:5.6em;font-family:var(--mono);font-size:var(--text-2);letter-spacing:var(--tracking-small);font-variant-numeric:tabular-nums;color:var(--ink-3);white-space:nowrap}
-.film-line{position:relative;flex:1 1 auto;min-width:48px;height:36px}
-.film-line::before,.film-line i{content:"";position:absolute;left:0;top:50%;height:2px;margin-top:-1px;border-radius:2px}
-.film-line::before{right:0;background:rgba(var(--hi),.12)}
-.film-line .buf{width:0;background:rgba(var(--hi),.28);transition:width .3s linear}
-.film-line .at{width:0;background:var(--ink)}
-.film-line input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.film-line:focus-within::before{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--green)}
-.film-sound{padding:0 12px 0 9px!important}
-.film-q{min-width:5.6em!important;padding:0 10px!important;white-space:nowrap;font-variant-numeric:tabular-nums}      /* design 31: the size of the picture, and the next one at a click */
-.film-sound[aria-pressed=true] .off,.film-sound[aria-pressed=false] .on{display:none}
-@media (max-width:519px){
-  .film-bar{gap:4px 6px}
-  .film-sound{padding:0!important} .film-sound span{display:none}
-  .film-q{display:none!important}      /* a phone: the size is chosen for it */
-}
+@media (max-width:519px){.film-start span{width:56px;height:56px;margin:-28px 0 0 -28px} .film-start svg{width:20px;height:20px}}      /* a phone: the button is smaller on the smaller still */
 /* ---------- community (12-06): the two ways in, each a code to scan with its name under it. The codes are the
    README's own cards (a night sky with light dots), so they stand on the page without a frame of their own. ---------- */
 .join{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:clamp(20px,5vw,64px);margin:clamp(36px,5vw,60px) auto 0;text-align:center}

@@ -32,12 +32,15 @@ next build.
 | `dev/versions.py`, `dev/build.py` | The build. Its first lines say what it reads and writes. |
 | `index.html`, `results/<repository>/index.html` | The built pages. Each is one self-contained file: its styles, scripts and fonts are inside it. |
 | `results/<repository>/img/` | The pictures, films and demo scripts of that repository's page. They are not built: the one copy is here, where it is served from. |
-| `img/` | The pictures the homepage shows beside itself: the two QR codes of the Community section. |
-| `film/` | The film of the page (100 seconds), in three sizes (1080p, 720p, 480p). The page takes the size that fits the window and the connection; `film/README.md` says how the files are encoded. |
+| `img/` | The pictures the homepage shows beside itself: the two QR codes of the Community section and the still of the film. |
 
 ## Notes
 
 - Every page sends no referrer: the line is `REFERRER` in `dev/build.py`. Search engines may index the pages.
+- The film (100 seconds) plays from YouTube: https://www.youtube.com/watch?v=xcmsp6PqqwI. `data-film` in
+  `src/base.html` holds the video's id. The section shows a still (`img/film-poster.jpg`) and a button; nothing is
+  fetched from YouTube until a visitor asks for the film. The player's frame names its own referrer policy, because
+  YouTube's player does not play without a referrer.
 - `img/` holds the two QR codes of the Community section (Discord, WeChat). The WeChat group's code is valid for
   seven days from the day it was made: replace `img/wechat-qr.png` with the new one when it runs out.
 - The fonts (Source Serif 4, DM Sans, Geist Mono) are under the SIL Open Font License 1.1; see `design/fonts/README.txt`.
