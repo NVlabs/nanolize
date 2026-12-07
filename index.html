@@ -5560,7 +5560,8 @@ def load(__fp: IO[bytes], *, parse_float: ParseFloat = float) -> dict[str, Any]:
      and a button, and nothing is fetched from YouTube. The still is a link to the film there, which is what a visitor
      without scripts, or one who asks for a new tab, gets. A plain click puts YouTube's player in the still's place and
      starts it. The player's frame names its own referrer policy: the page sends no referrer, and without one
-     YouTube's player does not play (its "Error 153"). */
+     YouTube's player does not play (its "Error 153"). The player is youtube.com's, not youtube-nocookie.com's: where
+     YouTube asks a visitor to sign in before it plays, only the former sees that they have. */
   (() => {
     const view = $('[data-film]'); if (!view) return;
     $('.film-start', view).addEventListener('click', e => {
@@ -5570,7 +5571,7 @@ def load(__fp: IO[bytes], *, parse_float: ParseFloat = float) -> dict[str, Any]:
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
       f.title = 'Introducing nanolize in 100 seconds';
-      f.src = 'https://www.youtube-nocookie.com/embed/' + view.dataset.film + '?autoplay=1&rel=0&playsinline=1';
+      f.src = 'https://www.youtube.com/embed/' + view.dataset.film + '?autoplay=1&rel=0&playsinline=1';
       view.replaceChildren(f);
     });
   })();
