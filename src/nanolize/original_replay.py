@@ -543,7 +543,8 @@ def run(plan, original, candidate, seconds=SECONDS, record=None, until=None):
                 _stage(tree, original, staged, roots)
                 sides[side], found[side] = _side(tree, fresh, until)
             answered = {key for ran, after in zip(sides["original"], sides["candidate"])
-                        if after["status"] in {"passed", "failed"} for key in ran.get("reported", ())}
+                        if after["status"] == "passed" or (after["status"] == "failed" and not after.get("reported"))
+                        for key in ran.get("reported", ())}
             for key in sorted({*found["original"], *found["candidate"]}):
                 shown.setdefault(key, []).append((found["original"].get(key, "not_run"),
                                                   found["candidate"].get(key, "not_run"), key in answered))
@@ -577,11 +578,10 @@ def _judged(runs):
     outcomes are those of the first command that reported it on the original, else of the first
     that ran its file. It is the same when every one of them
     passes it on the delivered code and regressed when one does not, whichever check the manifest
-    lists first. A command that reported nothing of the test on the delivered code is a difference
-    where its run ended with a result there (the test is gone, or its file could not be
-    collected), and says nothing where the run did not (out of time, not started): a test that no
-    command shows as lost and one such command leaves unanswered is not run, whatever another
-    command showed."""
+    lists first. A missing test is a difference when its run passed or failed before reporting any
+    tests (the file could not be collected). A failed run that reported some tests may have stopped
+    early, so its missing tests are unanswered, as are those of an unstarted or timed-out run. A test
+    that no command shows as lost and one command leaves unanswered is not run."""
     criteria = [(after, answered) for before, after, answered in runs if before == "passed"]
     if not criteria:
         reported = [run for run in runs if run[0] != "not_run"] or list(runs)

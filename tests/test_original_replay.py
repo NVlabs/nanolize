@@ -186,6 +186,18 @@ class ReplayTests(Scene, unittest.TestCase):
     acceptance whole (--no-recover): every test of it left, and the replay measures every one."""
     RECOVER = False
 
+    def test_fail_fast_does_not_report_unreached_tests_as_regressions(self):
+        for tree in (self.root, self.candidate):
+            (tree / "pytest.ini").write_text("[pytest]\naddopts = -x\n")
+        record = original_replay.run(self.plan, self.root, self.candidate, seconds=120)
+        tests = record["checks"][0]["tests"]
+        failed = tests["tests/test_util.py::test_clamp"]
+        unreached = tests["tests/test_util.py::test_read"]
+        self.assertEqual((failed["candidate"], failed["verdict"]), ("failed", "regressed"))
+        self.assertEqual((unreached["original"], unreached["candidate"], unreached["verdict"]),
+                         ("passed", "not_run", "not_run"))
+        self.assertNotIn("tests/test_util.py::test_read", original_replay.differences(record))
+
     def test_a_replay_counts_what_passed_on_the_original_and_passes_no_more(self):
         record = original_replay.run(self.plan, self.root, self.candidate, seconds=120)
         self.assertEqual(record["status"], "completed")
@@ -258,15 +270,14 @@ class ReplayTests(Scene, unittest.TestCase):
         self.assertEqual(record["summary"]["public"], {"tests": 3, "replayed": 3, "original_passed": 3, "candidate_passed": 0, "regressed": 0})
         self.assertEqual((original_replay.differences(record), record["summary"]["files_without_result"]), ([], 1))
 
-        # A file that did run on the delivered code and reported nothing of a test is another matter: the test
-        # passed on the original and does not pass there.
+        # A successful run that reported nothing of a test is another matter: it is gone.
         def one_lost(tree, runs, until=None):
             files, outcomes = real(tree, runs, until)
             if Path(tree).name == "candidate":
                 outcomes.pop("tests/test_util.py::test_read")
             return files, outcomes
         with patch.object(original_replay, "_side", one_lost):
-            record = original_replay.run(self.plan, self.root, self.candidate, seconds=120)
+            record = original_replay.run(self.plan, self.root, self.root, seconds=120)
         lost = record["checks"][0]["tests"]["tests/test_util.py::test_read"]
         self.assertEqual((lost["candidate"], lost["verdict"]), ("not_run", "regressed"))
 
