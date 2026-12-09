@@ -434,10 +434,10 @@ def _provenance(root, executable, check, files, blobs, ref):
 
 
 def _blobs(root, ref):
-    """Repository path -> blob id at the provenance commit."""
+    """Path from ``root`` -> blob id at the provenance commit."""
     if ref is None:
         return None
-    result = run_git(root, "ls-tree", "-r", "-z", "--full-tree", ref + "^{commit}", timeout=120)
+    result = run_git(root, "ls-tree", "-r", "-z", ref + "^{commit}", timeout=120)
     if result.returncode:
         raise ValueError("provenance_ref is not a commit of this repository")
     return {path.decode(): meta.split()[2].decode()

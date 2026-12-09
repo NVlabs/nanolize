@@ -2917,7 +2917,7 @@ def export(root, commit, snapshot, tree, deadline, rewrite=None, files=(), usabl
     subprocess.TimeoutExpired (ConversionExhausted where Git was converting files to the form a
     checkout has of them), and an export that cannot be written raises as writing does."""
     tree.mkdir()
-    write_commit_tree(root, commit, tree, timeout=max(1.0, deadline - time.monotonic()))
+    write_commit_tree(root, commit, tree, timeout=max(1.0, deadline - time.monotonic()), project_only=True)
     if _escapes(tree):
         return "symlink_escapes_export"
     if snapshot is not None:
@@ -3682,7 +3682,7 @@ def _as_checked_out(root, commit, snapshot, tree, names, deadline):
     if not files:
         return list(names)
     asked = git("check-attr", "--stdin", "-z", "filter", data=b"".join(os.fsencode(name) + b"\0" for name in files))
-    listed = git("ls-tree", "-r", "-z", "--full-tree", commit) if asked.returncode == 0 else asked
+    listed = git("ls-tree", "-r", "-z", commit) if asked.returncode == 0 else asked
     if listed.returncode:
         return list(names)
     fields = asked.stdout.split(b"\0")
@@ -3694,13 +3694,14 @@ def _as_checked_out(root, commit, snapshot, tree, names, deadline):
         if name and meta.split()[1] == b"blob" and meta.split()[0] != b"120000":
             stored[os.fsdecode(name)] = meta.split()[2]
     wanted = [name for name in files if name not in driven and name in stored]
+    prefix = git("rev-parse", "--show-prefix").stdout.removesuffix(b"\n") if wanted else b""
     converted, batch, held = {}, [], 0
 
     def flush():
         # Each file's answer is followed by the answer to a name that is no object: "<name> missing".
         ending = b"nanolize-end-" + secrets.token_hex(16).encode()
         result = git("cat-file", "--batch", "--filters", data=b"".join(
-            stored[name] + b" " + os.fsencode(name) + b"\n" + ending + b"\n" for name in batch))
+            stored[name] + b" " + prefix + os.fsencode(name) + b"\n" + ending + b"\n" for name in batch))
         answers = result.stdout.split(b"\n" + ending + b" missing\n")[:-1]  # after the last ending: nothing, or what a failure left
         for name, answer in zip(batch, answers):
             header, line, content = answer.partition(b"\n")
@@ -3709,7 +3710,7 @@ def _as_checked_out(root, commit, snapshot, tree, names, deadline):
 
     for name in wanted:
         if "\n" in name or name[:1].isspace():
-            result = git("cat-file", "--filters", commit + ":" + name)
+            result = git("cat-file", "--filters", commit + ":" + os.fsdecode(prefix) + name)
             if result.returncode == 0:
                 converted[name] = result.stdout
             continue

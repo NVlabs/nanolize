@@ -338,7 +338,7 @@ def environment(state):
         return observed
     from .. import runtime_guard, verification
     from ..capability_verification import _all_checks
-    plan, worktree = state.job_dir / "plan.json", state.job_dir / "worktree"
+    plan, worktree = state.job_dir / "plan.json", ex._job_worktree(state.config)
     checks = [*(_all_checks(ex._read(plan)) if plan.is_file() else []),
               *(state.config.get("candidate_checks") or []), *(state.config.get("installation_checks") or [])]
     seen = {}

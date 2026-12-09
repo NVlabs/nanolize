@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import subprocess
 import re
+import shutil
 import sys
 import tempfile
 import time
@@ -184,6 +185,155 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual(result["status"], "completed_with_gaps", self.explain(result))
         self.assertEqual(self.private(job, "worktree/core.py").read_text(), GOOD)
         self.assert_original_unchanged()
+
+    def nest_demo_package(self):
+        repository = self.root
+        package = repository / "packages/demo"
+        package.mkdir(parents=True)
+        for name in ("core.py", "extra.py", "tests"):
+            shutil.move(repository / name, package / name)
+        carried = package / "common/README.md"
+        carried.parent.mkdir()
+        carried.write_text("Package notes\n")
+        (package / ".gitignore").write_text("support.py\n")
+        (repository / "sibling.py").write_text("VALUE = 1\n")
+        self.git("add", "--all")
+        self.git("commit", "-qm", "Move the example into a package")
+        self.original_head = self.git("rev-parse", "HEAD")
+        self.root = package
+
+    def test_job_uses_the_reviewed_package_root_in_a_monorepo(self):
+        self.nest_demo_package()
+        controller = self.controller(carry=["common/README.md"], scope_preset="all")
+        self.assertEqual(controller.plan["manifest"]["carry"], ["common/README.md"])
+        job, config = self.direct_job(controller)
+        execution._pipeline(config)
+        result = controller.status(job["job_id"])
+        self.assertEqual(result["status"], "completed_with_gaps", self.explain(result))
+        worktree = self.private(job, "worktree")
+        self.assertEqual((worktree / "packages/demo/core.py").read_text(), GOOD)
+        self.assertEqual((worktree / "packages/demo/common/README.md").read_text(), "Package notes\n")
+        self.assertEqual((worktree / "sibling.py").read_text(), "VALUE = 1\n")
+        self.assertEqual(execution._text_git(worktree, "diff", "--name-only", self.original_head, "HEAD").splitlines(),
+                         ["packages/demo/core.py", "packages/demo/extra.py"])
+        exported = Path(self.read(job, "export.json")["path"])
+        self.assertEqual((exported / "packages/demo/core.py").read_text(), GOOD)
+        # The whole repository, saved beside its top under its name.
+        self.assertEqual((exported.parent, exported.name.split("-nanolized-")[0], (exported / "sibling.py").read_text()),
+                         (self.base, "original", "VALUE = 1\n"))
+        self.assert_original_unchanged()
+
+    def test_controller_delivers_the_reviewed_package_from_separate_worktrees(self):
+        from nanolize.job_tools import begin_session, freeze, invoke
+
+        self.nest_demo_package()
+        with self.runner.open("a") as stream:
+            stream.write("(root/'support.py').write_text('VALUE = 1\\n')\n")
+        controller = self.controller(carry=["common/README.md"], scope_preset="all", strategy="controller",
+                                     controller_policy={"runner_argv": [sys.executable, "-c", "pass"]})
+        job, config = self.direct_job(controller)
+        begin_session(config["job_dir"], "test")
+        for name in freeze.NEXT_ORDER:
+            self.assertNotEqual(invoke(config, name, {})["outcome"], "blocked", name)
+        self.assertEqual(Path(self.read(job, "plan.json")["root"]),
+                         self.private(job, "original-worktree/packages/demo"))
+        self.assertEqual(invoke(config, "run_agent", {})["outcome"], "completed")
+        self.assertEqual(invoke(config, "save_candidate", {"reason": "Keep the draft"})["outcome"], "done")
+        invoke(config, "run_checks", {})
+        self.assertEqual(invoke(config, "compare_behavior", {})["outcome"], "checks_passed")
+        delivered = invoke(config, "deliver", {"reason": "The package comparison passed"})
+        self.assertEqual(delivered["outcome"], "completed_with_gaps", delivered)
+        exported = Path(self.read(job, "export.json")["path"])
+        self.assertEqual((exported / "packages/demo/support.py").read_text(), "VALUE = 1\n")
+        self.assertEqual((exported / "packages/demo/common/README.md").read_text(), "Package notes\n")
+        self.assert_original_unchanged()
+
+    def test_leaf_baseline_exports_the_reviewed_package(self):
+        from nanolize.leaf_test_design import _private_repository
+        from nanolize.leaf_test_validity import export
+        from nanolize.repository import collect_snapshot
+
+        self.nest_demo_package()
+        (self.root / ".gitattributes").write_text("core.py text eol=crlf\n")
+        self.git("add", ".gitattributes")
+        self.git("commit", "-qm", "Preserve the package checkout's line endings")
+        head = self.git("rev-parse", "HEAD")
+        design = _private_repository(self.root, head, self.base / "tree")
+        self.assertEqual(design, self.base / "tree/packages/demo")
+        snapshot = collect_snapshot(design)
+        tree = self.base / "baseline-export"
+        self.assertIsNone(export(design, head, snapshot, tree, time.monotonic() + 30))
+        checkout_source = self.original_source.replace(b"\n", b"\r\n")
+        self.assertEqual((tree / "core.py").read_bytes(), checkout_source)
+        self.assertFalse((tree / "sibling.py").exists())
+
+    def test_nested_worktree_restores_a_newly_protected_file(self):
+        from nanolize.leaf_test_design import _private_repository
+        from nanolize.repository import collect_snapshot
+
+        self.nest_demo_package()
+        tree = _private_repository(self.root, self.original_head, self.base / "tree")
+        snapshot = collect_snapshot(tree)
+        (tree / "core.py").write_text(BAD)
+        self.assertEqual(rewrite._original_in_place(tree, {"core.py"}, {"snapshot": snapshot}), ["core.py"])
+        self.assertEqual((tree / "core.py").read_bytes(), self.original_source)
+
+    def test_nested_checks_see_the_enclosing_checkout(self):
+        from nanolize import check_executor, check_sandbox, verification
+        from nanolize.leaf_test_design import _private_repository
+
+        self.nest_demo_package()
+        checkout = self.base / "tree"
+        tree = _private_repository(self.root, self.original_head, checkout)
+        checks = verification._checks([
+            {"name": name, "argv": [sys.executable, "-c",
+             "from pathlib import Path; raise SystemExit(7 if Path('../../sibling.py').is_file() else 0)"],
+             "compare": "exit"} for name in ("first", "second")])
+        with patch.object(check_executor, "workers", return_value=2):
+            results = verification._run_checks_here(tree, checks, {}, set(), repeat_output=False, repeat_light=None,
+                                                    timeouts=None, parallel=[], probe_copies=True, expected=None)
+        self.assertEqual([result["exit_code"] for result in results], [7, 7])
+
+        with patch.object(check_sandbox, "program", return_value="bwrap"), \
+             patch.object(check_sandbox.confinement, "processes", return_value="own"), \
+             patch.object(check_sandbox.git_view, "binds", return_value=([], [])) as binds:
+            command, _, done = check_sandbox.confine(tree, checks[0], {})
+        try:
+            self.assertEqual(binds.call_args.args[0], checkout)
+            mounts = list(zip(command, command[1:], command[2:]))
+            self.assertIn(("--ro-bind", str(checkout), str(checkout)), mounts)
+            self.assertIn(("--bind", str(tree), str(tree)), mounts)
+            self.assertEqual(command[command.index("--chdir") + 1], str(tree))
+        finally:
+            done()
+
+    def test_preparation_cannot_change_a_tracked_workspace_file(self):
+        self.nest_demo_package()
+        self.git("config", "diff.relative", "true")
+        controller = self.controller(prepare_checks=[{"name": "edit-workspace-file", "argv": [sys.executable, "-c",
+            "from pathlib import Path; Path('../../sibling.py').write_text('VALUE = 2\\n')"], "sandbox": "none"}])
+        _, config = self.direct_job(controller)
+        with self.assertRaisesRegex(RuntimeError, "Preparation changed original source or verification inputs"):
+            execution._pipeline(config)
+        self.assert_original_unchanged()
+
+    @unittest.skipUnless(shutil.which("node"), "Needs Node.js")
+    def test_installation_checks_see_a_clean_checkout_at_the_package(self):
+        from nanolize import workflow
+        from nanolize.leaf_test_design import _private_repository
+
+        self.nest_demo_package()
+        tree = _private_repository(self.root, self.original_head, self.base / "tree")
+        program = ("const assert = require('node:assert/strict');"
+                   "const path = require('node:path'); const repo = process.argv[1];"
+                   "assert.equal(path.basename(repo), 'demo');"
+                   "assert.equal(require('node:child_process').execFileSync('git', ['status', '--porcelain'],"
+                   "{cwd: repo, encoding: 'utf8'}), '');")
+        node_path = os.pathsep.join([str(Path(shutil.which("node")).parent), os.defpath])
+        checks = [{"name": "clean-package", "argv": ["{node}", "-e", program, "{repo}"], "env": {"PATH": node_path}}]
+        report = workflow.check_installation(tree, checks, allow_execution=True)
+        self.assertEqual(report["status"], "passed", {key: report.get(key) for key in (
+            "results", "installation_copy", "node_runtimes", "inventory_incomplete")})
 
     def submodule(self, path):
         """Commit a library as a submodule at ``path`` and leave it as a clone has it that did not fetch it:

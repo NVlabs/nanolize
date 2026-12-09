@@ -65,7 +65,7 @@ from .leaf_test_validity import (BREAKS_IMPORT, NOT_RUN, WITHHELD, kept_sources,
 from .leaf_test_validity import build_shells, leaf_languages, own_sources  # a leaf's own files and its language: said once, there
 from . import prompts
 from . import scenarios
-from .repository import OWN_BRANCH, collect_snapshot, git_directory, repository_beside, run_git
+from .repository import OWN_BRANCH, checkout_of, collect_snapshot, git_directory, repository_beside, run_git, worktree_of
 
 MAX_TESTS = 8  # per leaf and round
 # What a designer is told after its answer (a refusal's sentence, a note) is an entry of the prompt catalog,
@@ -499,7 +499,7 @@ def design_leaf_tests(path, manifest, *, test_template, state_root, check_valida
     if accepted:
         branch = "nanolize/contracts-" + identity
         _git(tree, "update-ref", "refs/heads/result", head)
-        _git(root, "fetch", "--quiet", "--no-tags", str(repository_beside(tree)),
+        _git(root, "fetch", "--quiet", "--no-tags", str(repository_beside(worktree_of(tree))),
              "refs/heads/result:refs/heads/" + branch)
     remaining = sorted(set(why) - {test["capability"] for test in accepted if not test.get("pinned")})
     report = {"schema_version": 1, "operation": "design_leaf_tests", "base_commit": base,
@@ -3610,6 +3610,8 @@ def _private_repository(root, commit, tree):
     runs in the tree (the original's tests, designed tests) can write the tree, and Git reads a
     repository's settings before it does anything, so nanolize runs Git there only on the
     repository it finds from outside the tree (repository.run_git): never on one the tree holds."""
+    # The path of ``root`` in its checkout, as Git writes it (a project that is a directory of a larger repository).
+    prefix = os.fsdecode(run_git(Path(root), "rev-parse", "--show-prefix", timeout=120).stdout).removesuffix("\n")
     store = repository_beside(tree)
     store.mkdir(mode=0o700)
     # References as files, whatever the account's settings say: the branch this repository is made with is
@@ -3617,10 +3619,14 @@ def _private_repository(root, commit, tree):
     _git(store, "-c", "init.defaultRefFormat=files", "init", "--quiet", "--bare", "--template=",
          "--initial-branch=" + OWN_BRANCH)
     # From the caller's Git directory where a repository outside the caller's tree names it (a job's worktree).
-    _git(store, "fetch", "--quiet", "--no-tags", str(git_directory(root) or root), commit)
+    _git(store, "fetch", "--quiet", "--no-tags", str(git_directory(root) or checkout_of(root, prefix)), commit)
     _git(store, "worktree", "add", "--quiet", "--detach", str(tree), commit)
     os.chmod(tree, 0o700)
-    return tree
+    project = tree / prefix
+    if worktree_of(project) != Path(os.path.realpath(tree)):  # never so of a tree that is the project itself
+        raise RuntimeError("Git is not run in " + str(project) + ": the repository beside " + str(tree)
+                           + " does not show as this account's")
+    return project
 
 
 def _commit(tree, parent, tests):
@@ -7653,7 +7659,7 @@ def _edition_tree(tree, commit, plan, place, timeout=120):
         if held is None:
             return None
         place.mkdir()
-        write_commit_tree(Path(tree), commit, place, timeout=timeout)
+        write_commit_tree(Path(tree), commit, place, timeout=timeout, project_only=True)
         before = files(place)
         selection = plan.get("selection") if isinstance(plan.get("selection"), dict) else {}
         asked = {name for name in selection.get("retained_files") or () if isinstance(name, str)} - held

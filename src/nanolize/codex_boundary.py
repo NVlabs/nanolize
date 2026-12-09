@@ -257,9 +257,10 @@ def _state(job_dir):
 def repository_of(root):
     """The real paths beside the checkout ``root`` that hold what is kept from a job whose
     original is ``root``: the folder its user works in, where ``root`` is the input worktree
-    nanolize made from it, and the Git directory its objects live in, where that is not the
-    checkout's own ``.git`` directory. [] for a checkout that is the user's own folder and holds
-    its own repository, and for a directory that is none.
+    nanolize made from it, and the Git directory its objects live in, where that does not lie in
+    ``root`` itself (a separate one, or the ``.git`` of the larger checkout that ``root`` is a
+    directory of). [] for a checkout that is the user's own folder and holds its own repository,
+    and for a directory that is none.
 
     The run's input worktree is the case (input_branch): a job's original is then a worktree in
     the state directory, while the folder the user started nanolize in holds the same source, the
@@ -298,7 +299,7 @@ def repository_of(root):
     if common is None:
         linked = places(top)
         common = None if linked is None else str(linked[1])
-    if common is not None and not _within(_real(common), str(top)):
+    if common is not None and not _within(_real(common), str(path)):
         found.append(_real(common))
     return _unique(found)
 

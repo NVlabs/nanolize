@@ -268,7 +268,7 @@ def undesigned(config, job_dir, plan, baseline):
     original worktree where the job has one (a controller job before its first candidate): read from
     the plan alone, the leaves of a Cargo.toml that is a workspace without a package were offered
     again at every step, though every call answered that they have their valid tests."""
-    tree = Path(job_dir) / ORIGINAL
+    tree = ex._project_path(config, Path(job_dir) / ORIGINAL)
     tree = tree if tree.is_dir() else None
     targets = ex.design_targets(config, job_dir, plan, baseline, tree)
     if targets is None:
@@ -405,12 +405,13 @@ def original_root(job_dir, progress):
     (execution._rewind_original), so what a stopped check or recipe left there ends the launch, not
     the job. In the shared layout it is the job's one worktree until the first candidate; after
     that the original is no longer there (Refused)."""
-    if layout(ex._read(Path(job_dir) / "config.json")) == "shared":
+    config = ex._read(Path(job_dir) / "config.json")
+    if layout(config) == "shared":
         if ledger.head(progress)["candidate"] is not None:
             raise Refused("The shared worktree holds the candidate now; the original is observed before the first "
                           "candidate")
-        return Path(job_dir) / "worktree"
-    root = Path(job_dir) / ORIGINAL
+        return ex._job_worktree(config)
+    root = ex._project_path(config, Path(job_dir) / ORIGINAL)
     try:
         current = _sealed(root)
     except (OSError, ValueError, RuntimeError) as error:  # gone, or holding what a tree cannot bind
@@ -803,14 +804,15 @@ def original_baseline(ctx):
 
 def _shared_worktree(ctx):
     """The shared layout's worktree on the job's branch, planned on the original (plugin's)."""
-    config, job_dir, worktree = ctx.config, ctx.job_dir, ctx.worktree
+    config, job_dir = ctx.config, ctx.job_dir
+    worktree = job_dir / "worktree"
     ex._original(config)
     if worktree.exists():
         raise ValueError("An incomplete preparation has no resumable checkpoint")
     ex._event(job_dir, "preparing", "Creating an isolated branch and worktree.")
     ex._git(Path(config["root"]), "worktree", "add", "--quiet", "-b", config["branch"], str(worktree),
             config["base_commit"])
-    plan = ex._replan(config, worktree, config["manifest"])
+    plan = ex._replan(config, ctx.worktree, config["manifest"])
     if plan["size_measurement"] != config["size_measurement"]:
         raise ex.SourceVersionChanged("The reviewed source and configuration token inventory changed")
     ex._save(job_dir / "plan.json", plan)
@@ -825,6 +827,10 @@ def _shared_preparation(ctx):
     before = ex._identity(worktree)
     if not ex._checks_phase(worktree, config["prepare_checks"], ctx.paths(), job_dir / "preparation.json"):
         raise RuntimeError("An owner preparation check did not pass")
+    # Of a project that is a directory of a larger checkout: its checks read the rest of the checkout too,
+    # which the plan does not hold. Nothing there may have changed.
+    if not ex._beside_unchanged(worktree):
+        raise RuntimeError("Preparation changed original source or verification inputs")
     prepared = ex._identity(worktree)
     if before["inventory"] != prepared["inventory"] or any(
         prepared["monitored"].get(name) != digest for name, digest in before["monitored"].items()
@@ -865,7 +871,8 @@ def create_workspace(ctx):
         plan = _shared_worktree(ctx)
         return {"outcome": "created", "capabilities": len(plan["capabilities"]),
                 "retained_checks": len(plan["checks"]["retained"]), "prepare_checks": len(ctx.config["prepare_checks"])}
-    config, job_dir, worktree = ctx.config, ctx.job_dir, ctx.worktree
+    config, job_dir = ctx.config, ctx.job_dir
+    worktree = job_dir / "worktree"
     original, root = job_dir / ORIGINAL, Path(config["root"])
     ex._original(config)
     if worktree.exists() or original.exists():
@@ -873,6 +880,7 @@ def create_workspace(ctx):
     ex._event(job_dir, "preparing", "Creating isolated original and candidate worktrees.")
     ex._git(root, "worktree", "add", "--quiet", "--detach", str(original), config["base_commit"])
     ex._git(root, "worktree", "add", "--quiet", "-b", config["branch"], str(worktree), config["base_commit"])
+    original = ex._project_path(config, original)
     plan = ex._replan(config, original, config["manifest"])
     if plan["size_measurement"] != config["size_measurement"]:
         raise ex.SourceVersionChanged("The reviewed source and configuration token inventory changed")
@@ -1027,7 +1035,8 @@ def awaited(state, paths):
     def keeps(path):
         below = [kept_one for kept_one, name in owned if name == path or name.startswith(path + "/")]
         return any(below) or not below
-    return [path for path in paths if os.path.lexists(state.job_dir / ORIGINAL / path) and keeps(path)]
+    original = ex._project_path(state.config, state.job_dir / ORIGINAL)
+    return [path for path in paths if os.path.lexists(original / path) and keeps(path)]
 
 
 def build_inputs(state):
@@ -1278,7 +1287,7 @@ def build_failure(state):
               if isinstance(row, dict) and row.get("status") != "passed" and row.get("reason") != EXCLUDED]
     if scope is None or not failed:
         return None
-    own, root = _own_files(state), state.job_dir / "worktree"
+    own, root = _own_files(state), ex._job_worktree(state.config)
     told = [{"id": name, "status": row.get("status"), "places": _places(row, own, root)}
             for name, row in failed[:TOLD_RECIPES]]
     kept = None if any(item["places"] for item in told) else _kept_failure(state, failed[:TOLD_RECIPES], root)
@@ -1423,7 +1432,7 @@ def preparation_due(state):
             break
     if newest is None:
         return None
-    worktree = state.job_dir / "worktree"
+    worktree = ex._job_worktree(state.config)
     missing = [name for name in newest.get("prepared_files") or [] if not os.path.lexists(worktree / name)]
     failed = len(made) == 1 and made[0].get("status") != "passed"
     held = (state.checkpoint.get("candidate_tree") or {}).get("files")
@@ -1571,7 +1580,7 @@ def unbuilt_told(state):
     record = _failed_preparation(state)
     failed = [(name, row) for name, row in zip(record.get("recipes") or [], record.get("results") or [])
               if isinstance(row, dict) and row.get("status") != "passed" and row.get("reason") != EXCLUDED]
-    own, root = _own_files(state), state.job_dir / "worktree"
+    own, root = _own_files(state), ex._job_worktree(state.config)
     told = [{"id": name, "status": row.get("status"), "places": _places(row, own, root)}
             for name, row in failed[:TOLD_RECIPES]]
     kept = None if any(item["places"] for item in told) else _kept_failure(state, failed[:TOLD_RECIPES], root)
@@ -2586,6 +2595,7 @@ def _scope_run_in(ctx, plan, baseline, record, run, root, tree):
         if isinstance(error, ex.WORKER_STOPS):
             raise
         return _ScopeUnavailable("tree_not_built", error)
+    tree = ex._project_path(config, tree)
     totals, violations = report["totals"], report["violations"]
     record["tree"] = {**totals, "head": report["head"], "namespaces": report["namespaces"][:scope.MAX_NAMED]}
     record["edits"] = {path: [{key: edit[key] for key in ("line", "end_line", "kind", "names", "after")}
@@ -3393,7 +3403,7 @@ def settle_owed(state):
     if capture_owed(state):
         return None
     try:
-        root = state.job_dir / "worktree" if layout(state.config) == "shared" else original_root(
+        root = ex._job_worktree(state.config) if layout(state.config) == "shared" else original_root(
             state.job_dir, state.progress)
     except (Refused, ex.CheckpointInvalid):
         root = None

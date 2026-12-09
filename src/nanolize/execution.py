@@ -50,8 +50,8 @@ from .modes import normalize_mode, validate_selection
 from .effort_schema import _runner_model
 from .capabilities import (USES, _plan_from_inventory, held_findings, plan_capabilities, selection_use,
                            source_inventory, require_reviewed_understanding, unused_lines)
-from .repository import (collect_snapshot, empty_submodules, is_private_state, note_lines, run_git,
-                         stops_every_reader, submodule_entries, write_commit_tree)
+from .repository import (checkout_of, collect_snapshot, empty_submodules, is_private_state, note_lines, run_git,
+                         stops_every_reader, submodule_entries, worktree_of, write_commit_tree)
 from .viewer import write_capability_view
 from .execution_backends import (execution_backend as make_backend, normalize_backend, file_lock,
                                  process_identity, process_matches, descendant_identities, terminate_owned_processes,
@@ -1198,6 +1198,25 @@ def _text_git(root, *arguments):
     return _git(root, *arguments).stdout.decode("utf-8").strip()
 
 
+def _project_path(config, checkout):
+    """The project in the job's checkout ``checkout`` (its worktree, the original's, a scope baseline's):
+    the checkout, or the reviewed directory of it (project_subdir).
+
+    Git is run in such a directory with the Git directory of the checkout, which the job's record says
+    (repository.git_directory). Where the record does not say it of a checkout that is there (the record
+    does not show as this account's: a file system that maps owners, a job another account goes on
+    with), Git would find a repository by itself, in a tree that code under test writes. That is refused."""
+    project = Path(checkout) / config.get("project_subdir", "")
+    if project != Path(checkout) and os.path.isdir(checkout) and worktree_of(project) != Path(os.path.realpath(checkout)):
+        raise RuntimeError("Git is not run in " + str(project) + ": the job's record (config.json, a file of this "
+                           "account) does not say that " + str(checkout) + " is a worktree of the job")
+    return project
+
+
+def _job_worktree(config):
+    return _project_path(config, Path(config["job_dir"]) / "worktree")
+
+
 def _github_branch_url(remote_url, branch):
     scp = re.fullmatch(r"(?:[^@\s]+@)?github\.com:([^\s]+)", remote_url, re.I)
     if scp:
@@ -1266,6 +1285,12 @@ def _candidate_tree(root):
     Symlinks bind their link text without following a target outside the checkout.
     An uninitialized submodule, the empty directory every new worktree has at a
     gitlink, binds its recorded commit; a populated one is still refused.
+
+    Where ``root`` is a project's directory of a larger checkout, the files are the directory's,
+    by their paths from it, and ``tracked_clean`` is said of the whole checkout, which the checks
+    read too: no tracked file of it differs from the commit, in the directory or beside it, and
+    beside the directory no file is there that Git does not ignore (but the private records and
+    caches named above).
     """
     names, gitlinks = set(), {}
     for entry in filter(None, _git(root, "ls-files", "--stage", "-z").stdout.decode().split("\0")):
@@ -1293,8 +1318,45 @@ def _candidate_tree(root):
             files[name] = {"kind": "gitlink", "commit": gitlinks[name]}
         else:
             raise ValueError("Cannot bind non-file candidate resource: " + name + _GITLINK_HELD * (name in gitlinks))
+    top, within = _in_checkout(root)
     return {"head": _text_git(root, "rev-parse", "HEAD"), "files": files,
-            "tracked_clean": _git(root, "diff", "--quiet", "--no-ext-diff", "HEAD", "--", check=False).returncode == 0}
+            "tracked_clean": _tracked_clean(top) and not _added_beside(top, within)}
+
+
+def _in_checkout(root):
+    """(the top of the worktree that ``root`` is or lies in, the path of ``root`` from it: "." for a whole one)."""
+    top = worktree_of(root)
+    return top, os.path.relpath(os.path.realpath(root), top)
+
+
+def _tracked_clean(top):
+    """Whether no tracked file of the checkout ``top`` differs from its commit: asked at the top, so
+    of every file of it, whatever diff.relative says in a directory."""
+    return _git(top, "diff", "--quiet", "--no-ext-diff", "HEAD", "--", check=False).returncode == 0
+
+
+def _added_beside(top, within):
+    """The files added to the checkout ``top`` beside its directory ``within`` that Git does not
+    ignore, private records and caches apart: what the checks of a project that is that directory
+    read too, and no candidate holds. None of a whole checkout (".")."""
+    if within == os.curdir:
+        return []
+    names = _git(top, "ls-files", "--others", "--exclude-standard", "-z").stdout.decode("utf-8", "surrogateescape")
+    inside = Path(within).as_posix() + "/"
+    return [name for name in names.split("\0") if name and not name.startswith(inside) and not _private_or_cache(name)]
+
+
+def _beside_unchanged(root):
+    """Whether the checkout that the project's directory ``root`` lies in is as its commit has it
+    beside that directory: no tracked file differs there and none was added (_added_beside). True of
+    a whole checkout."""
+    top, within = _in_checkout(root)
+    if within == os.curdir:
+        return True
+    changed = _git(top, "diff", "--name-only", "--no-renames", "--no-ext-diff", "-z", "HEAD", "--").stdout
+    inside = Path(within).as_posix() + "/"
+    return not any(name and not name.startswith(inside)
+                   for name in changed.decode("utf-8", "surrogateescape").split("\0")) and not _added_beside(top, within)
 
 
 def _original(config, taken=None):
@@ -1304,8 +1366,9 @@ def _original(config, taken=None):
     expected = config["original"]
     if (
         current != expected
-        or _git(
-            root, "diff", "--quiet", "--no-ext-diff", config["base_commit"], "--", check=False
+        or _git(  # the whole checkout, whatever diff.relative says in a directory of it
+            checkout_of(root, config.get("project_subdir")), "diff", "--quiet", "--no-ext-diff", config["base_commit"],
+            "--", check=False
         ).returncode
     ):
         raise SourceVersionChanged("The reviewed source version changed")
@@ -2038,7 +2101,8 @@ def _recapturable(config):
         last = next((entry for entry in reversed(read_journal(job_dir)) if entry.get("kind") == "op"
                      and not query(entry)), {})
         return (last.get("tool") == "capture_baseline" and last.get("status") == "error"
-                and freeze._sealed(job_dir / freeze.ORIGINAL) == ledger.head(_progress(config)).get("original"))
+                and freeze._sealed(_project_path(config, job_dir / freeze.ORIGINAL))
+                == ledger.head(_progress(config)).get("original"))
     except Exception:  # a journal or a worktree that cannot be read is not that state; asked while a stop is recorded
         return False
 
@@ -2287,6 +2351,7 @@ class ExecutionController:
         base = _text_git(
             self.root, "rev-parse", "--verify", "--end-of-options", base_ref + "^{commit}"
         )
+        project_subdir = os.fsdecode(_git(self.root, "rev-parse", "--show-prefix").stdout).removesuffix("\n")
         taken = []
         original = _identity(self.root, taken)
         # What stops every review, before anything else is read. The reasons are those of the snapshot the
@@ -2302,7 +2367,8 @@ class ExecutionController:
         self.inventory_notes = note_lines(taken[0])
         if original["head"] != base:
             raise ValueError("The original checkout must be complete and checked out at base_ref")
-        if _git(self.root, "diff", "--quiet", "--no-ext-diff", base, "--", check=False).returncode:
+        if _git(checkout_of(self.root, project_subdir), "diff", "--quiet", "--no-ext-diff", base, "--",
+                check=False).returncode:
             raise ValueError("The original tracked checkout must be clean")
         tracked = set(_git(self.root, "ls-files", "-z").stdout.decode().split("\0"))
         supplied = _read(manifest) if isinstance(manifest, (str, Path)) else copy.deepcopy(manifest)
@@ -2396,6 +2462,7 @@ class ExecutionController:
         self._backend = make_backend(backend_config)
         self._config = {
             "root": str(self.root),
+            **({"project_subdir": project_subdir} if project_subdir else {}),
             **({"original_repository": beside} if beside else {}),
             "base_commit": base,
             "manifest": self._plan["manifest"],
@@ -4195,7 +4262,7 @@ def _checkpoint(config, phase, frozen_hashes, attempt, artifacts=(), *, progress
               "base_commit": config["base_commit"], "manifest_sha256": config["selection"]["manifest_sha256"],
               "selection_sha256": records.digest(config["selection"]),
               "operation_contract_digest": config["operation_contract_digest"],
-              "frozen_hashes": frozen_hashes, "candidate_tree": _candidate_tree(directory / "worktree"),
+              "frozen_hashes": frozen_hashes, "candidate_tree": _candidate_tree(_job_worktree(config)),
               "artifact_hashes": extra, "created_at": _now(), "progress": copy.deepcopy(progress)}
     if control_feedback is not None:
         digest = extra[str(Path(control_feedback))]
@@ -4290,7 +4357,7 @@ def _install_control_feedback(directory, record):
 
 def _rewind_target(config, record):
     """Read-only checks that the checkpoint commit exists on this job's own branch."""
-    worktree = Path(config["job_dir"]) / "worktree"
+    worktree = _job_worktree(config)
     if _text_git(worktree, "symbolic-ref", "--short", "HEAD") != config["branch"]:
         raise CheckpointInvalid("Checkpoint branch ownership changed")
     tree = record.get("candidate_tree")
@@ -4310,15 +4377,18 @@ def _rewind_worktree(config, record):
     interrupted before its edited checkpoint) and whatever a killed check or
     verification left behind. Edited and verified checkpoints seal a clean commit,
     so their candidate is restored exactly. Only files absent from the checkpoint
-    are removed; ignored files, private state and runtime caches are kept.
+    are removed; ignored files, private state and runtime caches are kept. Of a project that
+    is a directory of a larger checkout the whole checkout is returned: the checkpoint's files
+    are the directory's, and beside it the commit's alone are kept.
     """
-    worktree, tree = _rewind_target(config, record)
+    project, tree = _rewind_target(config, record)
+    worktree, within = _in_checkout(project)
     # A killed worker can leave Git's index lock; no worker runs during recovery.
     lock = worktree / _text_git(worktree, "rev-parse", "--git-path", "index.lock")
     lock.unlink(missing_ok=True)
     _git(worktree, "reset", "--quiet", "--hard", tree["head"])
     empty_submodules(worktree)  # Git lists nothing that lies in a submodule's directory, so no line below sees it
-    kept = set(tree["files"])
+    kept = {os.path.normpath(os.path.join(within, name)) for name in tree["files"]}
     names = _git(worktree, "ls-files", "--others", "--exclude-standard", "-z").stdout.decode().split("\0")
     for name in filter(None, names):
         if name in kept or _private_or_cache(name):
@@ -4402,7 +4472,9 @@ def _rewind_original(root, commit):
     going to remove, and every later use of the original refused it for good. What ran on the
     changed tree was never kept: its seal is checked before an original is used, and a capture
     or a comparison during which it changed keeps nothing (baseline_guard). Ignored files (a
-    preparation's build outputs) stay; a baseline that observed others is not reused (the guard)."""
+    preparation's build outputs) stay; a baseline that observed others is not reused (the guard).
+    Where ``root`` is a project's directory of a larger checkout, the whole checkout is returned."""
+    root = worktree_of(root)
     lock = root / _text_git(root, "rev-parse", "--git-path", "index.lock")
     lock.unlink(missing_ok=True)  # a killed worker can leave Git's index lock; no worker runs now
     _git(root, "reset", "--quiet", "--hard", commit)
@@ -4427,7 +4499,7 @@ def _validate_checkpoint(config):
 def _validate_candidate(config, record):
     """The original source, candidate, author output and evidence still match ``record``."""
     directory = Path(config["job_dir"])
-    worktree, authoring = directory / "worktree", directory / "authoring"
+    worktree, authoring = _job_worktree(config), directory / "authoring"
     _original(config)
     tree = _candidate_tree(worktree)
     if tree != record["candidate_tree"]:
@@ -5301,7 +5373,7 @@ def _repair_decision(config, plan, report, candidate_passed, installation, attem
 
 
 def _installation_binding(config, attempt):
-    worktree = Path(config["job_dir"]) / "worktree"
+    worktree = _job_worktree(config)
     return {
         "job_id": config["job_id"], "attempt": attempt,
         "candidate_tree_sha256": records.digest(_candidate_tree(worktree)),
@@ -5404,7 +5476,7 @@ def _load_installation(config, attempt):
     if installation.get("execution_binding") != _installation_binding(config, attempt):
         raise ValueError("Installation evidence belongs to a different candidate, attempt or owner configuration")
     if config.get("installation_checks"):
-        current = workflow._identity(Path(config["job_dir"]) / "worktree")
+        current = workflow._identity(_job_worktree(config))
         if installation.get("operation") != "installation_check" or any(
             installation.get(key) != current[key]
             for key in ("repository_id", "candidate_source_sha256", "candidate_contract_sha256", "git_head")
@@ -5450,7 +5522,7 @@ def installing_message(checks):
 
 def _installation_phase(config, attempt):
     directory = Path(config["job_dir"])
-    worktree = directory / "worktree"
+    worktree = _job_worktree(config)
     binding = _installation_binding(config, attempt)
     checks = config.get("installation_checks", [])
     if checks:
@@ -5572,7 +5644,7 @@ def _deliver_report_site(config, report, installation, mapping_attempt=None, str
         else:
             # What the delivery's size is without comments and docstrings (deliver wrote it just before): numbers.
             quality = _read(directory / "code-quality.json") if (directory / "code-quality.json").is_file() else None
-            receipt = write_report_site(directory / "worktree", report, site, installation=installed, mapping=mapping,
+            receipt = write_report_site(_job_worktree(config), report, site, installation=installed, mapping=mapping,
                                         source_reference=referenced, quality=quality, left_out=left,
                                         assertion_values=told, draft=draft, structure_index=indexed)
         _save(directory / "report-site.json", {**receipt, "evidence_sha256": identity,
@@ -5798,15 +5870,20 @@ def _unresolved_record(config, failures, attempt, stop_reason):
 
 def _keep_candidate(config, checkpoint, tree, attempt_dir, step):
     """After checks ran: remove only the untracked files they added (noted privately); any other
-    change to the committed candidate refuses verification, which a resume would only repeat."""
-    worktree = Path(config["job_dir"]) / "worktree"
+    change to the committed candidate refuses verification, which a resume would only repeat. Of a
+    project that is a directory of a larger checkout: also the ones they added beside the directory
+    (a check that runs unconfined can), which ``tracked_clean`` alone says."""
+    worktree = _job_worktree(config)
     after = _candidate_tree(worktree)
     added = set(after["files"]) - set(tree["files"])
-    if added and {**after, "files": {key: value for key, value in after["files"].items() if key not in added}} == tree:
+    top, within = _in_checkout(worktree)
+    beside = _added_beside(top, within)
+    if (added or beside) and {**after, "files": {key: value for key, value in after["files"].items() if key not in added},
+                              **({"tracked_clean": _tracked_clean(top)} if beside else {})} == tree:
         _rewind_worktree(config, checkpoint)
         path, key = attempt_dir / "warnings.json", "untracked_files_removed_after_" + step.replace(" ", "_")
         warnings = _read(path) if path.is_file() else {}
-        _save(path, {**warnings, key: warnings.get(key, 0) + len(added)})
+        _save(path, {**warnings, key: warnings.get(key, 0) + len(added) + len(beside)})
     if _candidate_tree(worktree) != tree:
         raise CandidateChangedByChecks(step.capitalize() + " changed source, tests, dependencies, resources or HEAD;"
                                        " verification refused")
@@ -6666,7 +6743,8 @@ def _freeze_designed_tests(config, plan, baseline, worktree, job_dir, *, leaves=
                                                        scenario_leaves=wide,
                                                        # In a job whose selection removes source: the accepted files are
                                                        # tried without the removed capabilities too (None otherwise).
-                                                       scope=_scope_trial(job_dir, plan, worktree),
+                                                       scope=_scope_trial(job_dir, plan, worktree,
+                                                                          config.get("project_subdir", "")),
                                                        # What that tree leaves out, as the job recorded it: the
                                                        # capabilities a designer is told the job leaves out.
                                                        **_scope_removed(job_dir, plan),
@@ -6964,7 +7042,7 @@ def _scope_removed(job_dir, plan):
     return {"removed": {key: lists.get(key) or {} for key in ("source", "resources")}} if known else {}
 
 
-def _scope_trial(job_dir, plan, original):
+def _scope_trial(job_dir, plan, original, project_subdir=""):
     """What a design of the job tries its accepted files with (leaf_test_design.design_tests'
     ``scope``), or None: the job has no scope baseline tree for ``plan`` (its selection removes no
     source, a fixed job, a tree that could not be built or prepared, one of another commit).
@@ -6986,7 +7064,7 @@ def _scope_trial(job_dir, plan, original):
     to take out a dependency it does not have. The files stand in the original's worktree for
     that run only (SCOPE_CONTROL names them meanwhile: _scope_control_left)."""
     from . import scope_baseline as scoping
-    job_dir, tree = Path(job_dir), Path(job_dir) / scoping.TREE
+    job_dir, tree = Path(job_dir), Path(job_dir) / scoping.TREE / project_subdir
     _scope_control_left(job_dir, original)  # of a control run whose worker was killed
     record = scoping.load(job_dir)
     last = ((record or {}).get("runs") or [{}])[-1]
@@ -9116,7 +9194,8 @@ def _export_delivery(config, commit, status):
     into place; the private export.json records it (or the failure, which never changes the
     job status). Nothing is pushed or made public.
     """
-    job_dir, root = Path(config["job_dir"]), Path(config["root"])
+    # The whole repository, also of a project that is a directory of it: the copy lies beside its top.
+    job_dir, root = Path(config["job_dir"]), checkout_of(config["root"], config.get("project_subdir"))
     record_path = job_dir / "export.json"
     if record_path.is_file() and _read(record_path).get("status") == "saved":
         return  # Re-delivery and resume keep the one export.

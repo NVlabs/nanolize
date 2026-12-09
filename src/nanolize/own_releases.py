@@ -1060,7 +1060,7 @@ class _Original:
             return False
         from .repository import GitTimeout, run_git
         try:
-            shown = run_git(self.root, "show", str(self.commit) + ":" + name)
+            shown = run_git(self.root, "show", str(self.commit) + ":./" + name)  # a path from the root, as the names are
         except (OSError, GitTimeout):
             return False
         if shown.returncode != 0 or shown.stdout is None or len(shown.stdout) > MAX_AUTHORED_BYTES:

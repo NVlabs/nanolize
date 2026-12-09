@@ -19,13 +19,16 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
+import textwrap
 import unittest
 from unittest import mock
 
-from nanolize import execution, failure_digest, git_view, leaf_test_design, repository, rewrite, workflow
+from nanolize import (check_sandbox, codex_boundary, confinement, execution, failure_digest, git_view, leaf_test_design,
+                      repository, rewrite, verification, workflow)
 from nanolize.job_tools import deliver
 from nanolize.repository import git_directory, run_git
 
@@ -189,6 +192,246 @@ class JobTreeTests(Scene):
         self.assertEqual(git_directory(tree), self.owner / ".git" / "worktrees" / "worktree1")
         self.own_repository(tree)
         self.assertEqual(execution._candidate_tree(tree)["head"], self.head)
+        self.untouched()
+
+
+class ProjectDirectoryTests(Scene):
+    """The project is a directory of the owner's checkout (packages/demo): the job's worktree is a
+    worktree of the whole checkout, and Git runs in the project's directory of it."""
+
+    def setUp(self):
+        super().setUp()
+        (self.owner / "packages" / "demo").mkdir(parents=True)
+        (self.owner / "packages" / "demo" / "part.py").write_text("PART = 1\n")
+        self.git(self.owner, "add", "-A")
+        self.git(self.owner, "commit", "--quiet", "-m", "a package")
+        self.head = self.git(self.owner, "rev-parse", "HEAD")
+        self.git(self.tree, "reset", "--quiet", "--hard", self.head)
+        # The job's record, as its controller writes it: the reviewed directory and its path in the checkout.
+        self.config = {**self.config, "root": str(self.owner / "packages" / "demo"), "project_subdir": "packages/demo/"}
+        (self.job / "config.json").write_text(json.dumps(self.config))
+        self.project = self.tree / "packages" / "demo"
+        self.listed = self.owner / ".git" / "worktrees" / "worktree"
+
+    def own_repository_beside(self):
+        """What code that writes the worktree can make there: a repository beside the project's
+        directory that lists the directory as its worktree, with settings of its own, and the
+        ``.git`` entry in the directory that points to it."""
+        store = self.tree / "packages" / "demo.git"
+        self.git(self.top, "init", "--quiet", "--bare", str(store))
+        with (store / "config").open("a") as stream:
+            stream.write(self.settings())
+        listed = store / "worktrees" / "demo"
+        listed.mkdir(parents=True, exist_ok=True)
+        (listed / "gitdir").write_text(str(self.project / ".git") + "\n")
+        (listed / "commondir").write_text("../..\n")
+        (listed / "HEAD").write_text(self.head + "\n")
+        (self.project / ".git").write_text("gitdir: %s\n" % listed)
+        (self.project / ".gitattributes").write_text("* filter=own\n")
+        return listed
+
+    def test_git_runs_in_the_projects_directory_with_the_git_directory_of_the_worktree_it_lies_in(self):
+        self.assertEqual(repository._job_repository(self.tree), self.owner / ".git")  # the checkout, not the directory
+        self.assertEqual((git_directory(self.project), repository.worktree_of(self.project)), (self.listed, self.tree))
+        self.assertEqual((git_directory(self.tree), repository.worktree_of(self.tree)), (self.listed, self.tree))
+        self.assertTrue(repository.made_by_nanolize(self.project))
+        self.assertEqual(execution._text_git(self.project, "rev-parse", "--show-toplevel"), str(self.tree))
+        self.assertEqual(execution._text_git(self.project, "rev-parse", "--show-prefix"), "packages/demo/")
+        # A path is one from the directory, as in any directory of a checkout.
+        self.assertEqual(execution._text_git(self.project, "ls-files"), "part.py")
+        self.assertEqual(execution._candidate_tree(self.project)["files"].keys(), {"part.py"})
+        # The owner's own directory is run as before: no repository outside it names it.
+        self.assertIsNone(git_directory(self.owner / "packages" / "demo"))
+        self.assertEqual(repository.worktree_of(self.owner / "packages" / "demo"), self.owner / "packages" / "demo")
+
+    def test_a_users_repository_beside_a_directory_the_job_is_kept_in_does_not_stand_for_the_jobs_worktree(self):
+        # A bare repository with its worktree beside it, and a job of another repository kept in that worktree:
+        # Git is run in the job's worktree with the Git directory its own record names, as it was. The same
+        # repository made by nanolize (its branch) does stand for what lies in its tree.
+        theirs, store = self.top / "theirs", self.top / "theirs.git"
+        self.git(self.top, "clone", "--quiet", "--bare", str(self.owner), str(store))
+        self.git(store, "worktree", "add", "--quiet", "--detach", str(theirs), self.head)
+        job = theirs / "state" / "jobs" / "job-2"
+        job.mkdir(parents=True)
+        (job / "config.json").write_text(json.dumps({**self.config, "job_dir": str(job), "branch": "nanolize/job-2"}))
+        self.git(self.owner, "worktree", "add", "--quiet", "-b", "nanolize/job-2", str(job / "worktree"), self.head)
+        project, listed = job / "worktree" / "packages" / "demo", self.owner / ".git" / "worktrees" / "worktree1"
+        self.assertEqual(git_directory(theirs), store / "worktrees" / "theirs")  # the user's checkout itself, as before
+        for tree in (job / "worktree", project):
+            self.assertEqual((git_directory(tree), repository.worktree_of(tree)), (listed, job / "worktree"))
+        self.assertIsNone(git_directory(theirs / "packages" / "demo"))
+        (store / "HEAD").write_text("ref: refs/heads/" + repository.OWN_BRANCH + "\n")
+        self.assertEqual((git_directory(theirs / "packages" / "demo"), repository.worktree_of(theirs / "packages" / "demo")),
+                         (store / "worktrees" / "theirs", theirs))
+        # The repository itself, where it was made: a link there to one says nothing.
+        store.rename(self.top / "moved.git")
+        store.symlink_to(self.top / "moved.git")
+        self.assertIsNone(git_directory(theirs / "packages" / "demo"))
+        store.unlink()
+        (self.top / "moved.git").rename(store)
+        # What another account put above a tree (in a directory that others write) says nothing of it: neither
+        # such a repository nor a job's record. Of the tree itself both are asked as they were.
+        with mock.patch.object(os, "getuid", return_value=os.getuid() + 1):
+            for tree in (theirs / "packages" / "demo", project, self.project):
+                self.assertEqual((git_directory(tree), repository.worktree_of(tree)), (None, tree))
+            self.assertEqual((git_directory(theirs), git_directory(self.tree)), (store / "worktrees" / "theirs", self.listed))
+            # A job whose own record does not show as this account's (a file system that maps owners) is not
+            # gone on with: Git would find a repository by itself in the project's directory.
+            with self.assertRaisesRegex(RuntimeError, "^Git is not run in .*packages/demo: the job's record"):
+                execution._job_worktree(self.config)
+        self.assertEqual(execution._job_worktree(self.config), self.project)
+        # Nor does a record say anything of what lies below a directory that is not this account's, though the
+        # file is: another account can link a file of this one into a directory that others write.
+        with mock.patch.object(repository, "_mine", side_effect=lambda status: not stat.S_ISDIR(status.st_mode)):
+            self.assertEqual((git_directory(self.project), git_directory(self.tree)), (None, self.listed))
+
+    def test_what_cannot_be_asked_above_a_tree_says_nothing_of_it_and_stops_no_command(self):
+        # Before: a repository beside a directory above a tree that this account cannot look into (anyone can
+        # make one in a temporary directory), or a directory above it whose name leaves no room for ".git",
+        # raised from every Git command below it, for a project that is a whole repository too.
+        closed = repository.repository_beside(self.job)
+        closed.mkdir(mode=0)
+        self.addCleanup(closed.chmod, 0o700)
+        (self.top / "config.json").symlink_to("config.json")  # a record there that leads nowhere: not followed
+        for tree in (self.tree, self.project):
+            self.assertEqual((git_directory(tree), repository.worktree_of(tree)), (self.listed, self.tree))
+        job = self.top / ("d" * 253) / "jobs" / "job-2"
+        job.mkdir(parents=True)
+        (job / "config.json").write_text(json.dumps({**self.config, "job_dir": str(job), "branch": "nanolize/job-2"}))
+        self.git(self.owner, "worktree", "add", "--quiet", "-b", "nanolize/job-2", str(job / "worktree"), self.head)
+        project = job / "worktree" / "packages" / "demo"
+        self.assertEqual((git_directory(project), execution._text_git(project, "rev-parse", "--show-prefix")),
+                         (self.owner / ".git" / "worktrees" / "worktree1", "packages/demo/"))
+
+    def test_a_repository_made_inside_the_worktree_never_stands_for_the_worktree(self):
+        before = execution._candidate_tree(self.project)
+        for made in ("in the directory", "beside the directory", "beside it, the worktree's own entry gone"):
+            with self.subTest(made=made):
+                if made == "in the directory":
+                    self.git(self.project, "init", "--quiet")
+                    with (self.project / ".git" / "config").open("a") as stream:
+                        stream.write(self.settings())
+                    (self.project / ".gitattributes").write_text("* filter=own\n")
+                else:
+                    shutil.rmtree(self.project / ".git", ignore_errors=True)
+                    planted = self.own_repository_beside()
+                    self.assertEqual(repository._listed(self.tree / "packages" / "demo.git", self.project), planted)
+                if made.endswith("gone"):
+                    (self.tree / ".git").unlink()
+                self.assertEqual((git_directory(self.project), repository.worktree_of(self.project)),
+                                 (self.listed, self.tree))
+                after = execution._candidate_tree(self.project)
+                self.untouched()
+                self.assertEqual((after["head"], sorted(set(after["files"]) - set(before["files"]))),
+                                 (self.head, [".gitattributes"]))
+        execution._commit(self.project)
+        self.untouched()
+        # The commit is on the job's branch in the owner's repository, and holds the directory's files.
+        self.assertEqual(self.git(self.owner, "rev-parse", self.config["branch"] + "~1"), self.head)
+        self.assertEqual(self.git(self.owner, "diff", "--name-only", self.head, self.config["branch"]),
+                         "packages/demo/.gitattributes")
+
+    def test_a_check_in_the_directory_reads_the_worktree_and_writes_the_directory_alone(self):
+        if check_sandbox.program() is None:
+            self.skipTest("no usable bubblewrap on this machine")
+        reach = textwrap.dedent("""
+            import json, subprocess, sys
+            from pathlib import Path
+            def tried(action):
+                try:
+                    action()
+                    return True
+                except OSError:
+                    return False
+            job, original = sys.argv[1:]
+            print(json.dumps({
+                "read-beside": tried(lambda: Path("../../core.py").read_text()),
+                "wrote-the-directory": tried(lambda: Path("made.py").write_text("MADE = 1\\n")),
+                "wrote-beside": tried(lambda: Path("../../core.py").write_text("VALUE = 2\\n")),
+                "made-a-file-beside": tried(lambda: Path("../made.py").write_text("MADE = 1\\n")),
+                "made-a-repository-beside": tried(lambda: Path("../demo.git").mkdir()),
+                "wrote-the-worktrees-entry": tried(lambda: Path("../../.git").write_text("gitdir: /elsewhere\\n")),
+                "read-the-jobs-record": tried(lambda: Path(job, "config.json").read_text()),
+                "read-the-original": tried(lambda: Path(original, "part.py").read_text()),
+                "head": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
+                "prefix": subprocess.run(["git", "rev-parse", "--show-prefix"], capture_output=True, text=True).stdout.strip()}))
+            """)
+        check = verification._checks([{"name": "reach", "timeout": 60, "argv": [
+            sys.executable, "-B", "-c", reach, str(self.job), self.config["root"]]}])[0]
+        # What the job names as private: its state, the reviewed directory, and the Git directory of the
+        # checkout that directory lies in, which holds every file of the original.
+        private = codex_boundary.private_paths(self.config)
+        self.assertLessEqual({self.config["root"], str(self.owner / ".git")}, set(private))
+        with mock.patch.dict(os.environ, {confinement.PRIVATE: os.pathsep.join(private)}):
+            os.environ.pop(check_sandbox.SWITCH, None)
+            result = verification._run_process(self.project, check)
+        self.assertEqual(result["status"], "passed", result["stderr"])
+        self.assertEqual(json.loads(result["stdout"]), {
+            "read-beside": True, "wrote-the-directory": True, "wrote-beside": False, "made-a-file-beside": False,
+            "made-a-repository-beside": False, "wrote-the-worktrees-entry": False, "read-the-jobs-record": False,
+            "read-the-original": False, "head": self.head, "prefix": "packages/demo/"})
+        self.assertEqual(((self.tree / "core.py").read_text(), (self.project / "made.py").read_text()),
+                         ("VALUE = 1\n", "MADE = 1\n"))
+
+    def test_a_file_changed_or_added_beside_the_directory_is_seen_whatever_the_owners_settings_say(self):
+        self.git(self.owner, "config", "diff.relative", "true")  # a diff in a directory would then be of the directory alone
+        sealed = execution._candidate_tree(self.project)
+        self.assertTrue(sealed["tracked_clean"])
+        # What the checks of the directory read too: a tracked file of the checkout, and one put above them.
+        for name, before in (("core.py", "VALUE = 1\n"), ("conftest.py", None), ("packages/conftest.py", None)):
+            with self.subTest(name=name):
+                (self.tree / name).write_text("VALUE = 2\n")
+                self.assertEqual(execution._candidate_tree(self.project), {**sealed, "tracked_clean": False})
+                self.assertFalse(execution._beside_unchanged(self.project))
+                (self.tree / name).unlink() if before is None else (self.tree / name).write_text(before)
+                self.assertEqual(execution._candidate_tree(self.project), sealed)
+        # What a preparation is asked beside its own rules is the rest of the checkout alone: a tracked file of
+        # the directory that a recipe writes again is judged as in a project that is a whole repository.
+        (self.project / "part.py").write_text("PART = 2\n")
+        self.assertEqual((execution._beside_unchanged(self.project), execution._candidate_tree(self.project)["tracked_clean"]),
+                         (True, False))
+        (self.project / "part.py").write_text("PART = 1\n")
+        # A cache a test runner leaves at the top of the checkout is none of it, as in the directory.
+        (self.tree / ".pytest_cache").mkdir()
+        (self.tree / ".pytest_cache" / "README.md").write_text("cache\n")
+        (self.project / "made.py").write_text("MADE = 1\n")  # in the directory a new file is bound by name, as ever
+        after = execution._candidate_tree(self.project)
+        self.assertEqual((after["tracked_clean"], sorted(set(after["files"]) - set(sealed["files"]))), (True, ["made.py"]))
+
+    def test_a_rewind_returns_the_whole_checkout_the_directory_lies_in(self):
+        # What a stopped check left beside the directory (one that ran unconfined) would refuse the tree for
+        # good: the rewind of a candidate and of an original takes it out, with what lies in the directory.
+        sealed = execution._candidate_tree(self.project)
+        (self.project / "kept.py").write_text("KEPT = 1\n")  # a file of the checkpoint's candidate, not committed
+        kept = execution._candidate_tree(self.project)
+
+        def left():
+            (self.tree / "core.py").write_text("VALUE = 2\n")
+            (self.tree / "packages" / "left.py").write_text("LEFT = 1\n")
+            (self.project / "left.py").write_text("LEFT = 1\n")
+            (self.tree / ".pytest_cache").mkdir(exist_ok=True)
+            (self.tree / ".pytest_cache" / "README.md").write_text("cache\n")
+
+        left()
+        self.assertFalse(execution._candidate_tree(self.project)["tracked_clean"])
+        execution._rewind_worktree(self.config, {"candidate_tree": kept})
+        self.assertEqual(execution._candidate_tree(self.project), kept)
+        self.assertEqual(self.git(self.tree, "status", "--porcelain"), "?? .pytest_cache/\n?? packages/demo/kept.py".strip())
+        # After a batch of checks the files they added are taken out and counted, beside the directory (a check
+        # that ran unconfined) as in it; a tracked file they changed there refuses the candidate, as one in it.
+        (self.tree / "packages" / "left.py").write_text("LEFT = 1\n")
+        (self.project / "left.py").write_text("LEFT = 1\n")
+        execution._keep_candidate(self.config, {"candidate_tree": kept}, kept, self.job, "candidate checks")
+        self.assertEqual((execution._candidate_tree(self.project), json.loads((self.job / "warnings.json").read_text())),
+                         (kept, {"untracked_files_removed_after_candidate_checks": 2}))
+        (self.tree / "packages" / "left.py").write_text("LEFT = 1\n")
+        (self.tree / "core.py").write_text("VALUE = 2\n")
+        with self.assertRaises(execution.CandidateChangedByChecks):
+            execution._keep_candidate(self.config, {"candidate_tree": kept}, kept, self.job, "candidate checks")
+        left()
+        execution._rewind_original(self.project, self.head)
+        self.assertEqual(execution._candidate_tree(self.project), sealed)
+        self.assertEqual(self.git(self.tree, "status", "--porcelain"), "?? .pytest_cache/")
         self.untouched()
 
 

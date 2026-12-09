@@ -434,7 +434,14 @@ tree's Git directory, which every command is given outright (`--git-dir`,
 asked are ones the tree's code cannot write: the checkout the job was started
 on, which the job's record names (the job's worktree, the sealed original, a
 repair's trees), and a repository nanolize keeps beside a tree it made
-(`<tree>.git`: a tree tests are designed in is a worktree of one). Three
+(`<tree>.git`: a tree tests are designed in is a worktree of one). Where the
+project is a directory of a larger repository (`packages/demo`), those trees
+are worktrees of the whole checkout and Git runs in the project's directory of
+one, with the worktree's Git directory, so a path is one from that directory.
+The worktree is the outermost directory above the tree that such a repository
+lists (one beside a directory above the tree only where nanolize made it): a
+`.git` entry made inside a worktree, with a repository of its own beside it,
+never stands for the worktree it lies in. Three
 places hold a repository inside a tree that such code writes, and there
 nanolize runs no Git once the code has run: the build copy of an installation
 check (its `HEAD` is read as a file before and after the steps), a plain

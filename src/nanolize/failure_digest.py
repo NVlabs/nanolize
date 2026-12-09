@@ -452,12 +452,13 @@ _BYTES = "\0bytes"      # there too: {path: sha256 its file had before the check
 
 
 def _tracked(root, cache):
-    """The paths the Git index of the tree ``root`` tracks, read once; None when ``root`` is not the
-    top of a Git checkout (a private copy without its repository, an export) or Git does not answer:
+    """The paths the Git index of the tree ``root`` tracks, read once; None when ``root`` is neither
+    the top of a Git checkout nor a directory of a worktree nanolize made (a private copy without
+    its repository, an export) or Git does not answer:
     nothing is known of what was committed then, and the other rules alone decide."""
     if _TRACKED in cache:
         return cache[_TRACKED]
-    from .repository import committed, run_git
+    from .repository import committed, git_directory, run_git
     # A plain export nanolize committed itself holds its repository in the tree, where the checks
     # write: what it tracks was read when it was committed, and Git is not asked there again.
     cache[_TRACKED] = found = committed(root)
@@ -465,7 +466,8 @@ def _tracked(root, cache):
         return found
     try:
         top = run_git(Path(root), "rev-parse", "--show-toplevel", timeout=30)
-        if top.returncode == 0 and os.path.realpath(os.fsdecode(top.stdout).strip()) == os.path.realpath(root):
+        if top.returncode == 0 and (os.path.realpath(os.fsdecode(top.stdout).strip()) == os.path.realpath(root)
+                                    or git_directory(root) is not None):
             listed = run_git(Path(root), "ls-files", "-z", timeout=60)
             if listed.returncode == 0:
                 found = {name.decode("utf-8", "surrogateescape") for name in listed.stdout.split(b"\0") if name}

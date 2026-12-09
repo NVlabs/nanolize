@@ -584,6 +584,22 @@ there (packing, pruning, expiring reflogs, dropping worktrees whose folders are 
 the job removes a worktree of its own by its path, never by `git worktree prune`
 (docs/graph-rewrite.md, "What those commands leave to the repository's owner").
 
+Where the reviewed project is a directory of a larger repository (`packages/demo`), each is a
+worktree of the whole checkout, and the job's record names the directory's path in it
+(`project_subdir`). The job plans, writes, checks and binds in that directory of each worktree
+(`worktree/packages/demo`), by the project's own paths, as it does in the worktree of a project
+that is a whole repository; what it commits changes that directory alone, and beside it no
+tracked file of the checkout may differ from the commit and no file may be added that Git does
+not ignore. A check reads the rest of the checkout, which a package of a workspace needs, and
+writes the project's directory alone. The checks of a baseline and of a comparison run one
+after another in the worktree and in no copy of it (a copy of the directory alone would lack
+the rest of the checkout), so the baseline asks no output check whether its output depends on
+its tree (`tree_not_asked`). The trees that are written out for one purpose hold the directory
+alone (a designed test's knockout, a performance comparison, the replay of the original's
+tests, the probe of the carried imports): a check that needs a file beside the directory finds
+none there. The delivered commit is saved as the whole repository, beside its top and under its
+name.
+
 - `create_workspace` creates `worktree` on the job's branch (the candidate) and
   `original-worktree`, detached at the reviewed commit. The contract is planned on the original
   (`plan.json`'s root is the original worktree), the readiness audit reads the original (an

@@ -492,9 +492,10 @@ def fork(job_dir, output=None):
         ex._git(Path(config["root"]), "worktree", "add", "--quiet", "--detach", str(output / ORIGINAL),
                 original["commit"])
     for tree in ("worktree", ORIGINAL):
-        private = source / tree / ".nanolize"  # the frozen original baselines live here
+        private = ex._project_path(config, source / tree) / ".nanolize"  # the frozen original baselines live here
         if private.is_dir() and (output / tree).is_dir():
-            shutil.copytree(private, output / tree / ".nanolize", symlinks=True)
+            # (the fork's own record names it only below: its directory of the project is not asked of yet)
+            shutil.copytree(private, output / tree / config.get("project_subdir", "") / ".nanolize", symlinks=True)
     old, new = str(source), str(output)
     from .capability_verification import relocate_baseline
     single = (output / "baseline.json").is_file()  # a job with one worktree has one baseline
@@ -579,7 +580,7 @@ def _reseal(config):
     record = ex._read(directory / "checkpoint.json")
     record["frozen_hashes"] = ex._file_hashes(record["frozen_hashes"])
     record["artifact_hashes"] = ex._file_hashes(record["artifact_hashes"])
-    if ex._candidate_tree(directory / "worktree") != record["candidate_tree"]:
+    if ex._candidate_tree(ex._job_worktree(config)) != record["candidate_tree"]:
         raise ValueError("The forked worktree does not reproduce the checkpoint's candidate")
     name = str(record["attempt"]) + "-" + record["phase"] + ".json"
     ex._save(directory / "checkpoints" / name, record)

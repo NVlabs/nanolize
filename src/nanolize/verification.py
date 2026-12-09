@@ -1895,6 +1895,10 @@ def _in_copies(root: Path, checks: list[dict], workers: int, *, each=None, watch
     that ran it (_run_checks_here counts the batch's progress with it)."""
     import queue
     from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
+    from .repository import worktree_of
+    # A package-only copy would lose the workspace files and Git view of its managed checkout.
+    if worktree_of(root) != Path(root).resolve():
+        return {}
     stop, trees, ready, listed = threading.Event(), queue.SimpleQueue(), [None], {}
     held, places = {}, {} if places is None else places  # copy -> what watch measured there at the start;
     #                                                       check name -> the copy it ran in
