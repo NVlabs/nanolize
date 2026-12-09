@@ -8,5 +8,5 @@ recursive-include scripts *.py
 recursive-include docs *.md *.png *.html *.json *.gif
 recursive-include examples *.py *.md *.json *.jsonl *.yaml *.cpp *.h *.sh *.mjs
 include SECURITY.md
-recursive-include .agents *.json
+include .agents/plugins/marketplace.json
 recursive-include tests *.py *.cjs *.mjs *.json
