@@ -84,7 +84,7 @@ def _cycles(snapshot):
 
 def coverage_limitations(suffixes, unmeasured=(), imports_read=()):
     """Limitations naming the source suffixes static analysis does not parse (only Python is) and
-    the directories a snapshot leaves out by design (repository.UNMEASURED_DIRS). ``imports_read``:
+    the directories the snapshot reports as left out. ``imports_read``:
     the suffixes of the TypeScript and JavaScript files whose imports a discovery read
     (capabilities._es_table), which ``suffixes`` then names only for files it did not read."""
     unsupported, notes = sorted(set(suffixes) - {".py", ".pyi"}), []

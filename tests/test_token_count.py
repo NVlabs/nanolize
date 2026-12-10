@@ -90,6 +90,39 @@ class TokenCountTests(Offline):
         self.assertEqual({counted["files"][name]["category"] for name in ("README.md", "Makefile", "pkg/table.json")},
                          {"configuration"})
 
+    def test_tracked_files_in_skipped_directories_make_the_size_a_subtotal(self):
+        root = self.top / "tracked"
+        write(root, {"pkg/core.py": CORE, "pkg/vendor/lib.py": CORE,
+                     ".nanolize/private.py": CORE, "other/venv/local.py": CORE})
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "add", "-f", "pkg/core.py", "pkg/vendor/lib.py", ".nanolize/private.py"],
+                       cwd=root, check=True, capture_output=True)
+        before = code_size.measure_code_size(root)
+        self.assertEqual((before["complete"], before["total_tokens"]), (True, 11))
+
+        (root / "pkg/venv").mkdir()
+        subprocess.run(["git", "mv", "pkg/core.py", "pkg/venv/core.py"],
+                       cwd=root, check=True, capture_output=True)
+        snapshot = repository.collect_snapshot(root)
+        measured = code_size.measure_code_size(root, snapshot=snapshot)
+        self.assertEqual(snapshot["unmeasured"], ["pkg/vendor/", "pkg/venv/"])
+        self.assertEqual(snapshot["files"], {})
+        self.assertEqual((measured["complete"], measured["total_tokens"]), (False, 0))
+        self.assertEqual(measured["warnings"], ["Tracked files omitted from token measurement: pkg/venv/"])
+
+    def test_known_output_directories_cannot_fill_the_omission_preview(self):
+        root = self.top / "tracked"
+        files = {f"app{index:02d}/build/generated.py": CORE for index in range(20)}
+        files["z/venv/source.py"] = CORE
+        write(root, files)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "add", "-f", "."], cwd=root, check=True, capture_output=True)
+        snapshot = repository.collect_snapshot(root)
+        self.assertEqual(len(snapshot["unmeasured"]), 20)
+        self.assertIn("z/venv/", snapshot["unmeasured"])
+        measured = code_size.measure_code_size(root, snapshot=snapshot)
+        self.assertEqual(measured["warnings"], ["Tracked files omitted from token measurement: z/venv/"])
+
     def test_an_authors_count_is_the_size_the_job_measures_after_integration(self):
         # The original as a job froze it: production code, a test, a document and a launcher file.
         original = self.top / "original"

@@ -1506,7 +1506,7 @@ def collect_snapshot(
                 and not any(is_skipped_dir(part) for part in PurePosixPath(target).parts)
                 and (listed is None or any(name.startswith(below) for name in listed)))
 
-    gitlinks, submodules = {}, {}
+    gitlinks, submodules, tracked = {}, {}, set()
     if unasked is not None:
         # Not walked as a plain folder either: whether Git holds these files is what was asked.
         found("unlisted", unasked + ", so it is not known whether this directory is a Git repository and no file "
@@ -1531,6 +1531,7 @@ def collect_snapshot(
         candidates = sorted(set(raw.split("\0")) - {""})
         for record in filter(None, staged.split("\0")):
             meta, _, name = record.partition("\t")
+            tracked.add(name)
             if meta.startswith("160000 "):
                 gitlinks[name] = meta.split()[1]
     else:
@@ -1617,8 +1618,11 @@ def collect_snapshot(
                         }[state], rel, "other")
             continue
         if skipped is not None:
-            if parts[skipped] in UNMEASURED_DIRS and skipped < len(parts) - 1:
-                unmeasured.add("/".join(parts[:skipped + 1]) + "/")
+            if skipped < len(parts) - 1:
+                directory = parts[skipped]
+                private = any(part == ".git" or is_private_state(part) for part in parts)
+                if directory in UNMEASURED_DIRS or (rel in tracked and not private):
+                    unmeasured.add("/".join(parts[:skipped + 1]) + "/")
             continue
         path = root / rel
         kind = classify(rel)
@@ -1747,8 +1751,8 @@ def collect_snapshot(
         "findings": findings,
         "notes": notes,
         "notes_total": sum(not finding["blocking"] for finding in findings),
-        # Left out by design, so a limitation (analysis.coverage_limitations), not an inventory warning.
-        "unmeasured": sorted(unmeasured)[:20],
+        # Keep newly surfaced tracked omissions visible even when known output directories fill the list.
+        "unmeasured": sorted(sorted(unmeasured, key=lambda name: (PurePosixPath(name).name in UNMEASURED_DIRS, name))[:20]),
         # The submodules that were not fetched, each with the commit it is pinned at: entries of the commit
         # that are no files of the snapshot (the key is absent where there is none).
         **({"submodules": dict(sorted(submodules.items()))} if submodules else {}),
