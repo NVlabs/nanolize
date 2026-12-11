@@ -10,6 +10,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import stat
 import subprocess
 import sys
@@ -47,7 +48,7 @@ def extract_plugin(archive_path, destination):
                 raise ValueError("Plugin contains an unsafe or duplicate archive path")
             names.add(name)
             canonical_names.add(canonical)
-        required = {".antigravity-plugin/plugin.json", "mcp_config.json",
+        required = {".agents/plugins/marketplace.json", ".antigravity-plugin/plugin.json", "mcp_config.json",
                     "package.json", ".pi/extensions/nanolize.ts",
                     ".codex-plugin/plugin.json", ".codex-plugin/mcp.json",
                     ".claude-plugin/plugin.json", "skills/simplify-code/SKILL.md",
@@ -57,7 +58,41 @@ def extract_plugin(archive_path, destination):
         if archive.testzip() is not None:
             raise ValueError("Plugin archive CRC validation failed")
         archive.extractall(destination)
+    check_plugin_links(destination)
     return names
+
+
+_MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
+
+
+def check_plugin_links(unpacked):
+    """Verify relative Markdown links in packaged skills and docs resolve inside the plugin."""
+    root = Path(unpacked).resolve()
+    missing = []
+    for folder, skip_src in (("skills", False), ("docs", True)):
+        base = root / folder
+        if not base.is_dir():
+            continue
+        for md in sorted(base.rglob("*.md")):
+            for match in _MARKDOWN_LINK.finditer(md.read_text(encoding="utf-8")):
+                raw = match.group(1).strip()
+                if raw.startswith("<") and raw.endswith(">"):
+                    raw = raw[1:-1].strip()
+                target = raw.split("#", 1)[0].split("?", 1)[0].strip()
+                if not target or "://" in target or target.startswith(("/", "mailto:", "data:")):
+                    continue
+                resolved = (md.parent / target).resolve()
+                if not resolved.is_relative_to(root):
+                    missing.append((md.relative_to(root).as_posix(), target))
+                    continue
+                rel = resolved.relative_to(root).as_posix()
+                if skip_src and (rel == "src" or rel.startswith("src/")):
+                    continue
+                if not resolved.exists():
+                    missing.append((md.relative_to(root).as_posix(), target))
+    if missing:
+        sample = ", ".join(f"{src} -> {dst}" for src, dst in missing[:5])
+        raise ValueError(f"Plugin archive has {len(missing)} broken relative Markdown link(s): {sample}")
 
 
 def clean_environment(python):
