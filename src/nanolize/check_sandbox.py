@@ -95,6 +95,7 @@ import time
 import uuid
 
 from . import confinement, dependencies, git_view, runtime_guard
+from .repository import git_worktree
 
 SANDBOX = "bwrap"
 SWITCH = "NANOLIZE_CHECK_SANDBOX"
@@ -620,6 +621,7 @@ def confine(root, check, env, writable=(), borrowed=None):
     if found is None:
         return _unconfined(root, check, env, caches, now)
     root = confinement.real(root)
+    checkout = git_worktree(root)
     launched = _launched(check, env, root)
     # What the job named as private, in the environment its checks are started from: a worker's own, or
     # the one a tool called by hand runs its checks in (runtime_guard.inherited).
@@ -640,7 +642,7 @@ def confine(root, check, env, writable=(), borrowed=None):
               if confinement.under(path, temporary) is not None]
     caches = _declared(caches, [*hidden, root, *shown], temporary)
     # Of a Git repository the tree belongs to or borrows from: what a check may read of it (git_view).
-    repository, stores = git_view.binds(root, private, hidden, unseen, borrowed)
+    repository, stores = git_view.binds(checkout, private, hidden, unseen, borrowed)
     # What the check writes as its temporary files, beside the job's other trees (confinement.scratch).
     own = Path(tempfile.mkdtemp(prefix="nanolize-check-", dir=confinement.scratch()))
     (own / HOME).mkdir()
@@ -661,6 +663,8 @@ def confine(root, check, env, writable=(), borrowed=None):
             command += ["--ro-bind", os.devnull, str(path)]
     for path in sorted({*needed, *assets}, key=lambda item: (len(item.parts), str(item))):
         command += ["--ro-bind", str(path), str(path)]
+    if checkout != root:
+        command += ["--ro-bind", str(checkout), str(checkout)]
     for source, target in sorted(set(repository), key=lambda item: (len(item[1].parts), str(item[1]))):
         command += ["--ro-bind", str(source), str(target)]
     command += ["--bind", str(root), str(root)]

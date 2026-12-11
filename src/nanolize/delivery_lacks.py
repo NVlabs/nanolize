@@ -284,7 +284,7 @@ def _listed(repository, commit, deadline):
     """{path: (object id, bytes)} for the files of ``commit``. A link is listed with no size: it is
     a file at its path, and its text is a path and nothing to parse. A submodule is no file."""
     found = {}
-    for entry in _git(repository, deadline, "ls-tree", "-r", "-l", "-z", "--full-tree", commit).split(b"\0"):
+    for entry in _git(repository, deadline, "ls-tree", "-r", "-l", "-z", commit).split(b"\0"):
         meta, tab, path = entry.partition(b"\t")
         parts = meta.split()
         if tab and len(parts) == 4 and parts[1] == b"blob":

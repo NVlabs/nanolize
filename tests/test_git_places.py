@@ -25,7 +25,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from nanolize import execution, failure_digest, git_view, leaf_test_design, repository, rewrite, workflow
+from nanolize import execution, failure_digest, git_view, leaf_test_design, pair, repository, rewrite, workflow
 from nanolize.job_tools import deliver
 from nanolize.repository import git_directory, run_git
 
@@ -103,6 +103,62 @@ class JobTreeTests(Scene):
         rewrite.init_authoring_repository(authoring)
         self.assertTrue((authoring / ".git" / "HEAD").is_file())
         self.assertEqual(run_git(self.owner, "rev-parse", "HEAD").stdout.decode().strip(), self.head)
+
+    def test_a_directory_of_a_jobs_worktree_is_run_with_the_worktrees_git_directory(self):
+        # A project that is a directory of a larger repository: Git is run in that directory of the job's
+        # worktree, also where the path to it leads through a link.
+        project = self.tree / "packages" / "demo"
+        project.mkdir(parents=True)
+        (project / "module.py").write_text("VALUE = 2\n")
+        (self.top / "link").symlink_to(self.job)
+        asked = (project, self.top / "link" / "worktree" / "packages" / "demo")
+        named = self.owner / ".git" / "worktrees" / "worktree"
+        for directory in asked:
+            self.assertEqual((git_directory(directory), repository.git_worktree(directory)), (named, self.tree))
+        # What the worktree's code makes inside it counts for nothing: a repository beside the directory that
+        # lists the directory, and that the directory's own ``.git`` entry names.
+        beside = repository.repository_beside(project)
+        self.git(self.tree, "init", "--quiet", "--bare", str(beside))
+        with (beside / "config").open("a") as stream:
+            stream.write(self.settings())
+        (beside / "worktrees" / "demo").mkdir(parents=True)
+        (beside / "worktrees" / "demo" / "gitdir").write_text(str(project / ".git") + "\n")
+        (beside / "worktrees" / "demo" / "commondir").write_text("../..\n")
+        (project / ".git").write_text("gitdir: " + str(beside / "worktrees" / "demo") + "\n")
+        (project / ".gitattributes").write_text("* filter=own\n")
+        self.assertEqual(repository._shared_directory(project), beside)
+        for directory in asked:
+            self.assertEqual(git_directory(directory), named)
+            self.assertEqual(run_git(directory, "add", "--all").returncode, 0)
+        self.untouched()
+        # Nor does a link in place of the directory lead to another repository.
+        shutil.rmtree(project)
+        project.symlink_to(self.owner)
+        self.assertEqual((git_directory(project), repository.git_worktree(project)), (named, self.tree))
+
+    def test_a_repository_among_the_files_of_a_checkout_is_never_the_one_git_finds(self):
+        # What a clone can bring as plain files: a directory that is a repository itself (no ``.git``), whose
+        # settings start a program. Git takes it for the repository of every directory in it, and of itself.
+        for brought, tree in ((self.owner / "packages", self.owner / "packages" / "demo"),
+                              (self.owner / "alone", self.owner / "alone")):
+            tree.mkdir(parents=True)
+            self.git(self.owner, "init", "--quiet", "--bare", str(brought))
+            with (brought / "config").open("a") as stream:
+                stream.write(self.settings())
+            with self.assertRaisesRegex(RuntimeError, "Git is not run in"):
+                run_git(tree, "status")
+        # And one that only points at such a repository, as the Git directory of a worktree does.
+        (self.owner / "pointer").mkdir()
+        (self.owner / "pointer" / "HEAD").write_text("ref: refs/heads/main\n")
+        (self.owner / "pointer" / "commondir").write_text("../alone\n")
+        with self.assertRaisesRegex(RuntimeError, "Git is not run in"):
+            run_git(self.owner / "pointer", "status")
+        self.untouched()
+        self.assertEqual(run_git(self.owner, "rev-parse", "HEAD").stdout.decode().strip(), self.head)
+        # A directory that only has some of those names is none to Git, and Git is run in it as before.
+        (self.owner / "data" / "objects").mkdir(parents=True)
+        (self.owner / "data" / "HEAD").write_text("ref: refs/heads/main\n")
+        self.assertEqual(run_git(self.owner / "data", "rev-parse", "--show-prefix").stdout.decode().strip(), "data/")
 
     def test_a_repository_the_tree_makes_of_itself_is_not_read_when_its_state_is_read_or_committed(self):
         (self.tree / "new.py").write_text("NEW = 1\n")
@@ -214,6 +270,94 @@ class DesignerTreeTests(Scene):
         leaf_test_design._git(self.owner, "fetch", "--quiet", "--no-tags", str(repository.repository_beside(tree)),
                               "refs/heads/result:refs/heads/nanolize/contracts-1")
         self.assertEqual(self.git(self.owner, "rev-parse", "nanolize/contracts-1"), made)
+
+    def test_a_repository_beside_a_directory_of_a_checkout_is_asked_only_where_the_directory_names_it(self):
+        # What a clone can bring: a repository committed beside a directory of the checkout, which lists the
+        # directory as its worktree by a path that holds wherever the clone lies, and whose settings start a program.
+        project = self.owner / "packages" / "demo"
+        project.mkdir(parents=True)
+        brought = repository.repository_beside(project)
+        self.git(self.owner, "init", "--quiet", "--bare", str(brought))
+        with (brought / "config").open("a") as stream:
+            stream.write(self.settings())
+        (brought / "worktrees" / "demo").mkdir(parents=True)
+        (brought / "worktrees" / "demo" / "gitdir").write_text("../../../demo/.git\n")
+        for started in (lambda: git_directory(project), lambda: run_git(project, "status")):
+            with self.assertRaisesRegex(RuntimeError, "Git is not run in"):
+                started()
+        self.untouched()
+        # A tree nanolize makes inside a checkout names the repository it keeps beside it, and is run with it
+        # until the tree's code makes that entry its own: then with none, and not with the one Git would find.
+        tree = leaf_test_design._private_repository(self.owner, self.head, self.owner / "tree")
+        self.assertEqual(git_directory(tree), self.owner / "tree.git" / "worktrees" / "tree")
+        self.own_repository(tree)
+        with self.assertRaisesRegex(RuntimeError, "Git is not run in"):
+            run_git(tree, "status")
+        self.assertEqual(repository.git_worktree(tree), tree)  # where the tree lies is still said: a check runs there
+        (tree / "out").symlink_to(self.owner)  # and as it was asked for: Git is refused past a link in it too
+        with self.assertRaisesRegex(RuntimeError, "Git is not run in"):
+            run_git(repository.git_worktree(tree / "out"), "status")
+        self.untouched()
+
+    def test_a_directory_without_a_git_entry_is_never_the_repository_git_is_told_to_copy_from(self):
+        # What a clone can bring beside a directory of the checkout: a repository that lists nothing. Told to fetch
+        # or clone from the directory, Git would take that one (``<directory>.git``) for the directory's repository.
+        project = self.owner / "packages" / "demo"
+        project.mkdir(parents=True)
+        (project / "module.py").write_text("VALUE = 2\n")
+        self.git(self.owner, "clone", "--quiet", "--bare", str(self.owner), str(repository.repository_beside(project)))
+        with self.assertRaisesRegex(RuntimeError, "has no .git entry"):
+            pair.clone(project, self.head, self.top / "state")
+        # A tree tests are designed in is fetched from the checkout the directory lies in.
+        leaf_test_design._private_repository(project, self.head, self.top / "tree")
+        self.assertTrue((self.top / "tree.git" / "FETCH_HEAD").read_text().rstrip().endswith(str(self.owner)))
+        copy, _, head = workflow._installation_copy(project, self.top)  # copied as files, with no repository
+        self.assertEqual((head, (copy / "module.py").read_text()), (None, "VALUE = 2\n"))
+        # The owner's checkout is named by itself; a job's worktree by the Git directory its repository names,
+        # also once the tree's code has made the tree's ``.git`` entry its own.
+        self.assertEqual(repository.git_source(self.owner), self.owner)
+        named = git_directory(self.tree)
+        self.own_repository(self.tree)
+        self.assertEqual(repository.git_source(self.tree), named)
+
+    def test_a_directory_of_a_design_tree_is_run_with_the_repository_beside_the_tree(self):
+        package = self.owner / "packages" / "demo"
+        package.mkdir(parents=True)
+        (package / "module.py").write_text("VALUE = 2\n")
+        self.git(self.owner, "add", "-A")
+        self.git(self.owner, "commit", "--quiet", "-m", "a package")
+        head = self.git(self.owner, "rev-parse", "HEAD")
+        tree = leaf_test_design._private_repository(package, head, self.top / "tree")
+        self.assertEqual(tree, self.top / "tree" / "packages" / "demo")
+        named = self.top / "tree.git" / "worktrees" / "tree"
+        self.assertEqual((git_directory(tree), repository.git_worktree(tree)), (named, self.top / "tree"))
+        self.assertTrue(repository.made_by_nanolize(tree))
+        self.own_repository(self.top / "tree")
+        self.assertEqual(repository.collect_snapshot(tree)["git_head"], head)
+        self.untouched()
+        # Under a name nanolize does not know its trees by, the directory would be run with whatever the tree's
+        # code makes of the tree's ``.git`` entry: no such tree is handed out.
+        with self.assertRaisesRegex(RuntimeError, "A tree named candidate"):
+            leaf_test_design._private_repository(package, head, self.top / "candidate")
+
+    def test_a_repository_a_checkout_brings_beside_a_directory_above_the_project_is_never_asked(self):
+        # Under the names a design tree has had, at any branch and at the one nanolize makes its own with.
+        for name, branch in (("tree", "main"), ("original", repository.OWN_BRANCH)):
+            (self.owner / name / "demo").mkdir(parents=True)
+            brought = repository.repository_beside(self.owner / name)
+            self.git(self.owner, "init", "--quiet", "--bare", "--initial-branch=" + branch, str(brought))
+            with (brought / "config").open("a") as stream:
+                stream.write(self.settings())
+            (brought / "worktrees" / name).mkdir(parents=True)
+            (brought / "worktrees" / name / "gitdir").write_text("../../../" + name + "/.git\n")
+        # One that is not of nanolize's making is passed over, and Git finds the checkout's own repository.
+        project = self.owner / "tree" / "demo"
+        self.assertFalse(repository.made_by_nanolize(project))
+        self.assertEqual(run_git(project, "rev-parse", "--show-prefix").stdout.decode().strip(), "tree/demo/")
+        # One that says it is lists a directory that does not name it: no Git is run below that directory.
+        with self.assertRaisesRegex(RuntimeError, "Git is not run in"):
+            run_git(self.owner / "original" / "demo", "status")
+        self.untouched()
 
     def test_a_check_in_such_a_tree_is_shown_the_repository_beside_it_and_only_while_the_tree_says_so(self):
         (self.job / "design").mkdir()

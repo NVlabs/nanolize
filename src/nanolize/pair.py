@@ -302,15 +302,18 @@ def clone(root, commit, state_root):
     own (its objects copied, no hard link and no alternate to the original, no remote): the two
     jobs of a pair then hold different execution locks and run at once, and nothing the draft job
     commits is in the original. Inside the state root, which is private to every session."""
-    from .repository import run_git
+    from .repository import git_source, run_git
     root = Path(root)
+    source = git_source(root)
+    if source is None:
+        raise RuntimeError("The second clone could not be made: " + str(root) + " has no .git entry")
     target = Path(state_root) / CLONES / uuid.uuid4().hex[:12] / root.name
     target.parent.mkdir(mode=0o700, parents=True)
     try:
         # Git is started as everywhere (repository.run_git: no hooks, nothing inherited that names another
         # repository): the clone from the directory that will hold it, the rest on the clone itself.
         for step, place, arguments in (
-                ("clone", target.parent, ("clone", "--quiet", "--no-hardlinks", "--no-checkout", str(root), str(target))),
+                ("clone", target.parent, ("clone", "--quiet", "--no-hardlinks", "--no-checkout", str(source), str(target))),
                 ("checkout", target, ("checkout", "--quiet", "--detach", commit)),
                 ("remote", target, ("remote", "remove", "origin"))):
             done = run_git(place, *arguments, timeout=CLONE_SECONDS)

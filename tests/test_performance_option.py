@@ -19,6 +19,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -550,6 +551,9 @@ class ClaimTests(unittest.TestCase):
                           ("config", "user.email", "fixture@example.test"), ("add", "original", "README.md"),
                           ("commit", "--quiet", "-m", "Outer")):
             subprocess.check_output(["git", *arguments], cwd=self.base, stderr=subprocess.PIPE)
+        with self.assertRaisesRegex(ValueError, "^Execution state must be outside the original repository$"):
+            self.on(CLAIM)
+        self.state = Path(self.enterContext(tempfile.TemporaryDirectory())) / "private-state"
         built = self.on(CLAIM)  # written with the path the finder gives: relative to the reviewed directory
         self.assertEqual(performance.claims(built._config), [CLAIM])
         with self.assertRaisesRegex(ValueError, "^performance claim claim-1: source.file 'original/README.md' is no file "
