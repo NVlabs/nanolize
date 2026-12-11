@@ -572,6 +572,9 @@ success. With case reports a case of the original that is gone is a
 regression (`baseline_cases_not_executed`). A runner without case reports is
 held to the number of tests it says it ran (unittest's `Ran 935 tests`,
 recorded as `tests_ran`): fewer on the candidate is the same regression. A
+candidate's run that exits as the original's did and prints no such number
+at all, in output that was not cut, shows nothing of the original's tests:
+the check is unverified (`case_report_missing`). A
 doctest also keeps its name when its docstring is rewritten to assert
 something else, so the examples themselves are pinned
 (`nanolize/docstring_examples.py`): the baseline records a digest of the

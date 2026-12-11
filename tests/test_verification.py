@@ -610,6 +610,16 @@ class VerificationTests(unittest.TestCase):
         self.assertEqual(capability_verification.plan_digest(plan), capability_verification.plan_digest(raw))
         capability_verification._current(self.root, plan)
 
+    def test_unittest_check_missing_candidate_count_is_unverified(self):
+        # Issue #16: a candidate whose import calls sys.exit(0) exits 0 with no "Ran N tests" summary.
+        check = {"name": "unit", "argv": [sys.executable, "-m", "unittest", "tests.test_contract"], "timeout": 120}
+        baseline = self.baseline([check])
+        self.app.write_text("import sys\n\ndef read(config, key, default):\n    return None\n\nsys.exit(0)\n")
+        result = self.verify(baseline)
+        self.assertEqual(result["status"], "unverified")
+        self.assertEqual(result["checks"][0]["status"], "unverified")
+        self.assertEqual(result["checks"][0]["reason"], "case_report_missing")
+
     def test_narrow_scope_still_freezes_tests_and_dependency_inputs(self):
         (self.root / "requirements.txt").write_text("example==1\n")
         baseline = self.baseline(scope="app.py")
