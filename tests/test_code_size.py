@@ -371,6 +371,25 @@ class CodeSizeTests(unittest.TestCase):
         snapshot = collect_snapshot(self.root);snapshot.update(complete=False, warnings=["Bounded snapshot incomplete"])
         self.assertFalse(code_size.measure_code_size(self.root, snapshot=snapshot)["complete"])
 
+    def test_files_under_a_skip_named_directory_are_named_and_make_the_count_a_subtotal(self):
+        # Directories left out by design stay complete; a real package under a skip-named
+        # directory (venv here) is left out too, and the count says so instead of dropping it.
+        import subprocess
+        for name in ("vendor/lib.py", "build/gen.py"):
+            path = self.root / name;path.parent.mkdir(parents=True, exist_ok=True);path.write_text("VALUE = 1\n")
+        subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "."], check=True)
+        before = code_size.measure_code_size(self.root)
+        self.assertEqual((before["complete"], before["warnings"]), (True, []))
+        pkg = self.root / "pkg" / "venv";pkg.mkdir(parents=True)
+        (pkg / "big.py").write_text("VALUE = 1\n")
+        subprocess.run(["git", "-C", str(self.root), "add", "."], check=True)
+        value = code_size.measure_code_size(self.root)
+        self.assertFalse(value["complete"])
+        self.assertEqual(value["total_tokens"], before["total_tokens"])
+        self.assertTrue(any("pkg/venv/" in warning for warning in value["warnings"]), value["warnings"])
+        self.assertNotIn("pkg/venv/big.py", value["inventory"])
+
     def test_a_file_the_snapshot_only_hashed_is_measured_without_being_held_whole(self):
         # Review A-7: a file that is neither source, a test nor a dependency file counts nothing against the
         # snapshot's byte limit and is hashed there block by block. The measurement then read each such file

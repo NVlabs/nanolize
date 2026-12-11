@@ -50,6 +50,9 @@ SKIP_DIRS = {
 # SKIP_DIRS names that may hold real source. nanolize never inspects, measures or rewrites
 # them; a snapshot names those holding files rather than dropping them silently.
 UNMEASURED_DIRS = frozenset({"build", "dist", "env", "target", "vendor", ".next"})
+# Skip names that hold only generated caches, version control metadata or nanolize's own state:
+# nothing there is source a package could lose, so a snapshot does not name them as unmeasured.
+NOT_RECORDED_DIRS = frozenset({".git", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache"})
 SOURCE_SUFFIXES = {
     ".cu",
     ".cuh",
@@ -1702,7 +1705,10 @@ def collect_snapshot(
                         }[state], rel, "other")
             continue
         if skipped is not None:
-            if parts[skipped] in UNMEASURED_DIRS and skipped < len(parts) - 1:
+            # Every skipped directory holding tracked files is named, so a real package that happens
+            # to sit under a skip-named directory (venv, node_modules) is visible instead of silent.
+            if (skipped < len(parts) - 1 and parts[skipped] not in NOT_RECORDED_DIRS
+                    and not is_private_state(parts[skipped])):
                 unmeasured.add("/".join(parts[:skipped + 1]) + "/")
             continue
         path = root / rel
