@@ -1447,8 +1447,8 @@ UNVERIFIED_REASONS = {
         "Checks ran with a different effective PYTHONHASHSEED than their baseline results; "
         "set and ordering behavior may differ, so they were not compared."),
     "case_report_missing": (
-        "Checks whose baseline reported JUnit test cases wrote no readable report; "
-        "their cases were not compared."),
+        "Checks whose baseline reported JUnit test cases wrote no readable report, or whose baseline run "
+        "printed how many tests it ran and this run printed no such number; their cases were not compared."),
     "dependencies_lent_differently": (
         "Checks were lent their install in two ways: on one machine it was mounted at its place in the tree, "
         "on the other it was copied into the tree (the original's run or this one; each check's result says "
@@ -1597,7 +1597,11 @@ def compare_result(
         return "regressed", None
     if isinstance(expected, dict) and not isinstance(cases, dict):
         return "unverified", "case_report_missing"  # a conclusive regression above still counts
-    if type(ran[0]) is int and ran[0] > 0 and type(ran[1]) is not int and not isinstance(cases, dict):
+    if (type(ran[0]) is int and ran[0] > 0 and type(ran[1]) is not int and not isinstance(cases, dict)
+            and not current.get("output_truncated")):
+        # Without case reports: the original's runner said how many tests it ran, and this run exited as the
+        # original did without saying it (it left before its runner ran them). Nothing shows that the
+        # original's tests ran. Output that was cut holds no number either way (_tests_ran): not held to this.
         return "unverified", "case_report_missing"
     return "passed", None
 

@@ -301,6 +301,11 @@ class DiscoveredCasesTests(unittest.TestCase):
                                         (4, 3, ("regressed", "baseline_cases_not_executed"))):
             self.assertEqual(verification.compare_result(check, {**passed, "tests_ran": before}, {**passed, "tests_ran": after}),
                              expected, (before, after))
+        # A run without a number is held to the original's only where it could have printed one: not where it
+        # wrote a case report instead, and not where its output was cut (ran reads none from such output).
+        for current in ({"case_status": {"t": "passed"}}, {"output_truncated": True}):
+            self.assertEqual(verification.compare_result(check, {**passed, "tests_ran": 4}, {**passed, "tests_ran": None, **current}),
+                             ("passed", None), current)
 
     def test_the_author_is_told_which_of_its_objects_and_how_many_tests_never_a_test_name(self):
         from nanolize.repair_policy import classify_verification_failures
