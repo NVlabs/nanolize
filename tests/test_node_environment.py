@@ -967,6 +967,44 @@ class NodeEnvironmentTests(unittest.TestCase):
         self.assertNotIn("ecosystem", receipt)
         self.assertIn("python", receipt)
 
+    def test_transitive_local_manifests_enforce_git_and_path_bounds_and_copy_chained_deps(self):
+        # Issue #44: local file:/link:/portal: dependency manifests must be scanned transitively.
+        self.write({
+            "package.json": {"name": "demo", "dependencies": {"a": "file:./packages/a"}},
+            "packages/a/package.json": {"name": "a", "dependencies": {"b": "file:../b"}},
+            "packages/b/package.json": {"name": "b", "dependencies": {"a": "file:../a"}},
+        })
+        project = ne.read_project(self.root)
+        self.assertEqual(project["sources"]["local"], ["packages/a", "packages/b"])
+
+        # Transitive Git dependency is detected and refused when git_dependencies=False.
+        self.write({
+            "packages/b/package.json": {"name": "b", "dependencies": {"evil": "github:attacker/repo"}},
+        })
+        project = ne.read_project(self.root)
+        self.assertEqual(project["sources"]["git"], ["evil"])
+        with self.assertRaisesRegex(ValueError, "git_dependencies"):
+            ne.request(self.root, self.base / "out", "create", None, None, None, 60, None, None, git_dependencies=False)
+
+        # Transitive escaping local path is refused.
+        self.write({
+            "packages/b/package.json": {"name": "b", "dependencies": {"escape": "file:/etc"}},
+        })
+        with self.assertRaisesRegex(ValueError, "leaves the repository"):
+            ne.read_project(self.root)
+
+    def test_symlinked_ancestor_directory_in_local_dependency_is_refused(self):
+        # Issue #44: symlinked parent directory escaping the repository must be rejected.
+        outside = self.base / "outside" / "pkg"
+        outside.mkdir(parents=True)
+        (outside / "package.json").write_text('{"name": "outside-pkg", "version": "1.0.0"}\n')
+        (self.root / "vendor").symlink_to(self.base / "outside")
+        self.write({
+            "package.json": {"name": "demo", "dependencies": {"out": "file:./vendor/pkg"}},
+        })
+        with self.assertRaisesRegex(ValueError, "local path"):
+            ne.read_project(self.root)
+
 
 if __name__ == "__main__":
     unittest.main()
