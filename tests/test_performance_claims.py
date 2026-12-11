@@ -839,8 +839,9 @@ class HeldTests(unittest.TestCase):
                                          "core.hooksPath=" + os.devnull, "-c", "gc.auto=0", "-c", "maintenance.auto=false",
                                          "-C", str(self.root), "rev-parse", "HEAD"])
         self.assertEqual({"GIT_ALLOW_PROTOCOL", "GIT_NO_LAZY_FETCH"} & set(plain.kwargs["env"]), set())
-        # Told not to fetch: one setting more in the command and two variables more, and nothing else.
-        self.assertEqual(told.args[0], [*plain.args[0][:6], "-c", "protocol.allow=never", *plain.args[0][6:]])
+        # Told not to fetch: three settings more in the command and two variables more, and nothing else.
+        self.assertEqual(told.args[0], [*plain.args[0][:6], "-c", "protocol.allow=never", "-c", "core.alternateRefsCommand=",
+                                        "-c", "alias.remote-=", *plain.args[0][6:]])
         self.assertEqual({key: value for key, value in told.kwargs["env"].items() if plain.kwargs["env"].get(key) != value},
                          {"GIT_ALLOW_PROTOCOL": "", "GIT_NO_LAZY_FETCH": "1"})
         # The finder's and the claim check's runner is that call, and starts no Git of its own.

@@ -422,8 +422,14 @@ def run_git(root: Path, *args: str, timeout: float = 60, contained: bool = False
     knows it, protocol.allow=never, and GIT_ALLOW_PROTOCOL with no protocol in it, which Git
     takes for the whole policy and which so holds against a ``protocol.<name>.allow`` of the
     repository's configuration too (an older Git, which does not know the first, would
-    otherwise fetch). An object that is missing is then what it is: Git fails. Every other
-    caller leaves it true, and Git is run for it as it always was.
+    otherwise fetch). That older Git still starts its fetch. Every transport that has a name
+    is refused there. The one that GIT_ALLOW_PROTOCOL without a protocol in it still allows is
+    the remote helper that has no name (``git remote-``): Git has no such program, so only an
+    alias of the repository's could be one. And before the fetch reaches its transport it can
+    read the tips of the repository's alternates, with the program that
+    ``core.alternateRefsCommand`` names. The command line sets both to nothing. An object
+    that is missing is then what it is: Git fails. Every other caller leaves it true, and Git
+    is run for it as it always was.
 
     Where a repository outside ``root`` lists it as its worktree (git_directory), Git is given
     that Git directory and ``root`` as the working tree, and reads nothing the tree says of its
@@ -447,7 +453,8 @@ def run_git(root: Path, *args: str, timeout: float = 60, contained: bool = False
     place = [] if own is None else ["--git-dir", str(own), "--work-tree", str(checkout)]
     return subprocess.run(
         ["git", "--no-optional-locks", "-c", "core.fsmonitor=false",
-         "-c", "core.hooksPath=" + os.devnull, *(() if fetches else ("-c", "protocol.allow=never")),
+         "-c", "core.hooksPath=" + os.devnull,
+         *(() if fetches else ("-c", "protocol.allow=never", "-c", "core.alternateRefsCommand=", "-c", "alias.remote-=")),
          *NO_MAINTENANCE, *place, "-C", str(root), *args],
         stdout=subprocess.PIPE if output is None else output, stderr=subprocess.PIPE,
         timeout=timeout, env=environment, input=input,
