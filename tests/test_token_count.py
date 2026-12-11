@@ -90,6 +90,29 @@ class TokenCountTests(Offline):
         self.assertEqual({counted["files"][name]["category"] for name in ("README.md", "Makefile", "pkg/table.json")},
                          {"configuration"})
 
+    def test_a_skipped_directory_that_holds_tracked_files_is_named_by_the_snapshot(self):
+        root = self.top / "tracked"
+        write(root, {"pkg/venv/core.py": CORE, "pkg/vendor/lib.py": CORE,
+                     ".nanolize/private.py": CORE, "other/venv/local.py": CORE})
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "add", "-f", "pkg/venv/core.py", "pkg/vendor/lib.py", ".nanolize/private.py"],
+                       cwd=root, check=True, capture_output=True)
+        snapshot = repository.collect_snapshot(root)
+        # pkg/venv/ for its tracked file: not private state, and not other/venv/, whose file is untracked.
+        self.assertEqual(snapshot["unmeasured"], ["pkg/vendor/", "pkg/venv/"])
+        self.assertEqual(snapshot["files"], {})
+
+    def test_known_output_directories_cannot_fill_the_omission_preview(self):
+        root = self.top / "tracked"
+        files = {f"app{index:02d}/build/generated.py": CORE for index in range(20)}
+        files["z/venv/source.py"] = CORE
+        write(root, files)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True, capture_output=True)
+        subprocess.run(["git", "add", "-f", "."], cwd=root, check=True, capture_output=True)
+        snapshot = repository.collect_snapshot(root)
+        self.assertEqual(len(snapshot["unmeasured"]), 20)
+        self.assertIn("z/venv/", snapshot["unmeasured"])
+
     def test_an_authors_count_is_the_size_the_job_measures_after_integration(self):
         # The original as a job froze it: production code, a test, a document and a launcher file.
         original = self.top / "original"
