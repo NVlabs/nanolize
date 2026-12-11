@@ -338,7 +338,7 @@ def environment(state):
         return observed
     from .. import runtime_guard, verification
     from ..capability_verification import _all_checks
-    plan, worktree = state.job_dir / "plan.json", state.job_dir / "worktree"
+    plan, worktree = state.job_dir / "plan.json", ex._job_worktree(state.config)
     checks = [*(_all_checks(ex._read(plan)) if plan.is_file() else []),
               *(state.config.get("candidate_checks") or []), *(state.config.get("installation_checks") or [])]
     seen = {}
@@ -347,7 +347,7 @@ def environment(state):
     # candidate itself holds costs no question). Each is the tree's own, named by its place whatever the
     # candidate's build left there: a build that fails, or that takes a program away, changes no binding.
     from . import builds
-    held = ((state.checkpoint or {}).get("candidate_tree") or {}).get("files") or ()
+    held = ex._project_files(state.config, ((state.checkpoint or {}).get("candidate_tree") or {}).get("files")) or ()
     programs = verification.built_programs(worktree, verification.first_words(checks), known=held, there=False) \
         if builds(state.config) else None
 

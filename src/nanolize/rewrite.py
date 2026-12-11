@@ -26,9 +26,10 @@ import tomllib
 
 from . import prompts
 from .records import read_object
-from .repository import (AGENT_DIRECTORIES, DEPENDENCY_FILES, SKIP_DIRS, UNMEASURED_DIRS, classify, collected_as_test,
-                         collected_name, fingerprint, is_private_state, is_skipped_dir, pytest_collection,
-                         pytest_naming, run_git, setup_test, submodule_entries)
+from .repository import (AGENT_DIRECTORIES, DEPENDENCY_FILES, SKIP_DIRS, UNMEASURED_DIRS, classify,
+                         collected_as_test, collected_name, fingerprint, git_directory,
+                         is_private_state, is_skipped_dir, pytest_collection, pytest_naming, run_git,
+                         setup_test, submodule_entries)
 from .repository import node_packages as repository_node_packages
 from .rewrite_policy import author_budget, policy_instructions, rewrite_policy
 
@@ -1927,8 +1928,8 @@ def _original_in_place(target, protected, original):
             return False
     try:
         # Changed, missing or of another type than in the commit: all of them paths the commit has.
-        differing = run_git(target, "diff", "--name-only", "--no-renames", "--diff-filter=MDT", "-z", commit,
-                            timeout=120, contained=True)
+        differing = run_git(target, "diff", "--relative", "--name-only", "--no-renames",
+                            "--diff-filter=MDT", "-z", commit, timeout=120, contained=True)
         if differing.returncode != 0:
             return []
         names = []
@@ -1937,7 +1938,7 @@ def _original_in_place(target, protected, original):
             if (not isinstance(entry, dict) or "symlink_target" in entry or not isinstance(entry.get("sha256"), str)
                     or held(name)):
                 continue
-            committed = run_git(target, "cat-file", "blob", commit + ":" + name, timeout=120, contained=True)
+            committed = run_git(target, "cat-file", "blob", commit + ":./" + name, timeout=120, contained=True)
             if committed.returncode == 0 and fingerprint(committed.stdout) == entry["sha256"]:
                 names.append(name)
         if names:
@@ -1959,7 +1960,7 @@ def _include_ignored(target, names):
 
     Runs after copying, so original directory links are gone. Returns their paths.
     """
-    if not names or not (Path(target) / ".git").exists():
+    if not names or (not (Path(target) / ".git").exists() and git_directory(target) is None):
         return []
     checked = _git_paths(target, ["check-ignore", "--no-index", "-z", "--stdin"], names)
     if checked.returncode not in {0, 1}:

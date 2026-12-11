@@ -65,7 +65,8 @@ from .leaf_test_validity import (BREAKS_IMPORT, NOT_RUN, WITHHELD, kept_sources,
 from .leaf_test_validity import build_shells, leaf_languages, own_sources  # a leaf's own files and its language: said once, there
 from . import prompts
 from . import scenarios
-from .repository import OWN_BRANCH, collect_snapshot, git_directory, repository_beside, run_git
+from .repository import (DESIGN_TREES, OWN_BRANCH, checkout_root, collect_snapshot, git_source, git_worktree,
+                         repository_beside, run_git)
 
 MAX_TESTS = 8  # per leaf and round
 # What a designer is told after its answer (a refusal's sentence, a note) is an entry of the prompt catalog,
@@ -499,7 +500,7 @@ def design_leaf_tests(path, manifest, *, test_template, state_root, check_valida
     if accepted:
         branch = "nanolize/contracts-" + identity
         _git(tree, "update-ref", "refs/heads/result", head)
-        _git(root, "fetch", "--quiet", "--no-tags", str(repository_beside(tree)),
+        _git(root, "fetch", "--quiet", "--no-tags", str(repository_beside(git_worktree(tree))),
              "refs/heads/result:refs/heads/" + branch)
     remaining = sorted(set(why) - {test["capability"] for test in accepted if not test.get("pinned")})
     report = {"schema_version": 1, "operation": "design_leaf_tests", "base_commit": base,
@@ -3610,17 +3611,27 @@ def _private_repository(root, commit, tree):
     runs in the tree (the original's tests, designed tests) can write the tree, and Git reads a
     repository's settings before it does anything, so nanolize runs Git there only on the
     repository it finds from outside the tree (repository.run_git): never on one the tree holds."""
+    result = run_git(root, "rev-parse", "--show-prefix", timeout=120)
+    if result.returncode:
+        raise RuntimeError("Git rev-parse failed: " + result.stderr.decode("utf-8", "replace")[:500])
+    prefix = os.fsdecode(result.stdout).removesuffix("\n")
+    if prefix and tree.name not in DESIGN_TREES:  # by that name a directory of the tree finds the tree (repository.run_git)
+        raise RuntimeError("A tree named " + tree.name + " cannot hold a project that is a directory of its repository")
+    # From the caller's Git directory where a repository outside the caller's tree names it (a job's worktree).
+    source = git_source(checkout_root(root, prefix))
+    if source is None:
+        raise RuntimeError("Git fetch failed: " + str(root) + " has no .git entry")
     store = repository_beside(tree)
     store.mkdir(mode=0o700)
     # References as files, whatever the account's settings say: the branch this repository is made with is
     # read from its HEAD file (repository.made_by_nanolize).
     _git(store, "-c", "init.defaultRefFormat=files", "init", "--quiet", "--bare", "--template=",
          "--initial-branch=" + OWN_BRANCH)
-    # From the caller's Git directory where a repository outside the caller's tree names it (a job's worktree).
-    _git(store, "fetch", "--quiet", "--no-tags", str(git_directory(root) or root), commit)
-    _git(store, "worktree", "add", "--quiet", "--detach", str(tree), commit)
+    # The repository is named outright: Git is not left to find one that has no ``.git`` (repository.run_git).
+    _git(store.parent, "--git-dir=" + store.name, "fetch", "--quiet", "--no-tags", str(source), commit)
+    _git(store.parent, "--git-dir=" + store.name, "worktree", "add", "--quiet", "--detach", str(tree), commit)
     os.chmod(tree, 0o700)
-    return tree
+    return tree / prefix
 
 
 def _commit(tree, parent, tests):
@@ -4058,6 +4069,7 @@ def _restore(tree, before):
     """Make ``tree`` hold the files ``before`` (_resources) again: its tracked files as committed, and
     no untracked, non-ignored file it did not have. RuntimeError when that does not give them back."""
     from .execution import _git as git, _private_or_cache
+    tree = git_worktree(tree)  # ``before`` names the files of the whole checkout
     git(tree, "reset", "--quiet", "--hard", "HEAD")
     for name in git(tree, "ls-files", "--others", "--exclude-standard", "-z").stdout.decode().split("\0"):
         path = Path(tree) / name

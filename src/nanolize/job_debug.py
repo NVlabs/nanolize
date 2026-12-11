@@ -492,9 +492,9 @@ def fork(job_dir, output=None):
         ex._git(Path(config["root"]), "worktree", "add", "--quiet", "--detach", str(output / ORIGINAL),
                 original["commit"])
     for tree in ("worktree", ORIGINAL):
-        private = source / tree / ".nanolize"  # the frozen original baselines live here
-        if private.is_dir() and (output / tree).is_dir():
-            shutil.copytree(private, output / tree / ".nanolize", symlinks=True)
+        private = ex._project_path(config, tree) / ".nanolize"  # the frozen original baselines live here
+        if (source / private).is_dir() and (output / tree).is_dir():
+            shutil.copytree(source / private, output / private, symlinks=True)
     old, new = str(source), str(output)
     from .capability_verification import relocate_baseline
     single = (output / "baseline.json").is_file()  # a job with one worktree has one baseline

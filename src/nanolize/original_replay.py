@@ -616,7 +616,7 @@ def replay(config, plan, job_dir, candidate, record):
     its limit or what is left until then, whichever is less, and none is started after that."""
     import subprocess
 
-    from .execution import JobStopped, _deadline
+    from .execution import JobStopped, _deadline, _project_path
     chosen = settings(config)
     if chosen is None:
         return {"schema_version": 1, "status": "off"}
@@ -627,7 +627,7 @@ def replay(config, plan, job_dir, candidate, record):
     try:
         from . import confinement
         with tempfile.TemporaryDirectory(prefix="nanolize-replay-original-", dir=confinement.scratch()) as scratch:
-            original = Path(job_dir) / "original-worktree"
+            original = _project_path(config, Path(job_dir) / "original-worktree")
             if not original.is_dir():
                 from .leaf_test_design import _private_repository
                 original = _private_repository(Path(plan["root"]), plan["git_head"], Path(scratch) / "original")

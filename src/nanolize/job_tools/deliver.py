@@ -303,7 +303,7 @@ def _result_details(ctx, config, job_dir, plan, head, result, report, measured, 
     _carry_candidates(config, job_dir, plan, result)
     _untested(job_dir, plan, result, baseline)
     _edition(job_dir, plan, result)
-    _carried_imports(job_dir, plan, result)
+    _carried_imports(config, job_dir, plan, result)
     joins.delivered(config, job_dir, plan, result)
     suggest.delivered(config, job_dir, plan, result, measured, judged, ctx.state)
     _trial(config, job_dir, result)
@@ -501,7 +501,7 @@ def _trial(config, job_dir, result):
 CARRIED_IMPORTS = "carried-imports.json"  # in the job directory: the import probe of the delivered candidate's carried modules
 
 
-def _carried_imports(job_dir, plan, result):
+def _carried_imports(config, job_dir, plan, result):
     """Probe whether the carried Python modules of the delivered candidate still import beside what
     the authors wrote, held against the original (check_trial.carried_imports: a module that does
     not import in the candidate is imported the same way in the plan's commit, which the
@@ -520,7 +520,8 @@ def _carried_imports(job_dir, plan, result):
         return
     from ..check_trial import carried_imports
     try:
-        found = carried_imports(plan, Path(job_dir) / "worktree", repository=Path(job_dir) / "worktree")
+        worktree = ex._job_worktree(config)
+        found = carried_imports(plan, worktree, repository=worktree)
     except ex.WORKER_STOPS:
         raise
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError):
@@ -1189,7 +1190,8 @@ def _committed(ctx, checkpoint, candidate):
     observed, so it is an integrity error."""
     tree = checkpoint["candidate_tree"]
     commit = next(item["commit"] for item in ledger.candidates(ctx.state) if item["id"] == candidate)
-    names = ex._git(ctx.worktree, "ls-tree", "-r", "-z", "--name-only", tree["head"]).stdout.decode().split("\0")
+    names = ex._git(ctx.worktree, "ls-tree", "-r", "-z", "--full-tree", "--name-only",
+                    tree["head"]).stdout.decode().split("\0")
     if tree["head"] != commit or not tree["tracked_clean"] or set(tree["files"]) - set(names):
         raise ex.CheckpointInvalid("The job's sealed worktree is not the commit of " + candidate + "; nothing is "
                                    "delivered")

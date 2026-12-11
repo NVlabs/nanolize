@@ -2359,7 +2359,7 @@ def _on_original(repository, commit, groups, deadline):
     try:
         with tempfile.TemporaryDirectory(prefix="nanolize-carried-", dir=confinement.scratch()) as directory:
             write_commit_tree(Path(repository), commit, Path(directory) / "tree",
-                              timeout=max(1.0, deadline - time.monotonic()))
+                              timeout=max(1.0, deadline - time.monotonic()), project_only=True)
             return _import_answers(Path(directory) / "tree", groups, deadline)
     except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         if isinstance(error, WORKER_STOPS):

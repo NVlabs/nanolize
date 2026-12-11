@@ -170,7 +170,7 @@ GIT_LOCATION_VARIABLES = frozenset({
 # side: a repository lists its worktrees (``worktrees/<name>/gitdir`` holds the path of that
 # worktree's ``.git`` entry, written by Git when the worktree was added), and the entry that names
 # the tree is the tree's Git directory, which every command is then given outright. What the tree
-# says of itself is not read. The repositories asked are ones the tree's code cannot write:
+# says of itself is not what Git is given. The repositories asked are ones the tree's code cannot write:
 #
 # - the one beside the tree, ``<tree>.git`` (leaf_test_design makes a designer's tree that way);
 # - the one of the job the tree belongs to: a job's directory holds its record (config.json), which
@@ -180,16 +180,41 @@ GIT_LOCATION_VARIABLES = frozenset({
 # committed itself): there Git finds the repository in the tree. That is only ever said of a tree
 # whose repositories could be read: a record or a worktree list that is there and cannot be read
 # raises, so that no error of the file system turns into Git finding the repository by itself.
+#
+# A checkout's own files can hold a repository too, settings and all: a clone brings whatever was
+# committed. What no commit can hold is a ``.git`` entry, so that is what tells the two apart:
+#
+# - inside a checkout the place beside a directory is the checkout's own, so of a repository there
+#   that lists a tree, the tree has to say the same: its ``.git`` entry names that repository;
+# - where Git is left to find the repository, it takes the first directory from the tree upward
+#   that has a ``.git`` entry or is a repository itself (HEAD with objects and refs, or with a
+#   pointer to them: a bare one), so none of the second kind may come first (nanolize names a bare
+#   repository of its own outright).
+#
+# Where either fails, Git is not run in the tree at all.
+#
+# A tree that Git is told to copy from (clone, fetch) it takes by the tree's ``.git`` entry, else as a
+# repository itself or as the one beside it. So a tree is named to it by its Git directory, or by itself
+# where it has that entry (a checkout's own is a repository), or not at all (git_source).
 _ABSENT = (FileNotFoundError, NotADirectoryError)  # there is nothing at the path: the one failure that means "none"
 _RECORDS: dict = {}  # a job's config.json -> (what the file was when read, its repository's Git directory or None)
 _LISTED: dict = {}   # (a repository's Git directory, a tree) -> the directory of it that named the tree last time
 JOB_DEPTH = 3        # a job's trees lie at most this deep in its directory (attempts/<n>/worktree)
 
 
+def checkout_root(project, subdir):
+    """Walk back from the project by its Git-relative directory."""
+    checkout = Path(project)
+    for _ in Path(subdir).parts:
+        checkout = checkout.parent
+    return checkout
+
+
 def _shared_directory(checkout) -> Path | None:
     """The Git directory that holds the worktree list of the checkout ``checkout``: its own, or
-    the one of the repository it is itself a worktree of. Read from the checkout, so only for one
-    that no code under test writes (the checkout a job was started on). None when it has none."""
+    the one of the repository it is itself a worktree of. Read from the checkout, so Git is given it
+    only for one that no code under test writes (the checkout a job was started on); of another it is
+    only compared (git_directory). None when it has none."""
     marker = Path(checkout) / ".git"
     try:
         if marker.is_dir():
@@ -232,7 +257,8 @@ def _job_repository(tree: Path) -> Path | None:
                 data = None  # some other program's file of that name
             if (isinstance(data, dict) and isinstance(data.get("job_dir"), str)
                     and isinstance(data.get("root"), str) and os.path.realpath(data["job_dir"]) == str(directory)):
-                found = _shared_directory(data["root"])
+                checkout = checkout_root(data["root"], data.get("project_subdir", ""))
+                found = _shared_directory(checkout)
             if len(_RECORDS) > 256:
                 _RECORDS.clear()
             known = _RECORDS[str(record)] = (mark, found)
@@ -285,36 +311,89 @@ def repository_beside(tree) -> Path:
     return tree.parent / (tree.name + ".git")
 
 
-def made_by_nanolize(tree) -> bool:
-    """Whether ``tree`` is one nanolize made from a commit, and no checkout of its owner's: a
-    worktree of a job (the job's own record names its repository, which lists the tree), or the
-    worktree of a repository nanolize made beside it. A checkout can itself be a worktree of a
-    repository that lies beside it under its name with ``.git`` appended; a repository nanolize
-    makes there is told from that one by the branch it is made with (OWN_BRANCH)."""
-    own = git_directory(tree)
-    if own is None:
-        return False
-    beside = repository_beside(Path(os.path.realpath(tree)))
-    if own.parent.parent != beside:
-        return True  # named by a job's record
+def _own_branch(repository: Path) -> bool:
     try:
-        return (beside / "HEAD").read_text(encoding="utf-8", errors="replace").strip() == "ref: refs/heads/" + OWN_BRANCH
+        return (repository / "HEAD").read_text(encoding="utf-8", errors="replace").strip() == "ref: refs/heads/" + OWN_BRANCH
     except OSError:
         return False
 
 
+def made_by_nanolize(tree) -> bool:
+    """Whether ``tree`` is, or lies in, one nanolize made from a commit, and no checkout of its
+    owner's: a worktree of a job (the job's own record names its repository, which lists it), or the
+    worktree of a repository nanolize made beside it. A checkout can itself be a worktree of a
+    repository that lies beside it under its name with ``.git`` appended; a repository nanolize
+    makes there is told from that one by the branch it is made with (OWN_BRANCH)."""
+    own, checkout = _git_binding(tree)
+    beside = repository_beside(checkout)
+    return own is not None and (own.parent.parent != beside or _own_branch(beside))  # the first: named by a job's record
+
+
+JOB_WORKTREES = {"worktree", "original-worktree", "scope-baseline"}  # what nanolize calls the worktrees of a job
+DESIGN_TREES = {"tree", "original"}                                  # and the trees it makes a repository beside
+
+
+def _git_binding(tree):
+    """The Git directory of the worktree ``tree`` is or lies in, and that worktree, where a repository
+    that the worktree's code cannot write lists it (see above); else None and the tree. Above the tree
+    only a directory under a name nanolize gives a worktree is asked about (JOB_WORKTREES: the job's
+    repository; DESIGN_TREES: one nanolize made beside it), the outermost first and as the path names
+    it before as the path resolves: whatever lies inside one, a repository, a job's record or a link,
+    is its code's to make, while the owner's own checkout holds the trees of a job. Raises where the
+    repository beside the worktree may have come with a checkout and the worktree does not name it."""
+    named, tree = Path(os.path.abspath(tree)), Path(os.path.realpath(tree))
+    linked = [Path(os.path.realpath(path)) for path in reversed(named.parents)] if named != tree else []
+    for checkout in (*linked, *reversed(tree.parents), tree):
+        here, beside = checkout == tree, repository_beside(checkout)
+        for shared in (beside if (here or checkout.name in DESIGN_TREES) and _holds_repository(beside)
+                       and not beside.is_symlink() else None,
+                       _job_repository(checkout) if here or checkout.name in JOB_WORKTREES else None):
+            if shared is None or str(shared).startswith(str(checkout) + os.sep):
+                continue
+            own = _listed(shared, checkout)
+            if own is None or not here and shared == beside and not _own_branch(beside):
+                continue
+            if (shared == beside and any(os.path.lexists(above / ".git") for above in beside.parents)
+                    and _shared_directory(checkout) != beside):
+                raise RuntimeError("Git is not run in " + str(tree) + ": the repository beside " + str(checkout) +
+                                   " lies inside a checkout and lists the directory, which does not name that repository")
+            return own, checkout
+    return None, tree
+
+
 def git_directory(tree) -> Path | None:
-    """The Git directory of ``tree`` where a repository that the tree's code cannot write says the
-    tree is its worktree (see above), else None: Git then finds the repository in the tree."""
-    tree = Path(os.path.realpath(tree))
-    beside = repository_beside(tree)
-    for shared in (beside if _holds_repository(beside) and not beside.is_symlink() else None, _job_repository(tree)):
-        if shared is None or str(shared).startswith(str(tree) + os.sep):
-            continue
-        own = _listed(shared, tree)
-        if own is not None:
-            return own
-    return None
+    """The Git directory for the worktree containing ``tree``, if a repository that the tree's code
+    cannot write lists that worktree (see above). Otherwise None, so Git finds the repository itself.
+    Raises where _git_binding does."""
+    return _git_binding(tree)[0]
+
+
+def git_worktree(tree) -> Path:
+    """The checked-out tree of a managed Git workspace, even when asked from a project in it; the tree
+    as it was asked for where _git_binding raises: a check is still run in such a tree, and a Git that is
+    run on this answer is refused in turn."""
+    try:
+        return _git_binding(tree)[1]
+    except RuntimeError:
+        return Path(os.path.abspath(tree))
+
+
+def git_source(tree) -> Path | None:
+    """What names the repository of ``tree`` to a Git that copies from it (clone, fetch): its Git
+    directory (git_directory), else the tree where it has a ``.git`` entry, else None (see above)."""
+    return git_directory(tree) or (Path(tree) if os.path.lexists(Path(tree, ".git")) else None)
+
+
+def _found_by_git(tree: Path, contained: bool) -> None:
+    """Raise where Git, left to find the repository of ``tree``, would take a directory that is a
+    repository itself and has no ``.git`` entry (see above); ``contained``: it looks at the tree alone."""
+    for directory in (tree,) if contained else (tree, *tree.parents):
+        if os.path.lexists(directory / ".git"):
+            return
+        has = lambda name: os.path.lexists(directory / name)
+        if has("HEAD") and (has("commondir") or has("objects") and has("refs")):  # what Git takes for one
+            raise RuntimeError("Git is not run in " + str(tree) + ": it would take " + str(directory) +
+                               ", a repository without a .git entry, for the tree's repository")
 
 
 # What keeps a Git command from starting Git's own maintenance when it is done (``git maintenance run --auto``,
@@ -348,7 +427,8 @@ def run_git(root: Path, *args: str, timeout: float = 60, contained: bool = False
 
     Where a repository outside ``root`` lists it as its worktree (git_directory), Git is given
     that Git directory and ``root`` as the working tree, and reads nothing the tree says of its
-    repository.
+    repository. Raises where the repository Git would be run with may have come with a checkout's
+    files (see above).
 
     The repository is often the user's: a job's worktrees are worktrees of it, and what a job
     commits lies in its object store. After a commit, a merge or a fetch Git starts its own
@@ -361,8 +441,10 @@ def run_git(root: Path, *args: str, timeout: float = 60, contained: bool = False
         environment.update(GIT_NO_LAZY_FETCH="1", GIT_ALLOW_PROTOCOL="")
     if plain_words:  # for a caller that reads what Git says of a failure: in Git's own words, in no translation
         environment.update(LC_ALL="C", LANGUAGE="C")
-    own = git_directory(root)
-    place = [] if own is None else ["--git-dir", str(own), "--work-tree", os.path.realpath(root)]
+    own, checkout = _git_binding(root)
+    if own is None:
+        _found_by_git(Path(os.path.realpath(root)), contained)
+    place = [] if own is None else ["--git-dir", str(own), "--work-tree", str(checkout)]
     return subprocess.run(
         ["git", "--no-optional-locks", "-c", "core.fsmonitor=false",
          "-c", "core.hooksPath=" + os.devnull, *(() if fetches else ("-c", "protocol.allow=never")),
@@ -420,12 +502,14 @@ def _hashed(stream, link_target: str | None, size: int) -> tuple[int, str]:
 BATCH_BYTES = 32 * 1024 * 1024
 
 
-def write_commit_tree(repository: Path, commit: str, destination: Path, *, timeout: float = 120) -> None:
+def write_commit_tree(repository: Path, commit: str, destination: Path, *, timeout: float = 120,
+                      project_only: bool = False) -> None:
     """Write ``commit``'s files byte for byte under ``destination``.
 
     ``git archive`` would apply the tree's export-ignore and export-subst attributes.
     Symlinks keep their link text; a submodule is the empty directory a checkout has for one that
     was not fetched, as in an archive.
+    With ``project_only``, write paths relative to the directory ``repository`` inside the checkout.
     Each Git command is bounded by ``timeout`` seconds.
 
     No more than BATCH_BYTES of the commit's files are held in memory at once, whatever the commit
@@ -461,8 +545,9 @@ def write_commit_tree(repository: Path, commit: str, destination: Path, *, timeo
                 target.write_bytes(content)
                 target.chmod(0o755 if mode == b"100755" else 0o644)
 
+    scope = () if project_only else ("--full-tree",)
     entries = [entry.split(b"\t", 1) for entry in
-               git("ls-tree", "-r", "-l", "-z", "--full-tree", commit).split(b"\0") if entry]
+               git("ls-tree", "-r", "-l", "-z", *scope, commit).split(b"\0") if entry]
     blobs = [(meta.split()[0], meta.split()[2], int(meta.split()[3]), os.fsdecode(path)) for meta, path in entries
              if meta.split()[1] == b"blob"]
     for meta, path in entries:
