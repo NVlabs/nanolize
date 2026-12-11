@@ -1705,7 +1705,7 @@ def collect_snapshot(
         if skipped is not None:
             if skipped < len(parts) - 1:
                 directory = parts[skipped]
-                private = any(part == ".git" or is_private_state(part) for part in parts)
+                private = any(is_private_state(part) for part in parts)
                 if directory in UNMEASURED_DIRS or (rel in tracked and not private):
                     unmeasured.add("/".join(parts[:skipped + 1]) + "/")
             continue
@@ -1836,7 +1836,8 @@ def collect_snapshot(
         "findings": findings,
         "notes": notes,
         "notes_total": sum(not finding["blocking"] for finding in findings),
-        # Keep newly surfaced tracked omissions visible even when known output directories fill the list.
+        # Left out, so a limitation (analysis.coverage_limitations), not an inventory warning. At most 20:
+        # directories of other skipped names, listed for their tracked files, before those of UNMEASURED_DIRS.
         "unmeasured": sorted(sorted(unmeasured, key=lambda name: (PurePosixPath(name).name in UNMEASURED_DIRS, name))[:20]),
         # The submodules that were not fetched, each with the commit it is pinned at: entries of the commit
         # that are no files of the snapshot (the key is absent where there is none).

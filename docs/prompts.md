@@ -705,7 +705,7 @@ author.feedback.scenario.masked_difference (108 characters, 418c42281c78): In a 
 
 ### Texts in code
 
-218 texts the code itself gives this role. `nanolize prompts show author` names each one's line.
+217 texts the code itself gives this role. `nanolize prompts show author` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -875,10 +875,9 @@ rewrite.py integrate (105 characters, bff2563a63e7, also read by host): The rewr
 rewrite.py integrate (54 characters, 074e5a19b4bf): Generated destination is redirected by a symbolic link
 ````
 
-**note** (51): a remark given with a payload or a result: how to read it, what to mind.
+**note** (50): a remark given with a payload or a result: how to read it, what to mind.
 
 ````text
-code_size.py measure_code_size (49 characters, a6540bc5f75e, also read by host): Tracked files omitted from token measurement: {…}
 code_size.py measure_code_size (156 characters, ed6041226ab3, also read by host): Token measurement unavailable for {name}: more text than a measurement holds of files that are neither source, tests nor dependency files ({…} bytes in all)
 code_size.py measure_code_size (45 characters, 62b86caab86e, also read by host): Token measurement unavailable for {name}: {…}
 compiled/cpp.py _REACH (21 characters, 7717d0737298, also read by host): the verifier's macros
@@ -3153,7 +3152,7 @@ shared.candidate_defect.checks_added_files (310 characters, 63111f06c0df): the d
 
 ### Texts in code
 
-1297 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
+1296 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -3537,7 +3536,7 @@ understanding.py _prepared (27 characters, 2c4b4eef04cd): The manifest has no ch
 understanding.py bind_understanding (53 characters, 31387ff94cfe): The index relates more than %d pairs of capabilities.
 ````
 
-**note** (508): a remark given with a payload or a result: how to read it, what to mind.
+**note** (507): a remark given with a payload or a result: how to read it, what to mind.
 
 ````text
 analysis.py coverage_limitations (205 characters, 0b25e79228b5): TypeScript and JavaScript source of a Node package (a package.json above it) is read for its imports alone (static_evidence.imports, import_risks); no symbol, registration or entrypoint of it is foun…
@@ -3607,7 +3606,6 @@ check_trial.py run[limitations] (122 characters, 0a8304bf74b8): peak_rss_mb is t
 check_trial.py run[limitations] (100 characters, f0c017f3b43f): The node that ran the trial is not kept for the job: the job's first batch waits in the queue again.
 check_trial.py GUARDS (174 characters, c3c3f00e1d43): a carried module that imports in the original and no longer imports beside the rewritten code (a name it uses is gone); not a name that is still there and behaves differently
 code_size.py unmeasured_files[consequence] (223 characters, 1f88fd622794): A Submit of a review of this plan is refused while these files are in it: they are not text, or hold more text than a measurement reads, so the original's size is not known and no candidate's size co…
-code_size.py measure_code_size (49 characters, a6540bc5f75e, also read by author): Tracked files omitted from token measurement: {…}
 code_size.py measure_code_size (156 characters, ed6041226ab3, also read by author): Token measurement unavailable for {name}: more text than a measurement holds of files that are neither source, tests nor dependency files ({…} bytes in all)
 code_size.py measure_code_size (45 characters, 62b86caab86e, also read by author): Token measurement unavailable for {name}: {…}
 codegraph_tool.py REVIEW_REFUSED (259 characters, f2395309111a): A review of this checkout is refused whatever is selected, for what the index does not hold: %s. …
@@ -4523,7 +4521,7 @@ help, an event of a job's record, a job tool's summary or refusal) and otherwise
 in `src/nanolize/prompt_text_readers.py`: the file, the function or constant, where needed the dictionary key or
 the first words.
 
-Listed above are the 1605 texts a model is given to act on. Not listed, because no reader was traced for them
+Listed above are the 1604 texts a model is given to act on. Not listed, because no reader was traced for them
 one by one (and not counted here, so that this page changes only when a listed text does): texts that only report
 a state or an outcome (events, messages of results and records), messages of exceptions, what only a person reads
 (command-line help, pages, reports) and what is no reader's text (patterns, embedded programs, names). Models do
