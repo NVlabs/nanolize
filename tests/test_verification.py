@@ -544,6 +544,20 @@ class VerificationTests(unittest.TestCase):
                 issue, = [item for item in result["issues"] if item["code"] == "original_tests_changed"]
                 self.assertEqual(issue["paths"], [place])
 
+    def test_added_node_setup_or_mock_file_cannot_claim_pass(self):
+        (self.root / "package.json").write_text('{"name":"demo","version":"1.0.0"}\n')
+        baseline = self.baseline()
+        for place in ["__mocks__/app.js", "vitest.setup.ts", "jest.setup.js"]:
+            with self.subTest(place=place):
+                added = self.root / place
+                added.parent.mkdir(parents=True, exist_ok=True)
+                added.write_text("export default {};\n")
+                result = self.verify(baseline)
+                added.unlink()
+                self.assertEqual(result["status"], "unverified")
+                issue, = [item for item in result["issues"] if item["code"] == "original_tests_changed"]
+                self.assertEqual(issue["paths"], [place])
+
     def test_narrow_scope_still_freezes_tests_and_dependency_inputs(self):
         (self.root / "requirements.txt").write_text("example==1\n")
         baseline = self.baseline(scope="app.py")
