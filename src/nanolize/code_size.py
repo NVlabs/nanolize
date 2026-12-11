@@ -21,8 +21,8 @@ from importlib.metadata import version
 from importlib.resources import files
 from pathlib import Path
 
-from .repository import (MAX_MESSAGES, MAX_TOTAL_BYTES, collect_snapshot, is_source,
-                         stops_every_reader)
+from .repository import (MAX_MESSAGES, MAX_TOTAL_BYTES, UNMEASURED_DIRS, collect_snapshot, is_private_state,
+                         is_source, stops_every_reader)
 from .verification import LAUNCHER_CONFIG_NAMES, TEST_RUNNER_FILES, declared_ecosystems, verifier_file
 
 TOKENIZER = {
@@ -434,6 +434,15 @@ def measure_code_size(path, *, snapshot=None, original=None, carried=None):
     # file say nothing of bytes to count (repository.SELECTABLE): a Python file that does not parse was
     # read and is counted, and a link that leads nowhere holds none.
     warnings = [finding["message"] for finding in stops_every_reader(snapshot)][:MAX_MESSAGES]
+    # Tracked files under a skipped directory are left out of the snapshot. Those left out by
+    # design (private state, or a name in UNMEASURED_DIRS, top-level output among them) are named
+    # in the snapshot's unmeasured and stay out without a warning; under any other skipped name
+    # (venv, node_modules) the count below is a subtotal, said by the directory's name.
+    for skipped in snapshot.get("unmeasured", ()):
+        parts = skipped.strip("/").split("/")
+        if parts[-1] in UNMEASURED_DIRS or any(part == ".git" or is_private_state(part) for part in parts):
+            continue
+        warnings.append("Tracked files in " + skipped + " are not measured")
     carried = set(carried or ()) if original is None else set()
     declared = declared_ecosystems(snapshot["files"])
     room = MAX_TOTAL_BYTES  # of the text held whole of files the snapshot only hashed
