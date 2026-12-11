@@ -1273,6 +1273,8 @@ def runner_section_spans(name: str, lines: list[str]) -> list[tuple[int, int]]:
     """
     spans, start = [], None
     for index, line in enumerate(lines):
+        if index == 0:
+            line = line.removeprefix("\ufeff")
         if not line.startswith("["):
             continue
         if start is not None:
@@ -1319,7 +1321,7 @@ def test_runner_settings(name: str, data: bytes, declared=()) -> dict | None:
             return {"unparsed_sha256": digest}
         settings = {key: document[key] for key in owned if key in document}
     else:
-        lines, sections = text.splitlines(), []
+        lines, sections = text.removeprefix("\ufeff").splitlines(), []
         for start, end in runner_section_spans(name, lines):
             section = [line.rstrip() for line in lines[start:end]]
             while section and not section[-1]:
