@@ -367,7 +367,7 @@ print(sample._C.value)
         result = self.run_check("import sample\nraise AssertionError")
         self.assertEqual(result["status"], "failed", result)
         self.assertEqual(re.findall(r'File "<string>", line (\d+), in (\S+)', result["stderr"]),
-                         [("544", "<module>"), ("538", "main"), ("520", "execute_launch"), ("2", "<module>")], result["stderr"])
+                         [("547", "<module>"), ("541", "main"), ("523", "execute_launch"), ("2", "<module>")], result["stderr"])
 
     def test_isolated_and_no_site_flags_cannot_disable_the_audit(self):
         for flag in ("-I", "-S"):

@@ -2353,7 +2353,7 @@ effort_check.py <module> (30 characters, 72f650106819): Acceptance check rejecte
 **program** (1): a program handed over as a file.
 
 ````text
-effort_check.py <source> (7531 characters, e57f11e83da0): the file's whole source
+effort_check.py <source> (7645 characters, 569d9eaca6e4): the file's whole source
 ````
 
 <a id="test-designer"></a>
@@ -2790,9 +2790,9 @@ graph_contract.py STATED_ATTRIBUTE (83 characters, fde9d70a419a, also read by au
 **program** (4): a program handed over as a file.
 
 ````text
-design_static.py <source> (117073 characters, c482d1183976): the file's whole source
-design_static_es.py <source> (83565 characters, e26defa76553): the file's whole source
-es_modules.py <source> (85644 characters, bd8278ef4437): the file's whole source
+design_static.py <source> (117187 characters, f26df6bc2537): the file's whole source
+design_static_es.py <source> (83679 characters, d6d312e6041b): the file's whole source
+es_modules.py <source> (85758 characters, 68e17fff31a1): the file's whole source
 leaf_test_design.py _draft_script (866 characters, 994a2d35dbb2): #!/bin/sh # Builds one designed file of this leaf against this copy of the project and runs it, as the harness does. …
 ````
 
