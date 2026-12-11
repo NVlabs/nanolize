@@ -1595,6 +1595,8 @@ def compare_result(
         return "regressed", None
     if isinstance(expected, dict) and not isinstance(cases, dict):
         return "unverified", "case_report_missing"  # a conclusive regression above still counts
+    if type(ran[0]) is int and ran[0] > 0 and type(ran[1]) is not int and not isinstance(cases, dict):
+        return "unverified", "case_report_missing"
     return "passed", None
 
 

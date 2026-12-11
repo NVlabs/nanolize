@@ -297,7 +297,8 @@ class DiscoveredCasesTests(unittest.TestCase):
         check = {"name": "c", "compare": "exit"}
         passed = {"status": "passed", "exit_code": 0}
         for before, after, expected in ((4, 4, ("passed", None)), (4, 5, ("passed", None)), (None, 3, ("passed", None)),
-                                        (4, None, ("passed", None)), (4, 3, ("regressed", "baseline_cases_not_executed"))):
+                                        (0, None, ("passed", None)), (4, None, ("unverified", "case_report_missing")),
+                                        (4, 3, ("regressed", "baseline_cases_not_executed"))):
             self.assertEqual(verification.compare_result(check, {**passed, "tests_ran": before}, {**passed, "tests_ran": after}),
                              expected, (before, after))
 
