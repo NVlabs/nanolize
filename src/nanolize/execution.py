@@ -50,8 +50,9 @@ from .modes import normalize_mode, validate_selection
 from .effort_schema import _runner_model
 from .capabilities import (USES, _plan_from_inventory, held_findings, plan_capabilities, selection_use,
                            source_inventory, require_reviewed_understanding, unused_lines)
-from .repository import (collect_snapshot, empty_submodules, is_private_state, note_lines, run_git,
-                         stops_every_reader, submodule_entries, write_commit_tree)
+from .repository import (checkout_root, collect_snapshot, empty_submodules, git_worktree,
+                         is_private_state, note_lines, run_git, stops_every_reader, submodule_entries,
+                         write_commit_tree)
 from .viewer import write_capability_view
 from .execution_backends import (execution_backend as make_backend, normalize_backend, file_lock,
                                  process_identity, process_matches, descendant_identities, terminate_owned_processes,
@@ -1198,6 +1199,22 @@ def _text_git(root, *arguments):
     return _git(root, *arguments).stdout.decode("utf-8").strip()
 
 
+def _project_path(config, checkout):
+    return Path(checkout) / config.get("project_subdir", "")
+
+
+def _job_worktree(config):
+    return _project_path(config, Path(config["job_dir"]) / "worktree")
+
+
+def _project_files(config, files):
+    """Read a checkpoint's checkout-relative file map from the reviewed project."""
+    prefix = config.get("project_subdir")
+    if not prefix or files is None:
+        return files
+    return {name[len(prefix):]: entry for name, entry in files.items() if name.startswith(prefix)}
+
+
 def _github_branch_url(remote_url, branch):
     scp = re.fullmatch(r"(?:[^@\s]+@)?github\.com:([^\s]+)", remote_url, re.I)
     if scp:
@@ -1267,6 +1284,7 @@ def _candidate_tree(root):
     An uninitialized submodule, the empty directory every new worktree has at a
     gitlink, binds its recorded commit; a populated one is still refused.
     """
+    root = git_worktree(root)
     names, gitlinks = set(), {}
     for entry in filter(None, _git(root, "ls-files", "--stage", "-z").stdout.decode().split("\0")):
         meta, name = entry.split("\t", 1)
@@ -1300,12 +1318,13 @@ def _candidate_tree(root):
 def _original(config, taken=None):
     """Refuse a tree that is no longer the reviewed original. ``taken``: see _identity."""
     root = Path(config["root"])
+    checkout = checkout_root(root, config.get("project_subdir", ""))
     current = _identity(root, taken)
     expected = config["original"]
     if (
         current != expected
         or _git(
-            root, "diff", "--quiet", "--no-ext-diff", config["base_commit"], "--", check=False
+            checkout, "diff", "--quiet", "--no-ext-diff", config["base_commit"], "--", check=False
         ).returncode
     ):
         raise SourceVersionChanged("The reviewed source version changed")
@@ -2287,6 +2306,10 @@ class ExecutionController:
         base = _text_git(
             self.root, "rev-parse", "--verify", "--end-of-options", base_ref + "^{commit}"
         )
+        project_subdir = os.fsdecode(_git(self.root, "rev-parse", "--show-prefix").stdout).removesuffix("\n")
+        checkout = checkout_root(self.root, project_subdir)
+        if self.state_root.is_relative_to(checkout):
+            raise ValueError("Execution state must be outside the original repository")
         taken = []
         original = _identity(self.root, taken)
         # What stops every review, before anything else is read. The reasons are those of the snapshot the
@@ -2302,7 +2325,7 @@ class ExecutionController:
         self.inventory_notes = note_lines(taken[0])
         if original["head"] != base:
             raise ValueError("The original checkout must be complete and checked out at base_ref")
-        if _git(self.root, "diff", "--quiet", "--no-ext-diff", base, "--", check=False).returncode:
+        if _git(checkout, "diff", "--quiet", "--no-ext-diff", base, "--", check=False).returncode:
             raise ValueError("The original tracked checkout must be clean")
         tracked = set(_git(self.root, "ls-files", "-z").stdout.decode().split("\0"))
         supplied = _read(manifest) if isinstance(manifest, (str, Path)) else copy.deepcopy(manifest)
@@ -2372,6 +2395,8 @@ class ExecutionController:
         # objects live in, where that is not the original's own (codex_boundary.repository_of).
         from .codex_boundary import repository_of
         beside = repository_of(self.root)
+        if project_subdir:
+            beside = list(dict.fromkeys([str(checkout), *beside]))
         _max_attempts(max_attempts)
         if type(max_optimization_attempts) is not int or not 0 <= max_optimization_attempts <= 20:
             raise ValueError("max_optimization_attempts must be an integer between 0 and 20")
@@ -2396,6 +2421,7 @@ class ExecutionController:
         self._backend = make_backend(backend_config)
         self._config = {
             "root": str(self.root),
+            **({"project_subdir": project_subdir} if project_subdir else {}),
             **({"original_repository": beside} if beside else {}),
             "base_commit": base,
             "manifest": self._plan["manifest"],
@@ -4427,7 +4453,7 @@ def _validate_checkpoint(config):
 def _validate_candidate(config, record):
     """The original source, candidate, author output and evidence still match ``record``."""
     directory = Path(config["job_dir"])
-    worktree, authoring = directory / "worktree", directory / "authoring"
+    worktree, authoring = _job_worktree(config), directory / "authoring"
     _original(config)
     tree = _candidate_tree(worktree)
     if tree != record["candidate_tree"]:
@@ -5404,7 +5430,7 @@ def _load_installation(config, attempt):
     if installation.get("execution_binding") != _installation_binding(config, attempt):
         raise ValueError("Installation evidence belongs to a different candidate, attempt or owner configuration")
     if config.get("installation_checks"):
-        current = workflow._identity(Path(config["job_dir"]) / "worktree")
+        current = workflow._identity(_job_worktree(config))
         if installation.get("operation") != "installation_check" or any(
             installation.get(key) != current[key]
             for key in ("repository_id", "candidate_source_sha256", "candidate_contract_sha256", "git_head")
@@ -5450,7 +5476,7 @@ def installing_message(checks):
 
 def _installation_phase(config, attempt):
     directory = Path(config["job_dir"])
-    worktree = directory / "worktree"
+    worktree = _job_worktree(config)
     binding = _installation_binding(config, attempt)
     checks = config.get("installation_checks", [])
     if checks:
@@ -5572,7 +5598,7 @@ def _deliver_report_site(config, report, installation, mapping_attempt=None, str
         else:
             # What the delivery's size is without comments and docstrings (deliver wrote it just before): numbers.
             quality = _read(directory / "code-quality.json") if (directory / "code-quality.json").is_file() else None
-            receipt = write_report_site(directory / "worktree", report, site, installation=installed, mapping=mapping,
+            receipt = write_report_site(_job_worktree(config), report, site, installation=installed, mapping=mapping,
                                         source_reference=referenced, quality=quality, left_out=left,
                                         assertion_values=told, draft=draft, structure_index=indexed)
         _save(directory / "report-site.json", {**receipt, "evidence_sha256": identity,
@@ -6666,7 +6692,8 @@ def _freeze_designed_tests(config, plan, baseline, worktree, job_dir, *, leaves=
                                                        scenario_leaves=wide,
                                                        # In a job whose selection removes source: the accepted files are
                                                        # tried without the removed capabilities too (None otherwise).
-                                                       scope=_scope_trial(job_dir, plan, worktree),
+                                                       scope=_scope_trial(job_dir, plan, worktree,
+                                                                          config.get("project_subdir", "")),
                                                        # What that tree leaves out, as the job recorded it: the
                                                        # capabilities a designer is told the job leaves out.
                                                        **_scope_removed(job_dir, plan),
@@ -6964,7 +6991,7 @@ def _scope_removed(job_dir, plan):
     return {"removed": {key: lists.get(key) or {} for key in ("source", "resources")}} if known else {}
 
 
-def _scope_trial(job_dir, plan, original):
+def _scope_trial(job_dir, plan, original, project_subdir=""):
     """What a design of the job tries its accepted files with (leaf_test_design.design_tests'
     ``scope``), or None: the job has no scope baseline tree for ``plan`` (its selection removes no
     source, a fixed job, a tree that could not be built or prepared, one of another commit).
@@ -6986,7 +7013,7 @@ def _scope_trial(job_dir, plan, original):
     to take out a dependency it does not have. The files stand in the original's worktree for
     that run only (SCOPE_CONTROL names them meanwhile: _scope_control_left)."""
     from . import scope_baseline as scoping
-    job_dir, tree = Path(job_dir), Path(job_dir) / scoping.TREE
+    job_dir, tree = Path(job_dir), Path(job_dir) / scoping.TREE / project_subdir
     _scope_control_left(job_dir, original)  # of a control run whose worker was killed
     record = scoping.load(job_dir)
     last = ((record or {}).get("runs") or [{}])[-1]
@@ -9117,13 +9144,14 @@ def _export_delivery(config, commit, status):
     job status). Nothing is pushed or made public.
     """
     job_dir, root = Path(config["job_dir"]), Path(config["root"])
+    destination = checkout_root(root, config.get("project_subdir", "")).parent
     record_path = job_dir / "export.json"
     if record_path.is_file() and _read(record_path).get("status") == "saved":
         return  # Re-delivery and resume keep the one export.
     name = root.name + "-nanolized-" + time.strftime("%Y%m%d-%H%M%S")
-    if (root.parent / name).exists():
+    if (destination / name).exists():
         name += "-" + config["job_id"][:8]  # another delivery in the same second
-    staging = root.parent / ("." + name + ".staging-" + uuid.uuid4().hex)
+    staging = destination / ("." + name + ".staging-" + uuid.uuid4().hex)
     try:
         staging.mkdir()
         delivered = job_dir / "worktree"
@@ -9145,8 +9173,8 @@ def _export_delivery(config, commit, status):
         _git(staging, "-c", "user.name=nanolize", "-c", "user.email=nanolize@localhost", "commit", "--quiet",
              "-m", "nanolize delivery of job " + config["job_id"] + " (" + status + ")")
         exported = _text_git(staging, "rev-parse", "HEAD")
-        os.rename(staging, root.parent / name)
-        record = {"schema_version": 1, "name": name, "path": str(root.parent / name), "commit": exported,
+        os.rename(staging, destination / name)
+        record = {"schema_version": 1, "name": name, "path": str(destination / name), "commit": exported,
                   "created_at": _now(), "status": "saved", "url": None}
     except (OSError, RuntimeError, ValueError, IndexError, subprocess.SubprocessError) as error:
         if isinstance(error, WORKER_STOPS):

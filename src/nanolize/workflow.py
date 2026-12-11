@@ -20,7 +20,8 @@ import time
 
 from .capabilities import candidate_use, source_inventory
 from .records import MAX_COMPARISON_BYTES, digest, file_sha256, read_json
-from .repository import SELECTABLE, blocking, collect_snapshot, git_source, is_private_state, run_git
+from .repository import (SELECTABLE, blocking, collect_snapshot, git_source, git_worktree,
+                         is_private_state, run_git)
 from . import verification as checks_api
 
 SYSTEM_ENVIRONMENT = [
@@ -395,7 +396,12 @@ def check_installation(path, checks, output=None, python_executable=None, allow_
         raise ValueError("python_executable must identify an explicit interpreter")
     with tempfile.TemporaryDirectory(prefix="nanolize-install-") as directory:
         scratch = Path(directory)
-        copy_root, copy_binding, copy_head = _installation_copy(root, scratch)
+        checkout = git_worktree(root)
+        copy_root, copy_binding, copy_head = _installation_copy(checkout, scratch)
+        project = root.relative_to(checkout)
+        copy_project = copy_root / project
+        project_binding = {Path(name).relative_to(project).as_posix(): value
+                           for name, value in copy_binding.items() if Path(name).is_relative_to(project)}
         copy_at = _copy_head(copy_root) if copy_head else None  # before any step runs
         environment = scratch / "environment"
         executable = environment / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
@@ -415,7 +421,7 @@ def check_installation(path, checks, output=None, python_executable=None, allow_
         initial_environment = final_environment = None
         node_programs, node_before, node_after, missing = {}, {}, {}, set()
         if (created["status"] == "passed" and executable.is_file()) if uses_python else True:
-            replacements = {"repo": str(copy_root), "environment": str(environment),
+            replacements = {"repo": str(copy_project), "environment": str(environment),
                             **({"python": str(executable)} if uses_python else {})}
             expanded = []
             for declaration in declared:
@@ -480,15 +486,15 @@ def check_installation(path, checks, output=None, python_executable=None, allow_
                     from . import failure_digest
                     from .repair_policy import _text
                     errors = [error for error in failure_digest.from_output(
-                        _text(result), copy_root, began, installed=_site_directories(environment),
-                        tracked=copy_binding) if error]
+                        _text(result), copy_project, began, installed=_site_directories(environment),
+                        tracked=project_binding) if error]
                     result.pop("output_errors", None)
                     if errors:
                         result["output_errors"] = errors
                     # A step that builds, and a transform that refused a file of the copy: which file, where,
                     # and what the transform says (case_reports.asked_transform), read while the copy exists.
                     from .case_reports import asked_transform
-                    refused = asked_transform(_text(result), copy_root, began, tracked=copy_binding, output=True)
+                    refused = asked_transform(_text(result), copy_project, began, tracked=project_binding, output=True)
                     result.pop("output_transform", None)
                     if refused:
                         result["output_transform"] = refused

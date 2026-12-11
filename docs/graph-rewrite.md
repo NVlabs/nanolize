@@ -435,23 +435,27 @@ repositories asked are ones the tree's code cannot write: the checkout the
 job was started on, which the job's record names (the job's worktree, the
 sealed original, a repair's trees), and a repository nanolize keeps beside a
 tree it made (`<tree>.git`: a tree tests are designed in is a worktree of
-one). A checkout's own files can hold a repository too, since a clone brings
-whatever was committed; what no commit can hold is a `.git` entry. So a
-repository beside a tree that lies inside a checkout is asked only where the
-tree's `.git` entry names it, and where Git is left to find the repository,
-no directory that is a repository itself may come before the first `.git`
-entry on the way up; where either fails, nanolize runs no Git in the tree. A
-tree that Git is told to copy from (a clone, a fetch) is named to it by the
-Git directory a repository that is asked gives for it, or by itself where it
-has a `.git` entry; one with neither is not handed to Git. Three places hold
-a repository inside a tree that such code writes, and there nanolize runs no
-Git once the code has run: the build copy of an installation check (its
-`HEAD` is read as a file before and after the steps), a plain export a
-knockout runs in (what it tracks is read when nanolize commits it), and the
-author's workspace (its repository is read as the files it is made of; one
-that cannot be read that way, packed objects included, is made anew and the
-call rejected like one that committed). The owner's own checkout is run as
-before: only the original's code ever runs there.
+one). A project that is a directory of a larger repository is a directory of
+such a worktree: the one asked about is then the outermost directory above it
+that has a name nanolize gives a worktree and is one nanolize made, since
+whatever lies inside that one is its code's to write. A checkout's own files
+can hold a repository too, since a clone brings whatever was committed; what
+no commit can hold is a `.git` entry. So a repository beside a tree that lies
+inside a checkout is asked only where the tree's `.git` entry names it, and
+where Git is left to find the repository, no directory that is a repository
+itself may come before the first `.git` entry on the way up; where either
+fails, nanolize runs no Git in the tree. A tree that Git is told to copy from
+(a clone, a fetch) is named to it by the Git directory a repository that is
+asked gives for it, or by itself where it has a `.git` entry; one with
+neither is not handed to Git. Three places hold a repository inside a tree
+that such code writes, and there nanolize runs no Git once the code has run:
+the build copy of an installation check (its `HEAD` is read as a file before
+and after the steps), a plain export a knockout runs in (what it tracks is
+read when nanolize commits it), and the author's workspace (its repository is
+read as the files it is made of; one that cannot be read that way, packed
+objects included, is made anew and the call rejected like one that
+committed). The owner's own checkout is run as before: only the original's
+code ever runs there.
 
 **What those commands leave to the repository's owner.** A job's worktrees
 are worktrees of the checkout it was started on, and what it commits lies in

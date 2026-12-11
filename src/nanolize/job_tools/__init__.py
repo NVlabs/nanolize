@@ -423,7 +423,8 @@ class Context:
 
     @property
     def worktree(self):
-        return self.job_dir / "worktree"
+        from ..execution import _job_worktree
+        return _job_worktree(self.config)
 
     @property
     def checkpoint(self):

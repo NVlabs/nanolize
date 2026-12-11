@@ -48,6 +48,7 @@ from __future__ import annotations
 
 import ast
 import json
+import os
 import posixpath
 import re
 import shutil
@@ -1433,8 +1434,10 @@ def build(repository, commit, tree, plan, protected=()):
     ``--force``: a tree of this path that Git still lists although its folder is gone (``remove``
     could not reach Git then) is made again in its place. The path is the job's own, so no other
     worktree is at it."""
-    tree = Path(tree)
-    _git(repository, "worktree", "add", "--quiet", "--force", "--detach", str(tree), commit)
+    checkout = Path(tree)
+    prefix = os.fsdecode(_git(repository, "rev-parse", "--show-prefix").stdout).removesuffix("\n")
+    _git(repository, "worktree", "add", "--quiet", "--force", "--detach", str(checkout), commit)
+    tree = checkout / prefix
     try:
         files = [name for name in _git(tree, "ls-files", "-z").stdout.decode("utf-8", "surrogateescape").split("\0") if name]
         found, edits, report, project = strip(tree, files, plan, protected)
@@ -1448,13 +1451,13 @@ def build(repository, commit, tree, plan, protected=()):
                     parent.rmdir()
         for name, data in edits.items():
             (tree / name).write_bytes(data)
-        _git(tree, "add", "--all")
+        _git(tree, "add", "--all", "--", ".")
         if _git(tree, "diff", "--cached", "--quiet", check=False).returncode:
             _git(tree, "commit", "--quiet", "--no-verify", "-m", "Leave out what the selection removes")
         report["head"] = _git(tree, "rev-parse", "HEAD").stdout.decode().strip()
         return found, report, project
     except BaseException:
-        remove(repository, tree)
+        remove(repository, checkout)
         raise
 
 

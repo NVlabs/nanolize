@@ -722,8 +722,8 @@ def _install_controls(job_dir, plan, authoring, staging):
     unseen = [check for check in requirements["manifest"]["checks"] if check["name"] not in seen]
     if seen and unseen and (job_dir / ORIGINAL).is_dir():
         try:
-            found = inspect_check_scope(job_dir / ORIGINAL, {**requirements, "manifest": {
-                **requirements["manifest"], "checks": unseen}})
+            found = inspect_check_scope(ex._project_path(ex._read(job_dir / "config.json"), job_dir / ORIGINAL),
+                                        {**requirements, "manifest": {**requirements["manifest"], "checks": unseen}})
         except (OSError, ValueError, KeyError, TypeError):
             found = {}
         evidence = {**evidence, **{key: [*evidence.get(key, []), *found.get(key, [])] for key in ("checks", "issues")}}

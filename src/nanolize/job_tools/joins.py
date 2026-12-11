@@ -63,7 +63,8 @@ def found(config, job_dir, plan=None):
         if not plan or not carried_joins.reads(carried_joins.kept(plan)):
             return None
         original = Path(str(config.get("root") or ""))
-        return carried_joins.check(plan, Path(job_dir) / "worktree", original if original.is_dir() else None,
+        worktree = ex._project_path(config, Path(job_dir) / "worktree")
+        return carried_joins.check(plan, worktree, original if original.is_dir() else None,
                                    recipes=bool(config.get("prepare_checks")))
     except Exception as error:
         if isinstance(error, ex.WORKER_STOPS):
@@ -222,7 +223,8 @@ def delivered(config, job_dir, plan, result):
     report = found(config, job_dir, plan)
     original = Path(str(config.get("root") or ""))
     try:
-        options = carried_joins.compile_options(plan, Path(job_dir) / "worktree", original if original.is_dir() else None)
+        worktree = ex._project_path(config, Path(job_dir) / "worktree")
+        options = carried_joins.compile_options(plan, worktree, original if original.is_dir() else None)
     except (OSError, ValueError, KeyError, TypeError):
         options = None
     if report is None and options is None:
