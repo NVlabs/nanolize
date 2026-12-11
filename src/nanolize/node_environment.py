@@ -276,10 +276,24 @@ def _leaves(path):
             or os.path.normpath(path.replace("\\", "/")).split("/")[0] == "..")
 
 
+def _has_symlink_component(root, name):
+    """Whether ``name`` or any ancestor directory between ``root`` and ``root / name`` is a symbolic link."""
+    current = root
+    for part in PurePosixPath(str(name).replace("\\", "/")).parts:
+        if part in ("", "."):
+            continue
+        current = current / part
+        if current.is_symlink():
+            return True
+    return False
+
+
 def _own_file(root, name):
-    """Refuse the project's file ``name`` where it is a symbolic link: an environment is made from
-    the files the repository itself holds, read and copied by one rule."""
-    if (root / name).is_symlink():
+    """Refuse the project's file ``name`` where it or any ancestor directory is a symbolic link
+    or resolves outside ``root``: an environment is made from the files the repository itself holds,
+    read and copied by one rule."""
+    target = root / name
+    if _has_symlink_component(root, name) or (target.exists() and not target.resolve().is_relative_to(root.resolve())):
         raise ValueError(name + " is a symbolic link: a Node environment is made from files the repository "
                          "itself holds")
 
@@ -402,7 +416,13 @@ def _sources(root, manifests, lock):
             raise ValueError(what + " is a local path that leaves the repository")
         return place
 
-    for manifest in manifests:
+    pending, seen = list(manifests), set()
+    resolved_root = root.resolve()
+    while pending:
+        manifest = pending.pop(0)
+        if manifest in seen:
+            continue
+        seen.add(manifest)
         data, _ = _json(root / manifest, 2 * 1024 * 1024)
         directory = str(PurePosixPath(manifest).parent)
         for name, spec in [*_specs(data), *(_workspace_overrides(root) if manifest == MANIFEST else [])]:
@@ -410,13 +430,19 @@ def _sources(root, manifests, lock):
             if target is not None:
                 what = "The dependency %s of %s" % (name[:80] or "(an override)", manifest)
                 place = inside(directory, target, what)
-                if not (root / place / MANIFEST).is_file() or (root / place).is_symlink() \
-                        or (root / place / MANIFEST).is_symlink():
+                manifest_rel = (place + "/" + MANIFEST) if place != "." else MANIFEST
+                manifest_path = root / manifest_rel
+                if (not manifest_path.is_file() or _has_symlink_component(root, manifest_rel)
+                        or not manifest_path.resolve().is_relative_to(resolved_root)):
                     raise ValueError(what + " is a local path that is no directory of the repository with a "
                                      "package.json (an archive is not supported)")
                 placed.add(place)
                 if place != "." and place not in local:
+                    if len(local) >= MAX_WORKSPACES:
+                        raise ValueError("More than %d local dependencies are not supported" % MAX_WORKSPACES)
                     local.append(place)
+                    if manifest_rel not in seen:
+                        pending.append(manifest_rel)
             elif _GIT_SPEC.search(spec) or _HOSTED_GIT.match(spec):
                 git.add(name[:120])
     text = ""
@@ -1426,10 +1452,12 @@ def prepare(output, status):
         copied = {}
         packages = [*project["workspaces"], *(directory for directory in project["sources"]["local"]
                                                if directory not in project["workspaces"])]
+        resolved_root = root.resolve()
         for name in [MANIFEST, *([project["lock_file"]] if project["lock_file"] else []), *table["beside"],
                      *(directory + "/" + MANIFEST for directory in packages)]:
             origin_file = root / name
-            if origin_file.is_file() and not origin_file.is_symlink():
+            if (origin_file.is_file() and not _has_symlink_component(root, name)
+                    and origin_file.resolve().is_relative_to(resolved_root)):
                 (staging / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(origin_file, staging / name)
                 copied[name] = _sha256(staging / name)

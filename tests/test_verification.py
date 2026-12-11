@@ -544,6 +544,34 @@ class VerificationTests(unittest.TestCase):
                 issue, = [item for item in result["issues"] if item["code"] == "original_tests_changed"]
                 self.assertEqual(issue["paths"], [place])
 
+    def test_utf8_bom_setup_cfg_and_tox_ini_are_detected_as_runner_config(self):
+        # Issue #43: a UTF-8 BOM before [tool:pytest] / [pytest] must not bypass test_runner_settings.
+        for name, header in (("setup.cfg", "[tool:pytest]"), ("tox.ini", "[pytest]")):
+            with self.subTest(name=name):
+                data = f"\ufeff{header}\npython_functions = never_match_*\n".encode("utf-8")
+                settings = verification.test_runner_settings(name, data)
+                self.assertIsNotNone(settings)
+                self.assertEqual(settings["sections"], [[header, "python_functions = never_match_*"]])
+                self.assertEqual(verification.runner_section_spans(name, data.decode("utf-8").splitlines()), [(0, 2)])
+
+    def test_plan_digest_and_current_strip_unmeasured_files_presentation_field(self):
+        # Issue #43: mcp_server.plan_capabilities attaches unmeasured_files beside the plan.
+        from nanolize import capability_verification, mcp_server
+
+        (self.root / "weights.bin").write_bytes(b"\x00\x01\x02\xff\xfe")
+        manifest = {
+            "schema_version": 1,
+            "name": "demo",
+            "goal": "Demo project",
+            "capabilities": [{"id": "core", "label": "Core", "description": "Core", "required": True, "paths": ["app.py"]}],
+            "checks": [],
+        }
+        plan = mcp_server.plan_capabilities(str(self.root), manifest=manifest)
+        self.assertIn("unmeasured_files", plan)
+        raw = {k: v for k, v in plan.items() if k != "unmeasured_files"}
+        self.assertEqual(capability_verification.plan_digest(plan), capability_verification.plan_digest(raw))
+        capability_verification._current(self.root, plan)
+
     def test_unittest_check_missing_candidate_count_is_unverified(self):
         # Issue #16: a candidate whose import calls sys.exit(0) exits 0 with no "Ran N tests" summary.
         check = {"name": "unit", "argv": [sys.executable, "-m", "unittest", "tests.test_contract"], "timeout": 120}

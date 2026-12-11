@@ -264,7 +264,9 @@ def load_frozen_baseline(path: Path) -> tuple[dict, Path, dict]:
 # What an interface may attach beside a plan (generated artifact locations, a notice of the plan tool, the
 # scope check's report of the plan: scope_check.attach): no part of the planning contract, so no part of
 # the digest a baseline binds its plan by.
-PRESENTATION = frozenset({"html_path", "plan_path", "operation_contract_digest", "notice", "scope_check"})
+PRESENTATION = frozenset({
+    "html_path", "plan_path", "operation_contract_digest", "notice", "scope_check", "unmeasured_files"
+})
 TOKEN_INPUTS_CHANGED = "checks_modified_token_inputs"  # an issue of a baseline: its tree no longer measures as its plan says
 
 
