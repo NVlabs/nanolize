@@ -544,6 +544,44 @@ class VerificationTests(unittest.TestCase):
                 issue, = [item for item in result["issues"] if item["code"] == "original_tests_changed"]
                 self.assertEqual(issue["paths"], [place])
 
+    def test_added_node_setup_or_mock_file_cannot_claim_pass(self):
+        (self.root / "package.json").write_text('{"name":"demo","version":"1.0.0"}\n')
+        baseline = self.baseline()
+        for place in ["__mocks__/app.js", "vitest.setup.ts", "jest.setup.js"]:
+            with self.subTest(place=place):
+                added = self.root / place
+                added.parent.mkdir(parents=True, exist_ok=True)
+                added.write_text("export default {};\n")
+                result = self.verify(baseline)
+                added.unlink()
+                self.assertEqual(result["status"], "unverified")
+                issue, = [item for item in result["issues"] if item["code"] == "original_tests_changed"]
+                self.assertEqual(issue["paths"], [place])
+
+    def test_a_setup_or_mock_name_outside_a_node_package_is_an_added_test(self):
+        # Such a name says something to the test run of a Node package at or above the file and to nothing
+        # else (repository.setup_test): elsewhere the file is a test the candidate added, which may stay.
+        for package in (None, "web/package.json"):  # a tree without a Node package, then with one elsewhere
+            if package:
+                (self.root / package).parent.mkdir()
+                (self.root / package).write_text('{"name":"demo","version":"1.0.0"}\n')
+            baseline = self.baseline()
+            for place in ["tests/__mocks__/responses.json", "tests/setupTests.js"]:
+                with self.subTest(package=package, place=place):
+                    added = self.root / place
+                    added.parent.mkdir(parents=True, exist_ok=True)
+                    added.write_text("{}\n")
+                    result = self.verify(baseline)
+                    added.unlink()
+                    self.assertEqual(result["status"], "checks_passed")
+        added = self.root / "web/tests/setupTests.js"  # below the package the same name is its setup file
+        added.parent.mkdir()
+        added.write_text("{}\n")
+        result = self.verify(baseline)
+        self.assertEqual(result["status"], "unverified")
+        issue, = [item for item in result["issues"] if item["code"] == "original_tests_changed"]
+        self.assertEqual(issue["paths"], ["web/tests/setupTests.js"])
+
     def test_utf8_bom_setup_cfg_and_tox_ini_are_detected_as_runner_config(self):
         # Issue #43: a UTF-8 BOM before [tool:pytest] / [pytest] must not bypass test_runner_settings.
         for name, header in (("setup.cfg", "[tool:pytest]"), ("tox.ini", "[pytest]")):

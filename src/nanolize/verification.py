@@ -34,7 +34,7 @@ from . import runtime_guard
 from .records import MAX_COMPARISON_BYTES, MAX_RECORD_BYTES, digest as _digest, read_json, write_json
 from .repair_policy import (CANDIDATE_NOT_BUILT, PREPARATION_LIMIT, TREE_DEPENDENT, differs_with_tree_alone,
                             tree_dependent_streams, unstable_checks)
-from .repository import blocking, collect_snapshot, is_private_state, is_skipped_dir
+from .repository import blocking, collect_snapshot, is_private_state, is_skipped_dir, node_packages, setup_test
 
 SCHEMA_VERSION = 1
 MAX_OUTPUT_BYTES = 256 * 1024
@@ -5303,19 +5303,25 @@ def verify_repository(
         if old["files"].get(name, {}).get("sha256") != before["files"].get(name, {}).get("sha256")
     ]
     # A test the candidate adds is its own and may stay. A conftest.py it adds is read by pytest for every
-    # original test below it: it can skip or rewrite them, and a check judged by its exit code then passes.
-    added_conftests = [
+    # original test below it, and a setup or mock file it adds at or below a Node package (__mocks__/*,
+    # vitest.setup.*, jest.setup.*, ...: repository.setup_test) may be loaded by that package's test run: either
+    # can skip or replace the original tests, and a check judged by its exit code then passes. Outside a
+    # Node package such a name means nothing, and the file is an added test like any other.
+    packages = node_packages(before["files"])
+    added_test_hooks = [
         name
         for name, entry in before["files"].items()
-        if entry.get("kind") == "test" and PurePosixPath(name).name == "conftest.py" and name not in old["files"]
+        if entry.get("kind") == "test"
+        and (PurePosixPath(name).name == "conftest.py" or setup_test(name, packages))
+        and name not in old["files"]
     ]
-    if modified_tests or added_conftests:
+    if modified_tests or added_test_hooks:
         issues.append(
             _issue(
                 "original_tests_changed",
-                "Original tests or their inputs were modified or removed, or a conftest.py that pytest reads "
-                "for them was added.",
-                sorted(modified_tests + added_conftests),
+                "Original tests or their inputs were modified or removed, or a test setup/mock file "
+                "(such as conftest.py or __mocks__/*) that the runner loads for them was added.",
+                sorted(modified_tests + added_test_hooks),
             )
         )
     if modified_dependencies:
