@@ -25,7 +25,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from nanolize import execution, failure_digest, git_view, leaf_test_design, pair, repository, rewrite, workflow
+from nanolize import (execution, failure_digest, git_view, leaf_test_design, pair, repository, rewrite, verification,
+                      workflow)
 from nanolize.job_tools import deliver
 from nanolize.repository import git_directory, run_git
 
@@ -175,6 +176,18 @@ class JobTreeTests(Scene):
         self.assertEqual(self.git(self.owner, "show", self.config["branch"] + ":new.py"), "NEW = 1")
         self.assertEqual(self.git(self.owner, "ls-tree", "-r", "--name-only", self.config["branch"]).split(),
                          [".gitattributes", "core.py", "new.py"])
+
+    def test_what_a_copy_of_the_tree_tracks_is_asked_of_the_tree_by_a_git_that_fetches_nothing(self):
+        self.own_repository(self.tree)  # left by a check that ran in the tree: every copy of it comes with this
+        told = []
+
+        def each(copy, check):
+            told.append(verification._BATCH.tracked[str(copy)])
+            return {"name": check["name"], "status": "passed"}
+        with mock.patch.object(repository, "run_git", wraps=run_git) as git:
+            verification._in_copies(self.tree, [{"name": "one"}], 1, each=each)
+        self.assertEqual(told, [{"core.py"}])
+        self.assertEqual({(call.args[0], call.kwargs.get("fetches")) for call in git.call_args_list}, {(self.tree, False)})
 
     def test_a_reset_of_the_jobs_worktree_writes_the_tree_and_nowhere_else(self):
         self.own_repository(self.tree)

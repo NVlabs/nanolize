@@ -1952,8 +1952,11 @@ def _in_copies(root: Path, checks: list[dict], workers: int, *, each=None, watch
         try:
             made = [tree for tree in pool.map(copy, range(wanted)) if tree is not None]
             from . import failure_digest
+            # Asked of the tree and not of a copy: no repository lists a copy, and it holds what stood at the
+            # tree's .git entry, which a check that ran in the tree could have written.
+            tracked = failure_digest.tracked(root) if made else None
             for tree in made:
-                listed[str(tree)] = failure_digest.tracked(tree)
+                listed[str(tree)] = tracked
                 trees.put(tree)
             if not made:
                 return {}

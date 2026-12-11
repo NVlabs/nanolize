@@ -463,10 +463,12 @@ def _tracked(root, cache):
     cache[_TRACKED] = found = committed(root)
     if found is not None:
         return found
+    # Git fetches nothing for this: where it is left to find the repository (a tree no repository lists), that
+    # can be one a check made of the tree, and one that calls itself a partial clone names the program to fetch with.
     try:
-        top = run_git(Path(root), "rev-parse", "--show-toplevel", timeout=30)
+        top = run_git(Path(root), "rev-parse", "--show-toplevel", timeout=30, fetches=False)
         if top.returncode == 0 and os.path.realpath(os.fsdecode(top.stdout).strip()) == os.path.realpath(root):
-            listed = run_git(Path(root), "ls-files", "-z", timeout=60)
+            listed = run_git(Path(root), "ls-files", "-z", timeout=60, fetches=False)
             if listed.returncode == 0:
                 found = {name.decode("utf-8", "surrogateescape") for name in listed.stdout.split(b"\0") if name}
     except (OSError, subprocess.SubprocessError):

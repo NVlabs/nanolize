@@ -454,8 +454,13 @@ and after the steps), a plain export a knockout runs in (what it tracks is
 read when nanolize commits it), and the author's workspace (its repository is
 read as the files it is made of; one that cannot be read that way, packed
 objects included, is made anew and the call rejected like one that
-committed). The owner's own checkout is run as before: only the original's
-code ever runs there.
+committed). A private copy of a tree, in which checks run beside each other,
+is made with whatever stands at the tree's `.git` entry and is listed by no
+repository: what it tracks is asked of the tree. For that one question
+(`failure_digest.tracked`) Git is allowed no transport, so the program that a
+repository calling itself a partial clone names to fetch with is not started.
+The owner's own checkout is run as before: only the original's code ever runs
+there.
 
 **What those commands leave to the repository's owner.** A job's worktrees
 are worktrees of the checkout it was started on, and what it commits lies in
