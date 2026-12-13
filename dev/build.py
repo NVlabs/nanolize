@@ -17,7 +17,7 @@ head = re.sub(r'<meta name="claude:[^>]*>\s*', '', head)
 # The browser-tab icon is the mark's still form on a tile of the page's ground, so that it also shows on a light tab
 # bar: src/mark/icon.png, 64 pixels a side, made with the mark's own drawing.
 icon = 'data:image/png;base64,' + base64.b64encode((root / 'src' / 'mark' / 'icon.png').read_bytes()).decode()
-desc = sys.argv[5] if len(sys.argv) > 5 else 'nanolize rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.'
+desc = sys.argv[5] if len(sys.argv) > 5 else 'Rewrite any repo into a nano one. Half the tokens, and preserve all (selected) behaviors.'
 REFERRER = '<meta name="referrer" content="no-referrer">'
 page = f'''<!doctype html>
 <html lang="en">
