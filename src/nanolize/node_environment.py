@@ -277,11 +277,14 @@ def _leaves(path):
 
 
 def _has_symlink_component(root, name):
-    """Whether ``name`` or any ancestor directory between ``root`` and ``root / name`` is a symbolic link."""
+    """Whether ``name`` or any ancestor directory between ``root`` and ``root / name`` is a symbolic link
+    (or uses an absolute/parent traversal segment)."""
     current = root
     for part in PurePosixPath(str(name).replace("\\", "/")).parts:
         if part in ("", "."):
             continue
+        if part in ("/", ".."):
+            return True
         current = current / part
         if current.is_symlink():
             return True
@@ -423,7 +426,13 @@ def _sources(root, manifests, lock):
         if manifest in seen:
             continue
         seen.add(manifest)
-        data, _ = _json(root / manifest, 2 * 1024 * 1024)
+        manifest_file = root / manifest
+        if manifest_file.exists():
+            data, problem = _json(manifest_file, 2 * 1024 * 1024)
+            if problem:
+                raise ValueError("The manifest %s was not read: %s" % (manifest, problem))
+        else:
+            data = {}
         directory = str(PurePosixPath(manifest).parent)
         for name, spec in [*_specs(data), *(_workspace_overrides(root) if manifest == MANIFEST else [])]:
             target = _local_target(spec)
@@ -477,7 +486,7 @@ def _sources(root, manifests, lock):
                 if directory is None and os.path.normpath(target.replace("\\", "/")).startswith(".."):
                     # Relative to a package the file does not name here: placed only as a manifest placed it.
                     if not any(os.path.normpath(os.path.join(known, target)) in placed | {"."}
-                               for known in {str(PurePosixPath(manifest).parent) for manifest in manifests}):
+                               for known in {str(PurePosixPath(manifest).parent) for manifest in seen}):
                         raise ValueError(what + " cannot be placed inside the repository by this version")
                 else:
                     inside(directory, target, what)
