@@ -90,7 +90,7 @@ say(all((content / 'assets' / p).is_file() for p in pics) and len(pics) >= 5, f'
 # 4. the words of the README, which the first page and the FAQ repeat, and its table of examples
 for cmd in re.findall(r'^(?:claude|codex) plugin \S+ .*$|^git clone .*$|^python3 -m venv .*$|^~/\S+/pip install .*$|^ln -s .*$', readme, flags=re.M):
     say(cmd in docs['getting-started/installation'], f'an installation command of the README: {cmd[:70]}')
-for said in ('*nanolize* rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors.',
+for said in ('Rewrite any repo into a nano one. Half the tokens, and preserve all (selected) behaviors.',
              'Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, change or run the code. *nanolize* rewrites the code so that every one of those tasks costs less. Install *nanolize* once, name a repository, and the coding agent you already use does the rewrite.',
              '*nanolize* your repo in one line', 'The folder must be a Git checkout with nothing uncommitted.', '*nanolize* is released under the Apache 2.0 license.'):
     say(said in sq(readme) and said in flat, f'as the README has it: {said[:70]}')
