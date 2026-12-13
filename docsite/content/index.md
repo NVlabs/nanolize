@@ -1,6 +1,6 @@
 ---
 title: "*nanolize*"
-tagline: "*nanolize* rewrites a repository from scratch into a nano one. Half the tokens, and preserve all (selected) behaviors."
+tagline: "Rewrite any repo into a nano one. Half the tokens, and preserve all (selected) behaviors."
 template: landing
 ---
 
