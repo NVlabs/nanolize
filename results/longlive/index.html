@@ -857,6 +857,9 @@ button{font:inherit;color:inherit}
 .film-start:hover span,.film-start:focus-visible span{box-shadow:inset 0 0 0 1px rgba(var(--hi),.75)}
 .film-start svg{width:24px;height:24px;margin-left:3px;fill:var(--ink)}
 @media (max-width:519px){.film-start span{width:56px;height:56px;margin:-28px 0 0 -28px} .film-start svg{width:20px;height:20px}}      /* a phone: the button is smaller on the smaller still */
+/* 12-13: the tutorial stands under the statement, on a stage like the film's and played the same way. Its picture is
+   a recording of a screen, whose ground is not quite black: its still melts into the stage at the bottom too. */
+.film-view.screen .film-start::after{background:linear-gradient(90deg,#000,transparent 3%,transparent 97%,#000),linear-gradient(#000,transparent 4%,transparent 97%,#000)}
 /* ---------- community (12-06): the two ways in, each a code to scan with its name under it. The codes are the
    README's own cards (a night sky with light dots), so they stand on the page without a frame of their own. ---------- */
 .join{display:grid;grid-template-columns:repeat(2,minmax(0,220px));justify-content:center;gap:clamp(20px,5vw,64px);margin:clamp(36px,5vw,60px) auto 0;text-align:center}
