@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 'use strict';
 // nanolize's own: which lent releases of the project's own packages this process reads.
 //

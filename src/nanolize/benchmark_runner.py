@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The program that times the benchmark functions of one file inside a check's own interpreter.
 
     python -c <this file's text> <benchmark file> <report> <options as JSON>

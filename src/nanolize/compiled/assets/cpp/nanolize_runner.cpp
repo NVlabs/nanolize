@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // The verifier's runner of designed C++ files (see nanolize.h for what such a file holds).
 //
 //   <program> --report <path> [--only a,b] [--case name] [--case-seconds S]
