@@ -16,7 +16,7 @@ these pages have.
 
 What the pages show beside themselves is not built and is kept where it is served from, in one copy:
 results/<name>/img/ (the pictures, films and demo scripts of that repository's page, which the project page's section
-"repos" loads too) and img/ (the pictures of the homepage itself: the two QR codes, the still of the film). The build checks that the files a page names outright are
+"repos" loads too) and img/ (the pictures of the homepage itself: the two QR codes, the stills of the film and of the tutorial). The build checks that the files a page names outright are
 there; a name that a script puts together is not seen.
 
 meta.json: {"title": browser title, "theme": browser chrome colour, "replace": [[old, new], ...],

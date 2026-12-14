@@ -32,7 +32,7 @@ next build.
 | `dev/versions.py`, `dev/build.py` | The build. Its first lines say what it reads and writes. |
 | `index.html`, `results/<repository>/index.html` | The built pages. Each is one self-contained file: its styles, scripts and fonts are inside it. |
 | `results/<repository>/img/` | The pictures, films and demo scripts of that repository's page. They are not built: the one copy is here, where it is served from. |
-| `img/` | The pictures the homepage shows beside itself: the two QR codes of the Community section and the still of the film. |
+| `img/` | The pictures the homepage shows beside itself: the two QR codes of the Community section and the stills of the film and of the tutorial. |
 
 ## Notes
 
@@ -47,6 +47,11 @@ next build.
   The player takes its title and bar away 3 seconds after the film starts or after the pointer last moved (its
   own number), but keeps them while the pointer rests on one of its buttons, and the click that starts the film
   leaves the pointer on one. So the frame takes no pointer events until the pointer moves again or is pressed.
+- The tutorial (3 minutes; the section under the film's statement) plays from YouTube the same way, with the same
+  script: https://www.youtube.com/watch?v=M8on5zC0rvE, `data-film` on its own view, the still
+  `img/tutorial-poster.jpg` (the video's frame at 101.6 s). One of the two plays at a time: a video that starts, or
+  that a visitor starts again in its player, pauses the other one; and a click on one still takes a player that
+  has not played yet back to its own still.
 - `img/` holds the two QR codes of the Community section (Discord, WeChat). The WeChat group's code is valid for
   seven days from the day it was made: replace `img/wechat-qr.png` with the new one when it runs out.
 - The fonts (Source Serif 4, DM Sans, Geist Mono) are under the SIL Open Font License 1.1; see `design/fonts/README.txt`.
