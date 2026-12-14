@@ -16,14 +16,18 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN_DIRECTORIES = (".antigravity-plugin", ".codex-plugin", ".claude-plugin", ".pi", "skills")
+PLUGIN_DIRECTORIES = (".agents", ".antigravity-plugin", ".codex-plugin", ".claude-plugin", ".pi", "skills")
 PLUGIN_FILES = (
     "mcp_config.json", "package.json",
     "scripts/plugin_mcp_launcher.py", "LICENSE", "README.md", "docs/manual.md", "docs/manual.zh-CN.md",
     "scripts/verify_codegraph_integration.py",
     "docs/reliable-workflows.md", "docs/capability-planner.png",
     "docs/structure-index.md", "docs/graph-rewrite.md", "docs/post-nanolize-reports.md",
-    "docs/run-page.md", "docs/run-page-demo.html",  # the manuals link the run page and its demo
+    "docs/job-tools.md", "docs/node-projects.md", "docs/other-languages.md",
+    "docs/prompts.md", "docs/task-effort.md", "docs/theme.md",
+    "docs/run-overview.md", "docs/run-overview-demo.html",
+    "docs/run-page.md", "docs/run-page-cases.html", "docs/run-page-demo.html",  # the manuals link the run page and its demo
+    "docs/trajectory.md", "docs/trajectory-demo.html",
     "docs/agent-knowledge.md", "examples/knowledge-demo/README.md",
     "examples/knowledge-demo/enrichment.json",
     "examples/run_understanding_demo.py",
@@ -69,7 +73,7 @@ def build_plugin(root, output, version):
     root, output = Path(root), Path(output)
     files = [p for name in PLUGIN_DIRECTORIES for p in (root / name).rglob("*") if p.is_file()]
     files.extend(root / name for name in PLUGIN_FILES if (root / name).is_file())
-    required = {".antigravity-plugin/plugin.json", "mcp_config.json",
+    required = {".agents/plugins/marketplace.json", ".antigravity-plugin/plugin.json", "mcp_config.json",
                 "package.json", ".pi/extensions/nanolize.ts",
                 ".codex-plugin/plugin.json", ".codex-plugin/mcp.json",
                 ".claude-plugin/plugin.json", "skills/simplify-code/SKILL.md",
