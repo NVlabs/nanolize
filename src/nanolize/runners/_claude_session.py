@@ -46,6 +46,7 @@ import argparse
 import atexit
 import contextlib
 import ctypes
+from dataclasses import dataclass
 import errno
 import glob
 import json
@@ -538,6 +539,86 @@ def environment(settings, adapter, workspace, first=()):
     return made
 
 
+@dataclass(frozen=True)
+class _Paths:
+    """Confinement inputs, before a backend decides how to grant access.
+
+    Keep the harness's private paths distinct even where they coincide with the effective
+    hide list. Only the owner exposures are candidates for mirrors in a bubblewrap home.
+    """
+    workspace: Path
+    writable: bool
+    hidden: tuple[Path, ...]
+    private: tuple[Path, ...]
+    covered: tuple[Path, ...]
+    kept: tuple[Path, ...]
+    temporary: tuple[Path, ...]
+    adapters: Path
+    records: Path | None
+    exposed: tuple[Path, ...]
+    shown: tuple[Path, ...]
+    handoff: Path | None
+    cli: Path
+    cli_real: Path
+    interpreter: Path
+    devices: bool
+
+
+def _paths_for_session(settings, workspace, found, *, writable=True, shown=(), handoff=None,
+                       covered=(), devices=False) -> _Paths:
+    """Resolve the inputs in order. Backend-specific exceptions are never shared grants."""
+    unnamed = confinement.misnamed()
+    if unnamed:
+        held = ", ".join(json.dumps(item) for item in unnamed)[:_SAID]
+        if confinement.taken() == PRIVATE_JSON:
+            raise Refused(PRIVATE_JSON + " must be one JSON array of absolute paths and holds " + held + ": what it was "
+                          "to name as private cannot be hidden from a session, so none is started. nanolize writes "
+                          "this variable itself for the runners it starts: leave it unset, or write such an array")
+        raise Refused("What the harness named as private (" + PRIVATE + ") holds " + held
+                      + ", which is no absolute path: the path that was meant cannot be hidden from a session, so none "
+                      "is started. The list was written by a nanolize from before an upgrade (a job's worker that "
+                      "was started before it), which separates the paths by " + json.dumps(os.pathsep) + " and so "
+                      "breaks a path that holds that character. Stop the job and resume it under the upgraded "
+                      "nanolize, which names every path whole")
+    hidden = tuple(map(_real, settings["hide"]))
+    covered = tuple(map(_real, covered))
+    for path in _outermost(hidden + covered):  # what lies inside another hidden path is covered with it, seen or not
+        try:
+            os.stat(path)
+        except OSError as error:
+            # Not there (or a link that leads nowhere): nothing to cover, and nothing a session could read.
+            if error.errno not in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP):
+                raise Refused("The hidden " + str(path) + " cannot be looked at (" + type(error).__name__ + "), so it "
+                              "cannot be covered and a session might read it; no session is started. Make it "
+                              "reachable for this account, or do not name it") from None
+    adapters = _real(private())
+    temporary = tuple(confinement.temporary())
+    kept = tuple(withheld())
+    records = settings["record_dir"]
+    if records:
+        # Bubblewrap only covers an existing directory. Create it before checking exposures.
+        if settings["sandbox"] == SANDBOX:
+            os.makedirs(records, mode=0o700, exist_ok=True)
+        records = _real(records)
+    exposed = []
+    for path in settings["expose"]:
+        if not os.path.exists(path):
+            raise Refused("expose names a path that does not exist: " + path)
+        if settings["sandbox"] == SANDBOX:
+            # Only bubblewrap's ordered mounts have the visibility predicted by visible().
+            for link in _links(path):
+                others = [item for item in settings["expose"] if item != path]
+                if not visible(link, {**settings, "hide": hidden + covered, "expose": others}, itself=True):
+                    raise Refused("expose names " + path + " through the link " + str(link) + ", which a session will "
+                                  "not find (it lies under /tmp or a hidden path); name what it points to: " + str(_real(path)))
+        exposed.append(_real(path))
+    return _Paths(workspace=_real(workspace), writable=writable, hidden=hidden,
+                  private=tuple(map(_real, confinement.private())), covered=covered, kept=kept,
+                  temporary=temporary, adapters=adapters, records=records, exposed=tuple(exposed),
+                  shown=tuple(map(_real, shown)), handoff=None if handoff is None else _real(handoff),
+                  cli=Path(found[CLI]), cli_real=_real(found[CLI]), interpreter=_real(sys.executable), devices=devices)
+
+
 def sandbox(settings, workspace, found, *, writable=True, shown=(), handoff=None, covered=(), devices=False):
     """The bubblewrap command in front of a session's own, or [] for sandbox "none".
 
@@ -592,52 +673,20 @@ def sandbox(settings, workspace, found, *, writable=True, shown=(), handoff=None
     if settings["sandbox"] == "none":
         return []
     workspace = Path(workspace)
-    unnamed = confinement.misnamed()
-    if unnamed:
-        held = ", ".join(json.dumps(item) for item in unnamed)[:_SAID]
-        if confinement.taken() == PRIVATE_JSON:
-            raise Refused(PRIVATE_JSON + " must be one JSON array of absolute paths and holds " + held + ": what it was "
-                          "to name as private cannot be hidden from a session, so none is started. nanolize writes "
-                          "this variable itself for the runners it starts: leave it unset, or write such an array")
-        raise Refused("What the harness named as private (" + PRIVATE + ") holds " + held
-                      + ", which is no absolute path: the path that was meant cannot be hidden from a session, so none "
-                      "is started. The list was written by a nanolize from before an upgrade (a job's worker that "
-                      "was started before it), which separates the paths by " + json.dumps(os.pathsep) + " and so "
-                      "breaks a path that holds that character. Stop the job and resume it under the upgraded "
-                      "nanolize, which names every path whole")
-    hidden = [_real(path) for path in settings["hide"]] + [_real(path) for path in covered]
-    for path in _outermost(hidden):  # what lies inside another hidden path is covered with it, seen or not
-        try:
-            os.stat(path)
-        except OSError as error:
-            # Not there (or a link that leads nowhere): nothing to cover, and nothing a session could read.
-            if error.errno not in (errno.ENOENT, errno.ENOTDIR, errno.ELOOP):
-                raise Refused("The hidden " + str(path) + " cannot be looked at (" + type(error).__name__ + "), so it "
-                              "cannot be covered and a session might read it; no session is started. Make it "
-                              "reachable for this account, or do not name it") from None
-    own, place, temporary = _real(private()), home(), confinement.temporary()
+    paths = _paths_for_session(settings, workspace, found, writable=writable, shown=shown,
+                               handoff=handoff, covered=covered, devices=devices)
+    own, place, temporary = paths.adapters, home(), paths.temporary
     other_adapters = {_real(path) for path in (confinement.agy_adapters(),)
                       if path is not None and _under(_real(path), temporary) is not None}
-    kept = [item for item in withheld() if item != own and item not in other_adapters]
+    kept = [item for item in paths.kept if item != own and item not in other_adapters]
+    hidden = [*paths.hidden, *paths.covered]
     # In a temporary directory the sandbox's empty one covers it already.
     if _under(own, temporary) is None:
         hidden.append(own)
-    if settings["record_dir"]:
-        # It is made now, before the first call writes into it: only a directory that exists is covered.
-        os.makedirs(settings["record_dir"], mode=0o700, exist_ok=True)
-        hidden.append(_real(settings["record_dir"]))
-    exposed = []
-    for path in settings["expose"]:
-        if not os.path.exists(path):
-            raise Refused("expose names a path that does not exist: " + path)
-        for link in _links(path):
-            others = [item for item in settings["expose"] if item != path]
-            if not visible(link, {**settings, "hide": hidden, "expose": others}, itself=True):
-                raise Refused("expose names " + path + " through the link " + str(link) + ", which a session will "
-                              "not find (it lies under /tmp or a hidden path); name what it points to: " + str(_real(path)))
-        exposed.append(_real(path))
-    exposed += [_real(path) for path in shown]
-    started = {Path(found[CLI]), _real(found[CLI])}
+    if paths.records is not None:
+        hidden.append(paths.records)
+    exposed = [*paths.exposed, *paths.shown]
+    started = {paths.cli, paths.cli_real}
     for inside in dict.fromkeys([_real(config()), _real(Path.home() / ".claude")]):
         for program in sorted(started):
             # The command line installed inside Claude Code's own directory, which is kept back whole.
@@ -676,7 +725,7 @@ def sandbox(settings, workspace, found, *, writable=True, shown=(), handoff=None
             raise Refused("The " + CLI + " command (" + str(program) + ") lies under the hidden "
                           + str(_under(program, hidden + kept)) + ": no session could start it. Expose it or hide less")
     argv = [found[SANDBOX], "--ro-bind", "/", "/", "--dev", "/dev"]
-    if devices:
+    if paths.devices:
         # The machine's accelerators, as a check's sandbox has them: nanolize hides no device from what runs
         # a test, so a designer's draft and the file's trial see the same.
         for device in sorted(path for pattern in DEVICES for path in glob.glob(pattern)):
@@ -704,7 +753,7 @@ def sandbox(settings, workspace, found, *, writable=True, shown=(), handoff=None
             there = place / path.relative_to(around)
             if not there.is_relative_to(kept_there) and not kept_there.is_relative_to(there):
                 argv += ["--ro-bind", str(path), str(there)]
-    argv += ["--bind" if writable else "--ro-bind", str(workspace), str(workspace)]
+    argv += ["--bind" if paths.writable else "--ro-bind", str(workspace), str(workspace)]
     # What an install left outside the tree and the job's checks are lent (dependencies): the session finds
     # it at the same paths of its workspace, for reading, so what it runs there resolves what a check will.
     # Never one that is, holds or lies in what the sandbox hides, and none that may not be lent to a check.
@@ -720,11 +769,38 @@ def sandbox(settings, workspace, found, *, writable=True, shown=(), handoff=None
     # What stands over a hidden directory stays empty. Not where a mount of the session's own lies
     # exactly there (a workspace that the file hides from the other adapters' sessions): the last
     # mount at a path is the one that would be made read-only.
-    theirs = {_real(workspace), place, *exposed, *([_real(handoff)] if handoff is not None else [])}
+    theirs = {paths.workspace, place, *exposed}
+    if paths.handoff is not None:
+        theirs.add(paths.handoff)
     for path in covers:
         if path not in theirs:
             argv += ["--remount-ro", str(path)]
     return argv + ["--chdir", str(workspace), "--die-with-parent"]
+
+
+def prepare(settings, adapter, workspace, found, *, first=(), writable=True, shown=(),
+            handoff=None, covered=(), devices=False, read_answer=None):
+    """Prepare one Claude call. Each attempt supplies its own text, log and remaining time.
+
+    Bubblewrap and explicit "none" reuse the command and environment across retries. The role
+    still reads its own answer after the run. Only a backend that checks the answer before
+    teardown would take read_answer and return bytes in the third position.
+    """
+    _require_backend(settings)
+    if read_answer is not None:
+        raise Refused("This backend does not support reading an answer during the session")
+    prefix = sandbox(settings, workspace, found, writable=writable, shown=shown, handoff=handoff,
+                     covered=covered, devices=devices)
+    if not prefix and settings["sandbox"] != "none":
+        raise Refused("The selected sandbox supplied no command")
+    argv = prefix + command(settings, settings[adapter]["tools"], found)
+    env = environment(settings, adapter, workspace, first)
+
+    def invoke(text, log, seconds, *, grace=20) -> tuple[int, bool, bytes | None]:
+        code, stopped = run(argv, workspace, text, log, seconds, grace=grace, env=env)
+        return code, stopped, None
+
+    return invoke
 
 
 def stop_tool(found):

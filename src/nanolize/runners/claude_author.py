@@ -215,9 +215,8 @@ def _call(settings):
     opening = session.prefix(own["prompt_prefix"], "author")
     shown, first = _environment(own, workspace, settings)
     _require_interpreter(settings, workspace, shown)
-    command = session.sandbox(settings, workspace, found, shown=shown) + session.command(settings, own["tools"], found)
     # Only the session finds programs in its workspace first; the adapter's own PATH stays as it was.
-    environment = session.environment(settings, "author", workspace, [first] if first else [])
+    invoke = session.prepare(settings, "author", workspace, found, shown=shown, first=[first] if first else [])
     prompt = sys.stdin.read()
     session.end_with_session()
     started, seconds = time.monotonic(), _seconds(own)
@@ -238,7 +237,7 @@ def _call(settings):
             if attempt == 1:
                 session.write(directory / "prompt.txt", text)
             log = directory / ("events.jsonl" if attempt == 1 else "events-retry%d.jsonl" % (attempt - 1))
-            code, stopped = session.run(command, workspace, text, log, left, grace=GRACE, env=environment)
+            code, stopped, _ = invoke(text, log, left, grace=GRACE)
             found = session.read(log, lent)
             opened |= found["opened"]
             succeeded = session.finished(code, found["result"])

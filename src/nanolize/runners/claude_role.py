@@ -109,9 +109,8 @@ def _call(settings, result_path, schema_path):
             raise session.Refused("The answer's JSON schema cannot be read: " + str(schema_path)) from None
         # With the machine's accelerators in its /dev: a test designer runs its drafts with the checks'
         # command, and a file that asks for a GPU is tried where one is visible (_claude_session.sandbox).
-        command = (session.sandbox(settings, workspace, found, handoff=handoff, covered=[result_path.parent], devices=True)
-                   + session.command(settings, own["tools"], found))
-        environment = session.environment(settings, "role", workspace)
+        invoke = session.prepare(settings, "role", workspace, found, handoff=handoff,
+                                 covered=[result_path.parent], devices=True)
         text = (sys.stdin.read() + "\n\nWrite your answer as one JSON object that satisfies the JSON schema in the file "
                 + str(handoff / "schema.json") + " to the file " + str(handoff / "answer.json")
                 + " (create it; write nothing else there). Apart from that file, work only in the current "
@@ -125,8 +124,7 @@ def _call(settings, result_path, schema_path):
                              tools=own["tools"], limit=seconds, result_path=str(result_path),
                              processes=session.apart(settings, found))
             session.write(directory / "prompt.txt", text)
-            code, stopped = session.run(command, workspace, text, directory / "events.jsonl", seconds, grace=GRACE,
-                                        env=environment)
+            code, stopped, _ = invoke(text, directory / "events.jsonl", seconds, grace=GRACE)
             found = session.read(directory / "events.jsonl")
             # What the harness counts as executed commands and, between them, the calls of the other tools.
             for event in found["calls"]:

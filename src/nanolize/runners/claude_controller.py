@@ -105,9 +105,7 @@ def _call(settings, result_path, schema_path):
         raise session.Refused("The answer's JSON schema cannot be read: " + str(schema_path))
     workspace = Path.cwd().resolve()
     opening = session.prefix(own["prompt_prefix"], "controller")
-    command = (session.sandbox(settings, workspace, found, writable=False, covered=[result_path.parent])
-               + session.command(settings, own["tools"], found))
-    environment = session.environment(settings, "controller", workspace)
+    invoke = session.prepare(settings, "controller", workspace, found, writable=False, covered=[result_path.parent])
     prompt = sys.stdin.read()
     session.end_with_session()
     started = time.monotonic()
@@ -128,8 +126,7 @@ def _call(settings, result_path, schema_path):
             if attempt == 1:
                 session.write(directory / "prompt.txt", text)
             log = directory / ("events.jsonl" if attempt == 1 else "events-retry1.jsonl")
-            code, stopped = session.run(command, workspace, text, log, max(SHORTEST, deadline - time.monotonic()), grace=GRACE,
-                                        env=environment)
+            code, stopped, _ = invoke(text, log, max(SHORTEST, deadline - time.monotonic()), grace=GRACE)
             found = session.read(log)
             ended = session.finished(code, found["result"])
             model, said = found["model"] or model, found["said"]
