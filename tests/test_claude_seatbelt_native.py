@@ -103,19 +103,25 @@ class NativeTests(unittest.TestCase):
         self.started = []
         self.detached = None
 
-    def _admit(self, role, layout, deadline):
+    def _admit(self, role, layout, deadline, *, covered=()):
         paths, identities = native._admit(self.settings, role, self.work, layout, deadline=deadline,
+                                          covered=covered,
                                           handoff=self.handoff if role == "role" else None)
         if paths.cli_real != self.cli or self.cli.read_bytes() != self.tool.read_bytes():
             raise session.Refused("Only the synthetic canary may run")
         return paths, identities
 
-    def _run(self, role, mode, layout, prefix, identities, deadline, *, cancel=False):
+    def _run(self, role, mode, layout, prefix, identities, deadline, *, cancel=False, env=None, ports=()):
         # Only a fixed test binary. No runner argv, host settings or input program.
-        argv = [*prefix, str(self.cli), role, mode, str(self.handoff), str(self.alias)]
+        argv = [*prefix, str(self.cli), role, mode, str(self.handoff), str(self.alias), *ports]
+        if env is None:
+            env = native._environment(layout)
+        else:
+            self.assertIn(mode, ("delivery", "delivery-wait"))
+            self.assertFalse(any(env["ANTHROPIC_API_KEY"] in item for item in argv))
         native._recheck(identities)
         native._budget(deadline)
-        with subprocess.Popen(argv, cwd=self.work, env=native._environment(layout), start_new_session=True,
+        with subprocess.Popen(argv, cwd=self.work, env=env, start_new_session=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               close_fds=True) as process:
             self.started.append(mode)
@@ -144,7 +150,7 @@ class NativeTests(unittest.TestCase):
                         process.stdin.flush()
                         output = b""
                         swapped = True
-                    if mode == "wait" and output.endswith(b"\n"):
+                    if mode in ("wait", "delivery-wait") and output.endswith(b"\n"):
                         if not output.startswith(b"ready "):
                             raise session.Refused("Detached probe did not start")
                         self.detached = processes.process_identity(int(output.split()[1]))
@@ -153,7 +159,7 @@ class NativeTests(unittest.TestCase):
                         if cancel:
                             raise KeyboardInterrupt
                 if process.wait(timeout=max(0, deadline - time.monotonic())):
-                    raise session.Refused(f"Synthetic helper refused {output[:220]!r}")
+                    raise session.Refused("Synthetic helper refused")
                 if mode == "proof" and not swapped:
                     raise session.Refused("Missing concurrent replacement check")
                 return output
@@ -168,12 +174,13 @@ class NativeTests(unittest.TestCase):
                             process.kill()
                         process.wait(timeout=3)
 
-    def _experiment(self, role, *, wait=False, cancel=False):
+    def _experiment(self, role, *, wait=False, cancel=False, delivery=None):
         deadline = time.monotonic() + 15
+        covered = (delivery["key_file"].parent,) if delivery is not None else ()
         with native._layout() as layout:
             secret = layout["proof"] / "secret"
             secret.write_bytes(self.nonce)
-            paths, identities = self._admit(role, layout, deadline)
+            paths, identities = self._admit(role, layout, deadline, covered=covered)
             prefix = native._prefix(paths, layout, identities, frozen=iter([self.work / "frozen"]))
             profile = layout["home"].parent / "profile.sb"
             self.assertEqual(stat.S_IMODE(profile.stat().st_mode), 0o600)
@@ -188,8 +195,17 @@ class NativeTests(unittest.TestCase):
                     raise session.Refused("Seatbelt proof changed a marker")
             if any(set(path.iterdir()) != names for path, names in before.items()):
                 raise session.Refused("Seatbelt proof left unexpected entries")
-            identities = native._verify_proof(output, self.nonce, paths, layout, identities,
-                                               self._admit(role, layout, deadline))
+            repeated = self._admit(role, layout, deadline, covered=covered)
+            if delivery is not None:
+                with native._delivery(paths, layout, identities, reply=output, nonce=self.nonce, repeated=repeated,
+                                      deadline=deadline, **delivery) as (checked, env):
+                    self.delivered = env
+                    mode = "delivery-wait" if wait else "delivery"
+                    if wait:
+                        deadline = min(deadline, time.monotonic() + 1)
+                    data = self._run(role, mode, layout, prefix, checked, deadline, cancel=cancel, env=env)
+                    return session._seatbelt_receipt([data], env["ANTHROPIC_API_KEY"])
+            identities = native._verify_proof(output, self.nonce, paths, layout, identities, repeated)
             mode = "wait" if wait else "session"
             if wait:
                 deadline = min(deadline, time.monotonic() + 1)
@@ -326,4 +342,108 @@ class NativeTests(unittest.TestCase):
             with self.assertRaisesRegex(session.Refused, "incomplete"):
                 session.prepare(settings, "author", self.work, {"claude": str(self.cli)})
             start.assert_not_called()
+        self._clean()
+
+    def _owner(self):
+        path = self.root / "owner/key"
+        path.parent.mkdir(mode=0o700)
+        for source in (path, self.peer / "key"):
+            source.write_text("synthetic-" + secrets.token_hex(16) + "\n")
+            source.chmod(0o600)
+        return {"authorized": True, "key_file": path}
+
+    def test_offline_delivery_after_proof_and_no_reuse(self):
+        owner = self._owner()
+        with patch.dict(os.environ, {"ANTHROPIC_API_KEY": "foreign", "ANTHROPIC_AUTH_TOKEN": "foreign",
+                                     "CLAUDE_CODE_OAUTH_TOKEN": "other"}):
+            counts = self._experiment("role", delivery=owner)
+        self.assertEqual(counts, {"input_tokens": 2, "output_tokens": 1, "cached_input_tokens": 0})
+        self.assertEqual(self.delivered, {})
+        self.assertEqual(self.started, ["proof", "delivery"])
+        self._experiment("author")
+        self.assertEqual(self.started[-2:], ["proof", "session"])
+        self._clean()
+
+    def test_other_session_credential_is_neither_read_nor_delivered(self):
+        owner = self._owner()
+        peer = self.peer / "key"
+        before = peer.read_bytes()
+        with patch("nanolize.runners._claude_login._seatbelt_api_key") as reader:
+            with self.assertRaisesRegex(session.Refused, "overlaps session storage"):
+                self._experiment("author", delivery={**owner, "key_file": peer})
+            reader.assert_not_called()
+        self._experiment("author", delivery=owner)
+        self.assertTrue(peer.read_bytes() == before)
+        self._clean()
+
+    def test_delivery_cleanup_after_deadline_or_cancellation(self):
+        owner = self._owner()
+        for cancel, error in ((False, TimeoutError), (True, KeyboardInterrupt)):
+            self.detached = None
+            with self.subTest(cancel=cancel), self.assertRaises(error):
+                self._experiment("author", wait=True, cancel=cancel, delivery=owner)
+            self.assertEqual(self.delivered, {})
+            self.assertIsNotNone(self.detached)
+            self.assertFalse(processes.process_matches(self.detached))
+            self._clean()
+
+    def test_only_synthetic_markers_and_no_output_on_failure(self):
+        owner = self._owner()
+        path = owner["key_file"]
+        marker = path.read_bytes().strip()
+        path.write_bytes(b"invalid-fixture")
+        with self.assertRaisesRegex(session.Refused, "synthetic marker"):
+            self._experiment("controller", delivery=owner)
+        self.assertEqual(self.started, ["proof"])
+        self._clean()
+        path.write_bytes(marker)
+        run = self._run
+
+        def contaminated(*args, **kwargs):
+            result = run(*args, **kwargs)
+            return marker + result if "env" in kwargs else result
+
+        with patch.object(self, "_run", side_effect=contaminated), self.assertRaises(session.Refused) as error:
+            self._experiment("controller", delivery=owner)
+        self.assertEqual(self.started[-2:], ["proof", "delivery"])
+        self.assertNotIn(marker.decode(), str(error.exception))
+        self.assertEqual(self.delivered, {})
+        self.assertEqual(path.read_bytes(), marker)
+        self._clean()
+
+    def test_authorization_proof_and_network_fail_before_read(self):
+        owner = self._owner()
+        with patch("nanolize.runners._claude_login._seatbelt_api_key") as reader:
+            for override in ({"authorized": False}, {"network": "direct"}, {"key_file": self.work / "visible"}):
+                with self.subTest(override=override), self.assertRaises(session.Refused):
+                    self._experiment("controller", delivery={**owner, **override})
+            with patch.dict(os.environ, {"https_proxy": "private-url"}), self.assertRaises(session.Refused) as error:
+                self._experiment("controller", delivery=owner)
+            self.assertNotIn("private-url", str(error.exception))
+            with patch.object(self, "_run", return_value=b"bad proof"), self.assertRaises(session.Refused):
+                self._experiment("author", delivery=owner)
+            reader.assert_not_called()
+        self.assertNotIn("delivery", self.started)
+        self._clean()
+
+    def test_no_ipv4_or_ipv6_loopback_connection(self):
+        listeners = []
+        for family, addr in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+            server = self.enterContext(socket.socket(family, socket.SOCK_STREAM))
+            server.bind((addr, 0))
+            server.listen(1)
+            server.settimeout(2)
+            with socket.socket(family, socket.SOCK_STREAM) as control:
+                control.settimeout(2)
+                control.connect(server.getsockname())
+                server.accept()[0].close()
+            listeners.append(server)
+        deadline = time.monotonic() + 10
+        with native._layout() as layout:
+            paths, ids = self._admit("author", layout, deadline)
+            prefix = native._prefix(paths, layout, ids, frozen=(self.work / "frozen",))
+            ports = [str(s.getsockname()[1]) for s in listeners]
+            self.assertEqual(self._run("author", "network", layout, prefix, ids, deadline, ports=ports),
+                             b"loopback denied\n")
+        self.assertFalse(select.select(listeners, [], [], 0)[0])
         self._clean()

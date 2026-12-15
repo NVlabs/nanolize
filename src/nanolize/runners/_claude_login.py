@@ -35,6 +35,7 @@ import os
 from pathlib import Path
 import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -164,6 +165,73 @@ def key(environment=None):
     named = environment.get("CLAUDE_CONFIG_DIR")
     value = records.read_object(Path(named) / KEYS if named else Path.home() / KEYS, {}).get("primaryApiKey")
     return value if isinstance(value, str) and value else None
+
+
+def _no_acl(fd):
+    """Require absence of a Darwin extended ACL on the open object. Fail on unknown access."""
+    import ctypes
+
+    if sys.platform != "darwin":
+        return False
+    libc = ctypes.CDLL(None, use_errno=True)
+    libc.acl_get_fd.argtypes = (ctypes.c_int,)
+    libc.acl_get_fd.restype = ctypes.c_void_p
+    libc.acl_free.argtypes = (ctypes.c_void_p,)
+    ctypes.set_errno(0)
+    acl = libc.acl_get_fd(fd)
+    if acl:
+        libc.acl_free(acl)
+        return False
+    return ctypes.get_errno() == errno.ENOENT
+
+
+def _seatbelt_api_key(path: Path) -> str:
+    """Read a dedicated owner file after authorization and proof. Never consult account logins."""
+    from . import _claude_seatbelt as native
+
+    bad = "Seatbelt requires a private, readable owner API key file"
+    try:
+        if path != native._physical(path) or path.parent == path:
+            raise ValueError
+        flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+        directory = os.open("/", flags)
+        try:
+            for parent in reversed(path.parents):
+                if parent != Path("/"):
+                    previous, directory = directory, os.open(parent.name, flags, dir_fd=directory)
+                    os.close(previous)
+                info = os.fstat(directory)
+                # No group-writable installation-directory exception for credentials.
+                sticky = (parent in (Path("/tmp"), Path("/private/tmp")) and info.st_uid == 0
+                          and info.st_mode & stat.S_ISVTX)
+                if (info.st_uid not in (0, os.getuid()) or (info.st_mode & 0o022 and not sticky)
+                        or not _no_acl(directory)):
+                    raise ValueError
+            if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) != 0o700:
+                raise ValueError
+            expected = os.stat(path.name, dir_fd=directory, follow_symlinks=False)
+            if (not stat.S_ISREG(expected.st_mode) or expected.st_uid != os.getuid() or expected.st_nlink != 1
+                    or stat.S_IMODE(expected.st_mode) not in (0o400, 0o600) or not 0 < expected.st_size <= 4096):
+                raise ValueError
+            fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+            try:
+                stamp = native._stamp(expected)
+                if native._stamp(os.fstat(fd)) != stamp or not _no_acl(fd):
+                    raise ValueError
+                data = os.read(fd, 4097)
+                if (len(data) != expected.st_size or native._stamp(os.fstat(fd)) != stamp
+                        or native._stamp(path.lstat()) != stamp):
+                    raise ValueError
+            finally:
+                os.close(fd)
+        finally:
+            os.close(directory)
+        data = data.removesuffix(b"\n")
+        if data and all(33 <= byte <= 126 for byte in data):
+            return data.decode("ascii")
+    except (OSError, ValueError, RuntimeError, AttributeError):
+        pass
+    raise native.Refused(bad)
 
 
 def renew(account, program, directory, environment, stop=None):

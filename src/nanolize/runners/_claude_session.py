@@ -959,6 +959,42 @@ def _keep(argv, workspace, data, env, output, grace, adapter):
             os._exit(code)
 
 
+def _seatbelt_receipt(chunks, key):
+    """Offline qualification only. Keep raw output, messages and answers out of records.
+
+    Validate the entire short stream before releasing even a usage summary. Never pass
+    authenticated output through the legacy raw log writer below.
+    """
+    data = bytearray()
+    try:
+        for chunk in chunks:
+            if len(data) + len(chunk) > 1 << 20:
+                raise ValueError
+            data.extend(chunk)
+        if not key or key.encode() in data or not data.endswith(b"\n"):
+            raise ValueError
+        result = None
+        for line in data.splitlines():
+            event = records.loads_strict(line.decode("utf-8"))
+            if (not isinstance(event, dict) or result is not None or event.get("type") not in ("assistant", "result")
+                    or event.get("is_error", False) is not False or "error" in event):
+                raise ValueError
+            # Check decoded strings too, including escaped keys, before projecting counts.
+            if json.dumps(key)[1:-1] in json.dumps(event, allow_nan=False):
+                raise ValueError
+            if event.get("type") == "result":
+                result = event
+        if result and result.get("is_error") is False and result.get("subtype") == "success":
+            counts = usage(_counts(result))
+            if counts["input_tokens"] and key not in json.dumps(counts):
+                return counts
+    except (ValueError, RecursionError, OSError):
+        pass
+    finally:
+        data.clear()
+    raise Refused("Seatbelt authentication or output validation failed. No session output released")
+
+
 def _copy(source, stream, done, failed, keeper):
     """Write everything that arrives on the socket ``source`` to ``stream``, until its other end is
     closed; then say so (``done``). When the log cannot be written (a full disk), the error is

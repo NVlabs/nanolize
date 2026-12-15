@@ -9,6 +9,7 @@ writers. A fresh scan per attempt can detect existing aliases and some replaceme
 It cannot pin every descendant or enforce restrictions on links created after a scan.
 """
 import os
+import re
 import shutil
 import stat
 import struct
@@ -588,3 +589,54 @@ def _verify_proof(reply, nonce, paths, layout, identities, repeated):
             checked[root] = fresh[root]
     _recheck(checked)
     return checked
+
+
+@contextmanager
+def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, authorized, deadline,
+              network="offline"):
+    """One host-authorized handoff to the offline canary. No adapter setting enables this.
+
+    The owner supplies the external file through the trusted caller. Never read the key
+    before a fresh proof or put its value in settings, the profile, or a worker request.
+    """
+    from . import _claude_login
+
+    if authorized is not True:
+        raise Refused("Seatbelt API key use requires explicit owner authorization")
+    if network != "offline":
+        raise Refused("Only offline Seatbelt qualification is available")
+    # Never silently bypass a required proxy, change the billing route or disable TLS checks.
+    unsupported = {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "ANTHROPIC_BASE_URL",
+                   "ANTHROPIC_CUSTOM_HEADERS", "NODE_EXTRA_CA_CERTS", "NODE_TLS_REJECT_UNAUTHORIZED",
+                   "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE"}
+    if any(name.upper() in unsupported and value for name, value in os.environ.items()):
+        raise Refused("Seatbelt proxy, endpoint or TLS override is not qualified")
+    _budget(deadline)
+    checked = _verify_proof(reply, nonce, paths, layout, identities, repeated)
+    # The caller must have protected the dedicated owner directory in both scans,
+    # before even the credential-free probe could have read a key through a broad grant.
+    if not isinstance(key_file, Path) or key_file.parent not in paths.covered:
+        raise Refused("Seatbelt credential directory was not protected during admission")
+    protected = (*checked, *paths.kept, *paths.private, *paths.hidden, paths.adapters,
+                 Path.home() / "Library/Keychains", *(p for p in paths.covered if p != key_file.parent))
+    try:
+        if (key_file != _physical(key_file) or any(_overlap(key_file, root) for root in protected)
+                or paths.records and _overlap(key_file, paths.records)):
+            raise ValueError
+    except (OSError, ValueError, RuntimeError):
+        raise Refused("Seatbelt credential source is unavailable or overlaps session storage") from None
+    env = _environment(layout)
+    env.update(CLAUDE_CONFIG_DIR=str(layout["home"] / ".claude"), CLAUDE_CODE_SAFE_MODE="1",
+               CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", CLAUDE_CODE_SUBPROCESS_ENV_SCRUB="1")
+    try:
+        _budget(deadline)
+        env["ANTHROPIC_API_KEY"] = _claude_login._seatbelt_api_key(key_file)
+        # A test fixture format, never a validator for actual Anthropic credentials.
+        if not re.fullmatch(r"synthetic-[0-9a-f]{32}", env["ANTHROPIC_API_KEY"]):
+            raise Refused("Offline Seatbelt delivery accepts only a synthetic marker")
+        _budget(deadline)
+        _recheck(checked)
+        yield checked, env
+    finally:
+        # Remove references on cancellation and failure too. Python cannot promise memory erasure.
+        env.clear()

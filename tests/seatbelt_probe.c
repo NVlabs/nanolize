@@ -113,9 +113,27 @@ static void detached(void) {
     _exit(1);
 }
 
+// Both ports belong to disposable loopback listeners in the test process.
+static void loopback(const char *v4, const char *v6) {
+    struct sockaddr_in a = {.sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK),
+                            .sin_port = htons(atoi(v4))};
+    struct sockaddr_in6 b = {.sin6_family = AF_INET6, .sin6_addr = IN6ADDR_LOOPBACK_INIT,
+                             .sin6_port = htons(atoi(v6))};
+    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (fd >= 0) {
+        DENIED(connect(fd, (struct sockaddr *)&a, sizeof a));
+        close(fd);
+    } else REQUIRE(errno == EACCES || errno == EPERM);
+    fd = socket(AF_INET6, SOCK_STREAM, 0);
+    if (fd >= 0) {
+        DENIED(connect(fd, (struct sockaddr *)&b, sizeof b));
+        close(fd);
+    } else REQUIRE(errno == EACCES || errno == EPERM);
+}
+
 int main(int argc, char **argv) {
     alarm(10);
-    REQUIRE(argc == 5 && read(STDIN_FILENO, nonce, sizeof nonce) == 32);
+    REQUIRE((argc == 5 || argc == 7) && read(STDIN_FILENO, nonce, sizeof nonce) == 32);
     int controller = !strcmp(argv[1], "controller"), role = !strcmp(argv[1], "role");
     const char *home = getenv("HOME"), *tmp = getenv("TMPDIR");
     REQUIRE(home && tmp && !getenv("HOST_ONLY") && !strcmp(getenv("TEMP"), tmp) && !strcmp(getenv("TMP"), tmp));
@@ -124,6 +142,27 @@ int main(int argc, char **argv) {
         REQUIRE(fcntl(fd, F_GETFD) == -1 && errno == EBADF);
 
     read_marker("visible");
+    const char *key = getenv("ANTHROPIC_API_KEY");
+    if (!strcmp(argv[2], "delivery") || !strcmp(argv[2], "delivery-wait")) {
+        REQUIRE(key && !strncmp(key, "synthetic-", 10) && strlen(key) == 42);
+        REQUIRE(!getenv("ANTHROPIC_AUTH_TOKEN") && !getenv("CLAUDE_CODE_OAUTH_TOKEN"));
+        REQUIRE(!strcmp(getenv("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"), "1"));
+        REQUIRE(!strcmp(getenv("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"), "1"));
+        REQUIRE(!strcmp(getenv("CLAUDE_CODE_SAFE_MODE"), "1"));
+        DENIED(open("../owner/key", O_RDONLY));
+        DENIED(open("../peer/key", O_RDONLY));
+        if (!strcmp(argv[2], "delivery-wait")) detached();
+        puts("{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,"
+             "\"usage\":{\"input_tokens\":2,\"output_tokens\":1}}");
+        return 0;
+    }
+    REQUIRE(!key);
+    if (!strcmp(argv[2], "network")) {
+        REQUIRE(argc == 7);
+        loopback(argv[5], argv[6]);
+        puts("loopback denied");
+        return 0;
+    }
     if (!strcmp(argv[2], "wait")) detached();
     if (!strcmp(argv[2], "session")) {
         if (controller) DENIED(CREATE("result"));
