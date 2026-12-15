@@ -296,6 +296,45 @@ def started_module(argv):
     return None
 
 
+def claude_backend(argv, *, adapter=None) -> str | None:
+    """Plan independent inputs only for an explicit, unambiguous Claude command.
+
+    This hint grants no access. The adapter must check its own settings and every input again.
+    """
+    found = started_module(argv or ())
+    if not found or not found["safe"]:
+        return None
+    names = {"nanolize.runners.claude_" + name: name for name in ("author", "controller", "role")}
+    name = names.get(found["module"])
+    if not name or adapter is not None and adapter != name:
+        return None
+    from pathlib import Path
+
+    from . import _claude_seatbelt
+
+    start = found["index"] + 1
+    if argv[start - 1].endswith("m"):  # -m or a bundle such as -Pm
+        start += 1
+    args = iter(argv[start:])
+    path = None
+    positional = 0
+    for item in args:
+        if item.startswith("-"):
+            if path is not None or not (item == "--settings" or item.startswith("--settings=")):
+                return None
+            path = Path(next(args, "") if item == "--settings" else item.partition("=")[2])
+        else:
+            positional += 1
+    if positional and (name == "author" or positional != 2):
+        return None
+    if path is None or not path.is_absolute() or ".." in path.parts:
+        return None
+    try:
+        return _claude_seatbelt._read_settings(path, name, {})["sandbox"]
+    except (OSError, ValueError, RuntimeError):
+        return None
+
+
 def require_safe_start(argv):
     """Refuse (ValueError) a runner command that starts one of this package's adapters without ``-P``.
 

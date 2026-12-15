@@ -258,6 +258,11 @@ def load(path, adapter=None):
         raise Refused("Settings file cannot be read as JSON: " + str(path)) from None
     if seatbelt and duplicate:
         raise Refused("Seatbelt settings must have no duplicate JSON keys")
+    return _settings(value, adapter)
+
+
+def _settings(value, adapter):
+    """Apply the same defaults, validation and per-adapter choice to an already parsed object."""
     if not isinstance(value, dict):
         raise Refused("Settings file must hold one JSON object")
     unknown = sorted(set(value) - set(SETTINGS) - set(BLOCKS))
