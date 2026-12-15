@@ -42,7 +42,7 @@ import re
 from pathlib import Path
 
 from .check_scope import MAX_SOURCE_BYTES, _modules
-from .static_imports import _python_files, _target_names
+from .static_imports import TYPE_ALIAS, _python_files, _target_names
 
 MAX_MISSING = 200   # the missing names one report lists; it counts the rest
 MAX_TOLD = 50       # the entries one author call is told, each with at most MAX_NAMES names
@@ -306,6 +306,8 @@ def _bound(tree, own=None, package=False):
                     _target_names(node.target, plain)
             elif isinstance(node, (ast.AugAssign, ast.For, ast.AsyncFor)):
                 _target_names(node.target, plain)
+            elif isinstance(node, TYPE_ALIAS):
+                plain.add(node.name.id)
             elif isinstance(node, (ast.With, ast.AsyncWith)):
                 for item in node.items:
                     if item.optional_vars is not None:

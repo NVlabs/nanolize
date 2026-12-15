@@ -471,6 +471,8 @@ def defined(tree):
                     target(item)
             elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
                 target(node.target)
+            elif isinstance(node, getattr(ast, "TypeAlias", ())):
+                names.add(node.name.id)
             elif isinstance(node, (ast.For, ast.AsyncFor)):
                 target(node.target)
                 visit(node.body + node.orelse)

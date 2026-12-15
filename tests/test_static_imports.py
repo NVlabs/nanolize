@@ -3,6 +3,7 @@
 
 """A candidate learns which imports of the frozen checks it cannot satisfy before any check runs."""
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,6 +58,15 @@ class StaticImportTests(unittest.TestCase):
         self.write("pkg/boxes.py", "import os\nclass Boxes: pass\nMODE, = (1,)\ntry:\n    fast = 1\nexcept ImportError:\n    fast = None\n")
         wanted = [("pkg.boxes", True, False)] + [("pkg.boxes." + name, False, False) for name in ("Boxes", "MODE", "fast", "os", "pairwise_iou")]
         self.assertEqual(self.missing(evidence(*wanted))[0], [{"module": "pkg.boxes", "names": ["pairwise_iou"], "checks": ["unit"]}])
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), "the type statement needs Python 3.12")
+    def test_a_type_statement_binds_its_name(self):
+        # Before: `type Vector = ...` bound nothing, so a check's `from pkg.geometry import Vector` was
+        # reported as missing from a candidate that defines it.
+        self.write("pkg/__init__.py")
+        self.write("pkg/geometry.py", "type Vector = list[float]\nif True:\n    type Matrix = list[Vector]\n")
+        wanted = [("pkg.geometry", True, False)] + [("pkg.geometry." + name, False, False) for name in ("Vector", "Matrix", "Tensor")]
+        self.assertEqual(self.missing(evidence(*wanted))[0], [{"module": "pkg.geometry", "names": ["Tensor"], "checks": ["unit"]}])
 
     def test_a_name_a_package_hands_out_counts_as_its_module(self):
         # The original had pkg/config.py; a candidate may fold it into the package and bind the name there.

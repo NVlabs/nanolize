@@ -10,6 +10,7 @@ what it takes from the code beside it.
 
 Trees in temporary directories; nothing is imported or run, and no job is started.
 """
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -176,6 +177,12 @@ class DefiniteTests(Case):
             with self.subTest(case=label):
                 # Not "passed": the result's own word for a check in which a name could not be decided.
                 self.assertEqual(self.found("open%d" % number, core, files=lazy), ("undecided", 0, 1, []))
+
+    @unittest.skipUnless(sys.version_info >= (3, 12), "the type statement needs Python 3.12")
+    def test_a_type_statement_binds_its_name(self):
+        # A candidate that defines helper with `type helper = ...` still binds it. Before: the kept file's
+        # `from pkg.core import helper` was a miss, and the check failed.
+        self.assertEqual(self.found("alias", "type helper = int\n"), ("passed", 1, 0, []))
 
     def test_a_module_is_open_for_what_makes_names_and_never_for_a_word_in_its_text(self):
         # The re-review's finding 2. A module was open as soon as its text held one of eight words anywhere, and

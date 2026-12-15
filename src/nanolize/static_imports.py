@@ -45,6 +45,8 @@ MAX_FILES = 20000
 # many members of one. The record stands beside the results, so it is held to a few megabytes at most.
 MAX_CLASSES = 500
 MAX_MEMBERS = 200
+# The statement ``type Vector = list[float]`` binds Vector (Python 3.12+; on 3.11 it does not parse).
+TYPE_ALIAS = getattr(ast, "TypeAlias", ())
 
 
 def _python_files(root, built=None):
@@ -102,6 +104,8 @@ def _defined(tree):
                     _target_names(item, names)
             elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
                 _target_names(node.target, names)
+            elif isinstance(node, TYPE_ALIAS):
+                names.add(node.name.id)
             elif isinstance(node, (ast.For, ast.AsyncFor)):
                 _target_names(node.target, names)
                 visit(node.body + node.orelse)

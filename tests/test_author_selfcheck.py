@@ -98,6 +98,15 @@ class SelfCheckTests(unittest.TestCase):
                          ["Bar.dumps", "Bar.fallback", "Bar.first", "Bar.format_num", "Bar.format_size", "Bar.lock.acquire",
                           "Bar.pair", "Bar.rest", "Bar.status"])
 
+    @unittest.skipUnless(sys.version_info >= (3, 12), "the type statement needs Python 3.12")
+    def test_a_type_statement_binds_its_name_for_the_script_too(self):
+        author_selfcheck.install(self.root, evidence(("pkg.geometry", True, False), ("pkg.geometry.Vector", False, False),
+                                                     ("pkg.geometry.Tensor", False, False)))
+        self.write("pkg/__init__.py")
+        self.write("pkg/geometry.py", "type Vector = list[float]\n")
+        code, report = self.run_check("--static")
+        self.assertEqual((code, report["missing_imports"]), (1, [{"module": "pkg.geometry", "names": ["Tensor"]}]))
+
     def test_the_script_reports_what_does_not_compile_and_what_is_missing_and_runs_no_code(self):
         self.assertEqual(author_selfcheck.install(self.root, evidence(
             ("pkg.boxes", True, False), ("pkg.boxes.Boxes", False, False), ("pkg.boxes.area", False, False),
