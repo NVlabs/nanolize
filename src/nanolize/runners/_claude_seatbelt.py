@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Claude Seatbelt preflight. No profile, credential handling or session execution.
+"""Claude Seatbelt preflight and offline profile construction. No session execution.
 
 The owner must control the adapter environment, settings, installation and all input
 directories. Require stable local filesystem identities and no concurrent external
@@ -13,8 +13,10 @@ import shutil
 import stat
 import struct
 import sys
+import tempfile
 import time
 import unicodedata
+from contextlib import contextmanager
 from pathlib import Path
 
 from .. import confinement, dependencies, records
@@ -429,3 +431,160 @@ def _admit(settings_file, adapter, workspace, layout, *, shown=(), handoff=None,
         raise
     except (OSError, ValueError, RuntimeError, KeyError, TypeError, struct.error) as error:
         raise Refused(f"Cannot establish Seatbelt input provenance ({type(error).__name__})") from None
+
+
+# Only the offline test harness runs this profile. No Python, package tree, model access
+# or general purpose host filesystem grants. Unknown policy operations must fail startup.
+_OFFLINE = """(version 1)
+(deny default)
+(import "dyld-support.sb")
+(deny network* mach-lookup file-link)
+(allow process-fork)
+(allow file-read* file-map-executable process-exec (literal (param "TOOL")) (literal "/bin/bash"))
+(allow file-read-metadata (literal "/tmp") (literal "/var"))
+"""
+
+
+@contextmanager
+def _layout():
+    """Own one attempt. The workspace and any role answer directory belong to the caller."""
+    parent = _physical(session.private())
+    _parents(parent)
+    if not shutil.rmtree.avoids_symlink_attacks:
+        raise Refused("Seatbelt needs descriptor-relative cleanup")
+    fd = _open_directory(parent, None)
+    try:
+        root = Path(tempfile.mkdtemp(prefix="seatbelt-", dir=parent))
+        identity = root.lstat()
+        try:
+            layout = {name: root / name for name in ("home", "tmp", "proof")}
+            for path in layout.values():
+                path.mkdir(mode=0o700)
+            yield layout
+        finally:
+            try:
+                current = os.stat(root.name, dir_fd=fd, follow_symlinks=False)
+                if not os.path.samestat(identity, current):
+                    raise Refused("Seatbelt attempt directory was replaced")
+                shutil.rmtree(root.name, dir_fd=fd)
+                try:
+                    os.stat(root.name, dir_fd=fd, follow_symlinks=False)
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise Refused("Seatbelt attempt directory remains after cleanup")
+            except OSError:
+                raise Refused("Seatbelt attempt cleanup failed") from None
+    finally:
+        os.close(fd)
+
+
+def _profile(paths, layout, *, frozen=()):
+    """Render only validated, admitted roots. Path bytes never enter the policy source."""
+    parameters = {}
+    rules = [_OFFLINE]
+
+    def bind(name, path):
+        if "\x00" in str(path) or path != _physical(path):
+            raise Refused("Seatbelt parameters must be physical paths")
+        parameters[name] = str(path)
+        rules.append(f'(allow file-read-metadata file-test-existence (path-ancestors (param "{name}")))')
+
+    def grant(name, path, writable, exclusions=()):
+        bind(name, path)
+        kind = "subpath" if path.is_dir() else "literal"
+        rules.append(f'(allow file-read* ({kind} (param "{name}")))')
+        if writable:
+            if kind != "subpath":
+                raise Refused("Seatbelt write grants require directories")
+            # Exclude protected children in the allow filter itself. A later wildcard
+            # file-write* denial did not override a specific file-write-data grant.
+            filters = [f'(subpath (param "{name}"))', f'(require-not (literal (param "{name}")))']
+            filters.extend(f'(require-not (subpath (param "{key}")))' for key in exclusions)
+            rules.append('(allow file-write-create file-write-data file-write-unlink (require-all '
+                         + " ".join(filters) + '))')
+
+    bind("TOOL", paths.cli_real)
+    exclusions = []
+    for number, root in enumerate(frozen):
+        # A mutable intermediate directory could be renamed around a deeper constraint.
+        if root.parent != paths.workspace:
+            raise Refused("Frozen Seatbelt inputs must be direct workspace children")
+        exclusions.append(f"FROZEN{number}")
+        bind(exclusions[-1], root)
+    grant("WORK", paths.workspace, paths.writable, exclusions)
+    grant("HOME", layout["home"], True)
+    grant("TMP", layout["tmp"], True)
+    if paths.handoff:
+        grant("ANSWER", paths.handoff, True)
+    for number, root in enumerate(dict.fromkeys((*paths.exposed, *paths.shown))):
+        grant(f"READ{number}", root, False)
+    return "\n".join(rules) + "\n", parameters
+
+
+def _environment(layout):
+    home, tmp = str(layout["home"]), str(layout["tmp"])
+    return {"HOME": home, "TMPDIR": tmp, "TMP": tmp, "TEMP": tmp, "PATH": "/bin", "LC_ALL": "C"}
+
+
+def _prefix(paths, layout, identities, *, frozen=()):
+    """Create one private profile. The caller owns the layout and rechecks before each use."""
+    launcher = Path(program())
+    _remember(launcher, launcher.lstat(), identities)
+    shell = Path("/bin/bash")
+    if shell.lstat().st_uid != 0 or _executable(shell, (), identities) != shell:
+        raise Refused("Seatbelt needs the trusted system shell")
+    for root in (paths.cli_real, paths.workspace, *paths.exposed, *paths.shown, paths.handoff,
+                 layout["home"], layout["tmp"]):
+        if root is not None and root not in identities:
+            raise Refused("Seatbelt grant was not inspected")
+    _recheck(identities)
+    _storage(paths, layout, identities)
+    frozen = tuple(frozen)
+    text, parameters = _profile(paths, layout, frozen=frozen)
+    for root in frozen:
+        _remember(root, root.lstat(), identities)
+    root = layout["home"].parent
+    profile = root / "profile.sb"
+    argv = [str(launcher), "-f", str(profile)]
+    for name, value in parameters.items():
+        argv.extend(("-D", name + "=" + value))
+    # Reserve half the kernel budget for environment, pointers and the fixed probe command.
+    if sum(len(os.fsencode(arg)) + 1 for arg in argv) > os.sysconf("SC_ARG_MAX") // 2:
+        raise Refused("Seatbelt parameters exceed the startup budget")
+    fd = os.open(profile, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "w", encoding="ascii") as stream:
+        stream.write(text)
+        stream.flush()
+        _remember(profile, os.fstat(fd), identities)
+    # APFS counts the new regular file in the directory's link count too.
+    current = root.lstat()
+    if (_stamp(current)[:5] != identities[root][:5]
+            or set(root.iterdir()) != {layout["home"], layout["tmp"], layout["proof"], profile}):
+        raise Refused("Seatbelt attempt changed while preparing its profile")
+    identities[root] = _stamp(current)
+    _recheck(identities)
+    return argv
+
+
+_CASES = b"workspace frozen dependency private aliases child shell storage profile link rename symlink ipc handoff"
+
+
+def _verify_proof(reply, nonce, paths, layout, identities, repeated):
+    """Accept exactly one complete offline proof followed by fresh admission of the same inputs.
+
+    Only the test harness invokes the fixed local probe. This never authorizes a Claude command.
+    """
+    if len(nonce) != 32 or reply != nonce + b" " + _CASES + b"\n":
+        raise Refused("Incomplete Seatbelt proof")
+    again, fresh = repeated
+    if again != paths or any(any(path.iterdir()) for path in (layout["home"], layout["tmp"])):
+        raise Refused("Seatbelt proof left changed inputs or scratch files")
+    # Create/remove controls change timestamps on writable directories. Only refresh
+    # those stamps after a full rescan, retaining identity, ownership, mode and link count.
+    checked = identities.copy()
+    for root in (layout["home"], layout["tmp"], paths.workspace if paths.writable else None, paths.handoff):
+        if root is not None and fresh[root][:6] == identities[root][:6]:
+            checked[root] = fresh[root]
+    _recheck(checked)
+    return checked

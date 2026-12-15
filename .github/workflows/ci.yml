@@ -16,6 +16,29 @@ permissions:
   contents: read
 
 jobs:
+  seatbelt:
+    name: Offline Seatbelt boundary
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6.3.0
+        with:
+          python-version: "3.12"
+      - name: Require the native probes on macOS
+        env:
+          PYTHONPATH: "src:tests"
+        run: |
+          python -P -S - <<'PY'
+          import unittest
+
+          suite = unittest.defaultTestLoader.loadTestsFromName("test_claude_seatbelt_native")
+          result = unittest.TextTestRunner(verbosity=2).run(suite)
+          if not result.testsRun or result.skipped or not result.wasSuccessful():
+              raise SystemExit(1)
+          PY
   test:
     name: test (${{ matrix.python }}${{ matrix.shard != 'whole' && format(', {0}', matrix.shard) || '' }})
     runs-on: ubuntu-latest
