@@ -18,11 +18,11 @@
   },
   "judge": {
    "texts": 16,
-   "sha256": "dcd37d5c7f8725b858628ca9673b9e67aab644d8acb8d181b73e1a29bae1873b"
+   "sha256": "d89a19a8779349d662c6d71de908bb7e2a0a7bcf4d5259a68ca04aee6034d71d"
   },
   "test_designer": {
    "texts": 155,
-   "sha256": "10d6e1a35253fe2335c756eb50cb39adb58927943d5e3aff5dbc7b5acb8c44b4"
+   "sha256": "d61cacc2a4c035e1f14b0f454888d416a54748b7024c87831b600283ecc70413"
   },
   "test_reviewer": {
    "texts": 19,
