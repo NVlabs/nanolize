@@ -474,6 +474,14 @@ def defined(tree):
             elif isinstance(node, (ast.For, ast.AsyncFor)):
                 target(node.target)
                 visit(node.body + node.orelse)
+            elif isinstance(node, ast.Match):
+                for case in node.cases:
+                    for pattern in ast.walk(case.pattern):
+                        if isinstance(pattern, (ast.MatchAs, ast.MatchStar)) and pattern.name:
+                            names.add(pattern.name)
+                        elif isinstance(pattern, ast.MatchMapping) and pattern.rest:
+                            names.add(pattern.rest)
+                    visit(case.body)
             elif isinstance(node, (ast.With, ast.AsyncWith)):
                 for item in node.items:
                     if item.optional_vars is not None:

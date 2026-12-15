@@ -252,6 +252,25 @@ class SelfCheckTests(unittest.TestCase):
                 {"file": "pkg/boxes.py", "name": "pairwise_iou", "registered": ["boxes1", "boxes2"],
                  "found": ["boxes1", "boxes2", "eps"]}]})
 
+    def test_module_match_bindings_are_available_to_imports(self):
+        names = ("first", "tail", "rest", "result", "local", "_")
+        wanted = evidence(("pkg", True, False), ("pkg.data", True, False),
+                          *(("pkg.data." + name, False, False) for name in names))
+        author_selfcheck.install(self.root, wanted)
+        self.write("pkg/__init__.py")
+        self.write("pkg/data.py", """match {"items": [1, 2]}:
+    case {"items": [first, *tail], **rest}:
+        result = first
+        def helper():
+            local = 1
+    case _:
+        pass
+""")
+        # A wildcard and a function-local binding are still absent at module scope.
+        missing = static_imports.missing_imports(wanted, self.root)[0]
+        self.assertEqual([item["names"] for item in missing], [["_", "local"]])
+        self.assertEqual(self.run_check()[1]["missing_imports"], [{"module": "pkg.data", "names": ["_", "local"]}])
+
     def test_a_src_layout_and_a_name_a_package_hands_out_count(self):
         author_selfcheck.install(self.root, evidence(("pkg", True, False), ("pkg.config", True, False)))
         self.write("src/pkg/__init__.py", "from ._merged import config\n")
