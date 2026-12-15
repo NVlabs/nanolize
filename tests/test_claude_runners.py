@@ -381,9 +381,10 @@ class SettingsTests(Scenario):
             session.load(self.file)
 
     def test_values_of_the_wrong_kind_are_refused(self):
-        self.assertIn('sandbox must be "bwrap" or "none"', self.refused(sandbox="off"))
-        self.assertIn('"bwrap" or "none"', self.refused(sandbox=None))  # no sandbox is written as "none", never left empty
-        self.assertIn('role.sandbox must be "bwrap" or "none"', self.refused(role={"sandbox": None}))
+        message = 'sandbox must be "bwrap", "seatbelt" or "none"'
+        for bad in ("off", "", "Seatbelt", None):
+            self.assertEqual(self.refused(sandbox=bad), message)
+            self.assertEqual(self.refused(role={"sandbox": bad}), "role." + message)
         self.assertIn("model", self.refused(model=""))
         # The command line only warns about an effort it does not know and runs its own default.
         for effort in ("highest", "", "XHIGH", 3, True, ["high"]):

@@ -18,7 +18,7 @@ The settings file is one JSON object; an unknown key is refused by name:
     {"model": "...",              MODEL unless written otherwise; null: the command line's own
      "effort": "low" ... "max",   how hard a session reasons (EFFORTS): EFFORT unless written otherwise;
                                   null: the command line's own
-     "sandbox": "bwrap" | "none", "bwrap" unless written otherwise
+     "sandbox": "bwrap" | "seatbelt" | "none", default "bwrap" ("seatbelt" refuses startup for now)
      "hide": [paths],             not visible in the sandbox, beside what every sandbox keeps back (withheld)
      "expose": [paths],           mounted read-only
      "record_dir": path,          where each call's prompt, events and result go
@@ -180,6 +180,13 @@ def _sandbox(value, name):
     return value
 
 
+def _claude_sandbox(value, name) -> str:
+    """Pi still uses _sandbox for both the file and its adapter blocks."""
+    if value not in (SANDBOX, "seatbelt", "none"):
+        raise Refused(name + ' must be "' + SANDBOX + '", "seatbelt" or "none"')
+    return value
+
+
 def _effort(value, name):
     """A session's effort: one of EFFORTS, or None for the command line's own."""
     if value is not None and not (isinstance(value, str) and value in EFFORTS):
@@ -198,7 +205,7 @@ def _block(value, name):
     block["tools"] = _tools(block["tools"], name + ".tools")
     block["path"] = _paths(block["path"], name + ".path")
     if "sandbox" in value:
-        _sandbox(block["sandbox"], name + ".sandbox")
+        _claude_sandbox(block["sandbox"], name + ".sandbox")
     _effort(block["effort"], name + ".effort")
     if block.get("timeout") is not None:
         block["timeout"] = _number(block["timeout"], name + ".timeout", 1, 604800)
@@ -231,12 +238,25 @@ def load(path, adapter=None):
     what the harness named in the adapter's environment (confinement.private). Checked here is the file's
     form. What a path names is looked at by the adapter that uses it, when it uses it: one
     adapter's missing file does not stop the other two."""
+    # A later key can replace a sandbox choice or a whole adapter block. Keep legacy files'
+    # parsing, but never let a duplicate silently discard a Seatbelt selection.
+    seatbelt = duplicate = False
+
+    def collect(pairs):
+        nonlocal seatbelt, duplicate
+        block = dict(pairs)
+        seatbelt |= ("sandbox", "seatbelt") in pairs
+        duplicate |= len(block) != len(pairs)
+        return block
+
     try:
-        value = json.loads(Path(path).read_text(encoding="utf-8"))
+        value = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=collect)
     except FileNotFoundError:
         raise Refused("Settings file not found: " + str(path)) from None
     except (OSError, ValueError):
         raise Refused("Settings file cannot be read as JSON: " + str(path)) from None
+    if seatbelt and duplicate:
+        raise Refused("Seatbelt settings must have no duplicate JSON keys")
     if not isinstance(value, dict):
         raise Refused("Settings file must hold one JSON object")
     unknown = sorted(set(value) - set(SETTINGS) - set(BLOCKS))
@@ -247,7 +267,7 @@ def load(path, adapter=None):
     if model is not None and (not isinstance(model, str) or not model.strip() or len(model) > 200 or "\x00" in model):
         raise Refused("model must be a model name, or null for the command line's own")
     _effort(settings["effort"], "effort")
-    _sandbox(settings["sandbox"], "sandbox")
+    _claude_sandbox(settings["sandbox"], "sandbox")
     for key in ("hide", "expose", "path"):
         settings[key] = _paths(settings[key], key)
     if settings["record_dir"] is not None:
@@ -263,6 +283,17 @@ def load(path, adapter=None):
     return settings
 
 
+def _require_backend(settings):
+    """Refuse Seatbelt before any adapter setup, including the legacy login and process probes."""
+    if _claude_sandbox(settings["sandbox"], "sandbox") == "seatbelt":
+        try:
+            from ._claude_seatbelt import program
+        except ImportError:
+            raise Refused("The Seatbelt backend is unavailable in this installation") from None
+        program()
+        raise Refused("The Seatbelt backend is incomplete: confinement and boundary checks are unavailable")
+
+
 def programs(settings):
     """Where the Claude Code command and the sandbox program are: {"claude": path, "bwrap": path}.
 
@@ -270,6 +301,7 @@ def programs(settings):
     absolute paths: a session's PATH may begin in its workspace, where a file named like one of
     them must never be run.
     Refused when the command, or the sandbox the settings ask for, is missing."""
+    _require_backend(settings)
     # An empty or relative PATH entry means the working directory, which is the session's workspace.
     absolute = os.pathsep.join(entry for entry in os.environ.get("PATH", "").split(os.pathsep) if os.path.isabs(entry))
     found = {name: shutil.which(name, path=absolute) if absolute else None for name in (CLI, SANDBOX)}
@@ -410,6 +442,7 @@ _PROCESSES, processes = confinement.PROCESSES, confinement.processes
 def apart(settings, found):
     """For a call's record: how its session's processes are kept apart (confinement.processes); None
     without a sandbox."""
+    _require_backend(settings)
     return None if settings["sandbox"] == "none" else processes(found[SANDBOX])
 
 
@@ -474,6 +507,7 @@ def environment(settings, adapter, workspace, first=()):
     is refused when it is no directory, or when a sandboxed session would not find it: it, or a
     link on the way to it, lies under /tmp or a hidden path and is neither exposed nor in the
     workspace."""
+    _require_backend(settings)
     entries = []
     for entry in (*settings[adapter]["path"], *settings["path"]):
         if not os.path.isdir(entry):
@@ -554,6 +588,7 @@ def sandbox(settings, workspace, found, *, writable=True, shown=(), handoff=None
     there and broke at a path with the separator in it, and the path that was meant is not on
     it any more. That job is stopped and resumed, under the nanolize that names every path whole.
     """
+    _require_backend(settings)
     if settings["sandbox"] == "none":
         return []
     workspace = Path(workspace)
@@ -719,6 +754,7 @@ def command(settings, tools, found):
     command the session asked for. The prompt arrives on stdin and the events leave on stdout.
     A session with the shell tool also gets the tool that stops its own background commands, by
     the name the installed command line has for it (stop_tool), where it has one."""
+    _require_backend(settings)
     stop = stop_tool(found) if "Bash" in tools.split(",") else None
     tools = tools + "," + stop if stop else tools
     return ([found[CLI], "-p"] + (["--model", settings["model"]] if settings["model"] else [])
