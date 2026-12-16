@@ -17,28 +17,30 @@ permissions:
 
 jobs:
   seatbelt:
-    name: Offline Seatbelt boundary
-    runs-on: macos-latest
+    name: Offline Seatbelt boundary${{ matrix.os == 'macos-15' && ' (macos-15)' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Also check the older Apple Silicon image on manual runs.
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["macos-26", "macos-15"]' || '["macos-26"]') }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v6.3.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
-      - name: Require the native probes on macOS
+          architecture: arm64
+      - name: Require every synthetic Seatbelt check
         env:
-          PYTHONPATH: "src:tests"
+          REQUESTED_IMAGE: ${{ matrix.os }}
         run: |
-          python -P -S - <<'PY'
-          import unittest
-
-          suite = unittest.defaultTestLoader.loadTestsFromName("test_claude_seatbelt_native")
-          result = unittest.TextTestRunner(verbosity=2).run(suite)
-          if not result.testsRun or result.skipped or not result.wasSuccessful():
-              raise SystemExit(1)
-          PY
+          echo "Runner image $ImageOS $ImageVersion"
+          home=$(mktemp -d "$RUNNER_TEMP/claude-home.XXXXXXXX")
+          env -i HOME="$home" PATH=/usr/bin:/bin:/usr/sbin:/sbin LANG=en_US.UTF-8 \
+            PYTHONPATH="$PWD/src:$PWD/tests" "$(command -v python)" -P -S -B scripts/ci_claude.py "$REQUESTED_IMAGE"
   test:
     name: test (${{ matrix.python }}${{ matrix.shard != 'whole' && format(', {0}', matrix.shard) || '' }})
     runs-on: ubuntu-latest
@@ -53,12 +55,28 @@ jobs:
       # What does not depend on the shard runs once for each Python.
       ONCE: ${{ matrix.shard == 'whole' || startsWith(matrix.shard, '1/') }}
     steps:
-      - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-python@v7.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+      - name: Provide Bubblewrap for manual qualification
+        if: github.event_name == 'workflow_dispatch' && matrix.python == '3.11'
+        run: |
+          if ! test -x /usr/bin/bwrap; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
       - name: Install nanolize
         run: python -m pip install -e .
+      - name: Require every Claude Bubblewrap regression on Ubuntu
+        if: github.event_name == 'workflow_dispatch' && matrix.python == '3.11'
+        run: |
+          echo "Runner image $ImageOS $ImageVersion"
+          home=$(mktemp -d "$RUNNER_TEMP/claude-home.XXXXXXXX")
+          env -i HOME="$home" PATH=/usr/bin:/bin:/usr/sbin:/sbin LANG=C.UTF-8 \
+            PYTHONPATH="$PWD/src:$PWD/tests" "$(command -v python)" -P -B scripts/ci_claude.py ubuntu
       # The tests of the verifier's own pytest cases run the real pytest, alone and distributed.
       - name: Install what those tests run
         run: python -m pip install pytest pytest-xdist
@@ -93,6 +111,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"

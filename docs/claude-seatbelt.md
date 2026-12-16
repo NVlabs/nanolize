@@ -68,6 +68,23 @@ can still contain sensitive content or transformed secrets. A writable workspace
 them. Use only disposable data. Count a timed-out stream as partial. A rejected stream can
 lose usage evidence. Verify charges independently.
 
+## Credential-free hosted checks
+
+The [existing CI workflow](../.github/workflows/ci.yml) checks Apple Silicon on
+`macos-26`. A manual run adds `macos-15` and requires real Bubblewrap on Ubuntu.
+The macOS jobs run the native controller verifier against a compiled CLI double,
+synthetic files and loopback services. They also check admission, credential handling
+and backend selection. No Claude installation or account is required.
+The [CI driver](../scripts/ci_claude.py) rejects skips and compares successful test
+IDs with reviewed SHA-256 digests. For an intentional suite change, review every
+changed ID before updating the count and digest. Hash sorted, fully qualified IDs
+with one LF after each name.
+
+The [hosted runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)
+have network access and passwordless sudo. Keep secrets out of these jobs and their logs.
+Passing checks cover the recorded runner build and fixtures. Host integration, external
+network isolation, DNS, TLS and the installed Claude binary still need separate qualification.
+
 ## Prepare the isolated guest without credentials
 
 Use a fresh macOS VM, initially without a network adapter. Disable host shares, clipboard,
