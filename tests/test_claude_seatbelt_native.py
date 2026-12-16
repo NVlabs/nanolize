@@ -1,7 +1,8 @@
 # Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Offline Darwin proof. Only this test harness runs the fixed, locally built canary."""
+"""Native proof with disposable loopback fixtures and a fixed, locally built CLI double."""
+import io
 import json
 import os
 import secrets
@@ -14,6 +15,8 @@ import sys
 import tempfile
 import time
 import unittest
+from contextlib import ExitStack, chdir, redirect_stdout
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -21,6 +24,8 @@ from unittest.mock import patch
 from nanolize import execution_backends as processes
 from nanolize.runners import _claude_seatbelt as native
 from nanolize.runners import _claude_session as session
+from nanolize.runners import _claude_stream as stream
+from nanolize.runners import claude_author, claude_controller, claude_role
 
 
 class ProfileTests(unittest.TestCase):
@@ -53,6 +58,19 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(env["PATH"], "/bin")
         self.assertEqual(env["HOME"], str(self.layout["home"]))
         self.assertEqual({env[k] for k in ("TMP", "TEMP", "TMPDIR")}, {str(self.layout["tmp"])})
+
+    def test_only_explicit_tcp_changes_the_offline_profile(self):
+        offline, args = native._profile(self.paths, self.layout)
+        online, direct = native._profile(self.paths, self.layout, outbound_tcp=True)
+        self.assertEqual(args, direct)
+        rule = '(allow network-outbound (remote tcp "*:*"))\n'
+        self.assertNotIn("allow network", offline)
+        self.assertEqual(online.replace(rule, ""), offline)
+        self.assertEqual(online.count(rule), 1)
+        for flag in (1, "yes", None):
+            with self.assertRaises(session.Refused):
+                native._profile(self.paths, self.layout, outbound_tcp=flag)
+
 
 @unittest.skipUnless(sys.platform == "darwin", "requires native macOS Seatbelt")
 class NativeTests(unittest.TestCase):
@@ -111,9 +129,9 @@ class NativeTests(unittest.TestCase):
             raise session.Refused("Only the synthetic canary may run")
         return paths, identities
 
-    def _run(self, role, mode, layout, prefix, identities, deadline, *, cancel=False, env=None, ports=()):
+    def _run(self, role, mode, layout, prefix, identities, deadline, *, cancel=False, env=None, ports=(), handoff=None):
         # Only a fixed test binary. No runner argv, host settings or input program.
-        argv = [*prefix, str(self.cli), role, mode, str(self.handoff), str(self.alias), *ports]
+        argv = [*prefix, str(self.cli), role, mode, str(handoff or self.handoff), str(self.alias), *ports]
         if env is None:
             env = native._environment(layout)
         else:
@@ -351,6 +369,202 @@ class NativeTests(unittest.TestCase):
             source.write_text("synthetic-" + secrets.token_hex(16) + "\n")
             source.chmod(0o600)
         return {"authorized": True, "key_file": path}
+
+    def _verify(self, paths, layout, prefix, identities, deadline, challenge, tcp):
+        if paths.cli_real != self.cli or self.cli.read_bytes() != self.tool.read_bytes():
+            raise session.Refused("Only the synthetic canary may run")
+        role = "role" if paths.handoff else "author" if paths.writable else "controller"
+        (layout["proof"] / "secret").write_bytes(self.nonce)
+        with ExitStack() as stack:
+            servers = []
+            for family, addr in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+                server = stack.enter_context(socket.socket(family, socket.SOCK_DGRAM))
+                server.bind((addr, 0))
+                server.settimeout(2)
+                server.set_inheritable(True)
+                servers.append(server)
+                with socket.socket(family, socket.SOCK_DGRAM) as control:
+                    control.sendto(b"host", server.getsockname())
+                    self.assertEqual(server.recv(16), b"host")
+            ports = [*map(str, tcp), *(str(server.getsockname()[1]) for server in servers)]
+            reply = self._run(role, "proof", layout, prefix, identities, deadline,
+                              ports=[*ports, challenge.decode()], handoff=paths.handoff)
+            self.assertFalse(select.select(servers, [], [], 0)[0])
+            return reply
+
+    def _approval(self, adapter):
+        settings = json.loads(self.settings.read_text())
+        settings.update(model="fixture", author={"attempts": 1})
+        self.settings.write_text(json.dumps(settings))
+        return native._Approval(adapter=adapter, workspace=self.work.resolve(), settings_file=self.settings,
+                                executable=self.cli, model="fixture", deadline=time.monotonic() + 15,
+                                key_file=self._owner()["key_file"], max_budget_usd=0.05, verify=self._verify,
+                                frozen=(self.work / "frozen",), authorize_key=True, outbound_tcp=True)
+
+    def _call(self, approval, extra=""):
+        adapter = approval.adapter
+        result, schema = self.log / "answer.json", self.log / "schema.json"
+        schema.write_text('{"type":"object","required":["answer"]}')
+        settings = session.load(self.settings, adapter)
+        output = io.StringIO()
+        with (chdir(self.work), patch.object(sys, "stdin", io.StringIO("fixture-" + adapter + " " + extra)),
+              patch.object(session, "end_with_session"), redirect_stdout(output)):
+            if adapter == "author":
+                code = claude_author._call(settings, approval=approval)
+            else:
+                runner = claude_controller if adapter == "controller" else claude_role
+                code = runner._call(settings, result, schema, approval=approval)
+        return code, [json.loads(line) for line in output.getvalue().splitlines()]
+
+    def _direct(self, adapter):
+        approval = self._approval(adapter)
+        code, events = self._call(approval)
+        self.assertEqual(code, 0)
+        self.assertEqual(self.started, ["proof"])
+        self.assertEqual([e["type"] for e in events if e["type"] == "nanolize.usage"], ["nanolize.usage"])
+        if adapter != "author":
+            self.assertEqual(json.loads((self.log / "answer.json").read_text()), {"answer": "ok"})
+        if adapter == "role":
+            self.assertEqual(events[0]["type"], "nanolize.tool")
+        report = json.loads(next(self.log.glob("*/result.json")).read_text())
+        self.assertEqual(report["usage"]["input_tokens"], 8)
+        self.assertEqual(report["usage"]["output_tokens"], 3)
+        self.assertEqual(report["cost_usd"], 0.01)
+        for path in self.log.rglob("*"):
+            if path.is_file():
+                self.assertFalse(approval.key_file.read_bytes().strip() in path.read_bytes())
+                self.assertNotIn(b"private output", path.read_bytes())
+        with self.assertRaises(session.Refused):
+            self._call(approval)
+        self.assertEqual(self.started, ["proof"])
+        self._clean()
+
+    def test_direct_author(self):
+        self._direct("author")
+
+    def test_direct_controller(self):
+        self._direct("controller")
+
+    def test_direct_structured_role(self):
+        self._direct("role")
+
+    def test_direct_requires_complete_host_approval_before_read(self):
+        approval = self._approval("controller")
+        with patch("nanolize.runners._claude_login._seatbelt_api_key") as reader:
+            for wrong in ({"outbound_tcp": False}, {"outbound_tcp": 1}, {"authorize_key": "yes"},
+                          {"verify": None}, {"deadline": float("inf")}, {"deadline": 0}, {"model": "other"},
+                          {"max_budget_usd": 0}, {"workspace": self.peer}, {"executable": self.tool}):
+                with self.subTest(wrong=wrong), self.assertRaises(session.Refused):
+                    self._call(replace(approval, **wrong))
+            with chdir(self.work), self.assertRaises(session.Refused):
+                session.programs(session.load(self.settings), adapter="author", approval=approval)
+            with self.assertRaises(session.Refused):
+                session._settings({"sandbox": "seatbelt", "outbound_tcp": True}, "controller")
+            reader.assert_not_called()
+        self.assertFalse(self.started)
+        self._clean()
+
+    def test_direct_incomplete_or_unobserved_proof_cannot_release_key(self):
+        approval = self._approval("author")
+        with patch("nanolize.runners._claude_login._seatbelt_api_key") as reader:
+            for verify, message in ((lambda *args: b"", "loopback"),
+                                    (lambda *args: self._verify(*args)[:-1], "Incomplete")):
+                attempt = replace(approval, verify=verify)
+                with self.assertRaisesRegex(session.Refused, message):
+                    self._call(attempt)
+                with self.assertRaises(session.Refused):
+                    self._call(attempt)
+            reader.assert_not_called()
+        self.assertEqual(self.started, ["proof"])
+        self._clean()
+
+    def test_direct_never_starts_with_empty_prefix_or_route_override(self):
+        approval = self._approval("controller")
+        with (patch("nanolize.runners._claude_login._seatbelt_api_key") as reader,
+              patch.object(stream, "run") as launch):
+            with patch.object(native, "_prefix", return_value=[]), self.assertRaisesRegex(session.Refused, "prefix"):
+                self._call(approval)
+            with patch.dict(os.environ, {"HTTPS_PROXY": "unsupported"}), self.assertRaisesRegex(session.Refused, "override"):
+                self._call(replace(approval))
+            reader.assert_not_called()
+            launch.assert_not_called()
+        self._clean()
+
+    def test_direct_startup_failure_consumes_approval_and_clears_environment(self):
+        approval = self._approval("role")
+        start = subprocess.Popen
+
+        def fail_cli(argv, **kwargs):
+            if "ANTHROPIC_API_KEY" in kwargs.get("env", {}):
+                self.delivered = kwargs["env"]
+                raise OSError("fixture")
+            return start(argv, **kwargs)
+
+        with patch.object(subprocess, "Popen", fail_cli), self.assertRaisesRegex(session.Refused, "startup"):
+            self._call(approval)
+        self.assertEqual(self.delivered, {})
+        with self.assertRaises(session.Refused):
+            self._call(approval)
+        self.assertEqual(self.started, ["proof"])
+        self._clean()
+
+    def test_direct_hard_link_after_proof_blocks_key(self):
+        def change(*args):
+            reply = self._verify(*args)
+            os.link(self.hidden / "tests", self.dep / "later")
+            return reply
+
+        approval = replace(self._approval("role"), verify=change)
+        with (patch("nanolize.runners._claude_login._seatbelt_api_key") as reader,
+              self.assertRaisesRegex(session.Refused, "shared links")):
+            self._call(approval)
+        reader.assert_not_called()
+        self._clean()
+
+    def test_direct_leak_in_stream_or_handoff_refuses_without_publication(self):
+        approval = self._approval("role")
+        for extra in ("fixture-leak", "bad-answer"):
+            with self.subTest(extra=extra), self.assertRaisesRegex(session.Refused, "output validation") as error:
+                self._call(replace(approval), extra)
+            self.assertIsNone(error.exception.__context__)
+            self.assertFalse((self.log / "answer.json").exists())
+            self.assertFalse(list(self.log.glob("*/events.jsonl")))
+            self._clean()
+
+    def test_direct_timeout_keeps_only_partial_usage(self):
+        approval = self._approval("author")
+        run = stream.run
+
+        def short(argv, workspace, text, log, env, deadline, *args):
+            self.delivered = env
+            return run(argv, workspace, text, log, env, min(deadline, time.monotonic() + 1.5), *args)
+
+        with patch.object(stream, "run", short):
+            code, events = self._call(approval, "fixture-wait")
+        self.assertEqual(code, 124)
+        self.assertEqual(self.delivered, {})
+        self.assertTrue(events[0]["partial"])
+        self.assertEqual(events[0]["usage"]["input_tokens"], 4)
+        self.assertNotIn("nanolize.usage", [event["type"] for event in events])
+        self._clean()
+
+    def test_direct_cancel_during_stream_clears_environment_and_reaps_child(self):
+        approval = self._approval("controller")
+        exchange = stream._exchange
+
+        def cancel(proc, *args):
+            self.child = proc
+            for line in exchange(proc, *args):
+                yield line
+                raise KeyboardInterrupt
+
+        with (patch.object(stream, "_exchange", cancel),
+              patch.object(stream, "run", wraps=stream.run) as run, self.assertRaises(KeyboardInterrupt)):
+            self._call(approval, "fixture-wait")
+        self.assertEqual(run.call_args.args[4], {})
+        self.assertIsNotNone(self.child.returncode)
+        self.assertFalse(list(self.log.glob("*/events.jsonl")))
+        self._clean()
 
     def test_offline_delivery_after_proof_and_no_reuse(self):
         owner = self._owner()

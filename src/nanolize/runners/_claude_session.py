@@ -297,16 +297,20 @@ def _require_backend(settings):
         except ImportError:
             raise Refused("The Seatbelt backend is unavailable in this installation") from None
         program()
-        raise Refused("The Seatbelt backend is incomplete: confinement and boundary checks are unavailable")
+        raise Refused("Seatbelt authorization is incomplete: a trusted host and boundary verifier are required")
 
 
-def programs(settings):
+def programs(settings, *, adapter=None, approval=None):
     """Where the Claude Code command and the sandbox program are: {"claude": path, "bwrap": path}.
 
     They are found once, in the absolute directories of the adapter's own PATH, and run by these
     absolute paths: a session's PATH may begin in its workspace, where a file named like one of
     them must never be run.
-    Refused when the command, or the sandbox the settings ask for, is missing."""
+    Refused when the command, or the sandbox the settings ask for, is missing.
+    A trusted Seatbelt host supplies single-use authority instead of a Bubblewrap path."""
+    if approval is not None:
+        from . import _claude_seatbelt as native
+        return native._programs(settings, adapter, approval)
     _require_backend(settings)
     # An empty or relative PATH entry means the working directory, which is the session's workspace.
     absolute = os.pathsep.join(entry for entry in os.environ.get("PATH", "").split(os.pathsep) if os.path.isabs(entry))
@@ -448,6 +452,8 @@ _PROCESSES, processes = confinement.PROCESSES, confinement.processes
 def apart(settings, found):
     """For a call's record: how its session's processes are kept apart (confinement.processes); None
     without a sandbox."""
+    if settings["sandbox"] == "seatbelt" and "approval" in found:
+        return "supervised"
     _require_backend(settings)
     return None if settings["sandbox"] == "none" else processes(found[SANDBOX])
 
@@ -791,6 +797,12 @@ def prepare(settings, adapter, workspace, found, *, first=(), writable=True, sho
     still reads its own answer after the run. Only a backend that checks the answer before
     teardown would take read_answer and return bytes in the third position.
     """
+    if "approval" in found:
+        from . import _claude_seatbelt as native
+        if (first or shown or devices != (adapter == "role") or writable != (adapter != "controller")
+                or read_answer is not None):
+            raise Refused("Unsupported Seatbelt session permissions")
+        return native._prepare(settings, adapter, workspace, found["approval"], handoff, covered)
     _require_backend(settings)
     if read_answer is not None:
         raise Refused("This backend does not support reading an answer during the session")
@@ -836,6 +848,11 @@ def command(settings, tools, found):
     A session with the shell tool also gets the tool that stops its own background commands, by
     the name the installed command line has for it (stop_tool), where it has one."""
     _require_backend(settings)
+    return _headless(settings, tools, found)
+
+
+def _headless(settings, tools, found):
+    """Shared CLI options. Each backend supplies its own checked executable and prefix."""
     stop = stop_tool(found) if "Bash" in tools.split(",") else None
     tools = tools + "," + stop if stop else tools
     return ([found[CLI], "-p"] + (["--model", settings["model"]] if settings["model"] else [])

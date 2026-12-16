@@ -16,6 +16,7 @@ from nanolize import effort_runner, execution
 from nanolize.runners import _claude_login as login
 from nanolize.runners import _claude_seatbelt as native
 from nanolize.runners import _claude_session as session
+from nanolize.runners import _claude_stream as stream
 
 
 def marker():
@@ -162,6 +163,67 @@ print(json.dumps({'type':'turn.completed','usage':{'input_tokens':2,'output_toke
         for path in run.rglob("*"):
             if path.is_file():
                 self.assertFalse(key.encode() in path.read_bytes(), path.name)
+
+
+class StreamTests(unittest.TestCase):
+    def setUp(self):
+        self.key = marker()
+        self.init = b'{"type":"system","subtype":"init","model":"fixture"}'
+        self.result = {"type": "result", "is_error": False, "subtype": "success", "result": "{}",
+                       "num_turns": 1, "usage": {"input_tokens": 3, "output_tokens": 2}}
+        self.success = json.dumps(self.result).encode()
+
+    def test_projection_preserves_command_evidence_and_counts_final_usage_once(self):
+        assistant = {"type": "assistant", "message": {"id": "one", "usage": {"input_tokens": 5},
+                     "content": [{"type": "text", "text": "private"},
+                                 {"type": "tool_use", "name": "Bash", "id": "cmd",
+                                  "input": {"command": "echo synthetic", "description": "private"}}]}}
+        user = {"type": "user", "message": {"content": [
+            {"type": "tool_result", "tool_use_id": "cmd", "is_error": True,
+             "content": "Exit code 7\nprivate"}]}}
+        result = self.result | {"modelUsage": {"fixture": {"inputTokens": 11, "cacheReadInputTokens": 6,
+                                                          "cacheCreationInputTokens": 4, "outputTokens": 9}}}
+        lines = [self.init, *(json.dumps(e).encode() for e in (assistant, user, result))]
+        code, answer, events = stream._receive(lines, self.key, "author", "fixture", None)
+        self.assertEqual(code, 0)
+        self.assertIsNone(answer)
+        self.assertNotIn("private", events)
+        log = Path(self.enterContext(tempfile.TemporaryDirectory())) / "events.jsonl"
+        session.write(log, events)
+        found = session.read(log)
+        self.assertEqual(found["counts"], {"input": 11, "cache_read": 6, "cache_creation": 4, "output": 9})
+        self.assertEqual(found["commands"][0]["exit_code"], 7)
+        self.assertEqual(found["commands"][0]["command"], "echo synthetic")
+
+    def test_bad_or_incomplete_stream_and_wrong_model_refuse(self):
+        for lines in ([self.init], [self.success], [self.init, self.init, self.success],
+                      [self.init, self.success, self.success], [self.init, b'\xff'],
+                      [self.init, b'{"type":"result","type":"assistant"}'],
+                      [self.init.replace(b"fixture", b"other"), self.success]):
+            with self.assertRaises(ValueError):
+                stream._receive(lines, self.key, "controller", "fixture", None)
+        for fields in ({"num_turns": 2}, {"total_cost_usd": -1}, {"is_error": True},
+                       {"usage": {"input_tokens": 2, "output_tokens": True}}):
+            with self.assertRaises(ValueError):
+                stream._receive([self.init, json.dumps(self.result | fields).encode()],
+                                self.key, "author", "fixture", None)
+
+    def test_escaped_credential_in_controller_json_refuses(self):
+        answer = json.dumps({"answer": self.key}).replace("synthetic", r"\u0073ynthetic")
+        terminal = json.dumps(self.result | {"result": answer}).encode()
+        with self.assertRaises(ValueError):
+            stream._receive([self.init, terminal], self.key, "controller", "fixture", None)
+
+    def test_failed_call_preserves_measured_usage_without_error_text_or_answer(self):
+        failure = self.result | {"is_error": True, "subtype": "error_max_turns", "result": "personal text"}
+        code, answer, events = stream._receive([self.init, json.dumps(failure).encode()],
+                                               self.key, "role", "fixture", None)
+        self.assertEqual(code, 1)
+        self.assertIsNone(answer)
+        self.assertNotIn("personal text", events)
+        terminal = json.loads(events.splitlines()[-1])
+        self.assertTrue(terminal["is_error"])
+        self.assertEqual(terminal["usage"]["input_tokens"], 3)
 
 
 class ReceiptTests(unittest.TestCase):

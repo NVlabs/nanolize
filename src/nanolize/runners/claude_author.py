@@ -208,13 +208,14 @@ def main(argv=None):
         return session.refuse(error)
 
 
-def _call(settings):
+def _call(settings, *, approval=None):
     own = settings["author"]
-    found = session.programs(settings)
+    found = session.programs(settings, adapter="author", approval=approval)
     workspace = Path.cwd().resolve()
     opening = session.prefix(own["prompt_prefix"], "author")
     shown, first = _environment(own, workspace, settings)
-    _require_interpreter(settings, workspace, shown)
+    if approval is None:
+        _require_interpreter(settings, workspace, shown)
     # Only the session finds programs in its workspace first; the adapter's own PATH stays as it was.
     invoke = session.prepare(settings, "author", workspace, found, shown=shown, first=[first] if first else [])
     prompt = sys.stdin.read()
@@ -251,7 +252,7 @@ def _call(settings):
                              "cost_usd": (found["result"] or {}).get("total_cost_usd"), "model": found["model"],
                              **({"estimated_thinking_tokens": found["thought"]} if found["thought"] else {})})
             # A failed session keeps its files; the next one continues from them, when there is time for one.
-            if succeeded or stopped or attempt == own["attempts"] or (
+            if approval is not None or succeeded or stopped or attempt == own["attempts"] or (
                     deadline is not None and deadline - time.monotonic() < own["retry_pause"] + 2 * EARLY):
                 break
             time.sleep(own["retry_pause"])

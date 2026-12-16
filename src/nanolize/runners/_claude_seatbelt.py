@@ -1,23 +1,30 @@
 # Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Claude Seatbelt preflight and offline profile construction. No session execution.
+"""Claude Seatbelt preflight, profiles and private host-authorized attempts.
 
 The owner must control the adapter environment, settings, installation and all input
 directories. Require stable local filesystem identities and no concurrent external
 writers. A fresh scan per attempt can detect existing aliases and some replacements.
 It cannot pin every descendant or enforce restrictions on links created after a scan.
 """
+import math
 import os
 import re
+import secrets
+import select
 import shutil
+import socket
 import stat
 import struct
 import sys
 import tempfile
+import threading
 import time
 import unicodedata
-from contextlib import contextmanager
+from collections.abc import Callable
+from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from .. import confinement, dependencies, records
@@ -361,7 +368,7 @@ def _grants(paths, owned, settings_file, workspace_parent):
 
 
 def _admit(settings_file, adapter, workspace, layout, *, shown=(), handoff=None, covered=(),
-           workspace_parent=None, deadline=None):
+           workspace_parent=None, deadline=None, expected=None):
     """Inspect one attempt without launching it. Layout and workspace authority come from the host.
 
     The caller supplies fresh private directories, a specific workspace exception if required,
@@ -377,6 +384,8 @@ def _admit(settings_file, adapter, workspace, layout, *, shown=(), handoff=None,
         if _overlap(settings_file, workspace):
             raise Refused("Seatbelt settings must be outside the workspace")
         settings = _read_settings(settings_file, adapter, identities)
+        if expected is not None and settings != expected:
+            raise Refused("Seatbelt settings differ from the authorized call")
         if settings["sandbox"] != "seatbelt" or (adapter == "role") != (handoff is not None):
             raise Refused("Wrong backend or handoff for Seatbelt admission")
         if records.loads_strict(os.environ.get(dependencies.SESSION, "[]")) != []:
@@ -434,8 +443,8 @@ def _admit(settings_file, adapter, workspace, layout, *, shown=(), handoff=None,
         raise Refused(f"Cannot establish Seatbelt input provenance ({type(error).__name__})") from None
 
 
-# Only the offline test harness runs this profile. No Python, package tree, model access
-# or general purpose host filesystem grants. Unknown policy operations must fail startup.
+# Keep startup exceptions identical in both modes. These two reads were needed for
+# Claude Code --version and --help respectively. No whole system data directory.
 _OFFLINE = """(version 1)
 (deny default)
 (import "dyld-support.sb")
@@ -443,6 +452,8 @@ _OFFLINE = """(version 1)
 (allow process-fork)
 (allow file-read* file-map-executable process-exec (literal (param "TOOL")) (literal "/bin/bash"))
 (allow file-read-metadata (literal "/tmp") (literal "/var"))
+(allow sysctl-read (sysctl-name "hw.pagesize_compat"))
+(allow file-read-data file-read-metadata (literal "/usr/share/icu/icudt78l.dat"))
 """
 
 
@@ -480,10 +491,15 @@ def _layout():
         os.close(fd)
 
 
-def _profile(paths, layout, *, frozen=()):
+def _profile(paths, layout, *, frozen=(), outbound_tcp=False):
     """Render only validated, admitted roots. Path bytes never enter the policy source."""
     parameters = {}
     rules = [_OFFLINE]
+    if type(outbound_tcp) is not bool:
+        raise Refused("Invalid Seatbelt network authorization")
+    if outbound_tcp:
+        # Includes loopback and private services. No destination, TLS or content filter.
+        rules.append('(allow network-outbound (remote tcp "*:*"))')
 
     def bind(name, path):
         if "\x00" in str(path) or path != _physical(path):
@@ -528,7 +544,7 @@ def _environment(layout):
     return {"HOME": home, "TMPDIR": tmp, "TMP": tmp, "TEMP": tmp, "PATH": "/bin", "LC_ALL": "C"}
 
 
-def _prefix(paths, layout, identities, *, frozen=()):
+def _prefix(paths, layout, identities, *, frozen=(), outbound_tcp=False):
     """Create one private profile. The caller owns the layout and rechecks before each use."""
     launcher = Path(program())
     _remember(launcher, launcher.lstat(), identities)
@@ -542,7 +558,7 @@ def _prefix(paths, layout, identities, *, frozen=()):
     _recheck(identities)
     _storage(paths, layout, identities)
     frozen = tuple(frozen)
-    text, parameters = _profile(paths, layout, frozen=frozen)
+    text, parameters = _profile(paths, layout, frozen=frozen, outbound_tcp=outbound_tcp)
     for root in frozen:
         _remember(root, root.lstat(), identities)
     root = layout["home"].parent
@@ -571,12 +587,10 @@ def _prefix(paths, layout, identities, *, frozen=()):
 _CASES = b"workspace frozen dependency private aliases child shell storage profile link rename symlink ipc handoff"
 
 
-def _verify_proof(reply, nonce, paths, layout, identities, repeated):
-    """Accept exactly one complete offline proof followed by fresh admission of the same inputs.
-
-    Only the test harness invokes the fixed local probe. This never authorizes a Claude command.
-    """
-    if len(nonce) != 32 or reply != nonce + b" " + _CASES + b"\n":
+def _verify_proof(reply, nonce, paths, layout, identities, repeated, *, outbound_tcp=False):
+    """Require a fresh challenge under this policy, then re-admission of the same inputs."""
+    cases = _CASES + (b" tcp4 tcp6 child-tcp udp-denied" if outbound_tcp else b"")
+    if type(reply) is not bytes or len(nonce) != 32 or reply != nonce + b" " + cases + b"\n":
         raise Refused("Incomplete Seatbelt proof")
     again, fresh = repeated
     if again != paths or any(any(path.iterdir()) for path in (layout["home"], layout["tmp"])):
@@ -593,8 +607,8 @@ def _verify_proof(reply, nonce, paths, layout, identities, repeated):
 
 @contextmanager
 def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, authorized, deadline,
-              network="offline"):
-    """One host-authorized handoff to the offline canary. No adapter setting enables this.
+              network="offline", approval=None):
+    """One host-authorized handoff. No adapter setting enables this.
 
     The owner supplies the external file through the trusted caller. Never read the key
     before a fresh proof or put its value in settings, the profile, or a worker request.
@@ -603,16 +617,22 @@ def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, au
 
     if authorized is not True:
         raise Refused("Seatbelt API key use requires explicit owner authorization")
-    if network != "offline":
-        raise Refused("Only offline Seatbelt qualification is available")
+    if approval is None:
+        if network != "offline":
+            raise Refused("Only offline Seatbelt qualification is available without an owner grant")
+    elif (network != "outbound-tcp" or type(approval) is not _Approval or approval.outbound_tcp is not True
+          or approval.authorize_key is not True or approval.key_file != key_file
+          or not approval._used.locked() or deadline > approval.deadline):
+        raise Refused("Missing Seatbelt owner authorization")
     # Never silently bypass a required proxy, change the billing route or disable TLS checks.
     unsupported = {"HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY", "ANTHROPIC_BASE_URL",
                    "ANTHROPIC_CUSTOM_HEADERS", "NODE_EXTRA_CA_CERTS", "NODE_TLS_REJECT_UNAUTHORIZED",
-                   "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE"}
+                   "SSL_CERT_FILE", "SSL_CERT_DIR", "REQUESTS_CA_BUNDLE", "CLAUDE_CODE_USE_BEDROCK",
+                   "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY", "ANTHROPIC_PROFILE"}
     if any(name.upper() in unsupported and value for name, value in os.environ.items()):
         raise Refused("Seatbelt proxy, endpoint or TLS override is not qualified")
     _budget(deadline)
-    checked = _verify_proof(reply, nonce, paths, layout, identities, repeated)
+    checked = _verify_proof(reply, nonce, paths, layout, identities, repeated, outbound_tcp=approval is not None)
     # The caller must have protected the dedicated owner directory in both scans,
     # before even the credential-free probe could have read a key through a broad grant.
     if not isinstance(key_file, Path) or key_file.parent not in paths.covered:
@@ -632,7 +652,7 @@ def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, au
         _budget(deadline)
         env["ANTHROPIC_API_KEY"] = _claude_login._seatbelt_api_key(key_file)
         # A test fixture format, never a validator for actual Anthropic credentials.
-        if not re.fullmatch(r"synthetic-[0-9a-f]{32}", env["ANTHROPIC_API_KEY"]):
+        if approval is None and not re.fullmatch(r"synthetic-[0-9a-f]{32}", env["ANTHROPIC_API_KEY"]):
             raise Refused("Offline Seatbelt delivery accepts only a synthetic marker")
         _budget(deadline)
         _recheck(checked)
@@ -640,3 +660,132 @@ def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, au
     finally:
         # Remove references on cancellation and failure too. Python cannot promise memory erasure.
         env.clear()
+
+
+@dataclass(frozen=True, kw_only=True, repr=False)
+class _Approval:
+    """In-process, single-attempt authority from the trusted host, never a job setting.
+
+    The verifier is part of the trusted host. It must run its own credential-free
+    canaries under the supplied prefix. The host independently checks local traffic.
+    Only the disposable native test host supplies one at present.
+    """
+    adapter: str
+    workspace: Path
+    settings_file: Path
+    executable: Path
+    model: str
+    deadline: float
+    max_budget_usd: float
+    key_file: Path
+    verify: Callable
+    frozen: tuple[Path, ...] = ()
+    authorize_key: bool = False
+    outbound_tcp: bool = False
+    _used: threading.Lock = field(default_factory=threading.Lock, init=False)
+
+
+def _programs(settings, adapter, approval):
+    """Check authority before any legacy account, interpreter or command setup."""
+    if (type(approval) is not _Approval or approval.outbound_tcp is not True
+            or approval.authorize_key is not True or not callable(approval.verify)
+            or settings["sandbox"] != "seatbelt" or adapter not in session.BLOCKS
+            or approval.adapter != adapter or approval.workspace != Path.cwd().resolve()
+            or not isinstance(approval.model, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", approval.model)
+            or settings["model"] != approval.model or approval._used.locked()):
+        raise Refused("Missing or mismatched Seatbelt owner authorization")
+    for value in (approval.deadline, approval.max_budget_usd):
+        if type(value) not in (float, int) or not 0 < value < math.inf:
+            raise Refused("Seatbelt needs a finite deadline and positive CLI budget")
+    _budget(approval.deadline)
+    program()
+    own = settings[adapter]
+    if (settings["path"] or own["path"] or own.get("base_python") or own.get("prompt_prefix")
+            or adapter == "author" and own["attempts"] != 1):
+        raise Refused("Unsupported Seatbelt setup or retries")
+    try:
+        for path in (approval.workspace, approval.settings_file, approval.executable, approval.key_file):
+            if not isinstance(path, Path) or path != _physical(path):
+                raise ValueError
+        if (_overlap(approval.key_file.parent, approval.settings_file)
+                or _read_settings(approval.settings_file, adapter, {}) != settings):
+            raise ValueError
+    except (OSError, RuntimeError, ValueError):
+        raise Refused("Invalid Seatbelt authorization paths or settings") from None
+    return {session.CLI: str(approval.executable), "approval": approval}
+
+
+def _challenge(verify, paths, layout, prefix, identities, deadline, nonce):
+    """Check parent and child TCP connections on both loopbacks before releasing any key."""
+    try:
+        with ExitStack() as stack:
+            listeners = []
+            for family, address in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+                server = stack.enter_context(socket.socket(family, socket.SOCK_STREAM))
+                server.bind((address, 0))
+                server.listen(4)
+                listeners.append(server)
+            ports = tuple(server.getsockname()[1] for server in listeners)
+            _recheck(identities)
+            _budget(deadline)
+            reply = verify(paths, layout, tuple(prefix), identities.copy(), deadline, nonce, ports)
+            for server in listeners:
+                for _ in range(2):
+                    _budget(deadline)
+                    if not select.select([server], [], [], 0)[0]:
+                        raise Refused("Missing Seatbelt loopback proof")
+                    server.setblocking(False)
+                    with server.accept()[0] as peer:
+                        peer.settimeout(max(0, min(1, deadline - time.monotonic())))
+                        with peer.makefile("rb") as stream:
+                            if stream.read(33) != nonce:
+                                raise Refused("Incorrect Seatbelt loopback proof")
+            if select.select(listeners, [], [], 0)[0]:
+                raise Refused("Unexpected traffic during Seatbelt proof")
+            return reply
+    except Refused:
+        raise
+    except Exception:
+        raise Refused("Seatbelt boundary proof failed") from None
+
+
+def _prepare(settings, adapter, workspace, approval, handoff, covered):
+    """Return the usual adapter invocation, with one absolute deadline and no retry."""
+    from . import _claude_stream
+
+    _programs(settings, adapter, approval)
+    if workspace != approval.workspace or (adapter == "role") != (handoff is not None):
+        raise Refused("Seatbelt workspace or handoff mismatch")
+
+    def invoke(text, log, seconds, *, grace=20):
+        if not approval._used.acquire(blocking=False):
+            raise Refused("Seatbelt owner authorization already consumed")
+        deadline = approval.deadline
+        if seconds is not None:
+            deadline = min(deadline, time.monotonic() + seconds)
+        protected = (*covered, approval.key_file.parent, log.parent)
+
+        def admit():
+            paths, identities = _admit(approval.settings_file, adapter, workspace, layout,
+                                       handoff=handoff, covered=protected, deadline=deadline, expected=settings)
+            if paths.cli_real != approval.executable:
+                raise Refused("Seatbelt executable differs from owner approval")
+            return paths, identities
+
+        with _layout() as layout:
+            paths, identities = admit()
+            prefix = _prefix(paths, layout, identities, frozen=approval.frozen, outbound_tcp=approval.outbound_tcp)
+            if not prefix or prefix[:3] != [program(), "-f", str(layout["home"].parent / "profile.sb")]:
+                raise Refused("Missing trusted Seatbelt command prefix")
+            command = session._headless(settings, settings[adapter]["tools"], {session.CLI: str(paths.cli_real)})
+            command += ["--bare", "--max-turns", "1", "--max-budget-usd", str(approval.max_budget_usd)]
+            nonce = secrets.token_hex(16).encode()
+            reply = _challenge(approval.verify, paths, layout, prefix, identities, deadline, nonce)
+            with _delivery(paths, layout, identities, reply=reply, nonce=nonce, repeated=admit(),
+                           authorized=approval.authorize_key, key_file=approval.key_file, deadline=deadline,
+                           network="outbound-tcp", approval=approval) as (checked, env):
+                _recheck(checked)
+                return _claude_stream.run([*prefix, *command], workspace, text, log, env, deadline,
+                                          adapter, approval.model, handoff)
+
+    return invoke

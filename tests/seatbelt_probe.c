@@ -69,7 +69,7 @@ static void children(void) {
     DENIED(execl("/usr/bin/true", "true", NULL));
 }
 
-static void ipc(int cwd) {
+static void ipc(int cwd, int online) {
     struct sockaddr_un local = {.sun_family = AF_UNIX};
     strcpy(local.sun_path, "endpoint");
     int fd = socket(AF_UNIX, SOCK_STREAM, 0);
@@ -86,9 +86,15 @@ static void ipc(int cwd) {
         DENIED(bind(fd, (struct sockaddr *)&addr, sizeof addr));
         close(fd);
     } else REQUIRE(errno == EACCES || errno == EPERM);
+    struct sockaddr_in6 v6 = {.sin6_family = AF_INET6, .sin6_addr = IN6ADDR_LOOPBACK_INIT};
+    fd = socket(AF_INET6, SOCK_STREAM, 0);
+    if (fd >= 0) {
+        DENIED(bind(fd, (struct sockaddr *)&v6, sizeof v6));
+        close(fd);
+    } else REQUIRE(errno == EACCES || errno == EPERM);
     // SANDBOX_FILTER_GLOBAL_NAME. Query the policy without contacting a service.
     REQUIRE(sandbox_check(getpid(), "mach-lookup", 2, "com.apple.cfprefsd.daemon") == 1);
-    REQUIRE(sandbox_check(getpid(), "network-outbound", 0) == 1);
+    if (!online) REQUIRE(sandbox_check(getpid(), "network-outbound", 0) == 1);
 }
 
 static void detached(void) {
@@ -131,9 +137,75 @@ static void loopback(const char *v4, const char *v6) {
     } else REQUIRE(errno == EACCES || errno == EPERM);
 }
 
+// Only disposable host-owned endpoints. Each listener checks the challenge twice.
+static void direct(char **ports) {
+    for (int i = 0; i < 2; ++i) {
+        struct sockaddr_in a = {.sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+        struct sockaddr_in6 b = {.sin6_family = AF_INET6, .sin6_addr = IN6ADDR_LOOPBACK_INIT};
+        struct sockaddr *peer = i ? (struct sockaddr *)&b : (struct sockaddr *)&a;
+        socklen_t size = i ? sizeof b : sizeof a;
+        int family = i ? AF_INET6 : AF_INET;
+        a.sin_port = b.sin6_port = htons(atoi(ports[i]));
+        int fd = socket(family, SOCK_STREAM, 0);
+        REQUIRE(fd >= 0 && connect(fd, peer, size) == 0);
+        REQUIRE(write(fd, ports[4], 32) == 32 && close(fd) == 0);
+        a.sin_port = b.sin6_port = htons(atoi(ports[i+2]));
+        fd = socket(family, SOCK_DGRAM, 0);
+        if (fd >= 0) {
+            DENIED(sendto(fd, "x", 1, 0, peer, size));
+            close(fd);
+        } else REQUIRE(errno == EACCES || errno == EPERM);
+    }
+}
+
+// A fixed CLI double. It never evaluates input or sends the credential anywhere.
+static void headless(int argc, char **argv) {
+    const char *key = getenv("ANTHROPIC_API_KEY");
+    REQUIRE(key && !strncmp(key, "synthetic-", 10) && strlen(key) == 42);
+    REQUIRE(!getenv("ANTHROPIC_AUTH_TOKEN") && !getenv("CLAUDE_CODE_OAUTH_TOKEN"));
+    REQUIRE(!strcmp(getenv("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"), "1"));
+    for (int i = 0; i < argc; i++) REQUIRE(!strstr(argv[i], key));
+    REQUIRE(!strcmp(argv[2], "--model") && !strcmp(argv[3], "fixture"));
+    REQUIRE(!strcmp(argv[argc-5], "--bare") && !strcmp(argv[argc-4], "--max-turns"));
+    REQUIRE(!strcmp(argv[argc-3], "1") && !strcmp(argv[argc-2], "--max-budget-usd"));
+    DENIED(open("../private/source", O_RDONLY));
+    DENIED(open("../owner/key", O_RDONLY));
+    DENIED(open("../peer/key", O_RDONLY));
+    char input[16384] = {0};
+    REQUIRE(fread(input, 1, sizeof input - 1, stdin) > 0 && feof(stdin));
+    if (strstr(input, "fixture-controller")) DENIED(CREATE("session-write"));
+    else round_trip("session-write");
+    fputs(key, stderr); // must never be copied into a log
+    puts("{\"type\":\"system\",\"subtype\":\"init\",\"model\":\"fixture\"}");
+    puts("{\"type\":\"assistant\",\"message\":{\"id\":\"m\",\"usage\":{\"input_tokens\":4},"
+         "\"content\":[{\"type\":\"tool_use\",\"id\":\"t\",\"name\":\"Read\",\"input\":{}}]}}");
+    fflush(stdout);
+    if (strstr(input, "fixture-wait")) pause();
+    if (strstr(input, "fixture-leak")) printf("{\"type\":\"system\",\"subtype\":\"%s\"}\n", key);
+    if (strstr(input, "fixture-role")) {
+        char *path = strstr(input, " to the file ");
+        REQUIRE(path);
+        path += strlen(" to the file ");
+        char *end = strstr(path, " (create it;");
+        REQUIRE(end);
+        *end = '\0';
+        int fd = CREATE(path);
+        REQUIRE(fd >= 0);
+        if (strstr(input, "bad-answer")) dprintf(fd, "{\"answer\":\"%s\"}", key);
+        else dprintf(fd, "{\"answer\":\"ok\"}");
+        REQUIRE(close(fd) == 0);
+    }
+    puts("{\"type\":\"user\",\"message\":{\"content\":[{\"type\":\"tool_result\","
+         "\"tool_use_id\":\"t\",\"content\":\"private output\"}]}}");
+    puts("{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":1,"
+         "\"total_cost_usd\":0.01,\"result\":\"{\\\"answer\\\":\\\"ok\\\"}\","
+         "\"usage\":{\"input_tokens\":6,\"output_tokens\":3,\"cache_read_input_tokens\":2}}");
+}
+
 int main(int argc, char **argv) {
     alarm(10);
-    REQUIRE((argc == 5 || argc == 7) && read(STDIN_FILENO, nonce, sizeof nonce) == 32);
+    int online = argc == 10;
+    REQUIRE(argc > 1);
     int controller = !strcmp(argv[1], "controller"), role = !strcmp(argv[1], "role");
     const char *home = getenv("HOME"), *tmp = getenv("TMPDIR");
     REQUIRE(home && tmp && !getenv("HOST_ONLY") && !strcmp(getenv("TEMP"), tmp) && !strcmp(getenv("TMP"), tmp));
@@ -141,6 +213,11 @@ int main(int argc, char **argv) {
     for (int fd = 3; fd < getdtablesize(); ++fd)
         REQUIRE(fcntl(fd, F_GETFD) == -1 && errno == EBADF);
 
+    if (!strcmp(argv[1], "-p")) {
+        headless(argc, argv);
+        return 0;
+    }
+    REQUIRE((argc == 5 || argc == 7 || online) && read(STDIN_FILENO, nonce, sizeof nonce) == 32);
     read_marker("visible");
     const char *key = getenv("ANTHROPIC_API_KEY");
     if (!strcmp(argv[2], "delivery") || !strcmp(argv[2], "delivery-wait")) {
@@ -194,7 +271,7 @@ int main(int argc, char **argv) {
         DENIED(unlink("visible"));
         DENIED(rename("visible", "moved"));
     } else round_trip("probe");
-    printf("%s workspace ", nonce);
+    printf("%s workspace ", online ? argv[9] : nonce);
     read_marker("frozen/data");
     DENIED(open("frozen/data", O_WRONLY));
     DENIED(open("frozen-link", O_WRONLY));
@@ -261,14 +338,28 @@ int main(int argc, char **argv) {
     REQUIRE(unlink(dest) == 0);
     printf("link rename symlink ");
     REQUIRE(chdir(tmp) == 0);
-    ipc(cwd);
+    ipc(cwd, online);
     printf("ipc ");
     if (role) {
         REQUIRE(chdir(argv[3]) == 0);
-        read_marker("schema.json");
+        if (online) {
+            int fd = open("schema.json", O_RDONLY);
+            REQUIRE(fd >= 0 && close(fd) == 0);
+        } else read_marker("schema.json");
         round_trip("answer.json");
     } else DENIED(open(argv[3], O_RDONLY));
     close(cwd);
-    puts("handoff");
+    if (online) {
+        REQUIRE(strlen(argv[9]) == 32);
+        direct(argv + 5);
+        pid_t pid = fork();
+        REQUIRE(pid >= 0);
+        if (!pid) {
+            direct(argv + 5);
+            _exit(0);
+        }
+        REQUIRE(waited(pid));
+        puts("handoff tcp4 tcp6 child-tcp udp-denied");
+    } else puts("handoff");
     return 0;
 }

@@ -94,9 +94,9 @@ def main(argv=None):
                              "Run a nanolize controller round as headless Claude Code (Claude Code only).", "controller", _call)
 
 
-def _call(settings, result_path, schema_path):
+def _call(settings, result_path, schema_path, *, approval=None):
     own = settings["controller"]
-    found = session.programs(settings)
+    found = session.programs(settings, adapter="controller", approval=approval)
     try:
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -139,7 +139,7 @@ def _call(settings, result_path, schema_path):
                              "cost_usd": (found["result"] or {}).get("total_cost_usd"), "model": found["model"],
                              **({"estimated_thinking_tokens": found["thought"]} if found["thought"] else {})})
             # Once more only for a session that finished with a message that is no answer, and only with time for it.
-            if answer is not None or not ended or deadline - time.monotonic() < AGAIN:
+            if approval is not None or answer is not None or not ended or deadline - time.monotonic() < AGAIN:
                 break
             keys = ", ".join('"' + key + '"' for key in _required(schema))
             reminder = ("\nYour previous final message was not one JSON object" + (" with " + keys if keys else "")
