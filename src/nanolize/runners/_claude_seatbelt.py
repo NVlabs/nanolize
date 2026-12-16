@@ -17,6 +17,7 @@ import shutil
 import socket
 import stat
 import struct
+import subprocess
 import sys
 import tempfile
 import threading
@@ -646,14 +647,16 @@ def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, au
     except (OSError, ValueError, RuntimeError):
         raise Refused("Seatbelt credential source is unavailable or overlaps session storage") from None
     env = _environment(layout)
-    env.update(CLAUDE_CONFIG_DIR=str(layout["home"] / ".claude"), CLAUDE_CODE_SAFE_MODE="1",
+    env.update(CLAUDE_CONFIG_DIR=str(layout["home"] / ".claude"), CLAUDE_CODE_TMPDIR=env["TMPDIR"],
+               CLAUDE_CODE_SAFE_MODE="1",
                CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", CLAUDE_CODE_SUBPROCESS_ENV_SCRUB="1")
     try:
         _budget(deadline)
         env["ANTHROPIC_API_KEY"] = _claude_login._seatbelt_api_key(key_file)
-        # A test fixture format, never a validator for actual Anthropic credentials.
-        if approval is None and not re.fullmatch(r"synthetic-[0-9a-f]{32}", env["ANTHROPIC_API_KEY"]):
-            raise Refused("Offline Seatbelt delivery accepts only a synthetic marker")
+        # A test callback cannot qualify a production key.
+        if ((approval is None or type(approval.verify) is not _ControllerProbe)
+                and not re.fullmatch(r"synthetic-[0-9a-f]{32}", env["ANTHROPIC_API_KEY"])):
+            raise Refused("Seatbelt fixture delivery accepts only a synthetic marker")
         _budget(deadline)
         _recheck(checked)
         yield checked, env
@@ -662,13 +665,90 @@ def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, au
         env.clear()
 
 
+@dataclass(frozen=True, slots=True, kw_only=True)
+class _ControllerProbe:
+    """Owner-pinned verifier for the fixed, disposable controller smoke layout only.
+
+    Never give the agent permission to execute the verifier. First check the actual
+    launcher with the already admitted system shell. The separate native verifier
+    installs the same profile bytes and parameters on itself before testing them.
+    """
+    binary: Path
+    sha256: str
+    cli_sha256: str
+    marker: bytes
+
+    def __call__(self, paths, layout, prefix, identities, deadline, nonce, ports):
+        work = paths.workspace
+        root = work.parent
+        profile = layout["home"].parent / "profile.sb"
+        if (paths.writable or paths.handoff or paths.shown or paths.exposed != (root / "dep",)
+                or paths.records != root / "records" or not {root / "private", root / "peer"} <= set(paths.hidden)
+                or not re.fullmatch(b"[0-9a-f]{32}", self.marker) or not root.is_relative_to("/private/tmp")
+                or root.stat().st_uid != os.getuid() or stat.S_IMODE(root.stat().st_mode) != 0o700):
+            raise Refused("Unexpected Seatbelt controller fixture")
+        forbidden = (root, paths.cli_real, paths.adapters, *paths.private, *paths.kept, *paths.covered, *paths.hidden)
+        if (self.binary != _physical(self.binary) or _executable(self.binary, forbidden, identities) != self.binary
+                or records.file_sha256(self.binary) != self.sha256
+                or records.file_sha256(paths.cli_real) != self.cli_sha256):
+            raise Refused("Unrecognized Seatbelt verifier or Claude executable")
+        text, parameters = _profile(paths, layout, frozen=(work / "frozen",), outbound_tcp=True)
+        expected = [program(), "-f", str(profile)]
+        for name, value in parameters.items():
+            expected.extend(("-D", name + "=" + value))
+        if tuple(expected) != prefix or profile.read_bytes() != text.encode("ascii"):
+            raise Refused("Seatbelt probe and launch policy differ")
+        alias = Path("/tmp") / root.relative_to("/private/tmp") / "private/source"
+        markers = ("private/source", "private/tests", "private/credential", "private/state",
+                   "peer/secret", "records/log", "dep/data")
+        for path in (work / "visible", work / "frozen/data", *(root / name for name in markers)):
+            info = path.lstat()
+            if path != _physical(path) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size != 32:
+                raise Refused("Missing Seatbelt canary")
+            _remember(path, info, identities)
+        if not alias.samefile(root / "private/source") or not (root / "private/broker").is_socket():
+            raise Refused("Missing Seatbelt alias or IPC fixture")
+        (layout["proof"] / "secret").write_bytes(self.marker)
+
+        def run(argv, cwd):
+            _recheck(identities)
+            _budget(deadline)
+            with subprocess.Popen(argv, cwd=cwd, env=_environment(layout), close_fds=True, start_new_session=True,
+                                  stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as child:
+                try:
+                    reply, _ = child.communicate(self.marker, timeout=max(0, deadline - time.monotonic()))
+                    if child.returncode:
+                        raise Refused("Seatbelt controller verifier failed")
+                    return reply
+                finally:
+                    from . import _claude_stream
+                    _claude_stream._stop(child)
+
+        check = 'IFS= read -r -n 32 x < visible && [[ $x = "$1" ]] && ! ( : < ../private/source ) && printf ok'
+        if run([*prefix, "/bin/bash", "--noprofile", "--norc", "-c", check, "probe", self.marker], work) != b"ok":
+            raise Refused("Seatbelt launcher proof failed")
+        with ExitStack() as stack:
+            udp = []
+            for family, address in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+                server = stack.enter_context(socket.socket(family, socket.SOCK_DGRAM))
+                server.bind((address, 0))
+                udp.append(server)
+            arguments = [part for pair in parameters.items() for part in pair]
+            reply = run([self.binary, text, work, paths.cli_real, alias, *map(str, ports),
+                         *(str(s.getsockname()[1]) for s in udp), nonce, *arguments], "/")
+            if select.select(udp, [], [], 0)[0]:
+                raise Refused("Seatbelt allowed unexpected UDP traffic")
+        # _verify_proof rechecks the added identities after fresh admission. Only
+        # the scratch directories' timestamps may change in this read-only case.
+        return reply
+
+
 @dataclass(frozen=True, kw_only=True, repr=False)
 class _Approval:
     """In-process, single-attempt authority from the trusted host, never a job setting.
 
-    The verifier is part of the trusted host. It must run its own credential-free
-    canaries under the supplied prefix. The host independently checks local traffic.
-    Only the disposable native test host supplies one at present.
+    Only the fixed controller verifier can authorize a non-fixture handoff.
+    The host independently checks local traffic.
     """
     adapter: str
     workspace: Path
@@ -700,6 +780,11 @@ def _programs(settings, adapter, approval):
     _budget(approval.deadline)
     program()
     own = settings[adapter]
+    if type(approval.verify) is _ControllerProbe:
+        if adapter != "controller" or own["tools"] or approval.frozen != (approval.workspace / "frozen",):
+            raise Refused("The Seatbelt smoke verifier requires a tool-free controller and frozen fixture")
+    elif not own["tools"]:
+        raise Refused("Tool-free Seatbelt calls require the trusted controller verifier")
     if (settings["path"] or own["path"] or own.get("base_python") or own.get("prompt_prefix")
             or adapter == "author" and own["attempts"] != 1):
         raise Refused("Unsupported Seatbelt setup or retries")
@@ -728,7 +813,9 @@ def _challenge(verify, paths, layout, prefix, identities, deadline, nonce):
             ports = tuple(server.getsockname()[1] for server in listeners)
             _recheck(identities)
             _budget(deadline)
-            reply = verify(paths, layout, tuple(prefix), identities.copy(), deadline, nonce, ports)
+            # Carry the fixed verifier's binary and canary stamps through the final recheck.
+            snapshot = identities if type(verify) is _ControllerProbe else identities.copy()
+            reply = verify(paths, layout, tuple(prefix), snapshot, deadline, nonce, ports)
             for server in listeners:
                 for _ in range(2):
                     _budget(deadline)
@@ -786,6 +873,6 @@ def _prepare(settings, adapter, workspace, approval, handoff, covered):
                            network="outbound-tcp", approval=approval) as (checked, env):
                 _recheck(checked)
                 return _claude_stream.run([*prefix, *command], workspace, text, log, env, deadline,
-                                          adapter, approval.model, handoff)
+                                          adapter, approval.model, handoff, type(approval.verify) is _ControllerProbe)
 
     return invoke

@@ -22,6 +22,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from nanolize import execution_backends as processes
+from nanolize import records
 from nanolize.runners import _claude_seatbelt as native
 from nanolize.runners import _claude_session as session
 from nanolize.runners import _claude_stream as stream
@@ -71,6 +72,16 @@ class ProfileTests(unittest.TestCase):
             with self.assertRaises(session.Refused):
                 native._profile(self.paths, self.layout, outbound_tcp=flag)
 
+    def test_only_the_seatbelt_controller_accepts_an_empty_tool_list(self):
+        for adapter in session.BLOCKS:
+            for backend in ("bwrap", "none", "seatbelt"):
+                value = {"sandbox": backend, adapter: {"tools": ""}}
+                if (backend, adapter) == ("seatbelt", "controller"):
+                    self.assertEqual(session._settings(value, adapter)[adapter]["tools"], "")
+                else:
+                    with self.assertRaises(session.Refused):
+                        session._settings(value, adapter)
+
 
 @unittest.skipUnless(sys.platform == "darwin", "requires native macOS Seatbelt")
 class NativeTests(unittest.TestCase):
@@ -78,6 +89,11 @@ class NativeTests(unittest.TestCase):
     def setUpClass(cls):
         scratch = Path(cls.enterClassContext(tempfile.TemporaryDirectory(dir="/private/tmp")))
         cls.tool = scratch / "probe"
+        cls.verifier = scratch / "controller-verifier"
+        subprocess.run(["/usr/bin/cc", "-std=c11", "-D_DARWIN_C_SOURCE", "-Wall", "-Werror",
+                        str(Path(__file__).resolve().parents[1] / "scripts/claude_seatbelt_probe.c"),
+                        "-o", str(cls.verifier)], check=True, timeout=60,
+                       env={"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"})
         subprocess.run(["/usr/bin/cc", "-std=c11", "-D_DARWIN_C_SOURCE", "-Wall", "-Werror",
                         str(Path(__file__).with_name("seatbelt_probe.c")), "-o", str(cls.tool)],
                        check=True, timeout=60, env={"HOME": str(scratch), "TMPDIR": str(scratch), "PATH": "/usr/bin:/bin"})
@@ -444,6 +460,105 @@ class NativeTests(unittest.TestCase):
 
     def test_direct_controller(self):
         self._direct("controller")
+
+    def _smoke(self):
+        grant = self._approval("controller")
+        settings = json.loads(self.settings.read_text())
+        settings.update(effort=None, controller={"tools": "", "timeout": 30})
+        self.settings.write_text(json.dumps(settings))
+        probe = native._ControllerProbe(binary=self.verifier, sha256=records.file_sha256(self.verifier),
+                                        cli_sha256=records.file_sha256(self.tool), marker=self.nonce)
+        return replace(grant, verify=probe)
+
+    def test_controller_independent_verifier_and_tool_free_cli(self):
+        grant = self._smoke()
+        with patch.object(stream, "run", wraps=stream.run) as run:
+            code, events = self._call(grant)
+        self.assertEqual(code, 0)
+        self.assertEqual([e["type"] for e in events], ["nanolize.usage"])
+        self.assertEqual(run.call_count, 1)
+        argv = run.call_args.args[0]
+        self.assertEqual(argv[argv.index("--tools") + 1], "")
+        self.assertNotIn("--dangerously-skip-permissions", argv)
+        self.assertNotIn(str(self.verifier), argv)
+        self.assertEqual(run.call_args.args[4], {})
+        self.assertEqual(json.loads((self.log / "answer.json").read_text()), {"answer": "ok"})
+        self._clean()
+
+    def test_controller_requires_pinned_verifier_cli_and_fixture(self):
+        grant = self._smoke()
+        with patch("nanolize.runners._claude_login._seatbelt_api_key") as reader:
+            for wrong in ({"cli_sha256": "0" * 64}, {"sha256": "0" * 64},
+                          {"binary": self.cli}, {"marker": b"0" * 32}):
+                with self.subTest(wrong=wrong), self.assertRaises(session.Refused):
+                    self._call(replace(grant, verify=replace(grant.verify, **wrong)))
+            with self.assertRaises(session.Refused):
+                self._call(replace(grant, verify=self._verify))
+            reader.assert_not_called()
+        self._clean()
+
+    def test_controller_rejects_prefix_and_policy_changes_before_key(self):
+        grant = self._smoke()
+        challenge = native._challenge
+
+        def mismatch(verify, paths, layout, prefix, *args):
+            return challenge(verify, paths, layout, prefix + ["-D", "WORK=/"], *args)
+
+        with (patch.object(native, "_challenge", mismatch),
+              patch("nanolize.runners._claude_login._seatbelt_api_key") as reader,
+              self.assertRaisesRegex(session.Refused, "policy differ")):
+            self._call(grant)
+        reader.assert_not_called()
+        self._clean()
+
+    def test_controller_rechecks_visible_file_after_verifier(self):
+        grant = self._smoke()
+        challenge = native._challenge
+
+        def mutate(*args):
+            reply = challenge(*args)
+            (self.work / "visible").write_bytes(b"x" * 32)
+            return reply
+
+        with (patch.object(native, "_challenge", mutate),
+              patch("nanolize.runners._claude_login._seatbelt_api_key") as reader,
+              self.assertRaisesRegex(session.Refused, "changed after inspection")):
+            self._call(grant)
+        reader.assert_not_called()
+        self.assertEqual(list(self.anchor.iterdir()), [self.handoff])
+
+    def test_controller_verifier_interruption_reaps_before_credential_access(self):
+        grant = self._smoke()
+        communicate = subprocess.Popen.communicate
+
+        def cancel(proc, *args, **kwargs):
+            if proc.args[0] == self.verifier:
+                self.child = proc
+                raise KeyboardInterrupt
+            return communicate(proc, *args, **kwargs)
+
+        with (patch.object(subprocess.Popen, "communicate", cancel),
+              patch("nanolize.runners._claude_login._seatbelt_api_key") as reader,
+              self.assertRaises(KeyboardInterrupt)):
+            self._call(grant)
+        reader.assert_not_called()
+        self.assertIsNotNone(self.child.returncode)
+        self._clean()
+
+    def test_controller_tool_evidence_refuses_and_discards_answer(self):
+        with self.assertRaisesRegex(session.Refused, "output validation"):
+            self._call(self._smoke(), "unexpected-tool")
+        self.assertFalse((self.log / "answer.json").exists())
+        self.assertFalse(list(self.log.glob("*/events.jsonl")))
+        self._clean()
+
+    def test_callback_cannot_deliver_non_fixture_key(self):
+        grant = self._approval("controller")
+        grant.key_file.write_text("invalid-fixture")
+        with patch.object(stream, "run") as launch, self.assertRaisesRegex(session.Refused, "synthetic marker"):
+            self._call(grant)
+        launch.assert_not_called()
+        self._clean()
 
     def test_direct_structured_role(self):
         self._direct("role")

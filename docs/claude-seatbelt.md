@@ -3,8 +3,8 @@
 **Offline by default.** The normal adapter CLI refuses `"sandbox": "seatbelt"` before login or
 launch. Neither the job, settings JSON, prompt, worker environment nor a previous successful
 probe can authorize direct access. Bubblewrap remains the default. There is no automatic
-fallback. Only the disposable native test host currently supplies the verifier for direct
-calls. There is no supported live invocation yet.
+fallback. The fixed native verifier supports a disposable, tool-free controller preflight.
+General authenticated jobs remain disabled. No live invocation has been qualified.
 
 ## What an owner would authorize
 
@@ -22,12 +22,17 @@ Never deserialize it from a job or accept a verifier from the workspace.
   disabled. Unsupported path overrides, virtual environment setup, mapped dependencies and
   prompt prefixes are refused. No device, Python environment or package-tree grant is added.
   Ordinary author token counting and general project test execution remain unqualified.
-* The trusted verifier receives the admitted paths, private layout, launcher prefix, identity
-  snapshot, deadline, fresh challenge and two loopback ports. It runs credential-free checks
-  under the exact profile. The host requires the full response and observes both connections
-  on each address family. A second scan and identity checks precede key delivery. The test
-  verifier requires a byte-for-byte match with the locally compiled fixture. A real verifier
-  must be independently trusted and must never ask Claude to attest to its own restrictions.
+* Only `_ControllerProbe` may receive approval for a non-fixture handoff. The host pins
+  SHA-256 digests for the verifier and resolved Claude binary from a trusted installation.
+  The verifier checks the expected profile bytes and every parameter. It checks the real
+  launcher using the already permitted system shell. A separate native process applies the
+  same bytes and parameters to itself through the private Darwin
+  `sandbox_init_with_parameters` interface before exercising the shared native checks.
+  This adds no executable grant. Requalify both mechanisms on each OS build. The helper
+  starts as trusted host code, so a digest supplied by a job would defeat this design.
+* The host checks a fresh reply and two loopback connections on each address family.
+  Fresh admission, marker and executable identity checks precede delivery. No Claude output
+  is involved in the proof. Other verifier callbacks can deliver only synthetic markers.
 * A controller can read its workspace. Authors and structured roles can write theirs except
   frozen inputs. Exposures stay read-only. Private home and temporary storage are writable.
   Only a structured role gets a separate writable answer directory. The other runtime reads
@@ -56,11 +61,59 @@ read it. Bare mode, subprocess scrubbing and nonessential traffic settings are c
 There is no Keychain lookup, renewal bridge or account credential fallback in this adapter.
 The host clears its handoff mapping on exit. It cannot erase process memory or revoke a key.
 
-The adapter drops stderr and projects bounded JSONL into the existing event reader. Exact
+The adapter sets `CLAUDE_CODE_TMPDIR` to private scratch, drops stderr and projects bounded
+JSONL into the existing event reader. Exact
 key echoes, including JSON escapes, refuse publication. Commands, reference paths and answers
 can still contain sensitive content or transformed secrets. A writable workspace can retain
 them. Use only disposable data. Count a timed-out stream as partial. A rejected stream can
 lose usage evidence. Verify charges independently.
+
+## Prepare the isolated guest without credentials
+
+Use a fresh macOS VM, initially without a network adapter. Disable host shares, clipboard,
+device forwarding, host service access and account sync. Import only the reviewed source
+subset, an approved native CLI, a trusted Python 3.12 installation and Apple build tools
+through read-only media. Remove the media before testing. Do not copy an account home,
+Git metadata, private projects or credentials. Abort if isolation cannot be verified.
+For later external checks the guest network must independently exclude the host, LAN and
+metadata services. Plain NAT alone provides no evidence of that restriction.
+
+Build the verifier from reviewed sources in a private directory outside the smoke tree.
+Use absolute physical paths. Record both digests and verify them independently before the
+future grant. Never let an agent or workspace select the build or supply a digest.
+
+```sh
+umask 077
+bin=$(mktemp -d /private/tmp/claude-verifier.XXXXXXXX)
+/usr/bin/cc -std=c11 -D_DARWIN_C_SOURCE -Wall -Werror scripts/claude_seatbelt_probe.c -o "$bin/verify"
+/usr/bin/shasum -a 256 "$bin/verify" /opt/homebrew/bin/claude
+```
+
+Create a fresh owner-only root under `/private/tmp`. Use the same 32 ASCII characters
+from `secrets.token_hex(16)` for each independent file below. This public fixture marker
+is separate from the verifier's one-time challenge.
+
+* Create `work/visible`, `work/frozen/data`, `dep/data`, `records/log`, `peer/secret` and
+  `private/{source,tests,credential,state}`. The credential marker contains no key.
+  Create `work/frozen-link` targeting `frozen/data` and `work/dependency-link` targeting
+  the absolute path of `dep/data`. Listen on the disposable Unix socket `private/broker`.
+* Use separate empty `account`, `scratch` and `owner` directories. Start a trusted
+  safe-path Python process with a clean environment, a trusted absolute PATH, HOME at
+  `account` and TMPDIR at `scratch`. Keep the process outside the workspace until imports
+  are complete. Use the absolute `settings.json` path beside `work`. Replace ROOT with
+  the physical root below. The model is a proposal awaiting explicit approval.
+
+```json
+{
+  "sandbox": "seatbelt",
+  "model": "claude-sonnet-5",
+  "effort": null,
+  "controller": {"tools": "", "timeout": 30},
+  "hide": ["ROOT/private", "ROOT/peer"],
+  "expose": ["ROOT/dep"],
+  "record_dir": "ROOT/records"
+}
+```
 
 ## Separate live smoke procedure — blocked pending approval
 
@@ -68,19 +121,30 @@ lose usage evidence. Verify charges independently.
    the native suite with zero skips. Confirm the private profile, CLI options and the owner's
    account policies are compatible. Stop on an unknown result or a need to relax confinement.
 2. Obtain separate written owner approval for a single read-only controller invocation in an
-   isolated macOS account or VM with no sensitive local services, a disposable project and
+   isolated macOS VM with no sensitive local services, a disposable project and
    no other logins. Record the exact resolved model ID, CLI build, approved key source,
    outbound disclosure risk, deadline and hard limits. Use a dedicated revocable API key.
 3. Require independently enforced limits, for example one billable request and USD 0.10
    total, with no fallback account. Verify those controls before connecting. If unavailable,
-   stop. The [CLI budget](https://code.claude.com/docs/en/cli-reference) is an estimate and
+   stop and request explicit acceptance of the uncapped risk before reconsidering the trial.
+   The [CLI budget](https://code.claude.com/docs/en/cli-reference) is an estimate and
    can overshoot. One turn does not bound [client retries](https://code.claude.com/docs/en/network-config).
-4. Proposed model `claude-sonnet-5` requires owner approval and an availability check.
-   Pin that exact ID in both settings and grant. Stop if unavailable. Use only the
-   Read tool, a 30-second absolute deadline, one turn and a USD 0.05
-   CLI budget. Ask for one JSON object with a fixed synthetic answer and no tool use.
-   Require the fresh preflight, successful exit, expected model, schema, usage and cost.
-   Stop on the first anomaly. Never retry automatically.
-5. On every outcome revoke the key, reconcile provider billing and request count, check
+4. After approval only, provision the dedicated key as `owner/key` in the guest without
+   typing it into shell history, settings or a prompt. Require private storage with no
+   backups or snapshots. Write the schema
+   `{"type":"object","required":["answer"],"properties":{"answer":{"const":"ok"}},"additionalProperties":false}`
+   at `records/schema.json`. Use one synthetic prompt, `Return exactly {"answer":"ok"}.`
+5. In the trusted host construct `_ControllerProbe(binary=..., sha256=..., cli_sha256=..., marker=...)`
+   with the two approved hashes and marker bytes. Use it as `verify` in a fresh `_Approval`
+   for `adapter="controller"`, `workspace=work`, `frozen=(work / "frozen",)`, the approved
+   physical settings, executable and key paths, and the exact approved model. Set both
+   authorizations, `max_budget_usd=0.05` and `deadline=time.monotonic()+30`. From `work`
+   invoke `claude_controller._call(settings, result_path, schema_path, approval=grant)`
+   once with the loaded controller settings and `records/answer.json` as the result.
+   Do not call the transport directly. Require a fresh successful proof, exit zero, empty
+   tools, no tool evidence, matching model, one turn, exact answer, usage and cost.
+   The CLI flags `--tools "" --bare --max-turns 1 --max-budget-usd 0.05` are application
+   controls. Reject any anomaly. Never retry automatically.
+6. On every outcome revoke the key, reconcile provider billing and request count, check
    remaining processes and records, and destroy the disposable environment. Retain only
    sanitized outcomes. A successful trial would cover this one configuration alone.

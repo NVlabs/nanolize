@@ -195,7 +195,7 @@ def _effort(value, name):
     return value
 
 
-def _block(value, name):
+def _block(value, name, *, sandbox=None):
     """One adapter's settings over its defaults; unknown keys are refused by name."""
     if not isinstance(value, dict):
         raise Refused(name + " must be an object")
@@ -203,7 +203,9 @@ def _block(value, name):
     if unknown:
         raise Refused("Unknown " + name + " settings: " + ", ".join(unknown))
     block = {**BLOCKS[name], **value}
-    block["tools"] = _tools(block["tools"], name + ".tools")
+    # Only the explicitly tool-free Seatbelt controller has an empty tool list.
+    if not (name == "controller" and (block["sandbox"] or sandbox) == "seatbelt" and block["tools"] == ""):
+        block["tools"] = _tools(block["tools"], name + ".tools")
     block["path"] = _paths(block["path"], name + ".path")
     if "sandbox" in value:
         _claude_sandbox(block["sandbox"], name + ".sandbox")
@@ -279,7 +281,7 @@ def _settings(value, adapter):
     if settings["record_dir"] is not None:
         settings["record_dir"] = _path(settings["record_dir"], "record_dir")
     for name in BLOCKS:
-        settings[name] = _block(value.get(name, {}), name)
+        settings[name] = _block(value.get(name, {}), name, sandbox=settings["sandbox"])
     # What the harness named as private to the job is hidden whatever the file lists.
     settings["hide"] += [item for item in confinement.private() if item not in settings["hide"]]
     if adapter is not None and settings[adapter]["sandbox"] is not None:
@@ -858,8 +860,8 @@ def _headless(settings, tools, found):
     return ([found[CLI], "-p"] + (["--model", settings["model"]] if settings["model"] else [])
             + (["--effort", settings["effort"]] if settings["effort"] else [])
             + ["--output-format", "stream-json", "--verbose", "--setting-sources", "", "--strict-mcp-config",
-               "--disable-slash-commands", "--no-session-persistence", "--dangerously-skip-permissions",
-               "--tools", tools])
+               "--disable-slash-commands", "--no-session-persistence"]
+            + (["--dangerously-skip-permissions"] if tools else []) + ["--tools", tools])
 
 
 try:

@@ -158,16 +158,25 @@ def _usage(event, *, final=False):
     return dict(zip(names, counts.values()))
 
 
-def _receive(lines, key, adapter, model, handoff):
+def _receive(lines, key, adapter, model, handoff, *, tool_free=False):
     """Keep the terminal event and role answer private until validation and successful exit."""
     output, result, stopped = [], None, False
     try:
         for line in lines:
             if result is not None:
                 raise ValueError
-            event = _project(_object(line, key), adapter, model, key)
+            raw = _object(line, key)
+            event = _project(raw, adapter, model, key)
             if event is None:
                 continue
+            if tool_free:
+                if event.get("subtype") == "init" and (raw.get("tools") != [] or raw.get("mcp_servers", [])):
+                    raise ValueError
+                content = raw.get("message", {}).get("content", [])
+                if isinstance(content, list) and any("tool" in part["type"] for part in content):
+                    raise ValueError
+                if event["type"] == "result" and ("num_turns" not in event or "total_cost_usd" not in event):
+                    raise ValueError
             if (event.get("subtype") == "init") != (not output):
                 raise ValueError
             if event["type"] == "result":
@@ -205,10 +214,13 @@ def _stop(process):
             process.wait(timeout=3)
 
 
-def run(argv, workspace, text, log, env, deadline, adapter, model, handoff):
+def run(argv, workspace, text, log, env, deadline, adapter, model, handoff, tool_free=False):
     """Spawn once with no inherited descriptors, login keeper or raw diagnostic channel."""
     if argv[:2] != ["/usr/bin/sandbox-exec", "-f"] or not env.get("ANTHROPIC_API_KEY"):
         raise session.Refused("Seatbelt launcher or credential missing")
+    if tool_free and (argv.count("--tools") != 1 or argv[argv.index("--tools") + 1:][:1] != [""]
+                      or "--dangerously-skip-permissions" in argv):
+        raise session.Refused("Seatbelt smoke call requires tools disabled")
     if time.monotonic() >= deadline:
         raise session.Refused("Seatbelt deadline expired before launch")
     try:
@@ -216,7 +228,8 @@ def run(argv, workspace, text, log, env, deadline, adapter, model, handoff):
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
             try:
                 lines = _exchange(proc, text.encode(), deadline)
-                code, answer, events = _receive(lines, env["ANTHROPIC_API_KEY"], adapter, model, handoff)
+                code, answer, events = _receive(lines, env["ANTHROPIC_API_KEY"], adapter, model, handoff,
+                                                tool_free=tool_free)
                 if not code and proc.returncode != 0:
                     raise ValueError
             finally:
