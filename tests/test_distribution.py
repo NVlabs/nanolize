@@ -215,6 +215,14 @@ class DistributionTests(unittest.TestCase):
                       if line.startswith("recursive-include examples ")]
         self.assertEqual([name for name in sorted(files) if "*" + Path(name).suffix not in examples], [])
 
+    def test_source_manifest_names_only_the_public_agent_metadata(self):
+        root = Path(__file__).resolve().parents[1]
+        marketplace = ".agents/plugins/marketplace.json"
+        self.assertTrue((root / marketplace).is_file())
+        agent_rules = [line.split() for line in (root / "MANIFEST.in").read_text().splitlines()
+                       if any(part.startswith(".agents") for part in line.split())]
+        self.assertEqual(agent_rules, [["include", marketplace]])
+
     def test_the_built_wheel_is_checked_for_the_tokenizer_vocabulary_by_an_independent_digest(self):
         import hashlib
         import subprocess
