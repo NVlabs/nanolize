@@ -36,7 +36,8 @@ class DistributionTests(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.root = self.base / "source"
         self.root.mkdir()
-        files = {".antigravity-plugin/plugin.json": '{"version":"1.0.0"}',
+        files = {".agents/plugins/marketplace.json": '{"plugins":[]}',
+                 ".antigravity-plugin/plugin.json": '{"version":"1.0.0"}',
                  "mcp_config.json": '{"mcpServers":{}}',
                  "package.json": '{"version":"1.0.0"}',
                  ".pi/extensions/nanolize.ts": "// the Pi extension\n",
@@ -62,6 +63,7 @@ class DistributionTests(unittest.TestCase):
     def test_plugin_packages_hidden_metadata_skills_and_launcher_without_local_state(self):
         archive = self.plugin()
         names = verifier.extract_plugin(archive, self.base / "unpacked")
+        self.assertIn(".agents/plugins/marketplace.json", names)
         self.assertIn(".antigravity-plugin/plugin.json", names)
         self.assertIn("mcp_config.json", names)
         self.assertIn("package.json", names)
@@ -232,6 +234,22 @@ class DistributionTests(unittest.TestCase):
                                  timeout=120, env={**os.environ, "TIKTOKEN_CACHE_DIR": str(cache)})
         self.assertEqual((counted.returncode, counted.stdout.strip(), list(cache.iterdir())), (0, "[15339, 1917]", []),
                          counted.stderr)
+
+    def test_real_plugin_archive_includes_codex_marketplace_and_has_no_broken_links(self):
+        import tomllib
+        root = Path(__file__).resolve().parents[1]
+        version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
+        archive = builder.build_plugin(root, self.base / "real-plugin.zip", version)
+        names = verifier.extract_plugin(archive, self.base / "real-unpacked")
+        self.assertIn(".agents/plugins/marketplace.json", names)
+        self.assertIn("docs/node-projects.md", names)
+        self.assertIn("docs/other-languages.md", names)
+
+    def test_extract_plugin_rejects_broken_relative_skill_link(self):
+        (self.root / "skills/simplify-code/SKILL.md").write_text("See [missing](../../docs/missing.md).\n")
+        archive = self.plugin()
+        with self.assertRaisesRegex(ValueError, "broken relative Markdown link"):
+            verifier.extract_plugin(archive, self.base / "broken-unpacked")
 
 
 if __name__ == "__main__":
