@@ -72,6 +72,17 @@ lose usage evidence. Verify charges independently.
 
 The [existing CI workflow](../.github/workflows/ci.yml) checks Apple Silicon on
 `macos-26`. A manual run adds `macos-15` and requires real Bubblewrap on Ubuntu.
+Set the manual input `qualification_only=true` for the short run. It runs the same
+boundary checks and targeted controller and prompt regressions, omitting the full
+suite and distribution job. Leave it off for the usual full run.
+
+The macOS jobs use the image's Homebrew Python at `/opt/homebrew/bin/python3`.
+The short run also reports ownership, modes, links and ACLs along the paths to
+the cached Python 3.12.10 used in the earlier run and the selected interpreter.
+The cached interpreter is inspected only. A missing comparison path fails the
+diagnostic. The selected interpreter must pass normal executable admission.
+The ACL listing is diagnostic only. The executable mode check does not evaluate ACLs.
+
 The macOS jobs run the native controller verifier against a compiled CLI double,
 synthetic files and loopback services. They also check admission, credential handling
 and backend selection. No Claude installation or account is required.

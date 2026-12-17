@@ -232,6 +232,39 @@ class ClaudeQualificationTests(unittest.TestCase):
     def setUp(self):
         self.checks = runpy.run_path(str(SCRIPT.with_name("ci_claude.py")))
 
+    @unittest.skipUnless(os.name == "posix", "requires POSIX modes and links")
+    def test_interpreter_diagnostic_reports_the_rejected_link_target_directory(self):
+        from nanolize.runners import _claude_seatbelt as native
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(dir="/tmp"))).resolve()
+        cache = root / "hostedtoolcache"
+        cache.mkdir()
+        cache.chmod(0o775)
+        (cache / "python").touch()
+        alias = root / "python"
+        alias.symlink_to("hostedtoolcache/python")
+        with (mock.patch("subprocess.run") as listing, mock.patch("sys.stdout", io.StringIO()) as out,
+              self.assertRaisesRegex(native.Refused, "writable by another account")):
+            self.checks["inspect_python"](alias)
+        self.assertIn(f"Rejected component {cache}:", out.getvalue())
+        listing.assert_called_with(["/bin/ls", "-ldneO", cache], check=True)
+        with self.assertRaisesRegex(native.Refused, "writable by another account"):
+            native._executable(alias, (), {})
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX modes")
+    def test_refusal_of_the_running_interpreter_stops_qualification(self):
+        from nanolize.runners import _claude_seatbelt as native
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(dir="/tmp"))).resolve()
+        python = root / "python"
+        python.touch()
+        python.chmod(0o775)
+        for previous in (None, str(python)):
+            with (self.subTest(previous=previous), mock.patch.object(sys, "executable", str(python)),
+                  mock.patch("subprocess.run"), mock.patch("sys.stdout", io.StringIO()),
+                  self.assertRaisesRegex(native.Refused, "writable by another account")):
+                self.checks["check_python"](previous)
+
     def test_reviewed_ids_match_discovery_on_either_platform(self):
         for group in ("NATIVE", "POLICY", "LINUX"):
             with self.subTest(group=group):

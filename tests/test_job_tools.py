@@ -1201,8 +1201,9 @@ class JobToolTests(unittest.TestCase):
     def test_a_round_stopped_before_its_agent_started_spends_none_of_the_token_budget(self):
         prepare = advice._workspace
 
-        def cancelled_in_round_two(state, workspace, default, number, seconds_left):
-            context = prepare(state, workspace, default, number, seconds_left)
+        def cancelled_in_round_two(state, workspace, default, number, seconds_left, *, independent):
+            self.assertIs(independent, False)
+            context = prepare(state, workspace, default, number, seconds_left, independent=independent)
             if number == 2:  # the round's first event then refuses to go on
                 execution._save(state.job_dir / "cancel.json", {"reason": "owner", "requested_at": execution._now()})
             return context

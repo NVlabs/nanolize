@@ -6,6 +6,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      qualification_only:
+        description: Run the Claude boundary checks and targeted regressions without building a distribution
+        type: boolean
+        default: false
 
 # A newer push to the same pull request or branch cancels the run it replaces.
 concurrency:
@@ -29,18 +34,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.12"
-          architecture: arm64
       - name: Require every synthetic Seatbelt check
         env:
           REQUESTED_IMAGE: ${{ matrix.os }}
+          DIAGNOSE: ${{ inputs.qualification_only }}
         run: |
           echo "Runner image $ImageOS $ImageVersion"
           home=$(mktemp -d "$RUNNER_TEMP/claude-home.XXXXXXXX")
+          args=("$REQUESTED_IMAGE")
+          if [[ "$DIAGNOSE" == true ]]; then
+            # Inspect the interpreter used in run 49988398111 without executing it.
+            args+=("$RUNNER_TOOL_CACHE/Python/3.12.10/arm64/bin/python")
+          fi
           env -i HOME="$home" PATH=/usr/bin:/bin:/usr/sbin:/sbin LANG=en_US.UTF-8 \
-            PYTHONPATH="$PWD/src:$PWD/tests" "$(command -v python)" -P -S -B scripts/ci_claude.py "$REQUESTED_IMAGE"
+            PYTHONPATH="$PWD/src:$PWD/tests" /opt/homebrew/bin/python3 -P -S -B scripts/ci_claude.py "${args[@]}"
   test:
     name: test (${{ matrix.python }}${{ matrix.shard != 'whole' && format(', {0}', matrix.shard) || '' }})
     runs-on: ubuntu-latest
@@ -53,7 +60,7 @@ jobs:
         shard: ${{ fromJSON(github.event_name == 'pull_request' && '["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]' || '["whole"]') }}
     env:
       # What does not depend on the shard runs once for each Python.
-      ONCE: ${{ matrix.shard == 'whole' || startsWith(matrix.shard, '1/') }}
+      ONCE: ${{ !inputs.qualification_only && (matrix.shard == 'whole' || startsWith(matrix.shard, '1/')) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -79,9 +86,21 @@ jobs:
             PYTHONPATH="$PWD/src:$PWD/tests" "$(command -v python)" -P -B scripts/ci_claude.py ubuntu
       # The tests of the verifier's own pytest cases run the real pytest, alone and distributed.
       - name: Install what those tests run
+        if: ${{ !inputs.qualification_only }}
         run: python -m pip install pytest pytest-xdist
+      - name: Check controller cancellation and prompt text declarations
+        if: inputs.qualification_only
+        run: |
+          home=$(mktemp -d "$RUNNER_TEMP/claude-regressions.XXXXXXXX")
+          env -i HOME="$home" PATH=/usr/bin:/bin:/usr/sbin:/sbin LANG=C.UTF-8 \
+            PYTHONPATH="$PWD/src:$PWD/tests" "$(command -v python)" -P -B -m unittest -v \
+            test_ci_tests.ClaudeQualificationTests \
+            test_job_tools.JobToolTests.test_a_round_stopped_before_its_agent_started_spends_none_of_the_token_budget \
+            test_prompt_catalog.InstalledCatalogTests.test_the_installed_catalog_has_no_problem \
+            test_prompt_texts.InstalledTextsTests.test_every_text_of_the_code_has_a_declared_reader \
+            test_prompt_texts.InstalledTextsTests.test_the_list_needs_no_catalog_and_no_other_module_until_it_is_asked
       - name: Test core and agent boundaries
-        if: matrix.shard == 'whole'
+        if: matrix.shard == 'whole' && !inputs.qualification_only
         run: python -m unittest discover -s tests -v
       # The same loading and the same program for this shard's test classes; up to five tests that
       # failed are run once more alone, and pass only as flaky tests named in the job's summary.
@@ -107,6 +126,7 @@ jobs:
         if: env.ONCE == 'true'
         run: python -m compileall -q src tests examples
   distribution:
+    if: ${{ !inputs.qualification_only }}
     needs: test
     runs-on: ubuntu-latest
     steps:
