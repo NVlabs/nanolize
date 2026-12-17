@@ -29,7 +29,7 @@ Agents write more of our code every day, and codebases bloat. Bloat is cognitive
 
 ### Installation
 
-*nanolize* needs Python 3.11+, Git, and a logged-in coding agent. Claude Code and Gemini runners also need `bwrap` (bubblewrap).
+*nanolize* needs Python 3.11+, Git, and a logged-in coding agent. Claude Code and Gemini runners also need `bwrap` (bubblewrap). Native Windows is not currently supported (the plugin launcher is started with `python3`, which a standard Windows Python install does not provide); use Linux, macOS, or WSL.
 
 1. Install the runtime and put `nanolize` on the `PATH` your agent starts with:
 

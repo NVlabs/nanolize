@@ -77,7 +77,10 @@ DISCOVER_STEP_IDS = frozenset({"env", "evidence", "graph", "manifest", "knowledg
 MAX_SUMMARY, MAX_LABEL, MAX_VALUE, MAX_ITEMS, MAX_EVENTS = 600, 80, 240, 12, 100
 STARTUP_SECONDS = 30  # a start that has not served by then is abandoned
 IDLE_SECONDS = 3600  # an unviewed page stops this long after its job ends, or 24 times longer regardless
-TERMINATE_WAIT = {signal.SIGTERM: 5, signal.SIGKILL: 3}  # seconds a stuck worker gets per signal
+# Seconds a stuck worker gets per signal. SIGKILL does not exist on Windows, where naming it at
+# import time would keep this module (and the MCP server importing it) from loading at all.
+TERMINATE_WAIT = {sig: wait for sig, wait in ((signal.SIGTERM, 5), (getattr(signal, "SIGKILL", None), 3))
+                  if sig is not None}
 JOB_FIELDS = ("job_id", "status", "phase", "attempt", "max_attempts", "repair_policy", "mode",
               "branch", "error", "resume_available", "pause", "cleanup_pending",
               "failed_checks", "failed_capabilities", "unverified_checks", "executor", "result",
