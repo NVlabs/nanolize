@@ -678,7 +678,7 @@ class _ControllerProbe:
     cli_sha256: str
     marker: bytes
 
-    def __call__(self, paths, layout, prefix, identities, deadline, nonce, ports):
+    def __call__(self, paths, layout, prefix, identities, deadline, nonce, ports, *, offline=False):
         work = paths.workspace
         root = work.parent
         profile = layout["home"].parent / "profile.sb"
@@ -692,7 +692,7 @@ class _ControllerProbe:
                 or records.file_sha256(self.binary) != self.sha256
                 or records.file_sha256(paths.cli_real) != self.cli_sha256):
             raise Refused("Unrecognized Seatbelt verifier or Claude executable")
-        text, parameters = _profile(paths, layout, frozen=(work / "frozen",), outbound_tcp=True)
+        text, parameters = _profile(paths, layout, frozen=(work / "frozen",), outbound_tcp=not offline)
         expected = [program(), "-f", str(profile)]
         for name, value in parameters.items():
             expected.extend(("-D", name + "=" + value))
@@ -734,7 +734,8 @@ class _ControllerProbe:
                 server.bind((address, 0))
                 udp.append(server)
             arguments = [part for pair in parameters.items() for part in pair]
-            reply = run([self.binary, text, work, paths.cli_real, alias, *map(str, ports),
+            mode = ["--offline"] if offline else []
+            reply = run([self.binary, *mode, text, work, paths.cli_real, alias, *map(str, ports),
                          *(str(s.getsockname()[1]) for s in udp), nonce, *arguments], "/")
             if select.select(udp, [], [], 0)[0]:
                 raise Refused("Seatbelt allowed unexpected UDP traffic")
@@ -800,8 +801,10 @@ def _programs(settings, adapter, approval):
     return {session.CLI: str(approval.executable), "approval": approval}
 
 
-def _challenge(verify, paths, layout, prefix, identities, deadline, nonce):
-    """Check parent and child TCP connections on both loopbacks before releasing any key."""
+def _challenge(verify, paths, layout, prefix, identities, deadline, nonce, *, offline=False):
+    """Check both loopbacks. Only the pinned verifier can prove the offline policy."""
+    if type(offline) is not bool or (offline and type(verify) is not _ControllerProbe):
+        raise Refused("Offline controller proof requires the trusted verifier")
     try:
         with ExitStack() as stack:
             listeners = []
@@ -815,7 +818,13 @@ def _challenge(verify, paths, layout, prefix, identities, deadline, nonce):
             _budget(deadline)
             # Carry the fixed verifier's binary and canary stamps through the final recheck.
             snapshot = identities if type(verify) is _ControllerProbe else identities.copy()
-            reply = verify(paths, layout, tuple(prefix), snapshot, deadline, nonce, ports)
+            args = paths, layout, tuple(prefix), snapshot, deadline, nonce, ports
+            if offline:
+                reply = verify(*args, offline=True)
+                if select.select(listeners, [], [], 0)[0]:
+                    raise Refused("Unexpected TCP traffic during offline Seatbelt proof")
+                return reply
+            reply = verify(*args)
             for server in listeners:
                 for _ in range(2):
                     _budget(deadline)

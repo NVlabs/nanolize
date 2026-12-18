@@ -470,8 +470,29 @@ class NativeTests(unittest.TestCase):
                                         cli_sha256=records.file_sha256(self.tool), marker=self.nonce)
         return replace(grant, verify=probe)
 
+    def _offline_controller(self, probe):
+        deadline = time.monotonic() + 15
+        nonce = secrets.token_hex(16).encode()
+        with native._layout() as layout:
+            paths, identities = self._admit("controller", layout, deadline)
+            prefix = native._prefix(paths, layout, identities, frozen=(self.work / "frozen",))
+            args = paths, layout, prefix, identities, deadline, nonce
+            with self.assertRaisesRegex(session.Refused, "trusted verifier"):
+                native._challenge(self._verify, *args, offline=True)
+            with self.assertRaisesRegex(session.Refused, "policy differ"):
+                native._challenge(probe, *args)
+            reply = native._challenge(probe, *args, offline=True)
+            proof = reply, nonce, paths, layout, identities, self._admit("controller", layout, deadline)
+            native._verify_proof(*proof)
+            with self.assertRaisesRegex(session.Refused, "Incomplete"):
+                native._verify_proof(*proof, outbound_tcp=True)
+        self._clean()
+
     def test_controller_independent_verifier_and_tool_free_cli(self):
         grant = self._smoke()
+        with patch("nanolize.runners._claude_login._seatbelt_api_key") as reader:
+            self._offline_controller(grant.verify)
+            reader.assert_not_called()
         with patch.object(stream, "run", wraps=stream.run) as run:
             code, events = self._call(grant)
         self.assertEqual(code, 0)
@@ -500,6 +521,13 @@ class NativeTests(unittest.TestCase):
     def test_controller_rejects_prefix_and_policy_changes_before_key(self):
         grant = self._smoke()
         challenge = native._challenge
+        with native._layout() as layout:
+            deadline = time.monotonic() + 15
+            paths, identities = self._admit("controller", layout, deadline)
+            prefix = native._prefix(paths, layout, identities, frozen=(self.work / "frozen",), outbound_tcp=True)
+            with self.assertRaisesRegex(session.Refused, "policy differ"):
+                challenge(grant.verify, paths, layout, prefix, identities, deadline,
+                          secrets.token_hex(16).encode(), offline=True)
 
         def mismatch(verify, paths, layout, prefix, *args):
             return challenge(verify, paths, layout, prefix + ["-D", "WORK=/"], *args)

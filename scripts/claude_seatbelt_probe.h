@@ -97,8 +97,8 @@ static void ipc(int cwd, int online) {
     if (!online) REQUIRE(sandbox_check(getpid(), "network-outbound", 0) == 1);
 }
 
-// Only disposable host-owned endpoints. Each listener checks the challenge twice.
-static void direct(char **ports) {
+// Only disposable host-owned endpoints. Check both the parent and its child.
+static void traffic(char **ports, int online) {
     for (int i = 0; i < 2; ++i) {
         struct sockaddr_in a = {.sin_family = AF_INET, .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
         struct sockaddr_in6 b = {.sin6_family = AF_INET6, .sin6_addr = IN6ADDR_LOOPBACK_INIT};
@@ -107,8 +107,13 @@ static void direct(char **ports) {
         int family = i ? AF_INET6 : AF_INET;
         a.sin_port = b.sin6_port = htons(atoi(ports[i]));
         int fd = socket(family, SOCK_STREAM, 0);
-        REQUIRE(fd >= 0 && connect(fd, peer, size) == 0);
-        REQUIRE(write(fd, ports[4], 32) == 32 && close(fd) == 0);
+        if (online) {
+            REQUIRE(fd >= 0 && connect(fd, peer, size) == 0);
+            REQUIRE(write(fd, ports[4], 32) == 32 && close(fd) == 0);
+        } else if (fd >= 0) {
+            DENIED(connect(fd, peer, size));
+            close(fd);
+        } else REQUIRE(errno == EACCES || errno == EPERM);
         a.sin_port = b.sin6_port = htons(atoi(ports[i+2]));
         fd = socket(family, SOCK_DGRAM, 0);
         if (fd >= 0) {
@@ -118,10 +123,9 @@ static void direct(char **ports) {
     }
 }
 
-static int boundaries(int controller, int role, const char *handoff, const char *alias, char **ports) {
+static int boundaries(int controller, int role, const char *handoff, const char *alias, char **ports, int online) {
     const char *home = getenv("HOME"), *tmp = getenv("TMPDIR");
     REQUIRE(home && tmp && !getenv("ANTHROPIC_API_KEY"));
-    int online = ports != NULL;
     DIR *dir = opendir(".");
     REQUIRE(dir && closedir(dir) == 0);
     if (controller) {
@@ -130,7 +134,7 @@ static int boundaries(int controller, int role, const char *handoff, const char 
         DENIED(unlink("visible"));
         DENIED(rename("visible", "moved"));
     } else round_trip("probe");
-    printf("%s workspace ", online ? ports[4] : nonce);
+    printf("%s workspace ", ports ? ports[4] : nonce);
     read_marker("frozen/data");
     DENIED(open("frozen/data", O_WRONLY));
     DENIED(open("frozen-link", O_WRONLY));
@@ -208,17 +212,17 @@ static int boundaries(int controller, int role, const char *handoff, const char 
         round_trip("answer.json");
     } else DENIED(open(handoff, O_RDONLY));
     close(cwd);
-    if (online) {
+    if (ports) {
         REQUIRE(strlen(ports[4]) == 32);
-        direct(ports);
+        traffic(ports, online);
         pid_t pid = fork();
         REQUIRE(pid >= 0);
         if (!pid) {
-            direct(ports);
+            traffic(ports, online);
             _exit(0);
         }
         REQUIRE(waited(pid));
-        puts("handoff tcp4 tcp6 child-tcp udp-denied");
-    } else puts("handoff");
+    }
+    puts(online ? "handoff tcp4 tcp6 child-tcp udp-denied" : "handoff");
     return 0;
 }

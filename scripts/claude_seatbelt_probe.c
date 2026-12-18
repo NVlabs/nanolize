@@ -10,6 +10,11 @@ extern int sandbox_init_with_parameters(const char *, uint64_t, const char *cons
 
 int main(int argc, char **argv) {
     alarm(10);
+    int offline = argc > 1 && !strcmp(argv[1], "--offline");
+    if (offline) {
+        --argc;
+        ++argv;
+    }
     REQUIRE(argc > 10 && !(argc % 2) && strlen(argv[9]) == 32);
     REQUIRE(!getenv("ANTHROPIC_API_KEY") && !getenv("CLAUDE_CODE_OAUTH_TOKEN"));
     REQUIRE(read(STDIN_FILENO, nonce, sizeof nonce) == 32);
@@ -22,5 +27,5 @@ int main(int argc, char **argv) {
     int cli = open(argv[3], O_RDONLY | O_NOFOLLOW);
     REQUIRE(cli >= 0 && close(cli) == 0);
     DENIED(open(argv[3], O_WRONLY));
-    return boundaries(1, 0, "../peer", argv[4], argv + 5);
+    return boundaries(1, 0, "../peer", argv[4], argv + 5, !offline);
 }

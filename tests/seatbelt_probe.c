@@ -160,5 +160,5 @@ int main(int argc, char **argv) {
     REQUIRE(read(STDIN_FILENO, &ready, 1) == 1 && ready == '1');
     DENIED(open(swap, O_RDONLY));
     REQUIRE(unlink(swap) == 0);
-    return boundaries(controller, role, argv[3], argv[4], online ? argv + 5 : NULL);
+    return boundaries(controller, role, argv[3], argv[4], online ? argv + 5 : NULL, online);
 }
