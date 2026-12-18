@@ -9,13 +9,17 @@ General authenticated jobs remain disabled. No live invocation has been qualifie
 ## What an owner would authorize
 
 The trusted host calls the selected adapter's private `_call(..., approval=...)` with a
-process-local `_claude_seatbelt._Approval`. It must set **both** `outbound_tcp=True` and
-`authorize_key=True`. The host names the adapter, physical workspace, trusted settings file,
+process-local `_claude_seatbelt._Approval`. The host names the adapter, physical workspace, trusted settings file,
 resolved native executable, exact model, future monotonic deadline, positive estimated dollar
-budget, dedicated owner key file, trusted verifier and any frozen workspace children. The
+budget, trusted verifier and any frozen workspace children. The
 host must establish ownership and consent out of band. This Python object is single-use in
 one process. It provides no identity verification, cross-process quota or durable consent.
 Never deserialize it from a job or accept a verifier from the workspace.
+
+| Mode | Required authority | Scope |
+| --- | --- | --- |
+| CLI-managed authentication | `native_auth=True`, `key_file=None`, `authorize_key=False`, `outbound_tcp=False` | Offline qualification of a tool-free controller with the pinned verifier |
+| API key | `native_auth=False`, dedicated owner key file, `authorize_key=True`, `outbound_tcp=True` | Separate existing host grant, never a fallback |
 
 * One invocation consumes the grant before admission. A failed proof, failed start, timeout
   or cancellation requires fresh approval. Use one author attempt. Controller retries are
@@ -30,7 +34,9 @@ Never deserialize it from a job or accept a verifier from the workspace.
   `sandbox_init_with_parameters` interface before exercising the shared native checks.
   This adds no executable grant. Requalify both mechanisms on each OS build. The helper
   starts as trusted host code, so a digest supplied by a job would defeat this design.
-* The host checks a fresh reply and two loopback connections on each address family.
+* The host checks a fresh reply. In TCP mode it requires two loopback connections on
+  each address family. Offline it requires denial of TCP and UDP in parent and child
+  and no observed traffic at the local listeners.
   Fresh admission, marker and executable identity checks precede delivery. No Claude output
   is involved in the proof. Other verifier callbacks can deliver only synthetic markers.
 * A controller can read its workspace. Authors and structured roles can write theirs except
@@ -40,6 +46,57 @@ Never deserialize it from a job or accept a verifier from the workspace.
   `/usr/share/icu/icudt78l.dat`. Requalify on other builds. Stable, owner-controlled storage
   and no concurrent untrusted writers are required. Scans cannot close every replacement
   race. Process supervision can miss descendants that detach and become reparented.
+
+## Offline native authentication qualification
+
+Use the disposable controller layout below. The pinned CLI gets a clean environment,
+private writable `HOME`, `CLAUDE_CONFIG_DIR=$HOME/.claude` and private temporary storage.
+The adapter never consults the account directory, passes an OAuth token, reads a Keychain
+item or invokes the Linux login keeper. The proof requires empty scratch directories.
+An ordinary new session therefore has **no owner login**. No new filesystem, Mach,
+executable or network permission is granted.
+
+The installed Claude Code 2.1.345 help says `--bare` skips OAuth and Keychain access.
+The native mode instead uses `CLAUDE_CODE_SAFE_MODE=1`, `--restricted`, empty tools
+and settings sources, strict MCP configuration, disabled slash commands and no session
+persistence. Managed policy can still apply. These flags supplement the OS boundary.
+
+Before writing user input, the adapter sends a stream-JSON `initialize` control request.
+It accepts only the matching success response with the observed first-party Pro or Max
+account fields. Missing, mixed or unknown account data stops the call. The subsequent
+system initialization must report no API key source, no tools or MCP servers and the
+pinned model. Without a known key to redact, the controller retains only approved
+metadata, numeric accounting and the exact JSON answer `{"answer":"ok"}`. It discards
+message IDs, text, diagnostics and the control reply. A missing result can lose usage
+evidence. This format is specific to the smoke test.
+
+On macOS 27.2.1 arm64, the unmodified CLI initialized offline. A separate disposable
+test used an invalid synthetic access marker in the upstream `_claude_login.handed`
+format, without a refresh token. Both Pro and Max fixtures were recognized. Even the
+invalid marker could make `auth status --json` report a local login. This checks format
+compatibility only. It establishes neither entitlement nor a billing route. The test
+fixture is never installed by the adapter. Do not copy a real login into a session.
+
+## Before a native live smoke test
+
+1. Keep the offline grant in place. Establish a supported way for the official CLI alone
+   to use an owner-approved login in isolated session storage. Reusing an existing macOS
+   login is unverified. Stop if this requires exposing host settings, general Keychain
+   access, copying tokens, or making a renewal credential available to untrusted code.
+2. Obtain separate network approval. In a credential-free disposable environment, qualify
+   DNS for `api.anthropic.com` and a certificate- and hostname-verified TLS handshake on
+   port 443, with no HTTP request. Check the actual runtime and repeat the filesystem,
+   IPC and cancellation checks for any policy change. Stop on missing trust services,
+   proxy requirements or an inconclusive result. No native online grant exists today.
+3. Before enabling a live trial, review that change separately and obtain explicit owner
+   approval for the exact build, model, account, network exposure and limits. Confirm
+   subscription eligibility and extra-usage settings independently. If a hard request
+   or spending cap is unavailable, require explicit acceptance of that risk. One CLI
+   turn and an estimated client budget cannot bound provider requests or charges.
+4. Use one fresh read-only controller fixture, no tools, no adapter retries, a 30-second
+   deadline and the fixed schema and prompt below. Repeat proof and admission. Refuse an
+   unexpected account, route, tool event, model, answer or missing usage. Verify cleanup
+   and reconcile provider activity on every outcome. Never switch to API-key billing.
 
 ## Disclosure and billing
 
@@ -51,9 +108,9 @@ behalf. Tested native filters could not express the desired subnet exclusions an
 same-port localhost exclusion allowed a connection. No domain, model, TLS or request
 filter is enforced. The profile adds no UDP, inbound bind, Unix socket or Mach lookup grant.
 Local probes cover representative operations only. DNS, trust services, external TLS,
-proxies and actual headless startup remain unqualified. Do not widen IPC to resolve a failure.
+proxies and live inference remain unqualified. Do not widen IPC to resolve a failure.
 
-Use a dedicated file in a private owner directory outside all inputs and records. Require
+For API-key mode use a dedicated file in a private owner directory outside all inputs and records. Require
 a physical path, mode 0700 directory, mode 0400 or 0600 file, one link and no extended ACL.
 The host passes [an API key](https://code.claude.com/docs/en/authentication) only through
 `ANTHROPIC_API_KEY` in the fresh child's environment. Claude and potentially its children can
@@ -143,7 +200,7 @@ is separate from the verifier's one-time challenge.
 }
 ```
 
-## Separate live smoke procedure — blocked pending approval
+## Separate API-key smoke procedure — blocked pending approval
 
 1. First qualify a production verifier, DNS, TLS and the exact CLI build in isolation. Repeat
    the native suite with zero skips. Confirm the private profile, CLI options and the owner's

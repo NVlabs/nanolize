@@ -8,6 +8,7 @@ import secrets
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -172,6 +173,70 @@ class StreamTests(unittest.TestCase):
         self.result = {"type": "result", "is_error": False, "subtype": "success", "result": "{}",
                        "num_turns": 1, "usage": {"input_tokens": 3, "output_tokens": 2}}
         self.success = json.dumps(self.result).encode()
+
+    def test_native_initialization_requires_a_matching_first_party_subscription(self):
+        def frame(account, **changes):
+            response = {"subtype": "success", "request_id": "nanolize-init", "response": {"account": account}}
+            return json.dumps({"type": "control_response", "response": response | changes}).encode()
+
+        first = {"apiProvider": "firstParty"}
+        for tier in ("Claude Max", "Claude Pro"):
+            self.assertTrue(stream._subscription(frame(first | {"subscriptionType": tier})))
+        max_plan = first | {"subscriptionType": "Claude Max"}
+        for line in (frame({}), frame(first | {"tokenSource": "none"}),
+                     frame(max_plan | {"apiKeySource": "ANTHROPIC_API_KEY"}),
+                     frame(max_plan | {"apiProvider": "other"}), frame(max_plan, request_id="other"),
+                     frame(max_plan, subtype="error"), frame(max_plan, error="denied"), b"no JSON"):
+            with self.assertRaises(ValueError):
+                stream._subscription(line)
+
+    @unittest.skipUnless(os.name == "posix", "Seatbelt transport requires selectable pipes")
+    def test_native_missing_login_withholds_prompt(self):
+        script = """import json, sys
+first = json.loads(sys.stdin.readline())
+assert first['type'] == 'control_request' and first['request']['subtype'] == 'initialize'
+print(json.dumps({'type': 'control_response', 'response': {'request_id': first['request_id'],
+    'subtype': 'success', 'response': {'account': {'apiProvider':'firstParty','tokenSource':'none'}}}}), flush=True)
+print(len(sys.stdin.read()))
+"""
+        with subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", script], env={},
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
+            try:
+                with self.assertRaises(ValueError):
+                    list(stream._exchange(child, b"must stay private", time.monotonic() + 5, True))
+            finally:
+                child.stdin.close()
+                child.wait(timeout=5)
+            self.assertEqual(child.stdout.read(), b"0\n")
+            self.assertEqual(child.returncode, 0)
+
+    def test_native_smoke_retains_only_fixed_answer_and_accounting(self):
+        init = dict(json.loads(self.init), tools=[], apiKeySource="none")
+        assistant = {"type": "assistant", "message": {"id": self.key, "usage": {"input_tokens": 3},
+                     "content": [{"type": "text", "text": self.key}]}}
+        result = self.result | {"total_cost_usd": 0.02, "result": '{"answer":"ok"}'}
+
+        def receive(*events, role="controller", tool_free=True):
+            lines = (json.dumps(event).encode() for event in events)
+            return stream._receive(lines, None, role, "fixture", None, tool_free=tool_free)
+
+        code, _, events = receive(init, assistant, result)
+        self.assertEqual(code, 0)
+        self.assertNotIn(self.key, events)
+        final = json.loads(events.splitlines()[-1])
+        self.assertEqual(json.loads(final["result"]), {"answer": "ok"})
+        self.assertEqual(final["usage"]["output_tokens"], 2)
+        self.assertEqual(final["total_cost_usd"], 0.02)
+        for changes in ({"apiKeySource": "apiKeyHelper"}, {"apiKeySource": None}, {"tools": ["Read"]}):
+            with self.assertRaises(ValueError):
+                receive(init | changes, result)
+        for answer in ({"answer": self.key}, {"answer": "ok", "extra": self.key}):
+            with self.assertRaises(ValueError):
+                receive(init, result | {"result": json.dumps(answer)})
+        with self.assertRaises(ValueError):
+            receive(init, result, role="author")
+        with self.assertRaises(ValueError):
+            receive(init, result, tool_free=False)
 
     def test_projection_preserves_command_evidence_and_counts_final_usage_once(self):
         assistant = {"type": "assistant", "message": {"id": "one", "usage": {"input_tokens": 5},

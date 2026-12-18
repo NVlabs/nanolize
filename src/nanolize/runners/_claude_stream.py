@@ -17,9 +17,32 @@ from . import _claude_session as session
 _LIMIT = 16 << 20
 
 
-def _exchange(process, data, deadline):
+def _subscription(line):
+    """Local CLI metadata only. Never retain the response or infer remote entitlement."""
+    event = _object(line, None)
+    if "error" in event or event.get("is_error", False) is not False:
+        raise ValueError
+    if event.get("type") == "system" and event.get("subtype") == "ui_invalidate":
+        return False
+    response = event["response"]
+    if (event["type"] != "control_response" or response["request_id"] != "nanolize-init"
+            or response["subtype"] != "success" or "error" in response or response.get("is_error", False) is not False):
+        raise ValueError
+    account = response["response"]["account"]
+    if account not in ({"apiProvider": "firstParty", "subscriptionType": "Claude Max"},
+                       {"apiProvider": "firstParty", "subscriptionType": "Claude Pro"}):
+        raise ValueError
+    return True
+
+
+def _exchange(process, data, deadline, native_auth=False):
     """Pump the prompt and bounded JSONL concurrently, including a final wait for exit."""
-    pending = memoryview(data)
+    initializing = native_auth
+    if initializing:
+        request = {"type": "control_request", "request_id": "nanolize-init", "request": {"subtype": "initialize"}}
+        pending = memoryview((json.dumps(request) + "\n").encode())
+    else:
+        pending = memoryview(data)
     size, buffer = 0, bytearray()
     with selectors.DefaultSelector() as poll:
         for stream in (process.stdin, process.stdout):
@@ -36,7 +59,8 @@ def _exchange(process, data, deadline):
                         pending = pending[os.write(key.fd, pending[:16384]):]
                     if not pending:
                         poll.unregister(key.fd)
-                        process.stdin.close()
+                        if not initializing:
+                            process.stdin.close()
                     continue
                 block = os.read(key.fd, 65536)
                 if not block:
@@ -50,16 +74,28 @@ def _exchange(process, data, deadline):
                     continue
                 lines = buffer.split(b"\n")
                 buffer = lines.pop()
-                yield from lines
-        if buffer:
+                for line in lines:
+                    if not initializing:
+                        yield line
+                    elif _subscription(line):
+                        # Release the prompt only after the matching startup reply.
+                        if pending:
+                            raise ValueError
+                        initializing = False
+                        user = {"type": "user", "message": {"role": "user", "content": data.decode()}}
+                        pending = memoryview((json.dumps(user) + "\n").encode())
+                        poll.register(process.stdin, selectors.EVENT_WRITE)
+        if buffer or initializing:
             raise ValueError
         process.wait(timeout=max(0, deadline - time.monotonic()))
 
 
 def _object(raw, key):
     value = records.loads_strict(raw.decode("utf-8"))
-    if (not isinstance(value, dict) or key.encode() in raw
-            or json.dumps(key)[1:-1] in json.dumps(value, allow_nan=False)):
+    if not isinstance(value, dict):
+        raise ValueError
+    if key is not None and (not key or key.encode() in raw
+                            or json.dumps(key)[1:-1] in json.dumps(value, allow_nan=False)):
         raise ValueError
     return value
 
@@ -137,7 +173,10 @@ def _project(event, adapter, model, key):
     if adapter == "controller" and not failed:
         if not isinstance(event.get("result"), str):
             raise ValueError
-        result["result"] = json.dumps(_object(event["result"].encode(), key))
+        answer = _object(event["result"].encode(), key)
+        if key is None and answer != {"answer": "ok"}:
+            raise ValueError
+        result["result"] = json.dumps(answer)
     return result
 
 
@@ -160,6 +199,8 @@ def _usage(event, *, final=False):
 
 def _receive(lines, key, adapter, model, handoff, *, tool_free=False):
     """Keep the terminal event and role answer private until validation and successful exit."""
+    if key is None and (not tool_free or adapter != "controller" or handoff is not None):
+        raise ValueError
     output, result, stopped = [], None, False
     try:
         for line in lines:
@@ -179,6 +220,13 @@ def _receive(lines, key, adapter, model, handoff, *, tool_free=False):
                     raise ValueError
             if (event.get("subtype") == "init") != (not output):
                 raise ValueError
+            if key is None:
+                # No secret to match against. Only the pinned model, numeric totals and
+                # fixed smoke answer may survive. Discard even CLI-supplied message IDs.
+                if event.get("subtype") == "init" and raw.get("apiKeySource") != "none":
+                    raise ValueError
+                if event["type"] in ("assistant", "user"):
+                    continue
             if event["type"] == "result":
                 result = event
             else:
@@ -214,10 +262,17 @@ def _stop(process):
             process.wait(timeout=3)
 
 
-def run(argv, workspace, text, log, env, deadline, adapter, model, handoff, tool_free=False):
+def run(argv, workspace, text, log, env, deadline, adapter, model, handoff, tool_free=False, native_auth=False):
     """Spawn once with no inherited descriptors, login keeper or raw diagnostic channel."""
-    if argv[:2] != ["/usr/bin/sandbox-exec", "-f"] or not env.get("ANTHROPIC_API_KEY"):
+    if (argv[:2] != ["/usr/bin/sandbox-exec", "-f"] or type(native_auth) is not bool
+            or not native_auth and not env.get("ANTHROPIC_API_KEY")):
         raise session.Refused("Seatbelt launcher or credential missing")
+    if native_auth:
+        if (not tool_free or adapter != "controller" or handoff is not None or "--bare" in argv
+                or "--restricted" not in argv or env.get("CLAUDE_CODE_SAFE_MODE") != "1"
+                or argv.count("--input-format") != 1 or argv[argv.index("--input-format") + 1:][:1] != ["stream-json"]
+                or any(name.startswith(("ANTHROPIC_", "CLAUDE_CODE_OAUTH_")) for name in env)):
+            raise session.Refused("Invalid native Claude preflight")
     if tool_free and (argv.count("--tools") != 1 or argv[argv.index("--tools") + 1:][:1] != [""]
                       or "--dangerously-skip-permissions" in argv):
         raise session.Refused("Seatbelt smoke call requires tools disabled")
@@ -227,8 +282,8 @@ def run(argv, workspace, text, log, env, deadline, adapter, model, handoff, tool
         with subprocess.Popen(argv, cwd=workspace, env=env, start_new_session=True, close_fds=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
             try:
-                lines = _exchange(proc, text.encode(), deadline)
-                code, answer, events = _receive(lines, env["ANTHROPIC_API_KEY"], adapter, model, handoff,
+                lines = _exchange(proc, text.encode(), deadline, native_auth)
+                code, answer, events = _receive(lines, env.get("ANTHROPIC_API_KEY"), adapter, model, handoff,
                                                 tool_free=tool_free)
                 if not code and proc.returncode != 0:
                     raise ValueError

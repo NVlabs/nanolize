@@ -614,15 +614,15 @@ def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, au
     The owner supplies the external file through the trusted caller. Never read the key
     before a fresh proof or put its value in settings, the profile, or a worker request.
     """
-    from . import _claude_login
-
-    if authorized is not True:
+    native = type(approval) is _Approval and approval.native_auth is True
+    if not native and authorized is not True:
         raise Refused("Seatbelt API key use requires explicit owner authorization")
     if approval is None:
         if network != "offline":
             raise Refused("Only offline Seatbelt qualification is available without an owner grant")
-    elif (network != "outbound-tcp" or type(approval) is not _Approval or approval.outbound_tcp is not True
-          or approval.authorize_key is not True or approval.key_file != key_file
+    elif (type(approval) is not _Approval or not approval.valid_auth()
+          or network != ("offline" if native else "outbound-tcp")
+          or approval.authorize_key is not authorized or approval.key_file != key_file
           or not approval._used.locked() or deadline > approval.deadline):
         raise Refused("Missing Seatbelt owner authorization")
     # Never silently bypass a required proxy, change the billing route or disable TLS checks.
@@ -633,7 +633,25 @@ def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, au
     if any(name.upper() in unsupported and value for name, value in os.environ.items()):
         raise Refused("Seatbelt proxy, endpoint or TLS override is not qualified")
     _budget(deadline)
-    checked = _verify_proof(reply, nonce, paths, layout, identities, repeated, outbound_tcp=approval is not None)
+    checked = _verify_proof(reply, nonce, paths, layout, identities, repeated, outbound_tcp=network == "outbound-tcp")
+    env = _environment(layout)
+    env.update(CLAUDE_CONFIG_DIR=str(layout["home"] / ".claude"), CLAUDE_CODE_TMPDIR=env["TMPDIR"],
+               CLAUDE_CODE_SAFE_MODE="1",
+               CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", CLAUDE_CODE_SUBPROCESS_ENV_SCRUB="1")
+    try:
+        if not native:
+            env["ANTHROPIC_API_KEY"] = _api_key(paths, checked, key_file, approval, deadline)
+        _budget(deadline)
+        _recheck(checked)
+        yield checked, env
+    finally:
+        # Remove references on cancellation and failure too. Python cannot promise memory erasure.
+        env.clear()
+
+
+def _api_key(paths, checked, key_file, approval, deadline):
+    from . import _claude_login
+
     # The caller must have protected the dedicated owner directory in both scans,
     # before even the credential-free probe could have read a key through a broad grant.
     if not isinstance(key_file, Path) or key_file.parent not in paths.covered:
@@ -646,23 +664,13 @@ def _delivery(paths, layout, identities, *, reply, nonce, repeated, key_file, au
             raise ValueError
     except (OSError, ValueError, RuntimeError):
         raise Refused("Seatbelt credential source is unavailable or overlaps session storage") from None
-    env = _environment(layout)
-    env.update(CLAUDE_CONFIG_DIR=str(layout["home"] / ".claude"), CLAUDE_CODE_TMPDIR=env["TMPDIR"],
-               CLAUDE_CODE_SAFE_MODE="1",
-               CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC="1", CLAUDE_CODE_SUBPROCESS_ENV_SCRUB="1")
-    try:
-        _budget(deadline)
-        env["ANTHROPIC_API_KEY"] = _claude_login._seatbelt_api_key(key_file)
-        # A test callback cannot qualify a production key.
-        if ((approval is None or type(approval.verify) is not _ControllerProbe)
-                and not re.fullmatch(r"synthetic-[0-9a-f]{32}", env["ANTHROPIC_API_KEY"])):
-            raise Refused("Seatbelt fixture delivery accepts only a synthetic marker")
-        _budget(deadline)
-        _recheck(checked)
-        yield checked, env
-    finally:
-        # Remove references on cancellation and failure too. Python cannot promise memory erasure.
-        env.clear()
+    _budget(deadline)
+    key = _claude_login._seatbelt_api_key(key_file)
+    # A test callback cannot qualify a production key.
+    if ((approval is None or type(approval.verify) is not _ControllerProbe)
+            and not re.fullmatch(r"synthetic-[0-9a-f]{32}", key)):
+        raise Refused("Seatbelt fixture delivery accepts only a synthetic marker")
+    return key
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -758,18 +766,26 @@ class _Approval:
     model: str
     deadline: float
     max_budget_usd: float
-    key_file: Path
+    key_file: Path | None = None
     verify: Callable
     frozen: tuple[Path, ...] = ()
+    native_auth: bool = False
     authorize_key: bool = False
     outbound_tcp: bool = False
     _used: threading.Lock = field(default_factory=threading.Lock, init=False)
 
+    def valid_auth(self):
+        """Native qualification is offline and cannot fall back to API billing."""
+        if self.native_auth is True:
+            return (self.adapter == "controller" and type(self.verify) is _ControllerProbe
+                    and self.outbound_tcp is False and self.authorize_key is False and self.key_file is None)
+        return (self.native_auth is False and self.outbound_tcp is True
+                and self.authorize_key is True and isinstance(self.key_file, Path))
+
 
 def _programs(settings, adapter, approval):
     """Check authority before any legacy account, interpreter or command setup."""
-    if (type(approval) is not _Approval or approval.outbound_tcp is not True
-            or approval.authorize_key is not True or not callable(approval.verify)
+    if (type(approval) is not _Approval or not approval.valid_auth() or not callable(approval.verify)
             or settings["sandbox"] != "seatbelt" or adapter not in session.BLOCKS
             or approval.adapter != adapter or approval.workspace != Path.cwd().resolve()
             or not isinstance(approval.model, str) or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9._-]*", approval.model)
@@ -790,10 +806,11 @@ def _programs(settings, adapter, approval):
             or adapter == "author" and own["attempts"] != 1):
         raise Refused("Unsupported Seatbelt setup or retries")
     try:
-        for path in (approval.workspace, approval.settings_file, approval.executable, approval.key_file):
+        keys = () if approval.native_auth else (approval.key_file,)
+        for path in (approval.workspace, approval.settings_file, approval.executable, *keys):
             if not isinstance(path, Path) or path != _physical(path):
                 raise ValueError
-        if (_overlap(approval.key_file.parent, approval.settings_file)
+        if (any(_overlap(key.parent, approval.settings_file) for key in keys)
                 or _read_settings(approval.settings_file, adapter, {}) != settings):
             raise ValueError
     except (OSError, RuntimeError, ValueError):
@@ -859,7 +876,8 @@ def _prepare(settings, adapter, workspace, approval, handoff, covered):
         deadline = approval.deadline
         if seconds is not None:
             deadline = min(deadline, time.monotonic() + seconds)
-        protected = (*covered, approval.key_file.parent, log.parent)
+        native = approval.native_auth
+        protected = (*covered, log.parent) if native else (*covered, approval.key_file.parent, log.parent)
 
         def admit():
             paths, identities = _admit(approval.settings_file, adapter, workspace, layout,
@@ -874,14 +892,16 @@ def _prepare(settings, adapter, workspace, approval, handoff, covered):
             if not prefix or prefix[:3] != [program(), "-f", str(layout["home"].parent / "profile.sb")]:
                 raise Refused("Missing trusted Seatbelt command prefix")
             command = session._headless(settings, settings[adapter]["tools"], {session.CLI: str(paths.cli_real)})
-            command += ["--bare", "--max-turns", "1", "--max-budget-usd", str(approval.max_budget_usd)]
+            command += ["--restricted", "--input-format", "stream-json"] if native else ["--bare"]
+            command += ["--max-turns", "1", "--max-budget-usd", str(approval.max_budget_usd)]
             nonce = secrets.token_hex(16).encode()
-            reply = _challenge(approval.verify, paths, layout, prefix, identities, deadline, nonce)
+            reply = _challenge(approval.verify, paths, layout, prefix, identities, deadline, nonce, offline=native)
             with _delivery(paths, layout, identities, reply=reply, nonce=nonce, repeated=admit(),
                            authorized=approval.authorize_key, key_file=approval.key_file, deadline=deadline,
-                           network="outbound-tcp", approval=approval) as (checked, env):
+                           network="offline" if native else "outbound-tcp", approval=approval) as (checked, env):
                 _recheck(checked)
                 return _claude_stream.run([*prefix, *command], workspace, text, log, env, deadline,
-                                          adapter, approval.model, handoff, type(approval.verify) is _ControllerProbe)
+                                          adapter, approval.model, handoff, type(approval.verify) is _ControllerProbe,
+                                          native)
 
     return invoke

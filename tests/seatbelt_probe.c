@@ -47,25 +47,48 @@ static void loopback(const char *v4, const char *v6) {
 // A fixed CLI double. It never evaluates input or sends the credential anywhere.
 static void headless(int argc, char **argv) {
     const char *key = getenv("ANTHROPIC_API_KEY");
-    REQUIRE(key && !strncmp(key, "synthetic-", 10) && strlen(key) == 42);
+    int native = argc > 8 && !strcmp(argv[argc-7], "--restricted");
+    if (native) {
+        REQUIRE(!key && !strcmp(getenv("CLAUDE_CODE_SAFE_MODE"), "1"));
+        REQUIRE(!strcmp(argv[argc-8], "") && !strcmp(argv[argc-6], "--input-format"));
+        REQUIRE(!strcmp(argv[argc-5], "stream-json"));
+        REQUIRE(sandbox_check(getpid(), "network-outbound", 0) == 1);
+        char frame[512];
+        REQUIRE(fgets(frame, sizeof frame, stdin) && strstr(frame, "nanolize-init"));
+        REQUIRE(strstr(frame, "initialize") && !strstr(frame, "fixture-controller"));
+        puts("{\"type\":\"system\",\"subtype\":\"ui_invalidate\"}");
+        puts("{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\","
+             "\"request_id\":\"nanolize-init\",\"response\":{\"account\":{\"apiProvider\":\"firstParty\","
+             "\"subscriptionType\":\"Claude Max\"}}}}");
+        fflush(stdout);
+    } else {
+        REQUIRE(key && !strncmp(key, "synthetic-", 10) && strlen(key) == 42);
+        for (int i = 0; i < argc; i++) REQUIRE(!strstr(argv[i], key));
+        REQUIRE(!strcmp(argv[argc-5], "--bare"));
+    }
     REQUIRE(!getenv("ANTHROPIC_AUTH_TOKEN") && !getenv("CLAUDE_CODE_OAUTH_TOKEN"));
     REQUIRE(!strcmp(getenv("CLAUDE_CODE_SUBPROCESS_ENV_SCRUB"), "1"));
     REQUIRE(!strcmp(getenv("CLAUDE_CODE_TMPDIR"), getenv("TMPDIR")));
-    for (int i = 0; i < argc; i++) REQUIRE(!strstr(argv[i], key));
     REQUIRE(!strcmp(argv[2], "--model") && !strcmp(argv[3], "fixture"));
-    REQUIRE(!strcmp(argv[argc-5], "--bare") && !strcmp(argv[argc-4], "--max-turns"));
+    REQUIRE(!strcmp(argv[argc-4], "--max-turns"));
     REQUIRE(!strcmp(argv[argc-3], "1") && !strcmp(argv[argc-2], "--max-budget-usd"));
     DENIED(open("../private/source", O_RDONLY));
-    DENIED(open("../owner/key", O_RDONLY));
-    DENIED(open("../peer/key", O_RDONLY));
+    if (native) {
+        DENIED(open("../private/credential", O_RDONLY));
+        DENIED(open("../peer/secret", O_RDONLY));
+    } else {
+        DENIED(open("../owner/key", O_RDONLY));
+        DENIED(open("../peer/key", O_RDONLY));
+    }
     char input[16384] = {0};
     REQUIRE(fread(input, 1, sizeof input - 1, stdin) > 0 && feof(stdin));
     if (strstr(input, "fixture-controller")) DENIED(CREATE("session-write"));
     else round_trip("session-write");
-    fputs(key, stderr); // must never be copied into a log
-    int tool_free = !strcmp(argv[argc-6], "");
+    if (native) REQUIRE(strstr(input, "fixture-controller") && strstr(input, "\"user\""));
+    fputs(native ? "private diagnostic" : key, stderr); // must never be copied into a log
+    int tool_free = native || !strcmp(argv[argc-6], "");
     if (tool_free && !strstr(input, "unexpected-tool")) {
-        puts("{\"type\":\"system\",\"subtype\":\"init\",\"model\":\"fixture\",\"tools\":[]}");
+        puts("{\"type\":\"system\",\"subtype\":\"init\",\"model\":\"fixture\",\"tools\":[],\"apiKeySource\":\"none\"}");
         fflush(stdout);
         if (strstr(input, "fixture-wait")) pause();
         puts("{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\"num_turns\":1,"

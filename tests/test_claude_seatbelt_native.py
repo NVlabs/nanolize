@@ -408,14 +408,15 @@ class NativeTests(unittest.TestCase):
             self.assertFalse(select.select(servers, [], [], 0)[0])
             return reply
 
-    def _approval(self, adapter):
+    def _approval(self, adapter, *, native_auth=False):
         settings = json.loads(self.settings.read_text())
         settings.update(model="fixture", author={"attempts": 1})
         self.settings.write_text(json.dumps(settings))
         return native._Approval(adapter=adapter, workspace=self.work.resolve(), settings_file=self.settings,
                                 executable=self.cli, model="fixture", deadline=time.monotonic() + 15,
-                                key_file=self._owner()["key_file"], max_budget_usd=0.05, verify=self._verify,
-                                frozen=(self.work / "frozen",), authorize_key=True, outbound_tcp=True)
+                                key_file=None if native_auth else self._owner()["key_file"],
+                                max_budget_usd=0.05, verify=self._verify, frozen=(self.work / "frozen",),
+                                native_auth=native_auth, authorize_key=not native_auth, outbound_tcp=not native_auth)
 
     def _call(self, approval, extra=""):
         adapter = approval.adapter
@@ -461,14 +462,80 @@ class NativeTests(unittest.TestCase):
     def test_direct_controller(self):
         self._direct("controller")
 
-    def _smoke(self):
-        grant = self._approval("controller")
+    def _smoke(self, *, native_auth=False):
+        grant = self._approval("controller", native_auth=native_auth)
         settings = json.loads(self.settings.read_text())
         settings.update(effort=None, controller={"tools": "", "timeout": 30})
         self.settings.write_text(json.dumps(settings))
         probe = native._ControllerProbe(binary=self.verifier, sha256=records.file_sha256(self.verifier),
                                         cli_sha256=records.file_sha256(self.tool), marker=self.nonce)
         return replace(grant, verify=probe)
+
+    def test_native_controller_no_key_or_account_copy(self):
+        grant = self._smoke(native_auth=True)
+        with (patch.dict(os.environ, {"ANTHROPIC_API_KEY": "ambient", "CLAUDE_CODE_OAUTH_TOKEN": "ambient",
+                                      "ANTHROPIC_AUTH_TOKEN": "ambient", "CLAUDE_CONFIG_DIR": str(self.hidden)}),
+              patch("nanolize.runners._claude_login._seatbelt_api_key") as reader,
+              patch("nanolize.runners._claude_login.read") as legacy,
+              patch.object(stream, "run", wraps=stream.run) as run):
+            code, events = self._call(grant)
+            reader.assert_not_called()
+            legacy.assert_not_called()
+        self.assertEqual(code, 0)
+        self.assertEqual(events[0]["usage"]["input_tokens"], 6)
+        self.assertEqual(json.loads((self.log / "answer.json").read_text()), {"answer": "ok"})
+        self.assertFalse((self.root / "owner").exists())
+        self.assertEqual(run.call_count, 1)
+        self.assertNotIn("--bare", run.call_args.args[0])
+        self.assertEqual(run.call_args.args[4], {})
+        for path in self.log.rglob("*"):
+            if path.is_file():
+                for text in (b"private diagnostic", b"Claude Max", b"ambient", b"control_response"):
+                    self.assertNotIn(text, path.read_bytes())
+        with self.assertRaises(session.Refused):
+            self._call(grant)
+        self._clean()
+
+    def test_native_controller_refuses_mixed_authority_and_network(self):
+        grant = self._smoke(native_auth=True)
+        with patch.object(subprocess, "Popen") as start:
+            for wrong in ({"authorize_key": True}, {"outbound_tcp": True}, {"key_file": self.settings},
+                          {"native_auth": 1}, {"native_auth": False}, {"verify": self._verify}):
+                with self.subTest(wrong=wrong), self.assertRaises(session.Refused):
+                    self._call(replace(grant, **wrong))
+            with self.assertRaises(session.Refused):
+                session._settings({"sandbox": "seatbelt", "native_auth": True}, "controller")
+            start.assert_not_called()
+        with (patch.object(native, "_challenge", return_value=b""),
+              patch.object(stream, "run") as launch, self.assertRaisesRegex(session.Refused, "Incomplete")):
+            self._call(grant)
+        launch.assert_not_called()
+        self._clean()
+
+    def test_native_controller_stops_and_cleans_session(self):
+        exchange = stream._exchange
+
+        def stop(child, data, deadline, native_auth):
+            self.assertTrue(native_auth)
+            self.child = child
+            for event in exchange(child, data, min(deadline, time.monotonic() + 1), native_auth):
+                yield event
+                if cancel:
+                    raise KeyboardInterrupt
+
+        for cancel in (True, False):
+            with (self.subTest(cancel=cancel), patch.object(stream, "_exchange", stop),
+                  patch.object(stream, "run", wraps=stream.run) as run):
+                grant = self._smoke(native_auth=True)
+                if cancel:
+                    with self.assertRaises(KeyboardInterrupt):
+                        self._call(grant, "fixture-wait")
+                else:
+                    self.assertEqual(self._call(grant, "fixture-wait")[0], 124)
+                self.assertIsNotNone(self.child.returncode)
+                self.assertEqual(run.call_args.args[4], {})
+                self.assertFalse((self.log / "answer.json").exists())
+                self._clean()
 
     def _offline_controller(self, probe):
         deadline = time.monotonic() + 15
@@ -529,8 +596,8 @@ class NativeTests(unittest.TestCase):
                 challenge(grant.verify, paths, layout, prefix, identities, deadline,
                           secrets.token_hex(16).encode(), offline=True)
 
-        def mismatch(verify, paths, layout, prefix, *args):
-            return challenge(verify, paths, layout, prefix + ["-D", "WORK=/"], *args)
+        def mismatch(verify, paths, layout, prefix, *args, **kwargs):
+            return challenge(verify, paths, layout, prefix + ["-D", "WORK=/"], *args, **kwargs)
 
         with (patch.object(native, "_challenge", mismatch),
               patch("nanolize.runners._claude_login._seatbelt_api_key") as reader,
@@ -543,8 +610,8 @@ class NativeTests(unittest.TestCase):
         grant = self._smoke()
         challenge = native._challenge
 
-        def mutate(*args):
-            reply = challenge(*args)
+        def mutate(*args, **kwargs):
+            reply = challenge(*args, **kwargs)
             (self.work / "visible").write_bytes(b"x" * 32)
             return reply
 
