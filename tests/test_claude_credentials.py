@@ -174,21 +174,66 @@ class StreamTests(unittest.TestCase):
                        "num_turns": 1, "usage": {"input_tokens": 3, "output_tokens": 2}}
         self.success = json.dumps(self.result).encode()
 
-    def test_native_initialization_requires_a_matching_first_party_subscription(self):
-        def frame(account, **changes):
-            response = {"subtype": "success", "request_id": "nanolize-init", "response": {"account": account}}
-            return json.dumps({"type": "control_response", "response": response | changes}).encode()
+    def _frame(self, account, **changes):
+        response = {"subtype": "success", "request_id": "nanolize-init", "response": {"account": account}}
+        return json.dumps({"type": "control_response", "response": response | changes}).encode()
 
+    def test_native_initialization_requires_a_matching_first_party_subscription(self):
+        frame = self._frame
         first = {"apiProvider": "firstParty"}
         for tier in ("Claude Max", "Claude Pro"):
-            self.assertTrue(stream._subscription(frame(first | {"subscriptionType": tier})))
+            self.assertTrue(stream._subscription(frame(first | {"subscriptionType": tier}), tier))
         max_plan = first | {"subscriptionType": "Claude Max"}
         for line in (frame({}), frame(first | {"tokenSource": "none"}),
                      frame(max_plan | {"apiKeySource": "ANTHROPIC_API_KEY"}),
                      frame(max_plan | {"apiProvider": "other"}), frame(max_plan, request_id="other"),
                      frame(max_plan, subtype="error"), frame(max_plan, error="denied"), b"no JSON"):
             with self.assertRaises(ValueError):
-                stream._subscription(line)
+                stream._subscription(line, "Claude Max")
+
+    def test_native_optional_identity_fields_are_bounded_and_discarded(self):
+        account = {"apiProvider": "firstParty", "subscriptionType": "Claude Pro"}
+        email, org = {"email": "example+test@example.invalid"}, {"organization": "Société A"}
+        for extra in (email, org, email | org):
+            line = self._frame(account | extra)
+            self.assertIs(stream._subscription(line, "Claude Pro"), True)
+            with self.assertRaises(ValueError):
+                stream._subscription(line, "Claude Max")
+        for field in ("email", "organization"):
+            for value in (None, False, {}, [], "", " ", "a\nb", "a\x00b", "x" * 257, " x", "x "):
+                with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                    stream._subscription(self._frame(account | {field: value}), "Claude Pro")
+        for extra in ({"email": "name"}, {"email": "a@@b"}, {"email": "a b@x"}, {"orgId": "id"},
+                      {"tokenSource": "none"}, {"apiKeySource": "none"}, {"subscriptionType": "Console"}):
+            with self.assertRaises(ValueError):
+                stream._subscription(self._frame(account | email | org | extra), "Claude Pro")
+        duplicate = self._frame(account | email).replace(b'"email":', b'"email":"x@y","email":')
+        with self.assertRaises(ValueError):
+            stream._subscription(duplicate, "Claude Pro")
+
+    def test_native_status_rejects_console_mixed_and_unknown_routes(self):
+        status = {"loggedIn": True, "authMethod": "claude.ai", "storedClaudeAiLogin": True,
+                  "apiProvider": "firstParty", "subscriptionType": "max", "email": None, "orgName": None}
+
+        def plan(**changes):
+            return stream._status(json.dumps(status | changes).encode())
+
+        self.assertEqual(plan(), "Claude Max")
+        for tier in ("max_other", "max_5x", "max_20x"):
+            self.assertEqual(plan(planTier=tier), "Claude Max")
+        self.assertEqual(plan(subscriptionType="pro", planTier="pro", email="a@example.invalid", orgName="Test"),
+                         "Claude Pro")
+        for key in ("loggedIn", "authMethod", "storedClaudeAiLogin", "apiProvider", "subscriptionType"):
+            with self.assertRaises(ValueError):
+                stream._status(json.dumps({k: v for k, v in status.items() if k != key}).encode())
+        for changes in ({"authMethod": "api_key", "apiKeySource": "/login managed key"},
+                        {"apiKeySource": "/login managed key"}, {"apiKeySource": None}, {"authMethod": "none"},
+                        {"tokenSource": "oauth"}, {"apiProvider": "bedrock"}, {"storedClaudeAiLogin": 1},
+                        {"loggedIn": 1}, {"subscriptionType": "team"}, {"subscriptionType": []},
+                        {"planTier": "pro"}, {"planTier": "unknown"}, {"subscriptionType": "pro", "planTier": "max_5x"},
+                        {"email": {}}, {"orgName": "\n"}, {"futureRoute": "unknown"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                plan(**changes)
 
     @unittest.skipUnless(os.name == "posix", "Seatbelt transport requires selectable pipes")
     def test_native_missing_login_withholds_prompt(self):
@@ -203,7 +248,7 @@ print(len(sys.stdin.read()))
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
             try:
                 with self.assertRaises(ValueError):
-                    list(stream._exchange(child, b"must stay private", time.monotonic() + 5, True))
+                    list(stream._exchange(child, b"must stay private", time.monotonic() + 5, "Claude Max"))
             finally:
                 child.stdin.close()
                 child.wait(timeout=5)

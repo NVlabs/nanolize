@@ -64,10 +64,13 @@ class ProfileTests(unittest.TestCase):
         offline, args = native._profile(self.paths, self.layout)
         online, direct = native._profile(self.paths, self.layout, outbound_tcp=True)
         self.assertEqual(args, direct)
-        rule = '(allow network-outbound (remote tcp "*:*"))\n'
+        tcp = '(allow network-outbound (remote tcp "*:*"))\n'
+        dns = '(allow network-outbound (literal "/private/var/run/mDNSResponder"))\n'
         self.assertNotIn("allow network", offline)
-        self.assertEqual(online.replace(rule, ""), offline)
-        self.assertEqual(online.count(rule), 1)
+        self.assertNotIn("mDNSResponder", offline)
+        self.assertEqual(online.count(tcp), 1)
+        self.assertEqual(online.count(dns), 1)
+        self.assertEqual(online.replace(tcp + dns, ""), offline)
         for flag in (1, "yes", None):
             with self.assertRaises(session.Refused):
                 native._profile(self.paths, self.layout, outbound_tcp=flag)
@@ -490,7 +493,8 @@ class NativeTests(unittest.TestCase):
         self.assertEqual(run.call_args.args[4], {})
         for path in self.log.rglob("*"):
             if path.is_file():
-                for text in (b"private diagnostic", b"Claude Max", b"ambient", b"control_response"):
+                for text in (b"private diagnostic", b"Claude Max", b"ambient", b"control_response",
+                             b"private@example.invalid", b"Fixture Org", b"storedClaudeAiLogin"):
                     self.assertNotIn(text, path.read_bytes())
         with self.assertRaises(session.Refused):
             self._call(grant)
@@ -512,13 +516,70 @@ class NativeTests(unittest.TestCase):
         launch.assert_not_called()
         self._clean()
 
+    def test_native_mixed_status_stops_before_headless_start(self):
+        (self.work / "frozen/mixed").touch()
+        grant = self._smoke(native_auth=True)
+        with (patch.object(stream, "run") as launch,
+              patch.object(stream, "_native_plan", wraps=stream._native_plan) as status,
+              self.assertRaisesRegex(session.Refused, "ambiguous") as refusal):
+            self._call(grant)
+        self.assertIsNone(refusal.exception.__context__)
+        status.assert_called_once()
+        self.assertEqual(status.call_args.args[3], {})
+        launch.assert_not_called()
+        self.assertFalse((self.log / "answer.json").exists())
+        for path in self.log.rglob("*"):
+            if path.is_file():
+                for text in (b"private diagnostic", b"private@example.invalid", b"Fixture Org", b"managed key"):
+                    self.assertNotIn(text, path.read_bytes())
+        self._clean()
+
+    def test_native_status_deadline_and_cancellation_reap_without_prompt(self):
+        (self.work / "frozen/status-wait").touch()
+        exchange = stream._exchange
+
+        def interrupt(child, data, deadline, *, limit):
+            self.child = child
+            self.assertEqual(data, b"")
+            self.assertLessEqual(deadline, time.monotonic() + 3)
+            if cancel:
+                raise KeyboardInterrupt
+            yield from exchange(child, data, min(deadline, time.monotonic() + 0.5), limit=limit)
+
+        for cancel in (True, False):
+            with (self.subTest(cancel=cancel), patch.object(stream, "_exchange", interrupt),
+                  patch.object(stream, "run") as launch,
+                  self.assertRaises(KeyboardInterrupt if cancel else session.Refused)):
+                self._call(self._smoke(native_auth=True))
+            self.assertIsNotNone(self.child.returncode)
+            launch.assert_not_called()
+            self.assertFalse((self.log / "answer.json").exists())
+            self._clean()
+
+    def test_native_status_requires_fresh_admission_before_headless(self):
+        status = stream._native_plan
+
+        def changed(*args):
+            plan = status(*args)
+            (self.work / "frozen/late").symlink_to(self.hidden / "credential")
+            return plan
+
+        with (patch.object(stream, "_native_plan", changed), patch.object(stream, "run") as launch,
+              self.assertRaisesRegex(session.Refused, "link leaves")):
+            self._call(self._smoke(native_auth=True))
+        launch.assert_not_called()
+        self._clean()
+
     def test_native_controller_stops_and_cleans_session(self):
         exchange = stream._exchange
 
-        def stop(child, data, deadline, native_auth):
-            self.assertTrue(native_auth)
+        def stop(child, data, deadline, plan=None, **options):
+            if plan is None:
+                yield from exchange(child, data, deadline, **options)
+                return
+            self.assertEqual(plan, "Claude Max")
             self.child = child
-            for event in exchange(child, data, min(deadline, time.monotonic() + 1), native_auth):
+            for event in exchange(child, data, min(deadline, time.monotonic() + 1), plan):
                 yield event
                 if cancel:
                     raise KeyboardInterrupt

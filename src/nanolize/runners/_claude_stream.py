@@ -15,9 +15,40 @@ from .. import records
 from . import _claude_session as session
 
 _LIMIT = 16 << 20
+_PLANS = {"max": "Claude Max", "pro": "Claude Pro"}
 
 
-def _subscription(line):
+def _metadata(account, organization, *, nullable=False):
+    for field in ("email", organization):
+        if field not in account or (nullable and account[field] is None):
+            continue
+        value = _identifier(account[field])
+        if value != value.strip() or not value.isprintable():
+            raise ValueError
+        if field == "email" and not re.fullmatch(r"[^@\s]+@[^@\s]+", value):
+            raise ValueError
+
+
+def _status(raw):
+    """Reduce local CLI status to the expected plan. Even a mixed login can say claude.ai."""
+    status = _object(raw, None)
+    allowed = {"loggedIn", "authMethod", "storedClaudeAiLogin", "apiProvider", "subscriptionType",
+               "email", "orgId", "orgName", "analyticsDisabled", "projectsDirectory", "configDirectory",
+               "loginExpiresAt", "consoleProfileSignInOffered", "planTier"}
+    if (status.keys() - allowed or status.get("loggedIn") is not True or status.get("storedClaudeAiLogin") is not True
+            or status.get("authMethod") != "claude.ai" or status.get("apiProvider") != "firstParty"
+            or not isinstance(status.get("subscriptionType"), str) or status["subscriptionType"] not in _PLANS):
+        raise ValueError
+    if "planTier" in status:
+        tiers = ("pro",) if status["subscriptionType"] == "pro" else ("max_other", "max_5x", "max_20x")
+        if status["planTier"] not in tiers:
+            raise ValueError
+    # The status command emits nulls when the profile has no display information.
+    _metadata(status, "orgName", nullable=True)
+    return _PLANS[status["subscriptionType"]]
+
+
+def _subscription(line, plan):
     """Local CLI metadata only. Never retain the response or infer remote entitlement."""
     event = _object(line, None)
     if "error" in event or event.get("is_error", False) is not False:
@@ -29,15 +60,17 @@ def _subscription(line):
             or response["subtype"] != "success" or "error" in response or response.get("is_error", False) is not False):
         raise ValueError
     account = response["response"]["account"]
-    if account not in ({"apiProvider": "firstParty", "subscriptionType": "Claude Max"},
-                       {"apiProvider": "firstParty", "subscriptionType": "Claude Pro"}):
+    if (not isinstance(account, dict) or account.keys() - {"apiProvider", "subscriptionType", "email", "organization"}
+            or account.get("apiProvider") != "firstParty" or plan not in _PLANS.values()
+            or account.get("subscriptionType") != plan):
         raise ValueError
+    _metadata(account, "organization")
     return True
 
 
-def _exchange(process, data, deadline, native_auth=False):
+def _exchange(process, data, deadline, plan=None, *, limit=_LIMIT):
     """Pump the prompt and bounded JSONL concurrently, including a final wait for exit."""
-    initializing = native_auth
+    initializing = plan is not None
     if initializing:
         request = {"type": "control_request", "request_id": "nanolize-init", "request": {"subtype": "initialize"}}
         pending = memoryview((json.dumps(request) + "\n").encode())
@@ -67,17 +100,19 @@ def _exchange(process, data, deadline, native_auth=False):
                     poll.unregister(key.fd)
                     continue
                 size += len(block)
-                if size > _LIMIT:
+                if size > limit:
                     raise ValueError
                 buffer.extend(block)
                 if b"\n" not in block:
                     continue
                 lines = buffer.split(b"\n")
+                del block
                 buffer = lines.pop()
-                for line in lines:
+                lines.reverse()
+                while lines:
                     if not initializing:
-                        yield line
-                    elif _subscription(line):
+                        yield lines.pop()
+                    elif _subscription(lines.pop(), plan):
                         # Release the prompt only after the matching startup reply.
                         if pending:
                             raise ValueError
@@ -262,16 +297,40 @@ def _stop(process):
             process.wait(timeout=3)
 
 
-def run(argv, workspace, text, log, env, deadline, adapter, model, handoff, tool_free=False, native_auth=False):
+def _native_environment(env):
+    return (env.get("CLAUDE_CODE_SAFE_MODE") == "1"
+            and not any(name.startswith(("ANTHROPIC_", "CLAUDE_CODE_OAUTH_")) for name in env))
+
+
+def _native_plan(prefix, executable, workspace, env, deadline):
+    """Check the offline billing route without sending a prompt or persisting CLI output."""
+    now = time.monotonic()
+    if prefix[:2] != ["/usr/bin/sandbox-exec", "-f"] or not _native_environment(env) or now >= deadline:
+        raise session.Refused("Invalid native Claude status preflight")
+    argv = [*prefix, str(executable), "auth", "status", "--json"]
+    end = min(deadline, now + 3)
+    try:
+        with subprocess.Popen(argv, cwd=workspace, env=env, start_new_session=True, close_fds=True,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
+            try:
+                plan = _status(b"\n".join(_exchange(proc, b"", end, limit=16384)))
+                if proc.returncode == 0 and time.monotonic() < end:
+                    return plan
+            finally:
+                _stop(proc)
+    except (OSError, ValueError, TypeError, RecursionError, OverflowError, subprocess.SubprocessError):
+        pass
+    raise session.Refused("Missing or ambiguous native Claude subscription status")
+
+
+def run(argv, workspace, text, log, env, deadline, adapter, model, handoff, tool_free=False, plan=None):
     """Spawn once with no inherited descriptors, login keeper or raw diagnostic channel."""
-    if (argv[:2] != ["/usr/bin/sandbox-exec", "-f"] or type(native_auth) is not bool
-            or not native_auth and not env.get("ANTHROPIC_API_KEY")):
+    if argv[:2] != ["/usr/bin/sandbox-exec", "-f"] or (plan is None and not env.get("ANTHROPIC_API_KEY")):
         raise session.Refused("Seatbelt launcher or credential missing")
-    if native_auth:
+    if plan is not None:
         if (not tool_free or adapter != "controller" or handoff is not None or "--bare" in argv
-                or "--restricted" not in argv or env.get("CLAUDE_CODE_SAFE_MODE") != "1"
-                or argv.count("--input-format") != 1 or argv[argv.index("--input-format") + 1:][:1] != ["stream-json"]
-                or any(name.startswith(("ANTHROPIC_", "CLAUDE_CODE_OAUTH_")) for name in env)):
+                or "--restricted" not in argv or not _native_environment(env) or plan not in _PLANS.values()
+                or argv.count("--input-format") != 1 or argv[argv.index("--input-format") + 1:][:1] != ["stream-json"]):
             raise session.Refused("Invalid native Claude preflight")
     if tool_free and (argv.count("--tools") != 1 or argv[argv.index("--tools") + 1:][:1] != [""]
                       or "--dangerously-skip-permissions" in argv):
@@ -282,7 +341,7 @@ def run(argv, workspace, text, log, env, deadline, adapter, model, handoff, tool
         with subprocess.Popen(argv, cwd=workspace, env=env, start_new_session=True, close_fds=True,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as proc:
             try:
-                lines = _exchange(proc, text.encode(), deadline, native_auth)
+                lines = _exchange(proc, text.encode(), deadline, plan)
                 code, answer, events = _receive(lines, env.get("ANTHROPIC_API_KEY"), adapter, model, handoff,
                                                 tool_free=tool_free)
                 if not code and proc.returncode != 0:

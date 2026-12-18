@@ -94,6 +94,10 @@ static void ipc(int cwd, int online) {
     } else REQUIRE(errno == EACCES || errno == EPERM);
     // SANDBOX_FILTER_GLOBAL_NAME. Query the policy without contacting a service.
     REQUIRE(sandbox_check(getpid(), "mach-lookup", 2, "com.apple.cfprefsd.daemon") == 1);
+    REQUIRE(sandbox_check(getpid(), "mach-lookup", 2, "com.apple.dnssd.service") == 1);
+    REQUIRE(sandbox_check(getpid(), "mach-lookup", 2, "com.apple.system.opendirectoryd.libinfo") == 1);
+    REQUIRE(sandbox_check(getpid(), "mach-lookup", 2, "com.apple.securityd") == 1);
+    REQUIRE(sandbox_check(getpid(), "mach-lookup", 2, "com.apple.trustd") == 1);
     if (!online) REQUIRE(sandbox_check(getpid(), "network-outbound", 0) == 1);
 }
 

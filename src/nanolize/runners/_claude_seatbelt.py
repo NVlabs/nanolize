@@ -501,6 +501,8 @@ def _profile(paths, layout, *, frozen=(), outbound_tcp=False):
     if outbound_tcp:
         # Includes loopback and private services. No destination, TLS or content filter.
         rules.append('(allow network-outbound (remote tcp "*:*"))')
+        # Darwin's resolver uses this Unix socket. It also supports DNS-SD.
+        rules.append('(allow network-outbound (literal "/private/var/run/mDNSResponder"))')
 
     def bind(name, path):
         if "\x00" in str(path) or path != _physical(path):
@@ -900,8 +902,14 @@ def _prepare(settings, adapter, workspace, approval, handoff, covered):
                            authorized=approval.authorize_key, key_file=approval.key_file, deadline=deadline,
                            network="offline" if native else "outbound-tcp", approval=approval) as (checked, env):
                 _recheck(checked)
+                plan = None
+                if native:
+                    plan = _claude_stream._native_plan(prefix, paths.cli_real, workspace, env, deadline)
+                    # The status process had writable scratch. Rescan before starting headless.
+                    if admit()[0] != paths:
+                        raise Refused("Seatbelt inputs changed during native Claude status check")
+                    _recheck(checked)
                 return _claude_stream.run([*prefix, *command], workspace, text, log, env, deadline,
-                                          adapter, approval.model, handoff, type(approval.verify) is _ControllerProbe,
-                                          native)
+                                          adapter, approval.model, handoff, type(approval.verify) is _ControllerProbe, plan)
 
     return invoke

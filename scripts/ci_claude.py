@@ -11,10 +11,10 @@ import unittest
 from pathlib import Path
 
 # Pin the sorted, LF-terminated unittest IDs. Review the verbose log before changing a pin.
-NATIVE = (("test_claude_seatbelt_native",), 46,
-          "1011590031ad2b0300a5b5dbab8ce5038f333ec4ae3c8287714444643194abb4")
-POLICY = (("test_claude_admission", "test_claude_credentials", "test_claude_seatbelt"), 47,
-          "a0174916bb128f6c9b004b71be0d543bfac4b8344094d43039019a44eccfe473")
+NATIVE = (("test_claude_seatbelt_native",), 49,
+          "e3fb5ec0889d9999a25cccbb1e16ef5d628cbfbef7f7dac8e8e1bb32369bfb12")
+POLICY = (("test_claude_admission", "test_claude_credentials", "test_claude_seatbelt"), 49,
+          "0bc8109627911d0f2a5672edb43eb5e5a6ef478f204bf856fc17c2a05655e807")
 LINUX = (("test_claude_confinement", "test_claude_knowledge", "test_claude_runners.SandboxTests",
           "test_claude_runners.ChainTests", "test_claude_runners.ReachTests",
           "test_claude_runners.PrivatePathTests", "test_claude_runners.TokenCountTests"), 61,

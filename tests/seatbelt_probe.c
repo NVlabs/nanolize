@@ -59,7 +59,8 @@ static void headless(int argc, char **argv) {
         puts("{\"type\":\"system\",\"subtype\":\"ui_invalidate\"}");
         puts("{\"type\":\"control_response\",\"response\":{\"subtype\":\"success\","
              "\"request_id\":\"nanolize-init\",\"response\":{\"account\":{\"apiProvider\":\"firstParty\","
-             "\"subscriptionType\":\"Claude Max\"}}}}");
+             "\"subscriptionType\":\"Claude Max\",\"email\":\"private@example.invalid\","
+             "\"organization\":\"Fixture Org\"}}}}");
         fflush(stdout);
     } else {
         REQUIRE(key && !strncmp(key, "synthetic-", 10) && strlen(key) == 42);
@@ -133,6 +134,21 @@ int main(int argc, char **argv) {
     for (int fd = 3; fd < getdtablesize(); ++fd)
         REQUIRE(fcntl(fd, F_GETFD) == -1 && errno == EBADF);
 
+    if (!strcmp(argv[1], "auth")) {
+        REQUIRE(argc == 4 && !strcmp(argv[2], "status") && !strcmp(argv[3], "--json"));
+        REQUIRE(!getenv("ANTHROPIC_API_KEY") && !getenv("CLAUDE_CODE_OAUTH_TOKEN") && !getenv("ANTHROPIC_AUTH_TOKEN"));
+        REQUIRE(!strcmp(getenv("CLAUDE_CODE_SAFE_MODE"), "1") && fgetc(stdin) == EOF && feof(stdin));
+        REQUIRE(sandbox_check(getpid(), "network-outbound", 0) == 1);
+        DENIED(open("../private/credential", O_RDONLY));
+        DENIED(CREATE("session-write"));
+        fputs("private diagnostic", stderr);
+        if (!access("frozen/status-wait", F_OK)) pause();
+        puts("{\"loggedIn\":true,\"authMethod\":\"claude.ai\",\"storedClaudeAiLogin\":true,");
+        if (!access("frozen/mixed", F_OK)) puts("\"apiKeySource\":\"/login managed key\",");
+        puts("\"apiProvider\":\"firstParty\",\"subscriptionType\":\"max\","
+             "\"email\":\"private@example.invalid\",\"orgName\":\"Fixture Org\"}");
+        return 0;
+    }
     if (!strcmp(argv[1], "-p")) {
         headless(argc, argv);
         return 0;

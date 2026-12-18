@@ -19,7 +19,7 @@ Never deserialize it from a job or accept a verifier from the workspace.
 | Mode | Required authority | Scope |
 | --- | --- | --- |
 | CLI-managed authentication | `native_auth=True`, `key_file=None`, `authorize_key=False`, `outbound_tcp=False` | Offline qualification of a tool-free controller with the pinned verifier |
-| API key | `native_auth=False`, dedicated owner key file, `authorize_key=True`, `outbound_tcp=True` | Separate existing host grant, never a fallback |
+| API key | `native_auth=False`, dedicated owner key file, `authorize_key=True`, `outbound_tcp=True` | Separate grant for arbitrary outbound TCP and the mDNSResponder socket, never a fallback |
 
 * One invocation consumes the grant before admission. A failed proof, failed start, timeout
   or cancellation requires fresh approval. Use one author attempt. Controller retries are
@@ -61,9 +61,22 @@ The native mode instead uses `CLAUDE_CODE_SAFE_MODE=1`, `--restricted`, empty to
 and settings sources, strict MCP configuration, disabled slash commands and no session
 persistence. Managed policy can still apply. These flags supplement the OS boundary.
 
-Before writing user input, the adapter sends a stream-JSON `initialize` control request.
-It accepts only the matching success response with the observed first-party Pro or Max
-account fields. Missing, mixed or unknown account data stops the call. The subsequent
+After the offline proof the adapter runs the pinned CLI's `auth status --json` with the
+same launcher, profile, environment and workspace. It sends no input and allows at most
+three seconds of the remaining deadline and 16 KiB of output. Require successful exit,
+a stored, logged-in `claude.ai` account, first-party provider and Pro or Max subscription.
+Reject any API key source, even alongside a subscription, conflicting tiers and unknown
+status fields. This catches synthetic Console and mixed logins before headless startup,
+where the installed CLI previously stalled. A missing or inconclusive status ends the attempt.
+
+After fresh admission and identity checks, the adapter sends a stream-JSON `initialize`
+control request before writing user input. Require a matching success response, first-party
+provider and the same plan. The only optional account fields are `email` and `organization`.
+Both must be nonempty printable strings of at most 256 characters without surrounding
+whitespace. Email must have one @ between nonempty parts and no whitespace. These checks
+validate the response shape only. Discard identity fields immediately, retain only the
+plan for the comparison and never log the status, control response or stderr. Python
+cannot guarantee memory erasure. The subsequent
 system initialization must report no API key source, no tools or MCP servers and the
 pinned model. Without a known key to redact, the controller retains only approved
 metadata, numeric accounting and the exact JSON answer `{"answer":"ok"}`. It discards
@@ -77,38 +90,68 @@ invalid marker could make `auth status --json` report a local login. This checks
 compatibility only. It establishes neither entitlement nor a billing route. The test
 fixture is never installed by the adapter. Do not copy a real login into a session.
 
-## Before a native live smoke test
+## Owner-operated login and smoke test — blocked pending separate approvals
 
-1. Keep the offline grant in place. Establish a supported way for the official CLI alone
-   to use an owner-approved login in isolated session storage. Reusing an existing macOS
-   login is unverified. Stop if this requires exposing host settings, general Keychain
-   access, copying tokens, or making a renewal credential available to untrusted code.
-2. Obtain separate network approval. In a credential-free disposable environment, qualify
-   DNS for `api.anthropic.com` and a certificate- and hostname-verified TLS handshake on
-   port 443, with no HTTP request. Check the actual runtime and repeat the filesystem,
-   IPC and cancellation checks for any policy change. Stop on missing trust services,
-   proxy requirements or an inconclusive result. No native online grant exists today.
+1. Keep the native adapter offline. For a future login-only experiment obtain owner
+   approval for the exact CLI, sandbox, network exposure and sign-in destinations.
+   Use the isolated fixture below. Verify empty private storage and the network policy
+   before login. Give only the owner an interactive terminal directly attached to the
+   pinned, confined CLI with the same fresh `HOME`, absolute `CLAUDE_CONFIG_DIR` and
+   private temporary storage. The installed CLI advertises `claude auth login --claudeai`
+   for subscription login. Never select Console. Only the owner may complete the
+   [official flow](https://code.claude.com/docs/en/legal-and-compliance). No login URL,
+   code, token, transcript or callback should pass through Nanolize.
+2. [Claude Code storage](https://code.claude.com/docs/en/authentication) scopes the macOS
+   Keychain entry to the config directory and documents a private `.credentials.json`
+   fallback when the Keychain rejects a write. A new directory cannot be assumed to
+   reuse an existing login. Leave Keychain access denied. Only the CLI may create or
+   renew its login. Do not seed files, copy state or expose the host home. Stop if the
+   CLI needs a browser launch, listener, Keychain access or extra permissions that the
+   profile denies. Verify the CLI's own DNS, TLS, storage, renewal and logout behavior
+   separately. The private file can be read by processes with the same home grant.
+   Use no tools or untrusted code. Verify cleanup and revoke the trial login on exit.
+   No live path currently preserves a login across proof and launch. Any future change
+   must preserve the initial empty-directory proof, rescan after sign-in and recheck
+   the exact policy and protected identities before allowing a prompt.
 3. Before enabling a live trial, review that change separately and obtain explicit owner
    approval for the exact build, model, account, network exposure and limits. Confirm
    subscription eligibility and extra-usage settings independently. If a hard request
    or spending cap is unavailable, require explicit acceptance of that risk. One CLI
    turn and an estimated client budget cannot bound provider requests or charges.
 4. Use one fresh read-only controller fixture, no tools, no adapter retries, a 30-second
-   deadline and the fixed schema and prompt below. Repeat proof and admission. Refuse an
+   deadline, one turn, a USD 0.05 estimated CLI budget and the fixed schema and prompt
+   below. Repeat proof and admission. No native online grant exists today. Refuse an
    unexpected account, route, tool event, model, answer or missing usage. Verify cleanup
    and reconcile provider activity on every outcome. Never switch to API-key billing.
 
 ## Disclosure and billing
 
-The only network addition is `(allow network-outbound (remote tcp "*:*"))`. As with the
+The offline profile grants no network access. Explicit `outbound_tcp=True` adds exactly
+these two rules, with no additional filesystem grants.
+
+```scheme
+(allow network-outbound (remote tcp "*:*"))
+(allow network-outbound (literal "/private/var/run/mDNSResponder"))
+```
+
+The socket permits access to a local service, including potential DNS-SD operations
+and disclosure through DNS queries. It does not restrict hostnames. As with the
 [Linux adapter's open network](graph-rewrite.md#L4585-L4594), **any readable data can be sent
 to arbitrary destinations**, including credentials. Assume access to loopback, LAN, private
 and link-local services on any TCP port, including services that can act on the user's
 behalf. Tested native filters could not express the desired subnet exclusions and a
 same-port localhost exclusion allowed a connection. No domain, model, TLS or request
-filter is enforced. The profile adds no UDP, inbound bind, Unix socket or Mach lookup grant.
-Local probes cover representative operations only. DNS, trust services, external TLS,
-proxies and live inference remain unqualified. Do not widen IPC to resolve a failure.
+filter is enforced. There is no UDP, inbound bind, other Unix socket or Mach lookup grant.
+The verifier tests a disposable unrelated Unix socket and checks Mach lookup denials for
+preferences, DNS-SD, directory, security and trust services without contacting them.
+
+On macOS 27.2.1 arm64 a credential-free helper under the generated controller policy
+resolved `api.anthropic.com` only with networking enabled. It completed one IPv4 TLS 1.3
+handshake on port 443 with SNI, SAN and chain verification and sent no HTTP request.
+The helper loaded public roots before confinement. The CA file remained inaccessible
+inside Seatbelt. This does not qualify the CLI's own resolver or trust store, IPv6 TLS,
+proxies, authentication or inference. Repeat qualification on other builds. Keep external
+checks out of the synthetic suite and never disable certificate validation.
 
 For API-key mode use a dedicated file in a private owner directory outside all inputs and records. Require
 a physical path, mode 0700 directory, mode 0400 or 0600 file, one link and no extended ACL.
