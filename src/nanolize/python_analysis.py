@@ -81,13 +81,20 @@ def analyze_python(text: str, filename: str) -> dict:
             name in explicit_exports if explicit_exports is not None else not name.startswith("_")
         )
 
+    def type_parameters(node):
+        # Python 3.12+ keeps PEP 695 parameters outside args and bases.
+        params = getattr(node, "type_params", ())
+        if not params:
+            return ""
+        return "|type_params=" + ",".join(ast.dump(param, include_attributes=False) for param in params)
+
     def signature(node, generator):
         args = ast.dump(node.args, include_attributes=False)
         returns = ast.dump(node.returns, include_attributes=False) if node.returns else ""
         decorators = ",".join(ast.dump(d, include_attributes=False) for d in node.decorator_list)
         kind = "async" if isinstance(node, ast.AsyncFunctionDef) else "sync"
         # Preserve generator/lazy behavior in the review surface as well.
-        return f"{kind}|{args}|{returns}|{decorators}|generator={generator}"
+        return f"{kind}|{args}|{returns}|{decorators}|generator={generator}" + type_parameters(node)
 
     def statement_children(node):
         for child in ast.iter_child_nodes(node):
@@ -153,6 +160,7 @@ def analyze_python(text: str, filename: str) -> dict:
                                 for k in node.keywords
                             ]
                         )
+                        + type_parameters(node)
                     )
                     # Class annotations include dataclass constructor fields.
                     for statement in node.body:
