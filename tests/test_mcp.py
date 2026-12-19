@@ -66,6 +66,19 @@ class MCPIntegrationTests(unittest.IsolatedAsyncioTestCase):
             cwd=self.project,
         )
 
+    async def test_swift_discovery_separates_xcode_test_targets(self):
+        root = self.project / "swift"
+        (root / "AppUITests").mkdir(parents=True)
+        (root / "AppUITests/Helper.swift").write_text("import XCTest\n")
+        (root / "App.swift").write_text("struct App {}\n")
+        async with Client(self.parameters, read_timeout_seconds=15) as client:
+            result = await client.call_tool("discover_capabilities", {"path": str(root)})
+            self.assertFalse(result.is_error, result.content)
+            data = result.structured_content
+            self.assertEqual(list(data["inventory"]), ["App.swift"])
+            self.assertEqual(data["test_files"], ["AppUITests/Helper.swift"])
+            self.assertTrue(any("no semantic analysis: .swift" in note for note in data["limitations"]))
+
     async def test_discovers_exact_tools_and_honest_execution_annotations(self):
         async with Client(self.parameters, read_timeout_seconds=15) as client:
             tools = {tool.name: tool for tool in (await client.list_tools()).tools}

@@ -20,6 +20,7 @@ import tokenize
 import tomllib
 from pathlib import Path, PurePosixPath
 
+from . import ecosystems
 from .python_analysis import analyze_python
 
 SKIP_DIRS = {
@@ -40,6 +41,8 @@ SKIP_DIRS = {
     ".ruff_cache",
     "dist",
     "build",
+    ".build",  # SwiftPM products and dependency checkouts
+    "DerivedData",  # Xcode products and generated sources
     "vendor",
     ".next",
     ".tox",
@@ -74,6 +77,7 @@ SOURCE_SUFFIXES = {
     ".hpp",
     ".java",
     ".kt",
+    ".swift",
     ".rb",
     ".sh",
     ".metal",
@@ -97,6 +101,9 @@ DEPENDENCY_FILES = {
     "Cargo.lock",
     "go.mod",
     "go.sum",
+    "Package.swift",
+    "Package.resolved",
+    "project.pbxproj",
     "pytest.ini",
     "tox.ini",
     "conftest.py",
@@ -873,6 +880,7 @@ def classify(path: str) -> str:
     p = Path(path)
     if (
         in_test_directory(path)
+        or ecosystems.is_test_target(p)
         or p.name.startswith("test_")
         or ".test." in p.name
         or ".spec." in p.name
@@ -884,6 +892,7 @@ def classify(path: str) -> str:
         return "test"
     if (
         p.name in DEPENDENCY_FILES
+        or ecosystems.is_verifier_manifest(p.name)
         or p.name.startswith("requirements")
         and p.suffix in {".txt", ".in"}
         or p.name in {".python-version", ".node-version", ".nvmrc", ".tool-versions"}
@@ -1151,9 +1160,10 @@ def test_by_prefix_alone(path: str) -> bool:
     """Whether ``path`` is a test by nothing but a name that starts with ``test_``, below a
     directory that is none of tests (pkg/test_time_augmentation.py). Such a file is production
     source unless it imports a test runner (capabilities._test_file), which only a file that
-    parses can show."""
+    parses can show. An ecosystem may explicitly identify tests by prefix without an import."""
     p = PurePosixPath(path)
-    return len(p.parts) > 1 and p.name.startswith("test_") and classify(str(p.parent / p.name[5:])) != "test"
+    return (len(p.parts) > 1 and p.name.startswith("test_") and not ecosystems.is_test_target(p)
+            and classify(str(p.parent / p.name[5:])) != "test")
 
 
 # The directories of coding agents, in any directory of a repository (lower case): what lies in one is an
@@ -1176,7 +1186,7 @@ def may_be_production(path: str) -> bool:
     kept as a link (collect_snapshot); a link that gives a script of a skill a path outside every
     such directory is not."""
     parts = PurePosixPath(path).parts
-    return (PurePosixPath(path).suffix.lower() in SOURCE_SUFFIXES and not recovered_test(path)
+    return (is_source(path) and not recovered_test(path)
             and AGENT_DIRECTORIES.isdisjoint(part.lower() for part in parts[:-1])
             and (classify(path) != "test" or test_by_prefix_alone(path)))
 
@@ -1357,15 +1367,18 @@ def note_lines(snapshot: dict, shown: int = 10) -> list:
 def is_source(name: str, entry: dict | None = None) -> bool:
     """Whether the file ``name`` is source by its suffix: one of SOURCE_SUFFIXES, or a TypeScript
     module (MODULE_SUFFIXES) that the snapshot holding it took for source (``entry``: its entry
-    there, whose kind says so). A reader of a snapshot asks this and not the suffix list."""
-    suffix = PurePosixPath(name).suffix.lower()
+    there, whose kind says so). Verifier-owned manifests are configuration even with a source suffix.
+    A reader of a snapshot asks this and not the suffix list."""
+    path = PurePosixPath(name)
+    suffix = path.suffix.lower()
+    if ecosystems.is_verifier_manifest(path.name):
+        return False
     return suffix in SOURCE_SUFFIXES or suffix in MODULE_SUFFIXES and isinstance(entry, dict) and entry.get("kind") == "source"
 
 
 def node_packages(names) -> set:
     """The directories at which a tree with the files ``names`` declares a Node package: where its
     manifest lies (a package.json), outside the directories that are never inspected. The root is ''."""
-    from . import ecosystems
     return {os.path.dirname(name) for name in names if PurePosixPath(name).suffix.lower() == ".json"
             and "node" in ecosystems.declared([name])
             and not any(is_skipped_dir(part) for part in PurePosixPath(name).parts)}
@@ -1384,7 +1397,6 @@ def module_file(root, name: str, packages=None) -> bool:
     themselves when None) and the file is text (is_text). There is one such rule: a snapshot asks
     it and holds the answer as the file's kind (is_source, node_source), and a reader that has
     names alone asks it of the tree it reads."""
-    from . import ecosystems
     root, parents = Path(root), [""] + [parent.as_posix() for parent in PurePosixPath(name).parents
                                         if parent.as_posix() != "."]
     if packages is None:
@@ -1416,7 +1428,6 @@ def node_source(name: str, entry: dict | None = None) -> bool:
     snapshot that holds it took it for source (``entry``: its entry there), which is where the
     tree declares a Node package at or above it and the file is text (module_file). Without an
     entry a module's suffix says nothing: ``.mts`` is a camera's recording too."""
-    from . import ecosystems
     return ecosystems.is_source(name, "node") and (
         PurePosixPath(name).suffix.lower() not in MODULE_SUFFIXES or is_source(name, entry))
 

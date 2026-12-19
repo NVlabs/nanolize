@@ -90,6 +90,16 @@ class TokenCountTests(Offline):
         self.assertEqual({counted["files"][name]["category"] for name in ("README.md", "Makefile", "pkg/table.json")},
                          {"configuration"})
 
+    def test_swift_sources_and_manifests_count_in_separate_categories(self):
+        root = self.top / "package"
+        write(root, {"Package.swift": "// manifest\n", "Package@swift-6.0.swift": "// alternative\n",
+                     "Sources/Lib.swift": "struct Lib {}\n", ".build/debug/Main.swift": "// generated\n"})
+        counted = token_count.count(root)
+        self.assertEqual({name: row["category"] for name, row in counted["files"].items()},
+                         {"Package.swift": "configuration", "Package@swift-6.0.swift": "configuration",
+                          "Sources/Lib.swift": "source"})
+        self.assertEqual(counted["left_out"], [".build/"])
+
     def test_a_skipped_directory_that_holds_tracked_files_is_named_by_the_snapshot(self):
         root = self.top / "tracked"
         write(root, {"pkg/venv/core.py": CORE, "pkg/vendor/lib.py": CORE,
