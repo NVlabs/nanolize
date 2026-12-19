@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Frozen standalone assertion launcher copied into private judge workspaces.
 
 An agent or an explicitly owner-configured check runner invokes this launcher.
