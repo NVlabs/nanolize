@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The rules a designed file obeys before it runs, and the same rules as a program for its designer.
 
 Test design refuses a designed file before it runs it for what its text alone shows: it does not

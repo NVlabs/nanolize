@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A reader of ES modules without a parser: imports, exports and the functions a knockout can replace.
 
 nanolize has no TypeScript parser and takes none. Where a tree has a structure index, the index says

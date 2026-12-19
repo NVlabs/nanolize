@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // Package nanolize is the verifier's side of designed Go benchmark and scenario files.
 //
 // A designed file is a package of its own (any name but main) that imports this package and

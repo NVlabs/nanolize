@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // The program that times the benchmark functions of one ES module inside the project's own test runner
 // (nanolize.es_bench puts this text into the test file that vitest or Jest runs; benchmark_runner.py is the
 // same program for a Python file, and what it says of the protocol holds here).

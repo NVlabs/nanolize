@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The rules a designed test of an ES-module project obeys before it runs: a vitest file, or a Jest file.
 
 design_static holds these rules for a pytest file and reads it with Python's parser. A vitest file is

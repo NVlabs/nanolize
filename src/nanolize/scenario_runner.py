@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The program that runs a scenario file inside a check's own interpreter (standard library only).
 
 A scenario file defines functions ``scenario_<name>()`` that only give inputs: each calls the

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Opt-in Python module provenance auditing and interpreter metadata (stdlib only).
 
 The guard is a regression check, not a sandbox. Python startup hooks run before

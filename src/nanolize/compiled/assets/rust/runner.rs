@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // The verifier's runner of designed Rust files: one source for the three kinds of file.
 //
 // nanolize.compiled.rust writes this text as the library of a small crate (`nanolize_runner`) beside the

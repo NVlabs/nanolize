@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // The verifier's header for designed C++ files (plain C++11). A designed file includes it, includes the
 // project's public headers, and only registers what the verifier's runner (nanolize_runner.cpp) is to run.
 // It defines no main and starts nothing itself.
