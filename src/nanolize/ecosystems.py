@@ -10,6 +10,8 @@ A job's rules were written for Python, and many of them ask ``name.endswith(".py
 - ``source_suffixes``: the suffixes of its source files, and ``declaration_suffixes``: the suffixes
   of files that only declare (a stub, a type declaration: no function body to run or knock out);
 - ``test_names``: how its test files are named (patterns of a file's own name);
+- ``test_prefixes`` and ``test_targets`` (optional): filename prefixes that identify a test
+  without checking imports, and test target patterns matching a file stem or ancestor directory;
 - ``manifests``, ``lock_files``, ``version_files``: the files at a repository's root that declare
   it, pin what an install resolves, and name the interpreter's version;
 - ``dependency_directories``: the directories an install leaves in the tree (``node_modules``),
@@ -57,6 +59,7 @@ PYTHON, NODE = "python", "node"
 OTHER, MIXED = "other", "mixed"  # of a set of files: source of no ecosystem here, and of more than one
 _LISTS = ("source_suffixes", "declaration_suffixes", "test_names", "manifests", "lock_files", "version_files",
           "dependency_directories", "verifier_files", "lent_files", "interpreters", "launchers")
+_OPTIONAL_LISTS = ("test_prefixes", "test_targets")
 _DESIGNED = ("runner", "directory", "name", "pattern", "argv", "report")
 # What stands for the form of a designed test in an entry that leaves it out (null, with designs false): every
 # field is there for a reader that asks each ecosystem, and its pattern is one no name matches.
@@ -84,6 +87,8 @@ class Ecosystem:
     designed_test: MappingProxyType
     failure_reader: str
     designed_alternatives: tuple = ()
+    test_prefixes: tuple = ()
+    test_targets: tuple = ()
 
     def designed_name(self, name):
         """Whether ``name`` (a file's own name) is how a designed test file of this ecosystem is named:
@@ -117,12 +122,14 @@ def _load(tables):
     if not isinstance(entries, dict) or not entries:
         raise ValueError("ecosystems.json: ecosystems must be an object of entries by name")
     found, owners, owned = {}, {}, {}
+    optional = {"designed_alternatives", *_OPTIONAL_LISTS}
     for name, entry in entries.items():
-        # designed_alternatives may be left out: most ecosystems have one form of a designed test, or none.
-        if not isinstance(entry, dict) or name in (OTHER, MIXED) or set(entry) - {"designed_alternatives"} != {
+        if not isinstance(entry, dict) or name in (OTHER, MIXED) or set(entry) - optional != {
                 *_LISTS, "verifier_sections", "knockouts", "designs", "designed_test", "failure_reader"}:
             raise ValueError("ecosystems.json: the entry " + repr(name) + " must hold exactly the fields of an ecosystem")
         lists = {field: _strings(entry[field], name + "." + field) for field in _LISTS}
+        for field in _OPTIONAL_LISTS:
+            lists[field] = _strings(entry.get(field, []), name + "." + field)
         for suffix in (*lists["source_suffixes"], *lists["declaration_suffixes"]):
             if not _SUFFIX.fullmatch(suffix) or owners.setdefault(suffix, name) != name:
                 raise ValueError("ecosystems.json: " + name + " names the suffix " + repr(suffix) + ", which is no "
@@ -225,7 +232,7 @@ def get(name):
 
 
 def _base(path):
-    return PurePosixPath(str(path)).name
+    return path.name if isinstance(path, PurePosixPath) else PurePosixPath(str(path)).name
 
 
 def _suffix(path, exact=False):
@@ -253,9 +260,9 @@ def is_declaration(path):
 
 def is_source(path, name):
     """Whether ``path`` is a source file of the ecosystem ``name``: one of its source suffixes as
-    it is written, and no declaration. For Python this is ``path.endswith(".py")``, the question
-    the code asks today, with the same answer for every name (``X.PY`` is none)."""
-    return _suffix(path, exact=True) == (name, False)
+    it is written, excluding declarations and verifier-owned manifests. For Python this is
+    ``path.endswith(".py")`` as before (``X.PY`` is none)."""
+    return _suffix(path, exact=True) == (name, False) and not is_verifier_manifest(_base(path))
 
 
 def source_files(files, name):
@@ -316,7 +323,7 @@ def found_in(files):
     for path in files:
         ecosystem, declares = _suffix(path, exact=True)
         if ecosystem is not None:
-            if not declares:
+            if not declares and not is_verifier_manifest(_base(path)):
                 found.add(ecosystem)
         elif PurePosixPath(str(path)).suffix.lower() in SOURCE_SUFFIXES and not _suffix(path)[1]:
             # Also an ecosystem's suffix in another letter case (X.PY): source to a snapshot, read by no reader.
@@ -344,12 +351,35 @@ def _matches(name, patterns):
     return any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns)
 
 
+def is_verifier_manifest(name):
+    """A manifest the verifier owns whole is configuration even with a source suffix.
+    Other manifests, such as setup.py, can still contain production code."""
+    return any(_matches(name, entry.manifests) and _matches(name, entry.verifier_files)
+               for entry in ECOSYSTEMS.values())
+
+
 def is_test_name(path, name=None):
     """Whether ``path`` is named as a test file of the ecosystem ``name`` is (of its own ecosystem
-    when none is given): a source file of it whose own name matches one of its ``test_names``.
-    A test directory is no part of this: repository.classify decides what is a test."""
-    ecosystem = of_path(path) if name is None else name
-    return ecosystem in ECOSYSTEMS and of_path(path) == ecosystem and _matches(_base(path), ECOSYSTEMS[ecosystem].test_names)
+    when none is given): its own name matches a test prefix or filename pattern.
+    Only is_test_target takes the enclosing directories into account."""
+    entry = ECOSYSTEMS.get(of_path(path))
+    if entry is None or name is not None and name != entry.name:
+        return False
+    base = _base(path)
+    return base.startswith(entry.test_prefixes) or _matches(base, entry.test_names)
+
+
+def is_test_target(path):
+    """Whether a prefix or target identifies a test without checking imports."""
+    entry = ECOSYSTEMS.get(of_path(path))
+    if entry is None:
+        return False
+    if _base(path).startswith(entry.test_prefixes):
+        return True
+    if not entry.test_targets:
+        return False
+    path = PurePosixPath(path)
+    return any(_matches(part, entry.test_targets) for part in (*path.parts[:-1], path.stem))
 
 
 def declared(root_files):

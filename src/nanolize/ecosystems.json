@@ -94,6 +94,8 @@
       "source_suffixes": [".swift"],
       "declaration_suffixes": [],
       "test_names": ["*Tests.swift"],
+      "test_prefixes": ["test_"],
+      "test_targets": ["*Tests"],
       "manifests": ["Package.swift", "Package@swift-*.swift", "project.pbxproj"],
       "lock_files": ["Package.resolved"],
       "version_files": [],
