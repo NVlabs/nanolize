@@ -16,8 +16,8 @@ from nanolize import ecosystems, execution, repository, runtime_guard, verificat
 
 
 class TableTests(unittest.TestCase):
-    def test_the_table_names_python_and_node_and_every_entry_has_every_field(self):
-        self.assertEqual(ecosystems.names(), ("python", "node", "go"))
+    def test_every_ecosystem_has_every_field(self):
+        self.assertEqual(ecosystems.names(), ("python", "node", "go", "swift"))
         for name in ecosystems.names():
             entry = ecosystems.get(name)
             self.assertEqual(entry.name, name)
@@ -84,6 +84,17 @@ class TableTests(unittest.TestCase):
         tables["ecosystems"]["node"]["designed_test"] = None
         with self.assertRaisesRegex(ValueError, "designed_test"):
             ecosystems._load(tables)
+
+    def test_swift_identifies_files_without_designing_tests_or_knockouts(self):
+        files = ["Sources/Kit/Lib.swift"]
+        self.assertEqual(ecosystems.of_files(files), "swift")
+        self.assertTrue(ecosystems.is_test_name("KitTests.swift"))
+        self.assertEqual(ecosystems.declared(["Kit/Package@swift-6.0.swift"]), ("swift",))
+        self.assertEqual(ecosystems.interpreter_of("/usr/bin/swift"), "swift")
+        self.assertEqual(ecosystems.lent_to_authors("Kit/Package.swift"), "swift")
+        self.assertIsNone(ecosystems.lent_to_authors("Kit/Package.resolved"))
+        self.assertFalse(ecosystems.designable(files) or ecosystems.knockable(files))
+        self.assertFalse(ecosystems.forms("swift"))
 
     def test_node_names_its_files(self):
         node = ecosystems.get(ecosystems.NODE)

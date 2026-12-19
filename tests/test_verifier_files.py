@@ -87,6 +87,71 @@ class NamesTests(unittest.TestCase):
                          ["dependency"] * 5 + ["other"])
 
 
+class SwiftTreeTests(Trees):
+    def test_only_production_swift_counts_in_a_nested_package(self):
+        sources = {"Kit/Sources/Core/Lib.swift", "AppTestsSupport/Helpers.swift"}
+        tests = {"Kit/Tests/Core/Helper.swift", "AppTests/Stub.swift", "AppUITests/Flows/Login.swift",
+                 "App/FeatureTests.swift", "App/test_case.swift"}
+        manifests = {"Kit/Package.swift", "Kit/Package@swift-6.0.swift"}
+        skipped = {"Kit/.build/checkouts/Lib/Foreign.swift", "App/DerivedData/Generated.swift"}
+        root = self.tree("swift", {**dict.fromkeys(sources | tests | skipped, "struct Item {}\n"),
+                                   **dict.fromkeys(manifests, 'fatalError("do not evaluate")\n'),
+                                   "Kit/Package.resolved": "{}\n"})
+        snapshot = repository.collect_snapshot(root)
+        self.assertTrue(skipped.isdisjoint(snapshot["files"]))
+        self.assertEqual(snapshot["metrics"]["source_files"], len(sources))
+        self.assertEqual(set(source_inventory(root)), sources)
+        for name in manifests:
+            self.assertEqual(snapshot["files"][name]["kind"], "dependency")
+            self.assertFalse(repository.is_source(name))
+            self.assertFalse(repository.may_be_production(name))
+        measured = code_size.measure_code_size(root, snapshot=snapshot)
+        self.assertEqual(set(measured["inventory"]), sources)
+        self.assertEqual({name: row["category"] for name, row in measured["excluded_files"].items()},
+                         {**dict.fromkeys(tests, "test"),
+                          **dict.fromkeys(manifests | {"Kit/Package.resolved"}, "verifier_configuration")})
+        code_size.validate_measurement(measured, snapshot=snapshot)
+
+    def test_a_manifest_and_its_checkouts_alone_do_not_declare_swift(self):
+        files = ["Package.swift", "Package@swift-6.0.swift", ".build/checkouts/Lib/Foreign.swift",
+                 "DerivedData/Generated.swift", "tool.py"]
+        self.assertFalse(verification.declared_ecosystems(files))
+        self.assertFalse(verification.declared_ecosystems(["App.xcodeproj/project.pbxproj", "App.m"]))
+        self.assertEqual(verification.declared_ecosystems(["App.xcodeproj/project.pbxproj", "App.swift"]),
+                         frozenset({"swift"}))
+
+    def test_links_cannot_reintroduce_dependency_sources(self):
+        root = self.write(self.base / "project", {".build/checkouts/Lib/File.swift": "struct Lib {}\n"})
+        (root / "Alias.swift").symlink_to(".build/checkouts/Lib/File.swift")
+        snapshot = repository.collect_snapshot(root)
+        self.assertFalse(snapshot["complete"])
+        self.assertNotIn("Alias.swift", snapshot["files"])
+        self.assertIn(("link_target", "Alias.swift"), [(row["code"], row["path"]) for row in snapshot["findings"]])
+
+    def test_package_and_xcode_settings_are_frozen_across_candidates(self):
+        settings = {"Package.swift", "Package@swift-6.0.swift", "Package.resolved", "App.xcodeproj/project.pbxproj",
+                    "App.xcodeproj/xcshareddata/xcschemes/App.xcscheme", "App.xctestplan", "App.xcconfig"}
+        root = self.tree("app", {**dict.fromkeys(settings, "original\n"), "App.swift": "struct App {}\n"})
+        snapshot = repository.collect_snapshot(root)
+        recorded = verification.test_runner_config(root, snapshot)
+        self.assertEqual(set(recorded["files"]), settings)
+        protected = rewrite.protected_files(root, None, source_inventory(root), original={
+            "snapshot": snapshot, "checks": [], "verification_inputs": {}})
+        self.assertLessEqual(settings, set(protected))
+        drafts = self.write(self.base / "drafts", {"Package.swift": "replacement\n", "New.xctestplan": "{}\n",
+                                                 "App.swift": "struct App { let value = 1 }\n"})
+        integrated = rewrite.integrate(drafts, root, set())
+        self.assertLessEqual({"Package.swift", "New.xctestplan"}, set(integrated["ignored_generated_files"]))
+        self.assertEqual((root / "Package.swift").read_text(), "original\n")
+        self.assertFalse((root / "New.xctestplan").exists())
+        changed = ["App.xctestplan", "Package.resolved", "Package.swift"]
+        self.write(root, dict.fromkeys(changed, "changed\n"))
+        observed = verification.test_runner_config(root, repository.collect_snapshot(root), recorded)
+        issues = verification.runner_config_issues(recorded, [observed])
+        self.assertEqual([(issue["code"], issue["paths"]) for issue in issues],
+                         [("test_runner_config_changed", changed)])
+
+
 class NodeTreeTests(Trees):
     def setUp(self):
         super().setUp()

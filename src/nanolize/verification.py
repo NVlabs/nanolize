@@ -177,14 +177,17 @@ def declared_ecosystems(files) -> frozenset:
     What is Node source is asked as everywhere (repository.node_source): a file with a TypeScript
     module's suffix counts where ``files`` is a snapshot's and the snapshot took it for source. A
     recording a Python project keeps as ``clip.mts`` declares nothing, and neither does such a
-    name in a plain list of paths, which says nothing of what the file holds."""
+    name in a plain list of paths, which says nothing of what the file holds. A SwiftPM
+    manifest has a source suffix but cannot by itself supply the source for its declaration."""
     from . import ecosystems
-    from .repository import node_source
+    from .repository import is_source, node_source
     names = [name for name in files if not any(is_skipped_dir(part) for part in PurePosixPath(name).parts)]
     entries = files if isinstance(files, dict) else {}
 
     def source(path, ecosystem):
-        return node_source(path, entries.get(path)) if ecosystem == ecosystems.NODE else ecosystems.is_source(path, ecosystem)
+        if ecosystem == ecosystems.NODE:
+            return node_source(path, entries.get(path))
+        return ecosystems.is_source(path, ecosystem) and is_source(path, entries.get(path))
     return frozenset(name for name in ecosystems.declared(names) if any(source(path, name) for path in names))
 
 

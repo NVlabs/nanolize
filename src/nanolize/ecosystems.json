@@ -89,6 +89,25 @@
       "designs": false,
       "designed_test": null,
       "failure_reader": "go"
+    },
+    "swift": {
+      "source_suffixes": [".swift"],
+      "declaration_suffixes": [],
+      "test_names": ["*Tests.swift"],
+      "manifests": ["Package.swift", "Package@swift-*.swift", "project.pbxproj"],
+      "lock_files": ["Package.resolved"],
+      "version_files": [],
+      "dependency_directories": [],
+      "verifier_files": ["Package.swift", "Package@swift-*.swift", "Package.resolved", "project.pbxproj",
+                         "*.xcscheme", "*.xctestplan", "*.xcconfig"],
+      "lent_files": ["Package.swift", "Package@swift-*.swift"],
+      "verifier_sections": {},
+      "interpreters": ["swift"],
+      "launchers": [],
+      "knockouts": false,
+      "designs": false,
+      "designed_test": null,
+      "failure_reader": "generic"
     }
   }
 }
