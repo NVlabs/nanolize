@@ -61,6 +61,22 @@ has the rest.
   the block's `env`. Files of the need set count as source whatever their suffix, so a header with a
   suffix of the project's own needs no other name.
 
+## Swift
+
+Discovery inventories `.swift` files by path. It treats files under `Tests/`, Swift files under
+directories ending in `Tests` (including `AppUITests/`), and `*Tests.swift` as tests. Check custom
+target layouts by hand. Discovery does not evaluate package manifests or read target membership
+from Xcode. The directory names `.build` and `DerivedData` are skipped in all projects.
+
+In a tree with Swift source and a SwiftPM manifest or Xcode project, the verifier keeps
+`Package.swift`, `Package@swift-*.swift`, `Package.resolved`, `project.pbxproj`, schemes
+(`.xcscheme`), test plans (`.xctestplan`) and build settings (`.xcconfig`) fixed. As with other
+verifier files, these are excluded from the original's size. A standalone `count-tokens` counts
+manifests as configuration.
+
+Swift has no semantic analysis, generated Swift tests or knockouts here. Evidence depends on the
+checks the caller explicitly authorizes and the toolchain available to them.
+
 ## Designed tests for C/C++, Rust and Go
 
 A job designs test files and scenario files for a leaf whose own source is C or C++, Rust or Go, in the

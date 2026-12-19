@@ -338,6 +338,7 @@ class UndeliveredTests(unittest.TestCase):
     # Where a draft can lie: in directories of every kind the save knows, at the top and below it.
     PLACES = ("pkg/a.py", "vendor/lib.py", "pkg/vendor/deep/lib.py", "pkg/env/tool.py", "venv_like/env/tool.py",
               "pkg/build/made.py", "pkg/dist/made.js", "pkg/target/made.rs", "web/.next/page.js", "build/lib/made.py",
+              ".build/checkouts/vendor/lib.swift", "pkg/DerivedData/build/made.swift",
               "dist/made.js", "target/made.rs", ".next/page.js", "node_modules/dep/vendor/x.js", "pkg/__pycache__/a.pyc",
               ".venv/lib/build/x.py", "site-packages/dep/dist/x.py", "pkg/.nanolize-notes/build/x.py", "src/a.ts")
 

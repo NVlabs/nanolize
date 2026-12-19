@@ -11,13 +11,14 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from nanolize import ecosystems, execution, repository, runtime_guard, verification
 
 
 class TableTests(unittest.TestCase):
-    def test_the_table_names_python_and_node_and_every_entry_has_every_field(self):
-        self.assertEqual(ecosystems.names(), ("python", "node", "go"))
+    def test_every_ecosystem_has_every_field(self):
+        self.assertEqual(ecosystems.names(), ("python", "node", "go", "swift"))
         for name in ecosystems.names():
             entry = ecosystems.get(name)
             self.assertEqual(entry.name, name)
@@ -85,6 +86,52 @@ class TableTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "designed_test"):
             ecosystems._load(tables)
 
+    def test_swift_identifies_files_without_designing_tests_or_knockouts(self):
+        files = ["Sources/Kit/Lib.swift"]
+        self.assertEqual(ecosystems.of_files(files), "swift")
+        self.assertTrue(ecosystems.is_test_name("KitTests.swift"))
+        self.assertTrue(ecosystems.is_test_name("Kit/test_api.swift"))
+        self.assertTrue(ecosystems.is_test_target("KitUITests/Flows/Helper.swift"))
+        self.assertFalse(ecosystems.is_test_name("KitUITests/Flows/Helper.swift"))
+        self.assertEqual(repository.classify("KitTests.SWIFT"), "test")
+        self.assertEqual(ecosystems.declared(["Kit/Package@swift-6.0.swift"]), ("swift",))
+        self.assertEqual(ecosystems.interpreter_of("/usr/bin/swift"), "swift")
+        self.assertEqual(ecosystems.lent_to_authors("Kit/Package.swift"), "swift")
+        self.assertIsNone(ecosystems.lent_to_authors("Kit/Package.resolved"))
+        self.assertFalse(ecosystems.designable(files) or ecosystems.knockable(files))
+        self.assertFalse(ecosystems.forms("swift"))
+
+    def test_only_verifier_owned_manifests_override_a_source_suffix(self):
+        manifests = ["Kit/Package.swift", "Kit/Package@swift-6.0.swift"]
+        self.assertIsNone(ecosystems.of_files(manifests))
+        for name in manifests:
+            self.assertFalse(ecosystems.is_source(name, "swift"))
+            self.assertFalse(repository.is_source(name))
+        for name in ("setup.py", "pkg/setup.py", "Kit/Sources/PackageHelpers.swift", "Kit/Package@other.swift"):
+            self.assertTrue(repository.is_source(name), name)
+        self.assertEqual(ecosystems.of_files([*manifests, "setup.py"]), "python")
+
+    def test_path_rules_follow_the_ecosystem_table(self):
+        # A nested test_ name normally needs evidence from imports. Only an explicit prefix
+        # makes the name decisive. A test directory applies only to its ecosystem's files.
+        self.assertTrue(repository.test_by_prefix_alone("pkg/test_time_augmentation.py"))
+        self.assertFalse(repository.test_by_prefix_alone("pkg/test_core.swift"))
+        self.assertTrue(repository.test_by_prefix_alone("pkg/test_core.go"))
+        self.assertEqual(repository.classify("KitTests/Helper.go"), "source")
+        tables = copy.deepcopy(ecosystems.TABLES)
+        go = tables["ecosystems"]["go"]
+        go.update(test_prefixes=["test_", "check_"], test_targets=["*Tests"])
+        go["manifests"].append("Build.go")
+        go["verifier_files"].append("Build.go")
+        with patch.object(ecosystems, "ECOSYSTEMS", ecosystems._load(tables)):
+            self.assertFalse(repository.test_by_prefix_alone("pkg/test_core.go"))
+            self.assertEqual(repository.classify("pkg/check_core.go"), "test")
+            self.assertEqual(repository.classify("KitTests/Helper.go"), "test")
+            self.assertEqual(repository.classify("KitTests/Helper.py"), "source")
+            self.assertEqual(repository.classify("pkg/Build.go"), "dependency")
+            self.assertFalse(repository.is_source("pkg/Build.go"))
+            self.assertTrue(repository.is_source("pkg/Other.go"))
+
     def test_node_names_its_files(self):
         node = ecosystems.get(ecosystems.NODE)
         self.assertEqual(node.dependency_directories, ("node_modules",))
@@ -111,6 +158,8 @@ class TableTests(unittest.TestCase):
                 lambda entries: entries["node"]["source_suffixes"].append("ts"),                  # no dot
                 lambda entries: entries["node"]["source_suffixes"].append(".TS"),                 # not lower case
                 lambda entries: entries["node"]["manifests"].append("package.json"),              # named twice
+                lambda entries: entries["go"].update(test_prefixes=[""]),
+                lambda entries: entries["go"].update(test_targets="*Tests"),
                 lambda entries: entries["node"]["designed_test"].update(argv=["node", "{test_file}"]),  # no report
                 lambda entries: entries["node"]["designed_test"].update(pattern="("),             # no pattern
                 lambda entries: entries.update(mixed=entries.pop("node")),                        # a reserved name

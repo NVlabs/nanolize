@@ -230,6 +230,7 @@ def _top_level_modules(root, project_name):
 # What declares a project of another ecosystem, by the name of the file. It is read as data, like the
 # Python files a proposal reads, and looked for at the root and up to MANIFEST_DEPTH directories below it.
 _MANIFESTS = {"package.json": "node", "Cargo.toml": "rust", "go.mod": "go", "pom.xml": "java",
+              "Package.swift": "swift", "project.pbxproj": "xcode",
               "build.gradle": "java", "build.gradle.kts": "java", "CMakeLists.txt": "cmake"}
 _NODE_LOCKS = (("pnpm", "pnpm-lock.yaml"), ("yarn", "yarn.lock"), ("npm", "package-lock.json"),
                ("npm", "npm-shrinkwrap.json"), ("bun", "bun.lockb"), ("bun", "bun.lock"))
@@ -266,18 +267,18 @@ def _held_files(root):
 
 def _languages(names, declared):
     """What the source of the project is written in, counted over the files ``names`` by their suffixes
-    (repository.SOURCE_SUFFIXES, tests included): how many are Python, how many another language, and the
+    (repository.is_source, tests included): how many are Python, how many another language, and the
     most frequent suffixes. ``python_project`` says whether Python is what the project is written in:
     there is Python source, and either the project declares a Python package (``declared``: a project name
     or a setup.py) or no other language has more files. It is decided by the source and not by a
     metadata file: a linter's pyproject.toml or a requirement file for the documents makes no Python
     project, and Python files without any metadata are one."""
-    from .repository import SOURCE_SUFFIXES
+    from .repository import is_source
 
     counts = {}
     for name in names:
-        suffix = Path(name).suffix.lower()
-        if suffix in SOURCE_SUFFIXES:
+        if is_source(name):
+            suffix = Path(name).suffix.lower()
             counts[suffix] = counts.get(suffix, 0) + 1
     python = sum(count for suffix, count in counts.items() if suffix in _PYTHON_SUFFIXES)
     other = sum(counts.values()) - python

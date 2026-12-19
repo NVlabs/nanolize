@@ -55,6 +55,17 @@ class ProposalLanguageTests(unittest.TestCase):
         # The new facts stand beside ``project``, which says what it always said.
         self.assertEqual(proposal["project"], {"name": None, "requires_python": None, "import_names": []})
 
+    def test_swift_manifests_are_listed_without_counting_them_as_source(self):
+        proposal = self.proposal({
+            "App.xcodeproj/project.pbxproj": "{}\n", "Packages/Kit/Package.swift": 'fatalError("unused")\n',
+            "Packages/Kit/Package@swift-6.0.swift": "// alternative\n",
+            "Packages/Kit/Sources/Lib.swift": "struct Lib {}\n", ".build/Other.swift": "// generated\n"})
+        self.assertEqual(proposal["languages"]["by_suffix"], {".swift": 1})
+        self.assertEqual(proposal["other_ecosystems"], [
+            {"name": "xcode", "manifest": "App.xcodeproj/project.pbxproj"},
+            {"name": "swift", "manifest": "Packages/Kit/Package.swift"}])
+        self.assertEqual(proposal["suggested_requirements"], [])
+
     def test_the_language_is_decided_by_the_source_and_not_by_a_metadata_file(self):
         node = {"package.json": json.dumps({"name": "tool"}), "src/index.ts": "export const a = 1;\n",
                 "src/util.ts": "export const b = 2;\n", "scripts/release.py": "print('release')\n"}

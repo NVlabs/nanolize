@@ -16,6 +16,18 @@ class CliVerificationTests(unittest.TestCase):
         )
         return p, json.loads(p.stdout)
 
+    def test_discover_lists_swift_source_and_reports_the_analysis_limit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Package.swift").write_text('fatalError("do not evaluate")\n')
+            (root / "Kit.swift").write_text("struct Kit {}\n")
+            (root / "KitTests.swift").write_text("import XCTest\n")
+            process, result = self.run_cli("discover", str(root))
+            self.assertEqual(process.returncode, 0, process.stderr)
+            self.assertEqual(list(result["inventory"]), ["Kit.swift"])
+            self.assertEqual(result["test_files"], ["KitTests.swift"])
+            self.assertTrue(any("no semantic analysis: .swift" in note for note in result["limitations"]))
+
     def test_cli_refuses_unapproved_execution_and_failed_baseline_is_nonzero(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
