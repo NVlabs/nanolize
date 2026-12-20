@@ -176,6 +176,29 @@ def _outcome(value):
     return value if isinstance(value, str) and value in _OUTCOMES else "unknown"
 
 
+def _check_coverage(plan_checks, observed):
+    """Count each planned check group once, including absent verification records."""
+    totals = {"passed": 0, "failed": 0, "not_run": 0, "inconclusive": 0, "out_of_scope": 0}
+    for scope, checks in plan_checks.items():
+        for check in checks:
+            result = observed.get(check["name"])
+            if scope == "retired" or (result and result.get("not_criterion")):
+                outcome = "out_of_scope"
+            elif not result or result.get("candidate_status") == "not_run":
+                outcome = "not_run"
+            elif (
+                result.get("baseline_status") == result.get("candidate_status") == "passed"
+                and result.get("status") == "passed"
+            ):
+                outcome = "passed"
+            elif result.get("baseline_status") == "passed" and result.get("status") in {"regressed", "failed"}:
+                outcome = "failed"
+            else:
+                outcome = "inconclusive"
+            totals[outcome] += 1
+    return totals
+
+
 def _cases(observation):
     cases = observation.get("cases") if isinstance(observation, dict) else None
     return {key: cases[key] for key in ("passed", "failed", "errors", "skipped", "executed")
@@ -846,6 +869,7 @@ def _build(path, verification, installation=None, mapping=None, source_reference
                                                 if status in ledger["summary"]},
                     "verification_status": public_verification.get("status", "unverified"),
                     "verification_tests": public_verification.get("tests", {}),
+                    "check_coverage": _check_coverage(public_plan["checks"], safe_checks),
                     "unattributed_checks": [item for item in safe_checks.values() if not item["target_capabilities"]],
                     **({"leaf_coverage": public_verification["leaf_coverage"]}
                        if "leaf_coverage" in public_verification else {}),

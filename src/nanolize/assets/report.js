@@ -1395,6 +1395,13 @@
     overall.dataset.reportOverallStatus=overallStatus;
     overall.append(make("strong","Overall verification: "+(overallLabels[overallStatus] || overallStatus.replaceAll("_"," "))),
       make("p","Unattributed failed checks: "+unattributedFailures(report.summary.unattributed_checks)+". Overall verification is separate from local module badges; checks without a direct module target remain visible under Measurement and verification scope."));
+    const checkCoverage=report.summary.check_coverage;
+    if(checkCoverage) {
+      overall.append(make("strong","Planned verification checks"),
+        make("p",checkCoverage.passed+" passed · "+checkCoverage.failed+" failed · "+
+          checkCoverage.not_run+" not run or unrecorded · "+checkCoverage.inconclusive+" inconclusive · "+
+          checkCoverage.out_of_scope+" outside acceptance. These counts describe check groups."));
+    }
     summary.after(overall);
     // Checks set aside because the original fails them too without what the selection removes: said beside the
     // overall status, which counts them as no failure.
