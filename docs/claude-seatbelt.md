@@ -6,6 +6,11 @@ probe can authorize direct access. Bubblewrap remains the default. There is no a
 fallback. The fixed native verifier supports a disposable, tool-free controller preflight.
 General authenticated jobs remain disabled. No live invocation has been qualified.
 
+**Native subscription use is blocked.** The installed CLI failed to save a login in
+its isolated configuration directory. Keep the current permissions and stop sign-in
+trials pending a supported storage path. This branch is ready for review of the
+confinement design only. See the [authentication decision](#authentication-decision).
+
 ## What an owner would authorize
 
 The trusted host calls the selected adapter's private `_call(..., approval=...)` with a
@@ -90,7 +95,48 @@ invalid marker could make `auth status --json` report a local login. This checks
 compatibility only. It establishes neither entitlement nor a billing route. The test
 fixture is never installed by the adapter. Do not copy a real login into a session.
 
-## Owner-operated login and smoke test — blocked pending separate approvals
+## Authentication decision
+
+Keep subscription credentials entirely under the control of the owner and the
+unmodified CLI. [Anthropic's credential rules](https://code.claude.com/docs/en/legal-and-compliance)
+distinguish direct user sign-in from a developer collecting or forwarding credentials
+or routing usage for users. Confirm the applicable terms for a distributed adapter
+before enabling it. Do not add an OAuth input to Nanolize.
+
+* **Private CLI login remains unresolved.** [Claude Code](https://code.claude.com/docs/en/authentication)
+  documents a mode 0600 file under `CLAUDE_CONFIG_DIR` after a rejected Keychain
+  write. On the tested build the CLI selected the right directory, but no credential
+  file remained after sign-in failed. A synthetic writer could create a private file,
+  update locks and replace the file atomically. Separate `chmod` and `fchmod` calls on
+  the credential file were denied. The sign-in observations do not establish that
+  Claude attempted either call or even entered the fallback. A denied service lookup
+  may differ from a rejected write. No further permission grant follows from this test.
+* **Owner-run automation is separate.** [`claude setup-token`](https://code.claude.com/docs/en/authentication)
+  issues a one-year token for an owner to supply through
+  [`CLAUDE_CODE_OAUTH_TOKEN`](https://code.claude.com/docs/en/env-vars) to a non-bare
+  CLI process. Exporting it to Nanolize exposes it to the parent. Forwarding it would
+  put the adapter in the credential path. The worker filters it, the native launcher
+  builds a fresh environment and the preflight rejects OAuth variables. There is no
+  supported child-only input here. Do not put tokens in settings, files or arguments.
+* **Local status is insufficient.** Under the offline controller policy, Claude Code
+  2.1.345 returned exit 1 and `authMethod=none` with empty storage. With only a fixed
+  invalid environment marker, a separate status-only probe returned exit 0,
+  `loggedIn=true` and `authMethod=oauth_token`, with no stored login or subscription
+  tier. Both responses failed the adapter's plan check. Never accept this signal as
+  proof of entitlement, billing or credential validity.
+* **Linux keeps its existing behavior.** The Bubblewrap
+  [login keeper](../src/nanolize/runners/_claude_login.py) reads the file-based
+  account login, excludes refresh material from the session copy and can invoke
+  the host CLI to renew the account. Reusing it would give Nanolize custody of
+  subscription credentials. Seatbelt does not use this bridge.
+
+## Owner-operated login experiment — suspended
+
+### Conditions for reconsideration
+
+Require a documented CLI-managed storage path compatible with the current denials
+and a credential-free reproduction of the relevant save operation. The checks below
+are future review criteria. No further login or live test is authorized by this guide.
 
 1. Keep the native adapter offline. For a future login-only experiment obtain owner
    approval for the exact CLI, sandbox, network exposure and sign-in destinations.
