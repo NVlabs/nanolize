@@ -17,8 +17,8 @@ from nanolize.runners import _claude_session as claude_session
 ROOT = Path(__file__).resolve().parents[1]
 # The documents a person or a host agent reads for the structure index: the three skills with their
 # reference pages, the two manuals, the guides and the examples' own pages.
-DOCUMENTS = sorted({*(ROOT / "skills").rglob("*.md"), ROOT / "docs/manual.md", ROOT / "docs/manual.zh-CN.md",
-                    *(ROOT / "docs").glob("*.md"), *(ROOT / "examples").rglob("README.md")})
+DOCUMENTS = sorted({*(ROOT / "src" / "skills").rglob("*.md"), ROOT / "docs/manual.md", ROOT / "docs/manual.zh-CN.md",
+                    *(ROOT / "docs").glob("*.md"), *(ROOT / "docs" / "examples").rglob("README.md")})
 # A command line of the indexing tool, where a document shows code (an inline span, a line of a fenced
 # block of commands): the program, by its bare name, by a path that ends in it or as a placeholder,
 # with an argument after it. `nanolize codegraph-prepare` is a command of nanolize, and `codegraph.db`,
@@ -107,7 +107,7 @@ class PluginRunTests(unittest.TestCase):
                 self.assertTrue((skills / name / "SKILL.md").is_file(), name)
 
     def test_run_skill_only_names_registered_operations(self):
-        text = (ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text()
+        text = (ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text()
         front = re.match(r"---\nname: ([a-z-]+)\ndescription: .+?\n---\n", text, re.S)
         self.assertIsNotNone(front)
         self.assertEqual(front.group(1), "nanolize-run")
@@ -139,13 +139,13 @@ class PluginRunTests(unittest.TestCase):
             self.assertIn(required, called)
 
     def test_short_entry_applies_defaults_but_keeps_the_submit_gate(self):
-        text = (ROOT / "skills" / "nanolize" / "SKILL.md").read_text()
+        text = (ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text()
         front = re.match(r"---\nname: ([a-z-]+)\ndescription: .+?\n---\n", text, re.S)
         self.assertEqual(front.group(1), "nanolize")
         self.assertIn("](../nanolize-run/SKILL.md)", text)
-        self.assertTrue((ROOT / "skills" / "nanolize-run" / "SKILL.md").is_file())
+        self.assertTrue((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").is_file())
         for option in ("model=", "public=on|off", "scope=core|all", "agent=codex|claude",
-                       "unattended=on|off", "effort=low|medium|high|xhigh|max"):
+                       "unattended=on|off", "effort=low|medium|high|xhigh|max", "product=video"):
             self.assertIn(option, text)
         # A job assesses no task effort, so the entry has no option for it: tasks=on is an unknown option, which stops
         # the skill, and no call it describes carries a task_effort setting.
@@ -180,7 +180,7 @@ class PluginRunTests(unittest.TestCase):
                      "name the commits on the input branch, which the invocation authorizes in every run"):
             self.assertIn(said, entry)
         self.assertNotIn("ask before the commit", entry)
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
         for said in ("This is the one call of stage 01 that writes into the repository", "If the user does not want the commit",
                      "Do it yourself, attended or not",
                      # Where nobody typed the command, the branch is one of the things asked for once, before the run.
@@ -192,7 +192,7 @@ class PluginRunTests(unittest.TestCase):
                      "Two things are not errors to work around",
                      "The invocation authorizes commits on that branch of nanolize's own"):
             self.assertIn(said, run)
-        simplify_text = " ".join((ROOT / "skills" / "simplify-code" / "SKILL.md").read_text().split())
+        simplify_text = " ".join((ROOT / "src" / "skills" / "simplify-code" / "SKILL.md").read_text().split())
         for name, said in (("nanolize", entry), ("nanolize-run", run), ("simplify-code", simplify_text),
                            ("docs/manual.md", " ".join((ROOT / "docs/manual.md").read_text(encoding="utf-8").split()))):
             for gone in ("on the branch that is checked out", "`git revert", "into the repository and commit exactly"):
@@ -202,7 +202,7 @@ class PluginRunTests(unittest.TestCase):
         # A declined commit is undone by the command the conversion reports for it: the steps the skills
         # spelled out themselves (delete "written", check out "changed") missed the files of an earlier
         # conversion that nobody committed, which Git does not know.
-        simplify = " ".join((ROOT / "skills" / "simplify-code" / "SKILL.md").read_text().split())
+        simplify = " ".join((ROOT / "src" / "skills" / "simplify-code" / "SKILL.md").read_text().split())
         for name, said in (("nanolize-run", run), ("simplify-code", simplify)):
             self.assertIn("`recovered_files.discard`", said, name)
             self.assertNotIn("`recovered_files.written`", said, name)
@@ -227,10 +227,10 @@ class PluginRunTests(unittest.TestCase):
     def test_the_skills_build_the_structure_index_with_one_call_and_go_on_without_it_when_there_is_none(self):
         import inspect
         from nanolize import mcp_server
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
-        entry = " ".join((ROOT / "skills" / "nanolize" / "SKILL.md").read_text().split())
-        simplify = " ".join((ROOT / "skills" / "simplify-code" / "SKILL.md").read_text().split())
-        reference = " ".join((ROOT / "skills" / "simplify-code" / "references" / "structure-index.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        entry = " ".join((ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text().split())
+        simplify = " ".join((ROOT / "src" / "skills" / "simplify-code" / "SKILL.md").read_text().split())
+        reference = " ".join((ROOT / "src" / "skills" / "simplify-code" / "references" / "structure-index.md").read_text().split())
         for operation in ("prepare_codegraph", "build_code_index", "bind_understanding"):
             self.assertIn(operation, OPERATIONS)
         for operation in ("prepare_graphify", "import_understanding"):
@@ -313,7 +313,7 @@ class PluginRunTests(unittest.TestCase):
         self.assertEqual(set(re.findall(r"`([a-z]+)`", steps)), set(run_dashboard.DISCOVER_STEP_IDS))
         # The entry: the option with its three values and what each does, the authorization, the defaults,
         # and the index store in the list of what a Claude Code session of the job may not read.
-        front = (ROOT / "skills" / "nanolize" / "SKILL.md").read_text().split("---")[1]
+        front = (ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text().split("---")[1]
         self.assertIn("[index=on|off|require]", front)
         for said in ("- `index=on|off|require` (default `on`): the structure index.",
                      "the run goes on without one and says so. `require` stops stage 01 there instead. `off` builds "
@@ -334,7 +334,7 @@ class PluginRunTests(unittest.TestCase):
                      "When no index can be built or the manifest cannot be bound, go on without it and say so",
                      "Binding never runs anything"):
             self.assertIn(said, simplify)
-        self.assertFalse((ROOT / "skills" / "simplify-code" / "references" / "graphify.md").exists())
+        self.assertFalse((ROOT / "src" / "skills" / "simplify-code" / "references" / "graphify.md").exists())
         for said in ("Call `build_code_index(path, state_root, allow_execution=True)`",
                      "`nanolize code-index` does the same from a shell that may write `~/.cache` and use the network; "
                      "in a conversation whose shell is sandboxed it cannot, so call the tool there",
@@ -362,7 +362,7 @@ class PluginRunTests(unittest.TestCase):
                      "For every other source_reason, or where no file is named: Go on without the structure index and "
                      "say so, with this reason"):
             self.assertIn(said, step)
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
         self.assertIn("Where it is a file your own run of the tests in step 0 left behind (a cache, a report), remove it "
                       "and call again; any other file is the user's, and you neither remove nor commit it.", run)
         self.assertIn("For every other difference the answer's `next_step` says whether the run goes on without the index",
@@ -427,7 +427,7 @@ class PluginRunTests(unittest.TestCase):
                      "The command then ends with exit status 1, because what it was asked for is not there",
                      "The command exits with status 0 for a bound and for an unbound answer alike"):
             self.assertIn(said, guide)
-        reference = " ".join((ROOT / "skills" / "simplify-code" / "references" / "structure-index.md").read_text().split())
+        reference = " ".join((ROOT / "src" / "skills" / "simplify-code" / "references" / "structure-index.md").read_text().split())
         self.assertIn("The command ends with exit status 1 where the tool answers `status=\"unavailable\"`: that is the "
                       "answer of step 3 and no failure of the command", reference)
         readme = " ".join((ROOT / "docs/manual.md").read_text(encoding="utf-8").split())
@@ -459,7 +459,7 @@ class PluginRunTests(unittest.TestCase):
         self.assertRegex(Path(deliver.__file__).read_text(), r'result\["structure_index"\]\s*=')
         self.assertEqual(report_site._structure_index({"state": "none", "reason": None}), {"state": "none", "reason": None})
         self.assertIsNone(report_site._structure_index({"state": "unknown", "reason": None}))
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8").split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8").split())
         observe = run[run.index("## Stages 03"):run.index("## When the run is unattended")]
         for said in ("Read it from `result.structure_index`, which the job takes from its own records and not from "
                      "anything you said",
@@ -557,10 +557,10 @@ class PluginRunTests(unittest.TestCase):
     def test_the_skills_plan_the_draft_before_the_conversion_and_read_the_scope_check_of_both_plans(self):
         import inspect
         from nanolize import mcp_server, run_dashboard, scope_check
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
-        entry = " ".join((ROOT / "skills" / "nanolize" / "SKILL.md").read_text().split())
-        simplify = " ".join((ROOT / "skills" / "simplify-code" / "SKILL.md").read_text().split())
-        reference = " ".join((ROOT / "skills" / "simplify-code" / "references" / "structure-index.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        entry = " ".join((ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text().split())
+        simplify = " ".join((ROOT / "src" / "skills" / "simplify-code" / "SKILL.md").read_text().split())
+        reference = " ".join((ROOT / "src" / "skills" / "simplify-code" / "references" / "structure-index.md").read_text().split())
         # What the skills pass to the plan tool is what it takes.
         self.assertLessEqual({"path", "manifest_path", "plan_output", "state_root", "scope_preset"},
                              set(inspect.signature(mcp_server.plan_capabilities).parameters))
@@ -714,8 +714,8 @@ class PluginRunTests(unittest.TestCase):
         import inspect
         from nanolize import execution, mcp_server, scope_check
         from nanolize.job_tools import deliver
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
-        entry = " ".join((ROOT / "skills" / "nanolize" / "SKILL.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        entry = " ".join((ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text().split())
         unattended = run[run.index("## When the run is unattended"):run.index("## Finish")]
         scope = run[run.index("## Stage 02"):run.index("## Stages 03")]
         observe = run[run.index("## Stages 03"):run.index("## When the run is unattended")]
@@ -914,7 +914,7 @@ class PluginRunTests(unittest.TestCase):
         for decision in ("clear", "reported", "waived", "unavailable"):
             self.assertIn("`" + decision + "`", flat)
         self.assertNotRegex(flat, MODE_OF_THIS_VERSION)
-        for name in ("docs/manual.md", "skills/nanolize/SKILL.md", "skills/simplify-code/references/structure-index.md"):
+        for name in ("docs/manual.md", "src/skills/nanolize/SKILL.md", "src/skills/simplify-code/references/structure-index.md"):
             self.assertNotRegex(" ".join((ROOT / name).read_text(encoding="utf-8").split()), MODE_OF_THIS_VERSION, name)
         # The bind: every reason of an unbound answer has its row, and no row names another.
         bind = guide[guide.index("## Bind a manifest"):guide.index("## The scope check")]
@@ -1020,11 +1020,11 @@ class PluginRunTests(unittest.TestCase):
         named = [name for name, text in texts.items() if "graphify" in text.lower() and name != "docs/structure-index.md"]
         self.assertEqual(named, [])
         # The files that were renamed or removed, and every link that named them.
-        for name in ("docs/graphify.md", "skills/simplify-code/references/graphify.md", "examples/understanding_graphs"):
+        for name in ("docs/graphify.md", "src/skills/simplify-code/references/graphify.md", "examples/understanding_graphs"):
             self.assertFalse((ROOT / name).exists(), name)
         # Every link to a section of the guide or of the skill's reference page, from another document or
         # from the page itself, leads to a section that page has.
-        pages = {(ROOT / "docs" / "structure-index.md").resolve(), (ROOT / "skills" / "simplify-code" / "references"
+        pages = {(ROOT / "docs" / "structure-index.md").resolve(), (ROOT / "src" / "skills" / "simplify-code" / "references"
                                                                    / "structure-index.md").resolve()}
         for path in DOCUMENTS:
             for target, anchor in re.findall(r"\]\(([^)#\s]*)#([^)\s]+)\)", path.read_text(encoding="utf-8")):
@@ -1070,13 +1070,13 @@ class PluginRunTests(unittest.TestCase):
         for tool in server._tool_manager.list_tools():
             self.assertEqual(shown_commands(tool.description or "", markdown=False), [], tool.name)
         # The pages do speak of the index: the guard above is not passed by silence.
-        for name in ("skills/nanolize-run/SKILL.md", "skills/nanolize/SKILL.md", "skills/simplify-code/SKILL.md",
-                     "skills/simplify-code/references/structure-index.md", "docs/manual.md", "docs/manual.zh-CN.md",
+        for name in ("src/skills/nanolize-run/SKILL.md", "src/skills/nanolize/SKILL.md", "src/skills/simplify-code/SKILL.md",
+                     "src/skills/simplify-code/references/structure-index.md", "docs/manual.md", "docs/manual.zh-CN.md",
                      "docs/structure-index.md"):
             text = (ROOT / name).read_text(encoding="utf-8")
             self.assertIn("build_code_index", text, name)
             self.assertIn("bind_understanding", text, name)
-            if name != "skills/simplify-code/SKILL.md":  # which speaks of "the pinned tool" and leaves its name to its reference page
+            if name != "src/skills/simplify-code/SKILL.md":  # which speaks of "the pinned tool" and leaves its name to its reference page
                 self.assertIn("codegraph", text, name)
 
     def test_the_readmes_and_the_guide_state_the_structure_index_as_the_code_has_it(self):
@@ -1116,7 +1116,7 @@ class PluginRunTests(unittest.TestCase):
             self.assertTrue(hasattr(codegraph_tool, constant), constant)
 
     def test_an_unattended_run_waits_for_the_queue_before_it_moves_a_jobs_checks_here(self):
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
         unattended = run[run.index("## When the run is unattended"):run.index("## Finish")]
         for said in ("A job that paused because its compute node cannot be used waits for the queue.",
                      "`waits_for` `check_executor_unavailable`",
@@ -1173,7 +1173,7 @@ class PluginRunTests(unittest.TestCase):
         # Before: the pause was described only under "When the run is unattended", which told the host to resume the
         # job every time. The owner's decision is that such a job stops and pays no more authors, so the resume only
         # delayed the job; and an attended host had no text for what the job waits for.
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
         observe = run[run.index("## Stages 03–06 — observe"):run.index("## When the run is unattended")]
         unattended = run[run.index("## When the run is unattended"):run.index("## Finish")]
         # Every run: what the pause is, where the record is, and the two ways on, which are the user's to choose.
@@ -1323,9 +1323,9 @@ class PluginRunTests(unittest.TestCase):
     def test_the_short_entry_takes_pair_and_the_cluster_settings(self):
         import inspect
         from nanolize import check_executor, execution, execution_server, mcp_server, pair
-        text = (ROOT / "skills" / "nanolize" / "SKILL.md").read_text()
+        text = (ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text()
         front, entry = text.split("---")[1], " ".join(text.split())
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
         unattended = run[run.index("## When the run is unattended"):run.index("## Finish")]
         # The four options are in the one-line description, each is explained, and the entry says what each passes.
         for option in ("[pair=on|off]", "[account=NAME]", "[partition=NAME]", "[qos=NAME]", "[gpu_partition=NAME]",
@@ -1363,7 +1363,7 @@ class PluginRunTests(unittest.TestCase):
         # are found is on a page of the skill's own, which the step names.
         self.assertIn("[settling the scheduler's values](references/scheduler.md)", run)
         steps = run  # the step and the stages: what is asserted of the run skill itself
-        run = run + " " + " ".join((ROOT / "skills" / "nanolize-run" / "references" / "scheduler.md").read_text().split())
+        run = run + " " + " ".join((ROOT / "src" / "skills" / "nanolize-run" / "references" / "scheduler.md").read_text().split())
         for said in ("9. **Where the job's checks run.**",
                      "skip this and pass no `check_executor`",
                      "What the user gave (`account=`, `partition=`, `qos=`, `gpu_partition=` or `gpu_qos=` of `$nanolize`, "
@@ -1470,7 +1470,7 @@ class PluginRunTests(unittest.TestCase):
         self.assertEqual(check_executor.STOPPING_SIGNALS, (signal.SIGTERM, signal.SIGKILL))
         self.assertIn("that ends as a process stopped by TERM or KILL does is started once more before it counts", steps)
         made = inspect.getsource(pair_tools.local_result)
-        events = " ".join((ROOT / "skills" / "nanolize-run" / "references" / "events-and-results.md").read_text().split())
+        events = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "references" / "events-and-results.md").read_text().split())
         for field in ("place", "processes", "draft_job_id", "beside_draft", "second_runs", "session_commands", "warnings"):
             self.assertIn('"' + field + '"', made, field)
             self.assertIn("`" + field + "`", events[events.index("- `pair`, in the result of a local pair's main job"):], field)
@@ -1490,7 +1490,7 @@ class PluginRunTests(unittest.TestCase):
         chinese = [("低于 " + format(below, ",") + " 时" if below else "更大时") + "为 %d 小时和 %d 小时" % (job // 3600, runner // 3600)
                    for below, job, runner in execution.BUDGET_TIERS]
         self.assertEqual(english[0], "4 h and 1 h below 50,000")  # the form the documents use, from the code's numbers
-        for name, tiers in (("skills/simplify-code/SKILL.md", english), ("docs/manual.md", english),
+        for name, tiers in (("src/skills/simplify-code/SKILL.md", english), ("docs/manual.md", english),
                             ("docs/reliable-workflows.md", english), ("docs/graph-rewrite.md", english),
                             ("docs/manual.zh-CN.md", chinese)):
             text = " ".join((ROOT / name).read_text().split())
@@ -1508,7 +1508,7 @@ class PluginRunTests(unittest.TestCase):
         job, runner = (format(round(value), ",") for value in (defaults.job_timeout, defaults.runner_timeout))
         self.assertEqual((job, runner), ("7,200", "3,600"))
         texts = {name: " ".join((ROOT / name).read_text().split())
-                 for name in ("skills/simplify-code/SKILL.md", "docs/manual.md", "docs/manual.zh-CN.md",
+                 for name in ("src/skills/simplify-code/SKILL.md", "docs/manual.md", "docs/manual.zh-CN.md",
                               "docs/reliable-workflows.md", "docs/post-nanolize-reports.md")}
         for name, said in (
                 ("docs/reliable-workflows.md",
@@ -1524,7 +1524,7 @@ class PluginRunTests(unittest.TestCase):
 
     def test_both_run_skills_refuse_to_replace_missing_mcp_tools_with_a_sandboxed_cli(self):
         for name in ("nanolize", "nanolize-run"):
-            text = (ROOT / "skills" / name / "SKILL.md").read_text()
+            text = (ROOT / "src" / "skills" / name / "SKILL.md").read_text()
             self.assertIn("## Prerequisite: the nanolize MCP tools", text, name)
             self.assertIn("Do not substitute the `nanolize`\nCLI from a sandboxed shell", text, name)
 
@@ -1577,7 +1577,7 @@ class ScopeCheckTextTests(unittest.TestCase):
         cls.tool = staticmethod(mcp_server.plan_capabilities)
         cls.answer = cls.planned("plan-draft", cls.CAPABILITIES, state_root=str(cls.state))
         cls.check = cls.answer["scope_check"]
-        skill = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        skill = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
         cls.skill = skill
         # Where the skill describes the check of the draft: the names of an answer's parts are looked for there.
         cls.described = skill[skill.index("**Check the draft before you convert it.**"):skill.index("4. **Give the author the graph")]
@@ -1816,8 +1816,8 @@ class FollowUpTextTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         flat = lambda *parts: " ".join(ROOT.joinpath(*parts).read_text(encoding="utf-8").split())
-        cls.skill = flat("skills", "nanolize-run", "SKILL.md")
-        cls.entry = flat("skills", "nanolize", "SKILL.md")
+        cls.skill = flat("src", "skills", "nanolize-run", "SKILL.md")
+        cls.entry = flat("src", "skills", "nanolize", "SKILL.md")
         cls.guide = flat("docs", "structure-index.md")
 
     def test_the_servers_instructions_the_bind_tool_and_the_workflow_name_the_draft_plan(self):
@@ -1948,7 +1948,7 @@ class FollowUpTextTests(unittest.TestCase):
                      "The conversion of step 4 and the bind of step 5 write new files and leave the supplied one as it is"):
             self.assertIn(said, described)
         # The rule it names is the third skill's, which this skill says still applies.
-        simplify = " ".join((ROOT / "skills" / "simplify-code" / "SKILL.md").read_text(encoding="utf-8").split())
+        simplify = " ".join((ROOT / "src" / "skills" / "simplify-code" / "SKILL.md").read_text(encoding="utf-8").split())
         self.assertIn("Preserve supplied manifests and frozen records", simplify)
         self.assertIn("Every rule in that skill still applies", self.skill)
 
@@ -2035,7 +2035,7 @@ class FollowUpTextTests(unittest.TestCase):
                       "is in no commit and that no rule ignores (`source_untracked`) has to be cleared first, because no "
                       "job starts beside it", self.entry)
         self.assertIn("With `off` nothing reports such a file: a job beside it stops when its workspace is made.", self.entry)
-        reference = flat((ROOT / "skills" / "simplify-code" / "references" / "structure-index.md").read_text(encoding="utf-8"))
+        reference = flat((ROOT / "src" / "skills" / "simplify-code" / "references" / "structure-index.md").read_text(encoding="utf-8"))
         for said in ("One kind of difference has to be cleared before you go on at all: `source_reason` `source_untracked` "
                      "for a file of the user's (no test, in no commit, ignored by no rule). No job starts beside such a "
                      "file, with an index or without",
@@ -2044,7 +2044,7 @@ class FollowUpTextTests(unittest.TestCase):
                      "manifest bound again. A file your own run left you remove; any other is the user's to commit, "
                      "remove or have Git ignore (the three ways the answer's `next_step` names)."):
             self.assertIn(said, reference)
-        simplify = flat((ROOT / "skills" / "simplify-code" / "SKILL.md").read_text(encoding="utf-8"))
+        simplify = flat((ROOT / "src" / "skills" / "simplify-code" / "SKILL.md").read_text(encoding="utf-8"))
         self.assertIn("(One reason is cleared first instead, `source_untracked`: no job starts beside a file that is no "
                       "test, is in no commit and that no rule ignores.)", simplify)
         for said in ("Every one of them but `source_untracked`, `source_incomplete`, `source_submodule` and "
@@ -2221,7 +2221,7 @@ class FollowUpTextTests(unittest.TestCase):
         self.assertIn("The live review is served on this machine alone by default, with a working Submit; with "
                       "`public=True` it is public and needs no ChatGPT sign-in.", scope["condition"])
         self.assertIn("实时审阅默认只在本机提供，带可执行的 Submit；加上 `public=True` 才公开", scope["condition_zh"])
-        reference = " ".join((ROOT / "skills" / "simplify-code" / "references" / "structure-index.md").read_text(encoding="utf-8").split())
+        reference = " ".join((ROOT / "src" / "skills" / "simplify-code" / "references" / "structure-index.md").read_text(encoding="utf-8").split())
         self.assertIn("An owner-configured live review serves its Submit page on this machine alone by default "
                       "(`public=False`, `127.0.0.1`); with `public=True` it publishes a public Submit page", reference)
         # Every document, without what is generated from the two sources above (the prompt documents and the
@@ -2290,9 +2290,9 @@ class HostPreparationTextTests(unittest.TestCase):
         import subprocess
         import tempfile
         flat = lambda *parts: " ".join(ROOT.joinpath(*parts).read_text(encoding="utf-8").split())
-        cls.skill = flat("skills", "nanolize-run", "SKILL.md")
-        cls.entry = flat("skills", "nanolize", "SKILL.md")
-        cls.simplify = flat("skills", "simplify-code", "SKILL.md")
+        cls.skill = flat("src", "skills", "nanolize-run", "SKILL.md")
+        cls.entry = flat("src", "skills", "nanolize", "SKILL.md")
+        cls.simplify = flat("src", "skills", "simplify-code", "SKILL.md")
         cls.readme = flat("docs/manual.md")
         cls.chinese = flat("docs/manual.zh-CN.md")
         # A small project on a branch of its user's: two capabilities, no tests.
@@ -2325,7 +2325,7 @@ class HostPreparationTextTests(unittest.TestCase):
     @staticmethod
     def page(name):
         """A reference page of the run skill, as it is written."""
-        return (ROOT / "skills" / "nanolize-run" / "references" / name).read_text(encoding="utf-8")
+        return (ROOT / "src" / "skills" / "nanolize-run" / "references" / name).read_text(encoding="utf-8")
 
     def blocks(self, heading):
         """The indented blocks of the section ``heading`` of the page on what a host writes, each as JSON
@@ -2828,7 +2828,7 @@ class HostPreparationTextTests(unittest.TestCase):
         unevidenced = "whose tests are valid only without knockout evidence"
         means = ("own checks pass, and no knockout of its code can be shown under them, or only the weaker one, of a "
                  "product that a preparation builds")
-        page = " ".join((ROOT / "skills" / "simplify-code" / "references" / "capabilities.md").read_text(
+        page = " ".join((ROOT / "src" / "skills" / "simplify-code" / "references" / "capabilities.md").read_text(
             encoding="utf-8").split())
         row = next(stage for stage in json.loads((ROOT / "src" / "nanolize" / "assets" / "workflow.json").read_text(
             encoding="utf-8"))["stages"] if stage["id"] == "freeze")
@@ -2871,7 +2871,7 @@ class HostPreparationTextTests(unittest.TestCase):
                   "before the review says for which leaves one is ([nanolize-run](../../nanolize-run/SKILL.md), stage 01, "
                   "step 11: `designed_tests.compiled`).")
         self.assertEqual(page.count(enough), 1)
-        self.assertTrue(ROOT.joinpath("skills", "simplify-code", "references", "../../nanolize-run/SKILL.md").is_file())
+        self.assertTrue(ROOT.joinpath("src", "skills", "simplify-code", "references", "../../nanolize-run/SKILL.md").is_file())
         self.assertIn("`designed_tests.compiled` (only where the selection holds leaves of C, C++, Rust or Go source): for "
                       "each such language its `leaves` and whether a job will design for them.",
                       self.skill[self.skill.index(" 11. **Try the checks before the review.**"):self.skill.index("## Stage 02")])
@@ -3177,7 +3177,7 @@ class HostPreparationTextTests(unittest.TestCase):
         # hand takes its targets from the leaves the coverage leaves without a valid test and from nowhere else:
         # a leaf of the second kind is a target of the job's step and none of the tool's, which answers
         # "no_targets" for a project all of whose leaves are such.
-        page = " ".join((ROOT / "skills" / "simplify-code" / "references" / "capabilities.md").read_text(
+        page = " ".join((ROOT / "src" / "skills" / "simplify-code" / "references" / "capabilities.md").read_text(
             encoding="utf-8").split())
         self.assertIn("`design_leaf_tests` does the same by hand for the first kind alone, the selected leaves without a "
                       "valid test, on a new `nanolize/contracts-<id>` branch (ask the user first;", page)
@@ -3474,7 +3474,7 @@ class HostPreparationTextTests(unittest.TestCase):
         self.assertFalse({"env", "timeout"} & set(leaf_test_design.compiled_designs(shelled["cpp"], None)["core"]["test"]))
         self.assertIn("where the project has a test runner the job designs for or, for C, C++, Rust and Go source, the job "
                       "has a build shell): write no test file for such a job", self.simplify)
-        page = " ".join((ROOT / "skills" / "simplify-code" / "references" / "capabilities.md").read_text(
+        page = " ".join((ROOT / "src" / "skills" / "simplify-code" / "references" / "capabilities.md").read_text(
             encoding="utf-8").split())
         self.assertIn("a job designs structured tests for selected leaves still without a valid test (policy `design`, on by "
                       "default: pytest files for a leaf of Python source, vitest or Jest files for one of TypeScript or "
@@ -3492,7 +3492,7 @@ class HostPreparationTextTests(unittest.TestCase):
         for name, text, link in (("simplify-code", self.simplify, "../nanolize-run/references/build-shells.md"),
                                  ("simplify-code/references", page, "../../nanolize-run/references/build-shells.md")):
             self.assertEqual((text.count(pointer % link), text.count("build-shells.md")), (1, 1), name)
-            self.assertTrue(ROOT.joinpath("skills", name, link).is_file(), link)
+            self.assertTrue(ROOT.joinpath("src", "skills", name, link).is_file(), link)
         for said in ("## When one is needed", "## Rust and Go: an entry only where the tree does not say it"):
             self.assertIn(said, self.page("build-shells.md"))
         self.assertIn("**A repository without tests**, says which runner, and which step tells when the manifest names a "
@@ -3869,7 +3869,7 @@ class HostPreparationTextTests(unittest.TestCase):
         self.assertLessEqual({entry["reason"] for entry in example["carried_capabilities"]}, set(capabilities.CARRY_REASONS))
         self.assertLessEqual({entry["reason"] for entry in left_out["dropped_capabilities"]}, set(capabilities.DROP_REASONS))
         self.assertIn(example["untested_capabilities"], capabilities.UNTESTED)
-        front = (ROOT / "skills" / "nanolize" / "SKILL.md").read_text().split("---")[1]
+        front = (ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text().split("---")[1]
         self.assertIn("[untested=keep|rewrite|drop]", front)
         self.assertIn("- `untested=keep|rewrite|drop` (default `keep`)", self.entry)
 
@@ -3975,7 +3975,7 @@ class HostPreparationTextTests(unittest.TestCase):
         from nanolize import capabilities, graph_contract, mcp_server
         # The options and their defaults, in the entry's usage line and in its list; the earlier spelling is in no
         # text a host or a user reads.
-        front = (ROOT / "skills" / "nanolize" / "SKILL.md").read_text().split("---")[1]
+        front = (ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text().split("---")[1]
         for option in ("[pair=on|off]", "[carry=auto|PATHS]", "[untested=keep|rewrite|drop]"):
             self.assertIn(option, front)
         for said in ("- `carry=auto`, paths, or both (default: nothing is kept by this option)",
@@ -5102,14 +5102,14 @@ class HostPreparationTextTests(unittest.TestCase):
             for tool in ("open_input_branch", "propose_contract"):
                 self.assertIn("`" + tool + "`", paragraph[paragraph.index(end):][:600], name)
                 self.assertNotIn(tool, marked)
-        # Both ways: every tool the list names carries one of the two marks, and every marked tool that the two
-        # run skills name is in the list. (Two names are a job's step and a tool for manual use, which no host
+        # Both ways: every tool the list names carries one of the two marks, and every marked tool that the
+        # skills of a run name is in the list. (Two names are a job's step and a tool for manual use, which no host
         # calls in a run. A host's approval policy refused the installation of the test environment in a recorded
         # run, and the unattended run ended there.)
         self.assertLessEqual(named["docs/manual.md"], marked)
         called = set()
-        for skill in ("nanolize-run", "nanolize"):
-            text = (ROOT / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+        for skill in ("nanolize-run", "nanolize", "nanolize-product"):  # the last: a run in product mode
+            text = (ROOT / "src" / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
             called |= (set(re.findall(r"`([a-z][a-z_]+)\(", text)) | set(re.findall(r"`([a-z][a-z_]+)`", text))) & set(OPERATIONS)
         self.assertEqual(named["docs/manual.md"], (called & marked) - {"capture_baseline", "design_leaf_tests"})
         self.assertEqual(named["docs/manual.zh-CN.md"], named["docs/manual.md"])

@@ -717,7 +717,11 @@ def _install_controls(job_dir, plan, authoring, staging):
     named = ledger.head(ex._read(job_dir / STATE))["requirements_contract"]
     requirements = stored(job_dir, named) if plan_path(job_dir, named).is_file() else plan
     requirements = plan if _retained(plan) >= _retained(requirements) else requirements
-    evidence = ex._read(job_dir / "baseline-result.json").get("scope_evidence") or {}
+    baseline = _checks_baseline(job_dir)
+    if baseline is None:  # a product job: no check imports anything, as at its seal (job_tools.product.seal)
+        install_selfcheck(authoring, None, requirements)
+        return
+    evidence = baseline.get("scope_evidence") or {}
     seen = {item.get("name") for item in evidence.get("checks", []) if isinstance(item, dict)}
     unseen = [check for check in requirements["manifest"]["checks"] if check["name"] not in seen]
     if seen and unseen and (job_dir / ORIGINAL).is_dir():
@@ -730,6 +734,15 @@ def _install_controls(job_dir, plan, authoring, staging):
     install_selfcheck(authoring, evidence, requirements)
 
 
+def _checks_baseline(job_dir):
+    """The job's record of the original baseline of its checks; None for a product job
+    (product_contract), which captures none: its contract is what its render commands write."""
+    from .. import product_contract
+    if product_contract.enabled(ex._read(Path(job_dir) / "config.json")):
+        return None
+    return ex._read(Path(job_dir) / "baseline-result.json")
+
+
 def _install_notice(job_dir, control):
     """Write the notice of the verifier's paths in the control directory ``control`` (the job's own
     workspace's or an implementation workspace's) from the job's record of them as it is now
@@ -740,7 +753,7 @@ def _install_notice(job_dir, control):
     if not (control / rewrite.VERIFIER_FILES).is_file():
         return
     sealed = ex._read(job_dir / "rewrite-state.json")
-    text, _ = rewrite.verifier_files_text(sealed["protected_files"], ex._read(job_dir / "baseline-result.json"),
+    text, _ = rewrite.verifier_files_text(sealed["protected_files"], _checks_baseline(job_dir),
                                           sealed.get("frozen_test_modules", ()), sealed.get("verifier_tokens"),
                                           sealed.get("designed_test_directories", ()))
     records.write_bytes(control / rewrite.VERIFIER_FILES, text.encode("utf-8"))

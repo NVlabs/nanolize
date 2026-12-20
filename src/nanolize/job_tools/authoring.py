@@ -177,6 +177,12 @@ REQUEST = {"role": {"type": "string", "enum": list(ROLES), "default": "implement
 # part of a larger group the author's brief is that part's.
 SCOPE = {"type": ["string", "null"], "maxLength": 40,
          "description": "A scope id from the context's scopes (scope-N): the call is for that scope."}
+# run_agent's and each request's of run_parallel_agents, in a product job: the group of repeated passages a call is
+# for (product_shared.call_capabilities). Its capabilities are the group's units, and what its drafts are held to
+# is that group's (product_steps.rules).
+PASSAGES = {"type": ["string", "null"], "maxLength": 40,
+            "description": "In a product job, the id of a group of repeated passages (find_repeated_passages lists "
+                           "them): the call moves that group's repetition into the group's one new file."}
 SESSION = "scope.json"  # in the control directory while a fixed job's author writes one scope of its first implementation
 REASON = {"type": "string", "minLength": 1, "maxLength": 500}
 CHARGE = {"type": "string", "enum": ["before", "after"], "default": "before",
@@ -564,9 +570,12 @@ def built_from_source(config, plan):
     compiled language whose designed files the verifier builds against every tree
     (leaf_test_validity.compiled_leaves), or the job measures a command claim with a build. A compiled
     file among an author's drafts is then a problem of the draft (save: rewrite.integrate's ``built``),
-    and the job's authors are told so before they write (build_note)."""
+    and the job's authors are told so before they write (build_note). A product job always does: its
+    render commands build and run what its authors hand in."""
     from ..leaf_test_validity import compiled_leaves
-    return bool(compiled_leaves(plan)) or any(row.get("build") for row in performance.commands(config))
+    from .product_steps import enabled as product_job
+    return (product_job(config) or bool(compiled_leaves(plan))
+            or any(row.get("build") for row in performance.commands(config)))
 
 
 def build_lines(recipes=False, compiled=False):
@@ -630,6 +639,11 @@ def request_feedback(ctx, asked, *, authoring=None, previous=None, concurrent=Fa
     comparison failed is told what was measured as a performance repair is (the failed benchmarks:
     they are what its stage instruction says the call is for), and is still an optimization, counted
     as one."""
+    from . import product_steps
+    if product_steps.enabled(ctx.config):
+        # A product job's call reads a feedback of its own: its unit, the recorded commands of that unit, and for
+        # a repair what differs in the product. Nothing of a comparison of checks is a product job's.
+        return product_steps.author_feedback(ctx, asked, authoring=authoring, base=base)
     from .. import controller_memory
     from .manage import answered
     views = controller_memory.feedback(
@@ -948,21 +962,27 @@ def reviewed(save, review, report, **call):
       "instructions and the selected capabilities or issue ids the call targets reach the author as "
       "feedback.controller_request, with the complete history of the targeted issues. Each call is one author "
       "attempt, counted before it starts (charge after: the fixed pipeline's call, see _pipeline_call).",
-      params={**REQUEST, "charge": CHARGE, "scope": SCOPE}, requires=authorable,
+      params={**REQUEST, "charge": CHARGE, "scope": SCOPE, "passages": PASSAGES}, requires=authorable,
       effects="invoke_runner write_state")
-def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue_ids=None, charge="before", scope=None):
+def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue_ids=None, charge="before", scope=None,
+              passages=None):
     from ..controller_memory import changes
     if charge == "after":
-        if instructions or capabilities or issue_ids or scope:
+        if instructions or capabilities or issue_ids or scope or passages:
             raise Refused("A call counted after it ends is the fixed pipeline's: it takes no request")
         return _pipeline_call(ctx, role)
     config, job_dir, checkpoint = ctx.config, ctx.job_dir, ctx.checkpoint
     authoring, frozen_hashes = job_dir / "authoring", checkpoint["frozen_hashes"]
     if scope:  # the call is for one scope of the context's list: its capabilities, and for a part of a group that part
         capabilities = scope_capabilities(ctx, scope, capabilities)
+    if passages:  # the call is for one group of a product job's repeated passages: the group's units
+        from . import product_shared
+        capabilities = product_shared.call_capabilities(ctx, passages, capabilities)
     asked = request(ctx, role, instructions, capabilities, issue_ids)
     if scope:
         asked["scope"] = scope
+    if passages:
+        asked["passages"] = passages
     unchanged_worktree(ctx, checkpoint)  # before anything is spent or sealed
     if stages.unreadable_drafts(authoring):
         # The drafts are copied before the author starts, so that a refusal can put them back (save_drafts).
@@ -975,7 +995,7 @@ def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue
     # Counted and sealed with its request before the author starts: neither a stop nor a kill hands
     # the call back, and a call that never returns stays on record as unfinished. A reviewer's call
     # is no mode of the drafts: they stay what the call before it made them.
-    progress.update(author_call={"attempt": attempt, "mode": mode, "status": "running"},
+    progress.update(author_call={"attempt": attempt, "mode": mode, "status": "running", **product_call(config, asked)},
                     **({} if role == "reviewer" else {"phase": mode}))
     if "preparation_failure" in feedback and asked.get("scope"):
         # The call is told where the candidate's build failed: on record with the call, by the candidate it is
@@ -999,7 +1019,10 @@ def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue
         ex._event(job_dir, "refactoring", UNBUILT_EVENT if unbuilt else BUILD_EVENT, attempt=attempt,
                   event_codes=["candidate_not_built_repair" if unbuilt else "candidate_preparation_author_call"])
     else:
-        ex._event(job_dir, "refactoring", SPEEDING_EVENT if mode == SPEEDING else EVENTS[role], attempt=attempt)
+        from . import product_steps
+        # (A product job's author writes no implementation of its own: its event says what the session does.)
+        ex._event(job_dir, "refactoring", SPEEDING_EVENT if mode == SPEEDING else product_steps.call_event(role, asked)
+                  if product_steps.enabled(config) else EVENTS[role], attempt=attempt)
     before, kept = ex._draft_files(authoring), drafts_before(job_dir, attempt)
     shutil.rmtree(kept, ignore_errors=True)  # an earlier call's for this attempt
     stages.save_drafts(authoring, kept)
@@ -1020,6 +1043,7 @@ def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue
     if ex._text_git(ctx.worktree, "symbolic-ref", "--short", "HEAD") != config["branch"]:
         raise RuntimeError("The runner changed the isolated branch")
     unchanged_worktree(ctx, checkpoint)  # the author wrote only drafts: the seals below hold the candidate
+    product = {}  # what a product job's save gives integration (_product), kept for the candidate's record
     problem, rejection = ex._authoring_repository_problem(authoring), None
     if problem is not None:
         # The authoring repository belongs to the job: drop the runner's Git history, references,
@@ -1037,7 +1061,10 @@ def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue
                                     "message": "The rewrite runner exited with status " + str(exit_code)
                                                + " without changing any generated file."})
     call = {"attempt": attempt, "mode": mode, "status": "completed" if exit_code == 0 else "failed",
-            "exit_code": exit_code, "seconds": round(time.time() - started, 4), "usage": _usage(config, used)}
+            "exit_code": exit_code, "seconds": round(time.time() - started, 4), "usage": _usage(config, used),
+            # A product job's call is for one unit, whose files alone its drafts may change (save): the call's
+            # record keeps what it was for. No other job's record has the keys.
+            **(product_call(config, asked))}
     receipt = {"attempt": attempt, "role": role, "mode": mode, "source": "author", "exit_code": exit_code,
                "changes": None if before is None or after is None else changes(before, after),
                "generated_sha256": _generated(after)}
@@ -1088,6 +1115,17 @@ def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue
                                       rejection["reason"])
     return {"outcome": "rejected", "attempt": attempt, "role": role, "mode": mode, "exit_code": exit_code,
             "reason": rejection["reason"], "codes": codes, **told}
+
+
+def product_call(config, asked):
+    """What the record of an author call of a product job keeps of its request ``asked``: the scope and
+    the capabilities it was for, by which the save of its drafts knows the call's unit, and the
+    group of repeated passages of a call for one (product_steps.rules). {} for every other job, and
+    for a call that named none of them."""
+    from .product_steps import enabled as product_job
+    if not product_job(config):
+        return {}
+    return {key: asked[key] for key in ("scope", "capabilities", "passages") if asked.get(key)}
 
 
 def _generated(files):
@@ -1354,9 +1392,11 @@ def save(ctx, by, reason, progress=None, *, select=None, restore_drafts=False, c
             # with a build), a compiled file among the drafts is a problem of the draft (rewrite.integrate).
             built = built_from_source(config, ctx.read("plan.json"))
             integrated = rewrite.integrate(authoring, worktree, ctx.read("rewrite-state.json")["protected_files"],
-                                           baseline=ctx.read("baseline-result.json"),
+                                           baseline=_baseline(ctx),
                                            carried=carried_paths(ctx.read("plan.json")), submodules=submodules,
-                                           designed=designed_places(ctx.read("plan.json")), **({"built": True} if built else {}))
+                                           designed=designed_places(ctx.read("plan.json")), **({"built": True} if built else {}),
+                                           **(product := _product(ctx, authoring, call, by, copied,
+                                                                  bool(origin.get("group")))))
             if integrated.get("ignored_tool_files"):
                 # The owner reads it where the job's steps are told: nothing was refused, and nothing of it is delivered.
                 ex._event(ctx.job_dir, "refactoring", "The drafts held files that other tools run or obey (agent "
@@ -1403,7 +1443,8 @@ def save(ctx, by, reason, progress=None, *, select=None, restore_drafts=False, c
     progress.pop("author_call", None)
     original_overlap.saved(config, progress)
     head = _integrated(ctx, attempt_dir, integrated, runner_result)
-    candidate = ledger.archive(job_dir, progress, attempt, made, head)
+    # (A product job's record also says to which unit each file counts that the original does not hold.)
+    candidate = ledger.archive(job_dir, progress, attempt, {**made, **_product_made(product)}, head)
     if select is not None:
         ledger.set_head(progress, selected={"id": candidate["id"], "reason": select})
     reference = ledger.record(job_dir, ctx.state.history, progress, candidate)
@@ -1425,6 +1466,48 @@ def save(ctx, by, reason, progress=None, *, select=None, restore_drafts=False, c
                if absent else {}),
             # A draft's files for what this job kept or left out since the review: not imported, and named.
             **({"left_out_settled": settled_out} if settled_out else {})}
+
+
+def _baseline(ctx):
+    """The job's record of the original baseline, which gives integration the verifiers' own shadowing
+    context. A product job captures none (its contract is its product): None where its record has no
+    baseline of checks, and integration then reads the candidate's own tree, as outside a job."""
+    from .product_steps import enabled as product_job
+    if product_job(ctx.config):
+        try:
+            baseline = ctx.read("baseline-result.json")
+        except (OSError, ValueError):
+            return None
+        return baseline if isinstance(baseline, dict) and baseline.get("original_baseline_path") else None
+    return ctx.read("baseline-result.json")
+
+
+def _product(ctx, authoring, call, by=None, copied=(), group=False):
+    """What a save of a product job gives integration beside what every job gives (rewrite.integrate's
+    ``product``, product_steps.rules): the original's commit, the candidate the drafts started from
+    (the job's current one), for an author call's drafts the call's unit, and what the measure of
+    information reads (not for the first candidate, ``by`` "original": it is what the others are
+    measured against). The drafts' kept files are brought back to the original's first
+    (product_steps.heal_kept), and for a merge that left drafts in place (``by`` "merge"; not a
+    parallel group's, ``group``, which lays its base first) every draft it did not copy
+    (``copied``) to the current candidate's (product_steps.only_parts). {} for every other job."""
+    from . import product_steps
+    if not product_steps.enabled(ctx.config):
+        return {}
+    plan, current = ctx.read("plan.json"), ledger.candidate(ctx.state)
+    product_steps.heal_kept(ctx, authoring, product_steps.kept_files(plan))
+    if by == "merge" and not group and current is not None:
+        product_steps.only_parts(ctx, authoring, current, copied)
+    return {"product": product_steps.rules(ctx, plan, authoring, start=current, asked=call, measure=by != "original")}
+
+
+def _product_made(product):
+    """What the record of a candidate of a product job keeps of ``product`` (_product's): to which unit
+    each of its files counts that the original does not hold. {} for every other job, and where
+    there is no such file."""
+    from .product_steps import ADDED
+    added = (product.get("product") or {}).get("added")
+    return {ADDED: added} if added else {}
 
 
 @tool("save_candidate", "rewrite", "Integrate the current drafts as the job's next candidate (protected files and "
@@ -1732,6 +1815,30 @@ def copy_parts(authoring, plan, replace=False):
                 except PermissionError:
                     pass  # its directory is read-only: the draft, an ordinary file (_drafts), is written into
             shutil.copy2(archive / name, authoring / name, follow_symlinks=False)
+
+
+def remove_deleted(authoring, deleted, claimed=()):
+    """Remove from the drafts in ``authoring`` the files that the candidates of a merge's changed_since
+    parts no longer have (``deleted``: parts_plan's list, each ``{"path", ...}``), but those a part
+    copies (``claimed``), and the directories that are left holding nothing; returns the removed
+    paths, sorted. A merge copies files and deletes none (merge_candidate_parts says so, and stays
+    so for every job that calls it): this is what the merges of a product job add to it, whose
+    authors reduce the original's own files in place, so that a file one of them removed is gone
+    from the merged candidate as it is gone from that author's drafts. A path a part copies is that
+    part's: one request that removes a file and another that changes it leave the changed file."""
+    root, removed = Path(authoring), []
+    for item in deleted:
+        name = item["path"]
+        target = root / name
+        if name in claimed or name == rewrite.REPORT_MAPPING or not _draft(root, name) or target.is_symlink():
+            continue
+        target.unlink()
+        removed.append(name)
+        for parent in target.parents:
+            if parent == root or any(parent.iterdir()):
+                break
+            parent.rmdir()
+    return sorted(removed)
 
 
 def listed(name, items):

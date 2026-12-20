@@ -6,10 +6,10 @@
 
 No recorded index stands in for the tool's output here: the pinned bundle is installed (from the
 registry, or from ``--archive FILE`` on a machine that does not reach it) and nanolize builds the
-index of the sample project (examples/structure_index/project) with it, exactly as a run does
+index of the sample project (docs/examples/structure_index/project) with it, exactly as a run does
 (nanolize.codegraph_tool.build_code_index). The script then checks that
 
-- the index is the recorded one (examples/structure_index/index.jsonl), row for row;
+- the index is the recorded one (docs/examples/structure_index/index.jsonl), row for row;
 - a second build gives the same rows, and so does a build with the tool's native parser switched
   off (CODEGRAPH_KERNEL=0, the fallback a platform without that parser uses);
 - the project as a directory of a larger repository gives the same rows;
@@ -46,7 +46,7 @@ from nanolize import check_sandbox, codegraph_tool, understanding
 from nanolize.repository import collect_snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE = ROOT / "examples" / "structure_index"
+SAMPLE = ROOT / "docs" / "examples" / "structure_index"
 
 
 def _git(root, *args):

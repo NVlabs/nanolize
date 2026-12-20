@@ -308,7 +308,7 @@ contract keeps an author to the files it is lent. Heuristic source payload
 detection keeps code out of the package's prose; it is no proof of full
 behavioral equivalence.
 
-Try the [small enrichment example](../examples/knowledge-demo/README.md). Token
+Try the [small enrichment example](examples/knowledge-demo/README.md). Token
 planning uses the pinned tokenizer, whose vocabulary ships with nanolize; it needs
 no network.
 For execution, verification and installation, continue with

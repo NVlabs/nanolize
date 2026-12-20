@@ -1,0 +1,4 @@
+interface:
+  display_name: "nanolize Product"
+  short_description: "Reduce a repository that renders a video, held to that video"
+  default_prompt: "$nanolize . product=video"

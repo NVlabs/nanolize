@@ -1,0 +1,9 @@
+{
+  "kind": "video",
+  "commands": [
+    {"id": "film-small", "tier": "probe", "argv": ["./render.sh", "32"], "outputs": ["out/film-32.mp4"],
+     "cpus": 1, "gpus": 0, "timeout": 120},
+    {"id": "film", "tier": "full", "argv": ["./render.sh"], "outputs": ["out/film-64.mp4"],
+     "cpus": 1, "gpus": 0, "timeout": 120}
+  ]
+}

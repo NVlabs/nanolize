@@ -39,6 +39,7 @@ EXPECTED_TOOLS = {
     "prepare_codegraph", "build_code_index",
     "discover_performance_claims",
     "open_input_branch", "close_input_branch",
+    "prepare_product",
 }
 EXPECTED_ASSETS = {"viewer.html", "viewer.css", "viewer.js", "planner.js", "execution.js",
                    "function-tree.js", "tree-layout.js", "understanding-graph.js", "workflow.json",
@@ -198,19 +199,19 @@ def main(argv=None):
     for reference in ("docs/reliable-workflows.md", "docs/capability-planner.png",
                       "scripts/verify_codegraph_integration.py",
                       "docs/structure-index.md", "docs/graph-rewrite.md", "docs/post-nanolize-reports.md",
-                      "examples/run_understanding_demo.py",
-                      "examples/run_understanding_delivery_demo.py",
-                      "examples/run_graph_rewrite_demo.py",
-                      "examples/structure_index/sample.py",
-                      "examples/structure_index/index.jsonl",
-                      "examples/structure_index/capabilities.json",
-                      "examples/structure_index/delivery/snapshot.py",
-                      "examples/structure_index/project/shapes/__init__.py",
-                      "skills/simplify-code/references/structure-index.md",
-                      "skills/simplify-code/references/graph-rewrite.md",
-                      "examples/execution_portal/README.md",
-                      "examples/execution_portal/worker.mjs",
-                      "examples/capability_project/capabilities.json"):
+                      "docs/examples/run_understanding_demo.py",
+                      "docs/examples/run_understanding_delivery_demo.py",
+                      "docs/examples/run_graph_rewrite_demo.py",
+                      "docs/examples/structure_index/sample.py",
+                      "docs/examples/structure_index/index.jsonl",
+                      "docs/examples/structure_index/capabilities.json",
+                      "docs/examples/structure_index/delivery/snapshot.py",
+                      "docs/examples/structure_index/project/shapes/__init__.py",
+                      "src/skills/simplify-code/references/structure-index.md",
+                      "src/skills/simplify-code/references/graph-rewrite.md",
+                      "docs/examples/execution_portal/README.md",
+                      "docs/examples/execution_portal/worker.mjs",
+                      "docs/examples/capability_project/capabilities.json"):
         require((plugin / reference).is_file(), "Packaged skill reference is missing: " + reference)
     antigravity = json.loads((plugin / ".antigravity-plugin/plugin.json").read_text())
     codex = json.loads((plugin / ".codex-plugin/plugin.json").read_text())
@@ -222,7 +223,7 @@ def main(argv=None):
             == nanolize.__version__ == version,
             "Installed wheel and plugin versions differ")
     declared = pi.get("pi") if isinstance(pi.get("pi"), dict) else {}
-    require(declared.get("skills") == ["./skills"] and (plugin / "skills").is_dir()
+    require(declared.get("skills") == ["./src/skills"] and (plugin / "src" / "skills").is_dir()
             and declared.get("extensions") == ["./.pi/extensions/nanolize.ts"]
             and (plugin / ".pi/extensions/nanolize.ts").is_file(),
             "Packaged Pi package does not declare the plugin's skills and its extension")

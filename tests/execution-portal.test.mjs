@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import worker, {handleRequest, PORTAL_HTML, validateSelection} from '../examples/execution_portal/worker.mjs';
+import worker, {handleRequest, PORTAL_HTML, validateSelection} from '../docs/examples/execution_portal/worker.mjs';
 
 const ENV = {NANOLIZE_RUNNER_URL:'https://runner.example/private-prefix',NANOLIZE_RUNNER_SECRET:'server-only-secret-0123456789'};
 const SELECTION = {schema_version:3,manifest_sha256:'a'.repeat(64),retain_percent:50,locked:['faster-mask-rcnn'],excluded:[]};

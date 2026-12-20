@@ -4153,6 +4153,10 @@ RECORD_BYTES = 65536  # more than a launcher's record ever is: what holds more i
 MEMORY_FILES = "/dev/shm"  # the memory file system: what a step leaves there holds memory when the step is gone
 MEMORY_FILES_NAMED = 32    # files of it that a step's result names at most
 STEP = "NANOLIZE_LIMITED_STEP"  # in the environment of a step under limits: a word of this run's, by which its processes are found
+# In the result of a step under limits whose check asks for it (ASKS_PEAK: a render of a product command, and no
+# other step): the most megabytes its processes held together at one of the launcher's looks.
+MEMORY_PEAK = "memory_peak_mb"
+ASKS_PEAK = "_memory_peak"
 
 
 def limited(check, processes=None, memory_mb=None):
@@ -4287,7 +4291,7 @@ def _launcher_text():
     return read
 
 
-def _launched(command, limits, allowed, descriptor, text=None, whole=False, given=()):
+def _launched(command, limits, allowed, descriptor, text=None, whole=False, given=(), most=False):
     """The command line that starts ``command`` through the launcher (step_launcher.py): this
     process's own interpreter, which loads nothing of a tree, of the environment's Python variables
     or of a site (-I -S), with the launcher's text (read from the descriptor ``text``, _READS; on
@@ -4299,12 +4303,16 @@ def _launched(command, limits, allowed, descriptor, text=None, whole=False, give
     of the step is waited for (``whole``: a run whose figures are asked for; its seconds end with
     its last process). ``given``: variables (NAME=VALUE) the launcher puts into the command's
     environment, which its own interpreter is started without (_INTERPRETERS). Without ``limits``
-    (a run that only asks what the system counted for it, ``_usage``) it has no limit to look for."""
+    (a run that only asks what the system counted for it, ``_usage``) it has no limit to look for.
+    ``most``: the launcher is asked to say what the step's processes held together (its line ``most``;
+    ASKS_PEAK). The settings of a step that does not ask are what they were before there was such a line:
+    a launcher's text and a verifier of two versions (a process that was started before the package was
+    replaced reads the text at its first step under limits) then still agree on every record."""
     if not _LAUNCHER:
         _LAUNCHER.append(Path(__file__).with_name("step_launcher.py").read_text(encoding="utf-8"))
     settings = "tasks=%d,bytes=%d,watch=%s,grace=%s,whole=%d" % (
         int(WATCH_SHARE * limits["processes"]) if limits else 0, allowed or 0,
-        (limits or {}).get("watch_seconds", WATCH_SECONDS), EXIT_GRACE_SECONDS, 1 if whole else 0)
+        (limits or {}).get("watch_seconds", WATCH_SECONDS), EXIT_GRACE_SECONDS, 1 if whole else 0) + (",most=1" if most else "")
     return [sys.executable, "-I", "-S", "-c", _READS % text if text is not None else _LAUNCHER[0],
             str(descriptor), settings, *given, "--", *command]
 
@@ -4326,7 +4334,7 @@ def _own_exit(process):
 
 def _launcher_said(channel, ended):
     """What the launcher of a step wrote to its end of the run's own channel (step_launcher.py: a
-    line a fact, ``done`` last), read when it has ended: {"exit" | "signal", "wall", "cpu", "rss",
+    line a fact, ``done`` last), read when it has ended: {"exit" | "signal", "wall", "cpu", "rss", "most",
     "limit": {"kind", "allowed", "seen"}, "left", "told", "late", "error", "reaper", "held": [paths]}
     as far as it said them.
 
@@ -4358,7 +4366,7 @@ def _launcher_said(channel, ended):
             name, _, rest = line.partition(" ")
             if name in said or (name in ("exit", "signal") and ("exit" in said or "signal" in said)):
                 return None
-            if name in ("exit", "signal", "rss", "left", "reaper"):
+            if name in ("exit", "signal", "rss", "most", "left", "reaper"):
                 said[name] = int(rest)
             elif name in ("wall", "cpu"):
                 said[name] = float(rest)
@@ -4543,7 +4551,8 @@ def _run_process(
             heard, written = socket.socketpair()
             text = _launcher_text()
             launched = _launched(launched, limits, _memory_allowed(limits) if limits else None, written.fileno(), text,
-                                 bool(check.get("_usage")), [name + "=" + env[name] for name in _INTERPRETERS if name in env])
+                                 bool(check.get("_usage")), [name + "=" + env[name] for name in _INTERPRETERS if name in env],
+                                 bool(limits and check.get(ASKS_PEAK)))
             env = {name: value for name, value in env.items() if name not in _INTERPRETERS}
         started = time.monotonic()
         # A run that is confined to processors (``_cpus``: a command claim that declares them,
@@ -4711,6 +4720,15 @@ def _run_process(
                 result.update(status=OVER_LIMIT, limit=said["limit"])
             if said.get("left"):
                 result["descendants_held_output"] = True  # processes of the step still held its output when it ended
+            if check.get(ASKS_PEAK) and said.get("most", 0) > 0:
+                # The most the step's processes held together at one of the launcher's looks, in megabytes, rounded
+                # up: all of them at one moment, where a usage's ``peak_rss_mib`` is the largest of one process.
+                # Only of a step that asks (a product render): no other step's result has the key, in any job.
+                # A sample (WATCH_SECONDS apart): a higher moment between two looks is not in it. The sum of the
+                # processes' own figures: more than the step held where its processes share memory, each shared
+                # page counted for every one of them. No page of a file and no memory of a device is in it
+                # (step_launcher.memory).
+                result[MEMORY_PEAK] = -(-said["most"] // (1024 * 1024))
             if check.get("_usage") and "wall" in said and not said.get("told") and "limit" not in said:
                 # What was measured of the run (a command claim's number that names one, performance_commands), by
                 # the launcher: the seconds from the command's start to its end, the processor seconds of every

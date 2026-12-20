@@ -27,7 +27,7 @@ def main():
     stages = json.loads((ROOT / "src/nanolize/assets/workflow.json").read_text())["stages"]
     stale = []
     for name, language in [("docs/manual.md", "en"), ("docs/manual.zh-CN.md", "zh"),
-                           ("skills/simplify-code/SKILL.md", "en")]:
+                           ("src/skills/simplify-code/SKILL.md", "en")]:
         path = ROOT / name
         text = path.read_text()
         if text.count(START) != 1 or text.count(END) != 1:

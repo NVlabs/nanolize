@@ -55,9 +55,10 @@ jobs:
       fail-fast: false
       matrix:
         python: ["3.11", "3.13"]
-        # A pull request runs the unit tests as shards, one job and one process each; main (and a
-        # run started by hand) runs them whole in one process, which stays the reference.
-        shard: ${{ fromJSON(github.event_name == 'pull_request' && '["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]' || '["whole"]') }}
+        # Pull requests and pushes to main run the unit tests as shards, one job and one process
+        # each (a single whole run on Python 3.13 hits GitHub's 6h timeout); a manual run still
+        # runs them whole in one process.
+        shard: ${{ fromJSON(github.event_name != 'workflow_dispatch' && '["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]' || '["whole"]') }}
     env:
       # What does not depend on the shard runs once for each Python.
       ONCE: ${{ !inputs.qualification_only && (matrix.shard == 'whole' || startsWith(matrix.shard, '1/')) }}
@@ -68,6 +69,16 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+      - name: Install nanolize
+        run: python -m pip install -e .
+      # The tests of the verifier's own pytest cases run the real pytest, alone and distributed. The tests of
+      # product mode render the sample film with ffmpeg and trace a render with strace: without the two programs
+      # they skip themselves, and a pull request would pass with none of them run.
+      - name: Install what those tests run
+        if: ${{ !inputs.qualification_only }}
+        run: |
+          python -m pip install pytest pytest-xdist
+          sudo apt-get update && sudo apt-get install -y ffmpeg strace
       - name: Provide Bubblewrap for manual qualification
         if: github.event_name == 'workflow_dispatch' && matrix.python == '3.11'
         run: |
@@ -75,8 +86,6 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends bubblewrap
           fi
-      - name: Install nanolize
-        run: python -m pip install -e .
       - name: Require every Claude Bubblewrap regression on Ubuntu
         if: github.event_name == 'workflow_dispatch' && matrix.python == '3.11'
         run: |
@@ -84,10 +93,6 @@ jobs:
           home=$(mktemp -d "$RUNNER_TEMP/claude-home.XXXXXXXX")
           env -i HOME="$home" PATH=/usr/bin:/bin:/usr/sbin:/sbin LANG=C.UTF-8 \
             PYTHONPATH="$PWD/src:$PWD/tests" "$(command -v python)" -P -B scripts/ci_claude.py ubuntu
-      # The tests of the verifier's own pytest cases run the real pytest, alone and distributed.
-      - name: Install what those tests run
-        if: ${{ !inputs.qualification_only }}
-        run: python -m pip install pytest pytest-xdist
       - name: Check controller cancellation and prompt text declarations
         if: inputs.qualification_only
         run: |
@@ -109,10 +114,10 @@ jobs:
         run: python scripts/ci_tests.py --shard ${{ matrix.shard }}
       - name: Verify the synthetic example
         if: env.ONCE == 'true'
-        run: python examples/run_demo.py
+        run: python docs/examples/run_demo.py
       - name: Verify capability pruning and retained regression detection
         if: env.ONCE == 'true'
-        run: python examples/run_capability_demo.py
+        run: python docs/examples/run_capability_demo.py
       - name: Test offline tree planning
         if: env.ONCE == 'true'
         run: node --test tests/*.test.cjs tests/*.test.mjs
@@ -124,7 +129,7 @@ jobs:
         run: python scripts/sync_prompt_docs.py --check
       - name: Check Python compilation
         if: env.ONCE == 'true'
-        run: python -m compileall -q src tests examples
+        run: python -m compileall -q src tests docs/examples
   distribution:
     if: ${{ !inputs.qualification_only }}
     needs: test

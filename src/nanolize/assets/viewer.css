@@ -543,3 +543,25 @@ body.graph-only .scope-presets { justify-content: flex-start; padding: 0; margin
    most of it stood empty under a tree of two rows. */
 body.graph-only .graph-canvas .tree-viewport { height: clamp(340px, calc(var(--nanolize-view, 900px) - 420px), 620px); min-height: 320px; }
 .kept-pill { align-self: center; white-space: nowrap; font-size: 12.5px; padding: 6px 10px; }
+/* The review of a product manifest (viewer.js showProduct): the contract card, read-only. A row for each command
+   (its id, its tier, the files it writes, what it runs with), then the build steps and how renders are compared. */
+.workflow-choice #product-submission { color: var(--ink-3); }
+.product-contract { margin: 0 0 18px; padding: 16px 18px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+.product-contract h2 { font-family: var(--sans); font-size: var(--text-3); font-weight: 600; letter-spacing: 0; color: var(--ink); }
+.product-contract .product-count { margin: 6px 0 10px; max-width: 760px; font-size: var(--text-2); line-height: 1.6; color: var(--ink-2); }
+.product-commands { margin: 0; padding: 0; list-style: none; }
+.product-commands li { display: grid; grid-template-columns: minmax(120px, 220px) 70px minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line-2); font-size: var(--text-2); line-height: 1.6; color: var(--ink-2); overflow-wrap: anywhere; }
+.product-commands strong { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+.product-commands .pill { justify-self: start; }
+.product-outputs { color: var(--ink); font-family: var(--mono); font-size: var(--text-1); }
+.product-runs { color: var(--ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.product-facts { margin: 0; }
+.product-facts div { display: grid; grid-template-columns: minmax(120px, 220px) minmax(0, 1fr); gap: 2px 14px; padding: 9px 0; border-top: 1px solid var(--line-2); font-size: var(--text-2); line-height: 1.6; color: var(--ink-2); }
+.product-facts dt { grid-row: span 2; color: var(--ink); font-weight: 600; }
+.product-facts dd { margin: 0; color: var(--ink); }
+.product-facts dd.product-says { color: var(--ink-3); }
+@media (max-width: 780px) {
+  .product-commands li, .product-facts div { grid-template-columns: minmax(0, 1fr); }
+  .product-facts dt { grid-row: auto; }
+  .product-runs { white-space: normal; }
+}

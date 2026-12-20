@@ -867,7 +867,7 @@ class InstalledTextsTests(unittest.TestCase):
             self.assertFalse(row["file"].startswith(("/", "..")), row["file"])
         code, out, _ = run_cli("prompts", "find", "--all", "the")
         self.assertEqual(code, 0)
-        if (ROOT / "skills").is_dir():
+        if (ROOT / "src" / "skills").is_dir():
             self.assertIn("\nhost | skills/", out)
         code, shown, _ = run_cli("prompts", "show", "--all", "host")
         for place in places:

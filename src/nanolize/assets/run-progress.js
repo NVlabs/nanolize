@@ -600,12 +600,20 @@
         best = Math.max(best, leaves.filter(id => wrote.has(id) && concluded(ix, id, round).state === "pass").length);
       }
     }
+    /* A product run (view.product: its contract is what its commands render) writes no leaf from a contract: its
+       first candidate is the original itself, and its authors reduce the original's units in place. So its
+       rewrite is as far as its units are (the share an author call has ended for, or that was put back), short of
+       all of it until its declared renders hold or it delivered; and its verification is all or nothing, by the
+       milestone of its renders (run_flow._milestones: accepted). Any other run is counted as it always was. */
+    const made = record(view.product), units = list(made.units).filter(unit => unit && typeof unit === "object");
+    const reducing = view.product != null && typeof view.product === "object";
+    const reduced = accepted || done ? 1 : units.length ? Math.min(.95, units.filter(unit => unit.state !== "pending").length / units.length) : 0;
     const parts = {
       discover: mapped ? 1 : steps.length ? steps.filter((step, at) => over(step) || (step.status === "active" && steps.slice(at + 1).some(over))).length / Math.max(steps.length, DISCOVER_STEPS) : 0,
       scope: job ? 1 : 0,
       freeze: !job ? 0 : sealed || accepted || done ? 1 : Math.min(.95, freezeShare(view, ix, share)),
-      rewrite: !job ? 0 : has ? 1 : Math.min(.95, share(counts.wrote)),
-      verify: !job ? 0 : accepted || outcome === "ok" || outcome === "gaps" ? 1 : Math.max(share(best), .3 * stepShare(job, "compare_behavior")),
+      rewrite: !job ? 0 : reducing ? reduced : has ? 1 : Math.min(.95, share(counts.wrote)),
+      verify: !job ? 0 : accepted || outcome === "ok" || outcome === "gaps" ? 1 : reducing ? 0 : Math.max(share(best), .3 * stepShare(job, "compare_behavior")),
       deliver: done ? 1 : 0,
     };
     let percent = Math.round(STAGE_IDS.reduce((sum, id) => sum + WEIGHTS[id] * parts[id], 0));

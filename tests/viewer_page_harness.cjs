@@ -24,7 +24,8 @@
 // ``options.location`` is where the page is open: nothing (a page opened from a file) by default;
 // a review on its owner's machine is {hostname: "127.0.0.1", protocol: "http:"}. ``options.fetch``
 // answers the page's requests (a function of the URL that returns {status, body}); without it every
-// request is answered 404, which is what a route that does not exist gives.
+// request is answered 404, which is what a route that does not exist gives. ``options.history`` stands for the
+// browser's history where a test asks what the page did to its address.
 //
 // Run as a program, it reads a payload from standard input and prints summary() of the page, so a
 // Python test can show a page what the public projection really produced. ``--framed`` as its first
@@ -182,7 +183,7 @@ function openPage(payload, options = {}) {
     // What a submission needs of a browser: an identifier for its request.
     crypto: {randomUUID: () => crypto.randomUUID()},
     location: {hash: "", search: "", pathname: "/", hostname: "", protocol: "file:", assign() {}, ...(options.location || {})},
-    history: {replaceState() {}},
+    history: options.history || {replaceState() {}},
     matchMedia: () => ({matches: true}), requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     setTimeout: () => 0, clearTimeout() {}, setInterval: () => 0, clearInterval() {},
     ResizeObserver: class { observe() {} }, MutationObserver: class { observe() {} },

@@ -438,7 +438,8 @@ def _parser():
                         "constraint (node features), exclude (nodes no batch goes to), nodelist (the one node every "
                         "batch runs on), gpu_partition and gpu_qos (where the batches that need a GPU go instead of "
                         "partition and qos: a batch of checks one of which declares gpus, and a performance measurement "
-                        "of benchmark files of device gpu), cpus, memory_mb (megabytes a batch asks for, "
+                        "of benchmark files of device gpu; gpu_partition may name several partitions, separated by "
+                        "commas), cpus, memory_mb (megabytes a batch asks for, "
                         "default 32768, and 4096 for each check where the job runs more than eight at once, at most "
                         "65536), client_environment (names of environment variables the scheduler's "
                         "commands are given beside SLURM_CONF and SLURM_CONF_SERVER, such as LD_LIBRARY_PATH), "
@@ -446,7 +447,9 @@ def _parser():
                         "gpus-per-node for --gpus-per-node=N, gres for --gres=gpu:N), gpu_minimum (the fewest GPUs a "
                         "batch that needs any asks for, where a site gives a job whole nodes only), time_minutes, "
                         "queue_timeout (seconds the first batch, the probe, may wait in the queue, default 120; a later "
-                        "batch may wait ten times as long), keep_alive, python")
+                        "batch may wait ten times as long), keep_alive, render_batches (2 to 64: how many render "
+                        "batches of a product job may wait or run on the scheduler at once; without it one after "
+                        "another), python")
     # The setting of earlier versions: a value is refused with the reason (source_reference.refuse_setting).
     review.add_argument("--source-reference", default=None, help=argparse.SUPPRESS)
     review.add_argument("--no-runner-trial", action="store_true",
@@ -494,6 +497,38 @@ def _parser():
              "counts what a candidate adds or changes; reads only, runs nothing, needs no job and no network")
     count.add_argument("path", nargs="?", default=".")
     count.add_argument("--json", action="store_true")
+    fingerprint = sub.add_parser(
+        "product-fingerprint",
+        help="Fingerprint a rendered media file by what it decodes to: its container's and streams' facts and one "
+             "hash for each decoded frame and audio packet; needs ffmpeg and ffprobe")
+    fingerprint.add_argument("file")
+    fingerprint.add_argument("--output", help="Write the fingerprint to this JSON file")
+    fingerprint.add_argument("--json", action="store_true", help="Print the whole fingerprint, not its summary")
+    compare = sub.add_parser(
+        "product-compare",
+        help="Say whether two rendered media files decode to the same pictures and sound, and at which frames they "
+             "differ; each side is a media file or a fingerprint you saved yourself (a saved fingerprint says what "
+             "its writer chose); exit status 0 equal, 1 different, 2 error")
+    compare.add_argument("reference")
+    compare.add_argument("candidate")
+    compare.add_argument("--json", action="store_true")
+    measure = sub.add_parser(
+        "product-measure",
+        help="Say how far the pictures of two renders are apart, frame by frame, in the five figures visual mode "
+             "holds (levels of 8 bits), and whether they are within its fixed bounds; each side is a directory of "
+             "PNG pictures or a film; exit status 0 within, 1 outside or not the same number of pictures, 2 error")
+    measure.add_argument("reference")
+    measure.add_argument("candidate")
+    measure.add_argument("--json", action="store_true")
+    replay = sub.add_parser(
+        "product-replay",
+        help="In the authoring workspace of a product job (the current directory): run the recorded steps its "
+             "feedback lists again, all of them or those whose numbers are given, and say of each whether it ran, "
+             "failed or was not run; removes no file; exit status 0 every step ran, 1 one did not, 2 error")
+    replay.add_argument("steps", nargs="*", type=int, metavar="STEP")
+    replay.add_argument("--timeout", type=float, metavar="SECONDS",
+                        help="What one step may take (default: the longest time limit the contract declares)")
+    replay.add_argument("--json", action="store_true")
     sub.add_parser("serve", help="Run the local MCP server on stdio")
     plugin = sub.add_parser(
         "plugin-serve", help="Start MCP only with the plugin-matched installed package"
@@ -510,8 +545,102 @@ def _parser():
     return parser
 
 
+def _spans(ranges):
+    """Ranges of frame numbers as words: 3-5, 9."""
+    return ", ".join("%d" % first if first == last else "%d-%d" % (first, last) for first, last in ranges)
+
+
+def _product_fingerprint(result):
+    """What nanolize product-fingerprint prints of a fingerprint without --json: its digest and facts."""
+    container = result["container"]
+    lines = ["digest %s (%s)" % (result["digest"], result["decoder"]),
+             "container %s: %s stream(s), %s seconds from %s" % (container.get("format"), container.get("streams"),
+                                                               container.get("duration"), container.get("start_time"))]
+    for stream in result["streams"]:
+        facts = [str(stream.get(key)) for key in ("type", "codec", "profile") if stream.get(key) is not None]
+        if stream.get("type") == "video":
+            facts += ["%sx%s" % (stream.get("width"), stream.get("height")), str(stream.get("pix_fmt")),
+                      "%d frames" % stream["units"]]
+        elif stream.get("type") == "audio":
+            facts += ["%s Hz" % stream.get("sample_rate"), "%s channel(s)" % stream.get("channels"),
+                      "%d packets" % stream["units"]]
+        else:  # not decoded: held by its packets as they are in the file
+            facts.append("%d packets" % stream["units"])
+        lines.append("stream %d: %s" % (stream["index"], ", ".join(facts)))
+    return "\n".join(lines)
+
+
+def _product_compare(result):
+    """What nanolize product-compare prints without --json: the verdict, then every finding."""
+    reference, candidate = result["reference"]["path"], result["candidate"]["path"]
+    if result["equal"]:
+        return "identical: %s and %s decode to the same pictures and sound at the same times" % (reference, candidate)
+    lines = ["different: %s does not decode to what %s decodes to" % (candidate, reference)]
+    for finding in result["structure"]:
+        if "missing" in finding:
+            lines.append("- stream %d: the %s has none" % (finding["stream"], finding["missing"]))
+        for field, (ours, theirs) in sorted({**finding.get("container", {}), **finding.get("fields", {})}.items()):
+            where = "container" if "container" in finding else "stream %d" % finding["stream"]
+            lines.append("- %s %s: %s, candidate %s" % (where, field, ours, theirs))
+        if "digest" in finding:
+            lines.append("- the fingerprints differ in a fact this version does not compare")
+    for stream in result["streams"]:
+        name = "stream %d (%s)" % (stream["stream"], stream["type"])
+        shared = min(stream["units"])
+        if stream["differs"]:
+            lines.append("- %s: %d of %d units differ: %s" % (name, shared - stream["equal"], shared,
+                                                             _spans(stream["differs"])))
+        if stream["timing"]:
+            lines.append("- %s: another time or duration at units %s" % (name, _spans(stream["timing"])))
+    return "\n".join(lines)
+
+
+def _unpaired(result):
+    """Whether a side of nanolize product-measure is a directory with more pictures than were measured."""
+    return any(side.get("pictures", result["pictures"]) != result["pictures"]
+               for side in (result["reference"], result["candidate"]))
+
+
+def _product_measure(result):
+    """What nanolize product-measure prints without --json: the verdict, then each figure's largest
+    reading (levels of 8 bits; far_pixels a percentage) with the frame it was read at, its bound,
+    and the frames above the bound."""
+    reference, candidate = result["reference"], result["candidate"]
+    verdict = "within the bounds" if result["within"] else "outside the bounds"
+    if _unpaired(result):
+        lines = ["different: %s has %s pictures and %s has %s; the first %d of each were measured and are %s"
+                 % (reference["path"], reference.get("pictures", "more"), candidate["path"],
+                    candidate.get("pictures", "more"), result["pictures"], verdict)]
+    elif not result["share"]:
+        return "%s: the %d pictures of %s and of %s are the same in every figure" % (
+            verdict, result["pictures"], reference["path"], candidate["path"])
+    else:
+        lines = ["%s: the %d pictures of %s are %s from those of %s than version %s allows; the most is %.2f of a "
+                 "bound (%s)" % (verdict, result["pictures"], candidate["path"],
+                                 "no farther" if result["within"] else "farther", reference["path"], result["bounds"],
+                                 result["share"], result["worst"])]
+    for name, figure in result["figures"].items():
+        line = "- %s: %.4g" % (name, figure["reading"])
+        if figure["frames"]:
+            line += " at frame %d" % figure["frames"][0]
+        line += " (bound %g)" % figure["bound"]
+        if figure["outside"]:
+            line += ", above it at frames " + _spans(figure["outside"])
+        lines.append(line)
+    return "\n".join(lines)
+
+
 def _render(result):
+    if result.get("kind") == "video" and "units" in result:  # a fingerprint is printed as it is saved: no operation
+        return _product_fingerprint(result)
     operation = result.get("operation", "verification")
+    if operation == "product_compare":
+        return _product_compare(result)
+    if operation == "product_measure":
+        return _product_measure(result)
+    if operation == "product_replay":
+        from . import product_segments
+        return product_segments.said(result)
     if operation in {"reset_plan", "reset"}:
         def mib(value):
             return f"{value / 1048576:.1f} MiB"
@@ -849,6 +978,24 @@ def main(argv=None):
             from .token_count import count
 
             result = count(args.path)
+        elif args.command == "product-fingerprint":
+            from . import product_video
+
+            result = product_video.fingerprint(args.file)
+            if args.output:
+                product_video.save(result, args.output)
+        elif args.command == "product-compare":
+            from . import product_video
+
+            result = product_video.report(args.reference, args.candidate)
+        elif args.command == "product-measure":
+            from . import product_visual
+
+            result = product_visual.report(args.reference, args.candidate)
+        elif args.command == "product-replay":
+            from . import product_segments
+
+            result = product_segments.workspace(".", args.steps, args.timeout)
         elif args.command == "baseline":
             from .verification import capture_baseline
 
@@ -885,6 +1032,14 @@ def main(argv=None):
             return 0 if result["complete"] else 2
         if args.command == "count-tokens":
             return 0 if result["complete"] else 1  # 1: a subtotal, something could not be measured
+        if args.command == "product-fingerprint":
+            return 0
+        if args.command == "product-compare":
+            return 0 if result["equal"] else 1  # 1: the two are different films; an error is 2
+        if args.command == "product-measure":
+            return 0 if result["within"] and not _unpaired(result) else 1  # 1: outside the bounds; an error is 2
+        if args.command == "product-replay":
+            return 0 if result["ran"] == len(result["steps"]) else 1  # 1: a step did not run as recorded; an error is 2
         if args.command == "plan":
             return 0 if result["complete"] and result["status"] in {"planned", "rewrite_planned"} else 1
         if args.command == "scope-audit":

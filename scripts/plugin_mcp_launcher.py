@@ -12,7 +12,7 @@ import sys
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
-EXPECTED_VERSION = "1.0"
+EXPECTED_VERSION = "1.1"
 DISTRIBUTION = "nanolize"
 
 

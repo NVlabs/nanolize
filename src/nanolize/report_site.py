@@ -20,8 +20,10 @@ from .report_attribution import (EVIDENCE_CATEGORIES, check_attribution, evidenc
                                  side_status)
 from .records import digest
 from .repository import classify
+from . import product_contract, product_result
 from . import verification as checks_api
 from .workflow import _identity, _read_record
+from . import product_evidence
 
 
 METHODOLOGY = [
@@ -43,6 +45,55 @@ _NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_.<>]{0,199}\Z")
 MAX_LENT_CALLS = 200       # author calls a report lists one by one; its totals count every call
 MAX_MARKED_FUNCTIONS = 100  # functions over the mark for one function that a report names
 _SHA = re.compile(r"[a-fA-F0-9]{40,64}\Z")
+
+# What the report of a product job says beside its tables (the job is held to the renders its manifest
+# declares: job_tools.deliver puts the ``product`` block into its result, and the report is made from it).
+PRODUCT_METHODOLOGY = [
+    "A product job is held to the render commands its manifest declares, and to nothing else. Each command ran on the original and on the delivered code, each built in a fresh export of its commit, and the output files were compared as decoded pictures and sound, unit by unit.",
+    "Identical: the streams have the same structure, and every decoded video frame and audio unit is equal and has the same timing. Whether the output files are equal byte for byte is stated beside it and decides nothing.",
+    "Tolerance mode is entered by the job itself, when the original's own renders differ from each other. Within tolerance: structure and timing are equal, what the original renders alike every time is equal, and no frame or stretch of sound is farther from the nearest render of the original than the stated multiple of what the original's own renders differ by. Where a render passed within tolerance, the largest difference among the original's own renders and the largest of the delivered code's render from its nearest original are stated measure by measure: the two figures of one row are of one measure. The counts under the other headings are other measures and are no such pair.",
+    "Visual mode is what a manifest asks for unless it says \"accept\": \"exact\", and the job uses it where it can hold the film by the pictures its encoder reads. Within the bounds: structure, timing and sound are equal, every picture the encoder reads lies within fixed bounds of the original's picture, and the film is what the original's own encoder command makes of those pictures. The version of the bounds is stated. Where a render passed within the bounds, each figure the bounds are of is stated with the reading that used the largest share of its bound, that bound and the share. Where visual acceptance was asked and is not used, the report says why, and the film was held in exact or tolerance mode.",
+    "Every declared command decides the delivery: the commands the manifest declares, of the tier probe (the quick render made between steps) and of the tier full, and the hidden commands. A hidden command renders a value of the parameter space the manifest declares that the job drew when it froze the original and that no author saw. Of a hidden command only its id, how its comparison ended and whether the file bytes were equal are stated: its picture size, its counts, its output files and the seconds of its render could give the value away. The first sentence says how many hidden values the job was held to.",
+    "Code size counts frozen-tokenizer tokens by one ruler on both sides: the files of the units, every text file counted, and the files the delivery added. The need set is those files in the original, the part of it the job started from: the files a render of the original was seen to read or start. The delivered size is the same files in the delivered code and the new files, and the percent is the delivered size as a share of the need set. A product job has no other figure of its size. A unit's state is the job's own record of it; a reverted unit had files put back to the last candidate whose render matched.",
+    "Files left out are files of the original that no declared render read. The delivered code does not hold them, and this report says nothing of what else used them.",
+    "Only ids of commands and units, counts, statuses and paths below the tree are included. No reference digest or fingerprint, command line, environment value, absolute path or media is.",
+]
+PRODUCT_KINDS = ("video",)
+# How two renders were compared (the sealed contract's match): equal frames, within a tolerance the freeze measured on
+# the original, or visually, the pictures the encoder reads within fixed bounds of the original's.
+PRODUCT_MATCHES = ("exact", "tolerance", "visual")
+# The tiers of a declared command: the manifest's two, and the one of a command the job drew at its freeze.
+PRODUCT_HIDDEN = "hidden"
+PRODUCT_TIERS = ("probe", "full", PRODUCT_HIDDEN)
+# What is never said of a hidden command: each of these can give the value it renders away.
+PRODUCT_UNSAID_OF_HIDDEN = ("frames", "audio_units", "picture", "outputs", "seconds")
+# How a command's comparison ended (the ``product`` observation's statuses), and the ones a delivery passes with,
+# by its match: a render within tolerance passes in tolerance mode alone, and one within the bounds in visual mode alone.
+PRODUCT_RESULTS = ("identical", "within_tolerance", "within_bounds", "different", "not_built", "failed", "not_compared")
+PRODUCT_PASSED = {"exact": ("identical",), "tolerance": ("identical", "within_tolerance"),
+                  "visual": ("identical", "within_bounds")}
+PRODUCT_STATES = ("reduced", "changed", "unchanged", "reverted")
+PRODUCT_STATUSES = ("succeeded", "completed_with_gaps", "delivered_with_failures")
+MAX_NOT_HELD_SENTENCE = 400  # characters of one sentence of what a product delivery does not hold
+_COMMAND = re.compile(r"[a-z0-9][a-z0-9-]{0,39}\Z")  # a product command's id, as the manifest allows one
+_UNIT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\Z")
+_PICTURE = re.compile(r"[1-9][0-9]{0,5}x[1-9][0-9]{0,5}\Z")
+# What no sentence of a report may hold: a path that starts at a root, a home or a drive or that climbs out of
+# where it stands, a run of hexadecimal digits as long as a digest, a control character.
+_NOT_A_SENTENCE = re.compile(r"""(?:^|[\s"'(=`:\[{,<>])(?:/[\w.~-]|~[\w.-]*/|[A-Za-z]:[\\/]|\\\\)|\.\.[\\/]|[a-fA-F0-9]{40}|[\x00-\x1f\x7f]""")
+_FIELD = re.compile(r"[a-z][a-z0-9_]{0,39}\Z")  # the name of a number a job measured of a difference
+MAX_DIFFERENCE_NUMBERS = 16  # the numbers a report keeps of one side's measured differences
+# The measures a pass within tolerance was held to, each stated for both sides (the block's ``tolerance``): the mean
+# difference of a block of a frame and the largest step of one pixel, the root mean square and the peak of a
+# stretch of sound.
+PRODUCT_FIGURES = ("mean", "step", "rms", "peak")
+# The record of what a film is held to (the block's ``acceptance``), by the names of its keys, and the three numbers
+# a figure of a pass within the bounds has (under the block's ``visual``).
+PRODUCT_ACCEPTANCE = ("asked", "mode", "bounds", "at", "why")
+PRODUCT_VISUAL_NUMBERS = ("reading", "bound", "share")
+# The size of a product delivery, by one ruler on both sides (the units' files and the files the delivery added):
+# the tokens of the whole original, of the need set and of the delivered code, and the new files with their tokens.
+PRODUCT_SIZE = ("original_tokens", "need_tokens", "delivered_tokens", "new_files", "new_tokens")
 
 
 def _record(value):
@@ -257,8 +308,308 @@ def _runtime_history(value):
              **({"started": False} if entry.get("started") is False else {})} for entry in value]
 
 
+def _measure(value):
+    """A number that is no count (seconds, a mean difference): finite and not below zero, else None."""
+    return value if type(value) in (int, float) and 0 <= value < float("inf") else None
+
+
+def _named(value, pattern):
+    """Whether ``value`` is an id of the shape ``pattern`` allows. A run of hexadecimal digits as long as
+    a digest is no id, whatever the shape allows: a report never shows one in the place of a name."""
+    return isinstance(value, str) and bool(pattern.fullmatch(value)) and not _SHA.fullmatch(value)
+
+
+def _numbers(value):
+    """The numbers a product block gives of one side's measured differences (``original_jitter``, what
+    the original's own renders differ by; ``candidate_difference``, what the delivered code differs by):
+    a flat record of a field's name and a number, whatever fields the job measured. A name passes when
+    it is a field's name (lower-case letters, digits and underscores, and no digest), by name, the
+    first MAX_DIFFERENCE_NUMBERS of them; its number is None where the value is none. Nothing else of
+    the record passes. None for no record."""
+    if not isinstance(value, dict):
+        return None
+    names = sorted(name for name in value if _named(name, _FIELD))[:MAX_DIFFERENCE_NUMBERS]
+    return {name: _measure(value[name]) for name in names}
+
+
+def _tolerance(value, match, commands):
+    """What a pass within tolerance was held to (the block's ``tolerance``), by name and type: the
+    multiple of the original's own differences that was allowed (``factor``, a number above zero,
+    else None), how many commands passed within it (``commands``, a count, else None), and under
+    ``original`` and ``candidate`` the figures of PRODUCT_FIGURES that are numbers: the largest
+    difference among the original's own renders, and the largest of the delivered code's render
+    from its nearest original. A figure that is no number is absent, as one the comparison did not
+    measure is. Nothing else of the record passes: no other name, and nothing below a figure.
+
+    None for a block without the record, and wherever no tolerance was used: in exact mode, and in
+    tolerance mode where no command is within tolerance (``commands``: the report's rows). So a
+    report never states a tolerance's figures beside renders that are all identical, or in exact
+    mode."""
+    if match != "tolerance" or not isinstance(value, dict) or not any(row["status"] == "within_tolerance" for row in commands):
+        return None
+    factor = _measure(value.get("factor"))
+    sides = {}
+    for side in ("original", "candidate"):
+        found = value.get(side) if isinstance(value.get(side), dict) else {}
+        sides[side] = {name: found[name] for name in PRODUCT_FIGURES if _measure(found.get(name)) is not None}
+    return {"factor": factor if factor else None, "commands": _count(value.get("commands")), **sides}
+
+
+def _acceptance(value, match):
+    """What the film was held to (the block's ``acceptance``), by name and type: what the owner
+    asked (``asked``) and what the job did (``mode``), each ``visual`` or ``exact``; in the mode
+    ``visual`` the version of the bounds (``bounds``, a whole number from 1) and where they are
+    measured (``at``); and the code of why a visual acceptance that was asked is not used
+    (``why``). The five keys of PRODUCT_ACCEPTANCE are read by name and checked as the freeze
+    seals them (product_contract.acceptance): a record that lacks one of them, that says two
+    things, that holds a value of another type, or whose mode does not go with ``match`` is no
+    record. ``said`` is added: why the mode is not the one that was asked, in the words a result
+    says it in (product_contract.acceptance_words), and None where it is the one asked. Nothing
+    else of the record passes.
+
+    None for a block without the record and for one that cannot be read: a report then names no
+    mode but the match, and never a reason that no sealed record gave."""
+    if not isinstance(value, dict) or any(key not in value for key in PRODUCT_ACCEPTANCE):
+        return None
+    try:
+        record = product_contract.acceptance({"match": match, "acceptance": {key: value[key] for key in PRODUCT_ACCEPTANCE}})
+    except (ValueError, TypeError):  # (TypeError: a value in the place of a code that can be none, a list or an object)
+        return None
+    return {**record, "said": product_contract.acceptance_words(record)}
+
+
+def _visual(value, match, commands):
+    """What a pass within the bounds used of them (the block's ``visual``), by name and type: the
+    version of the bounds (``bounds``, a whole number from 1, else None), how many commands passed
+    within them (``commands``, a count, else None), the largest share of a bound that was used
+    (``share``, a number, else None: 0.37 is 37 percent) with the name of its figure (``worst``,
+    None unless it names a figure this record keeps), and under ``figures`` each figure of
+    product_result.VISUAL whose reading, bound and share are numbers (PRODUCT_VISUAL_NUMBERS), in
+    that order, with what the figure is in words (``what``: the second column of VISUAL, so that
+    a page holds no words of its own for a figure). A figure of another name, and one that is not
+    three numbers, is absent.
+
+    Where the record says them, two more things of a figure pass, and a record without them gives
+    the data it gave before they existed (no key is added):
+    - ``command``: the id of the command that figure's largest share was read in, only where it is
+      the id of a command of this report's rows that is not hidden; anything else (a hidden
+      command's id, an id of no row, a value that is no text) is None, so a page names no command
+      the record does not show. At the top level ``command`` is the command of ``worst`` by the
+      same rule, and None where ``worst`` names no figure.
+    - ``widened``: whether that bound is the wider one (product_visual.FACTOR times what the
+      original's own renders differ by, instead of the version's fixed bound), only where the
+      record holds True or False. Any other value is ABSENT, not False: False would say that the
+      bound is the version's own, which such a record does not say.
+    Nothing else of the record passes: no other name, and nothing else below a figure.
+
+    None for a block without the record, and wherever no bound was used: under a match that is
+    not visual, and in visual mode where no command is within the bounds (``commands``: the
+    report's rows). So a report never states a bound's figures beside renders that are all
+    identical, or in another mode."""
+    if match != "visual" or not isinstance(value, dict) or not any(row["status"] == "within_bounds" for row in commands):
+        return None
+    found = value.get("figures") if isinstance(value.get("figures"), dict) else {}
+    shown = {row["id"] for row in commands if row["tier"] != PRODUCT_HIDDEN}
+
+    def named(command):
+        return command if isinstance(command, str) and command in shown else None
+
+    figures = {}
+    for name, what in product_result.VISUAL:
+        entry = found.get(name) if isinstance(found.get(name), dict) else {}
+        numbers = {key: _measure(entry.get(key)) for key in PRODUCT_VISUAL_NUMBERS}
+        if None not in numbers.values():
+            figures[name] = {"what": what, **numbers}
+            if "command" in entry:
+                figures[name]["command"] = named(entry["command"])
+            if type(entry.get("widened")) is bool:
+                figures[name]["widened"] = entry["widened"]
+    bounds, worst = value.get("bounds"), value.get("worst")
+    worst = worst if isinstance(worst, str) and worst in figures else None
+    return {"bounds": bounds if type(bounds) is int and bounds >= 1 else None, "commands": _count(value.get("commands")),
+            "share": _measure(value.get("share")), "worst": worst,
+            **({"command": named(value["command"]) if worst else None} if "command" in value else {}),
+            "figures": figures}
+
+
+def _product(value, status):
+    """What a report shows of a product delivery (``value``: the ``product`` block of the delivery's
+    result, job_tools.deliver; ``status``: the delivery's): a whitelist, rebuilt key by key.
+
+    - ``kind``, ``match``, and for each declared command its id, tier and how its comparison ended, are
+      what the report's first sentence and its table are made of: one that is missing, unknown or no id
+      refuses the report (ValueError), so a row is never dropped and no verdict is guessed. So does a
+      delivery that says ``succeeded`` beside a declared command that did not pass in its mode: every
+      declared command decides, of the tiers ``probe`` and ``full`` and the hidden ones.
+    - Every number is copied where it is one (a count, seconds, a measured difference) and is None
+      otherwise: a page shows a dash for None, never zero. ``picture`` is WIDTHxHEIGHT or None; a unit's
+      ``state`` one of PRODUCT_STATES or None. ``original_jitter`` and ``candidate_difference`` are flat
+      records of numbers by field name (_numbers).
+    - Of a hidden command (tier ``hidden``) only its id, its tier, how its comparison ended and
+      whether the bytes were equal pass: its frames, audio units, picture size, output files and
+      seconds are None whatever the row holds (PRODUCT_UNSAID_OF_HIDDEN).
+    - ``hidden_values`` is how many hidden values the job was held to (a count, 0 where its space
+      left none to draw), which the first sentence says; None for a job without a space.
+    - ``tolerance`` is what a pass within tolerance was held to, by name and type (_tolerance), and
+      None wherever no tolerance was used.
+    - ``acceptance`` is the record of what the film was held to, by name and type, with ``said``:
+      why the mode is not the one that was asked, in words (_acceptance); None where the block
+      has no record that can be read.
+    - ``visual`` is what a pass within the bounds used of them, by name and type, each figure with
+      what it is in words (_visual), and None wherever no bound was used.
+    - ``size`` is the counts of the job's one ruler and nothing else (PRODUCT_SIZE): the tokens of
+      the whole original, of the need set and of the delivered code, and the files the delivery
+      added with their tokens. A product job has no size target and no split of its size into
+      source and configuration: no target, no word of one that was met or missed, no budget status
+      and no other number of a size reaches the report, whatever the block or the record holds.
+    - ``not_held`` is the delivery's own sentences. One that is no sentence a report may show (not text,
+      longer than MAX_NOT_HELD_SENTENCE, with a path that starts at a root, a home or a drive or that
+      climbs out of where it stands, with a run of hexadecimal digits as long as a digest, or with a
+      control character) refuses the report.
+    - ``left_out.by_directory`` maps directories below the tree ("." is its top) to counts; any other key
+      or value refuses the report.
+    - Nothing else is copied: no key this function does not name (a command's ``difference``, an argv,
+      an environment, a digest, a fingerprint) reaches the report."""
+    if not isinstance(value, dict) or value.get("kind") not in PRODUCT_KINDS or value.get("match") not in PRODUCT_MATCHES:
+        raise ValueError("A product report needs the product's kind and whether it was matched exactly, within tolerance or visually")
+    listed = value.get("commands")
+    if not isinstance(listed, list) or not listed:
+        raise ValueError("A product report needs the declared commands with how each comparison ended")
+    commands = []
+    for item in listed:
+        if (not isinstance(item, dict) or not _named(item.get("id"), _COMMAND)
+                or item["id"] in {row["id"] for row in commands}
+                or item.get("tier") not in PRODUCT_TIERS or item.get("status") not in PRODUCT_RESULTS):
+            raise ValueError("A product command needs an id of its own, a tier and a result that a report knows")
+        picture = item.get("picture")
+        row = {"id": item["id"], "tier": item["tier"], "status": item["status"],
+               "bytes_equal": item["bytes_equal"] if type(item.get("bytes_equal")) is bool else None,
+               "frames": _count(item.get("frames")), "audio_units": _count(item.get("audio_units")),
+               "seconds": _measure(item.get("seconds")),
+               "picture": picture if isinstance(picture, str) and _PICTURE.fullmatch(picture) else None,
+               "outputs": _count(item.get("outputs"))}
+        if row["tier"] == PRODUCT_HIDDEN:
+            row.update(dict.fromkeys(PRODUCT_UNSAID_OF_HIDDEN))
+        commands.append(row)
+    # Every declared command decides, whatever its tier: a probe and a hidden command as a full one.
+    if status == "succeeded" and any(row["status"] not in PRODUCT_PASSED[value["match"]] for row in commands):
+        raise ValueError("A product delivery cannot have succeeded beside a declared command that did not pass in its mode")
+    listed = value.get("units", [])
+    if not isinstance(listed, list):
+        raise ValueError("A product report's units are a list")
+    units = []
+    for item in listed:
+        if not isinstance(item, dict) or not _named(item.get("id"), _UNIT) or item["id"] in {row["id"] for row in units}:
+            raise ValueError("A product unit needs an id of its own")
+        units.append({"id": item["id"], "original_tokens": _count(item.get("original_tokens")), "tokens": _count(item.get("tokens")),
+                      "state": item["state"] if isinstance(item.get("state"), str) and item["state"] in PRODUCT_STATES else None,
+                      "reverted_files": _count(item.get("reverted_files"))})
+    size = value.get("size") if isinstance(value.get("size"), dict) else {}
+    sentences = value.get("not_held", [])
+    if not isinstance(sentences, list) or any(
+            not isinstance(text, str) or not text.strip() or len(text) > MAX_NOT_HELD_SENTENCE or _NOT_A_SENTENCE.search(text)
+            for text in sentences):
+        raise ValueError("What a product delivery does not hold is said in sentences without a path outside the tree or a digest")
+    left = value.get("left_out")
+    if left is not None:
+        directories = left.get("by_directory", {}) if isinstance(left, dict) else None
+        if (not isinstance(directories, dict)
+                or any(not _relative_path(name, allow_root=True) or _SHA.fullmatch(name) or _count(count) is None
+                       for name, count in directories.items())):
+            raise ValueError("The files a product delivery left out are counted by directories below the tree")
+        left = {"files": _count(left.get("files")), "by_directory": {name: directories[name] for name in sorted(directories)}}
+    return {"kind": value["kind"], "match": value["match"],
+            "acceptance": _acceptance(value.get("acceptance"), value["match"]), "commands": commands,
+            "hidden_values": _count(value.get("hidden_values")),
+            "original_jitter": _numbers(value.get("original_jitter")),
+            "candidate_difference": _numbers(value.get("candidate_difference")),
+            "tolerance": _tolerance(value.get("tolerance"), value["match"], commands),
+            "visual": _visual(value.get("visual"), value["match"], commands),
+            "units": units,
+            "size": {key: _count(size.get(key)) for key in PRODUCT_SIZE},
+            "not_held": list(sentences), "left_out": left}
+
+
+def _product_report(root, record, product, codes):
+    """The report of a product job, its public plan and no public verification: such a job has no
+    checks, no behavior comparison and no capability mapping, so its report is made from what its
+    delivery says (``product``, through _product) and is bound to the delivered commit by itself.
+
+    ``record`` is the little a delivery hands over in the place of a verification:
+    - ``plan`` (required): the job's capability plan, for the page and for what the candidate's
+      inventory is held to;
+    - ``status`` (required): the delivery's status, one of PRODUCT_STATUSES;
+    - ``candidate_git_head`` (required): the commit that is delivered. The tree at ``root`` must be at it;
+    - ``repository_id``, ``candidate_source_sha256``, ``candidate_contract_sha256`` (each optional): what
+      the delivery's evidence was bound to. One that is given must be the tree's;
+    - product_evidence.KEY (optional): what the delivery gathered of the renders that were compared at
+      their pictures (product_evidence.gathered).
+    Nothing else of it is read. ``codes``: the job's runtime history, already reduced (_runtime_history).
+
+    Beside what _product passes of the block the report holds, each only where it is on record
+    (product_evidence.beside): ``evidence``, the worst frames of the renders that were compared at
+    their pictures, with the paths in the report's site of the pictures it shows; ``coverage``, the
+    lines of the original that never ran; ``passages``, the passages the units repeat. What the
+    report says beside its tables then has a paragraph for each, and says that frames of the film
+    are included where pictures are (product_evidence.methodology). A delivery without any of them
+    has the report it always had."""
+    status = record.get("status")
+    if not isinstance(status, str) or status not in PRODUCT_STATUSES:
+        raise ValueError("A product report needs the status of its delivery")
+    shown = _product(product, status)
+    beside = product_evidence.beside(product, record.get(product_evidence.KEY))
+    shown.update(beside)
+    plan = record.get("plan")
+    if not isinstance(plan, dict) or plan.get("operation") != "capability_plan":
+        raise ValueError("A product report needs the capability plan of its job")
+    identity = _identity(root, plan)
+    if not identity["complete"]:
+        raise ValueError("Cannot bind a report to an incomplete source inventory")
+    if record.get("candidate_git_head") != identity["git_head"]:
+        raise ValueError("The product delivery belongs to a different candidate Git revision")
+    for key in ("repository_id", "candidate_source_sha256", "candidate_contract_sha256"):
+        if key in record and record[key] != identity[key]:
+            raise ValueError("The product delivery belongs to different candidate code: " + key)
+    from .code_size import carried_tokens
+    public_plan = _public_plan(plan, carried_tokens(root, plan.get("size_measurement")))
+    body = {
+        "schema_version": 1, "operation": "nanolize_report",
+        "binding": {
+            "original_git_head": plan.get("git_head") if isinstance(plan.get("git_head"), str) and _SHA.fullmatch(plan["git_head"]) else None,
+            "candidate_git_head": identity["git_head"],
+            "candidate_source_sha256": identity["candidate_source_sha256"],
+            "candidate_contract_sha256": identity["candidate_contract_sha256"],
+            "plan_sha256": digest(plan),
+        },
+        "summary": {"mode": "product", "status": status, "commands": len(shown["commands"]), "units": len(shown["units"]),
+                    # The nanolize codes the job ran on before the one that delivered it (a job taken onto other code).
+                    **({"runtime_history": codes} if codes else {})},
+        "product": shown, "nodes": [], "methodology": product_evidence.methodology(PRODUCT_METHODOLOGY, beside),
+    }
+    return {**body, "report_id": "nrs_" + digest(body)}, public_plan, None
+
+
+def _product_evidence(data):
+    """evidence.json of a product report: the public record of the delivery that the page is made from."""
+    return {"schema_version": 1, "operation": "product_evidence", "report_id": data["report_id"],
+            "status": data["summary"]["status"], "product": data["product"]}
+
+
+def _product_metrics(writer, product):
+    """metrics.csv of a product report: one row for each declared command, then one for each unit. A
+    number the delivery does not hold is an empty cell, never zero."""
+    writer.writerow(["kind", "id", "tier", "result", "bytes_equal", "frames", "audio_units", "seconds", "picture", "outputs",
+                     "original_tokens", "tokens", "state", "reverted_files"])
+    for row in product["commands"]:
+        writer.writerow(["command", row["id"], row["tier"], row["status"],
+                         *[row[key] for key in ("bytes_equal", "frames", "audio_units", "seconds", "picture", "outputs")],
+                         None, None, None, None])
+    for row in product["units"]:
+        writer.writerow(["unit", row["id"], *[None] * 8, row["original_tokens"], row["tokens"], row["state"], row["reverted_files"]])
+
+
 def _build(path, verification, installation=None, mapping=None, source_reference=None, quality=None, left_out=None,
-           assertion_values=None, draft=None, structure_index=None):
+           assertion_values=None, draft=None, structure_index=None, product=None):
     """The report, its public plan and public verification, from one reading of the candidate.
 
     The candidate is read once after the binding check: the job owns its worktree and nothing else
@@ -292,13 +643,28 @@ def _build(path, verification, installation=None, mapping=None, source_reference
     ``verification["runtime_history"]`` (the codes a job ran on before the one that delivered it, of
     a job its owner took onto other nanolize code) becomes ``summary.runtime_history``; the page
     has no line for it.
+
+    ``product`` (the ``product`` block of a product job's delivery result, job_tools.deliver) makes
+    the report of a product job, which has no verification: ``verification`` is then the little
+    record _product_report reads (the job's plan, the delivery's status and the delivered commit),
+    the report holds what _product passes of the block and no node, and there is no public
+    verification (None). The block may also come inside that record, under its key ``product``, which
+    is how a delivery that goes through execution._deliver_report_site hands it over; given both ways
+    it is refused. No other argument is read for such a report. Without a block, in either place, the
+    report is the one it always was.
     """
     root = Path(path).expanduser().resolve(strict=True)
     verification = _record(verification)
+    if "product" in verification:
+        if product is not None:
+            raise ValueError("A product block is given once: as the argument or in the record, not both")
+        product = verification.pop("product")
     # What a delivery says beside the verification is taken out before the report binds itself to the
     # verification: the binding is of the record the job keeps, with this beside it or without.
     drift = _scope_drift(verification.pop("scope_drift", None))
     codes = _runtime_history(verification.pop("runtime_history", None))
+    if product is not None:
+        return _product_report(root, verification, product, codes)
     from .knowledge import earlier_version
     earlier = earlier_version(verification.get("plan"), evidence=verification.get("rewrite_evidence"))
     if earlier:
@@ -586,15 +952,32 @@ def _code_only(quality):
 
 
 def build_report_data(path, verification, installation=None, mapping=None, source_reference=None, quality=None,
-                      left_out=None, assertion_values=None, draft=None, structure_index=None):
-    """Return a public summary bound to the current candidate; run no target code."""
+                      left_out=None, assertion_values=None, draft=None, structure_index=None, product=None):
+    """Return a public summary bound to the current candidate; run no target code.
+
+    ``product``: the ``product`` block of a product job's delivery, with which ``verification`` is the
+    little record such a delivery has (_product_report) and the summary is a product job's (_build)."""
     return _build(path, verification, installation, mapping, source_reference, quality, left_out, assertion_values,
-                  draft, structure_index)[0]
+                  draft, structure_index, product)[0]
 
 
 def write_report_site(path, verification, output_dir, installation=None, mapping=None, source_reference=None, quality=None,
-                      left_out=None, assertion_values=None, draft=None, structure_index=None):
-    """Create a new immutable static report directory, with no hosting side effect."""
+                      left_out=None, assertion_values=None, draft=None, structure_index=None, product=None):
+    """Create a new immutable static report directory, with no hosting side effect.
+
+    ``product`` as for build_report_data. The site of a product job has the same four files and the
+    same manifest: its evidence.json is the delivery's public record (_product_evidence) and its
+    metrics.csv lists the commands and the units (_product_metrics). Where its report names pictures
+    of frames (a job compared at its pictures), the site holds them too, in folders under
+    ``evidence/``, and the manifest lists them with the other files (product_evidence.place: copies
+    of the pictures the comparison left in the job, which stay where they are). Such a site is the
+    job's own and is never published: of the record product_evidence.published makes, the same
+    call writes the copy for publication, which names no picture and holds none.
+
+    The manifest and the receipt say under ``public_safe`` whether the site may be published: false
+    for a site that holds a picture of a frame (a file below report_publication.PICTURES), true for
+    every other one, the copy for publication among them."""
+    from .report_publication import PICTURES
     from .viewer import write_capability_view
 
     root = Path(path).expanduser().resolve(strict=True)
@@ -605,32 +988,41 @@ def write_report_site(path, verification, output_dir, installation=None, mapping
     if destination.exists() or destination.is_symlink():
         raise FileExistsError("Refusing to overwrite an existing report directory")
     data, plan, public_verification = _build(root, verification, installation, mapping, source_reference, quality,
-                                             left_out, assertion_values, draft, structure_index)
+                                             left_out, assertion_values, draft, structure_index, product)
+    made_of_product = "product" in data
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.mkdir()
     try:
         index = destination / "index.html"
         write_capability_view(plan, index, public_verification, report=data)
-        for name, value in [("data.json", data), ("evidence.json", public_verification)]:
+        for name, value in [("data.json", data),
+                            ("evidence.json", _product_evidence(data) if made_of_product else public_verification)]:
             (destination / name).write_text(json.dumps(value, ensure_ascii=False, allow_nan=False, indent=2) + "\n", encoding="utf-8")
         with (destination / "metrics.csv").open("w", newline="", encoding="utf-8") as handle:
             writer = csv.writer(handle)
-            writer.writerow(["capability_id", "before_lines", "after_lines", "reduction_percent", "mapping_status", "validation_status", "executed",
-                             "evidence_category", "direct_checks", "related_checks",
-                             "direct_checks_passed", "direct_checks_failed", "direct_checks_inconclusive",
-                             "related_checks_passed", "related_checks_failed", "related_checks_inconclusive", "evidence_coverage",
-                             "before_source_tokens", "after_source_tokens", "source_token_reduction_percent"])
-            for node in data["nodes"]:
-                loc, validation = node["loc"], node["validation"]
-                evidence = validation["evidence"]
-                writer.writerow([node["id"], loc["before"], loc["after"], loc["reduction_percent"], loc["mapping_status"], validation["status"], validation["executed"],
-                                 evidence["category"], evidence["direct"]["total"], evidence["related"]["total"],
-                                 *[evidence[scope][result] for scope in ("direct", "related") for result in ("passed", "failed", "inconclusive")],
-                                 evidence["coverage"], *[node.get("tokens", {}).get(key) for key in ("before", "after", "reduction_percent")]])
-        manifest = {"schema_version": 1, "operation": "report_site", "public_safe": True,
-                    "report_id": data["report_id"],
-                    "files": [{"path": item.name, "sha256": hashlib.sha256(item.read_bytes()).hexdigest()}
-                              for item in sorted(destination.iterdir())]}
+            if made_of_product:
+                _product_metrics(writer, data["product"])
+            else:
+                writer.writerow(["capability_id", "before_lines", "after_lines", "reduction_percent", "mapping_status", "validation_status", "executed",
+                                 "evidence_category", "direct_checks", "related_checks",
+                                 "direct_checks_passed", "direct_checks_failed", "direct_checks_inconclusive",
+                                 "related_checks_passed", "related_checks_failed", "related_checks_inconclusive", "evidence_coverage",
+                                 "before_source_tokens", "after_source_tokens", "source_token_reduction_percent"])
+                for node in data["nodes"]:
+                    loc, validation = node["loc"], node["validation"]
+                    evidence = validation["evidence"]
+                    writer.writerow([node["id"], loc["before"], loc["after"], loc["reduction_percent"], loc["mapping_status"], validation["status"], validation["executed"],
+                                     evidence["category"], evidence["direct"]["total"], evidence["related"]["total"],
+                                     *[evidence[scope][result] for scope in ("direct", "related") for result in ("passed", "failed", "inconclusive")],
+                                     evidence["coverage"], *[node.get("tokens", {}).get(key) for key in ("before", "after", "reduction_percent")]])
+        if made_of_product and data["product"].get("evidence"):
+            product_evidence.place(data["product"]["evidence"], _record(verification).get(product_evidence.KEY), destination)
+        files = [{"path": item.relative_to(destination).as_posix(), "sha256": hashlib.sha256(item.read_bytes()).hexdigest()}
+                 for item in sorted(destination.rglob("*")) if item.is_file()]
+        # A site that holds a picture of a frame of a film is the job's own and is not published: it says so.
+        public_safe = not any(item["path"].startswith(PICTURES) for item in files)
+        manifest = {"schema_version": 1, "operation": "report_site", "public_safe": public_safe,
+                    "report_id": data["report_id"], "files": files}
         manifest_path = destination / "nanolize-report-site.json"
         manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     except Exception:
@@ -638,4 +1030,4 @@ def write_report_site(path, verification, output_dir, installation=None, mapping
         raise
     return {"schema_version": 1, "operation": "report_site", "status": "generated",
             "directory": str(destination), "site_dir": str(destination), "index_path": str(index),
-            "manifest_path": str(manifest_path), "report_id": data["report_id"], "public_safe": True}
+            "manifest_path": str(manifest_path), "report_id": data["report_id"], "public_safe": public_safe}

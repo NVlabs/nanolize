@@ -27,8 +27,8 @@ class OperationContractTests(unittest.TestCase):
         self.assertEqual(identity["compatibility"], "unknown")
         # One fewer since no tool writes test facts; one more since the structure index has a tool that installs
         # its indexer and a tool that builds the index, where Graphify had the installing one alone; one more
-        # for the finder of a project's performance claims.
-        self.assertEqual(identity["operation_count"], 51)
+        # for the finder of a project's performance claims; one more for the trial of a product run.
+        self.assertEqual(identity["operation_count"], 52)
         self.assertEqual(operation_identity(digest)["compatibility"], "aligned")
         self.assertEqual(operation_identity("0" * 64)["compatibility"], "mismatch")
         for value in (None, "", "0" * 64, {"digest": digest}):

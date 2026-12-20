@@ -34,7 +34,7 @@ import test_auto_repair as repair
 import test_execution as fixture
 import test_execution_installation as installation
 import test_pair_jobs as pairs
-from nanolize import execution, execution_server, job_tools, mcp_server, modes, runner_trial
+from nanolize import execution, execution_server, job_tools, mcp_server, modes, run_flow, runner_trial
 from nanolize import rewrite_stages as stages
 from nanolize.cli import main
 from nanolize.job_tools import decide, read_state
@@ -49,7 +49,8 @@ SUCCEEDED = ("Selected checks and installation passed. Code size is reported sep
 class ToolTests(unittest.TestCase):
     def test_no_job_tool_prepares_measures_or_tries_a_task(self):
         registered = [spec.name for spec in job_tools.tools()]
-        self.assertEqual(len(registered), 40)
+        # The tools of a job that is held to the video it renders are counted apart: they are that job's alone.
+        self.assertEqual(len([name for name in registered if name not in run_flow.PRODUCT_TOOLS]), 40)
         for name in TASK_TOOLS:
             self.assertNotIn(name, registered)
             self.assertIsNone(job_tools.lookup(name))

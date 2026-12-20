@@ -695,6 +695,95 @@ def export_verification_bundle(path, baseline_path, output):
                         destination.name, "--sha256", pinned, "--allow-execution"]}
 
 
+PRODUCT_REVISION = "nanolize-product-contract-v1"  # what a product job's bundle states (export_product_bundle)
+
+
+def export_product_bundle(plan, contract, output):
+    """Export the sealed contract of a product job (job_tools.product) as a bundle: what a candidate
+    of the job is held to, for whoever renders the product again elsewhere.
+
+    It states the product block, what the job holds its film to (``acceptance``: what the block
+    asks, the mode, and in the mode visual the version of the bounds and where they are measured;
+    absent for a contract that was sealed without the record), how renders are compared
+    (``match``), for each command its tier
+    and for each of its outputs the digest of the reference's fingerprint (every render's, where
+    the original's own renders differ), its frames, sound units, picture and size, how many renders
+    and segments the reference has; the kind of node the reference was rendered on with the
+    instruction sets of its processor, the decoder's version, whether the renders were traced; how
+    many files of the original the renders read and the digest of their names; and in tolerance
+    mode the numbers of the original's own differences; and, of a job that holds its candidates
+    to hidden values of the block's space, how many values and the commitment to them (never a
+    value, a reference or a path of one). It holds no media, no fingerprint's
+    frames, no path of this machine and no value of the block's environment: of each variable its
+    name and the digest of its value (``withheld`` says so), as a bundle of checks states an
+    environment. A block that names an absolute path in a command is refused (ValueError), as a
+    check that names one is.
+
+    Returns the receipt: {"operation", "status": "exported", "bundle_path", "bundle_sha256",
+    "baseline_id": None, "verifier_revision", "withheld"}. ``baseline_id`` is None: no baseline of
+    checks stands behind this bundle."""
+    root = Path(plan["root"])
+    withheld = []
+
+    def stated(env):
+        if env:
+            withheld.append("product.env values")
+        return {name: {"sha256": hashlib.sha256(value.encode("utf-8")).hexdigest()} for name, value in sorted((env or {}).items())}
+
+    def portable(entry):
+        return {**{key: copy.deepcopy(value) for key, value in entry.items() if key != "env"},
+                **({"env": stated(entry["env"])} if entry.get("env") else {})}
+
+    from . import product_contract  # read here: the module of the block is asked for by a product job alone
+    block = contract["block"]
+    product = {
+        "block": {**{key: copy.deepcopy(value) for key, value in block.items() if key not in ("env", "build", "commands")},
+                  **({"env": stated(block["env"])} if block.get("env") else {}),
+                  "build": [portable(step) for step in block.get("build") or ()],
+                  "commands": [portable(command) for command in block["commands"]]},
+        "match": contract["match"],
+        # Checked as it is read (product_contract.acceptance): a record that does not go with the match is not stated.
+        **({"acceptance": product_contract.acceptance(contract)} if "acceptance" in contract else {}),
+        "commands": {name: {"tier": entry["tier"], "renders": entry["reference"].get("renders"),
+                            "segments": entry["reference"].get("segments"),
+                            "outputs": {path: {key: found[key] for key in ("digest", "digests", "frames", "audio_units", "picture",
+                                                                           "bytes", "bytes_equal", "envelope_sha256") if key in found}
+                                        for path, found in (entry["reference"].get("outputs") or {}).items()}}
+                     for name, entry in contract["commands"].items() if entry.get("reference")},
+        "environment": {"node": copy.deepcopy(contract.get("node")), "tools": copy.deepcopy(contract.get("tools")),
+                        "trace": contract.get("trace")},
+        "need": {"files": len(contract.get("need") or ()), "sha256": digest(sorted(contract.get("need") or ())),
+                 "from": contract.get("need_from"),
+                 **({"wide_files": len(contract["need_wide"]), "wide_sha256": digest(sorted(contract["need_wide"]))}
+                    if isinstance(contract.get("need_wide"), list) else {})},
+        **({"jitter": copy.deepcopy(contract["jitter"])} if contract.get("jitter") else {}),
+        # That the job was held to hidden values of the block's space: how many, and the commitment to them.
+        **({"hidden": {key: (contract["hidden"].get("space") or {}).get(key) for key in ("samples", "commitment")}}
+           if isinstance(contract.get("hidden"), dict) else {}),
+    }
+    for name in product["commands"]:
+        for path in product["commands"][name]["outputs"]:
+            _relative(path)
+    _safe_metadata(product, root, "product")
+    payload = core.seal({
+        "schema_version": SCHEMA_VERSION, "operation": "product_bundle", "verifier_revision": PRODUCT_REVISION,
+        "producer_version": __version__, "original_plan_sha256": digest(plan),
+        "original_commit": (contract.get("original") or {}).get("commit"), "product": product,
+        "limitations": ["Pin bundle_sha256 independently in CI; this is not a signed attestation.",
+                        "A render on another kind of node, or decoded by another version or build of the decoder, is not comparable.",
+                        "Only the declared commands' outputs are covered; nothing else the code does is held."]})
+    encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False).encode("utf-8")
+    if len(encoded) + 1 > core.MAX_BASELINE_BYTES:
+        raise ValueError("Verification bundle exceeds the 32 MiB portable record limit")
+    destination = Path(output).expanduser().absolute()
+    if destination.suffix.lower() != ".json":
+        raise ValueError("Verification bundle output must have a .json extension")
+    core._write_json(destination, payload)
+    return {"operation": "product_bundle_export", "status": "exported", "bundle_path": str(destination),
+            "bundle_sha256": payload["integrity"]["digest"], "baseline_id": None, "verifier_revision": PRODUCT_REVISION,
+            "withheld": sorted(set(withheld))}
+
+
 def _machinery(original):
     """What the original's own production files reach for of the machinery that judges them, as its baseline
     observed it (verification.machinery_reach): kinds and words of closed lists, which hold no path. A bundle

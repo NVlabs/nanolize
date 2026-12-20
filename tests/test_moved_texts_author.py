@@ -63,8 +63,11 @@ class RejectionWordsTests(unittest.TestCase):
     }
 
     def test_every_category_has_the_words_it_had_in_the_order_it_had(self):
-        self.assertEqual(list(rewrite.REJECTIONS), list(self.REJECTIONS))
-        self.assertEqual({category: rewrite.rejection_words(category) for category in rewrite.REJECTIONS}, self.REJECTIONS)
+        # (Behind them stand the refusals of a product job alone, which were entries from their first day and are
+        # no words that moved: nanolize.product_drafts, tests/test_product_authoring.py.)
+        from nanolize import product_drafts
+        self.assertEqual(list(rewrite.REJECTIONS), [*self.REJECTIONS, *product_drafts.REASONS])
+        self.assertEqual({category: rewrite.rejection_words(category) for category in self.REJECTIONS}, self.REJECTIONS)
         with self.assertRaises(KeyError):
             rewrite.rejection_words("no_such_category")
 

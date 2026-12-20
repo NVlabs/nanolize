@@ -43,12 +43,12 @@ class DistributionTests(unittest.TestCase):
                  ".codex-plugin/plugin.json": '{"version":"1.0.0"}',
                  ".codex-plugin/mcp.json": '{"mcpServers":{}}',
                  ".claude-plugin/plugin.json": '{"version":"1.0.0"}',
-                 "skills/simplify-code/SKILL.md": "# Public skill\n",
+                 "src/skills/simplify-code/SKILL.md": "# Public skill\n",
                  "scripts/plugin_mcp_launcher.py": "# matching launcher\n",
                  "LICENSE": "MIT\n", "README.md": "# Public installation\n",
                  "docs/reliable-workflows.md": "# Public workflow reference\n",
                  "docs/private-log.json": "Do not package arbitrary documentation state\n",
-                 "examples/capability_project/capabilities.json": "{}\n",
+                 "docs/examples/capability_project/capabilities.json": "{}\n",
                  ".nanolize/private.json": "Do not package local state\n",
                  "src/private.py": "Do not package development tree\n"}
         for name, data in files.items():
@@ -68,10 +68,10 @@ class DistributionTests(unittest.TestCase):
         self.assertIn(".pi/extensions/nanolize.ts", names)
         self.assertIn(".codex-plugin/plugin.json", names)
         self.assertIn(".claude-plugin/plugin.json", names)
-        self.assertIn("skills/simplify-code/SKILL.md", names)
+        self.assertIn("src/skills/simplify-code/SKILL.md", names)
         self.assertIn("scripts/plugin_mcp_launcher.py", names)
         self.assertIn("docs/reliable-workflows.md", names)
-        self.assertIn("examples/capability_project/capabilities.json", names)
+        self.assertIn("docs/examples/capability_project/capabilities.json", names)
         self.assertNotIn("docs/private-log.json", names)
         self.assertNotIn(".nanolize/private.json", names)
         self.assertNotIn("src/private.py", names)
@@ -167,8 +167,8 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(environment["PYTHONNOUSERSITE"], "1")
         # 47 until the structure index: its installer, its build and the bind took the place of two tools; one
         # more for the finder of a project's performance claims, and one for the tool that opens an input branch
-        # for what nanolize commits before a job (open_input_branch).
-        self.assertEqual(len(probe.EXPECTED_TOOLS), 51)
+        # for what nanolize commits before a job (open_input_branch), and one for the trial of a product run.
+        self.assertEqual(len(probe.EXPECTED_TOOLS), 52)
         self.assertIn("open_input_branch", probe.EXPECTED_TOOLS)
         self.assertLessEqual({"prepare_codegraph", "build_code_index", "bind_understanding"}, probe.EXPECTED_TOOLS)
         self.assertFalse({"prepare_graphify", "import_understanding"} & probe.EXPECTED_TOOLS)
@@ -187,11 +187,11 @@ class DistributionTests(unittest.TestCase):
         missing = [name for name in builder.PLUGIN_FILES if not (root / name).is_file()]
         self.assertEqual(missing, [])
         # What the installed plugin is probed for is in it.
-        references = re.findall(r'"((?:docs|scripts|examples|skills)/[^"]+)"',
+        references = re.findall(r'"((?:docs|scripts|examples|src/skills)/[^"]+)"',
                                 (root / "scripts" / "distribution_probe.py").read_text())
         self.assertIn("docs/structure-index.md", references)
         for name in references:
-            self.assertTrue(name in builder.PLUGIN_FILES or name.startswith("skills/"), name)
+            self.assertTrue(name in builder.PLUGIN_FILES or name.startswith("src/skills/"), name)
             self.assertTrue((root / name).is_file(), name)
 
     def test_the_plugin_names_the_structure_index_and_holds_the_sample_project_whole(self):
@@ -204,15 +204,15 @@ class DistributionTests(unittest.TestCase):
             self.assertNotIn("understanding_graphs", name)
         # The two understanding demos copy the sample project and load its recorded index, its manifest
         # and its delivery checks: the plugin holds every one of those files, and nothing a run left there.
-        sample = root / "examples" / "structure_index"
+        sample = root / "docs" / "examples" / "structure_index"
         files = {path.relative_to(root).as_posix() for path in sample.rglob("*")
                  if path.is_file() and "__pycache__" not in path.parts}
-        self.assertEqual({name for name in builder.PLUGIN_FILES if name.startswith("examples/structure_index/")}, files)
-        for demo in ("examples/run_understanding_demo.py", "examples/run_understanding_delivery_demo.py"):
+        self.assertEqual({name for name in builder.PLUGIN_FILES if name.startswith("docs/examples/structure_index/")}, files)
+        for demo in ("docs/examples/run_understanding_demo.py", "docs/examples/run_understanding_delivery_demo.py"):
             self.assertIn(demo, builder.PLUGIN_FILES)
         # A source distribution takes the examples by suffix: the sample project's other languages too.
         [examples] = [line.split()[2:] for line in (root / "MANIFEST.in").read_text().splitlines()
-                      if line.startswith("recursive-include examples ")]
+                      if line.startswith("recursive-include docs ")]
         self.assertEqual([name for name in sorted(files) if "*" + Path(name).suffix not in examples], [])
 
     def test_the_built_wheel_is_checked_for_the_tokenizer_vocabulary_by_an_independent_digest(self):

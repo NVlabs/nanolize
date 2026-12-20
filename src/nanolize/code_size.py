@@ -49,6 +49,13 @@ DOCUMENT_NAMES = {"readme", "license", "licence", "copying", "notice", "changelo
 # the tokens of the source, and no author can make it smaller.
 FREE_CATEGORIES = {"test", "documentation", "launcher_configuration", "binary_asset", "carried", "tool_file",
                    "verifier_configuration"}
+# The measurement of the original of a product manifest (product_contract) says so under ``edition``: it counts
+# the files the manifest's capabilities own as source, whatever their names (what the product's renders read: a
+# header of any suffix, a shader, a build file, a table), leaves its carried files out as every measurement does,
+# and holds every other file of the tree as ``outside``: no part of the edition, neither counted nor asked to
+# be measurable, since no candidate holds it. Such a file is not free: one that a candidate holds all the same
+# counts there like any file an author adds. A measurement without the key is what it always was.
+EDITION, PRODUCT_EDITION, OUTSIDE = "edition", "product", "outside"
 CARRY_SHARE = 0.2  # a file holding this share of the measured tokens is worth carrying (carry_candidates)
 # Suffixes of images, fonts, design files, media and compiled objects. On an original such a file
 # is left out when it is not text and counted as configuration when it is (an old Illustrator or
@@ -204,10 +211,46 @@ def _count(value):
     return type(value) is int and value >= 0
 
 
+def reads_as_text(path):
+    """Whether the file at ``path`` is text as a measurement reads one (measure_code_size): UTF-8
+    without a NUL, and for a Python file what its own encoding line says. Reading ends at the first
+    block that says no, so a film is not read whole to learn that it is none. A file that cannot
+    be read is no text."""
+    path = Path(path)
+    try:
+        with path.open("rb") as stream:
+            if path.suffix.lower() in {".py", ".pyi"}:
+                data = stream.read()
+                return "\0" not in data.decode(tokenize.detect_encoding(io.BytesIO(data).readline)[0])
+            decoder = codecs.getincrementaldecoder("utf-8")("strict")
+            while True:
+                block = stream.read(1024 * 1024)
+                if b"\0" in block:
+                    return False
+                decoder.decode(block, not block)
+                if not block:
+                    return True
+    except (OSError, UnicodeError, SyntaxError, LookupError):
+        return False
+
+
+def owned_files(measurement):
+    """The files a product manifest's units own, as the measurement of its original holds them,
+    sorted: the files it counted and those it could not measure (in such a measurement only an
+    owned file is ``unmeasured``: every other is carried or outside). It is what the measurement
+    has to be given again to measure the same tree the same way (measure_code_size ``owned``),
+    complete or not. None for every other measurement."""
+    if not isinstance(measurement, dict) or measurement.get(EDITION) != PRODUCT_EDITION:
+        return None
+    return sorted({*(measurement.get("inventory") or ()),
+                   *(name for name, entry in (measurement.get("excluded_files") or {}).items()
+                     if entry.get("category") == "unmeasured")})
+
+
 def validate_measurement(value, *, snapshot=None):
     if (not isinstance(value, dict) or value.get("schema_version") != 1
             or value.get("metric") != "tokens" or value.get("tokenizer") != TOKENIZER
-            or type(value.get("complete")) is not bool
+            or type(value.get("complete")) is not bool or value.get(EDITION, PRODUCT_EDITION) != PRODUCT_EDITION
             or not isinstance(value.get("inventory"), dict) or not isinstance(value.get("excluded_files"), dict)
             or not isinstance(value.get("warnings"), list)):
         raise ValueError("Missing or changed frozen source/configuration token policy")
@@ -227,10 +270,14 @@ def validate_measurement(value, *, snapshot=None):
         raise ValueError("Token inventory totals do not match frozen file observations")
     if value["complete"] and value["warnings"]:
         raise ValueError("Incomplete token observations cannot claim completeness")
+    product = value.get(EDITION) == PRODUCT_EDITION
+    if product and totals["configuration"]:
+        raise ValueError("Invalid token inventory path/category")  # what such a measurement counts is source
     for name, entry in value["excluded_files"].items():
         path = Path(name)
         if (path.is_absolute() or ".." in path.parts or not path.parts
-                or entry.get("category") not in FREE_CATEGORIES | {"unmeasured"}
+                or entry.get("category") not in ({"carried", "unmeasured", OUTSIDE} if product
+                                                 else FREE_CATEGORIES | {"unmeasured"})
                 or not _count(entry.get("bytes")) or not isinstance(entry.get("sha256"), str)
                 or not re.fullmatch(r"[0-9a-f]{64}", entry["sha256"])
                 or entry["category"] == "unmeasured" and value["complete"]):
@@ -246,11 +293,12 @@ def validate_measurement(value, *, snapshot=None):
         declared = declared_ecosystems(snapshot["files"])
         for name, entry in value["excluded_files"].items():
             # ``carried`` is the owner's choice (the manifest's carry list), not a property of the file.
-            if entry["category"] not in {"unmeasured", "carried"} and entry["category"] != _category(
+            # And in a product manifest's measurement what is counted is the manifest's choice too (see EDITION).
+            if not product and entry["category"] not in {"unmeasured", "carried"} and entry["category"] != _category(
                     name, snapshot, None, declared):
                 raise ValueError("Token inventory changes the frozen file classification")
         for name, entry in value["inventory"].items():
-            expected = "source" if is_source(name, snapshot["files"].get(name)) else "configuration"
+            expected = "source" if product or is_source(name, snapshot["files"].get(name)) else "configuration"
             if entry["category"] != expected:
                 raise ValueError("Token inventory changes source/configuration classification")
         if value["complete"] and stops_every_reader(snapshot):
@@ -405,7 +453,7 @@ def carry_candidates(measurement, share=CARRY_SHARE):
     return sorted(found, key=lambda item: (-item["bytes"], item["path"]))
 
 
-def measure_code_size(path, *, snapshot=None, original=None, carried=None):
+def measure_code_size(path, *, snapshot=None, original=None, carried=None, owned=None):
     """Measure source plus all non-document text resources with one fixed policy.
 
     Candidate calls pass ``original`` to exclude only unchanged frozen tests,
@@ -414,6 +462,10 @@ def measure_code_size(path, *, snapshot=None, original=None, carried=None):
     counted regardless of its filename; unsupported new binary resources make the count incomplete.
     ``carried`` (measuring an original) names the files its owner has carried into every candidate:
     they are recorded as such and neither read nor counted, whatever they hold.
+    ``owned`` (measuring the original of a product manifest; see EDITION): the files its capabilities
+    own. Each is read as text and counted as source whatever its name, one that is no text is
+    unmeasured like any counted file that is none, and every other file that is not carried is
+    ``outside`` the edition: recorded, not read. None for every other original.
 
     A file that the snapshot only hashed (one that is neither source, a test nor a dependency
     file, which counts nothing against the snapshot's byte limit) is read here as it was there,
@@ -435,13 +487,17 @@ def measure_code_size(path, *, snapshot=None, original=None, carried=None):
     # read and is counted, and a link that leads nowhere holds none.
     warnings = [finding["message"] for finding in stops_every_reader(snapshot)][:MAX_MESSAGES]
     carried = set(carried or ()) if original is None else set()
+    owned = None if owned is None or original is not None else set(owned)
     declared = declared_ecosystems(snapshot["files"])
     room = MAX_TOTAL_BYTES  # of the text held whole of files the snapshot only hashed
     for name, entry in sorted(snapshot["files"].items()):
         if name in carried:
             excluded[name] = {"category": "carried", "sha256": entry["sha256"], "bytes": entry["size"]}
             continue
-        category = _category(name, snapshot, original, declared)
+        if owned is not None and name not in owned:
+            excluded[name] = {"category": OUTSIDE, "sha256": entry["sha256"], "bytes": entry["size"]}
+            continue
+        category = "source" if owned is not None else _category(name, snapshot, original, declared)
         binary_candidate = category == "binary_asset" and original is None
         if category not in {"source", "configuration"} and not binary_candidate:
             excluded[name] = {"category": category, "sha256": entry["sha256"], "bytes": entry["size"]}
@@ -508,5 +564,6 @@ def measure_code_size(path, *, snapshot=None, original=None, carried=None):
     result = {"schema_version": 1, "metric": "tokens", "tokenizer": dict(TOKENIZER), "inventory": inventory,
               "excluded_files": excluded, "source_tokens": source, "configuration_tokens": configuration,
               "total_tokens": source + configuration, "complete": not warnings,
-              "warnings": warnings, "incomplete_counts_are_observed_subtotals": True}
+              "warnings": warnings, "incomplete_counts_are_observed_subtotals": True,
+              **({EDITION: PRODUCT_EDITION} if owned is not None else {})}
     return validate_measurement(result, snapshot=snapshot)

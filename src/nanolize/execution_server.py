@@ -38,7 +38,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 import uuid
 
 from .modes import carried_names, validate_selection
-from .execution_readiness import CERTAIN_FAILURES, ReadinessBlocked
+from .execution_readiness import CERTAIN_FAILURES, PRODUCT_FAILURES, ReadinessBlocked
 from .scope_check import PLAN_REPORTS, ScopeBlocked
 from .kept_names import KeptNamesDropped
 from .execution_backends import FileLocksUnsupported, require_file_locks
@@ -1066,6 +1066,20 @@ def start_execution_review(path, manifest_path, state_root, base_ref="HEAD", run
     controller = ExecutionController(path, manifest_path, Path(state_root) / "jobs",
                                      allow_execution=allow_execution, **options)
     planned = time.monotonic() - began  # what the service needs once more before it answers (_startup_seconds)
+    # A manifest that declares a product (product_contract): its review shows no selection to choose and has no
+    # Submit to press. Whoever starts it has authorized its job, so it is always a review nobody attends, whose
+    # receipt carries the submit code; it is never published, and no scope check is made of a selection that
+    # leaves nothing out.
+    # Asked of the job's configuration, which holds the block of such a manifest and of no other (and which
+    # every stand-in for a controller has, where its plan may be anything).
+    from . import product_contract
+    produces = product_contract.enabled(controller._config)
+    if produces:
+        if public is True:
+            raise ValueError("public does not go with a product manifest: nobody chooses a selection of a product, "
+                             "so its review is not published; the receipt carries the submit code for the one who "
+                             "started it")
+        unattended, scope_check = True, None
     if api_only and (not isinstance(auth_token, str) or len(auth_token) < 32):
         raise ValueError("API-only mode requires a private bearer token of at least 32 characters")
     if type(port) is not int or not 0 <= port <= 65535:
@@ -1131,7 +1145,8 @@ def start_execution_review(path, manifest_path, state_root, base_ref="HEAD", run
     refusals = _known_refusals(controller, settings)
     # What refuses no Submit and decides what a job of this review can end as: said now, beside the refusals, so
     # that nobody learns it from a result (no installation check configured: execution.no_installation_said).
-    warnings = [] if controller._config.get("installation_checks") else [execution.no_installation_said()]
+    # (Not of a product job: its full comparison builds and runs the candidate from a fresh export.)
+    warnings = [] if controller._config.get("installation_checks") or produces else [execution.no_installation_said()]
     # What the latest trial of this commit found before the review (check_trial), as its record in this state
     # says it: for the owner to read before Submit, and for the run's last report. Read now: what it found of
     # the checks' inputs in the tree its recipes prepared is said by the readiness class below, and here.
@@ -1146,7 +1161,9 @@ def start_execution_review(path, manifest_path, state_root, base_ref="HEAD", run
     # also where no carry= was written. The page gets the same list. A tree that cannot be read, or not within
     # the rule's time, gives no list and the reason: the review starts all the same.
     from . import keep_rule
-    could_keep, not_listed = keep_rule.candidates(controller.plan, keep_rule.recipe_inputs(controller._config))
+    # (Nothing of a product job is kept at an owner's word: its candidate holds what its renders read.)
+    could_keep, not_listed = (([], None) if produces else
+                              keep_rule.candidates(controller.plan, keep_rule.recipe_inputs(controller._config)))
     checked = None
     if scope_check is not None:
         # The scope check of the default selection, and what each submission of this review checks with.
@@ -1226,7 +1243,7 @@ def start_execution_review(path, manifest_path, state_root, base_ref="HEAD", run
                 # leaves of it state theirs in words only (graph_contract.notice). The review has started
                 # all the same; its saved receipt and its status do not carry it.
                 from .graph_contract import notice
-                note = notice(controller._plan)
+                note = None if produces else notice(controller._plan)  # a product is the contract of its manifest
                 if on_submit_code is not None:
                     on_submit_code(submit_code)
                 # Said the same way: what the readiness audit of the default selection tells the owner and
@@ -1254,6 +1271,10 @@ def start_execution_review(path, manifest_path, state_root, base_ref="HEAD", run
                 from .performance_claims import review_ways
                 measured_how = review_ways(controller._config, controller.plan)
                 return {**_safe_receipt(result, page_key), **({"notice": note} if note else {}),
+                        # What a product job will render and hold every candidate to: its commands, by id, tier
+                        # and outputs (product_contract.summary).
+                        **({product_contract.FIELD: product_contract.summary(controller._config[product_contract.FIELD])}
+                           if produces else {}),
                         **({"performance_claims": measured_how} if measured_how else {}),
                         **({"check_notes": told} if told else {}),
                         **({"inventory_notes": noted} if noted else {}),
@@ -1539,11 +1560,37 @@ def _bundle_notes(controller):
     exports the bundle when it seals its contract, and until now its owner learned only then
     that it could not. None where the question cannot be asked, whatever the reason: the review
     starts, and the export says it at the seal."""
+    from . import product_contract
+    if product_contract.enabled(controller._config):
+        return _product_bundle_notes(controller)
     from .verification_bundle import export_refusals
     try:
         return export_refusals(controller.root, controller._plan)
     except Exception:
         return []
+
+
+def _product_bundle_notes(controller):
+    """The same question for a review of a product manifest, asked of the exporter such a job's
+    seal uses (verification_bundle.export_product_bundle), with the block and no reference yet,
+    in a directory of its own that goes away: the sentence it refuses the block with (an
+    absolute path in a command), or nothing. Before, the rule of a job of checks was asked: it
+    refuses a value of the block's env that is an absolute path (a toolchain's PATH), the receipt
+    said that no bundle would be exported, and the job's seal then exported one, which states of
+    each variable its name and the digest of its value and never the value (the export's receipt
+    says ``withheld``)."""
+    import tempfile
+    from . import product_contract
+    from .verification_bundle import export_product_bundle
+    blank = {"block": controller._config[product_contract.FIELD], "match": "exact", "commands": {}}
+    try:
+        with tempfile.TemporaryDirectory() as scratch:
+            export_product_bundle(controller._plan, blank, Path(scratch) / "bundle.json")
+    except ValueError as error:
+        return ["A job of this review will not export its verification bundle: " + str(error)]
+    except Exception:
+        return []
+    return []
 
 
 def _readiness_refusal(issues):
@@ -1553,11 +1600,16 @@ def _readiness_refusal(issues):
     # A gap is avoided by another selection. What a job fails on for certain (CERTAIN_FAILURES) is in
     # the manifest's checks, which only the owner corrects.
     certain = sorted(set(issues) & CERTAIN_FAILURES)
+    # Nor does another selection avoid what is wrong with a product manifest (PRODUCT_FAILURES): it has one.
+    product = sorted(set(issues) & PRODUCT_FAILURES)
     advice = (["Deselect the listed capabilities or ask the owner to add direct checks."]
-              if set(issues) - CERTAIN_FAILURES else [])
+              if set(issues) - CERTAIN_FAILURES - PRODUCT_FAILURES else [])
     if certain:
         advice.append("The owner has to correct the checks that the readiness audit names ("
                       + ", ".join(certain) + "): a job with them fails for certain.")
+    if product:
+        advice.append("The owner has to correct the manifest's product commands or what it maps ("
+                      + ", ".join(product) + "): a job with them fails at its freeze, or has nothing to reduce.")
     return "This selection cannot start: " + listed + ". " + " ".join(advice)
 
 
@@ -1578,6 +1630,24 @@ def _known_refusals(controller, settings, checked=None, mode=None):
     # A plan holds its measurement; what stands in for a plan and holds none has no file to name.
     measured = controller._plan.get("size_measurement")
     found = [unmeasured_refusal(measured) if measured else None]
+    from . import product_contract
+    if product_contract.enabled(controller._config):
+        # A product manifest's review makes no scope check, and its audit reads the block and the plan alone:
+        # it is made here, and what it refuses is said with what the audit says of each (the command, the paths).
+        from .execution_readiness import audit_execution_readiness
+        try:
+            audit = audit_execution_readiness(controller.root, controller._plan)
+        except (OSError, ValueError) as error:
+            # Said, not passed over: a Submit makes the same audit and would be refused for it.
+            audit = {}
+            found.append("The readiness audit of this product manifest could not be made (" + (_reason(error) or
+                         type(error).__name__) + "): a Submit makes it again and is refused if it still cannot be.")
+        issues = {}
+        for issue in audit.get("issues") or ():
+            issues.setdefault(issue["code"], set()).update(issue.get("capabilities") or ())
+        if issues:
+            found.append(_readiness_refusal(issues) + " " + " ".join(
+                issue["detail"] for issue in audit["issues"] if issue["code"] in PRODUCT_FAILURES))
     if isinstance(checked, dict) and "counts" in checked:
         main = (checked.get("readiness") or {}).get("main") or {}
         advisory = controller._config.get("strategy", {}).get("name") == "controller"

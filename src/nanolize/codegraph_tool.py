@@ -758,7 +758,7 @@ def dump_index(db_path):
     """The rows of an index as lines of text, one JSON object for each row (``{"table": ...,
     column: value}``), in a fixed order and without what differs from build to build
     (DUMP_TABLES): what two builds of one tree must agree on, and the form of the recorded index
-    the tests read (examples/structure_index/index.jsonl)."""
+    the tests read (docs/examples/structure_index/index.jsonl)."""
     connection = open_index(db_path)
     try:
         lines = []

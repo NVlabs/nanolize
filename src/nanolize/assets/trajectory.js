@@ -32,7 +32,7 @@
     "Host agent": "Host agent", "Controller": "Controller", "Fixed order": "固定顺序", "Job worker": "Job worker", "Author": "Author",
     "Test agents": "测试 agent", "Verifier": "验证方",
     "Create the workspace": "创建工作区", "Prepare the environment": "准备环境", "Capture the original baseline": "采集原版基线",
-    "Design missing tests": "设计缺少的测试", "Seal the contract": "封存契约", "Save a diagnostic contract": "保存诊断契约",
+    "Design missing tests": "设计缺少的测试", "Seal the contract": "封存契约", "Render the product's reference": "渲染产物的参考成片", "Compare the product": "比较产物", "Start from the original": "从原版出发", "Save a diagnostic contract": "保存诊断契约",
     "Settle what cannot be verified": "处理本机没法验证的功能",
     "Request a revision": "请求修订", "Author call": "调用 author", "Save the candidate": "保存候选版本",
     "Restore a candidate": "恢复候选版本", "Merge candidate parts": "合并候选版本的部分文件",
@@ -46,10 +46,17 @@
     "Ask the owner": "向 owner 提问", "Flag a check": "标记一项检查", "Read the run state": "读取运行状态",
     "Read an operation": "读取一次操作", "Read the operation history": "读取操作历史", "Read the feedback history": "读取反馈历史",
     "Read the knowledge": "读取知识", "Cancel an operation": "取消一次操作",
+    // The other tools only a product job has (run_flow.PRODUCT_TOOLS; three of them stand above).
+    "Check the changed segments": "检查受影响的片段",
+    "Locate the difference": "定位差异", "Put files back": "把文件改回原样", "Count what the original runs": "统计原版实际运行到的函数",
+    "Merge identical files": "合并内容相同的文件",
+    "Find repeated passages": "查找跨单元重复的段落", "Settle the repeated passages": "结束重复段落这一层",
     "Test environment": "测试环境", "Static evidence": "静态证据", "Structure index": "结构索引", "Capability map": "能力图",
     "Behavior knowledge": "行为知识", "Bind to the index": "绑定到索引", "Scope plan": "范围规划", "Readiness audit": "就绪审计", "Prerequisites": "前置条件",
     // header and tiles
     "job {id}": "作业 {id}", "parallel mode": "并行模式", "controller": "controller", "fixed order": "固定顺序", "not submitted": "尚未提交",
+    // a product job (a manifest that declares a product): an order of its own, with no controller
+    "product order": "产物模式的顺序", "Product order": "产物模式的顺序", "the product order": "产物模式的顺序",
     "recorded while the job was still running": "记录时作业还在运行", "public detail": "公开级别",
     "Run time": "运行时间", "{n} active": "其中活跃 {n}", "Controller rounds": "Controller 轮数", "{n} deciding": "决策用时 {n}",
     "Tool calls": "工具调用", "{n} did not end ok": "{n} 次没有正常结束", "all ended ok": "全部正常结束",
@@ -63,7 +70,7 @@
     "Behavior": "行为", "Installation": "安装", "Author calls": "Author 调用", "Repairs": "修复", "Optimizations": "优化",
     "Restores": "恢复", "Refused saves": "被拒的保存", "Branch": "分支", "No result yet": "还没有结果",
     "The job has not delivered.": "作业尚未交付。", "{n} of {total} tokens": "{n} / {total} tokens", "target {n}": "目标 {n}",
-    "Size against the original": "相对原版的体积", "Settings": "设置", "Retain target": "体积目标", "Checks": "检查",
+    "Size against the original": "相对原版的体积", "Size against the files the renders need": "相对渲染所需文件的体积", "Settings": "设置", "Retain target": "体积目标", "Checks": "检查",
     "{b} behavior, {d} delivery, {i} installation": "行为 {b}，交付 {d}，安装 {i}", "Capabilities": "能力节点", "{n} declared, {x} excluded": "共 {n} 个，排除 {x} 个",
     "Runners": "Runner", "Limits": "上限", "{n} rounds": "{n} 轮", "on": "开", "off": "关", "up to {n} authors": "最多 {n} 个 author",
     "Parallel mode": "并行模式", "nanolize": "nanolize",
@@ -473,6 +480,26 @@
     const full = (parts.comparisons || []).filter((item) => item.scope === "full");
     return full.length ? full[full.length - 1] : null;
   }
+  // A job's strategy in words: a controller job, a product job (an order of its own, no controller), else the fixed order.
+  const strategyWord = (name) => name === "controller" ? T("controller") : name === "product" ? T("product order") : T("fixed order");
+
+  /* What a job's result says of a size target, for the meter and its legend: the target's tokens and its share
+     of the original, or null where the size names none. And the retain target of a job's settings in words
+     (retainTarget), or null where they name none. Both are null for a product job (an order of its own, or a
+     result that holds a product block): such a job has no size target, whatever its records say. */
+  const productJob = (job) => Boolean(job) && (job.strategy === "product" || Boolean(job.result) && job.result.product != null && typeof job.result.product === "object");
+  function sizeTarget(job, size) {
+    return !productJob(job) && size && isNumber(size.target_tokens) ? {tokens: size.target_tokens, percent: size.target_percent} : null;
+  }
+  // What the size meter of a job's result is measured against, in words: the original, or for a product job the
+  // files its renders need (its size is counted by one ruler: the units' files, and its base is the need set).
+  const sizeBase = (job) => productJob(job) ? T("Size against the files the renders need") : T("Size against the original");
+  function retainTarget(job) {
+    const settings = (job || {}).settings || {};
+    return productJob(job) || !isNumber(settings.retain_percent) ? null
+      : percent(settings.retain_percent, 0) + (settings.size_target_policy ? " (" + words(settings.size_target_policy) + ")" : "");
+  }
+
   /* The stat tiles of one job's parts: label, value, note. */
   function tiles(parts) {
     const totals = parts.totals || {}, sessions = totals.sessions || {}, rounds = totals.rounds || {}, calls = totals.calls || {};
@@ -806,7 +833,7 @@
           state.compare ? null : el("div", {class: "meta"},
             pill(job.status ? words(job.status) : T("not submitted"), statusTone(job.status)),
             job.job_id ? el("span", {class: "mono", text: T("job {id}", {id: String(job.job_id).slice(0, 8)})}) : null,
-            job.strategy ? chip(job.strategy === "controller" ? T("controller") : T("fixed order")) : null,
+            job.strategy ? chip(strategyWord(job.strategy)) : null,
             (((job.settings || {}).strategy || {}).parallel || {}).enabled ? chip(T("parallel mode")) : null,
             (parts.totals || {}).started_at ? el("span", {class: "num", text: day(parts.totals.started_at) + " " + clock(parts.totals.started_at, false) + " – " + clock(parts.totals.ended_at, false) + " UTC"}) : null,
             document_.recorder.complete ? null : chip(T("recorded while the job was still running"), "warn"),
@@ -1015,6 +1042,7 @@
       const job = parts.job || {}, result = job.result || {}, settings = job.settings || {}, acceptance = result.acceptance || {};
       const progress = result.rewrite_progress || {}, size = result.size || (parts.totals || {}).size || {}, strategy = settings.strategy || {};
       const gaps = acceptance.gaps || [], installation = result.installation || {}, runners = settings.runners || {}, checks = settings.checks || {};
+      const target = sizeTarget(job, size);
       const left = el("div", {class: "card pad"}, el("h3", {style: "margin-top:0", text: T("Result")}),
         job.result ? [
           el("p", {text: result.summary || T("Status") + ": " + words(job.status)}),
@@ -1030,21 +1058,23 @@
             [T("Refused saves"), progress.rejected_attempts ? count(progress.rejected_attempts) : null],
             [T("Branch"), job.branch ? el("code", {text: job.branch}) : null]]),
           isNumber(size.total_tokens) && isNumber(size.baseline_tokens) && size.baseline_tokens > 0 ? el("div", {class: "meter"},
-            el("div", {class: "muted", text: T("Size against the original")}),
+            el("div", {class: "muted", text: sizeBase(job)}),
             el("div", {class: "track", style: "margin-top:6px"},
               el("div", {class: "fill", style: "width:" + Math.min(100, 100 * size.total_tokens / size.baseline_tokens).toFixed(2) + "%"}),
-              isNumber(size.target_tokens) ? el("div", {class: "target", style: "left:" + Math.min(100, 100 * size.target_tokens / size.baseline_tokens).toFixed(2) + "%"}) : null),
+              target ? el("div", {class: "target", style: "left:" + Math.min(100, 100 * target.tokens / size.baseline_tokens).toFixed(2) + "%"}) : null),
             el("div", {class: "legend"},
               el("span", {class: "num", text: T("{n} of {total} tokens", {n: count(size.total_tokens), total: count(size.baseline_tokens)}) + " · " + percent(size.retained_percent)}),
-              isNumber(size.target_tokens) ? el("span", {class: "num", text: T("target {n}", {n: count(size.target_tokens)}) + " (" + percent(size.target_percent, 0) + ")"}) : null)) : null,
+              target ? el("span", {class: "num", text: T("target {n}", {n: count(target.tokens)}) + " (" + percent(target.percent, 0) + ")"}) : null)) : null,
         ] : [el("p", {class: "muted", text: job.job_id ? T("The job has not delivered.") : T("No result yet")}),
           job.error ? el("pre", {class: "text", text: typeof job.error === "string" ? job.error : JSON.stringify(job.error, null, 2)}) : null,
           job.pause ? el("pre", {class: "json", text: JSON.stringify(job.pause, null, 2)}) : null]);
       const parallel = strategy.parallel || {};
       const right = el("div", {class: "card pad"}, el("h3", {style: "margin-top:0", text: T("Settings")}),
-        kv([[T("Strategy"), job.strategy ? (job.strategy === "controller" ? T("controller") : T("fixed order")) : null],
-          [T("Parallel mode"), job.strategy === "controller" ? (parallel.enabled ? T("on") + " · " + T("up to {n} authors", {n: parallel.max_agents}) : T("off")) : null],
-          [T("Retain target"), isNumber(settings.retain_percent) ? percent(settings.retain_percent, 0) + (settings.size_target_policy ? " (" + words(settings.size_target_policy) + ")" : "") : null],
+        kv([[T("Strategy"), job.strategy ? strategyWord(job.strategy) : null],
+          // (A product job runs groups of authors as a controller job does, with no controller: its parallel mode is said too.)
+          [T("Parallel mode"), job.strategy === "controller" || job.strategy === "product" ? (parallel.enabled ? T("on") + " · " + T("up to {n} authors", {n: parallel.max_agents}) : T("off")) : null],
+          // (A product job has no size target: no row of one, and no mark of one on the meter beside it.)
+          [T("Retain target"), retainTarget(job)],
           [T("Checks"), settings.checks ? T("{b} behavior, {d} delivery, {i} installation", {b: checks.behavior, d: checks.delivery, i: checks.installation}) : null],
           [T("Capabilities"), settings.capabilities ? T("{n} declared, {x} excluded", {n: settings.capabilities.declared, x: settings.capabilities.excluded}) : null],
           [T("Runners"), Object.keys(runners).length ? el("div", {class: "chips"}, Object.keys(runners).map((key) => chip(words(key) + ": " + String(runners[key]).replace("nanolize.runners.", "")))) : null],
@@ -1184,7 +1214,8 @@
         }
       } else {
         head.append(el("span", {class: "badge plain", text: block.by === "owner" ? "O" : "M"}),
-          el("b", {text: block.by === "owner" ? T("Called by the owner") : (parts.job || {}).strategy === "controller" ? T("Mainline") : T("Fixed order")}),
+          el("b", {text: block.by === "owner" ? T("Called by the owner") : (parts.job || {}).strategy === "controller" ? T("Mainline")
+            : (parts.job || {}).strategy === "product" ? T("Product order") : T("Fixed order")}),
           block.by === "owner" ? null : el("span", {class: "facts", text: T("steps no round chose")}));
       }
       const node = el("div", {class: "card block", id: round ? "step-" + round.id : null}, head);
@@ -1238,7 +1269,7 @@
       const panel = el("div", {class: "panel"}), params = step.params || {};
       const by = step.by === "controller" ? T("the controller, round {n}", {n: step.round})
         : step.by === "owner" ? T("the owner") : isNumber(step.round) ? T("the mainline, after round {n}", {n: step.round})
-        : (parts.job || {}).strategy === "controller" ? T("the mainline") : T("the fixed order");
+        : (parts.job || {}).strategy === "controller" ? T("the mainline") : (parts.job || {}).strategy === "product" ? T("the product order") : T("the fixed order");
       panel.append(kv([[T("Call"), el("code", {text: step.id})], [T("Tool"), el("span", {}, el("code", {text: step.tool}), " · " + stageTitle(catalog, step.stage))],
         [T("Chosen by"), by], [T("Started"), step.started_at ? day(step.started_at) + " " + clock(step.started_at) + " UTC" : null],
         [T("Took"), isNumber(step.seconds) ? duration(step.seconds) : null], [T("Outcome"), words(step.status) + (step.outcome && step.outcome !== step.status ? " · " + words(step.outcome) : "")],
@@ -1483,7 +1514,7 @@
             // a run rebuilt from a Markdown trajectory holds less than a recorded one: its row says so
             (item.recorder || {}).rebuilt ? el("div", {class: "muted", text: T("rebuilt from a Markdown trajectory")}) : null), "run"),
           cell(pill(job.status ? words(job.status) : T("not submitted"), statusTone(job.status))),
-          cell((job.strategy === "controller" ? T("controller") : job.strategy ? T("fixed order") : "–") + (parallel ? " · " + T("parallel mode") : "")),
+          cell((job.strategy ? strategyWord(job.strategy) : "–") + (parallel ? " · " + T("parallel mode") : "")),
           cell(duration(totals.wall_seconds), "r"), cell(count((totals.rounds || {}).recorded), "r"), cell(count((totals.calls || {}).recorded), "r"),
           cell(isNumber(authors) ? count(authors) : "–", "r"), cell(compact(sessions.tokens), "r"), cell(isNumber(sessions.cost_usd) ? money(sessions.cost_usd) : "–", "r"),
           cell(count(totals.candidates), "r"), cell(full && full.checks ? full.checks.passed + " / " + full.checks.total : "–", "r"),
@@ -1509,6 +1540,6 @@
     render();
   }
 
-  return {LOCALES, ZH, T, setLanguage, count, compact, duration, brief, textWidth, clock, day, money, percent, words, ms, timeScale, pack, lanes, blocks, callLine, matches, tiles,
+  return {LOCALES, ZH, T, setLanguage, count, compact, duration, brief, textWidth, clock, day, money, percent, words, ms, timeScale, pack, lanes, blocks, callLine, matches, tiles, strategyWord, sizeTarget, retainTarget, sizeBase,
     lastFull, statusTone, sessionTone, momentAt, graphAt, marksAt, boundaries, timeAt, facts, recordEnd, start};
 });

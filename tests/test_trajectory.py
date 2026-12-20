@@ -168,7 +168,7 @@ class State:
             "prepare_checks": [], "selection": {"excluded": ["extra"], "retain_percent": 50.0},
             "manifest": {"capabilities": [{"id": "core"}, {"id": "extra"}],
                          "checks": [{"name": "core-contract", "argv": ["/usr/bin/python3", "-c", "PRIVATE COMMAND"]}]},
-            "runtime": {"version": "1.0", "digest": "1" * 64}, **changes}
+            "runtime": {"version": "1.1", "digest": "1" * 64}, **changes}
         self.write("config.json", value)
         return value
 
@@ -648,7 +648,7 @@ class LedgerTests(Recorded):
         self.assertEqual(settings["runners"], {"author": "nanolize.runners.claude_author", "controller": "custom"})
         self.assertEqual(settings["checks"], {"behavior": 1, "delivery": 0, "installation": 1, "preparation": 0})
         self.assertEqual(settings["capabilities"], {"declared": 2, "excluded": 1})
-        self.assertEqual((settings["retain_percent"], settings["runtime"]), (50, "1.0"))
+        self.assertEqual((settings["retain_percent"], settings["runtime"]), (50, "1.1"))
         self.assertNotIn("runtime_history", settings)  # only a job that ran on more than one code has it
         self.assertEqual(job["result"]["candidate"], "candidate-2")
         self.assertEqual(self.document["catalog"]["tools"]["compare_behavior"]["title"], "Compare with the original")

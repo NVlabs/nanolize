@@ -1300,6 +1300,58 @@ class RunPageLifecycleTests(unittest.TestCase):
         (site / "data.json").symlink_to(job / "config.json")
         self.assertEqual((page("/report/")[0], page("/report/data.json")[0]), (200, 404))
 
+    def test_the_pictures_a_product_report_shows_are_read_at_its_run_page_and_no_other_file_of_the_site_is(self):
+        """Before, the report's page was sent with a policy that allows no picture but one written into the page, and
+        no file below a folder of the site was served: a report with pictures of frames showed none of them here."""
+        started = self.start()
+        url = started["url"]
+        job = self.link_job(started["run_id"], "succeeded")
+        page = lambda path, **options: request(url + path, **options)
+        folder = "/report/evidence/film/" + "ab" * 8
+        self.assertEqual(page(folder + "/frame-17-candidate.png")[0], 404, "a job that generated no report has no picture")
+        site = job / ("report-site-" + "a" * 24)
+        held = site / "evidence" / "film" / ("ab" * 8)
+        held.mkdir(parents=True)
+        (site / "index.html").write_text("<!doctype html><title>report</title><script>1</script>")
+        (held / "frame-17-candidate.png").write_bytes(b"\x89PNG\r\n\x1a\nthe picture")
+        self.report_manifest(site)  # (a picture is served where the site's manifest lists it: the tests at the end of this class)
+        save(job / "report-site.json", {"status": "generated", "site_dir": str(site), "index_path": str(site / "index.html")})
+        code, raw, headers = page(folder + "/frame-17-candidate.png")
+        self.assertEqual((code, raw, headers["Content-Type"], headers["X-Content-Type-Options"]),
+                         (200, b"\x89PNG\r\n\x1a\nthe picture", "image/png", "nosniff"))
+        # The report's page may show pictures of its own site, and of nowhere else; nothing else of its policy changed,
+        # and the selection page and the run page allow what they did.
+        policy = page("/report/")[2]["Content-Security-Policy"]
+        self.assertEqual(policy, rd.SELECT_POLICY.replace("img-src data:;", "img-src 'self' data:;"))
+        self.assertNotEqual(policy, rd.SELECT_POLICY)
+        self.assertEqual(page("/report/data.json")[0], 404)  # (this site has none)
+        for unchanged in (rd.SELECT_POLICY, rd.PAGE_POLICY):
+            self.assertIn(" img-src data:;", unchanged)
+        # Only who opened the page's link reads a picture.
+        self.assertEqual(page(folder + "/frame-17-candidate.png", cookie=False)[0], 401)
+        # Only under the name a report gives a picture: no other file of the site, none of another folder, no way out.
+        (held / "notes.txt").write_text("private")
+        (held / "frame-17-private.png").write_bytes(b"private")
+        (site / "evidence" / "private.png").write_bytes(b"private")
+        (site / "evidence" / "Film").mkdir()
+        (site / "evidence" / "Film" / "frame-17-candidate.png").write_bytes(b"private")
+        for path in (folder + "/notes.txt", folder + "/frame-17-private.png", "/report/evidence/private.png",
+                     "/report/evidence/Film/frame-17-candidate.png", folder + "/frame-18-candidate.png", folder + "/",
+                     folder + "/../" + "ab" * 8 + "/frame-17-candidate.png", "/report/evidence/film/" + "ab" * 7 + "/frame-17-candidate.png",
+                     "/report/evidence/film/%s/../../../index.html" % ("ab" * 8), folder + "/frame-17-candidate.png/",
+                     "/evidence/film/" + "ab" * 8 + "/frame-17-candidate.png"):
+            self.assertEqual(page(path)[0], 404, path)
+        # A picture that is a link is not read, and neither is one in a folder that is a link.
+        (held / "frame-18-candidate.png").symlink_to(job / "config.json")
+        self.assertEqual(page(folder + "/frame-18-candidate.png")[0], 404)
+        elsewhere = self.base / "elsewhere"
+        elsewhere.mkdir()
+        (elsewhere / "frame-17-candidate.png").write_bytes(b"elsewhere")
+        (site / "evidence" / "trailer").mkdir()
+        (site / "evidence" / "trailer" / ("cd" * 8)).symlink_to(elsewhere, target_is_directory=True)
+        self.assertEqual((site / "evidence" / "trailer" / ("cd" * 8) / "frame-17-candidate.png").read_bytes(), b"elsewhere")
+        self.assertEqual(page("/report/evidence/trailer/" + "cd" * 8 + "/frame-17-candidate.png")[0], 404)
+
     def test_the_delivered_copy_is_uploaded_once_and_only_from_the_page(self):
         tools, log = self.base / "bin", self.base / "gh-calls.txt"
         tools.mkdir()
@@ -1504,6 +1556,179 @@ case "$(cat {mode})" in silent) exit 1;; pushfail) touch {created}; echo "failed
         started = self.start()
         run = json.loads((self.state / "runs" / started["run_id"] / "run.json").read_text())
         self.assertEqual(run["repository"], str(self.repo))
+
+    # The pictures of a product job's report at the run page, rule by rule (run_dashboard._report_picture). Before
+    # (review A11), whatever file lay under a picture's name in the site's folder was served as image/png, up to
+    # 64 MiB: a file the report never held, a hard link to the job's configuration, a picture that was changed.
+    PICTURE = "evidence/film/" + "ab" * 8 + "/frame-%d-%s.png"  # a picture's path below a report's site
+    PNG = b"\x89PNG\r\n\x1a\nthe picture"
+
+    def report_manifest(self, site):
+        """Write the manifest of the report site at ``site`` as report_site writes one: every file the site holds
+        at this moment but the manifest itself, by its path below the site and with the SHA-256 of its bytes."""
+        import hashlib
+        save(site / "nanolize-report-site.json", {
+            "schema_version": 1, "operation": "report_site", "public_safe": True, "report_id": "nrs_test",
+            "files": [{"path": path.relative_to(site).as_posix(), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                      for path in sorted(site.rglob("*")) if path.is_file() and path.name != "nanolize-report-site.json"]})
+
+    def report_pictures(self, held):
+        """A job whose report site holds the pictures ``held`` ({a picture's path below the site: its bytes}) and
+        lists them in its manifest, read at a run page of this process, where a test can set the size a picture
+        may have and see what is read: (what the page answers for a path below /report/, the job's directory, the
+        site, the status and body the page answers for a picture the site does not have)."""
+        job = self.base / "job"
+        site = job / ("report-site-" + "a" * 24)
+        save(job / "config.json", {"owner_profile": "PRIVATE"})
+        for name, raw in {"index.html": b"<!doctype html><title>report</title>", **held}.items():
+            (site / name).parent.mkdir(parents=True, exist_ok=True)
+            (site / name).write_bytes(raw)
+        self.report_manifest(site)
+        save(job / "report-site.json", {"status": "generated", "site_dir": str(site), "index_path": str(site / "index.html")})
+        server = rd.DashboardServer(self.state, "a" * 32, control_token="unused")
+        self.addCleanup(server.server_close)
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": .05}, daemon=True).start()
+        self.addCleanup(server.shutdown)
+        server.language, server._job_dir = (lambda: "en"), (lambda: job)  # no run is recorded behind this server
+        opened({"url": server.page_url})
+        page = lambda path, **options: request(server.url + "/report/" + path, **options)
+        return page, job, site, page(self.PICTURE % (999, "original"))[:2]
+
+    @staticmethod
+    def watched(seen):
+        """An ``open`` to stand in run_dashboard in the place of the built-in one. It notes in ``seen`` each file
+        that is opened: [the file's name, then the number of bytes each read of it asked for]."""
+        class Stream:
+            def __init__(self, path, mode):
+                self.stream, self.asked = open(path, mode), [Path(path).name]
+                seen.append(self.asked)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *error):
+                self.stream.close()
+
+            def read(self, size=-1):
+                self.asked.append(size)
+                return self.stream.read(size)
+        return Stream
+
+    def test_a_picture_the_reports_manifest_lists_is_served_with_the_bytes_it_records(self):
+        from nanolize.report_publication import _snapshot
+        name = self.PICTURE % (17, "candidate")
+        page, job, site, absent = self.report_pictures({name: self.PNG})
+        # The site is one the reader of report sites takes (a delivery reads its own with it): its manifest lists
+        # the picture as report_site lists a file, by its path below the site and with the SHA-256 of its bytes.
+        manifest, files = _snapshot(site)
+        self.assertEqual((sorted(row["path"] for row in manifest["files"]), files[name]), (sorted(["index.html", name]), self.PNG))
+        code, raw, headers = page(name)
+        self.assertEqual((code, raw), (200, self.PNG))
+        self.assertEqual([headers[key] for key in ("Content-Type", "Content-Length", "Cache-Control", "X-Content-Type-Options",
+                                                   "Referrer-Policy", "Content-Security-Policy")],
+                         ["image/png", str(len(self.PNG)), "no-store", "nosniff", "same-origin", rd.REPORT_POLICY])
+        self.assertEqual(page(name, cookie=False)[0], 401)  # only who opened the page's link reads it
+        self.assertEqual((absent[0], json.loads(absent[1])), (404, {"error": "This run's report holds no such picture"}))
+
+    def test_a_file_under_a_pictures_name_that_the_manifest_does_not_list_is_not_served_and_not_opened(self):
+        name, later, linked = (self.PICTURE % (frame, "candidate") for frame in (17, 18, 19))
+        page, job, site, absent = self.report_pictures({name: self.PNG})
+        (site / later).write_bytes(self.PNG)  # the very bytes of a picture the site lists, under a name it does not
+        os.link(job / "config.json", site / linked)  # (review A11: this was served, as image/png)
+        seen = []
+        with patch.object(rd, "open", self.watched(seen), create=True):
+            for unlisted in (later, linked):
+                self.assertEqual(page(unlisted)[:2], absent, unlisted)
+            self.assertEqual(seen, [], "a file the manifest does not list is not opened")
+            self.assertEqual(page(name)[:2], (200, self.PNG))
+        self.assertEqual([asked[0] for asked in seen], ["frame-17-candidate.png"])
+        # The manifest alone told them apart: in a site that was written with the second picture, it is one.
+        self.report_manifest(site)
+        self.assertEqual(page(later)[:2], (200, self.PNG))
+
+    def test_a_picture_whose_bytes_changed_after_the_site_was_written_is_not_served(self):
+        name, other = self.PICTURE % (17, "candidate"), self.PICTURE % (17, "original")
+        page, job, site, absent = self.report_pictures({name: self.PNG, other: self.PNG + b" of the original"})
+        # Other bytes of the same size, more of them, none, and the bytes of another picture the site lists.
+        for changed in (self.PNG[:-1] + b"E", self.PNG + b"E", b"", self.PNG + b" of the original"):
+            (site / name).write_bytes(changed)
+            self.assertEqual(page(name)[:2], absent, changed)
+            self.assertEqual(page(other)[:2], (200, self.PNG + b" of the original"))
+        (site / name).write_bytes(self.PNG)
+        self.assertEqual(page(name)[:2], (200, self.PNG), "the picture as the site was written with it")
+
+    def test_a_hard_link_to_another_file_under_a_listed_pictures_name_is_not_served(self):
+        name, other = self.PICTURE % (17, "candidate"), self.PICTURE % (17, "original")
+        page, job, site, absent = self.report_pictures({name: self.PNG, other: self.PNG + b" of the original"})
+        self.assertEqual(page(name)[:2], (200, self.PNG))
+        # The job's private configuration, the report's page and another picture of the site, each under the name
+        # of a picture the manifest lists: a file like any other where it lies, with no link to tell it by.
+        for number, target in enumerate((job / "config.json", site / "index.html", site / other)):
+            (site / name).rename(self.base / ("taken-%d" % number))
+            os.link(target, site / name)
+            self.assertEqual(((site / name).read_bytes(), (site / name).is_symlink()), (target.read_bytes(), False))
+            self.assertEqual(page(name)[:2], absent, target.name)
+
+    def test_a_picture_larger_than_a_report_holds_one_is_not_served_and_is_not_read_whole(self):
+        from nanolize import product_evidence
+        fits, over, large = (self.PICTURE % (frame, "original") for frame in (1, 2, 3))
+        page, job, site, absent = self.report_pictures({fits: b"p" * 64, over: b"p" * 65, large: b"p" * 4096})
+        seen = []
+        with patch.object(product_evidence, "MAX_PICTURE_BYTES", 64), patch.object(rd, "open", self.watched(seen), create=True):
+            self.assertEqual(page(fits)[:2], (200, b"p" * 64), "a picture of exactly that size is one")
+            self.assertEqual((page(over)[:2], page(large)[:2]), (absent, absent))
+        # Each was opened once and read once, for one byte more than a picture may have: that tells a larger file,
+        # and no more of it is read.
+        self.assertEqual(seen, [["frame-1-original.png", 65], ["frame-2-original.png", 65], ["frame-3-original.png", 65]])
+        # The size alone refused them: with the size a report's picture has, the manifest lists all three as they are.
+        self.assertEqual([page(listed)[0] for listed in (fits, over, large)], [200, 200, 200])
+
+    def test_a_link_under_a_listed_pictures_name_is_not_served_whatever_it_leads_to(self):
+        name, away = self.PICTURE % (17, "candidate"), "evidence/trailer/" + "cd" * 8 + "/frame-17-candidate.png"
+        page, job, site, absent = self.report_pictures({name: self.PNG, away: self.PNG})
+        self.assertEqual((page(name)[:2], page(away)[:2]), ((200, self.PNG), (200, self.PNG)))
+        # The picture is moved out of the site and a link to it stands in its place; the folder of the other is moved
+        # out and a link to it stands in its place. Both lead to the very bytes the manifest records.
+        (site / name).rename(self.base / "frame-17-candidate.png")
+        (site / name).symlink_to(self.base / "frame-17-candidate.png")
+        (site / away).parent.rename(self.base / "trailer")
+        (site / away).parent.symlink_to(self.base / "trailer", target_is_directory=True)
+        for linked in (name, away):
+            self.assertEqual((site / linked).read_bytes(), self.PNG)
+            self.assertEqual(page(linked)[:2], absent, linked)
+
+    def test_no_picture_is_served_of_a_site_whose_manifest_is_missing_or_cannot_be_read(self):
+        name = self.PICTURE % (17, "candidate")
+        page, job, site, absent = self.report_pictures({name: self.PNG})
+        manifest, kept = site / "nanolize-report-site.json", self.base / "nanolize-report-site.json"
+        good = json.loads(manifest.read_text())
+        (row,) = [row for row in good["files"] if row["path"] == name]
+        self.assertEqual(page(name)[:2], (200, self.PNG))
+        manifest.rename(kept)
+        # What a manifest may say in the place of one row for the picture, by its path below the site, with its digest.
+        said = {
+            "no object": good["files"],
+            "an object without files": {key: value for key, value in good.items() if key != "files"},
+            "no list of files": {**good, "files": {name: row["sha256"]}},
+            "rows that are no objects": {**good, "files": [name, [name, row["sha256"]], None]},
+            "the picture listed twice": {**good, "files": [*good["files"], row]},
+            "no digest of the picture": {**good, "files": [{"path": name}]},
+            # (each another way to the same file, and none the path by which a manifest lists it)
+            **{"the picture under the path " + other: {**good, "files": [{**row, "path": other}]}
+               for other in (name.rsplit("/", 1)[1], "./" + name, "/" + name, site.name + "/" + name, str(site / name))}}
+        broken = {"missing": lambda: None, "no JSON": lambda: manifest.write_text('{"files": ['),
+                  **{case: (lambda value=value: save(manifest, value)) for case, value in said.items()},
+                  "a link to a manifest that lists the picture": lambda: manifest.symlink_to(kept),
+                  "a folder": lambda: manifest.mkdir(), "a named pipe": lambda: os.mkfifo(manifest)}
+        for number, (case, make) in enumerate(broken.items()):
+            make()
+            self.assertEqual(page(name)[:2], absent, case)
+            # The report's page is read as before: it never asked for a manifest.
+            self.assertEqual(page("")[:2], (200, (site / "index.html").read_bytes()), case)
+            if case != "missing":
+                manifest.rename(self.base / ("broken-%d" % number))
+        kept.rename(manifest)
+        self.assertEqual(page(name)[:2], (200, self.PNG))
 
 
 
@@ -2154,7 +2379,11 @@ class PerformanceProgressTests(unittest.TestCase):
         script = (ROOT / "src" / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
         self.assertIn("const CODE = /^[a-z][a-z0-9_]{0,63}$/;", script)
         worded = re.search(r"const GAPS = \{(.*?)\};", script, re.S).group(1)
-        self.assertEqual(sorted(re.findall(r'(?<![A-Za-z0-9_])([a-z][a-z0-9_]{0,63}): "', worded)), sorted(acceptance.GAPS))
+        named = set(re.findall(r'(?<![A-Za-z0-9_])([a-z][a-z0-9_]{0,63}): "', worded))
+        # A product job's report has gaps of its own (acceptance.PRODUCT_GAPS, which comes with the code that
+        # judges a product job; until it is part of the package, its two names that no other job has).
+        product = getattr(acceptance, "PRODUCT_GAPS", ("product_not_identical", "product_not_compared"))
+        self.assertEqual(sorted(named), sorted(set(acceptance.GAPS) | set(product)))
 
     def test_a_job_without_performance_acceptance_has_no_performance_in_its_progress(self):
         off = rd._job_progress(self.job, {"max_attempts": None, "max_optimization_attempts": 2})

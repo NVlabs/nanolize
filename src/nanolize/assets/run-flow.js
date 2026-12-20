@@ -63,7 +63,7 @@
     "The job worker is working": "job worker 正在工作", "Last recorded step: {step}": "最近记录的步骤：{step}", "implement": "实现",
     // What the page calls the job's tools, the discovery steps and what each stage is for (run_flow.py).
     "Create the workspace": "创建工作区", "Prepare the environment": "准备环境",
-    "Capture the original baseline": "采集原版基线", "Design missing tests": "设计缺少的测试", "Seal the contract": "封存契约",
+    "Capture the original baseline": "采集原版基线", "Design missing tests": "设计缺少的测试", "Seal the contract": "封存契约", "Render the product's reference": "渲染产物的参考成片", "Compare the product": "比较产物", "Start from the original": "从原版出发",
     "Settle what cannot be verified": "处理本机没法验证的功能",
     "Save a diagnostic contract": "保存诊断契约", "Request a revision": "请求修订",
     "Author call": "调用 author", "Save the candidate": "保存候选版本",
@@ -79,6 +79,11 @@
     "Read the run state": "读取运行状态",
     "Read an operation": "读取一次操作", "Read the operation history": "读取操作历史", "Read the feedback history": "读取反馈历史",
     "Read the knowledge": "读取知识", "Cancel an operation": "取消一次操作",
+    // The other tools only a product job has (run_flow.PRODUCT_TOOLS; three of them stand above).
+    "Check the changed segments": "检查受影响的片段",
+    "Locate the difference": "定位差异", "Put files back": "把文件改回原样", "Count what the original runs": "统计原版实际运行到的函数",
+    "Merge identical files": "合并内容相同的文件",
+    "Find repeated passages": "查找跨单元重复的段落", "Settle the repeated passages": "结束重复段落这一层",
     "Test environment": "测试环境", "Static evidence": "静态证据", "Structure index": "结构索引", "Capability map": "能力图",
     "Behavior knowledge": "行为知识", "Bind to the index": "绑定到索引", "Scope plan": "范围规划", "Readiness audit": "就绪审计", "Prerequisites": "前置条件",
     "The host agent maps the repository and what tests it": "host agent 梳理仓库以及测试它的内容",
@@ -87,6 +92,23 @@
     "Authors write the new code from the contract": "author 按契约编写新代码",
     "The new code is compared with the original and repaired": "把新代码与原版比较并修复",
     "The accepted candidate is handed over": "交付通过验收的候选版本",
+    // ... and of a product run's stages (run_flow.PRODUCT_STAGE_DOES), its milestones and its own steps.
+    "The host agent finds what the repository renders and how": "host agent 找出仓库渲染什么以及怎样渲染",
+    "The commands and their output files are the contract": "命令和它们的输出文件就是契约",
+    "The original's renders are recorded as the reference": "把原版的渲染结果记录为基准",
+    "Authors reduce the original in place, unit by unit": "author 在原地逐个单元精简原版",
+    "The candidate's renders are compared with the reference": "把候选版本的渲染结果与基准比较",
+    "The candidate is handed over with how its renders compared": "交付候选版本，并说明它的渲染结果比较得如何",
+    "Product found": "已找到产物", "Contract submitted": "已提交契约", "Reference frozen": "已冻结基准", "Renders the same": "渲染结果相同",
+    "Submitted the contract": "已提交契约", "Submitting the contract": "正在提交契约",
+    "product order": "产物模式的顺序", "Product order": "产物模式的顺序", "the product order's step": "产物模式的顺序给出的步骤",
+    "Groups of authors": "author 分组",
+    "probe": "探测", "full": "完整",
+    "{mode} mode": "{mode}模式", "exact": "精确", "tolerance": "容差", "visual": "肉眼一致", "renders: {how}": "渲染结果：{how}",
+    "1 command": "1 条命令", "{n} commands": "{n} 条命令", "1 unit": "1 个单元", "{n} units": "{n} 个单元",
+    "1 file": "1 个文件", "{n} files": "{n} 个文件", "1 segment": "1 个片段", "{n} segments": "{n} 个片段",
+    "1 recorded step": "1 个记录步骤", "{n} recorded steps": "{n} 个记录步骤", "{n} differ": "{n} 处不同",
+    "{n} put back": "改回 {n} 个", "unit {id}": "单元 {id}",
     "The job waits for its owner: {reason}": "job 在等 owner：{reason}",
     "The run has ended: {status}": "运行已结束：{status}",
     "chosen by the controller in round {n}": "由 controller 在第 {n} 轮选择",
@@ -224,6 +246,10 @@
   // the value in words where the page has none, and before.
   let enumWords = words;
   const HOST_FOLD = 3;  // a finished stage of the host agent with this many steps or more is drawn as one line
+  // The tools only a product job has (run_flow.PRODUCT_TOOLS), whose steps say their own facts (factsText).
+  const PRODUCT_TOOLS = new Set(["capture_product_reference", "start_from_original", "check_product_segments", "compare_product",
+    "locate_product_difference", "revert_product_changes", "collect_product_coverage", "merge_identical_files",
+    "find_repeated_passages", "settle_repeated_passages"]);
   const seconds = value => value == null ? "" : value >= 120 ? T("{n} min", {n: Math.round(value / 60)}) : T("{n} s", {n: value < 10 ? Math.round(value * 10) / 10 : Math.round(value)});
   const LANE_STATE = {active: "working", attention: "needs you", waiting: "waiting", idle: "idle", away: "away", pending: "not yet", off: "not in this run"};
 
@@ -255,7 +281,9 @@
       const detail = step.detail || {};
       const extra = step.tool === "run_agent" ? detail.role : step.tool === "compare_behavior" && detail.check_names != null ? "screen"
         : detail.scope === "targeted" ? "screen" : step.tool === "deliver" && detail.require && detail.require !== "any" ? detail.require
-        : step.tool === "run_parallel_agents" ? detail.group : null;
+        : step.tool === "run_parallel_agents" ? detail.group
+        // A product job's comparison is a probe or a full one.
+        : step.tool === "compare_product" ? detail.tier : null;
       // Authors called together in workspaces, or in a parallel group: one call, several authors.
       const authors = ["run_workspace_agents", "run_parallel_agents"].includes(step.tool) && detail.requests
         ? " · " + count(detail.requests, "1 author", "{n} authors") : "";
@@ -273,11 +301,16 @@
     }
     if (step.kind === "session") return step.name === "resume" ? T("Worker resumed") : T("Worker started");
     // An unattended run's Submit is the host agent's own step, made with the owner's authorization.
+    // A product run has no scope to submit: its host agent submits the contract (run_flow.host_steps: ``product``).
+    if (step.kind === "owner" && step.name === "submit" && step.product)
+      return step.state === "done" ? T("Submitted the contract") : T("Submitting the contract");
     if (step.kind === "owner" && step.name === "submit" && step.unattended)
       return step.state === "done" ? T("Submitted the scope for the owner") : T("Submitting the scope for the owner");
     if (step.kind === "owner") return step.name === "submit" ? (step.state === "done" ? T("Submitted the scope") : T("Waiting for Submit"))
       : step.name === "authorize" ? T("Authorized a revision") : words(step.name);
     if (step.name === "review") return T("Review service");
+    // A step the host agent of a product run named itself, under an id of the fixed discovery steps (``named``).
+    if (step.named && step.label) return step.label;
     return (name && step.name && name.hostStep(step.name)) || step.label || words(step.name);
   }
 
@@ -298,7 +331,7 @@
   /* What takes a job's step when no agent chooses it (a step's by: policy), by the job's strategy
      (flow.strategy): a controller job's mainline, which freezes, writes the first implementation and
      compares it before the controller is first asked; a fixed job's fixed order. */
-  const policyWord = strategy => strategy === "controller" ? T("mainline") : T("fixed order");
+  const policyWord = strategy => strategy === "controller" ? T("mainline") : strategy === "product" ? T("product order") : T("fixed order");
 
   /* Who chose a step, in a few words: the round, and for a step of the mainline it delegated, that it is the mainline's. */
   function chosenBy(step, strategy) {
@@ -557,7 +590,8 @@
       const by = step.by === "controller" && step.round != null ? (step.follow != null
           ? T("the mainline's step, delegated by the controller in round {n}", {n: step.round})
           : T("chosen by the controller in round {n}", {n: step.round}))
-        : step.by === "policy" ? (flow.strategy === "controller" ? T("the mainline's step") : T("the fixed order's step"))
+        : step.by === "policy" ? (flow.strategy === "controller" ? T("the mainline's step")
+          : flow.strategy === "product" ? T("the product order's step") : T("the fixed order's step"))
         : step.by === "owner" ? T("called by the owner") : "";
       const next = steps.filter(item => item.state === "queued").map(item => name.tool(item.tool).title);
       // How far the step has come: the layer an implementation call writes, and what a long freeze step reports of itself.
@@ -648,7 +682,9 @@
     const name = names(catalog), steps = flow.steps || [];
     return (flow.lanes || []).map(lane => {
       const actor = name.actor(lane.actor), step = lane.last != null ? steps[lane.last] : null, many = lane.sessions || null;
-      const title = lane.actor === "policy" && flow.strategy === "controller" ? T("Mainline") : T(actor.title);
+      // (In a product job what decides is the product's own order: no controller, and not the fixed pipeline.)
+      const title = lane.actor === "policy" && flow.strategy === "controller" ? T("Mainline")
+        : lane.actor === "policy" && flow.strategy === "product" ? T("Product order") : T(actor.title);
       return {id: lane.actor, title, kind: actor.kind, does: actor.does ? T(actor.does) : "", state: lane.state,
         stateLabel: many ? T("{active} of {total} working", {active: many.active, total: many.total}) : T(LANE_STATE[lane.state] || lane.state),
         last: lane.last ?? null, now: step ? stepLabel(step, name) : "",
@@ -817,6 +853,21 @@
     if (detail.counted === false) out.push(T("given back: no session counted"));
     if (detail.redoes) out.push(T("redone after a conflict: request {n} of {group}", {n: detail.redoes.request ?? "?", group: detail.redoes.group || "?"}));
     if (detail.layer) out.push(layerText(detail.layer));
+    // A product job's own tools (run_flow._product_facts): how a comparison's renders are compared and how its
+    // commands ended, and what a check, a located difference or a revert was about, counted.
+    if (PRODUCT_TOOLS.has(step.tool)) {
+      if (detail.match) out.push(T("{mode} mode", {mode: T(words(detail.match))}));
+      const ended = Object.entries(detail.statuses || {});
+      if (ended.length) out.push(T("renders: {how}", {how: ended.map(([status, n]) => enumWords(status) + " " + n).join(", ")}));
+      else if (detail.commands) out.push(count(detail.commands, "1 command", "{n} commands"));
+      if (detail.unit) out.push(T("unit {id}", {id: detail.unit}));
+      if (detail.units) out.push(count(detail.units, "1 unit", "{n} units"));
+      if (detail.files) out.push(count(detail.files, "1 file", "{n} files"));
+      if (detail.segments) out.push(count(detail.segments, "1 segment", "{n} segments"));
+      if (detail.steps) out.push(count(detail.steps, "1 recorded step", "{n} recorded steps"));
+      if (detail.different) out.push(T("{n} differ", {n: detail.different}));
+      if (detail.reverted) out.push(T("{n} put back", {n: detail.reverted}));
+    }
     return out;
   }
 
@@ -860,8 +911,9 @@
     }
     // With the parallel mode off a controller job still writes a first implementation of several scopes
     // layer by layer: how many authors a layer runs at once and the groups that ran.
+    // (A product job's groups reduce the original's units: no first implementation is written, and the row says only the groups.)
     const layers = b.layers;
-    if (layers) rows.push({label: T("First implementation by layers"), value: [
+    if (layers) rows.push({label: flow.strategy === "product" ? T("Groups of authors") : T("First implementation by layers"), value: [
       layers.max_agents != null ? T("{n} authors at once", {n: layers.max_agents}) : "",
       count(layers.groups ?? 0, "1 group", "{n} groups")].filter(Boolean).join(" · "), ratio: null});
     const parallel = b.parallel;

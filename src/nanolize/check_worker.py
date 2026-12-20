@@ -42,7 +42,10 @@ FUNCTIONS = {"_run_checks": "verification", "run_each": "verification", "knockou
              # The sampled checks of a trial before a job is submitted, each once and measured (check_trial.run).
              "trial_items": "check_trial",
              # And the builds of a trial in a tree that holds what a candidate holds (leaf_test_design.edition_rounds).
-             "edition_rounds": "leaf_test_design"}
+             "edition_rounds": "leaf_test_design",
+             # The renders of a product job, each in a fresh export of its side, built and run on this node
+             # (product_runs.product).
+             "product": "product_runs"}
 # What a scheduler sets for the allocation it started: this node's own, never the login machine's.
 DEVICES = ("CUDA_VISIBLE_DEVICES", "GPU_DEVICE_ORDINAL", "NVIDIA_VISIBLE_DEVICES", "ROCR_VISIBLE_DEVICES",
            "ZE_AFFINITY_MASK")
@@ -73,6 +76,10 @@ def main(argv=None):
     check_executor.on_node(request["workers"] if type(request.get("workers")) is int else None)
     node = {"machine": platform.machine(), "system": platform.system(), "release": platform.release(),
             "python": platform.python_version(), "cpu": check_executor.cpu_model(), "gpu": check_executor.gpu_models()}
+    if isinstance(request.get("node"), dict) and check_executor.FLAGS in request["node"]:
+        # A batch that is held to the instruction sets of its processor (a product job's renders): the node
+        # says which it names. No other batch's node says more of itself than it did.
+        node[check_executor.FLAGS] = check_executor.cpu_flags()
     value = None
     if function != "probe" and isinstance(request.get("node"), dict) and not check_executor.same_kind(request["node"], node):
         # Another kind of node than the one the job's checks run on (its probe's, until the job

@@ -20,6 +20,22 @@ stop gives it. Either validates the committed checkpoint, publishes only when th
 it and everything passed, writes the local report site and the private delivery copy, and records
 the terminal event. A terminal result is never resumable.
 
+A product job (its manifest declares a ``product``; acceptance.product_job) delivers on its product
+alone (_product): the status is the report's over the comparisons of its renders, and it is succeeded
+only when every declared command (of every tier, the hidden ones too) is identical on the delivered
+content, or within the tolerance its contract was sealed with, or within the bounds of a contract
+that compares by the pictures (product_result.HELD). A product that differs or was not
+compared is delivered only on the owner's explicit word (require any), never by the tool's default.
+The result says command by command what the delivered code rendered beside the original, how the
+code became smaller unit by unit and what was not held (``product``: product_result.build); its
+summary's first sentence says whether the product was held exactly or within a tolerance, and for a
+pass within tolerance gives the original's own largest difference beside the delivered code's; its
+report site shows the same (_product_report_site). Nothing of a job of checks is in such a result,
+it has no size target, and the delivery measures the code itself where no measurement of it is on
+record. The size is counted by one ruler for both sides (acceptance.product_measurement): the units'
+files in the original and in the delivered code, with the files the delivery added, every text
+file counted whatever kind it is; the result's size is the sum of the units' and of the new files.
+
 A job that holds its candidate to the original's performance says in its result what the comparison
 bound to the delivered candidate established (``performance``: numbers and enums,
 performance_evidence.public). A comparison that did not pass is a gap of the delivery and never a
@@ -961,9 +977,20 @@ def _deliverable(state):
     A comparison that saw frozen inputs change is refused for that, the report's reason, first, under
     a diagnostic contract too (the owner's decision 25) and under the complete one, where the delivery
     itself returned it and the tools table now says it before (decision 34). A fixed job delivers on
-    the decision it adopted."""
+    the decision it adopted. A product job: without a comparison of any declared command of its
+    contract on the current code, or with a sealed contract that cannot be read."""
     if not ledger.head(state.progress)["candidate"]:
         return "No candidate to deliver: save one and compare it first"
+    if acceptance.product_job(state.config):
+        # A product job delivers on the comparisons of its renders: at least one declared command compared on this
+        # code under the match its sealed contract states. A contract that cannot be read is said as that.
+        try:
+            match, hidden = acceptance.product_sealed(state.job_dir)
+        except Refused as unreadable:
+            return str(unreadable)
+        rows = acceptance.product_rows(state.config, [
+            content for _, content in acceptance.product_observations(state)], match, hidden)[1]
+        return None if rows else acceptance.UNDELIVERABLE[acceptance.PRODUCT_MISSING]
     if not ledger.enabled(state.config):
         return None
     entry, report = ledger.current(state, "verification")
@@ -1226,6 +1253,184 @@ def submodules_held(repository, original, delivered):
             "added": sorted(set(after) - set(before))}
 
 
+# Why a product job's delivery is held back although no requirement was named: only its owner's explicit word
+# delivers a product that differs or was not compared.
+WITHHELD = ("a product job delivers a product that differs from the original's, or that was not compared, only on its "
+            "owner's explicit word (require any)")
+
+
+def _product(ctx, reason, require):
+    """A product job's delivery: the report over the comparisons of its renders decides
+    (acceptance.product_acceptance), as a controller job's report decides its delivery, and the
+    same things are done in the same order: what the delivery must reach is checked before anything
+    changes, the sealed checkpoint is validated and the candidate's commit delivered, the result is
+    written with the terminal event, and the state head is sealed last.
+
+    ``require`` is None where the caller named none. A product job is then NOT delivered while a
+    declared command differs (product_not_identical) or was not compared on this content
+    (product_not_compared): the answer is blocked, with the gaps, as for a requirement that is not
+    reached. The same holds under every requirement but ``any``; only the owner's explicit
+    ``any`` delivers such a product, as delivered_with_failures or completed_with_gaps, never as
+    succeeded. Gaps of something else than the product (an unmeasured size, a blocked question, an
+    unstable render whose newest comparison holds) are delivered with as for every job.
+
+    The delivery selects the current candidate when none is selected, and measures the code itself
+    where no measurement of it is on record, so a delivery never has the size gap for a measurement
+    nobody asked for. That measurement is kept as the job's artifact once the delivery is decided
+    and the sealed checkpoint and the candidate's commit are validated: one that is blocked, held
+    back or refused for its checkpoint keeps nothing. A measurement that cannot be made (the
+    tokenizer is not there, a file changed while it was read) is the size gap, never the end of the
+    delivery: the size is no failure of a product job, and it has no target. The result holds what
+    a product job has: the product (product_result.build), the size, the report, the publication.
+    It has none of the keys that describe a job's checks (verification, installation, obligations,
+    repairs, the edition's scope, a size target), and no private result page of a capability tree.
+    Its report site is the product's (_product_report_site)."""
+    from .. import product_contract, product_result
+    config, job_dir = ctx.config, ctx.job_dir
+    fork = bool(config.get("fork_of"))
+    if fork:  # a private debugging copy (see job_debug.fork): it never publishes or exports
+        config = {**config, "publish_remote": None, "report_repository": None}
+    plan, evidence, found = acceptance.bound_artifacts(ctx)
+    measured = None  # the measurement this delivery makes itself
+    if evidence["measurement"] is None and evidence["binding"].get("candidate"):
+        try:
+            measured = acceptance.product_measurement(config, plan, job_dir, ctx.worktree)
+        except (OSError, ValueError, RuntimeError, KeyError, LookupError) as error:
+            if isinstance(error, ex.WORKER_STOPS):
+                raise  # the worker's own stop raised while the code was measured: no failure of the measurement
+        evidence = {**evidence, "measurement": measured}
+    chosen = ({"id": evidence["binding"]["candidate"], "reason": reason, "by": "deliver"}
+              if evidence["selected"] is None else None)
+    if chosen:
+        evidence = {**evidence, "selected": chosen["id"]}
+    report = acceptance.evaluate_acceptance(config, plan, "delivery", **evidence)
+    decision = acceptance.delivery(config, report)
+    if decision["outcome"] == "blocked":
+        return decision  # nothing rendered, copied, published or sealed
+    details = report["details"]
+    short, asked = _short_of(require or "any", decision["outcome"], report), None
+    if short:
+        asked = "require " + require + " asks for " + REQUIRE[require]
+    elif require != "any":
+        short, asked = [name for name in (acceptance.PRODUCT_DIFFERS, acceptance.PRODUCT_MISSING) if name in details], WITHHELD
+    if short:  # nothing rendered, copied, published or sealed either
+        return {"outcome": "blocked", "require": require, "status": decision["outcome"],
+                "reason": "Not delivered: " + asked + ", and this delivery would be " + decision["outcome"] + " with "
+                          + ", ".join(name + (" (failed)" if details[name]["failed"] else " (closable)"
+                                              if details[name]["closable"] else "") for name in short),
+                "gaps": held_gaps(report)}
+    status, candidate = decision["outcome"], report["binding"]["candidate"]
+    # The delivered candidate, before its report, export or push.
+    checkpoint = ex._validate_checkpoint(config)
+    head = _committed(ctx, checkpoint, candidate)
+    if measured is not None:
+        ctx.save("measurement", measured)
+    reused = {kind: {"artifact": entry["id"], "candidate": entry["candidate"]}
+              for kind, entry in found.items()
+              if entry is not None and entry["candidate"] != candidate and kind != acceptance.PRODUCT}
+    # Every comparison a command's verdict was read from that was made on another candidate with the same content.
+    compared = acceptance.product_observations(ctx.state, evidence["binding"])
+    others = [{"artifact": compared[index][0]["id"], "candidate": compared[index][0]["candidate"]}
+              for index in product_result.read_from(config[acceptance.PRODUCT], evidence[acceptance.PRODUCT],
+                                                    evidence["product_match"], evidence["product_hidden"])
+              if compared[index][0]["candidate"] != candidate]
+    if others:
+        reused[acceptance.PRODUCT] = {**others[-1], "comparisons": others}
+    progress = ex._progress(config)
+    product = product_result.build(
+        config[acceptance.PRODUCT], observations=evidence[acceptance.PRODUCT],
+        contract=acceptance.product_record(job_dir, product_contract.CONTRACT),
+        units_listed=acceptance.product_units(job_dir), original=(evidence["measurement"] or {}).get("original"),
+        measurement=evidence["measurement"], history=ctx.state.history, level=_level(ctx.state, candidate),
+        coverage=acceptance.product_record(job_dir, "coverage.json"))
+    publication_status, result_url = decision["publication"], None
+    summary = product_result.summary(status, report, product)
+    result = {"summary": summary, "branch": config["branch"], "candidate": candidate,
+              # A product job has no size target: the size is what the delivery reports, met or unmet is not said.
+              "size": product_result.size(product["size"], evidence["measurement"]), "attempts": checkpoint["attempt"],
+              "size_target_policy": "none",
+              # Without the binding: the public record names no commit or environment.
+              "acceptance": {key: value for key, value in report.items() if key != "binding"},
+              "mode": acceptance.PRODUCT, acceptance.PRODUCT: product,
+              "publication_status": publication_status, "strategy": _strategy_summary(config, ctx)}
+    if reused:
+        result["reused_evidence"] = reused
+    _runtimes(config, result)
+    # Pushed last of what leaves the job: a delivery stopped before has published nothing.
+    if publication_status == "push":
+        result_url = _push(config, head)
+        publication_status = result["publication_status"] = "published"
+    result["report_site"] = _product_report_site(config, plan, head, status, result, _product_frames(config, evidence))
+    bundle = _bundle(job_dir, {})
+    if bundle is not None:
+        result["verification_bundle"] = bundle
+    if result_url:
+        result["url"] = result_url
+    if not fork:
+        ex._export_delivery(config, head, status)
+    ctx.save("delivery", {"reason": reason, "acceptance": report, "result": result})
+    # The terminal record first, then the state head: a job killed in between is delivered, never
+    # resumed into a state that says so without a result.
+    ex._event(job_dir, "completed", summary, status=status, result=result, resume_available=False)
+    ledger.set_head(progress, delivered=True, **({"selected": chosen} if chosen else {}))
+    # Sealed at the checkpoint's own phase, with the files it sealed (validated above, unchanged since).
+    ex._checkpoint(config, checkpoint["phase"], checkpoint["frozen_hashes"], checkpoint["attempt"],
+                   [Path(name) for name in checkpoint["artifact_hashes"]], progress=progress)
+    return {"outcome": status, "candidate": candidate, "gaps": report["gaps"], "failed": report["failed"],
+            "publication_status": publication_status, "match": product["match"],
+            **({"reused_evidence": reused} if reused else {})}
+
+
+def _level(state, candidate):
+    """Which of the original's files the delivered ``candidate`` started from: the level of the newest
+    candidate made of the original's own files (start_from_original: ``made.level``, narrow, wide or
+    all) up to it; None where no such candidate says one."""
+    level = None
+    for record in ledger.candidates(state):
+        made = record.get("made") or {}
+        if made.get("by") == "original" and made.get("level") in ("narrow", "wide", "all"):
+            level = made["level"]
+        if record.get("id") == candidate:
+            break
+    return level
+
+
+def _product_frames(config, evidence):
+    """What the report of a product job's delivery is handed of the renders that were compared at their
+    pictures (product_evidence.gathered), or None where none was: the visual verdicts of the rows this
+    delivery was decided by (``evidence``: the delivery's bound artifacts, of which product_result.rows
+    picks each command's newest row under the sealed match), what the sealed contract says of the
+    reference's pictures, and where the job keeps the pictures of its comparisons. The report names
+    the worst frames from it and shows the pictures of the comparison each row is of (the row names
+    their folder), each only where its bytes are the row's.
+
+    The commands, their tiers and their order are those the job's block declares, as the delivery's
+    table of commands lists them (product_result.declared, of which product_result.build makes that
+    table): a row's own word of its tier is not read, and nothing is handed over of a hidden command
+    or of one the block does not have, whatever rows there are of it."""
+    from .. import product_contract, product_evidence, product_result
+    job_dir = Path(config["job_dir"])
+    rows = product_result.rows(config[acceptance.PRODUCT], evidence[acceptance.PRODUCT],
+                               evidence["product_match"], evidence["product_hidden"])[1]
+    return product_evidence.gathered(rows, acceptance.product_record(job_dir, product_contract.CONTRACT),
+                                     job_dir / product_contract.DIRECTORY / product_evidence.DIRECTORY,
+                                     product_result.declared(config[acceptance.PRODUCT]))
+
+
+def _product_report_site(config, plan, head, status, result, frames=None):
+    """The report of a product job's delivery, made and hosted as every delivery's is
+    (execution._deliver_report_site): the site's receipt, or that it failed, which changes nothing
+    of the delivery. A product job has no comparison of checks, so the report is made from the plan,
+    the delivery's status, the delivered commit and the result's product block (report_site: the
+    table of commands, the code size and the units, what was not held), and, where renders were
+    compared at their pictures, from what the delivery gathered of them (``frames``: _product_frames),
+    which is no part of the result. A delivery without it hands over the record it always did."""
+    from .. import product_evidence
+    record = {"plan": plan, "status": status, "candidate_git_head": head, acceptance.PRODUCT: result[acceptance.PRODUCT],
+              **({product_evidence.KEY: frames} if frames else {})}
+    return ex._deliver_report_site(config, reported_verification(record, result), {"status": "not_configured"})
+
+
 @tool("deliver", "deliver", "Deliver the current candidate on the evidence of its code, with your reason. Its "
       "status (succeeded, completed_with_gaps or delivered_with_failures) is the delivery acceptance report's, whose "
       "gaps are recorded and whose failures are listed for the owner, as are the questions left open or blocked "
@@ -1244,7 +1449,7 @@ def submodules_held(repository, original, delivered):
                                          "limit on behavior repairs, with nothing better left to restore); succeeded."}},
       required=("reason",), requires=_deliverable,
       effects="write_state write_evidence optional_push optional_publish_report")
-def deliver_current(ctx, reason, adopt=False, require="any"):
+def deliver_current(ctx, reason, adopt=False, require=None):
     """The controller's delivery: the delivery acceptance report decides (job_tools.acceptance);
     plugin's kernel renders the result page and report site and makes the delivery copy. A fixed
     job delivers what its adopted decision says (_adopted).
@@ -1253,8 +1458,10 @@ def deliver_current(ctx, reason, adopt=False, require="any"):
     short is returned blocked with the report's gaps. A controller job without a selected candidate
     delivers and selects the current one (with ``reason``, and ``by`` "deliver" in the state head's
     selection); one whose selected candidate is another delivers with the gap candidate_not_selected."""
-    if adopt and require != "any":
+    if adopt and require not in (None, "any"):
         raise Refused("require is the controller's delivery's: a fixed job delivers what its adopted decision says")
+    if adopt and acceptance.product_job(ctx.config):
+        raise Refused("A product job delivers on the comparisons of its renders; no decision is adopted for it")
     if adopt:
         if not pipeline(ctx.config):
             raise Refused("Only a fixed job delivers on an adopted decision; a controller job's delivery acceptance "
@@ -1263,6 +1470,9 @@ def deliver_current(ctx, reason, adopt=False, require="any"):
         if problem:
             raise Refused(problem)
         return _adopted(ctx)
+    if acceptance.product_job(ctx.config):
+        return _product(ctx, reason, require)  # None where no requirement was named: it is no owner's word
+    require = require or "any"
     config, job_dir = ctx.config, ctx.job_dir
     fork = bool(config.get("fork_of"))
     if fork:  # a private debugging copy (see job_debug.fork): it never publishes or exports

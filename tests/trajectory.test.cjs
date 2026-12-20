@@ -164,6 +164,47 @@ test("the lanes of the timeline: the host agent, the owner and the worker, the r
   assert.deepEqual(ui.lanes({steps: [], sessions: []}, null, catalog), []);
 });
 
+test("a product job's result and settings say no size target, and any other job's say theirs as before", () => {
+  // A product job has no size target: no mark of one on the size meter and no row of a retain target, whatever its
+  // records hold (a result written before that was so states one as advisory, met or unmet).
+  const size = {total_tokens: 6000, baseline_tokens: 20000, retained_percent: 30, target_tokens: 10000, target_percent: 50, target_met: false};
+  const settings = {retain_percent: 50, size_target_policy: "advisory"};
+  for (const job of [{strategy: "product", settings, result: {size}}, {strategy: "product", settings, result: {size, product: {match: "exact"}}},
+    {settings, result: {size, product: {match: "tolerance"}}}])
+    assert.deepEqual([ui.sizeTarget(job, size), ui.retainTarget(job)], [null, null], JSON.stringify(job.strategy));
+  // A job of checks says both, as it always did.
+  for (const job of [{strategy: "controller", settings, result: {size}}, {strategy: "fixed", settings, result: {size, product: null}}, {settings}])
+    assert.deepEqual([ui.sizeTarget(job, size), ui.retainTarget(job)], [{tokens: 10000, percent: 50}, "50% (advisory)"]);
+  assert.equal(ui.retainTarget({strategy: "controller", settings: {retain_percent: 40}}), "40%");
+  // A size or settings that name none have none, for any job.
+  assert.deepEqual([ui.sizeTarget({strategy: "controller"}, {total_tokens: 1}), ui.sizeTarget({strategy: "controller"}, undefined), ui.sizeTarget(undefined, size),
+    ui.retainTarget({strategy: "controller", settings: {}}), ui.retainTarget(undefined)], [null, null, {tokens: 10000, percent: 50}, null, null]);
+  // The size of a product job is measured against the files its renders need, and the meter says so; any other job's
+  // against the original, as before.
+  assert.deepEqual([ui.sizeBase({strategy: "product"}), ui.sizeBase({result: {product: {match: "exact"}}}), ui.sizeBase({strategy: "controller"}), ui.sizeBase(undefined)],
+    ["Size against the files the renders need", "Size against the files the renders need", "Size against the original", "Size against the original"]);
+  ui.setLanguage("zh-CN");
+  try { assert.deepEqual([ui.sizeBase({strategy: "product"}), ui.sizeBase({strategy: "fixed"})], ["相对渲染所需文件的体积", "相对原版的体积"]); } finally { ui.setLanguage("en"); }
+  // The page draws the mark, the row and the meter's words through these alone.
+  const source = require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/trajectory.js"), "utf8");
+  const section = source.slice(source.indexOf("function resultSection(parts) {"), source.indexOf("// ------------------------------------------------------------ ", source.indexOf("function resultSection(parts) {")));
+  assert.ok(section.length > 2000 && section.length < 12000, "the result section");
+  assert.doesNotMatch(section, /size\.target_tokens|size\.target_percent|settings\.retain_percent|size_target_policy/);
+  assert.match(section, /const target = sizeTarget\(job, size\);/);
+  assert.match(section, /\[T\("Retain target"\), retainTarget\(job\)\]/);
+  assert.match(section, /text: sizeBase\(job\)\}/);
+  assert.doesNotMatch(section, /T\("Size against the original"\)/);
+});
+
+test("a job's strategy is said in words: a product job's order is its own, with no controller", () => {
+  ui.setLanguage("en");
+  assert.deepEqual(["controller", "fixed", "product"].map(ui.strategyWord), ["controller", "fixed order", "product order"]);
+  // A product job has no controller round to count at the top.
+  assert.ok(!ui.tiles({job: {strategy: "product"}, totals: {}}).some((tile) => tile.label === "Controller rounds"));
+  ui.setLanguage("zh-CN");
+  try { assert.equal(ui.strategyWord("product"), "产物模式的顺序"); } finally { ui.setLanguage("en"); }
+});
+
 test("the numbers at the top are the trajectory's sums", () => {
   ui.setLanguage("en");
   const parts = {job: {strategy: "controller"}, comparisons: [{scope: "full", checks: {passed: 30, total: 36}}, {scope: "targeted", checks: {passed: 4, total: 6}},

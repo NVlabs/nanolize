@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 
-EXAMPLE = Path(__file__).resolve().parents[1] / "examples/run_understanding_delivery_demo.py"
+EXAMPLE = Path(__file__).resolve().parents[1] / "docs/examples/run_understanding_delivery_demo.py"
 SPEC = importlib.util.spec_from_file_location("understanding_delivery_demo", EXAMPLE)
 demo = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(demo)

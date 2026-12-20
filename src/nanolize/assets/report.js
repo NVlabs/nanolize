@@ -661,9 +661,653 @@
       +" accepted-candidate restorations · "+(progress.rejected_attempts||0)+" rejected attempts · "+(progress.failed_optimizations||0)
       +" reverted optimizations."+(repairStops[progress.stop_reason]?" "+repairStops[progress.stop_reason]:"");
   }
+  // The report of a product job (report.product, from report_site._product: the delivery's own record of a job
+  // that is held to the renders its manifest declares). It has no checks, no comparison of behavior and no
+  // mapping, so none of the sections above is said of it. It opens with one sentence, then the declared commands
+  // (every one of them decides: probe, full and hidden), in tolerance mode what a pass within tolerance was held
+  // to (the two figures of each measure, side by side), in visual mode what a pass within the bounds used of
+  // them (each figure with its reading, its bound and the share), then what the job counted of each side's
+  // differences (each under a heading of its own: they are other measures and no pair), the code size with the
+  // units, and what is not held. A product job has no size target: nothing here says one, met or missed. Ids,
+  // counts and enums; a number the delivery does not hold is a dash, never zero.
+  const DASH="—";
+  const productModes={exact:"Exact mode",tolerance:"Tolerance mode",visual:"Visual mode"};
+  const productStatuses={succeeded:"succeeded",completed_with_gaps:"completed with gaps",delivered_with_failures:"delivered with failures"};
+  const productResults={identical:"identical",within_tolerance:"within tolerance",within_bounds:"within the bounds",different:"different",not_built:"not built",failed:"failed",not_compared:"not compared"};
+  // The result that passes beside an identical render, by mode: within tolerance in tolerance mode alone, within
+  // the bounds in visual mode alone. In exact mode, and in a mode the page does not know, only an identical render passes.
+  const productWithin={tolerance:"within_tolerance",visual:"within_bounds"};
+  // A command's tier: the manifest's two, and the one of a command the job drew at its freeze, which no author saw.
+  const productTiers={full:"full",probe:"probe",hidden:"hidden"};
+  const productStates={reduced:"reduced",changed:"changed",unchanged:"unchanged",reverted:"reverted"};
+  const productNumber=value=>finite(value)?value.toLocaleString("en-US"):DASH;
+  const productWord=(table,value)=>typeof value==="string"&&Object.hasOwn(table,value)?table[value]:DASH;
+  const productRows=value=>Array.isArray(value)?value.filter(row=>row&&typeof row==="object"&&typeof row.id==="string"&&row.id):[];
+  // The measures a pass within tolerance was held to (report.product.tolerance, from report_site._tolerance), in
+  // the order a page lists them, each with what it is: two of the picture, two of the sound.
+  const productFigures=[["mean","the mean difference of a 16 by 16 block of a frame, in levels of 256"],
+    ["step","the largest step of one pixel, in levels of 256"],
+    ["rms","the root mean square of the difference over a stretch of sound, of full scale"],
+    ["peak","the peak of the difference over a stretch of sound, of full scale"]];
+  // A measured figure in at most three significant digits (a small one is not rounded to zero); null for no number.
+  const productFigure=value=>finite(value)&&value>=0?value.toLocaleString("en-US",{maximumSignificantDigits:3}):null;
+  // The record of what a pass within tolerance was held to, or null: only an object, only in tolerance mode, and
+  // only where a command is within tolerance (beside renders that are all identical no tolerance was used, and
+  // no figure of one is shown, whatever the record holds).
+  const productTolerance=product=>product?.match==="tolerance"&&product.tolerance&&typeof product.tolerance==="object"&&!Array.isArray(product.tolerance)
+    &&productRows(product.commands).some(row=>row.status==="within_tolerance")?product.tolerance:null;
+  const productSide=(held,side)=>held&&held[side]&&typeof held[side]==="object"&&!Array.isArray(held[side])?held[side]:{};
+  // The record of what a pass within the bounds used of them (report.product.visual, from report_site._visual), or
+  // null: only an object, only in visual mode, and only where a command is within the bounds (beside renders that
+  // are all identical no bound was used, and no figure of one is shown, whatever the record holds).
+  const productVisual=product=>product?.match==="visual"&&product.visual&&typeof product.visual==="object"&&!Array.isArray(product.visual)
+    &&productRows(product.commands).some(row=>row.status==="within_bounds")?product.visual:null;
+  // The figures of that record in the order it lists them: what each is, in the words the report's data brings
+  // with it (the page has no words of its own for a figure; one without words is said by its name), the reading
+  // and the bound in three digits, and the share of the bound that was used, as a percent. A figure whose
+  // reading, bound and share are not all numbers is no figure, and a name that is no field's name names none.
+  // Where the record says them: the report's row of the command that reading was read in (``row``: the one of the
+  // report's commands, ``rows``, that is not hidden and whose id the figure names, else null: a page names no
+  // command the report does not show) and whether that bound is the wider one (``widened``: only true is).
+  function productVisualFigures(used,rows) {
+    const figures=used&&used.figures&&typeof used.figures==="object"&&!Array.isArray(used.figures)?used.figures:{};
+    const plain=productRows(rows).filter(row=>row.tier!=="hidden");
+    return Object.keys(figures).filter(name=>/^[a-z][a-z0-9_]{0,39}$/.test(name)).map(name=>{
+      const entry=figures[name]&&typeof figures[name]==="object"?figures[name]:{};
+      return {name,what:typeof entry.what==="string"&&entry.what?entry.what:name.replaceAll("_"," "),reading:productFigure(entry.reading),
+        bound:productFigure(entry.bound),used:productFigure(entry.share)!=null?entry.share:null,
+        share:productFigure(entry.share)!=null?productFigure(100*entry.share)+"%":null,
+        row:plain.find(row=>row.id===entry.command) || null,widened:entry.widened===true};
+    }).filter(figure=>figure.reading!=null&&figure.bound!=null&&figure.share!=null);
+  }
+  // The bounds a render passed within, in the words of the first sentence: their version; where the record does
+  // not say, that it does not.
+  const productBounds=used=>Number.isInteger(used?.bounds)&&used.bounds>=1?"within the bounds of version "+used.bounds
+    :"within the bounds, of a version that is not on record";
+  // What a pass within the bounds used of them, in the words of the first sentence: the largest share of a bound
+  // that was used, with what that figure is, its reading and its bound. The figure is the one the record names
+  // (``worst``), else the one of its figures with the largest share; where it has none, that is said.
+  // Then, in the words of the delivery's first line (product_result._visual_words; a test reads both files and
+  // holds the words equal): the command that share was read in, where the report's rows (``rows``) hold several
+  // commands that are not hidden and the figure names one of them (a command of the tier probe is called a quick
+  // one: its film is not the delivered one); and that the bound is the wider one, where it is (1.5 is
+  // product_visual.FACTOR).
+  function productUsed(used,rows) {
+    const figures=productVisualFigures(used,rows),several=productRows(rows).filter(row=>row.tier!=="hidden").length>1;
+    const worst=figures.find(figure=>figure.name===used?.worst) || figures.reduce((most,figure)=>most&&most.used>=figure.used?most:figure,null);
+    return worst?"the largest share of a bound that was used is "+worst.share+" ("+worst.what+": "+worst.reading+", at most "+worst.bound+" allowed)"
+      +(several&&worst.row?", read in the "+(worst.row.tier==="probe"?"quick ":"")+"command "+worst.row.id:"")
+      +(worst.widened?"; that bound is wider than the version's own, 1.5 times what the original's own renders differ by":"")
+      :"the figures of that difference are not on record";
+  }
+  // The measures whose two figures the first sentence gives, each with what it is a measure of: of the picture's
+  // ``mean`` and the sound's ``rms``, those that both sides have a figure of and that differ on a side. A measure
+  // whose two figures are zero says nothing of where the renders differ: a film whose frames are the same every
+  // time and whose sound is not is said by its sound. Where none of them differs on both sides' record: the one
+  // that differs on the side that has it (the other side's figure is then said to be not on record), else the
+  // first that both sides have, else the first that a side has; none where neither side has either.
+  function productPairs(held) {
+    const own=productSide(held,"original"),delivered=productSide(held,"candidate"),has=(side,name)=>productFigure(side[name])!=null;
+    const all=[["mean","picture"],["rms","sound"]].filter(([name])=>has(own,name) || has(delivered,name)).map(([name,where])=>({name,where,
+      what:productFigures.find(([key])=>key===name)[1],original:productFigure(own[name]),candidate:productFigure(delivered[name]),
+      both:has(own,name)&&has(delivered,name),differs:(has(own,name)&&own[name]>0) || (has(delivered,name)&&delivered[name]>0)}));
+    const differing=all.filter(pair=>pair.both&&pair.differs);
+    const one=all.find(pair=>pair.differs) || all.find(pair=>pair.both) || all[0];
+    return differing.length?differing:one?[one]:[];
+  }
+  // How many hidden values the job was held to, in the words of the first sentence: the count the delivery
+  // states (``hidden_values``, of the sealed contract: 0 where the job's space left none to draw), else the
+  // hidden rows where there are some; nothing for a job without a space.
+  function productUnseen(product,rows) {
+    const said=product?.hidden_values,drawn=rows.filter(row=>row.tier==="hidden").length;
+    const count=Number.isInteger(said)&&said>=0?said:drawn || null;
+    return count===null?"":count===0?" (held to no hidden value)":" ("+count+" at "+(count===1?"a hidden value":"hidden values")+" no author saw)";
+  }
+  // How many times the original's own differences a render within tolerance may differ by, in words; where the
+  // record does not say, that it does not.
+  const productAllowed=held=>productFigure(held?.factor)!=null&&held.factor>0?"within "+productFigure(held.factor)+" times the original's own differences"
+    :"within tolerance, a multiple of the original's own differences that is not on record";
+  // The one sentence a product report opens with: the mode, the delivery's status, and how many of the declared
+  // commands rendered as the original does. EVERY declared command is counted, whatever its tier (a probe and a
+  // hidden command decide as a full one), and the sentence says how many hidden values the job was held to
+  // (productUnseen: none for a job without a space).
+  // In exact mode only an identical render passes. In tolerance mode one within tolerance passes too, and then
+  // the sentence says how many times the original's own differences were allowed and gives both figures of each
+  // measure that differs (productPairs: of the picture, of the sound, or of both, each named): what the
+  // original's own renders differ by at most, and what the delivered code's differ from the original by at
+  // most; a figure that is not on record is said to be not on record. Where no
+  // render is within tolerance the sentence names no tolerance, and where every render is identical it says so
+  // and that no tolerance was used: an exact pass and a pass within tolerance are never worded as each other.
+  // In visual mode a render within the bounds passes beside an identical one, and is said in the same manner: the
+  // version of the bounds (productBounds) and the largest share of a bound that was used, with what that figure
+  // is, its reading and its bound (productUsed), or that the figures are not on record; where every render is
+  // identical, that no bound was used. A render within the bounds passes in no other mode, and one within
+  // tolerance does not pass in visual mode: each is then counted among the others.
+  // What the other commands ended as follows last, by result.
+  function productHeadline(report) {
+    const product=report?.product || {},rows=productRows(product.commands);
+    const visual=product.match==="visual",count=status=>rows.filter(row=>row.status===status).length;
+    const passes=typeof product.match==="string"&&Object.hasOwn(productWithin,product.match)?productWithin[product.match]:null;
+    const within=passes?count(passes):0,passed=count("identical")+within;
+    const others=["within_tolerance","within_bounds","different","not_built","failed","not_compared"].filter(status=>status!==passes)
+      .map(status=>count(status)?count(status)+" "+productResults[status]:"").filter(Boolean);
+    const held=productTolerance(product),pairs=productPairs(held),used=productVisual(product);
+    const figures=!within?"":": "+(visual?productUsed(used,rows)
+      :!pairs.length?"the largest difference among the original's own renders and the delivered code's largest difference from the original are not on record"
+      :pairs.map(pair=>"in the "+pair.where+" "
+        +(pair.original!=null?"the original's own renders differ by at most "+pair.original:"what the original's own renders differ by is not on record")+", "
+        +(pair.candidate!=null?"the delivered code's from the original by at most "+pair.candidate:"what the delivered code's differ from the original by is not on record")
+        +" ("+pair.what+")").join("; "));
+    return (productModes[product.match] || "Mode not recorded")+", "+(productStatuses[report?.summary?.status] || "status not recorded")+": "
+      +passed+" of "+plural(rows.length,"command","commands")+productUnseen(product,rows)+" rendered identical to the original's"
+      +(within?" or "+(visual?productBounds(used):productAllowed(held))+" ("+count("identical")+" identical, "+within+" "+productResults[passes]+")":"")
+      +(within?figures:passes&&rows.length&&passed===rows.length?": every render is identical, and no "+(visual?"bound":"tolerance")+" was used":"")
+      +(others.length?"; "+others.join(", "):"")+".";
+  }
+  // A table of the page, built with its element factory (``make``), which sets every text as text.
+  function productTable(make,id,columns,rows,mark) {
+    const table=make("table",null,"effort-table product-table"),head=make("thead"),top=make("tr"),body=make("tbody");table.id=id;
+    for(const label of columns){const th=make("th",label);th.scope="col";top.append(th);}head.append(top);table.append(head);
+    for(const cells of rows) {
+      const row=make("tr");if(mark)row.dataset[mark]=cells[0];
+      cells.forEach((text,index)=>{const cell=make("td",text);cell.dataset.label=columns[index];row.append(cell);});
+      body.append(row);
+    }
+    table.append(body);
+    return table;
+  }
+  // The declared commands: the picture's size, how many frames and audio units the render has, how the comparison
+  // with the original ended, whether the output files are equal byte for byte (which decides nothing), how long
+  // the render of the delivered code took and how many output files the command declares. Of a hidden command
+  // the picture's size, the frames, the audio units, the seconds and the output files are a dash whatever the
+  // row holds: each could give away the value it renders.
+  function productCommandsTable(make,product) {
+    const seconds=value=>finite(value)?String(Math.round(value*10)/10):DASH;
+    return productTable(make,"report-product-commands",["Command","Tier","Picture","Frames","Audio units","Result","File bytes","Seconds","Output files"],
+      productRows(product?.commands).map(row=>{
+        const said=row.tier==="probe" || row.tier==="full";  // (a hidden command's row, and one whose tier is not known, say no number)
+        return [row.id,productWord(productTiers,row.tier),said&&typeof row.picture==="string"&&/^[0-9]+x[0-9]+$/.test(row.picture)?row.picture:DASH,
+          said?productNumber(row.frames):DASH,said?productNumber(row.audio_units):DASH,productWord(productResults,row.status),
+          row.bytes_equal===true?"equal":row.bytes_equal===false?"not equal":DASH,said?seconds(row.seconds):DASH,said?productNumber(row.outputs):DASH];
+      }),"productCommand");
+  }
+  // What a pass within tolerance was held to (report.product.tolerance): one row for each measure a side has a
+  // figure of, with the largest difference among the original's own renders beside the largest of the delivered
+  // code's render from its nearest original. The two figures of a row are of ONE measure; a dash where a side's
+  // figure is not on record. null where the report has no such record, or none of its figures.
+  function productToleranceTable(make,product) {
+    const held=productTolerance(product),own=productSide(held,"original"),delivered=productSide(held,"candidate");
+    const rows=productFigures.filter(([name])=>productFigure(own[name])!=null || productFigure(delivered[name])!=null)
+      .map(([name,what])=>[what[0].toUpperCase()+what.slice(1),productFigure(own[name]) ?? DASH,productFigure(delivered[name]) ?? DASH]);
+    return rows.length?productTable(make,"report-product-tolerance",["Measure","Largest among the original's own renders","Largest of the delivered code from its nearest original render"],rows):null;
+  }
+  // The sentence over that table: how many times the original's own differences were allowed, and how many
+  // commands passed within it.
+  function productToleranceText(product) {
+    const held=productTolerance(product);
+    return "A render passes within tolerance when it is no farther from the nearest render of the original than "
+      +(productFigure(held?.factor)!=null&&held.factor>0?productFigure(held.factor)+" times":"a multiple that is not on record of")+" what the original's own renders differ by"
+      +(finite(held?.commands)?"; "+plural(held.commands,"command","commands")+" passed within it":"")+". Each row is one measure, with both sides' largest figure. A dash is a figure that is not on record.";
+  }
+  // What a pass within the bounds used of them (report.product.visual): one row for each figure of the pictures
+  // the encoder reads, with what the figure is, the reading that used the largest share of its bound, that bound
+  // and the share as a percent. null where the report has no such record, or none of its figures.
+  // Where a figure names the command its reading was read in (a command of the report's rows that is not hidden;
+  // unlike the first sentence, also where the report has one such command), a column "Command" stands before the
+  // reading, with a dash in the row of a figure that names none. A bound that is the wider one says so after
+  // its number.
+  function productVisualTable(make,product) {
+    const figures=productVisualFigures(productVisual(product),product?.commands),named=figures.some(figure=>figure.row);
+    const rows=figures.map(figure=>[figure.what[0].toUpperCase()+figure.what.slice(1),...(named?[figure.row?figure.row.id:DASH]:[]),
+      figure.reading,figure.bound+(figure.widened?" (wider than the version's own)":""),figure.share]);
+    return rows.length?productTable(make,"report-product-visual",["Figure",...(named?["Command"]:[]),"Reading","Bound","Share of the bound used"],rows):null;
+  }
+  // The sentence over that table: the version of the bounds, and how many commands passed within them; then what
+  // a row is, what the column of the commands holds where the table has it, and what a bound marked as the wider
+  // one is, where one is.
+  function productVisualText(product) {
+    const used=productVisual(product),figures=productVisualFigures(used,product?.commands);
+    return "A render passes within the bounds when every picture its encoder reads lies within fixed bounds of the original's picture ("
+      +(Number.isInteger(used?.bounds)&&used.bounds>=1?"bounds of version "+used.bounds:"the version of the bounds is not on record")+")"
+      +(finite(used?.commands)?"; "+plural(used.commands,"command","commands")+" passed within them":"")
+      +". Each row is one figure of those pictures, with the reading that used the largest share of its bound"
+      +(figures.some(figure=>figure.row)?" and the command it was read in (a dash where the record names none)":"")+"."
+      +(figures.some(figure=>figure.widened)?" A bound marked wider than the version's own is 1.5 times what the original's own renders differ by.":"");
+  }
+  // Why a visual acceptance that was asked is not used (report.product.acceptance.said: the words are the
+  // report's data's, made where the record is read, and the page has none of its own for a reason), as one line;
+  // nothing where the mode is the one that was asked, or the report has no such record.
+  function productAcceptanceText(product) {
+    const said=product?.acceptance&&typeof product.acceptance==="object"&&!Array.isArray(product.acceptance)?product.acceptance.said:null;
+    return typeof said==="string"&&said?said[0].toUpperCase()+said.slice(1)+".":"";
+  }
+  // What the job counted of one side's differences (original_jitter: among the original's own renders;
+  // candidate_difference: of the delivered code from the reference): a flat record of a field's name and a number,
+  // whatever fields the job measured, one row for each name, by name, said in the name's own words. The two
+  // records are other measures than each other's and than the tolerance's: each has a table of its own, and no
+  // row sets a number of one beside a number of the other. null where the record names no number.
+  const productFields=record=>record&&typeof record==="object"&&!Array.isArray(record)
+    ?Object.keys(record).filter(name=>/^[a-z][a-z0-9_]{0,39}$/.test(name)).sort():[];
+  function productCountsTable(make,id,record,column) {
+    const names=productFields(record);
+    if(!names.length)return null;
+    return productTable(make,id,["Measure",column],names.map(name=>[name[0].toUpperCase()+name.slice(1).replaceAll("_"," "),productNumber(record[name])]));
+  }
+  // The original's own renders, in tolerance mode alone (in exact mode they are equal).
+  const productJitterTable=(make,product)=>product?.match==="tolerance"?productCountsTable(make,"report-product-jitter",product.original_jitter,"The original's own renders"):null;
+  // The delivered code, in either mode, where a render of it differs.
+  const productDifferenceTable=(make,product)=>productCountsTable(make,"report-product-difference",product?.candidate_difference,"The delivered code");
+  // The code size in tokens, by the job's one ruler on both sides (the units' files and the files the delivery
+  // added): the need set (those files in the original: what the job started from) and the delivered code, with the
+  // delivered code's share of the need set where both are known (the page's own percent is of these two and of
+  // nothing else); the files the delivery added, with their tokens, where it counted them; and the whole original.
+  // Nothing else: a product job has no size target and no split into source and configuration, so no target, no
+  // word of one that was met or missed, no budget status and no other number is said, whatever a record holds.
+  function productSizeText(size) {
+    const need=size?.need_tokens,delivered=size?.delivered_tokens;
+    return "Tokens: need set "+productNumber(need)+" → delivered "+productNumber(delivered)
+      +(finite(need)&&need>0&&finite(delivered)?" ("+(100*delivered/need).toFixed(1)+"% of the need set)":"")
+      +(finite(size?.new_files)?" · new files "+productNumber(size.new_files)+(finite(size?.new_tokens)?" ("+productNumber(size.new_tokens)+" tokens)":""):"")
+      +" · whole original "+productNumber(size?.original_tokens)+".";
+  }
+  function productUnitsTable(make,product) {
+    return productTable(make,"report-product-units",["Unit","Original tokens","Tokens","State","Reverted files"],
+      productRows(product?.units).map(row=>[row.id,productNumber(row.original_tokens),productNumber(row.tokens),productWord(productStates,row.state),
+        productNumber(row.reverted_files)]),"productUnit");
+  }
+  // What a product report shows beside its tables: report.product.evidence, .coverage and .passages (from
+  // product_evidence.py), each only where the delivery has the record. First the frames, which stand right after
+  // what the mode's own table says (in visual mode: what a pass within the bounds used of them). For each output
+  // file that was compared at its pictures: what the comparison found, the figures with the frames where each
+  // read highest, and the pictures of the worst frames, which the report's site holds: the original's and the
+  // delivered code's side by side, the two in one place to switch between, and their difference made brighter.
+  // They are evidence for a reader. Nothing here confirms or decides anything.
+  // Why a film is not held to be what the original's encoder makes of the delivered code's pictures.
+  const productFilmWhys={re_encode_differs:"the original's encoder, run again on the delivered code's pictures, made another film than the delivered code's render did",
+    encoder_failed:"the original's encoder could not be run again on the delivered code's pictures",
+    input_changed:"a file the encoder reads beside the pictures is not the original's any more, so the encoder was not run again"};
+  // The one form of path a picture has in a report's site: no other value is ever made the source of a picture.
+  const productPicturePath=/^evidence\/[a-z0-9][a-z0-9-]{0,39}\/[0-9a-f]{16}\/frame-[0-9]{1,9}-(original|candidate|difference)\.png$/;
+  const productObject=value=>value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+  const productList=value=>Array.isArray(value)?value:[];
+  const productNames=value=>productList(value).filter(name=>typeof name==="string"&&name);
+  const productFrame=value=>Number.isInteger(value)&&value>=0;
+  // A share as a percent, with one digit after the point at most. A share above nothing that would read 0% is
+  // "under 0.1%": where something was counted, the page never says that nothing was.
+  function productShare(value) {
+    if(!finite(value) || value<0)return DASH;
+    const percent=(100*value).toLocaleString("en-US",{maximumFractionDigits:1});
+    return value>0&&percent==="0"?"under 0.1%":percent+"%";
+  }
+  // What a figure is, in the words the report's data brings with it (``what``): the page has no words and no list
+  // of its own for a figure, here as in the table of visual mode. One without words is said by its name.
+  const productFigureWord=(name,figure)=>typeof figure?.what==="string"&&figure.what?figure.what:name.replaceAll("_"," ");
+  // The output files a report shows frames of, as [the command's id, its outputs], in the report's order.
+  const productOutputs=product=>productRows(productObject(product?.evidence).commands)
+    .map(command=>[command.id,productList(command.outputs).filter(output=>output&&typeof output==="object"&&typeof output.output==="string"&&output.output)])
+    .filter(([,outputs])=>outputs.length);
+  // The figures an output's comparison measured, as [name, figure], in the order the report's data lists them
+  // (the one order a result names them in). A name that is no field's name names none.
+  const productMeasured=output=>Object.entries(productObject(output?.figures))
+    .filter(([name,figure])=>/^[a-z][a-z0-9_]{0,39}$/.test(name)&&figure&&typeof figure==="object"&&!Array.isArray(figure));
+  // Whether the page already states an output's own readings in its table of visual mode (productVisualTable, of
+  // the record productVisual reads: of each figure the reading that used the largest share of its bound, over the
+  // commands that passed within the bounds). It does where every figure the output measured has there the same
+  // reading, the same bound and the same share: the numbers of that table are then this output's own, and
+  // nothing here states them a second time.
+  function productStated(product,output) {
+    const used=productObject(productObject(productVisual(product)).figures),measured=productMeasured(output);
+    return measured.length>0&&measured.every(([name,figure])=>Object.hasOwn(used,name)
+      &&["reading","bound","share"].every(key=>finite(figure[key])&&figure[key]===productObject(used[name])[key]));
+  }
+  // The frames of a figure that are outside its bound: how many, then their ranges ("4–9, 12"); "none" for none.
+  // A report lists twenty ranges at most, and says where there are more.
+  function productOutsideText(figure) {
+    const ranges=productList(figure.outside).filter(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(productFrame)&&pair[0]<=pair[1]);
+    const listed=ranges.reduce((sum,[first,last])=>sum+last-first+1,0),count=finite(figure.frames_outside)&&figure.frames_outside>=listed?figure.frames_outside:listed;
+    if(!count)return "none";
+    return productNumber(count)+(ranges.length?" ("+ranges.map(([first,last])=>first===last?String(first):first+"–"+last).join(", ")+(count>listed?", and more":"")+")":"");
+  }
+  // Whether a figure's largest reading is above its bound: it is then outside its bound, whether or not the
+  // record lists the frames.
+  // Why a figure was measured and is not held to its bound, in the words the report's data brings for it
+  // (``why``; "" where it brings none), or null for a figure that is held. The data says so by a code (``unheld``):
+  // a quick command's pictures may be a sample of the film's frames, so its flicker is measured and decides
+  // nothing. The page has no words of its own for a code.
+  // Whatever stands there and says yes, the figure is not held: one that is not held is never shown as one that is.
+  const productUnheld=figure=>figure?.unheld?(typeof figure.why==="string"?figure.why:""):null;
+  const productAbove=figure=>productUnheld(figure)===null&&finite(figure.reading)&&finite(figure.bound)&&figure.reading>figure.bound;
+  // One row for each figure, said in the report's words for it: its largest reading over the frames, the bound it
+  // is held to, the share of the bound the reading is, the frames where it read highest, the worst first, and the
+  // frames outside the bound ("not on record" where the reading is above the bound and no frame is listed: never
+  // "none"). Where the page's table of visual mode already states the output's readings
+  // (``stated``: productStated), the reading, the bound and the share are not stated again: a row then says what
+  // that table does not, the worst frames and the frames outside the bound. null where no figure was measured.
+  // A figure that is not held to its bound (productUnheld) has its reading and its bound as they were measured;
+  // in the share's place and in the place of the frames outside the bound its row says that it is not held, and
+  // why: no share of a bound it is not held to, and no frame outside one.
+  function productFramesTable(make,output,id,stated) {
+    const numbers=stated?[]:["Largest reading","Bound","Share of the bound"];
+    const rows=productMeasured(output).map(([name,figure])=>{
+      const what=productFigureWord(name,figure),frames=productList(figure.frames).filter(productFrame),outside=productOutsideText(figure),free=productUnheld(figure);
+      return [what[0].toUpperCase()+what.slice(1),
+        ...(stated?[]:[productFigure(figure.reading) ?? DASH,productFigure(figure.bound) ?? DASH,free!==null?"not held"+(free?": "+free:""):productShare(figure.share)]),
+        frames.length?frames.join(", "):DASH,free!==null?"not held":outside==="none"&&productAbove(figure)?"not on record":outside];
+    });
+    return rows.length?productTable(make,id || "report-product-frames",["Figure",...numbers,"Worst frames","Frames outside the bound"],rows):null;
+  }
+  // What the comparison of one output's pictures found, in sentences: how many frames were measured and against
+  // which render of the original, whether every figure is within its bound, with the largest share of a bound
+  // that was used (or, where the page's table of visual mode already states the output's readings, ``stated``,
+  // that they are the ones of that table); which bound the original's own renders widened; or why no figure was
+  // measured (the pictures are of another kind than the original's, a picture is missing); whether the film is
+  // what the original's encoder makes of the pictures, and why not; and two common measures, which decide nothing.
+  //
+  // That every figure of every frame is within its bound is said where the record says so (``within``), and where
+  // it says no for the film alone: the film is not held, and no figure's largest reading is above its bound. A
+  // figure is outside its bound where the record lists frames of it there, and also where its largest reading is
+  // above its bound and no frame is listed, which is then said. Where the record says that the render is not
+  // within the bounds and nothing of it says where, that is what the page says; where it does not say either way,
+  // the page says that. Where no frame was measured, nothing is said of a bound at all.
+  function productVerdictText(output,stated) {
+    const measured=productMeasured(output),film=productObject(output?.film),facts=productObject(output?.facts),said=[];
+    // A fact is one where its two values differ: the original's and the delivered code's.
+    const pair=name=>Array.isArray(facts[name])&&facts[name].length===2&&facts[name][0]!==facts[name][1];
+    if(measured.length&&output.measured===0)said.push("No frame was measured.");
+    else if(measured.length) {
+      // A figure that is not held decides nothing: it is none of the figures said to be within a bound or outside
+      // one, and is named as measured and not held.
+      const held=measured.filter(([,figure])=>productUnheld(figure)===null),free=measured.filter(([,figure])=>productUnheld(figure)!==null);
+      const listed=([,figure])=>productOutsideText(figure)!=="none",read=([,figure])=>finite(figure.reading)&&finite(figure.bound);
+      const outside=held.filter(entry=>listed(entry) || productAbove(entry[1]));
+      said.push((finite(output.measured)?plural(output.measured,"frame","frames"):"The frames")
+        +(typeof output.picture==="string"&&/^[0-9]+x[0-9]+$/.test(output.picture)?" of "+output.picture:"")+" "+(output.measured===1?"was":"were")+" measured against "
+        +(Number.isInteger(output.nearest)&&output.nearest>0?"render "+output.nearest+" of the original, the one nearest to the delivered code's":"the render of the original nearest to the delivered code's")+".");
+      const worst=held.find(([name])=>name===output.worst),widened=measured.filter(([,figure])=>productFigure(figure.own)!=null);
+      const filmAlone=output.within===false&&film.held===false&&held.every(entry=>read(entry)&&entry[1].reading<=entry[1].bound);
+      if(outside.length)said.push("Outside its bound: "+outside.map(entry=>productFigureWord(...entry)
+        +(!listed(entry)?" (its largest reading is above the bound; the record names no frame)"
+          :finite(entry[1].frames_outside)&&entry[1].frames_outside>0?" (in "+plural(entry[1].frames_outside,"frame","frames")+")":"")).join("; ")+".");
+      else if(output.within===true || filmAlone)said.push((free.length?"Every figure that is held to its bound is within it in every frame":"Every figure of every frame is within its bound")
+        +(!stated&&finite(output.share)&&worst?": the largest share of a bound that was used is "+productShare(output.share)+" ("+productFigureWord(...worst)+")":"")+".");
+      else said.push(output.within===false?"The render is not within the bounds, and the record does not say where."
+        :"Whether every figure of every frame is within its bound is not on record.");
+      if(free.length)said.push("Measured and not held to its bound, so that it decides nothing: "
+        +free.map(([name,figure])=>productFigureWord(name,figure)+(productUnheld(figure)?" ("+productUnheld(figure)+")":"")).join("; ")+".");
+      if(stated)said.push("The reading, the bound and the share of each figure are the ones in the table of visual mode above: they are this file's.");
+      if(widened.length)said.push("A bound is wider where the original's own renders differ from each other: that of "
+        +widened.map(([name,figure])=>productFigureWord(name,figure)+" (the original's own renders read "+productFigure(figure.own)+")").join("; ")+".");
+    }
+    const kinds=[];
+    if(pair("pictures"))kinds.push(productNumber(facts.pictures[1])+" pictures where the original has "+productNumber(facts.pictures[0]));
+    if(pair("picture"))kinds.push("pictures of "+facts.picture[1]+" where the original's are "+facts.picture[0]);
+    if(pair("pix_fmt"))kinds.push("the pixel format "+facts.pix_fmt[1]+" where the original's is "+facts.pix_fmt[0]);
+    if(pair("readable")&&facts.readable[1]===false)kinds.push("pictures that cannot be read");
+    if(kinds.length)said.push("No figure was measured, because the delivered code's render wrote pictures of another kind than the original's: "+kinds.join("; ")+".");
+    const missing=productNames(output?.missing);
+    if(missing.length)said.push("No figure was measured, because the delivered code's render did not write every picture the original's does. Missing (five are named at most): "+missing.join(", ")+".");
+    if(!measured.length&&!kinds.length&&!missing.length&&film.held===false)said.push("No figure was measured.");
+    if(film.held===true&&measured.length)said.push("The film is what the original's encoder makes of these pictures.");
+    if(film.held===false) {
+      const paths=productNames(film.paths);
+      said.push("The film is not held to be what the original's encoder makes of the delivered code's pictures: "
+        +(Object.hasOwn(productFilmWhys,film.why)?productFilmWhys[film.why]:"why is not on record")+(paths.length?" ("+paths.join(", ")+")":"")+".");
+    }
+    const similarity=productObject(output?.similarity);
+    const alike=[["ssim","SSIM"],["vmaf","VMAF"]].filter(([key])=>productFigure(similarity[key])!=null).map(([key,label])=>label+" "+productFigure(similarity[key]));
+    if(alike.length)said.push("For the record, and deciding nothing: "+alike.join(", ")+".");
+    return said.length?said.join(" "):"What the comparison of the pictures found is not on record.";
+  }
+  // One picture of the report's site under its label; null for a path that is not one of the site's pictures.
+  function productPicture(make,path,label,frame) {
+    if(typeof path!=="string" || !productPicturePath.test(path))return null;
+    const box=make("div",null,"report-product-picture"),image=make("img");
+    image.src=path;image.alt=label+", frame "+frame;image.loading="lazy";
+    box.append(make("span",label),image);
+    return box;
+  }
+  // The pictures of one frame: the original's and the delivered code's side by side; the same two in one place,
+  // one of them shown, with a button that switches between them (so that an eye sees what moves); and their
+  // difference, multiplied by the stated number so that it can be seen. Over them the frame's number and the
+  // figure it is among the worst frames of, in the report's words for it (``what``; not said where the output
+  // did not measure that figure). null for a frame without its three pictures.
+  function productFrameView(make,frame,what) {
+    const number=frame?.frame;
+    if(!productFrame(number))return null;
+    const sides=[["original","The original's render"],["candidate","The delivered code's render"]];
+    const beside=sides.map(([side,label])=>productPicture(make,frame[side],label,number)),one=sides.map(([side,label])=>productPicture(make,frame[side],label,number));
+    const gain=finite(frame.gain)&&frame.gain>0?productFigure(frame.gain):null;
+    const difference=productPicture(make,frame.difference,"The difference of the two pictures, "+(gain!=null?"multiplied by "+gain:"made brighter"),number);
+    if(beside.includes(null) || !difference)return null;
+    const view=make("figure",null,"report-product-frame");view.dataset.productFrame=String(number);
+    const pair=make("div",null,"report-product-pair");pair.append(...beside);
+    const flip=make("div",null,"report-product-flip"),button=make("button","Switch between the two pictures","button");
+    button.type="button";one[1].hidden=true;
+    button.onclick=()=>{for(const box of one)box.hidden=!box.hidden;};
+    flip.append(button,...one);
+    view.append(make("figcaption","Frame "+number+(what?" · one of the frames where this read highest: "+what:"")),pair,flip,difference);
+    return view;
+  }
+  // How many frames' pictures a report names and does not show, by why; "" where it shows them all.
+  function productNotShownText(output) {
+    const left=productObject(output?.left_out);
+    const whys=[["changed","the files in the job were not the ones the comparison recorded any more"],["unreadable","the files were no pictures a report can hold"],
+      ["too_large","the pictures did not fit the report"]].filter(([name])=>Number.isInteger(left[name])&&left[name]>0);
+    const total=whys.reduce((sum,[name])=>sum+left[name],0);
+    return total?"The pictures of "+plural(total,"frame","frames")+" are not shown: "+whys.map(([name,why])=>left[name]+" because "+why).join("; ")+".":"";
+  }
+  // Of how many frames the comparison wrote pictures that the copy of a report for publication does not hold
+  // (not_published): a report that is published holds no picture of the film. The count is of the frames the
+  // comparison's row names, which the report a job keeps may show fewer of (a picture that is not the recorded one
+  // any more, or does not fit, is left out there). "" for the report a job keeps, and where none is named.
+  function productNotPublishedText(output) {
+    const count=output?.not_published;
+    return Number.isInteger(count)&&count>0?"The pictures the comparison wrote of "+plural(count,"frame","frames")+" are not in this copy of the report, which is the one made for publication: "
+      +"a report that is published holds no picture of the film. The report the job keeps on the machine it ran on shows them, or says why it does not show one.":"";
+  }
+  // The frames of every output that was compared at its pictures; null for a report without the record.
+  function productEvidenceBlock(make,product) {
+    const listed=productOutputs(product);
+    if(!listed.length)return null;
+    const block=make("div",null,"report-product-evidence");block.id="report-product-evidence";
+    block.append(make("h3","Frames · where the delivered code's pictures differ most from the original's"),make("p",
+      "Each figure is read frame by frame, and a frame is named by its number in the order the encoder reads the pictures, the first being 0. What is named and shown here is evidence for a reader: nothing here confirms or decides anything."));
+    let number=0;
+    for(const [command,outputs] of listed)for(const output of outputs) {
+      number+=1;
+      const part=make("div",null,"report-product-output");part.dataset.productCommand=command;part.dataset.productOutput=output.output;
+      const stated=productStated(product,output),measured=productMeasured(output);
+      const word=frame=>{const found=measured.find(([name])=>name===frame?.figure);return found?productFigureWord(...found):null;};
+      part.append(make("h4",command+" · "+output.output),make("p",productVerdictText(output,stated)));
+      const table=productFramesTable(make,output,"report-product-frames-"+number,stated);if(table)part.append(table);
+      const views=productList(output.frames).map(frame=>productFrameView(make,frame,word(frame))).filter(Boolean),left=productNotShownText(output),away=productNotPublishedText(output);
+      if(views.length)part.append(make("p","Of each frame below: the original's picture and the delivered code's side by side, then the two in one place to switch between, then their difference."),...views);
+      if(away)part.append(make("p",away,"report-empty"));
+      if(left)part.append(make("p",left,"report-empty"));
+      // Where the comparison could not write its pictures (``unwritten``), that is said, in the page's own words:
+      // why is the job's own record, and no part of a report.
+      if(output.unwritten===true&&!views.length)part.append(make("p","The comparison could not write the pictures of this file's worst frames, so none is shown here.","report-empty"));
+      else if(table&&!views.length&&!left&&!away)part.append(make("p","No picture of a frame is on record for this file.","report-empty"));
+      block.append(part);
+    }
+    return block;
+  }
+  // The lines of the original that never ran (report.product.coverage): counted on the original while the named
+  // commands rendered it, over the lines that hold code. The share is of those lines, and is a hint of how much
+  // of a unit no render ran: never of what the job removed. A unit of which the counts say nothing is "not
+  // measured", never 0%; and counts that do not add up (more lines that never ran than lines that hold code) are
+  // "not measured" too, never a share above the whole.
+  const productCounted=(counted,never)=>finite(counted)&&counted>0&&!(finite(never)&&never>counted);
+  function productCoverageText(coverage) {
+    const commands=productNames(coverage?.commands),counted=coverage?.counted,never=coverage?.never;
+    return "While "+(commands.length?(commands.length===1?"the command ":"the commands ")+commands.join(", "):"the declared commands")+" rendered the original, "
+      +(productCounted(counted,never)&&finite(never)?productNumber(never)+" of its "+productNumber(counted)+" lines that hold code never ran ("+productShare(never/counted)+")"
+        :"how many of its lines that hold code never ran was not measured")
+      +". They were counted on the original, before any author changed it: the share says how much of a unit no render ran, not how much the job removed.";
+  }
+  function productCoverageTable(make,coverage) {
+    const rows=productRows(coverage?.units).map(row=>{
+      const measured=finite(row.spoken)&&row.spoken>0&&productCounted(row.counted,row.never);
+      return [row.id,productNumber(row.files),productNumber(row.spoken),
+        ...(measured?[productNumber(row.counted),productNumber(row.never),finite(row.never)?productShare(row.never/row.counted):DASH]:["not measured","not measured","not measured"])];
+    });
+    return rows.length?productTable(make,"report-product-coverage",["Unit","Files","Files the counts speak of","Lines that hold code","Never ran","Share that never ran"],rows,"productCoverageUnit"):null;
+  }
+  function productCoverageBlock(make,product) {
+    const coverage=product?.coverage;
+    if(!coverage || typeof coverage!=="object" || Array.isArray(coverage))return null;
+    const block=make("div",null,"report-product-lines"),table=productCoverageTable(make,coverage);block.id="report-product-lines";
+    block.append(make("h3","Lines of the original that never ran"),make("p",productCoverageText(coverage)));
+    if(table)block.append(table);
+    return block;
+  }
+  // The passages files of two or more units repeat (report.product.passages): how many groups the job found and
+  // how each ended, in the words of the record (product_result.passages), which say nothing of how often or when
+  // the job's order sends a group back (kept: its passages are in one shared file now; put back: the job took the
+  // change away again because it altered the product, with or without having sent the group back; unchanged: its
+  // files are as they were found), how many were sent back to their author, and the characters and tokens the job
+  // counted, the tokens when the layer of the groups was settled. What one copy of each passage would take away
+  // is an upper estimate.
+  const productPassageStates={kept:"kept",reverted:"put back",unchanged:"unchanged"};
+  function productPassagesText(passages) {
+    const found=passages?.found,count=name=>productNumber(passages?.[name]),tokens=productObject(passages?.tokens),said=[];
+    if(found===0)return "The job looked for passages that files of two or more units repeat, and found no group of them.";
+    said.push("The job found "+(finite(found)?plural(found,"group","groups"):"groups")+" of passages that files of two or more units repeat"
+      +(passages?.settled===false?", and ended before the step was settled: how each group ended is not on record."
+        :": "+count("kept")+" kept (the passages are in one shared file now), "+count("reverted")+" put back as "+(passages?.reverted===1?"it was":"they were")
+          +" (the job took the change away again because it altered the product), "+count("unchanged")
+          +" unchanged (the files are as they were found: the author changed nothing, or what it handed in was refused); "
+          +count("sent_back")+" sent back to "+(passages?.sent_back===1?"its":"their")+" author at least once. A group can be put back without having been sent back to its author."));
+    if(finite(passages?.characters))said.push("Of "+count("characters")+" characters of the units' files (outside white space, comments and blank lines), "+count("repeated")
+      +" stand in repeated passages; one copy of each passage would take away "+count("saves")+" at most, an upper estimate and no result.");
+    if(finite(passages?.left_out)&&passages.left_out>0)said.push(plural(passages.left_out,"repeated passage is","repeated passages are")+" in no group.");
+    if(finite(tokens.before) || finite(tokens.after))said.push("Tokens of the groups' files with their shared files, before the layer of the groups and when it was settled: "
+      +productNumber(tokens.before)+" → "+productNumber(tokens.after)+".");
+    return said.join(" ");
+  }
+  // How many names a list of a group holds: the number the report's data states beside the list (a report names
+  // the first fifty of a list), which is never less than the names listed; the names listed where it states none.
+  const productCount=(stated,names)=>Number.isInteger(stated)&&stated>=names.length?stated:names.length;
+  function productPassagesTable(make,passages) {
+    const rows=productRows(passages?.groups).map(row=>{
+      const tokens=productObject(row.tokens),units=productNames(row.units),all=productCount(row.units_count,units);
+      return [row.id,units.length?units.map(name=>name+(name===row.host?" (host)":"")).join(", ")+(all>units.length?" (the first "+units.length+" of "+productNumber(all)+" are named)":""):DASH,
+        typeof row.file==="string"&&row.file?row.file:DASH,
+        productNumber(productCount(row.files_count,productNames(row.files)) || null),productNumber(row.repeated),productNumber(row.saves),productWord(productPassageStates,row.state),
+        productNumber(row.repairs),productNumber(tokens.before),productNumber(tokens.after)];
+    });
+    return rows.length?productTable(make,"report-product-passages",["Group","Units","Shared file","Files","Repeated characters","One copy would take away at most","Ended","Repairs","Tokens before the layer","Tokens when the layer was settled"],rows,"productGroup"):null;
+  }
+  function productPassagesBlock(make,product) {
+    const passages=product?.passages;
+    if(!passages || typeof passages!=="object" || Array.isArray(passages))return null;
+    const block=make("div",null,"report-product-repeated"),table=productPassagesTable(make,passages);block.id="report-product-repeated";
+    block.append(make("h3","Repeated passages"),make("p",productPassagesText(passages)));
+    if(table)block.append(make("p","A group's host is the unit its shared file counts for. A group's tokens are those of its files with its shared file, which is in no unit's row above. "
+      +"They were counted when the layer of the groups was settled, and a group that was put back counts what it counted before: the units' rows above are of the delivered code."),table);
+    if(finite(passages.groups_not_listed)&&passages.groups_not_listed>0)block.append(make("p",plural(passages.groups_not_listed,"more group is","more groups are")+" not listed.","report-empty"));
+    return block;
+  }
+  // The files of the original that were left out because no declared render read them, by directory, the ones
+  // with most files first ("." is the top of the tree). [] for a delivery that counts none.
+  function productLeftOut(left) {
+    const directories=left?.by_directory&&typeof left.by_directory==="object"?Object.entries(left.by_directory).filter(([,count])=>finite(count)):[];
+    return directories.sort((a,b)=>b[1]-a[1] || (a[0]<b[0]?-1:a[0]>b[0]?1:0)).map(([name,count])=>(name==="."?"(top of the tree)":name)+": "+productNumber(count));
+  }
+  // The whole of it, in the order a product report is read: the sentence, and under it why a visual acceptance
+  // that was asked is not used, where that is so; the commands, with what a hidden one is where there is one; in
+  // tolerance mode what a pass within tolerance was held to (the table of both sides' figures, or that no render
+  // passed within tolerance, or that the figures are not on record) and what the job counted of the original's
+  // own renders; in visual mode what a pass within the bounds used of them (the table of the figures, or that no
+  // render passed within the bounds, or that the figures are not on record); what the job counted of the
+  // delivered code's differences, where a render differs; the code size with the units; and what is not held.
+  function productBlock(make,report) {
+    const product=report?.product || {},block=make("section",null,"report-product");block.id="report-product";
+    block.dataset.productMatch=typeof product.match==="string"?product.match:"";block.dataset.productStatus=typeof report?.summary?.status==="string"?report.summary.status:"";
+    const headline=make("p",productHeadline(report),"report-product-headline");headline.id="report-product-headline";
+    block.append(headline);
+    const asked=productAcceptanceText(product);
+    if(asked){const line=make("p",asked,"report-product-acceptance");line.id="report-product-acceptance";block.append(line);}
+    block.append(make("h3","Declared commands"),productCommandsTable(make,product));
+    if(productRows(product.commands).some(row=>row.tier==="hidden"))block.append(make("p",
+      "A hidden command renders a value of the parameter space the manifest declares, drawn by the job when it froze the original: no author saw it. It decides like any declared command. Only how its comparison ended and whether the file bytes were equal are stated: its picture, its counts, its output files and the seconds of its render could give the value away.","report-product-hidden"));
+    const counted=[],differs=productDifferenceTable(make,product);
+    if(product.match==="tolerance") {
+      const table=productToleranceTable(make,product),within=productRows(product.commands).some(row=>row.status==="within_tolerance");
+      block.append(make("h3","Tolerance · what a pass within tolerance was held to"));
+      if(table)block.append(make("p",productToleranceText(product)),table);
+      else block.append(make("p",within?"A render passed within tolerance, and the figures it was held to are not on record.":"No render passed within tolerance: no tolerance was used.","report-empty"));
+      const own=productJitterTable(make,product);
+      if(own)counted.push(make("h3","The original's own renders · what the job counted"),own);
+    }
+    if(product.match==="visual") {
+      const table=productVisualTable(make,product),within=productRows(product.commands).some(row=>row.status==="within_bounds");
+      block.append(make("h3","Visual mode · what a pass within the bounds used of them"));
+      if(table)block.append(make("p",productVisualText(product)),table);
+      else block.append(make("p",within?"A render passed within the bounds, and the figures of it are not on record.":"No render passed within the bounds: no bound was used.","report-empty"));
+    }
+    if(differs)counted.push(make("h3","The delivered code · what the job counted of its differences"),differs);
+    // Where a render was compared at its pictures, the frames where they differ most, with pictures: after what
+    // the mode's own table says, and before what the job counted (productEvidenceBlock).
+    block.append(...[productEvidenceBlock(make,product)].filter(Boolean));
+    if(counted.length&&product.match==="tolerance")counted.splice(1,0,make("p",
+      "Counts and largest values as the job recorded them. They are other measures than the figures of the tolerance above, and the numbers of the original's own renders and of the delivered code are no pair."));
+    if(counted.length&&product.match==="visual")counted.splice(1,0,make("p",
+      "Counts and largest values as the job recorded them of the film itself. They are other measures than the figures of the bounds above, which are of the pictures the encoder reads."));
+    block.append(...counted);
+    block.append(make("h3","Code size"),make("p",productSizeText(product.size)));
+    if(productRows(product.units).length)block.append(productUnitsTable(make,product));
+    else block.append(make("p","No unit is recorded.","report-empty"));
+    // Where they are on record, the lines of the original that never ran and the passages the units repeat.
+    block.append(...[productCoverageBlock(make,product),productPassagesBlock(make,product)].filter(Boolean));
+    const held=make("div");held.id="report-product-not-held";
+    const sentences=Array.isArray(product.not_held)?product.not_held.filter(text=>typeof text==="string"&&text):[];
+    if(sentences.length){const list=make("ul");for(const text of sentences)list.append(make("li",text));held.append(list);}
+    const left=product.left_out,directories=productLeftOut(left);
+    if(left&&typeof left==="object") {
+      held.append(make("p",productNumber(left.files)+(left.files===1?" file":" files")+" of the original "+(left.files===1?"was":"were")
+        +" left out because no declared render read "+(left.files===1?"it":"them")+(directories.length?", by directory:":".")));
+      if(directories.length){const list=make("ul");list.id="report-product-left-out";for(const text of directories)list.append(make("li",text));held.append(list);}
+    }
+    if(!sentences.length&&!(left&&typeof left==="object"))held.append(make("p","Nothing is recorded here.","report-empty"));
+    block.append(make("h3","Not held"),held);
+    return block;
+  }
+  // The page of a product job's report: the block above under the page's heading, then how it was measured and
+  // the snapshot's identity. The capability tree of such a job is generated and is no choice of anybody: it is
+  // not shown (report.css hides the planner's sections under ``report-product-page``).
+  function mountProduct(payload) {
+    const report=payload.report,binding=report.binding || {};
+    const make=(tag,text,className)=>{
+      const node=document.createElement(tag);
+      if(text!=null)node.textContent=text;
+      if(className)node.className=className;
+      return node;
+    };
+    document.body.classList.add("report-page","report-product-page");
+    document.title=payload.plan.name+" · nanolize report";
+    document.querySelector(".brand-section").textContent="nanolize report";
+    document.querySelector(".local-badge").textContent="VERSIONED · READ ONLY";
+    document.querySelector(".eyebrow").textContent="PRODUCT MODE · RENDERS AND CODE SIZE";
+    document.getElementById("snapshot-label").textContent="Original "+(binding.original_git_head?.slice(0,10) || "snapshot")+" → candidate "+(binding.candidate_git_head?.slice(0,10) || "snapshot");
+    const actions=make("div",null,"report-exports");
+    for(const [type,file] of [["json","data.json"],["csv","metrics.csv"]]) {
+      const link=make("a","Download "+type.toUpperCase(),"button");link.href=file;link.download=file;link.dataset.reportExport=type;actions.append(link);
+    }
+    document.querySelector(".heading-actions").append(actions);
+    const block=productBlock(make,report);
+    document.querySelector(".page-heading").after(block);
+    const methodology=make("details",null,"report-methodology");methodology.id="report-methodology";methodology.append(make("summary","Measurement and comparison scope"));
+    const notes=make("div");for(const text of report.methodology || [])notes.append(make("p",text));
+    notes.append(make("h3","Snapshot identity"));for(const [key,value] of Object.entries(binding))if(value!=null)notes.append(make("p",key+": "+value,"report-digest"));
+    methodology.append(notes);block.after(methodology);
+    return {ready:true,product:true,inspect:()=>{},getState:()=>({product:true,match:report.product.match || null,commands:productRows(report.product.commands).length}),refresh:()=>{}};
+  }
   function mount(payload, view) {
     const report = payload.report;
     if (!view || !report || report.operation !== "nanolize_report") return {ready:false};
+    // A product job's report is another page: nothing below is said of a job without checks.
+    if (report.product) return mountProduct(payload);
     const $ = id => document.getElementById(id);
     const make = (tag,text,className) => {
       const node = document.createElement(tag);
@@ -993,5 +1637,6 @@
     refresh();
     return {ready:true,inspect:id=>view.inspect(id),getState:()=>({...state,activeId:view.activeId(),nodes:mapped.size}),refresh};
   }
-  return {replayText,moduleReplayText,performanceText,performanceLabels,performanceAcceptance,performanceClaimsBlock,performanceCommandsBlock,claimReasons,benchmarkLanguages,claimReasonText,claimSourceText,claimResultText,modulePerformanceText,codeSize,nodeSize,statuses,evidenceLabels,lines,sourceAccess,overlapText,consultedBlock,structureIndexText,structureIndexNote,scopeClassLabels,scopeDriftText,scopeDriftNote,summaryNotes,reduction,nodeRecord,evidenceFor,evidenceDisplay,unattributedFailures,repairHistory,behaviorHeadline,mount,scopeAsideText,scopeAsideBlock,notCriterion};
+  return {replayText,moduleReplayText,performanceText,performanceLabels,performanceAcceptance,performanceClaimsBlock,performanceCommandsBlock,claimReasons,benchmarkLanguages,claimReasonText,claimSourceText,claimResultText,modulePerformanceText,codeSize,nodeSize,statuses,evidenceLabels,lines,sourceAccess,overlapText,consultedBlock,structureIndexText,structureIndexNote,scopeClassLabels,scopeDriftText,scopeDriftNote,summaryNotes,reduction,nodeRecord,evidenceFor,evidenceDisplay,unattributedFailures,repairHistory,behaviorHeadline,mount,scopeAsideText,scopeAsideBlock,notCriterion,
+    productHeadline,productCommandsTable,productToleranceTable,productToleranceText,productVisualTable,productVisualText,productAcceptanceText,productJitterTable,productDifferenceTable,productSizeText,productUnitsTable,productLeftOut,productBlock,productModes,productStatuses,productResults,productStates,productTiers};
 });

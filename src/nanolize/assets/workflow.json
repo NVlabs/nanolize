@@ -16,10 +16,11 @@
         "bind_understanding",
         "task_doctor",
         "try_runners",
-        "design_leaf_tests"
+        "design_leaf_tests",
+        "prepare_product"
       ],
-      "condition": "Static evidence has an identity. Where a structure index can be built, nanolize builds it on a copy of the commit. Plan the first manifest once as a draft and correct what its scope check names. Convert the manifest of a Python project to an external contract, or build private behavioral knowledge with source and capability-semantic bindings when the original's structure is kept; then bind the reviewed manifest to the index. Unresolved behavior stays unknown, and a run without an index says so.",
-      "condition_zh": "静态证据具有可追溯身份。能建结构索引时，由 nanolize 在该提交的副本上构建。第一版清单先按草稿规划一次，改掉范围核对指出的问题。把 Python 项目的清单转换成只固定对外约定的格式；要保留原版结构时，改为构建绑定源码与功能语义的私有行为知识；然后把审查过的清单绑定到索引。未明确的行为保留为未知；没有索引的运行会明确说明。"
+      "condition": "Static evidence has an identity. Where a structure index can be built, nanolize builds it on a copy of the commit. Plan the first manifest once as a draft and correct what its scope check names. Convert the manifest of a Python project to an external contract, or build private behavioral knowledge with source and capability-semantic bindings when the original's structure is kept; then bind the reviewed manifest to the index. Unresolved behavior stays unknown, and a run without an index says so. A product run (`product=video`, for a repository whose purpose is to render a video) has none of these steps: the host declares the render commands as the manifest's product block, and prepare_product tries them on the original and writes the generated manifest.",
+      "condition_zh": "静态证据具有可追溯身份。能建结构索引时，由 nanolize 在该提交的副本上构建。第一版清单先按草稿规划一次，改掉范围核对指出的问题。把 Python 项目的清单转换成只固定对外约定的格式；要保留原版结构时，改为构建绑定源码与功能语义的私有行为知识；然后把审查过的清单绑定到索引。未明确的行为保留为未知；没有索引的运行会明确说明。产物模式的运行（`product=video`，用于以渲染视频为目的的仓库）没有以上步骤：主持的 agent 把渲染命令写成清单里的 product 块，由 prepare_product 在原版上试跑并写出自动生成的清单。"
     },
     {
       "id": "scope",
@@ -31,8 +32,8 @@
         "start_execution_review",
         "submit_execution_review"
       ],
-      "condition": "Default to core plus dependencies; Core features / All features are editable presets, and individual choices determine scope. No size target input is required: rewriting uses an internal advisory 50% source/configuration token target, overridable through CLI/API. The live review is served on this machine alone by default, with a working Submit; with `public=True` it is public and needs no ChatGPT sign-in. When performance acceptance is asked for, list where the project itself speaks of its performance and where it measures it, write its claims with their sources and pass them with the option; the page lists them before Submit. Explicit static exports and report snapshots remain read-only.",
-      "condition_zh": "展示完整功能图，默认选中核心及必要依赖；快捷按钮和逐项选择决定范围；网页不要求输入代码量目标。内部默认以源码与配置总 tokens 的 50% 为初始软目标，CLI/API 可以覆盖。实时审阅默认只在本机提供，带可执行的 Submit；加上 `public=True` 才公开，访问者无需 ChatGPT 登录。要求性能验收时，先找出项目自己对性能的说明和自带的基准，写成带出处的性能声明列表，随该选项交给审阅服务；提交之前页面会列出这份列表。明确选择的静态导出与报告快照保持只读。"
+      "condition": "Default to core plus dependencies; Core features / All features are editable presets, and individual choices determine scope. No size target input is required: rewriting uses an internal advisory 50% source/configuration token target, overridable through CLI/API. The live review is served on this machine alone by default, with a working Submit; with `public=True` it is public and needs no ChatGPT sign-in. When performance acceptance is asked for, list where the project itself speaks of its performance and where it measures it, write its claims with their sources and pass them with the option; the page lists them before Submit. Explicit static exports and report snapshots remain read-only. A product run selects nothing and has no Submit: the host starts the review of the generated manifest and submits it at once.",
+      "condition_zh": "展示完整功能图，默认选中核心及必要依赖；快捷按钮和逐项选择决定范围；网页不要求输入代码量目标。内部默认以源码与配置总 tokens 的 50% 为初始软目标，CLI/API 可以覆盖。实时审阅默认只在本机提供，带可执行的 Submit；加上 `public=True` 才公开，访问者无需 ChatGPT 登录。要求性能验收时，先找出项目自己对性能的说明和自带的基准，写成带出处的性能声明列表，随该选项交给审阅服务；提交之前页面会列出这份列表。明确选择的静态导出与报告快照保持只读。产物模式的运行不选择范围，也没有 Submit：主持的 agent 启动自动生成的清单的审阅并立即提交。"
     },
     {
       "id": "freeze",

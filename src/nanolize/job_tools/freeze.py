@@ -66,6 +66,9 @@ from . import Refused, builds, layout, ledger, tool
 
 NEXT_ORDER = ("create_workspace", "capture_baseline", "design_leaf_tests", "seal_contract")
 SHARED_ORDER = ("create_workspace", "prepare_environment", *NEXT_ORDER[1:])  # the shared layout's freeze, each once
+# The freeze of a product job (its manifest declares a product, product_contract): its contract is the files its
+# commands render on the original (job_tools.product), so no baseline is captured and no test is designed.
+PRODUCT_ORDER = ("create_workspace", "capture_product_reference", "seal_contract")
 # The freeze step the job's leaf test policy turns off, by the policy's flag for it: without check_validation,
 # or with the flag false, the step writes nothing (it returns not_run), and a controller job's order leaves it out.
 SWITCHED = {"design_leaf_tests": "design"}
@@ -210,13 +213,19 @@ def _in_order(name, *, again=False):
         # The steps of the job's order before this one's place in its layout's order: a step the job's
         # leaf test policy leaves out of the order (order) is called where that order has it, and waited for by none.
         steps, layout_order = order(state.config), _layout_order(state.config)
+        if name not in layout_order:  # a step of another kind of job's freeze: a product job's, or an ordinary job's
+            return name + " is no step of this job's freeze (" + ", ".join(layout_order) + ")"
         missing = [step for step in layout_order[:layout_order.index(name)] if step in steps and step not in done]
         return "Run " + missing[0] + " first" if missing else None
     return requires
 
 
 def _layout_order(config):
-    """The freeze steps of the job's workspace layout, in order (SHARED_ORDER, NEXT_ORDER)."""
+    """The freeze steps of the job's workspace layout, in order (SHARED_ORDER, NEXT_ORDER), and of a
+    product job its own (PRODUCT_ORDER)."""
+    from .. import product_contract
+    if product_contract.enabled(config):
+        return PRODUCT_ORDER
     return SHARED_ORDER if layout(config) == "shared" else NEXT_ORDER
 
 
@@ -3646,6 +3655,11 @@ def _performance_for_edition(job_dir, plan):
       requires=_in_order("seal_contract"),
       effects="write_state write_evidence")
 def seal_contract(ctx):
+    from .. import product_contract
+    if product_contract.enabled(ctx.config):
+        # A product job has no baseline: what is sealed is the product's reference (job_tools.product.seal).
+        from . import product
+        return product.seal(ctx)
     config, job_dir, worktree = ctx.config, ctx.job_dir, ctx.worktree
     paths = ctx.paths()
     plan, baseline = ctx.read("plan.json"), ctx.read("baseline-result.json")

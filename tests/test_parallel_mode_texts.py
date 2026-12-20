@@ -22,7 +22,7 @@ from nanolize.job_tools import TOOLS, freeze
 from nanolize.leaf_test_validity import DEFAULT_POLICY
 
 ROOT = Path(__file__).resolve().parents[1]
-RUN = ROOT / "skills" / "nanolize-run"
+RUN = ROOT / "src" / "skills" / "nanolize-run"
 BASELINE = {"function": "_run_checks", "arguments": {"repeat_light": [3, 60]}}  # the baseline's checks
 OTHER = {"function": "_run_checks", "arguments": {}}                           # a comparison's
 
@@ -167,7 +167,7 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(sorted(set(mode) - {"enabled"}), ["layers", "max_agents", "speculation", "widen"])
         self.assertIn("The option switches the mode on with its defaults; its other settings are the owner's, in "
                       "`controller_policy` (`max_agents`, `speculation`, `widen`, and `layers`, with which those scopes "
-                      "are written layer by layer as without the mode).", said(ROOT / "skills" / "nanolize" / "SKILL.md"))
+                      "are written layer by layer as without the mode).", said(ROOT / "src" / "skills" / "nanolize" / "SKILL.md"))
         self.assertIn("a layer of two or more scopes is one split, which runs without the mode for this alone, at most "
                       "%d sessions at a time" % job_tools.LAYERS["max_agents"], tools)
         self.assertIn("for one layer of a first implementation (`workspaces._layer_call`; four authors at a time, "

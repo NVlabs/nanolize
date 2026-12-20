@@ -577,7 +577,9 @@ def _steps(job_dir, config, journal, status, detail):
             **({"background": True} if op.get("background") is True else {}),
             "candidate": op.get("candidate"), "made": made, "artifacts": references,
             "detail": {**run_flow._detail(op.get("params"), result), **({"cleared": True} if cleared else {}),
-                       **(run_flow._facts(name, result) if strategy == "controller" else {})},
+                       # (A product job keeps a controller job's records without the agent: run_flow.ledgered.)
+                       **(run_flow._facts(name, result) if run_flow.ledgered(config) else {}),
+                       **(run_flow._product_facts(name, op.get("params"), result) if name in run_flow.PRODUCT_TOOLS else {})},
             **({"params": op.get("params") if isinstance(op.get("params"), dict) else {}, "result": result,
                 **({"error": _clip(str(op["error"]), 2000)} if op.get("error") else {})} if detail == "owner" else {}),
             "records": _records(job_dir, references, detail, {"outcome": outcome, **result})}
@@ -1082,6 +1084,9 @@ def _public_result(result, sources):
     So nothing else of it is public: not a claim's ``source``, ``measures``, ``run``, ``kind``,
     ``criteria`` or ``claimed_gpus``, not the ``gpu_models``, and no key that view does not list (a
     field a later version adds is not public by itself). Claims that are no list are not kept.
+    Of a product job's ``product`` it keeps what the run page is given (run_dashboard._product_result), and
+    of such a result's size what the run page is given: the fields of the job's one ruler, and nothing that
+    states a size target, which a product job does not have (run_dashboard._product_sized).
     Every other key of the result stays.
 
     A ``performance`` that view does not know (no object, a status that is none of its own, or a
@@ -1092,6 +1097,11 @@ def _public_result(result, sources):
     nothing."""
     from .performance_evidence import claim_outcomes, public_view
     kept = {key: value for key, value in result.items() if key != "performance"}
+    if "product" in kept:
+        # A product job's delivery: of what its renders compared as, what the run page is given (counts, enums,
+        # ids and the delivery's own sentences), each value read by its name and type.
+        from .run_dashboard import _product_result, _product_sized
+        kept = {**_product_sized(kept), "product": _product_result(kept["product"])}
     if result.get("performance") is None:
         return kept
     try:

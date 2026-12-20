@@ -1292,7 +1292,10 @@ test("every page string has a Chinese translation with the same slots, and none 
     // a pair's jobs and gates; how the check of the names between kept and rewritten code stands; the words of what a delivery lacks
     Object.values(dashboard.PAIR_JOBS), Object.values(dashboard.PAIR_GATES), Object.values(dashboard.JOIN_STATUS), Object.values(dashboard.LACK_REASONS),
     Object.values(dashboard.LACK_KINDS), Object.values(dashboard.LACK_USERS), Object.values(dashboard.LACK_STATES),
-    Object.values(dashboard.LACK_MARKERS)].flat()) used.add(value);
+    Object.values(dashboard.LACK_MARKERS),
+    // a product run: what the server titles its six stages (run_dashboard.PRODUCT_TITLES), and the words of its records
+    ["Find the product", "The product contract", "Freeze the print", "Reduce step by step", "Check the print", "Deliver"],
+    Object.values(dashboard.PRODUCT_WORDS)].flat()) used.add(value);
   assert.deepEqual([...used].filter(key => !Object.hasOwn(dashboard.ZH, key)), [], "untranslated");
   assert.deepEqual(Object.keys(dashboard.ZH).filter(key => !used.has(key)), [], "stale translations");
   for (const [key, value] of Object.entries(dashboard.ZH)) assert.deepEqual(slots(value), slots(key), key);

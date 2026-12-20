@@ -10,7 +10,7 @@ Writes src/nanolize/assets/theme-assets.css and src/nanolize/assets/theme-fonts-
 
 Fonts. Nanolize's type is Source Serif 4 (headlines, big numbers), DM Sans (text, interface) and Geist Mono
 (readouts, labels): open fonts under the SIL Open Font License 1.1, in the Latin files of Fontsource's variable
-packages (design/fonts/, with each package's license text). A page of nanolize is served from a loopback
+packages (docs/design/fonts/, with each package's license text). A page of nanolize is served from a loopback
 port or is one file, and loads nothing from another host, so the fonts travel inside the stylesheet as data
 URLs; Chinese falls to the reader's own system face. ``FONTS`` names each file with its package, version and
 SHA-256: a file that is not the one named stops the script.
@@ -23,7 +23,7 @@ repeat), and the stylesheet lays the tiles over the page's ground.
 
 Mark. Nanolize's mark is a thin green n, a few stars joined by a line, inside the stardust of a fat letter that
 is condensing into it (the homepage's candidate "n-6-14"; until then a bold N cut down the middle, "J-2"). Its
-picture is design/mark.svg: the still form as the homepage draws it for a top bar on a dense screen, written
+picture is docs/design/mark.svg: the still form as the homepage draws it for a top bar on a dense screen, written
 down shape by shape (the two faint letters of the haze, every speck of the dust, the letter, its four stars and
 the bright one on its shoulder). The specks are a draw of random numbers of the homepage's drawing, so the file
 is kept as it was written and not made again here. It is put in as ``--mark``, the picture every page's lockup
@@ -44,7 +44,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
-FONT_DIR = ROOT / "design" / "fonts"
+FONT_DIR = ROOT / "docs" / "design" / "fonts"
 ASSETS = ROOT / "src" / "nanolize" / "assets"
 SHEET, LICENSE = ASSETS / "theme-assets.css", ASSETS / "theme-fonts-LICENSE.txt"
 # The stylesheet's own license header, as every stylesheet of the assets carries it.
@@ -78,18 +78,18 @@ LAYERS = (
 SEED = 20261126
 
 # The mark: the thin letter is a stem and an arch that leaves it and comes down as the other stem, drawn as a line;
-# on its shoulder stands a star of four points. The whole picture, with the dust, is design/mark.svg.
+# on its shoulder stands a star of four points. The whole picture, with the dust, is docs/design/mark.svg.
 MARK_PATH = "M6.2 20V5.8M6.2 11.8C6.2 8.17 8.66 6.3 12.35 6.3C15.73 6.3 17.8 8.46 17.8 12.3V20"
 MARK_STAR = "M15.62 4.83Q15.96 6.9 18.02 7.23Q15.96 7.57 15.62 9.63Q15.29 7.57 13.22 7.23Q15.29 6.9 15.62 4.83z"
 MARK_GREEN, MARK_LIME = "#76B900", "#C4F06E"
-MARK_FILE = ROOT / "design" / "mark.svg"
+MARK_FILE = ROOT / "docs" / "design" / "mark.svg"
 
 
 def mark():
     """The mark as SVG text: the file's, which must hold the letter and the star the tab's icon draws."""
     svg = MARK_FILE.read_text(encoding="utf-8").strip()
     if "\n" in svg or MARK_PATH not in svg or MARK_STAR not in svg or MARK_GREEN.lower() not in svg or MARK_LIME.lower() not in svg:
-        raise SystemExit("design/mark.svg is not the mark this script knows (one line; MARK_PATH, MARK_STAR and the two greens in it)")
+        raise SystemExit("docs/design/mark.svg is not the mark this script knows (one line; MARK_PATH, MARK_STAR and the two greens in it)")
     return svg
 
 

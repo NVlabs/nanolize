@@ -1,12 +1,12 @@
 {
   "name": "nanolize",
-  "version": "1.0",
+  "version": "1.1",
   "description": "Plan capability trees and source budgets, then simplify retained behavior with frozen verification.",
   "author": {
     "name": "nanolize contributors"
   },
   "repository": "https://github.com/NVlabs/nanolize",
-  "skills": "./skills",
+  "skills": "./src/skills",
   "mcpServers": {
     "nanolize": {
       "command": "python3",

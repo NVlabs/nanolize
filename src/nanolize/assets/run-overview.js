@@ -85,6 +85,7 @@
     "Mapping the repository": "正在分析仓库", "Mapping the repository · step {n} of {of}: {step}": "正在分析仓库 · 第 {n} / {of} 步：{step}",
     "The run stopped before a job started. The detailed page says why.": "运行在作业开始前停下了。原因见详细页面。",
     "The host agent submits the scope: nobody is asked.": "范围由 host agent 提交，不需要任何人操作。",
+    "The host agent submits the contract: nobody is asked.": "契约由 host agent 提交，不需要任何人操作。",
     "Selected {n}": "选中 {n}", "Selected {n} of {of}": "选中 {n} / {of}", "{n} more below": "下面还有 {n} 个", "{name}, continued": "{name}（续）",
     "Delivered. Every rewritten capability is verified.": "已交付。重写的每个能力都已验证。", "Delivered.": "已交付。",
     "Delivered with gaps.": "已交付，但有缺口。",
@@ -497,7 +498,9 @@
     /* A job at work: what it does now. A job that waits for its owner says so in the notice instead. */
     if (scene.name === "kept" && !scene.attention) { const text = nowText(view, given, catalog); return text ? {tone: "", link: null, text} : null; }
     // The cloud's counts are the bar's; the line says only what a reader would otherwise wait for.
-    if (scene.name === "cloud" && scene.unattended) return {tone: "", link: null, text: T("The host agent submits the scope: nobody is asked.")};
+    // (A product run has no scope: what its host agent submits is the contract.)
+    if (scene.name === "cloud" && scene.unattended) return {tone: "", link: null,
+      text: record(view).product ? T("The host agent submits the contract: nobody is asked.") : T("The host agent submits the scope: nobody is asked.")};
     return null;
   }
 

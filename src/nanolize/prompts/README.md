@@ -159,7 +159,7 @@ too, its forbidden calls, the catalog holds a copy (`test_designer.forbidden_cal
 differs. Such a text has three places: the program, its copy and its row in
 `tests/test_moved_static_texts.py`, which holds the programs' other texts too.
 The host-agent workflow remains in
-[`skills/simplify-code/SKILL.md`](../../../skills/simplify-code/SKILL.md), and workflow
+[`src/skills/simplify-code/SKILL.md`](../../skills/simplify-code/SKILL.md), and workflow
 documentation is generated from `assets/workflow.json`; do not duplicate either here.
 
 - The examiner, solver, judge, the test-design roles, the review chat and the controller append
@@ -211,7 +211,7 @@ python scripts/sync_prompt_docs.py --check
 python -m unittest discover -s tests -p 'test_prompt*.py' -v
 python -m unittest discover -s tests -p 'test_reason_codes.py' -v
 python -m unittest discover -s tests -v
-python examples/run_demo.py
+python docs/examples/run_demo.py
 python scripts/build_distribution.py --output-dir dist/prompt-check
 ```
 

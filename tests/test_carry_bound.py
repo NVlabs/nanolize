@@ -216,7 +216,7 @@ class CarryBoundTests(unittest.TestCase):
         # A host is told to put the files of what the scope needs under carry; they can be thousands, so the
         # skill gives the step as a script over the scope check's own list. It is run here as the skill prints it.
         from nanolize import scope_baseline, scope_check
-        skill = (Path(__file__).resolve().parents[1] / "skills/nanolize-run/SKILL.md").read_text()
+        skill = (Path(__file__).resolve().parents[1] / "src/skills/nanolize-run/SKILL.md").read_text()
         start = skill.index("       python3 -c 'import json, sys; \\\n")
         last = "         REPORT.json MANIFEST.json ID [ID ...]\n"
         raw = skill[start:skill.index(last, start)]  # every line but the one the host replaces, indented as printed

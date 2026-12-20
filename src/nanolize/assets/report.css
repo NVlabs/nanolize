@@ -135,3 +135,28 @@
 }
 
 .report-check-disclosure > summary { cursor: pointer; font-size: var(--text-2); padding: 10px 0; color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+
+/* A product job's report: the renders and the code size. Its capability tree is generated and is no choice, so the planner's sections are not shown. */
+.report-product-page .scope-presets,.report-product-page #kept-original,.report-product-page .editor-grid{display:none!important}
+.report-product{background:var(--card);border:1px solid var(--line-2);border-radius:var(--radius);box-shadow:var(--shadow);margin:0 0 24px;padding:22px 26px;overflow-wrap:anywhere}
+.report-product h3{font-family:var(--mono);font-size:var(--text-1);font-weight:400;letter-spacing:var(--label-tracking);text-transform:uppercase;color:var(--ink-3);margin:26px 0 9px}
+.report-product p,.report-product li{font-size:var(--text-2);line-height:1.8;color:var(--ink-2);margin:5px 0}
+.report-product ul{margin:0;padding-left:15px}
+.report-product .report-product-headline{font-family:var(--serif);font-weight:var(--serif-display-weight);font-size:22px;line-height:1.4;color:var(--ink);margin:0}
+.report-product .report-empty,.report-product .report-product-hidden{font-size:var(--text-1);color:var(--ink-3)}
+.effort-table.product-table th:first-child{width:22%}
+.effort-table.product-table th:last-child{width:auto}
+.effort-table.product-table td:first-child{padding-left:0}
+.effort-table.product-table td{font-variant-numeric:tabular-nums}
+.report-product-page .report-methodology{margin:0 0 24px}
+/* The frames a product report shows pictures of: the two renders side by side, the two in one place to switch between, their difference. */
+.report-product h4{font-size:var(--text-2);font-weight:600;line-height:1.7;color:var(--ink);margin:20px 0 4px}
+.report-product-frame{margin:16px 0 26px;padding:0}
+.report-product-frame figcaption{font-family:var(--mono);font-size:var(--text-1);color:var(--ink-3);margin:0 0 8px}
+.report-product-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.report-product-picture{margin:0 0 10px}
+.report-product-picture[hidden]{display:none}
+.report-product-picture span{display:block;font-size:var(--text-1);line-height:1.7;color:var(--ink-3)}
+.report-product-picture img{display:block;width:100%;height:auto;border:1px solid var(--line-2)}
+.report-product-flip .button{font-size:var(--text-1);padding:6px 8px;margin:0 0 6px}
+@media(max-width:560px){.report-product-pair{grid-template-columns:1fr}}

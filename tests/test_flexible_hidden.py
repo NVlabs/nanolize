@@ -82,12 +82,15 @@ class TableTests(unittest.TestCase):
         self.assertEqual(enum(controller.answer_schema()), sorted(name for name in registry if name not in CALLS))
         judged = {"performance": {}}
         self.assertEqual([spec.name for spec in controller.visible_tools(config=judged)],
-                         [spec.name for spec in job_tools.tools() if spec.name not in CALLS])
+                         [spec.name for spec in job_tools.tools() if spec.name not in CALLS and job_tools.offered(spec, judged)])
         self.assertEqual(sorted(set(enum(controller.answer_schema(config=judged))) - set(enum(controller.answer_schema()))),
                          ["compare_performance"])
-        # 40 tools are registered: a controller sees 28 of them, and 29 in a job with performance acceptance.
-        self.assertEqual((len(job_tools.tools()), len(controller.visible_tools()),
+        # 40 tools are registered, and those only a product job has (which no controller is shown): a controller
+        # sees 28 of the 40, and 29 in a job with performance acceptance.
+        product = [spec.name for spec in job_tools.tools() if spec.available is not None and spec.name != "compare_performance"]
+        self.assertEqual((len(job_tools.tools()) - len(product), len(controller.visible_tools()),
                           len(controller.visible_tools(judged))), (40, 28, 29))
+        self.assertFalse(set(product) & {spec.name for spec in controller.visible_tools(judged)})
         # In the words of the plan's table (S8): the round's context and the workspace's files, or what replaces it.
         where = controller.HIDDEN_TOOLS
         self.assertTrue(all("context" in where[name] for name in ("get_run_state", "get_operation_status",
@@ -249,6 +252,27 @@ class ConcealedTests(unittest.TestCase):
         self.assertIn("reviewer", job_tools.lookup("run_agent").params["properties"]["role"]["enum"])
         self.assertIn("charge", job_tools.lookup("run_agent").params["properties"])
         self.assertIn("adopt", job_tools.lookup("deliver").params["properties"])
+
+    def test_the_group_of_repeated_passages_is_a_product_job_s_and_no_controller_names_one(self):
+        # ``passages`` says which group of repeated passages of a product job an author call is for. A controller
+        # job has no such group: its table leaves the key out of run_agent and of a parallel group's requests, and
+        # an answer that holds it is refused with why.
+        why = controller.CONCEALED["passages"]
+        self.assertEqual(self.errors("run_agent", {"role": "implement", "passages": "passages-1"}),
+                         ["call 1 (run_agent): parameter passages is " + why])
+        requests = [{"role": "implement", "capabilities": ["one"]},
+                    {"role": "implement", "capabilities": ["two"], "passages": "passages-1"}]
+        group = {"group": "split", **REASON}
+        self.assertEqual(self.errors("run_parallel_agents", {**group, "requests": requests}),
+                         ["call 1 (run_parallel_agents): requests[1].passages is " + why])
+        self.assertEqual(self.errors("run_parallel_agents", {**group, "requests": [requests[0], requests[0]]}), [])
+        for tool in ("run_agent", "run_parallel_agents"):
+            shown = controller._definition(job_tools.lookup(tool))["params"]
+            self.assertNotIn("passages", json.dumps(shown), tool)
+            self.assertIn("capabilities", json.dumps(shown), tool)
+        # The registry keeps the key: a product job's strategy and its owner's calls take it.
+        self.assertIn("passages", job_tools.lookup("run_agent").params["properties"])
+        self.assertIn("passages", job_tools.lookup("run_parallel_agents").params["properties"]["requests"]["items"]["properties"])
 
     def test_a_refused_parameter_names_only_the_parameters_the_table_shows(self):
         # Review: an unknown parameter's refusal listed the registry's parameters, charge and adopt among them, which

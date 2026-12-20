@@ -271,9 +271,11 @@ def _advance(config, *, hold):
         _wait(config)
         return True
     result = _invoke(config, chosen)
-    if result.get("outcome") == "blocked" and chosen.ref is None:
+    if (result.get("outcome") == "blocked" and chosen.ref is None
+            and not getattr(strategies.load(config), "COUNTS_BLOCKED", False)):
         # A blocked call the controller chose ends its batch and reaches its next round;
-        # the fixed order never chooses a blocked tool, so that is a bug.
+        # the fixed order never chooses a blocked tool, so that is a bug. (A product job's order counts a
+        # refused step itself and lets the job wait in a sentence of its own: strategies.product._blocked.)
         raise RuntimeError("Strategy chose a tool its state does not allow: " + chosen.tool + ": " + result["reason"])
     return True
 

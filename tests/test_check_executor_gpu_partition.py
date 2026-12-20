@@ -131,6 +131,37 @@ class SettingTests(unittest.TestCase):
                                           [directory], which=lambda name: "/usr/bin/" + name, command=down)
             self.assertEqual(found, {"kind": "slurm", "reason": "configured", "time_limit_minutes": 240})
 
+    def test_the_partition_for_gpus_may_be_several_names_and_every_other_name_is_one(self):
+        self.assertEqual(check_executor.normalize({"gpu_partition": "gpu-a,gpu_b,gpu.c"})["gpu_partition"], "gpu-a,gpu_b,gpu.c")
+        self.assertEqual(check_executor.normalize({"gpu_partition": "gpu"})["gpu_partition"], "gpu")
+        for value in ("gpu,", ",gpu", "gpu,,more", "gpu,gpu", "gpu, more", "gpu;more", "", 7, ["gpu", "more"]):
+            with self.assertRaises(ValueError, msg=value):
+                check_executor.normalize({"gpu_partition": value})
+        for field in ("partition", "account", "qos", "gpu_qos"):
+            with self.assertRaises(ValueError, msg=field):
+                check_executor.normalize({field: "one,two"})
+
+    def test_a_batch_asks_for_no_longer_than_the_shortest_of_the_partitions_it_may_start_in(self):
+        asked = []
+
+        def sinfo(rows):
+            def command(argv):
+                asked.append(argv)
+                return rows
+            return command
+        several = {"gpu_partition": "short,long,down"}
+        rows = "short* up 4:00:00\nlong up 2-00:00:00\ndown down 30:00\nother up 10:00\n"
+        self.assertEqual(check_executor._gpu_partition_limit(several, sinfo(rows)), {"gpu_time_limit_minutes": 30})
+        self.assertIn("--partition=short,long,down", asked[-1])  # asked of the scheduler as the owner wrote it
+        self.assertEqual(check_executor._gpu_partition_limit(several, sinfo("short up 4:00:00\nlong up infinite\n")),
+                         {"gpu_time_limit_minutes": 240})
+        self.assertEqual(check_executor._gpu_partition_limit(several, sinfo("other up 10:00\n")), {})
+        # One name, as it always was: the rows the scheduler shows for it that are up.
+        one = {"gpu_partition": "short"}
+        self.assertEqual(check_executor._gpu_partition_limit(one, sinfo("short* up 4:00:00\nshort* down 30:00\n")),
+                         {"gpu_time_limit_minutes": 240})
+        self.assertEqual(check_executor._gpu_partition_limit({}, sinfo(rows)), {})
+
 
 class CommandLineTests(unittest.TestCase):
     resolve, state, batches = fakes.NodeTests.resolve, fakes.NodeTests.state, fakes.NodeTests.batches
