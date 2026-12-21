@@ -120,12 +120,15 @@ class Steps(unittest.TestCase):
         self.addCleanup(temporary.cleanup)
         self.tree = Path(temporary.name)
 
-    def run_step(self, argv, usage=True, limits=None, **more):
+    def run_step(self, argv, usage=True, limits=None, most=False, **more):
+        """``most``: the step asks what its processes held together (verification.ASKS_PEAK), as a render of a
+        product command does and no other step."""
         named = {key: value for key, value in (limits or {}).items() if key != "watch_seconds"}
         made = verification.limited(check(argv, **more), **named) if limits is not False else check(argv, **more)
         if isinstance(limits, dict) and "watch_seconds" in limits:
             made["_limits"]["watch_seconds"] = limits["watch_seconds"]  # how often the launcher looks: a test's, never a claim's
-        return verification._run_process(self.tree, {**made, **({"_usage": True} if usage else {})})
+        return verification._run_process(self.tree, {**made, **({"_usage": True} if usage else {}),
+                                                     **({verification.ASKS_PEAK: True} if most else {})})
 
 
 class SaidTests(Steps):
@@ -146,6 +149,51 @@ class SaidTests(Steps):
             self.assertEqual(self.said("reaper 1", "exit 0", "wall 1", "cpu 1", "rss 3145728")["usage"]["peak_rss_mib"], 3.0)
         # A run that does not ask has no figure, whatever the launcher found.
         self.assertNotIn("usage", self.said("reaper 1", "exit 0", "wall 0.1", "cpu 0.1", "rss 2048", usage=False))
+
+    def test_what_the_steps_processes_held_together_is_the_launchers_in_megabytes_rounded_up(self):
+        # Three megabytes and one byte are four: the figure plans how many such steps a machine holds, and is
+        # never less than what was found. It is the step's that asks for it, also where it asks for no figures
+        # of its own (a render of a product command), and where it did not pass.
+        self.assertEqual(self.said("reaper 1", "exit 0", "wall 1", "cpu 1", "rss 100", "most 3145729", most=True)[verification.MEMORY_PEAK], 4)
+        self.assertEqual(self.said("reaper 1", "exit 0", "wall 1", "cpu 1", "rss 100", "most 3145728", usage=False,
+                                   most=True)[verification.MEMORY_PEAK], 3)
+        self.assertEqual(self.said("reaper 1", "exit 3", "wall 1", "cpu 1", "rss 100", "most 1", most=True)[verification.MEMORY_PEAK], 1)
+        # A step that does not ask has no figure, whatever its launcher said: the result of a check, of a build and
+        # of a command claim's run is what it was, in every job (what a fixed job's author reads of a failed check
+        # is that check's whole result).
+        told = self.said("reaper 1", "exit 0", "wall 1", "cpu 1", "rss 100", "most 3145729")
+        self.assertEqual((told["status"], verification.MEMORY_PEAK in told), ("passed", False), told)
+        # A launcher that found nothing says nothing, and the result has no figure then (never a 0).
+        for lines in (("reaper 1", "exit 0", "wall 1", "cpu 1", "rss 100"), ("reaper 1", "exit 0", "wall 1", "cpu 1", "rss 100", "most 0")):
+            self.assertNotIn(verification.MEMORY_PEAK, self.said(*lines, most=True))
+        # A figure that is no number, and one said twice, is no record of a launcher: the step did not pass.
+        for lines in (("reaper 1", "exit 0", "wall 1", "cpu 1", "rss 100", "most many"),
+                      ("reaper 1", "exit 0", "wall 1", "cpu 1", "rss 100", "most 5", "most 6")):
+            result = self.said(*lines, most=True)
+            self.assertEqual((result["status"], verification.MEMORY_PEAK in result), ("failed", False), result)
+
+    def test_the_launcher_is_asked_for_the_sum_only_by_a_step_that_asks(self):
+        # The settings of a step that does not ask are what they were before the launcher had the line ``most``:
+        # a verifier that does not know the line never asks for it, so a launcher's text of this version read by
+        # a process of an earlier one (started before the package was replaced) writes no record that process
+        # cannot read. (It failed every step that was still running at the first look.)
+        limits = {"processes": 100, "watch_seconds": 0.5}
+        with patch.object(verification, "_LAUNCHER", ["text"]):
+            plain = verification._launched(["true"], limits, 4096, 7)
+            whole = verification._launched(["true"], limits, 4096, 7, None, True)
+            asked = verification._launched(["true"], limits, 4096, 7, None, False, (), True)
+        grace, tasks = verification.EXIT_GRACE_SECONDS, int(verification.WATCH_SHARE * 100)
+        self.assertEqual((plain[6], whole[6], asked[6]),
+                         ("tasks=%d,bytes=4096,watch=0.5,grace=%s,whole=0" % (tasks, grace),
+                          "tasks=%d,bytes=4096,watch=0.5,grace=%s,whole=1" % (tasks, grace),
+                          "tasks=%d,bytes=4096,watch=0.5,grace=%s,whole=0,most=1" % (tasks, grace)))
+        # Who asks: a check with the mark, under limits. A run without limits has no look that could find it.
+        seen = []
+        with patch.object(verification, "_launched", lambda *arguments: seen.append(arguments[7]) or ["/bin/true"]):
+            self.run_step(["/bin/true"])
+            self.run_step(["/bin/true"], most=True)
+            self.run_step(["/bin/true"], most=True, limits=False)
+        self.assertEqual(seen, [False, True, False])
 
     def test_the_end_of_the_command_is_what_the_launcher_says_of_it(self):
         for lines, status, code in ((["exit 0"], "passed", 0), (["exit 3"], "failed", 3), (["signal 11"], "failed", -11),
@@ -353,6 +401,11 @@ class SaidTests(Steps):
             self.assertEqual(step_launcher.own(4000004), 0)
             # A look that is left for the command's end has found nothing.
             self.assertEqual(step_launcher.memory(pids, 200 * mib * 1024, lambda: True), 0)
+            # What the processes held together, for the record's ``most``: the first sum on every look, within
+            # the allowance and beyond it (never the shares: one number of one kind), and only where it is more.
+            for allowed, peak, after in ((300, [0], 300), (200, [0], 300), (200, [250 * mib * 1024], 300), (300, [400 * mib * 1024], 400)):
+                step_launcher.memory(pids, allowed * mib * 1024, None, peak)
+                self.assertEqual(peak, [after * mib * 1024], (allowed, after))
         with patch.object(step_launcher.os, "listdir", return_value=["1", "2", "x"]):
             self.assertIsNone(step_launcher.processes(1, lambda: True))
             self.assertIsNone(step_launcher.looked(1, 5, 0, lambda: True))
@@ -392,6 +445,104 @@ class FigureTests(Steps):
         argv = ["sh", "-c", 'sleep 0.5 >/dev/null 2>&1 & exec "$@"', "sh", PYTHON, "-c", HOLDS, "100"]
         result = self.run_step(argv)
         self.assertEqual((result["status"], result["usage"]["peak_rss_mib"] >= 100), ("passed", True), result["usage"])
+
+    @unittest.skipUnless(PROC, "the launcher reads the step's processes from /proc")
+    def test_what_the_processes_of_a_step_hold_together_is_said_beside_the_largest_of_them(self):
+        # Two processes of 80 MiB each, both there for a while: the largest resident set is one of them, and
+        # what the step held is the two together, as a machine that runs such steps beside each other holds it.
+        both = ("import os, sys, time\nchild = os.fork()\nheld = bytearray(80 * 1024 * 1024)\n"
+                "for index in range(0, len(held), 4096):\n    held[index] = 1\ntime.sleep(1.5)\n"
+                "if child:\n    os.waitpid(child, 0)\nelse:\n    os._exit(0)\n")
+        result = self.run_step([PYTHON, "-c", both], most=True, limits={"memory_mb": 2000, "watch_seconds": 0.2})
+        self.assertEqual(result["status"], "passed", result)
+        one, together = result["usage"]["peak_rss_mib"], result[verification.MEMORY_PEAK]
+        # (A system that counts a process's pages in batches reads one process some megabytes low: only its upper
+        # side is held here, and the sum's lower side.)
+        self.assertTrue(one < 130 and 160 <= together < 260, (one, together))
+        # The most, and not what the last look found: a program that gives its memory back and goes on.
+        falls = ("import time\nheld = bytearray(150 * 1024 * 1024)\nfor index in range(0, len(held), 4096):\n    held[index] = 1\n"
+                 "time.sleep(1.0)\ndel held\ntime.sleep(1.0)\n")
+        fell = self.run_step([PYTHON, "-c", falls], most=True, limits={"memory_mb": 2000, "watch_seconds": 0.2})
+        self.assertTrue(150 <= fell[verification.MEMORY_PEAK] < 250, fell)
+        # ... and not what the first look found: a program that goes on taking memory, as a render does while it
+        # loads its scene. (A figure of the first look would plan too many renders into a machine.)
+        grows = ("import time\nheld = [bytearray(40 * 1024 * 1024)]\nfor index in range(0, len(held[0]), 4096):\n    held[0][index] = 1\n"
+                 "time.sleep(1.0)\nheld.append(bytearray(110 * 1024 * 1024))\nfor index in range(0, len(held[1]), 4096):\n"
+                 "    held[1][index] = 1\ntime.sleep(1.0)\n")
+        grew = self.run_step([PYTHON, "-c", grows], most=True, limits={"memory_mb": 2000, "watch_seconds": 0.2})
+        self.assertTrue(150 <= grew[verification.MEMORY_PEAK] < 250, grew)
+        # Without figures asked (a render of a product command) it is said all the same ...
+        plain = self.run_step([PYTHON, "-c", both], usage=False, most=True, limits={"memory_mb": 2000, "watch_seconds": 0.2})
+        self.assertTrue(160 <= plain[verification.MEMORY_PEAK] < 260 and "usage" not in plain, plain)
+        # ... and of a step that was ended for its memory: what the look found that ended it.
+        over = self.run_step([PYTHON, "-c", both], most=True, limits={"memory_mb": 100, "watch_seconds": 0.2})
+        self.assertEqual((over["status"], over[verification.MEMORY_PEAK] >= over["limit"]["seen"] > 100),
+                         (verification.OVER_LIMIT, True), over)
+        # A step that ended before the launcher's first look has no figure, and a run without limits (it only
+        # asks what the system counted for it) is not looked at.
+        self.assertNotIn(verification.MEMORY_PEAK,
+                         self.run_step(["/bin/true"], most=True, limits={"memory_mb": 2000, "watch_seconds": 30}))
+        self.assertNotIn(verification.MEMORY_PEAK, self.run_step([PYTHON, "-c", both], most=True, limits=False))
+
+    @unittest.skipUnless(PROC, "the launcher reads the step's processes from /proc")
+    def test_a_step_that_does_not_ask_is_told_nothing_of_what_its_processes_held(self):
+        # The same two processes, looked at as often, in a step that does not ask (a check, a build, a command
+        # claim's run): the launcher writes no line ``most`` and the result has no figure. What the launcher wrote
+        # is read here as the verifier reads it.
+        both = ("import os, time\nchild = os.fork()\nheld = bytearray(80 * 1024 * 1024)\n"
+                "for index in range(0, len(held), 4096):\n    held[index] = 1\ntime.sleep(1.5)\n"
+                "if child:\n    os.waitpid(child, 0)\nelse:\n    os._exit(0)\n")
+        real, heard = verification._launcher_said, []
+
+        def said(channel, ended):
+            heard.append(real(channel, ended))
+            return heard[-1]
+
+        with patch.object(verification, "_launcher_said", said):
+            unasked = self.run_step([PYTHON, "-c", both], limits={"memory_mb": 2000, "watch_seconds": 0.2})
+            asked = self.run_step([PYTHON, "-c", both], most=True, limits={"memory_mb": 2000, "watch_seconds": 0.2})
+        self.assertEqual((unasked["status"], verification.MEMORY_PEAK in unasked, "most" in heard[0]), ("passed", False, False), heard[0])
+        self.assertEqual((asked["status"], verification.MEMORY_PEAK in asked, "most" in heard[1]), ("passed", True, True), heard[1])
+        # But for the figure the two results are of the same kind: the same keys.
+        self.assertEqual(set(asked) - set(unasked), {verification.MEMORY_PEAK})
+
+    @unittest.skipUnless(PROC, "the launcher reads the step's processes from /proc")
+    def test_what_is_left_when_the_command_has_ended_is_counted_too(self):
+        # Run as the account, without a sandbox program (the switch of a check's owner). Where a sandbox program
+        # gives the command a process space of its own, as it does for a render of a product command wherever
+        # the machine lets it, that space ends with the command: nothing is left, and these looks find nothing.
+        # They count where something can be left, and so the rule is held there, on any machine.
+        self.enterContext(patch.dict(os.environ, {check_sandbox.SWITCH: "none"}))
+        # The command's own process ends and leaves a process that holds 120 MiB and the step's output. No look
+        # came while the command ran (the looks are 30 seconds apart): the look at what is left is the one that
+        # finds it.
+        left = ("import os, sys, time\nif os.fork():\n    time.sleep(0.6)\n    os._exit(0)\nheld = bytearray(120 * 1024 * 1024)\n"
+                "for index in range(0, len(held), 4096):\n    held[index] = 1\ntime.sleep(3)\n")
+        found = self.run_step([PYTHON, "-c", left], usage=False, most=True, limits={"memory_mb": 2000, "watch_seconds": 30})
+        self.assertTrue(120 <= found.get(verification.MEMORY_PEAK, 0) < 250, found)
+        # A run whose figures are asked for is waited for to its last process, under the same looks: a process
+        # that takes its memory only after the command's own has ended is found by those.
+        late = ("import os, sys, time\nif os.fork():\n    os._exit(0)\ntime.sleep(0.8)\nheld = bytearray(120 * 1024 * 1024)\n"
+                "for index in range(0, len(held), 4096):\n    held[index] = 1\ntime.sleep(1.2)\n")
+        found = self.run_step([PYTHON, "-c", late], most=True, limits={"memory_mb": 2000, "watch_seconds": 0.2})
+        self.assertTrue(120 <= found.get(verification.MEMORY_PEAK, 0) < 250, found)
+
+    @unittest.skipUnless(PROC and Path("/proc/self/smaps_rollup").exists(), "the launcher reads each process's share from /proc")
+    def test_the_same_step_says_the_same_whatever_it_is_allowed(self):
+        # A process of 100 MiB and three that it forked, which write nothing: the four share those pages. Each
+        # counts them by its own figures, and the launcher's first sum is four times what the step holds. Within
+        # a large allowance that sum is all that is read; within a small one the launcher goes on to each
+        # process's share (the step is within it and passes). What it says the processes held together is the
+        # first sum both times: a number of one kind, too large where processes share memory, and not one that
+        # changes with the memory of the batch the step ran in.
+        forked = ("import os, time\nheld = bytearray(100 * 1024 * 1024)\nfor index in range(0, len(held), 4096):\n    held[index] = 1\n"
+                  "children = []\nfor _ in range(3):\n    children.append(os.fork())\n    if not children[-1]:\n"
+                  "        time.sleep(1.5)\n        os._exit(0)\ntime.sleep(1.5)\n[os.waitpid(child, 0) for child in children]\n")
+        wide = self.run_step([PYTHON, "-c", forked], most=True, limits={"memory_mb": 2000, "watch_seconds": 0.2})
+        narrow = self.run_step([PYTHON, "-c", forked], most=True, limits={"memory_mb": 250, "watch_seconds": 0.2})
+        self.assertEqual((wide["status"], narrow["status"]), ("passed", "passed"), (wide, narrow))
+        self.assertTrue(350 <= wide[verification.MEMORY_PEAK] < 600 and 350 <= narrow[verification.MEMORY_PEAK] < 600,
+                        (wide[verification.MEMORY_PEAK], narrow[verification.MEMORY_PEAK]))
 
     def test_the_seconds_of_a_run_end_with_the_last_of_its_processes(self):
         # A tool that leaves its work to a process of its own and ends at once: the work takes 0.5 s, and the

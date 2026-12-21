@@ -49,7 +49,7 @@ test("package.json declares a pi-package with skills and extension", async () =>
   const pkg = JSON.parse(await readFile(packageJsonPath, "utf8"));
   assert.equal(pkg.name, "nanolize");
   assert.ok(pkg.keywords.includes("pi-package"));
-  assert.deepEqual(pkg.pi.skills, ["./skills"]);
+  assert.deepEqual(pkg.pi.skills, ["./src/skills"]);
   assert.deepEqual(pkg.pi.extensions, ["./.pi/extensions/nanolize.ts"]);
   // A "type" here would hold for every .js file of the repository: with "module", Node refuses the
   // page scripts in src/nanolize/assets that the other tests of this directory load with require().

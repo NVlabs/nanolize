@@ -427,7 +427,10 @@ class ControllerToolTests(unittest.TestCase):
         self.assertIn("compare_performance", self.names(ON))
         self.assertEqual(self.names(OFF), self.names(None))
         self.assertEqual(sorted(set(self.names(ON)) - set(self.names(OFF))), ["compare_performance"])
-        self.assertTrue(all(job_tools.offered(other, None) for other in job_tools.tools() if other is not spec))
+        # Every other tool is every job's, but those of a job that is held to the video it renders.
+        from nanolize import run_flow
+        self.assertTrue(all(job_tools.offered(other, None) for other in job_tools.tools()
+                            if other is not spec and other.name not in run_flow.PRODUCT_TOOLS))
         self.assertIn("compare_performance", [item["name"] for item in job_tools.catalog()])  # by hand, it is known
 
     def test_an_answer_that_calls_the_tool_in_a_job_without_it_names_an_unknown_tool(self):

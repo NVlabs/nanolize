@@ -50,7 +50,7 @@ def extract_plugin(archive_path, destination):
         required = {".antigravity-plugin/plugin.json", "mcp_config.json",
                     "package.json", ".pi/extensions/nanolize.ts",
                     ".codex-plugin/plugin.json", ".codex-plugin/mcp.json",
-                    ".claude-plugin/plugin.json", "skills/simplify-code/SKILL.md",
+                    ".claude-plugin/plugin.json", "src/skills/simplify-code/SKILL.md",
                     "scripts/plugin_mcp_launcher.py", "LICENSE"}
         if not required <= names:
             raise ValueError("Plugin archive is missing required metadata, skills or launcher")

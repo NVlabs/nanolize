@@ -96,11 +96,24 @@ STAGE_DOES = {
     "verify": "The new code is compared with the original and repaired",
     "deliver": "The accepted candidate is handed over",
 }
+# The same line for the stages of a product run (a manifest that declares a product: what its commands render
+# is the contract, nobody selects a scope, and the first candidate is the original itself). Its stages are the
+# same six; run_dashboard.PRODUCT_STAGES titles them, and its page says these in the place of STAGE_DOES.
+PRODUCT_STAGE_DOES = {
+    "discover": "The host agent finds what the repository renders and how",
+    "scope": "The commands and their output files are the contract",
+    "freeze": "The original's renders are recorded as the reference",
+    "rewrite": "Authors reduce the original in place, unit by unit",
+    "verify": "The candidate's renders are compared with the reference",
+    "deliver": "The candidate is handed over with how its renders compared",
+}
 TOOL_TITLES = {
     "create_workspace": "Create the workspace", "prepare_environment": "Prepare the environment",
     "capture_baseline": "Capture the original baseline",
     "design_leaf_tests": "Design missing tests", "settle_untested": "Settle what cannot be verified",
     "seal_contract": "Seal the contract",
+    "capture_product_reference": "Render the product's reference", "compare_product": "Compare the product",
+    "start_from_original": "Start from the original",
     "save_contract": "Save a diagnostic contract", "request_revision": "Request a revision",
     "run_agent": "Author call", "save_candidate": "Save the candidate", "restore_candidate": "Restore a candidate",
     "merge_candidate_parts": "Merge candidate parts", "select_candidate": "Select the candidate to deliver",
@@ -118,6 +131,13 @@ TOOL_TITLES = {
     "get_operation_status": "Read an operation", "get_operation_history": "Read the operation history",
     "get_feedback_history": "Read the feedback history", "get_knowledge": "Read the knowledge",
     "cancel_operation": "Cancel an operation",
+    # The other tools only a product job has (PRODUCT_TOOLS; its reference, its start and its comparison stand
+    # above): the renders of its commands are its contract.
+    "check_product_segments": "Check the changed segments",
+    "locate_product_difference": "Locate the difference", "revert_product_changes": "Put files back",
+    "collect_product_coverage": "Count what the original runs",
+    "merge_identical_files": "Merge identical files",
+    "find_repeated_passages": "Find repeated passages", "settle_repeated_passages": "Settle the repeated passages",
 }
 # The discovery steps the host agent reports by id (run_dashboard.DISCOVER_STEP_IDS), as the page's
 # stage 01 names them (run-dashboard.js DISCOVER_STEPS; a test holds the two together).
@@ -131,13 +151,25 @@ EFFECT_ACTORS = (("invoke_runner", "author"), ("execute_checks", "verifier"))
 # Where the flow places a tool when that is not the stage its registry entry names. Choosing the
 # candidate to deliver is the first act of a delivery, not another rewrite.
 PLACEMENT = {"select_candidate": "deliver"}
+# The tools only a product job has (a job whose manifest declares a product: what its commands render is its
+# contract), each with the module of nanolize.job_tools that registers it. The flow reads a tool's stage and
+# effects from its registration, as any tool's; the table says which titles wait for a module that is not
+# there (a test holds each title to its tool once its module is).
+PRODUCT_TOOLS = {"capture_product_reference": "product", "compare_product": "product",
+                 "start_from_original": "product_steps", "check_product_segments": "product_steps",
+                 "locate_product_difference": "product_steps", "revert_product_changes": "product_steps",
+                 "collect_product_coverage": "product_steps", "merge_identical_files": "product_steps",
+                 "find_repeated_passages": "product_shared", "settle_repeated_passages": "product_shared"}
 # Neutral tools (job_tools.Tool.neutral) leave the candidate's state alone and do not move the run to
 # their stage; these do move it, as they do in a controller's round (strategies.controller.PROGRESS).
 MOVES = frozenset({"run_workspace_agents", "create_implementation_workspace", "save_workspace_candidate"})
 # How a step ended, for its color. An outcome that is not named is neutral.
 GOOD = frozenset({"created", "ready", "done", "completed", "passed", "checks_passed", "selected", "saved", "succeeded",
-                  "accepted", "prepared", "reused", "written", "delivered", "applied"})
-BAD = frozenset({"regressed", "failed", "rejected", "error", "refused", "unusable", "delivered_with_failures"})
+                  "accepted", "prepared", "reused", "written", "delivered", "applied",
+                  # a product job's comparison of a candidate's renders with the reference (compare_product)
+                  "identical", "within_tolerance", "within_bounds"})
+BAD = frozenset({"regressed", "failed", "rejected", "error", "refused", "unusable", "delivered_with_failures",
+                 "different", "not_built"})  # (compare_product: the renders differ, the candidate did not build)
 WARN = frozenset({"not_run", "not_configured", "disabled", "unverified", "blocked", "completed_with_gaps", "inconclusive",
                   "skipped", "invalid", "unavailable", "interrupted", "stopped", "cancelled", "budget_exhausted",
                   "usage_unknown", "partial", "requested", "not_found", "incomplete",
@@ -190,6 +222,23 @@ def _time(value):
     except ValueError:
         return None
     return parsed if parsed is not None and parsed.tzinfo is not None else None
+
+
+def product(config):
+    """Whether the job is a product job (product_contract.enabled): its reviewed manifest declares a product
+    (what its commands render is its contract), so its configuration holds that block; no other job's has the key."""
+    from . import product_contract
+    return product_contract.enabled(config)
+
+
+def ledgered(config):
+    """Whether the job keeps a controller job's records: a strict journal with a line for every call as it
+    starts, the ledger with its candidates and artifacts, groups of authors that work at once. A controller
+    job does, and so does a product job, which has that layout and no controller agent: the one answer is
+    job_tools.ledger.enabled, which says so for both. Whatever is about the agent itself (its rounds, what it
+    chose or delegated, what its context said) is asked of the strategy's name, never of this."""
+    from .job_tools import ledger
+    return ledger.enabled(config or {})
 
 
 def tone(outcome):
@@ -316,6 +365,42 @@ def _facts(name, result):
         out.update({key: len(result[key]) for key in ("conflicts", "deleted") if isinstance(result.get(key), list) and result[key]})
     if name == "run_parallel_agents":
         out.update(_group(result))
+    return out
+
+
+# What a call of a product job's own tool names or returns in lists or numbers, which its step counts: the
+# commands a comparison renders, the units or files a check or a revert is about, the segments and recorded
+# steps a check ran again or a difference was traced to, and how many of them differ.
+PRODUCT_COUNTS = ("commands", "units", "files", "segments", "steps", "different", "reverted")
+
+
+def _product_facts(name, params, result):
+    """What a call of one of a product job's own tools (PRODUCT_TOOLS) was about and returned, as its step
+    shows it: the ``tier`` of a comparison (probe or full) and how its renders are compared (``match``: exact,
+    tolerance or visual), the ``unit`` a revert names, what PRODUCT_COUNTS lists as numbers (a list by its
+    length), and of a comparison its commands by how each ended (``statuses``). Enums, ids and counts: never a
+    reference's digest or fingerprint, a path, a command's arguments or its environment, whatever the result
+    holds. Read by name and type, so a result of another shape shows less and breaks nothing."""
+    params, result = (value if isinstance(value, dict) else {} for value in (params, result))
+    out = {}
+    for source in (params, result):
+        for key in PRODUCT_COUNTS:
+            value = source.get(key)
+            if isinstance(value, list):
+                out[key] = len(value)
+            elif type(value) is int and value >= 0:
+                out[key] = value
+    for key, source in (("tier", result), ("tier", params), ("match", result), ("unit", params)):
+        if key not in out and _enum(source.get(key)):
+            out[key] = source[key]
+    if name == "compare_product" and isinstance(result.get("commands"), list):
+        statuses = {}
+        for command in result["commands"]:
+            status = _enum(command.get("status")) if isinstance(command, dict) else None
+            if status:
+                statuses[status] = statuses.get(status, 0) + 1
+        if statuses:
+            out["statuses"] = statuses
     return out
 
 
@@ -449,8 +534,8 @@ def reruns(history):
 def _chosen_by(caller, strategy):
     if caller == "strategy:controller":
         return "controller"
-    if caller == "strategy:fixed":
-        return "policy"  # the fixed pipeline, or a controller job's advised step
+    if caller in ("strategy:fixed", "strategy:product"):
+        return "policy"  # the fixed pipeline, a controller job's advised step, or a product job's own order
     return "owner" if caller == "owner" else _enum(caller) or "worker"
 
 
@@ -624,12 +709,17 @@ def host_steps(view, journal, config):
     steps, recorded = [], view.get("stages") or {}
     discover, scope = recorded.get("discover") or {}, recorded.get("scope") or {}
     rows = [row for row in discover.get("steps") or [] if isinstance(row, dict)]
+    # The host agent of a product run reports what it did under some of the fixed discovery ids with labels of its
+    # own, and the others as skipped: such a step is called by its own label (``named``), not by the fixed step's.
+    shown = bool(view.get("product"))
     for row in rows:
         status = row.get("status")
         steps.append({"kind": "progress", "stage": "discover", "actor": "host", "by": "host",
                       "name": _enum(row.get("id")), "label": row.get("label") if isinstance(row.get("label"), str) else None,
                       "status": status, "state": _state(status),
-                      "tone": "bad" if status == "failed" else "good" if status == "done" else "neutral"})
+                      "tone": "bad" if status == "failed" else "good" if status == "done" else "neutral",
+                      **({"named": True} if shown and isinstance(row.get("label"), str) and row["label"]
+                         and row["label"] != HOST_STEPS.get(row.get("id")) else {})})
     if not rows and discover.get("status") in {"active", "done", "failed"}:
         status = discover["status"]
         steps.append({"kind": "progress", "stage": "discover", "actor": "host", "by": "host", "name": "discover",
@@ -646,7 +736,9 @@ def host_steps(view, journal, config):
         alone = review.get("unattended") is True
         steps.append({"kind": "owner", "stage": "scope", "actor": "host" if alone else "owner", "by": "host" if alone else "owner",
                       "name": "submit", "status": "done" if job else "pending", "state": "done" if job else "active",
-                      "tone": "good" if job else "neutral", **({"unattended": True} if alone else {})})
+                      "tone": "good" if job else "neutral", **({"unattended": True} if alone else {}),
+                      # A product run has no scope: what is submitted is its contract.
+                      **({"product": True} if shown else {})})
     elif scope.get("status") == "failed":
         steps.append({"kind": "progress", "stage": "scope", "actor": "host", "by": "host", "name": "review",
                       "status": "failed", "state": "failed", "tone": "bad"})
@@ -663,6 +755,8 @@ def job_steps(view, journal, config):
     from .job_tools import OWNER, _operations
     from .strategies.controller import MAX_CALLS
     strategy = (config.get("strategy") or {}).get("name", "fixed")
+    # What a job with a controller job's records shows of them (ledgered): a product job has them without the agent.
+    kept = ledgered(config)
     session = max((entry.get("session", 0) for entry in journal if entry.get("kind") == "session"), default=0)
     operations, receipts, rows = _operations(journal, session), set(), []
     # Each chosen call by (round, index), for its condition; and what each round that delegated did.
@@ -673,7 +767,7 @@ def job_steps(view, journal, config):
     # A call that wrote a split's request again whose path the merge gave an earlier request (reruns), and the
     # dependency layer of the scopes an implementation call writes (the page's ledger reads the scopes' layers).
     again = {}
-    for item in reruns(operations) if strategy == "controller" else []:
+    for item in reruns(operations) if kept else []:
         again.setdefault(item["by"], {"group": _enum(item["group"]), "request": item["request"]})
     layered, authors, designers, writes = _layers(view), _authors(view), _designers(view), _writes(view)
     for op in operations:
@@ -702,7 +796,8 @@ def job_steps(view, journal, config):
         # A screen that cleared: the checks it named passed (its outcome stays unverified, a screen is no acceptance).
         cleared = status == "ok" and _cleared(name, result)
         detail = {**_detail(op.get("params"), result), **({"cleared": True} if cleared else {}),
-                  **(_facts(name, result) if strategy == "controller" else {}),
+                  **(_facts(name, result) if kept else {}),
+                  **(_product_facts(name, op.get("params"), result) if name in PRODUCT_TOOLS else {}),
                   **({"redoes": again[identifier]} if identifier in again else {}),
                   **_layer(layered, name, op.get("params")), **_group_role(name, op.get("params"), result),
                   **({"writes": writes[identifier]} if name == "run_agent" and writes.get(identifier) else {}),
@@ -812,8 +907,8 @@ def _live_phase(view, steps, config):
                  "outcome": None, "status": "running", "state": "active", "tone": "neutral", "tools": [], "tokens": None,
                  "seconds": None, "advice": None, "followed": None, "corrected": False}]
     # A controller job journals every call as it starts: between two calls nothing runs, whatever
-    # phase the last tool left behind.
-    name = PHASE_TOOLS.get(phase) if strategy != "controller" else None
+    # phase the last tool left behind. So does a product job (ledgered).
+    name = PHASE_TOOLS.get(phase) if not ledgered(config) else None
     if not name:
         return []
     began = _phase_began(job)
@@ -1106,6 +1201,21 @@ def _milestones(view):
     accepted = (any(candidate.get("accepted") is True for candidate in candidates) or counters.get("accepted_attempt") is not None
                 or any((attempt.get("decision") or {}).get("behavior_accepted") for attempt in attempts))
     delivered = status in {"succeeded", "completed_with_gaps", "delivered_with_failures"}
+    shown = view.get("product") if isinstance(view.get("product"), dict) else None
+    if shown is not None:
+        # A product run has no selection and no behavior checks: what it reaches is its contract (the commands
+        # and what they render), the reference frozen from the original, and a candidate whose render of every
+        # declared command is the reference's (run_dashboard._product_view: ``held``).
+        return [
+            {"id": "mapped", "title": "Product found", "reached": (recorded.get("discover") or {}).get("status") == "done" or bool(job)},
+            {"id": "submitted", "title": "Contract submitted", "reached": bool(job)},
+            {"id": "sealed", "title": "Reference frozen", "reached": freeze.get("checkpoint") is not None},
+            {"id": "candidate", "title": "First candidate", "reached": saved},
+            {"id": "accepted", "title": "Renders the same", "reached": shown.get("held") is True},
+            {"id": "delivered", "title": "Delivered", "reached": delivered,
+             "state": {"succeeded": "done", "completed_with_gaps": "gap", "delivered_with_failures": "failed",
+                       "failed": "failed", "cancelled": "stopped"}.get(status)},
+        ]
     return [
         {"id": "mapped", "title": "Repository mapped", "reached": (recorded.get("discover") or {}).get("status") == "done" or bool(job)},
         {"id": "submitted", "title": "Scope submitted", "reached": bool(job)},
@@ -1199,7 +1309,9 @@ def _budgets(view, steps, config=None, groups=(0, 0)):
                "seconds": {"limit": _number(limits.get("job_timeout")), "deadline_epoch": _number(limits.get("deadline_epoch"))},
                "tool_calls": sum(1 for step in steps if step.get("kind") == "tool" and step.get("state") != "queued")}
     if strategy.get("name") != "controller":
-        return budgets
+        # A product job has no controller and so no context that says what is left; its groups of authors are
+        # those of a controller job's layout, so its page says the same of them (_parallel, _layering).
+        return {**budgets, **_grouping(config, groups)} if product(config) else budgets
     calls = budgets["author_calls"]
     if calls["limit"] is not None:
         calls["left"] = max(0, calls["limit"] - (calls["used"] or 0))
@@ -1217,13 +1329,16 @@ def _budgets(view, steps, config=None, groups=(0, 0)):
         # a contradiction on a real run's page): none is made for size alone.
         budgets["optimizations"] = {"used": used, "limit": allowed, "left": left,
                                     **({"withheld": "size_only"} if held and allowed > used else {})}
-    parallel = _parallel(config, groups)
-    if parallel:
-        budgets["parallel"] = parallel
-    layers = _layering(config, groups)
-    if layers:
-        budgets["layers"] = layers
+    budgets.update(_grouping(config, groups))
     return budgets
+
+
+def _grouping(config, groups):
+    """The rows of a job's budgets that are about its groups of authors: its parallel mode while its owner
+    switched it on (``parallel``, _parallel), else what its layers ran with once a group ran (``layers``,
+    _layering); nothing where neither has anything to say."""
+    parallel, layers = _parallel(config, groups), _layering(config, groups)
+    return {**({"parallel": parallel} if parallel else {}), **({"layers": layers} if layers else {})}
 
 
 def build(view, journal=None, config=None):
@@ -1232,7 +1347,10 @@ def build(view, journal=None, config=None):
     journal, config = journal or [], config or {}
     strategy = (config.get("strategy") or {}).get("name", "fixed") if view.get("job") else None
     steps = [step for provider in PROVIDERS for step in provider(view, journal, config)]
-    stage_ids = [stage["id"] for stage in catalog((view.get("model") or {}).get("stages"))["stages"]]
+    # The catalog is one for every run a process shows, and names the stages as an ordinary run's page does. A
+    # product run's model titles them for the product (run_dashboard.PRODUCT_STAGES): the catalog is never
+    # made from those, and the page takes such a run's titles from its model.
+    stage_ids = [stage["id"] for stage in catalog(None if view.get("product") else (view.get("model") or {}).get("stages"))["stages"]]
     order = {stage: index for index, stage in enumerate(stage_ids)}
     visits = _visits(steps, order)
     focus = _focus(view, steps, visits)

@@ -38,15 +38,15 @@ flowchart LR
   H --> I[发布到配置的报告仓库]
 ```
 
-CLI、MCP 和 [simplify-code Skill](../skills/simplify-code/SKILL.md) 使用同一套 Python 核心。插件的组织形式参考 [REA](https://github.com/morluto/rea)。静态盘点和规划不调用模型。经过授权的实时审阅服务会在网页提交后启动配置好的 coding agent；源码分支只有显式设置发布 remote 才会 push，nanolize 不会合并结果分支。验证结束后还会生成功能图报告网站；配置报告仓库后会自动发布。
+CLI、MCP 和 [simplify-code Skill](../src/skills/simplify-code/SKILL.md) 使用同一套 Python 核心。插件的组织形式参考 [REA](https://github.com/morluto/rea)。静态盘点和规划不调用模型。经过授权的实时审阅服务会在网页提交后启动配置好的 coding agent；源码分支只有显式设置发布 remote 才会 push，nanolize 不会合并结果分支。验证结束后还会生成功能图报告网站；配置报告仓库后会自动发布。
 
 ## 版本绑定的工作流程
 
 <!-- NANOLIZE_WORKFLOW:start -->
 | 阶段 | 工具 | 完成条件 |
 | --- | --- | --- |
-| 发现与诊断 | `discover_evidence`, `inspect_evidence`, `build_code_index`, `plan_capabilities`, `build_agent_knowledge`, `open_input_branch`, `propose_contract`, `bind_understanding`, `task_doctor`, `try_runners`, `design_leaf_tests` | 静态证据具有可追溯身份。能建结构索引时，由 nanolize 在该提交的副本上构建。第一版清单先按草稿规划一次，改掉范围核对指出的问题。把 Python 项目的清单转换成只固定对外约定的格式；要保留原版结构时，改为构建绑定源码与功能语义的私有行为知识；然后把审查过的清单绑定到索引。未明确的行为保留为未知；没有索引的运行会明确说明。 |
-| 选择功能范围 | `plan_capabilities`, `discover_performance_claims`, `start_execution_review`, `submit_execution_review` | 展示完整功能图，默认选中核心及必要依赖；快捷按钮和逐项选择决定范围；网页不要求输入代码量目标。内部默认以源码与配置总 tokens 的 50% 为初始软目标，CLI/API 可以覆盖。实时审阅默认只在本机提供，带可执行的 Submit；加上 `public=True` 才公开，访问者无需 ChatGPT 登录。要求性能验收时，先找出项目自己对性能的说明和自带的基准，写成带出处的性能声明列表，随该选项交给审阅服务；提交之前页面会列出这份列表。明确选择的静态导出与报告快照保持只读。 |
+| 发现与诊断 | `discover_evidence`, `inspect_evidence`, `build_code_index`, `plan_capabilities`, `build_agent_knowledge`, `open_input_branch`, `propose_contract`, `bind_understanding`, `task_doctor`, `try_runners`, `design_leaf_tests`, `prepare_product` | 静态证据具有可追溯身份。能建结构索引时，由 nanolize 在该提交的副本上构建。第一版清单先按草稿规划一次，改掉范围核对指出的问题。把 Python 项目的清单转换成只固定对外约定的格式；要保留原版结构时，改为构建绑定源码与功能语义的私有行为知识；然后把审查过的清单绑定到索引。未明确的行为保留为未知；没有索引的运行会明确说明。产物模式的运行（`product=video`，用于以渲染视频为目的的仓库）没有以上步骤：主持的 agent 把渲染命令写成清单里的 product 块，由 prepare_product 在原版上试跑并写出自动生成的清单。 |
+| 选择功能范围 | `plan_capabilities`, `discover_performance_claims`, `start_execution_review`, `submit_execution_review` | 展示完整功能图，默认选中核心及必要依赖；快捷按钮和逐项选择决定范围；网页不要求输入代码量目标。内部默认以源码与配置总 tokens 的 50% 为初始软目标，CLI/API 可以覆盖。实时审阅默认只在本机提供，带可执行的 Submit；加上 `public=True` 才公开，访问者无需 ChatGPT 登录。要求性能验收时，先找出项目自己对性能的说明和自带的基准，写成带出处的性能声明列表，随该选项交给审阅服务；提交之前页面会列出这份列表。明确选择的静态导出与报告快照保持只读。产物模式的运行不选择范围，也没有 Submit：主持的 agent 启动自动生成的清单的审阅并立即提交。 |
 | 冻结所选原版契约 | `audit_check_scope`, `capture_capability_baseline`, `export_verification_bundle`, `export_agent_knowledge` | 审计所选覆盖及混合检查、跨范围知识契约的适配。冻结原版行为与所选知识包（只含功能图陈述的内容，不含代码），要求可用输出契约及保留检查在原版通过。默认同时检查叶子节点测试有效性（用例报告、重复运行、叶节点敲除），为没有有效测试的选中叶节点（以及有构建外壳的 C/C++、Rust、Go 叶节点中测试有效但没有敲除证据的那些）设计测试，并带着这些测试重新采集基线；缺口只给出警告；严格模式下每个选中的叶节点都必须有有效测试。 |
 | 重写所选功能图 | `query_agent_knowledge`, `execution_job_status`, `cancel_execution_job` | 新的已授权 runner 在空的实现工作区按需查询所选行为知识，并可阅读它负责的功能的原版源码（每次调用只读借阅，从不包含测试），但不得照抄代码。全局约束始终适用，未知项明确保留，原结构关系不约束新架构；所有修复期间保持范围固定。 每轮修复保留类型、输入检查、诊断提示、自动行为和旧格式契约，避免明显变慢及自创配置语言；功能优先于代码量：修复时允许局部增码，行为验收前推迟无关精简。 |
 | 验证与修复 | `verify_capability_scope`, `verify_verification_bundle`, `check_installation` | 实时任务与独立验证、报告入口默认修复已完成比较发现的行为失败，除非明确禁用。使用独立候选分支、冻结的原版契约和从不接触测试的实现方；每次作者调用（包括修复）都可以阅读它负责的功能的原版源码，交付结果会写明借阅了什么，报告会写明交付的代码与原版重合多少；先定向重测失败及依赖相关检查，再执行全部保留检查完成验收；未重测项目记为未运行，不能沿用旧版通过结果。缺少修复上下文时明确阻止修复；未运行的检查以及不稳定或失败的原版检查保留为缺口；原版通过而候选超时、或超出原版未超出的输出上限的检查，按原版在该检查中通过的全部测试计为失败。连续 3 轮失败测试数未减少、达到显式调用次数上限、达到实时任务的行为修复次数上限（默认 6 次）、剩余时间不足以再调用实现方或只剩无结论的检查时停止修复；不再调用实现方，恢复已保存的验收通过候选，否则恢复失败最少的候选，只恢复一次并重新完整验证。owner 打开性能验收时（默认关闭），行为验收通过的候选还要在冻结阶段为项目自己声明的性能（设置里的性能声明列表和清单里的命令声明；两者都没有时不做性能验收）设计并验证过的基准上、以及清单里声明的项目自有基准命令上与原版对比：两者在同一台机器的同一批次里交替运行；慢于容差的候选进入性能修复（默认最多 2 次，与行为修复、优化分开计数），仍不达标则带缺口 performance_not_preserved 交付，不算失败。 |
@@ -95,18 +95,18 @@ nanolize --help
 先运行无需模型、GPU、训练数据或外部服务的完整演示：
 
 ```bash
-python examples/run_capability_demo.py
-python examples/run_demo.py
-python examples/run_understanding_demo.py
-python examples/run_understanding_delivery_demo.py
-python examples/run_graph_rewrite_demo.py
+python docs/examples/run_capability_demo.py
+python docs/examples/run_demo.py
+python docs/examples/run_understanding_demo.py
+python docs/examples/run_understanding_delivery_demo.py
+python docs/examples/run_graph_rewrite_demo.py
 ```
 
 第一个演示在新临时目录建立词频项目，保留计数与共享归一化、删除可选报告功能，再故意引入边界错误以确认工具能发现回归。原始测试保持不变，终端会输出功能树和结果文件地址。第二个演示验证保持全部行为的简化。第三个演示把一个小样例项目的已审功能清单绑定到这个项目的结构索引记录上，保留被去掉的功能和保留的功能共用的代码，导出并重新计算同一范围，再对照原版检查验证 nano 版本；它读取的是记录，不启动建索引的工具，也不调用模型。
 
 前四个示例使用合成候选验证分析和检查流程，graph rewrite 示例实际运行实时实现流水线。它们不是 Detectron2、accelerate 或 ComfyUI 的精度 benchmark。
 
-这份记录是固定版本的工具为样例项目（`examples/structure_index/`）写出的索引。`scripts/verify_codegraph_integration.py` 用真实的工具把这个索引重建一遍并和记录比较；它在[换钉住的版本之前](structure-index.md#how-the-pin-is-moved)和某个平台第一次使用之前手工运行，演示和测试都不需要这个工具。钉住的这个版本在 Linux arm64 上实际运行过（安装，以及在真实项目上建索引）；在 Linux x86-64 和 macOS（arm64 和 x86-64）上由“手动启动的固定工具核对”（一个要人手动启动的 CI 作业）各运行过一次，没有在真实项目上运行过（见[准备固定版本的工具](structure-index.md#prepare-the-pinned-tool)）。
+这份记录是固定版本的工具为样例项目（`docs/examples/structure_index/`）写出的索引。`scripts/verify_codegraph_integration.py` 用真实的工具把这个索引重建一遍并和记录比较；它在[换钉住的版本之前](structure-index.md#how-the-pin-is-moved)和某个平台第一次使用之前手工运行，演示和测试都不需要这个工具。钉住的这个版本在 Linux arm64 上实际运行过（安装，以及在真实项目上建索引）；在 Linux x86-64 和 macOS（arm64 和 x86-64）上由“手动启动的固定工具核对”（一个要人手动启动的 CI 作业）各运行过一次，没有在真实项目上运行过（见[准备固定版本的工具](structure-index.md#prepare-the-pinned-tool)）。
 
 graph rewrite 演示使用固定的离线 writer，实际运行完整执行流程：保留两项文本功能，确认实现工作区起始时只有契约和知识包（没有原测试和 Git 历史，原版源码也只有每次调用以只读方式借到的文件），冻结输出比较，并在全新环境构建、安装真实 wheel。这个合成例子在保留全部已声明功能的前提下达到 50% 源码目标。它验证 harness 的流程连接，不代表 LLM 能重写任意仓库的质量。
 
@@ -138,9 +138,9 @@ codex plugin add nanolize@nanolize
 
 本地 marketplace 会被整个目录复制，请从干净的 clone 添加，不要直接用存放环境或实验数据的工作目录。
 
-Codex 对插件的工具和对其他 MCP 工具一样套用自己的审批策略，被它拒绝的调用到不了 nanolize。加了 `unattended=on` 的运行没有人回答询问，所以开始之前先在 Codex 里放行 `nanolize` 这个 server 的工具（Codex 自己关于 MCP 工具调用审批的设置）。一次运行会调用、并且 nanolize 自己标注为“会执行”或“会访问本机之外”的工具（工具注解里的 `destructiveHint` 或 `openWorldHint`）有：`prepare_test_environment`（安装依赖包）、`build_code_index`（第一次会下载固定版本的工具）、`task_doctor`（向调度器询问有哪些分区，不改动任何东西）、`try_runners` 和 `start_execution_review`（启动进程、调用 runner）、`capture_capability_baseline`（提交评审前对检查的试跑）、`submit_execution_review`（只在无人值守时用）、`resume_execution_job`、`cancel_execution_job` 和 `cleanup_execution_job`（job 暂停或放弃时用）、两个查状态的工具 `run_dashboard_status` 和 `execution_job_status`（会查看 job 的工作进程，工作进程交给调度器运行时会询问调度器），`close_input_branch`（交付之后按你的要求移除这次运行的输入工作树，分支保留），以及 `stop_nanolize_processes`（`$nanolize stop`）。另有两个工具没有这样的标注，但会往仓库里写：`open_input_branch` 建立这次运行的输入分支和它的工作树，并在上面提交；`propose_contract` 把恢复出来的测试文件写进这个工作树。一次运行用到的其他工具只读仓库、写这次运行自己的状态和工作文件，或提供运行页面。
+Codex 对插件的工具和对其他 MCP 工具一样套用自己的审批策略，被它拒绝的调用到不了 nanolize。加了 `unattended=on` 的运行没有人回答询问，所以开始之前先在 Codex 里放行 `nanolize` 这个 server 的工具（Codex 自己关于 MCP 工具调用审批的设置）。一次运行会调用、并且 nanolize 自己标注为“会执行”或“会访问本机之外”的工具（工具注解里的 `destructiveHint` 或 `openWorldHint`）有：`prepare_test_environment`（安装依赖包）、`build_code_index`（第一次会下载固定版本的工具）、`task_doctor`（向调度器询问有哪些分区，不改动任何东西）、`try_runners` 和 `start_execution_review`（启动进程、调用 runner）、`capture_capability_baseline`（提交评审前对检查的试跑）、`prepare_product`（产物模式的试跑：在原版上运行项目的渲染命令）、`submit_execution_review`（只在无人值守和产物模式时用）、`resume_execution_job`、`cancel_execution_job` 和 `cleanup_execution_job`（job 暂停或放弃时用）、两个查状态的工具 `run_dashboard_status` 和 `execution_job_status`（会查看 job 的工作进程，工作进程交给调度器运行时会询问调度器），`close_input_branch`（交付之后按你的要求移除这次运行的输入工作树，分支保留），以及 `stop_nanolize_processes`（`$nanolize stop`）。另有两个工具没有这样的标注，但会往仓库里写：`open_input_branch` 建立这次运行的输入分支和它的工作树，并在上面提交；`propose_contract` 把恢复出来的测试文件写进这个工作树。一次运行用到的其他工具只读仓库、写这次运行自己的状态和工作文件，或提供运行页面。
 
-在仓库所在目录启动 Codex 后输入 `$nanolize tqdm`（相对当前目录的文件夹，可在后面加 `model=NAME`、`agent=claude`、`unattended=on`、`performance=on`、`parallel=on`、`pair=on`、`account=NAME`、`partition=NAME`、`qos=NAME`、`gpu_partition=NAME`、`gpu_qos=NAME`、`public=on`、`scope=all`、`index=off`、`carry=auto`、`untested=keep`，或加 `--cn` 使用中文进度页面；在 Claude Code 里输入 `/nanolize:nanolize tqdm` 并加同样的选项，见[作为 Claude Code 插件安装](#作为-claude-code-插件安装)）。作业里的 runner 默认和启动它的 agent 是同一种：Codex 的内置命令，或者通过 `nanolize.runners` 里的适配器使用 Claude Code；`agent=` 可以另行指定。在有调度器的机器上，agent 会自己找出提交检查时用的账户、分区和 QOS，也可以用 `account=`、`partition=`、`qos=` 指定（需要 GPU 的批次用 `gpu_partition=`、`gpu_qos=` 指定）；`pair=on|off` 决定这次运行是不是两个 job（主 job 和草稿 job）：不写就是一个，写 `pair=on` 才是两个；这个选项和 `carry=`、`untested=` 见下面的表。这一调用即授权本次运行安装该文件夹的运行依赖和测试依赖、把固定版本的 codegraph 下载并解压到 nanolize 自己的工具目录并在仓库的一份副本上运行它、执行声明的检查并启动 runner，以及在仓库里开一个 nanolize 自己的分支（`nanolize/input-<id>`，检出在运行状态目录下的第二个工作树里），把转换步骤恢复出来的测试文件提交到这个分支上（会说明是哪些文件、哪个提交，不会停下来询问）。你自己的分支不会多出提交，你的工作目录也不会多出文件：运行结束后，这些测试在这个分支和结果分支上（`git log nanolize/input-<id>`、`git checkout nanolize/input-<id> -- tests`）。agent 自己要补测试文件前仍会询问，补的文件也放到这个分支上（没有测试的文件夹不需要补：测试由 job 自己设计），Submit 仍由你点击。加上 `unattended=on` 时由 agent 按你给定的范围自己提交，遇到错误自己绕过并逐条记在 `issues.md` 里。需要完全控制时，输入 `Use $nanolize-run to simplify /path/to/repo`。[nanolize-run skill](../skills/nanolize-run/SKILL.md) 会先调用 `start_run_dashboard`，启动一个本地页面，显示运行的流程：现在在做什么、由谁在做（等待时写明它需要 owner 做什么，交付后写明交付了什么），运行在六个阶段（Discover、Select scope、Freeze contract、Rewrite、Verify & repair、Deliver）之间实际走过的路径（每回到更早的阶段就另起一行），此刻谁把工作交给谁（点一下可按层级查看全部 agent）、已用的预算，以及按先后排列的每一步（见 [run 页面](run-page.md)；[docs/run-page-demo.html](run-page-demo.html) 可离线回放两次真实运行，页面数据由它们的轨迹文档重建）。页面只绑定 `127.0.0.1`，在其他机器上查看时请转发端口。
+在仓库所在目录启动 Codex 后输入 `$nanolize tqdm`（相对当前目录的文件夹，可在后面加 `model=NAME`、`agent=claude`、`unattended=on`、`performance=on`、`parallel=on`、`pair=on`、`account=NAME`、`partition=NAME`、`qos=NAME`、`gpu_partition=NAME`、`gpu_qos=NAME`、`public=on`、`scope=all`、`index=off`、`carry=auto`、`untested=keep`，或加 `--cn` 使用中文进度页面；在 Claude Code 里输入 `/nanolize:nanolize tqdm` 并加同样的选项，见[作为 Claude Code 插件安装](#作为-claude-code-插件安装)）。`product=video` 启动的是另一种运行，以仓库渲染出的成片为准，见[产物模式](#产物模式以仓库渲染出的成片为准)。作业里的 runner 默认和启动它的 agent 是同一种：Codex 的内置命令，或者通过 `nanolize.runners` 里的适配器使用 Claude Code；`agent=` 可以另行指定。在有调度器的机器上，agent 会自己找出提交检查时用的账户、分区和 QOS，也可以用 `account=`、`partition=`、`qos=` 指定（需要 GPU 的批次用 `gpu_partition=`、`gpu_qos=` 指定）；`pair=on|off` 决定这次运行是不是两个 job（主 job 和草稿 job）：不写就是一个，写 `pair=on` 才是两个；这个选项和 `carry=`、`untested=` 见下面的表。这一调用即授权本次运行安装该文件夹的运行依赖和测试依赖、把固定版本的 codegraph 下载并解压到 nanolize 自己的工具目录并在仓库的一份副本上运行它、执行声明的检查并启动 runner，以及在仓库里开一个 nanolize 自己的分支（`nanolize/input-<id>`，检出在运行状态目录下的第二个工作树里），把转换步骤恢复出来的测试文件提交到这个分支上（会说明是哪些文件、哪个提交，不会停下来询问）。你自己的分支不会多出提交，你的工作目录也不会多出文件：运行结束后，这些测试在这个分支和结果分支上（`git log nanolize/input-<id>`、`git checkout nanolize/input-<id> -- tests`）。agent 自己要补测试文件前仍会询问，补的文件也放到这个分支上（没有测试的文件夹不需要补：测试由 job 自己设计），Submit 仍由你点击。加上 `unattended=on` 时由 agent 按你给定的范围自己提交，遇到错误自己绕过并逐条记在 `issues.md` 里。需要完全控制时，输入 `Use $nanolize-run to simplify /path/to/repo`。[nanolize-run skill](../src/skills/nanolize-run/SKILL.md) 会先调用 `start_run_dashboard`，启动一个本地页面，显示运行的流程：现在在做什么、由谁在做（等待时写明它需要 owner 做什么，交付后写明交付了什么），运行在六个阶段（Discover、Select scope、Freeze contract、Rewrite、Verify & repair、Deliver）之间实际走过的路径（每回到更早的阶段就另起一行），此刻谁把工作交给谁（点一下可按层级查看全部 agent）、已用的预算，以及按先后排列的每一步（见 [run 页面](run-page.md)；[docs/run-page-demo.html](run-page-demo.html) 可离线回放两次真实运行，页面数据由它们的轨迹文档重建）。页面只绑定 `127.0.0.1`，在其他机器上查看时请转发端口。
 
 其中三个选项决定一次运行是一个 job 还是两个，以及怎么处理要原样保留的代码和本机没法验证的代码：
 
@@ -267,10 +267,24 @@ nanolize 有更新之后，重新安装运行时并刷新插件：先 `claude pl
    ```bash
    agy plugin validate /path/to/nanolize
    agy plugin install /path/to/nanolize
-   agy plugin list        # nanolize (enabled, 1.0) ... 3 skills, 1 MCP server
+   agy plugin list        # nanolize (enabled, 1.1) ... 3 skills, 1 MCP server
    ```
 
 在目标仓库所在目录启动 `agy` 后输入 `/nanolize tqdm`，支持与上文相同的选项（`model=NAME`、`effort=LEVEL`、`agent=agy|codex|claude`、`unattended=on`、`performance=on`、`parallel=on`、`pair=on`、`account=NAME`、`partition=NAME`、`qos=NAME`、`gpu_partition=NAME`、`gpu_qos=NAME`、`public=on`、`scope=all`、`index=off`、`carry=auto`、`untested=keep`、`--cn`）；`/nanolize stop` 停止遗留进程，另外两个 skill 是 `/nanolize-run` 和 `/simplify-code`。从 Antigravity CLI 启动时，作业 runner 默认使用 `agent=agy`，通过 `nanolize.runners.agy_author`、`agy_controller`、`agy_role` 启动隔离的无头 `agy` 会话（默认模型 `gemini-4-neon`、effort `xhigh`），每次调用使用独立临时 `HOME`、剥离了 `refresh_token` 的登录副本以及禁用插件/MCP/子 agent 委派的受限 agent 配置。Linux 上支持 `bwrap` 沙箱，也支持在无 `bwrap` 环境显式配置 `"sandbox": "none"`。全局卸载运行 `agy plugin uninstall nanolize`。
+
+## 产物模式：以仓库渲染出的成片为准
+
+仓库的目的就是渲染一段视频时（用代码做的短片、动画、可视化），输入 `$nanolize <文件夹> product=video`，可以再加 `render="<命令>"`、`accept=visual|exact` 和 `sizes=one|all`。这是另一种运行方式；不带这个选项的运行和以前完全一样：
+
+- **契约就是产物。** agent 把渲染视频的命令和它们写出的文件声明出来（清单里的 `product` 块：1 到 16 条命令，每条要么是 `full`，即要交付的尺寸，要么是唯一的一条 `probe`，即同一条流水线的小规模形式，用来频繁比较）。job 在原版上渲染这些命令，对解码后的每一帧、每一段音频、每一个时间戳取指纹，候选版本以此为准。
+- **默认要求成片看起来一样，并且只验证一个尺寸。** `accept=visual`（默认）：编码器读入的画面与原版的画面相比不超过固定的上限，成片必须是原版自己的编码命令用这些画面编出来的结果，声音、流的结构和时间逐位相同。`sizes=one`（默认）：只声明并验证一条命令，渲染命令能指定宽和高时按 1920x1080；别的尺寸不渲染，交付的代码可能不再支持它们。`accept=exact` 要求成片逐帧相同；`sizes=all` 声明文档写明的每个尺寸、一条小规模的 `probe` 和作者看不到的取值；`accept=exact sizes=all` 就是有这两个选项之前产物模式的行为。画面不是先存成图片文件再编码的项目，不论要求的是什么，都按逐帧相同验证；按逐帧相同验证而原版自己两次渲染就不一样时，job 会量出原版自身的抖动，候选不超过它就算通过（容差模式）。这几种交付都是 `succeeded`，结果的第一行写明是哪种模式，不是所要求的那一种时还写明原因（上限的数值见[产物模式](product-mode.md)的 “Visual acceptance” 一节）。
+- **不选择范围，也没有人提交。** 输入这条命令就是授权：在原版上运行渲染命令，并在阶段 01 结束后直接启动 job；没有确认步骤，也没有能加上确认的选项。agent 会在运行任何命令之前把命令告诉你，阶段 01 的试跑（`prepare_product`）先把声明的每条命令各渲染一次，再把小规模形式渲染第二次，job 随时可以取消。
+- **范围就是渲染读到的文件。** 有一次渲染带着跟踪：构建和渲染读过的文件是需要集，按读它们的程序分成单元。渲染从未读过的文件不在新版本里，报告会列出来。
+- **作者在原代码上精简。** 第一个候选就是原版的需要集。每个作者在不改变输出的前提下把一个单元变小；改变了成片的改动会被定位、修复或退回，只有在全新导出里完整渲染并比较一致，候选才算“最后一个好的候选”。job 不会交付成片没有通过所用模式验收的版本。
+- **作者看不到的取值。** 写了 `sizes=all` 时，声明的命令如果带有文档写明的参数，换一个值就渲染出另一段成片（尺寸、随机种子、场景、时长），`product` 块用 `space` 把它写出来：job 从中抽取几个值，不告诉任何作者，在原版上渲染，并要求交付的代码在这些值上也渲染出同样的成片，和声明的命令一样算数。没有 `space` 的块只以声明的命令为准（见[产物模式](product-mode.md)的 “Values no author sees” 一节）。
+- **成片之外一概不保证**：帮助信息、参数写错时的报错、没有声明的尺寸、别的平台、别的机器类别都不在保证之内。产物模式没有代码量目标：代码量如实报告。
+
+`agent=`、`model=`、`effort=`、`parallel=`、调度器的几个选项和 `--cn` 照常使用。`scope=`、`untested=`、`carry=`、`performance=on`、`pair=on` 与 `product=video` 一起使用时会被拒绝；`public=` 和 `index=` 不起作用。渲染必须能在一个节点里完成：自己向调度器要节点的命令要写成单节点的形式。[Product mode](product-mode.md) 一页有 `product` 块的字段、各个阶段和报告的说明，agent 遵循的 skill 是 [nanolize-product](../src/skills/nanolize-product/SKILL.md)。不通过 agent 时，`nanolize product-prepare PATH --product block.json --state-root DIR --output manifest.json --allow-execution` 进行试跑并写出清单，`nanolize review PATH --capabilities manifest.json --state-root DIR --unattended --allow-execution` 启动审阅，`nanolize review-submit` 提交；`nanolize product-fingerprint` 和 `nanolize product-compare` 可以手工对两段视频取指纹、做比较。
 
 ## 给用户看功能图，给 agent 提供私有知识包
 
@@ -298,7 +312,7 @@ nanolize knowledge-query /path/to/run/private-agent-package \
 
 知识还通过 `capabilities_sha256` 绑定功能定义的语义内容。修改功能描述、具体功能或依赖后，需要重建并审查知识；不能只因功能 ID 和源码文件没有变化，就静默沿用旧的手工契约。
 
-完整格式见[知识包使用流程](agent-knowledge.md)，可运行[小型离线 enrichment 示例](../examples/knowledge-demo/README.md)。
+完整格式见[知识包使用流程](agent-knowledge.md)，可运行[小型离线 enrichment 示例](examples/knowledge-demo/README.md)。
 
 ## 选择功能，再根据 graph 重写
 
@@ -387,9 +401,9 @@ nanolize review /path/to/target-repo \
 
 `--performance on`（MCP `performance=True`；默认关闭）开启性能验收：任务除行为外，还要求重写后的项目保持原版的性能，优先级依次为行为、性能、代码量。它只要求保持项目自己声明过的性能，别的不测。设置里带一份**性能声明**列表：每一条要么是 README 或文档里对性能的一句主张，要么是项目自带基准代码测的一项任务，并写明出处（文件、行号、原句）、一句话说明测的是什么、项目自己怎么运行、它属于哪个叶节点（被计时的那项操作的代码所在的叶节点；声明要么由它指向的命令声明来测量，要么在这个叶节点被选中、并且自己的源码属于任务能编写基准文件的语言时由设计出来的基准测量：Python，任务有构建外壳时的 C/C++、Rust 和 Go，以及该叶节点设计出来的测试在 vitest 或 Jest 下运行时的 JavaScript/TypeScript；写在只起分组作用的上层节点、范围之外的叶节点或没有这类源码的叶节点上的声明，会记为“未测量”并写明原因）、用 `cpu` 还是 `gpu`、项目的说法里用了几块 GPU，以及在项目自己有测这项工作的基准命令时，清单里测量它的那条命令声明（`command`）。这份列表由主持会话根据 `nanolize discover-performance-claims`（MCP `discover_performance_claims`）找到的候选写成：这个工具只读 Git 跟踪的文件，找谈性能的句子、基准代码（文件和目录的名字、asv、pytest-benchmark、timeit、`benchmark_*` 函数；其他语言按一张“基准写法”表逐行匹配常见写法：Google Benchmark、Catch2、criterion、Go 的基准函数、JMH、BenchmarkDotNet、vitest 等，能取到任务名时一并给出）以及运行它们的地方（CI 步骤、CMake 的目标和测试、`package.json` 的 scripts、Cargo 的基准目标、shell 脚本里启动基准的那一行），不导入也不执行任何代码。审阅启动时，文件里在所写行号附近找不到原句、所属功能不在计划里、或者 `command` 指向的不是清单里的命令声明的声明会被拒绝，一次拒绝里逐条指出每一条有问题的声明及其原因；选择页在提交之前列出这份列表和一行估计（在运行页面里，它们收在 Show details 按钮后面，按钮上写着有几条在等着看）。冻结契约时，测试 designer 只为这些声明编写基准文件，测的是项目自己在测的工作；一个任务最多接受 `max_benchmarks` 个计时基准（默认 20）；一条声明对应项目的一项工作负载，而不是每个计时的地方各算一条（项目自带的基准代码超过五项任务时，按它所测的每个功能各写一条，而不是每项任务一条），声明条数超过 `max_claims`（默认 10，不能超过 `max_benchmarks`）时审阅会被拒绝。项目没有任何性能声明（列表为空，清单里也没有命令声明）时，不写基准、不做测量，结果写明“项目没有声明性能”：既不算通过，也不算缺口。设置里写 `"scope": "leaves"` 时改用早先版本的做法：为每个可以设计基准的选中叶节点编写基准，包括计时的工作负载，以及（Python 叶节点）统计叶节点做了多少工作的计数测试。C、C++、Rust、Go 叶节点的基准文件用该语言编写，由项目的构建外壳分别针对原版和每个候选构建，判定方式与 Python 的相同；它的叶节点在不改动源码树的前提下被放慢：C/C++ 是不带优化地编译叶节点自己的文件，Go 和 Rust 是让叶节点自己文件里的每个函数耗时变为两倍。计时基准只有在测出了对它所属功能人为注入的变慢（该功能的每个函数耗时变为两倍）之后，才算验收标准；其余的照常测量和报告，但不参与判定。计数测试（只在 `leaves` 范围下有）不需要计时：它的文件是冻结契约里的一项检查，标记为计数检查，和行为检查一起运行，采集基线时在原版上运行，每次全量行为比较时在候选上运行（定向比较只运行它点名或筛出的那些）。它不是行为检查：比较结果把它单独列出（`count_checks`），它在那里没通过不会让比较失败，它的结果只算性能验收标准。它的运行是那次比较的一部分，所以它留下的文件或改动的输入会像任何检查的一样被发现（只有一个检查 worker 时如此；多于一个时见 [Submit and run](graph-rewrite.md#submit-and-run) 中 `workers` 的已知局限）。每个候选在安装检查之后，只要行为验收已通过，就在同一台机器的同一批次里与原版对比：原版、再跑一次的原版和候选轮流运行，原版与自身的差异就是这次测量的噪声。这次测量只给工作负载计时，不运行计数检查：计数检查的结果取自同一份代码的全量行为比较（更早版本冻结的契约里，计数文件不在清单中，测量仍会自己运行它们）。候选最多可以比原版慢 `tolerance_percent`（默认 20%）；噪声更大时，允许的差异放宽到噪声之上，报告会写明。一次测量有 `repetitions` 轮（默认 5）；慢于允许差异的基准要在同一批次里再测一次才确认。代码有变化的候选都要重新测量，优化产生的候选也一样；在 controller 作业里，文件相同、重新保存的候选沿用它的测量结果，和沿用其他证据一样（固定流程的作业仍会重新测量恢复出来的候选）。行为验收通过但慢于允许差异的候选，先做性能修复，之后才考虑优化：author 会得知每个不达标基准的编号、一句话说明它测的是什么、自己的代码慢了多少，不会得到文件、输入或原版的用时；借给它的原版文件里，这些基准所属功能的文件排在最前面；它写出的代码和其他调用一样要与原版比对。性能修复最多 `max_repairs` 次（默认 2）。行为修复所依据的比较里如果还有计数测试不达标，这次调用会一并得知（每条测的是什么、怎样不达标，不会得到它断言的数值），不必等到测量之后；它仍然算行为修复。行为修复（最多 `--max-behavior-repairs` 次，默认 6）、性能修复和 `--max-optimization-attempts` 限制的优化是三个分开的计数器，各有自己的上限；`--max-attempts` 仍然统计所有 author 调用。性能修复把行为弄坏时会被回退，这次修复仍然计数；优化之后某个基准比优化前的候选更差（原本达标的不达标了，或者本来就不达标的又慢了超过允许的差距），这次优化也会被回退。修复次数用完仍有基准不达标时，任务不算失败：controller 仍可以调用用户允许的优化；交付时带缺口 `performance_not_preserved`（没有其他失败时以 `completed_with_gaps` 结束），源码分支发布被阻止（`blocked_performance`），结果的 `performance` 给出各项计数。测量没能判定任何东西（没有结论、设计没有产出任何验收标准，或者什么都没测到），而又有本该测量的东西时（某条声明该测却没测，或者测了但没有结论），交付带的是另一个性能缺口 `performance_not_measured`；任务怎样结束、发布怎样被阻止，都和前一个缺口一样。一次交付最多带这两个缺口中的一个，测量通过的交付两个都不带。没有任何东西本该测量时，交付也两个都不带：每条声明在这次任务里要么不适用（它的叶节点在范围之外，或者代码原样保留为原版的），要么任务没有办法测量、而且提交之前计划就已经表明了这一点，同时清单里也没有不被任何声明指向的命令声明。无法测量的基准（任务时间用完、代码树无法导出、噪声过大）记为无结论，不会记为变慢。把 `on` 换成一个 JSON 文件，可以只写与默认值不同的项，例如 `{"tolerance_percent": 30, "max_repairs": 1}`（容差 1–500，轮数 3–15，修复次数 0–10）；性能声明列表 `claims`、`max_benchmarks`（1–200）、`max_claims`（1 到 `max_benchmarks`）和 `scope` 也写在这个文件里，单写 `on` 就是默认值加一份空列表。这个选项要求叶节点测试设计处于开启状态（`--check-validation` 的 `design`，默认开启），否则审阅会被拒绝。声明需要设计基准时，提交还要求：测试 designer 有可用的 runner、清单带有知识库；要为 Python 叶节点写基准时，运行单个设计出的测试文件的命令还必须以 Python 解释器启动（C、C++、Rust、Go 叶节点的基准文件由该语言的工具链构建和运行，不需要这条命令；JavaScript 或 TypeScript 叶节点的基准文件在运行它设计出的测试的 vitest 或 Jest 命令之下运行）。不满足时提交会被拒绝，审阅启动时回执的 `submit_refusals` 会先写明。这些要求只在要写基准时才有：项目没有任何性能声明时，审阅在不加这个选项也能启动的地方照样启动；所选范围里没有哪条声明所属的功能能承载基准时，任务照样可以提交。不加这个选项时，任务不做也不报告任何与性能有关的内容。在 GPU 上运行的声明，只要任务的检查能拿到 GPU，就用 1 块 GPU 测量，不管项目的说法里用了几块；测不了时记为“未测量”并写明原因。其余基准测的是检查所在机器上的处理器工作。计数测试的上界由 designer 写在测试里（容差对它不适用）；这些测量不进入可移植的验证包（验证包的清单里带有计数检查，校验验证包时会运行它们并单独列出，但不据此判定性能）。文件形式、测量方法和局限见 [Performance benchmarks](graph-rewrite.md#where-a-check-runs-and-when-its-report-is-not-taken)。
 
-**给其他语言的项目开启性能验收之前。** 构建外壳说明怎样把一个设计出来的文件对着一棵源码树构建出来：C 和 C++ 必须在清单里写明（`build_shells.cpp`）；Rust 和 Go 从项目顶层的 `Cargo.toml` 或 `go.mod` 读出，只有 crate 或模块不在顶层时才需要在清单里写。没有构建外壳时，这类叶节点上的声明记为“未测量”（`no_build_shell`），也不会为它设计本语言的测试。nanolize 不安装任何工具链：相应的程序必须装在任务的检查运行的那台机器上，并且在该语言的项目自有检查的 `env` 所写的 `PATH` 里：C 和 C++ 编译器和 `nm`（CMake 外壳还要 `cmake`，以及 `ninja` 或 `make`），`cargo`、`rustc` 和用来链接的 `cc`，或者 `go`。JavaScript 或 TypeScript 的叶节点，在它设计出来的测试由 vitest 或 Jest 运行时有设计出来的基准：用任务的那一条命令，或者在同时含有 Python 源码的项目里用某个保留检查所启动的 vitest 或 Jest（两者都没有时记为 `no_node_test_runner`）；其他语言的叶节点没有可设计的基准：这样的声明记为“未测量”，除非它指向一条命令声明。命令声明就是项目自己的基准命令，写在清单的 `performance_commands` 里（命令、从输出里读哪些数字；要先构建的程序还要写构建步骤）；它可以测量任何语言的声明，在原版和每个被测量的候选上各运行一遍，声明列表为空时也会测量。提交之前，审阅页面和回执会逐条写明每条声明将怎样测量、或者为什么不测；没有测量的声明会不会带来缺口，就看那里是怎么说的。C、C++、Rust 或 Go 叶节点的设计基准，允许的差距不会低于 20%，不论 `tolerance_percent` 写的是多少：同一份源码的两次构建跑起来并不一样快。详见 [projects in other languages](other-languages.md)、[build shells](../skills/nanolize-run/references/build-shells.md) 和 [what a host writes](../skills/nanolize-run/references/owner-checks.md)。
+**给其他语言的项目开启性能验收之前。** 构建外壳说明怎样把一个设计出来的文件对着一棵源码树构建出来：C 和 C++ 必须在清单里写明（`build_shells.cpp`）；Rust 和 Go 从项目顶层的 `Cargo.toml` 或 `go.mod` 读出，只有 crate 或模块不在顶层时才需要在清单里写。没有构建外壳时，这类叶节点上的声明记为“未测量”（`no_build_shell`），也不会为它设计本语言的测试。nanolize 不安装任何工具链：相应的程序必须装在任务的检查运行的那台机器上，并且在该语言的项目自有检查的 `env` 所写的 `PATH` 里：C 和 C++ 编译器和 `nm`（CMake 外壳还要 `cmake`，以及 `ninja` 或 `make`），`cargo`、`rustc` 和用来链接的 `cc`，或者 `go`。JavaScript 或 TypeScript 的叶节点，在它设计出来的测试由 vitest 或 Jest 运行时有设计出来的基准：用任务的那一条命令，或者在同时含有 Python 源码的项目里用某个保留检查所启动的 vitest 或 Jest（两者都没有时记为 `no_node_test_runner`）；其他语言的叶节点没有可设计的基准：这样的声明记为“未测量”，除非它指向一条命令声明。命令声明就是项目自己的基准命令，写在清单的 `performance_commands` 里（命令、从输出里读哪些数字；要先构建的程序还要写构建步骤）；它可以测量任何语言的声明，在原版和每个被测量的候选上各运行一遍，声明列表为空时也会测量。提交之前，审阅页面和回执会逐条写明每条声明将怎样测量、或者为什么不测；没有测量的声明会不会带来缺口，就看那里是怎么说的。C、C++、Rust 或 Go 叶节点的设计基准，允许的差距不会低于 20%，不论 `tolerance_percent` 写的是多少：同一份源码的两次构建跑起来并不一样快。详见 [projects in other languages](other-languages.md)、[build shells](../src/skills/nanolize-run/references/build-shells.md) 和 [what a host writes](../src/skills/nanolize-run/references/owner-checks.md)。
 
-`python examples/run_understanding_delivery_demo.py` 提供离线完整示例：绑定了结构索引记录的清单、冻结输出对照、真实最小 wheel 的全新安装，以及“退出码为零但行为改变”和安装失败两个负例。不需要模型、GPU 或训练。
+`python docs/examples/run_understanding_delivery_demo.py` 提供离线完整示例：绑定了结构索引记录的清单、冻结输出对照、真实最小 wheel 的全新安装，以及“退出码为零但行为改变”和安装失败两个负例。不需要模型、GPU 或训练。
 
 提交携带幂等标识，双击不会生成第二次网页提交；刷新页面只恢复已知任务的状态查询。运行中调整功能树不会修改或重启正在执行的任务。进度区显示阶段、事件、结果分支及验证摘要；`completed_with_gaps` 表示任务结束但存在明确验证缺口，不能当作完整兼容。HTTP 错误或后端离线不会被显示为成功启动。
 
@@ -410,7 +424,7 @@ agent 用工具 `start_execution_review` 启动的审阅，会对它打开时的
 
 公开页面只传递 schema 3 的选择（`schema_version`、`manifest_sha256`、`retain_percent`、`locked`、`excluded`）、页面接口契约摘要与幂等标识。命令、私有路径和认证 token 保留在服务端。过期页面或旧 schema 1/2 选择必须重新审阅；后端离线会显示错误，不能显示为已启动。提交 job 的浏览器可以在页面上取消和恢复它，但以所有者的停止为准：所有者暂停或取消的 job（`job-hold`、`job-cancel`、对应的 MCP 工具、所有者自己的页面）只能由所有者恢复。
 
-明确使用静态 `plan`/`share-preview` 仍提供 **Export selection**；报告网站保持只读快照，不放置无法执行的 Submit。[执行 portal 示例](../examples/execution_portal/README.md) 仍可作为可选部署集成，公开审阅不依赖它。
+明确使用静态 `plan`/`share-preview` 仍提供 **Export selection**；报告网站保持只读快照，不放置无法执行的 Submit。[执行 portal 示例](examples/execution_portal/README.md) 仍可作为可选部署集成，公开审阅不依赖它。
 
 私有 portal 的服务端代理可使用 CLI 的 `--api-only --auth-token-stdin`。将至少 32 字符的私有 bearer token 通过 stdin 输入，例如重定向受保护的 token 文件；不要写入 argv、HTML、公开 URL 或 MCP 参数。代理把 token 保存为服务端 secret。API-only 模式保持私有，不会建立公开 tunnel。MCP 的 `start_execution_review` 默认只在本机提供浏览器审阅，加上 `public=True` 才公开；它不接受 bearer token 或 API-only 配置。
 
@@ -830,8 +844,8 @@ Python 负责流程控制和动态数据。`nanolize prompts list` 列出条目�
 
 ```bash
 python -m unittest discover -s tests -v
-python examples/run_demo.py
-python examples/run_capability_demo.py
+python docs/examples/run_demo.py
+python docs/examples/run_capability_demo.py
 node --test tests/*.test.cjs tests/*.test.mjs
 python -m compileall -q src tests examples
 python scripts/sync_workflow_docs.py --check

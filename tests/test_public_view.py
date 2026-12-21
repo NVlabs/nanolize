@@ -898,6 +898,70 @@ def bound_plan(block=None):
     return plan
 
 
+class PublicProductTests(unittest.TestCase):
+    """The product block of a product run's manifest (what its commands render is its contract), as a public
+    view of its plan shows it: the commands with their ids, tiers, declared output files and resources, and the
+    number of build steps. Nothing of a command's arguments or environment."""
+
+    BLOCK = {
+        "kind": "video", "accept": "exact", "env": {"TOKEN": SECRET},
+        "build": [{"argv": ["make", SECRET], "timeout": 900, "env": {"TOKEN": SECRET}, "network": True}, {"argv": ["true"], "timeout": 5}],
+        "commands": [
+            {"id": "film-small", "tier": "probe", "argv": ["./render.sh", SECRET], "outputs": ["out/film-384.mp4"], "cpus": 8, "gpus": 0,
+             "timeout": 900, "env": {"TOKEN": SECRET}, "limits": {"processes": 64, "memory_mb": 4096}},
+            {"id": "film", "tier": "full", "argv": ["./render.sh"], "gpus": 1, "timeout": 3600.5,
+             "outputs": ["out/film.mp4", PRIVATE_ROOT + "/film.mp4", "../film.mp4", "a/../../film.mp4", ".git/x", "C:\\film.mp4", "~/film.mp4", 7]},
+            {"id": "No Such Id", "tier": "full", "argv": ["x"], "outputs": ["x.mp4"]}, "film",
+            {"id": "odd", "tier": SECRET, "outputs": "out.mp4", "cpus": True, "gpus": -1, "timeout": float("nan")}],
+        "segment": {"command": "film-small", "argv": [SECRET]}, "reference": {"film": "0" * 64}}
+
+    def test_the_block_is_shown_by_ids_tiers_outputs_and_resources_alone(self):
+        from nanolize.public_view import _public_product
+        self.assertEqual(_public_product(self.BLOCK), {"kind": "video", "accept": "exact", "build_steps": 2, "build_network": 1, "commands": [
+            {"id": "film-small", "tier": "probe", "outputs": ["out/film-384.mp4"], "cpus": 8, "gpus": 0, "timeout": 900},
+            {"id": "film", "tier": "full", "outputs": ["out/film.mp4"], "cpus": None, "gpus": 1, "timeout": 3600.5},
+            {"id": "odd", "tier": None, "outputs": [], "cpus": None, "gpus": None, "timeout": None}]})
+        for value in (None, "video", ["video"], 7):
+            self.assertIsNone(_public_product(value))
+        self.assertEqual(_public_product({"kind": "audio", "commands": "all", "build": "make"}),
+                         {"kind": None, "accept": "visual", "commands": [], "build_steps": 0, "build_network": 0})
+
+    def test_what_the_block_asks_its_film_to_be_held_to_is_one_of_two_words(self):
+        # Before: a public view said nothing of it, so no page could say whether a film has to look the same as the
+        # original's or to be the same frame for frame.
+        from nanolize import product_contract
+        from nanolize.public_view import _public_product
+        self.assertEqual([_public_product({**self.BLOCK, "accept": word})["accept"] for word in product_contract.ACCEPTS], ["visual", "exact"])
+        # A block that names none asks for a visual acceptance, as the job reads it (product_contract.asked): the word
+        # is the job's, never the block's own value. Whatever else stands there is no word of the two.
+        unnamed = {key: value for key, value in self.BLOCK.items() if key != "accept"}
+        self.assertEqual(_public_product(unnamed)["accept"], "visual")
+        for other in (SECRET, PRIVATE_ROOT, "tolerance", "Exact", "", ["exact"], {"exact": True}, None, True, 1):
+            with self.subTest(other=other):
+                shown = _public_product({**self.BLOCK, "accept": other})
+                self.assertEqual(shown["accept"], "visual")
+                self.assertEqual(shown["accept"], product_contract.asked({**self.BLOCK, "accept": other}))
+                self.assertEqual({key: value for key, value in shown.items() if key != "accept"},
+                                 {key: value for key, value in _public_product(self.BLOCK).items() if key != "accept"})
+                self.assertNotIn(SECRET, json.dumps(shown))
+
+    def test_a_public_plan_carries_the_block_of_a_product_manifest_and_no_other_plan_has_the_key(self):
+        from nanolize.public_view import _public_plan
+        plain = private_plan()
+        before = _public_plan(plain)
+        self.assertNotIn("product", before)
+        declared = private_plan()
+        declared["manifest"]["product"] = self.BLOCK
+        public = _public_plan(declared)
+        self.assertEqual([command["id"] for command in public["product"]["commands"]], ["film-small", "film", "odd"])
+        self.assertEqual(public["product"]["accept"], "exact")
+        self.assertEqual({key: value for key, value in public.items() if key != "product"}, before)
+        self.assertNotIn("product", public["manifest"])
+        text = json.dumps(public)
+        for word in (SECRET, PRIVATE_ROOT, "argv", "TOKEN", "limits", "segment", "0" * 64):
+            self.assertNotIn(word, text, word)
+
+
 class PublicStructureBlockTests(unittest.TestCase):
     """A manifest bound to a structure index carries a block. A page is given a whitelist of it, by name."""
 

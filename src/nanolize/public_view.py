@@ -529,6 +529,49 @@ def _dropped_capabilities(raw, known):
     return found
 
 
+_PRODUCT_COMMAND = re.compile(r"[a-z0-9][a-z0-9-]{0,39}\Z")  # a product command's id (product_contract)
+_PRODUCT_KINDS, _PRODUCT_TIERS = ("video",), ("probe", "full")
+MAX_PRODUCT_COMMANDS, MAX_PRODUCT_OUTPUTS = 16, 8  # as a manifest may declare them
+
+
+def _public_product(raw):
+    """The public view of a manifest's ``product`` block (a product run: what its commands render is its
+    contract), or None for a manifest without one: the ``kind``; what the block asks a candidate's
+    film to be held to (``accept``: visual or exact, as product_contract.asked reads it, so visual
+    for a block that names none or names anything else); each command with its ``id``, its
+    ``tier`` (probe or full), the ``outputs`` it declares (paths below the tree, as the manifest
+    writes them) and what it runs with (``cpus``, None where the manifest names none, ``gpus``, the
+    ``timeout`` in seconds); and how many build steps come before them (``build_steps``), with how
+    many of those keep the machine's network (``build_network``). Ids, enums, counts and those paths.
+
+    Nothing else of the block is public: not a command's or a build step's arguments, no
+    environment (the block's, a command's or a step's), no limit of its processes, and no field a
+    later version adds. Each value is read by its name and type: a command without a valid id is
+    left out, an output that is no relative path below the tree is left out, and a number that is
+    none is None."""
+    if not isinstance(raw, dict):
+        return None
+    from . import product_contract
+    whole = lambda value: value if type(value) is int and 0 <= value <= 2**53 - 1 else None
+    seconds = lambda value: value if type(value) in (int, float) and math.isfinite(value) and 0 <= value <= 2**53 - 1 else None
+    commands = []
+    listed = raw.get("commands") if isinstance(raw.get("commands"), list) else []
+    for command in listed[:MAX_PRODUCT_COMMANDS]:
+        if not isinstance(command, dict) or not isinstance(command.get("id"), str) or not _PRODUCT_COMMAND.match(command["id"]):
+            continue
+        outputs = command.get("outputs") if isinstance(command.get("outputs"), list) else []
+        commands.append({
+            "id": command["id"], "tier": command.get("tier") if command.get("tier") in _PRODUCT_TIERS else None,
+            # (Git's store in any case, as the contract refuses it and as a page's own paths are read.)
+            "outputs": [path for path in outputs if _relative_path(path) and not any(part.lower() == ".git" for part in path.split("/"))
+                        and len(path) <= 300][:MAX_PRODUCT_OUTPUTS],
+            "cpus": whole(command.get("cpus")), "gpus": whole(command.get("gpus")), "timeout": seconds(command.get("timeout"))})
+    build = raw["build"] if isinstance(raw.get("build"), list) else []
+    return {"kind": raw.get("kind") if raw.get("kind") in _PRODUCT_KINDS else None, "accept": product_contract.asked(raw),
+            "commands": commands,
+            "build_steps": len(build), "build_network": sum(1 for step in build if isinstance(step, dict) and step.get("network") is True)}
+
+
 def _public_plan(raw, carried_tokens=None):
     """The public view of a plan. ``carried_tokens`` (code_size.carried_tokens, counted by a caller
     that has the files) says how many tokens the carried files hold; the view never reads a file."""
@@ -817,6 +860,11 @@ def _public_plan(raw, carried_tokens=None):
     # manifest's other entries: a capability the host listed and the plan's selection keeps (a review opened
     # with every feature). A page needs those to open with them unticked; which of them are out is its
     # selection's to say, and it lists only those.
+    # The product block of a product run's manifest (what its commands render is its contract), as a page may
+    # show it: beside the plan, as the card of its commands. A plan of any other manifest has no such key.
+    declared = _public_product(manifest.get("product"))
+    if declared is not None:
+        public["product"] = declared
     dropped = _dropped_capabilities(raw.get("dropped_capabilities"), known)
     counted = {entry["capability"] for entry in dropped}
     dropped += [entry for entry in _dropped_capabilities(manifest.get("dropped_capabilities"), known)

@@ -4,7 +4,7 @@
 """The examples of the structure index: the sample project's helpers, its manifest and its binding.
 
 Nothing here starts the indexing tool. The two offline demos copy the sample project, load its
-recorded index (examples/structure_index/index.jsonl) and bind a reviewed manifest of the project
+recorded index (docs/examples/structure_index/index.jsonl) and bind a reviewed manifest of the project
 to it; the tests here hold what they start from. The demos themselves are run by
 tests/test_understanding_cli.py and tests/test_understanding_delivery.py.
 """
@@ -23,7 +23,7 @@ from pathlib import Path
 import code_index_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ROOT / "examples"
+EXAMPLES = ROOT / "docs" / "examples"
 # The pairs of capabilities of the sample manifest between whose files the recorded index holds an
 # edge that the tool resolved through an import: what a binding of that manifest relates.
 RELATED = {("api", "geometry"), ("api", "registry"), ("registry", "geometry"), ("render", "geometry"),

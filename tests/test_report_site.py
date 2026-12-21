@@ -1235,7 +1235,7 @@ class ReportSiteTests(unittest.TestCase):
         verification = self.verify()
         plain = build_report_data(self.root, verification, mapping=self.mapping)
         self.assertNotIn("runtime_history", plain["summary"])
-        history = [{"version": "1.0", "digest": "a" * 12, "left": "2026-11-28T18:13:39+00:00"}]
+        history = [{"version": "1.1", "digest": "a" * 12, "left": "2026-11-28T18:13:39+00:00"}]
         report = build_report_data(self.root, {**verification, "runtime_history": history}, mapping=self.mapping)
         self.assertEqual(report["summary"]["runtime_history"], history)
         self.assertEqual({key: value for key, value in report["summary"].items() if key != "runtime_history"}, plain["summary"])
@@ -1249,7 +1249,7 @@ class ReportSiteTests(unittest.TestCase):
         never = [history[0], {"version": "0.8.1", "digest": "b" * 12, "left": "2026-11-28T19:00:00+00:00", "started": False}]
         self.assertEqual(build_report_data(self.root, {**verification, "runtime_history": never},
                                            mapping=self.mapping)["summary"]["runtime_history"], never)
-        for given in ([], [{"version": "1.0", "digest": "a" * 64, "left": "now"}], [{"version": "1.0"}], "1.0", {"a": 1}):
+        for given in ([], [{"version": "1.1", "digest": "a" * 64, "left": "now"}], [{"version": "1.1"}], "1.1", {"a": 1}):
             with self.subTest(given=given):
                 self.assertEqual(build_report_data(self.root, {**verification, "runtime_history": given},
                                                    mapping=self.mapping), plain)

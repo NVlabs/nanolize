@@ -111,7 +111,7 @@ def check_environment(check):
     env.pop("NANOLIZE_RUNTIME", None)
     env.pop("NANOLIZE_SCHEDULER_ENVIRONMENT", None)  # a job worker's, for its scheduler's commands (check_executor.CARRIED)
     env.pop("NANOLIZE_PRIVATE_PATHS", None), env.pop("NANOLIZE_PRIVATE_PATHS_JSON", None)  # what the job hides: no check's
-    env.pop("NANOLIZE_CHECK_SANDBOX", None), env.pop("NANOLIZE_CHECK_SIDE", None)  # check_sandbox's own (SWITCH, TOLD)
+    env.pop("NANOLIZE_CHECK_SANDBOX", None), env.pop("NANOLIZE_CHECK_SIDE", None), env.pop("NANOLIZE_FFMPEG", None), env.pop("NANOLIZE_FFPROBE", None)  # check_sandbox's own (SWITCH, TOLD), and the verifier's decoder
     if "PYTHONPATH" in env:
         own = Path(__file__).resolve().parent.parent  # nanolize's services add it for themselves
         kept = [part for part in env["PYTHONPATH"].split(os.pathsep) if part and Path(part).resolve() != own]
@@ -554,7 +554,8 @@ if __name__ == "__main__":
 # that does move them changes that output and is to be made knowingly. That statement is now on the line of the
 # one before it: NANOLIZE_CHECK_SANDBOX is the switch of the process that runs the checks (check_sandbox.SWITCH),
 # NANOLIZE_CHECK_SIDE what a check's block is told of its side and directories (check_sandbox.TOLD); neither is a
-# check's to see.
+# check's to see. On that line too: NANOLIZE_FFMPEG and NANOLIZE_FFPROBE, the programs a product job's verifier
+# decodes a rendered film with (product_video.ENVIRONMENT), which a job's worker carries (execution.SYSTEM_ENV).
 import contextlib  # noqa: E402
 import contextvars  # noqa: E402
 

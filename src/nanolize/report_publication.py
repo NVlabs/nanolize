@@ -24,6 +24,10 @@ MAX_FILE_BYTES = 32 * 1024 * 1024
 MAX_SITE_BYTES = 128 * 1024 * 1024
 _HASH = re.compile(r"[a-f0-9]{64}")
 _ASSETS = {".html", ".css", ".js", ".json", ".csv", ".png", ".svg", ".webp", ".jpg"}
+# Where the site of a product job's report holds the pictures of frames of its film (product_evidence.SITE, the
+# folder): no site with a file below it is published, and a site that holds one says in its manifest that it
+# is not public-safe (report_site.write_report_site).
+PICTURES = "evidence/"
 
 
 def _relative(value):
@@ -68,8 +72,10 @@ def _snapshot(site_dir):
         manifest = json.loads(raw)
     except (UnicodeError, ValueError):
         raise ValueError("Invalid report site manifest") from None
+    # Either answer of public_safe is read: a delivery reads its own site again with this, also the one that
+    # holds pictures and says false. Whether a site is published is the publisher's to say (publish_report_site).
     if (not isinstance(manifest, dict) or type(manifest.get("schema_version")) is not int or manifest.get("schema_version") != 1
-            or manifest.get("operation") != "report_site" or manifest.get("public_safe") is not True
+            or manifest.get("operation") != "report_site" or type(manifest.get("public_safe")) is not bool
             or not _relative(manifest.get("report_id")) or "/" in manifest["report_id"]
             or not isinstance(manifest.get("files"), list) or not manifest["files"]):
         raise ValueError("Expected a generated public-safe report site manifest")
@@ -205,11 +211,23 @@ def publish_report_site(site_dir, repository, *, branch="gh-pages", prefix=None,
     Repository creation is public; an existing private repository is refused.
     Pending means the branch was pushed, not that a public URL is already live.
     Repeat the same call or use report_publication_status to finish verification.
+
+    A report that is published holds no picture of a film. The report a product job keeps may hold
+    frames of its film (product_evidence: the files of its site below PICTURES), and its manifest
+    then says that it is not public-safe. Such a site is refused here, by what its manifest says
+    and by the names of its files as well (a manifest changed by hand opens nothing), before
+    anything is sent, whoever asks (a delivery, the tool, the command line). What is published in
+    its place is the copy the delivery made beside it, which holds none.
     """
     if allow_publication is not True:
         raise PermissionError("Public report hosting requires allow_publication=True")
     config = validate_report_publication(repository, branch, prefix)
     manifest, files = _snapshot(site_dir)
+    if manifest["public_safe"] is not True or any(name.startswith(PICTURES) for name in files):
+        raise ValueError("This report site holds pictures of frames of a film, and a report that is published holds no "
+                         "picture of the film. Publish the copy the delivery made for publication: it lies beside this "
+                         "site in the job's directory, and the job's record of its report site names it "
+                         "(published_site_dir in report-site.json)")
     prefix = config["prefix"] or "reports/" + manifest["report_id"]
     endpoint = "repos/" + repository
     info = _api(endpoint, missing=True)

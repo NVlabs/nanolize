@@ -18,11 +18,11 @@ import tomllib
 from collections import Counter
 from pathlib import Path
 
-from . import dependencies, graph_contract, performance_commands
+from . import dependencies, graph_contract, performance_commands, product_contract
 from .analysis import coverage_limitations
 from .records import digest
-from .repository import (MAX_FILES, SELECTABLE, SOURCE_SUFFIXES, blocking, classify, collect_snapshot, may_be_production,
-                         note_lines, recovered_test, test_by_prefix_alone)
+from .repository import (MAX_FILES, SELECTABLE, SKIP_DIRS, SOURCE_SUFFIXES, blocking, classify, collect_snapshot,
+                         may_be_production, note_lines, recovered_test, test_by_prefix_alone)
 from .verification import LAUNCHER_CONFIG_NAMES, _checks
 
 MAX_CAPABILITIES = 500
@@ -90,6 +90,34 @@ def _source_inventory(snapshot):
         and Path(name).name not in LAUNCHER_CONFIG_NAMES and not acted_on(name)
         and not verifier_file(name, declared)
     }
+
+
+def _product_files(snapshot, manifest):
+    """The files of ``snapshot`` that the capabilities of ``manifest`` (as it was written: a manifest
+    that declares a product) name by their ``paths``, less the files it carries: what such a
+    manifest's units own. A product manifest is generated from what the product's renders read, so
+    a unit owns the file its path names whatever the file is called: a header of a suffix no
+    language table lists, a shader, a build file, a table, a file under a test directory. Nothing
+    is checked here: a path that names no file of the snapshot adds none, and the manifest's
+    normalization refuses it."""
+    carried = {name for name in manifest.get("carry") or () if isinstance(name, str)} \
+        if isinstance(manifest.get("carry"), list) else set()
+    selectors = set()
+    for node in manifest.get("capabilities") if isinstance(manifest.get("capabilities"), list) else ():
+        for name in (node.get("paths") or ()) if isinstance(node, dict) and isinstance(node.get("paths"), list) else ():
+            if isinstance(name, str) and name:
+                selectors.add(os.path.normpath(name).replace(os.sep, "/"))
+    return sorted(name for name in snapshot["files"] if name not in carried and any(
+        selector == "." or name == selector or name.startswith(selector + "/") for selector in selectors))
+
+
+def _product_inventory(measurement, snapshot, names):
+    """The inventory of a product manifest's plan: the files its units own (_product_files), each
+    with its lines as the measurement counted them (a file it could not read as text has none)
+    and the snapshot's digest."""
+    counted = measurement["inventory"]
+    return {name: {"lines": counted.get(name, {}).get("lines", 0), "sha256": snapshot["files"][name]["sha256"]}
+            for name in names}
 
 
 def tool_files(snapshot):
@@ -501,9 +529,16 @@ def _normalized_manifest(manifest, root, inventory, validate_paths):
         dependencies.FIELD,
         performance_commands.FIELD,
         BUILD_SHELLS,
+        product_contract.FIELD,
     }:
         raise ValueError("Manifest needs schema_version, name, goal, capabilities and checks")
-    carry = _carry(manifest.get("carry"), root if validate_paths else None, inventory)
+    # A manifest that declares a product (product_contract): its commands are its whole contract, so the block is
+    # checked first and with it what such a manifest may not hold beside it. A manifest without one reads as before.
+    product = None
+    if manifest.get(product_contract.FIELD) is not None:
+        product = product_contract.normalize(manifest[product_contract.FIELD])
+        product_contract.require_manifest(manifest)
+    carry = _carry(manifest.get("carry"), root if validate_paths else None, inventory, anywhere=product is not None)
     directories = _check_directories(manifest, root if validate_paths else None)
     # What an install left outside the repository and every check finds at its path of the tree it runs in.
     stated = manifest.get(dependencies.FIELD)
@@ -572,6 +607,18 @@ def _normalized_manifest(manifest, root, inventory, validate_paths):
                 for name in inventory
                 if selector == "." or name == selector or name.startswith(selector + "/")
             }
+            if not matched and product is not None:
+                # The inventory of such a manifest is what its paths name of the original (_product_files): the
+                # files a snapshot lists. One below a directory that no snapshot lists (repository.SKIP_DIRS: build,
+                # dist, vendor, target, node_modules, ...) is none of them, whatever the commit holds there.
+                unlisted = [part for part in Path(selector).parts if part in SKIP_DIRS]
+                if unlisted:
+                    raise ValueError("Capability path lies in " + unlisted[0] + ", a directory nanolize never lists, "
+                                     "measures or rewrites, so no unit of the product can own a file there: leave it "
+                                     "out of the paths (a job does with the original's files there what it does for "
+                                     "every manifest): " + selector)
+                raise ValueError("Capability path names no file of the original that a unit of the product can own "
+                                 "(a file the manifest does not carry): " + selector)
             if not matched:
                 place = root / selector if validate_paths else None
                 raise unowned_path("Capability", selector, () if place is None or not place.is_dir() else (
@@ -687,6 +734,8 @@ def _normalized_manifest(manifest, root, inventory, validate_paths):
         "capabilities": normalized,
         "checks": clean_checks,
     }
+    if product is not None:
+        result[product_contract.FIELD] = product
     if carry:
         result["carry"] = carry
     reasons = _carry_reasons(manifest.get("carry_reasons"), carry)
@@ -1457,7 +1506,7 @@ def manifest_carry(plan):
     return sorted(name for name in (plan.get("manifest") or {}).get("carry") or () if isinstance(name, str))
 
 
-def _carry(value, root=None, source=()):
+def _carry(value, root=None, source=(), anywhere=False):
     """The manifest's ``carry``: original files the verifier puts into every candidate byte for
     byte (a binary resource, a large data table, a native kernel), so no author writes them and
     they count on neither side of the size comparison. Sorted relative paths; with ``root`` each
@@ -1468,7 +1517,12 @@ def _carry(value, root=None, source=()):
     no test runner collects is production source, and a capability owns it). Before, the name
     alone refused it here, so a capability that owns such a file could be kept as the original's
     in no way: with the file under carry the plan refused the file, and without it the capability
-    was not wholly carried."""
+    was not wholly carried.
+
+    ``anywhere`` (a manifest that declares a product): a carried file may lie at a test path too.
+    Such a manifest carries what its product's renders read and no author may write (a font, a
+    texture, a sample), wherever the project keeps it, and no candidate of its job holds a file
+    for being a test."""
     if value is None:
         return []
     if isinstance(value, list) and len(value) > MAX_CARRIED:
@@ -1480,7 +1534,7 @@ def _carry(value, root=None, source=()):
                        and "\x00" not in name and Path(name).as_posix() == name for name in value)):
         raise ValueError("Manifest carry must list distinct relative file paths of the original")
     for name in value:
-        if name not in source and classify(name) == "test":
+        if not anywhere and name not in source and classify(name) == "test":
             raise ValueError("Manifest carry cannot name a test file (tests stay the verifier's): " + name)
         # An ordinary file reached through no symbolic link: a link anywhere on the path could lead
         # the verifier to copy a file from outside the original into every candidate.
@@ -1817,7 +1871,10 @@ def scope_preset_choices(manifest, preset, locked=None):
     required capability needs it: "all" is every capability of this edition. So the selection a
     review opens with, the one its page shows (viewer.js leaves the same capabilities unticked)
     and the one a Submit without a choice starts are one selection. Before, "all" selected the
-    listed capabilities on the server and not on the page."""
+    listed capabilities on the server and not on the page.
+
+    A manifest that declares a product (product_contract) has one selection, all of it, under
+    either preset."""
     if not isinstance(preset, str) or preset not in {"core", "all"}:
         raise ValueError("scope_preset must be core or all")
     nodes = {node["id"]: {"parent": None, "depends_on": [], **node}
@@ -1830,6 +1887,10 @@ def scope_preset_choices(manifest, preset, locked=None):
         if any(key not in nodes for key in node["depends_on"] +
                ([node["parent"]] if node["parent"] else [])):
             raise ValueError("Unknown capability dependency or parent")
+    if product_contract.enabled(manifest):
+        # A product has no part to leave out: every capability of its manifest is a unit the renders need, and
+        # either preset is the whole of it.
+        return {"locked": pins, "excluded": []}
     core = _closure(nodes, {key for key, node in nodes.items() if node.get("required")} | set(pins))
     declared = manifest.get("dropped_capabilities")
     listed = {entry.get("capability") for entry in (declared if isinstance(declared, list) else [])
@@ -1866,9 +1927,28 @@ def plan_capabilities(path, manifest, retain_percent=50, locked=None, excluded=N
 
     _require_current_policy(mode, scope_policy, _size_target_policy)
     snapshot = collect_snapshot(path)
-    inventory = _source_inventory(snapshot)
-    size_measurement = measure_code_size(path, snapshot=snapshot, carried=_carried_in(
-        snapshot, _carry(manifest.get("carry") if isinstance(manifest, dict) else None, None, inventory)))
+    if isinstance(manifest, dict) and product_contract.enabled(manifest):
+        # A manifest that declares a product: what is planned and measured is what its units own, by the
+        # manifest's own word and whatever a file's name says (_product_files), with its carried files left
+        # out as always. Every other file of the tree is outside the edition (code_size.EDITION).
+        names = _product_files(snapshot, manifest)
+        carried = _carried_in(snapshot, _carry(manifest.get("carry"), None, names, anywhere=True))
+        # What such a manifest carries is what its renders read and no author can write: files that are no text.
+        # Text is a unit's, however large: carried, it would be on neither side of the size and in no author's
+        # hands, and nobody reviews a generated manifest.
+        from .code_size import reads_as_text
+        text = [name for name in carried if reads_as_text(Path(snapshot["root"]) / name)]
+        if text:
+            raise ValueError("Manifest carry names text, which a unit of a product owns and the size counts: "
+                             + ", ".join(text[:5]) + ("" if len(text) <= 5 else " and %d more" % (len(text) - 5))
+                             + "; a product manifest carries only the files its renders read that are no text (a font, "
+                             "a picture, a sample), so name these under a unit's paths")
+        size_measurement = measure_code_size(path, snapshot=snapshot, owned=names, carried=carried)
+        inventory = _product_inventory(size_measurement, snapshot, names)
+    else:
+        inventory = _source_inventory(snapshot)
+        size_measurement = measure_code_size(path, snapshot=snapshot, carried=_carried_in(
+            snapshot, _carry(manifest.get("carry") if isinstance(manifest, dict) else None, None, inventory)))
     # Saved selections always carry explicit exclusion lists (including [] for
     # all). Never reinterpret them when regenerating a plan or resuming a job.
     preset = scope_preset if scope_preset is not None else ("core" if excluded is None else None)
@@ -2018,6 +2098,14 @@ def _plan_from_inventory(
     excluded = _strings([] if excluded is None else excluded, "excluded")
     if any(key not in nodes for key in locked + excluded):
         raise ValueError("Unknown locked or excluded capability")
+    if excluded and product_contract.enabled(manifest):
+        raise ValueError("A product manifest has no selection: every capability of it is a unit the product's renders "
+                         "need, and none can be left out (excluded names " + ", ".join(excluded[:5])
+                         + (" and %d more" % (len(excluded) - 5) if len(excluded) > 5 else "") + ")")
+    if product_contract.enabled(manifest):
+        # Nor does a pin say anything of it (every unit is selected): the plan keeps none, so that two submissions
+        # that differ only in their pins are one selection and one job.
+        locked = []
     protected_nodes = _closure(
         nodes, {key for key, n in nodes.items() if n["required"]} | set(locked)
     )
@@ -2050,7 +2138,9 @@ def _plan_from_inventory(
         "source_files": len(retained_files),
         "retained_percent": 100 * tokens / budget_total if budget_total else 100.0,
         "removed_now": sorted(removed),
-        "reason": "Selected capabilities are fixed; the source target applies only to their new implementation",
+        "reason": ("Every unit of the product is selected; the size target guides how far the original is reduced in "
+                   "place" if product_contract.enabled(manifest) else
+                   "Selected capabilities are fixed; the source target applies only to their new implementation"),
         "source_tokens": tokens - configuration_tokens,
         "configuration_tokens": configuration_tokens,
         "total_tokens": tokens,
@@ -2107,6 +2197,8 @@ def _plan_from_inventory(
         "unverified_capabilities": sorted(
             key for key in selection["kept"] if files[key] and key not in covered
             and key not in set(graph_contract.internal(manifest))
+            # Nor has a unit of a product: what holds it is the product its files render (product_contract).
+            and not product_contract.enabled(manifest)
         ),
         "limitations": [
             "The host agent authored the capability hierarchy and dependencies; nanolize does not infer importance scores.",
@@ -2123,6 +2215,16 @@ def _plan_from_inventory(
             "Unmapped configuration and runtime text resources remain protected in every scope estimate; final verification counts all rewritten source and configuration regardless of graph mapping.",
             "Only unchanged original tests, documentation, launcher configuration and binary assets retain exclusions. New or changed text counts regardless of its filename; unsupported new binary resources make the budget unverified.",
             "The size target guides initial rewriting. Passing behavior and installation may require more code; a measured target miss does not trigger size-only retries or block delivery.",
+        ] if not product_contract.enabled(manifest) else [
+            # Of a product manifest most of the sentences above are untrue (nobody authored its capabilities, no file
+            # of it is unmapped or protected, nothing is implemented anew): it says what is true of it.
+            "The manifest was generated from what the product's renders read; nanolize does not infer what else the project needs.",
+            "The size counts the text of the files the manifest's units own, each tokenized by itself with the frozen tokenizer; carried files and every other file of the tree are not counted. Incomplete counts are observed subtotals, never budget acceptance.",
+            "Every unit is selected: a product has no part to leave out, and nothing is implemented anew.",
+            "A plan never modifies target source and renders nothing.",
+            "A product that renders the same is the requirement, not a claim that the reduced code is equivalent in anything the renders do not show.",
+            "In a candidate every new or changed file counts regardless of its name; a new or changed file that is no text leaves the size unverified.",
+            "The size target guides how far the original is reduced in place; a measured target miss does not block delivery.",
         ],
         "source_budget": {
             "kind": "rewrite_target", "target_percent": retain_percent,

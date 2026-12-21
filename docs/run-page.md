@@ -171,8 +171,26 @@ With the same cookie it serves the report site the job generated at its delivery
 (its page) with `/report/data.json` and `/report/evidence.json`, and tells the page that it can
 (`progress.report`). The site is the directory the job's own record names (`report-site.json`),
 which must be a `report-site-…` directory of that job; no other file of it and nothing of another
-directory is served (`run_dashboard._report_site`). A report site holds what may be published:
+directory is served (`run_dashboard._report_site`). Beside the pictures of frames that the site of
+a product job may hold, which are never published, a report site holds what may be published:
 public labels, relative file mappings, hashes and summary observations.
+
+The one exception is the pictures a product job's report shows of its worst frames. They are files
+of the site, in folders under `evidence/`, and are served by the one form of name a report gives a
+picture, `/report/evidence/<command>/<16 hex>/frame-<n>-<original|candidate|difference>.png`, and
+only where all of this holds: the site's manifest (`nanolize-report-site.json`) lists the file,
+once, under that path; neither the file nor a folder on the way to it is a link; the file is no
+larger than a picture of a report may be (16 MiB, `product_evidence.MAX_PICTURE_BYTES`); and its
+bytes have the SHA-256 the manifest records for it. So a file that was put under a picture's name
+after the site was written is not served, whatever it is: a file the report never held, a hard
+link to another file, a picture that was changed. The file is read once, no further than one byte
+past that size, and what is sent is what was hashed. Every other request of that form of name is
+answered 404 as for a picture the site does not have, and so is every picture of a site whose
+manifest is missing, is a link or cannot be read (`run_dashboard._report_picture`). The
+report's page is sent under a policy that allows pictures from the page's own origin
+(`REPORT_POLICY`), so the report the job keeps on its own machine shows them here, from that site.
+The pictures are never published: the copy of the report that is made for publication holds none
+of them ([product-mode.md](product-mode.md)).
 
 The job's controls are relayed to the job's review, as before: cancel, resume, cleanup and, new,
 `/api/jobs/<id>/answer` with the question's `request_id` and the `answer`. The review takes it

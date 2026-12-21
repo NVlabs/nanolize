@@ -51,9 +51,10 @@ class Style:
         return f"\x1b[{code}m{text}\x1b[0m" if self.enabled and code else text
 
 
-def stage_bar(states, style):
+def stage_bar(states, style, stages=STAGES):
+    """``stages``: the stage model's (run_dashboard.stage_model: a product run titles the six stages its own way)."""
     parts = []
-    for index, (stage, state) in enumerate(zip(STAGES, states)):
+    for index, (stage, state) in enumerate(zip(stages, states)):
         code, mark = STATE_STYLE[state]
         role = ROLE_COLOR[stage["role"]] if state == "active" else ""
         parts.append(style(f"{index + 1:02d} {stage['title']} {mark}", ";".join(filter(None, [code, role]))))
@@ -299,7 +300,7 @@ class Watcher:
         view = read_view(self.state_root, self.run_id)
         model = view["model"]
         self.focus = model["current"]
-        bar = stage_bar(model["states"], self.style)
+        bar = stage_bar(model["states"], self.style, model.get("stages") or STAGES)
         if bar != self.last_bar:
             self.out.write(self.style("━━ ", "2") + bar + "\n")
             self.last_bar = bar

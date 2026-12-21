@@ -98,6 +98,9 @@ READ = {
     # that a code written into it needs its row.
     "es_bench.py": [("all",)],
     "rewrite.py": [("all",), ("table", "REJECTIONS")],
+    # What a product job alone refuses of an author's drafts (problems), for integration and for the save of an
+    # implementation workspace's drafts: read whole, so that a fourth such refusal needs its row.
+    "product_drafts.py": [("all",)],
     "original_overlap.py": [("all",)],
     # (Every issue of the verifier goes through _issue today; one written out as a mapping is read under its key,
     # as in the comparison below.)
@@ -131,7 +134,7 @@ WHOSE = {
     **dict.fromkeys(("design_static.py", "design_static_es.py", "graph_contract.py", "es_contract.py",
                      "leaf_test_design.py", "leaf_test_validity.py", "es_knockout.py", "benchmark_generators.py",
                      "es_benchmarks.py", "es_bench.py"), DESIGNER),
-    **dict.fromkeys(("rewrite.py", "original_overlap.py", "verification.py", "capability_verification.py",
+    **dict.fromkeys(("rewrite.py", "product_drafts.py", "original_overlap.py", "verification.py", "capability_verification.py",
                      "repair_policy.py", "own_releases.py", "own_release_watch.py", "job_tools/authoring.py",
                      "job_tools/workspaces.py", "standalone_repair.py"), AUTHOR),
     "execution.py": {"_scope_trial": DESIGNER, "_drop_designs": DESIGNER, "_drop_breaking": DESIGNER,
@@ -525,6 +528,7 @@ OTHER = {
         "rejected_output", "configuration_references_unresolved", "draft_files_left_out", "tool_files_left_out",
     },
     "job_tools/workspaces.py": {"runner_unavailable", "workspace_author"},
+    "product_drafts.py": set(),
     "standalone_repair.py": {"explicit_opt_out", "no_executed_failures"},  # why a standalone repair did not run
 }
 
@@ -678,8 +682,27 @@ DESIGNER_FACTS = {ecosystems.PYTHON: ("graph", "scenarios", "migration", "perfor
 # (``compiled``: a comparison then reads the files of such languages and of their builds for what they name of
 # the verifier's machinery, and the contract says what that is, unless it was sealed before contracts did:
 # ``sealed_before`` stands for that here as well).
+# And whether the job is a product job (``product``: its manifest declares a product, its workspace's contract
+# says so, and its author reads a prompt of its own, rewrite.author_prompt). Such a job has no controller's
+# agent, no graph contract, no comparison with the original, no lent install, no designed test and no recipe of
+# its own, and it always builds what its authors hand in: PRODUCT_NEVER and PRODUCT_ALWAYS say which other facts
+# a session of one can have (sessions).
 AUTHOR_FACTS = ("controller", "graph", "carried", "compared", "releases", "sealed_before", "placed", "built", "recipes",
-                "compiled")
+                "compiled", "product")
+PRODUCT_NEVER = ("controller", "graph", "compared", "releases", "sealed_before", "placed", "recipes", "compiled")
+PRODUCT_ALWAYS = ("built",)
+# The codes a session of a product job can be given: its own, and what the save of every job refuses or
+# leaves out that its save refuses or leaves out too (rewrite.integrate: a compiled file, a file in an unmeasured
+# directory, at a submodule's path or in the way of a kept file, a module that shadows one, a test runner's
+# settings; job_tools: a changed repository or changed inputs of the workspace). None of the others: such a job
+# compares no check (every code of a comparison), keeps no test of the verifier's and refuses no draft at a kept
+# path (verifier_owned, kept_file: rewrite.integrate's ``product``), designs no test, measures no overlap and
+# has no reviewer. A code that only its refusal explains has no telling for any session.
+PRODUCT_GIVEN = frozenset({
+    "product_other_unit", "product_binary_file", "product_embedded_data", "product_unit_grew", "product_outside_passages",
+    "compiled_file", "unmeasured", "submodule_path",
+    "frozen_path_conflict", "shadow", "unseparable_test_runner_settings", "ignored_generated_files",
+    "authoring_repository_changed", "workspace_inputs_changed"})
 # The facts a session must have for a code to be given to its work, where not every session can get it:
 # the gate that gives the code runs only on files such a session is asked for, or only in such a job.
 SCENARIOS, TIMED, DECLARED = ("scenarios",), ("performance",), ("performance", "declared")
@@ -712,6 +735,10 @@ WHEN = {
     # Given only by the save of a job that builds programs from its authors' source (rewrite.integrate's ``built``,
     # which job_tools.authoring.save alone passes).
     "compiled_file": ("built",),
+    # Given only by the save of a product job (rewrite.integrate's ``product``, which job_tools.authoring.save
+    # passes for such a job alone, and the save of its implementation workspaces' drafts).
+    **dict.fromkeys(("product_other_unit", "product_binary_file", "product_embedded_data", "product_unit_grew",
+                     "product_outside_passages"), ("product",)),
     # Given only where the job's own preparation builds its trees (job_tools.builds: the comparison is told so,
     # and that a candidate's preparation did not pass, by such a job alone).
     "candidate_not_built": ("recipes",),
@@ -976,6 +1003,10 @@ def sessions(producer, ecosystem, code=None):
             continue
         if facts.get("performance") and not facts.get("benchmark", True):
             continue  # a session that is asked for performance files may write a benchmark file
+        if facts.get("product") and (any(facts[name] for name in PRODUCT_NEVER)
+                                     or not all(facts[name] for name in PRODUCT_ALWAYS)
+                                     or code is not None and code not in PRODUCT_GIVEN):
+            continue  # no product job is such a job, or its sessions are never given the code
         if all(facts[name] for name in WHEN_FOR.get((code, ecosystem), WHEN.get((code, ecosystem), WHEN.get(code, ())))):
             found.append(facts)
     return found
@@ -1017,6 +1048,12 @@ def author_reads(ecosystem, facts):
     install holds some), and the notice of the verifier's files."""
     from nanolize import original_overlap, rewrite
     from nanolize.job_tools import authoring
+
+    if facts["product"]:
+        # A product job's author reads a prompt and a contract of its own, whatever its source is written in:
+        # nothing of the prompt below, of the policy or of the verifier's notice reaches it.
+        return set(_taken(lambda: (rewrite.author_prompt("/workspace", "/workspace/contract.json", python="/python",
+                                                         product=True), rewrite.product_instructions()))[0])
 
     def read():
         # A job whose owner has drafts over the limit sent back: under "on" its authors are told from the

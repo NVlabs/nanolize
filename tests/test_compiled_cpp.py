@@ -251,9 +251,9 @@ class ShellTests(unittest.TestCase):
 
 
 class SkillPageTests(unittest.TestCase):
-    """The page a host reads for the shell (skills/nanolize-run/references/build-shells.md) says what the toolkit takes."""
+    """The page a host reads for the shell (src/skills/nanolize-run/references/build-shells.md) says what the toolkit takes."""
 
-    PAGE = Path(__file__).resolve().parents[1] / "skills" / "nanolize-run" / "references" / "build-shells.md"
+    PAGE = Path(__file__).resolve().parents[1] / "src" / "skills" / "nanolize-run" / "references" / "build-shells.md"
 
     def test_the_pages_shells_are_shells_and_its_tables_name_every_field(self):
         import re

@@ -45,14 +45,18 @@ ID = re.compile(r"[a-z_]+-[1-9][0-9]*\Z")
 STORED = 16000  # a larger tool result is kept as a "result" artifact instead of in the journal
 REVISIONS = ("environment_revision", "original_environment_revision")
 IDENTITY = ("candidate", "commit", "tree_sha256")  # the fields of a binding that name a candidate, not its code
+# The strategies whose jobs work with the ledger (enabled): a controller's, and a product job's (product_contract.STRATEGY).
+LEDGER_STRATEGIES = ("controller", "product")
 
 
 def enabled(config):
     """Whether the job is a controller job, whose ledger its owner and agent work with: a strict
     journal with start lines, owner requests and background operations, and bindings that name the
     check environment. A fixed job keeps the ledger too, as an internal detail no deliverable or
-    page reads, and plugin's records beside it (job_tools.pipeline)."""
-    return config.get("strategy", {}).get("name") == "controller"
+    page reads, and plugin's records beside it (job_tools.pipeline). A product job (the strategy
+    ``product``) is a controller job in all of this but the agent: its steps are chosen by a fixed
+    order, on the same tools, the same ledger and the same workspace layout."""
+    return config.get("strategy", {}).get("name") in LEDGER_STRATEGIES
 
 
 def put(job_dir, kind, value):

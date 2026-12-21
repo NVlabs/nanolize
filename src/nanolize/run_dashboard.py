@@ -811,8 +811,9 @@ def _unresolved(job_dir):
             **counts, "failures": failures}
 
 
-# The report site a job generated at its delivery (execution: report-site.json), read at the run page: its page
-# and the two records the page links. Nothing else of its directory is served, and nothing of another one.
+# The report site a job generated at its delivery (execution: report-site.json), read at the run page: its page,
+# the two records the page links and, of a product job's report, the pictures it shows of frames (REPORT_PICTURE,
+# below). Nothing else of its directory is served, and nothing of another one.
 REPORT_ROUTE = "/report/"
 REPORT_ROUTES = {REPORT_ROUTE: ("index.html", "text/html; charset=utf-8"), "/report/index.html": ("index.html", "text/html; charset=utf-8"),
                  "/report/data.json": ("data.json", "application/json"), "/report/evidence.json": ("evidence.json", "application/json")}
@@ -844,6 +845,47 @@ def _report_site(job_dir):
 def _report_file(site, name):
     path = site / name
     return path if not path.is_symlink() and path.is_file() and path.stat().st_size <= MAX_REPORT_FILE else None
+
+
+# The pictures the report of a product job shows of its worst frames (product_evidence: copies in the site, in
+# folders under evidence/): read at the run page under the report's own path, by the one form of name a report
+# gives a picture, so that the report the job keeps on its own machine shows them where it is read here, from
+# that site. They are never published: the copy of the report that is made for publication holds none of them.
+REPORT_PICTURE = re.compile(r"/report/(evidence/[a-z0-9][a-z0-9-]{0,39}/[0-9a-f]{16}/frame-[0-9]{1,9}-(?:original|candidate|difference)\.png)\Z")
+
+
+def _report_picture(job_dir, route):
+    """The bytes of the picture at ``route`` (a path of the form REPORT_PICTURE) in the report site the job
+    generated at its delivery, or None. A picture is served only where all of this holds:
+
+    - the site's manifest (report_publication.MANIFEST, as report_site writes it: every file the site was written
+      with, by its path below the site and with its SHA-256) lists it, once, under that path;
+    - it is a file of the site's own (_report_site, _report_file) with no link in a folder on the way to it;
+    - it is no larger than a picture of a report may be (product_evidence.MAX_PICTURE_BYTES);
+    - its bytes have the SHA-256 the manifest records for it.
+
+    So what was put under a picture's name after the site was written is not served, whatever it is: a file the
+    report never held, a hard link to another file, a picture that was changed. The file is read once and no
+    further than one byte past that size, and what is answered is what was hashed. A site whose manifest is
+    missing, is a link or cannot be read as one serves no picture; a file the manifest does not list is not
+    opened."""
+    from .product_evidence import MAX_PICTURE_BYTES
+    from .report_publication import MANIFEST
+    site, named = _report_site(job_dir), REPORT_PICTURE.fullmatch(route)
+    try:
+        path = _report_file(site, named.group(1)) if site and named else None
+        if not path or path.resolve() != site.resolve() / named.group(1):
+            return None
+        manifest = _report_file(site, MANIFEST)
+        rows = _list(read_json(manifest).get("files")) if manifest else []
+        recorded = [row.get("sha256") for row in rows if isinstance(row, dict) and row.get("path") == named.group(1)]
+        if len(recorded) != 1:
+            return None
+        with open(path, "rb") as stream:
+            raw = stream.read(MAX_PICTURE_BYTES + 1)
+    except (OSError, ValueError):  # (ValueError: a manifest that is no JSON object, records.read_json)
+        return None
+    return raw if len(raw) <= MAX_PICTURE_BYTES and hashlib.sha256(raw).hexdigest() == recorded[0] else None
 
 
 def _export(job_dir):
@@ -1608,13 +1650,17 @@ def _layers(job_dir, config, history, progress=None):
     job's candidate, and a gap where integration refused the files, which then stay as drafts that no
     candidate holds; an import that found no draft is no call, and the job's own calls fill the layers.
     A layer is done when each of its scopes is written, active while a call for one runs, pending
-    before any call, a gap otherwise. None for a fixed job, or with fewer than two scopes."""
+    before any call, a gap otherwise. None for a fixed job, for a product job (see below), or with fewer
+    than two scopes."""
     from types import SimpleNamespace
     from .job_tools import layering, ledger, operation_id
     from .strategies import advice
     from .strategies.controller import UNRUN
     job_dir, progress = Path(job_dir), progress or {}
-    found = _cached(job_dir / "plan.json", _partition) if layering(config) else None
+    # (A product job runs groups of authors as a controller job does, and job_tools.layering answers for it. Its
+    # authors reduce the original's units in place, starting from a candidate that holds everything: there is no
+    # first implementation to be written layer by layer. Its page shows its units and their states: _product_view.)
+    found = _cached(job_dir / "plan.json", _partition) if layering(config) and not run_flow.product(config) else None
     if not found or len(found["scopes"]) < 2:
         return None
     sealed = advice.sealed_saves(history, progress, lambda item: (
@@ -1732,7 +1778,9 @@ def _groups(job_dir, config, history, candidates, current, layers=None):
     as the page's rewrite stage shows each: its operation, who chose it (its round, a step of the
     mainline a round delegated), split or speculate, its role and mode, the base its workspaces started
     from, how many of its authors ran at once (``width``: the owner's max_agents, at most one per
-    request), its status and outcome, and whether it was given back (``counted`` false).
+    request; fewer where memory made a product job's group narrower, which its workspaces' records and
+    its result say, job_tools.product_steps.authors_at_once), its status and outcome, and whether it was
+    given back (``counted`` false).
 
     ``requests``: one row per request, in order, with its scope and role, its session's state
     (``ended`` once its author returned; while the group runs ``running`` from when the runner opened
@@ -1779,7 +1827,8 @@ def _groups(job_dir, config, history, candidates, current, layers=None):
                    if isinstance(entry, dict) and type(entry.get("request")) is int}
         # While it runs (or once it stopped without a result) its workspaces are found by the group their records name.
         made = _group_workspaces(job_dir, identifier) if len(entries) < len(asked) else {}
-        width = max(1, min(_number(mode.get("max_agents")) or len(asked), len(asked)))
+        width = (_narrowed(job_dir, made, result)
+                 or max(1, min(_number(mode.get("max_agents")) or len(asked), len(asked))))
         began, requests = run_flow._time(op.get("started_at")), []
         for number, item in enumerate(asked, 1):
             entry = entries.get(number) or {}
@@ -1863,6 +1912,19 @@ def _merge(identifier, result, again, lines):
                if _number(result.get(key + "_total")) is not None},
             "rerun": rerun, "redone": redone,
             **({"blocked": _clip(merge.get("reason"), 300)} if merge.get("outcome") == "blocked" else {})}
+
+
+def _narrowed(job_dir, made, result):
+    """How many authors of a parallel group ran at once where memory made the group narrower than its settings,
+    else None: what the group's result says (``memory``'s ``at_once``), and while it has none what the record
+    of one of its workspaces says of the group (``made``: _group_workspaces'; job_tools.workspaces writes it
+    into every one before an author starts)."""
+    said = result.get("memory") if isinstance(result.get("memory"), dict) else {}
+    for name in ([] if said else sorted(made.values())[:1]):
+        record = _cached(Path(job_dir) / WORKSPACES / name / "record.json", _maybe)
+        said = record.get("group") if isinstance(record, dict) and isinstance(record.get("group"), dict) else {}
+    found = _number(said.get("at_once"))
+    return int(found) if found is not None and 1 <= found <= 20 and found == int(found) else None
 
 
 def _group_workspaces(job_dir, operation):
@@ -2777,10 +2839,619 @@ def run_plan(state_root, run_id, serving=False):
     # What gates a Submit and the notes before it are a review's: a job's answer has none.
     reads = None if found else shape.get("review")
     shape = {key: value for key, value in shape.items() if key != "review"}
+    # A product run has no selection: its capabilities are its units, which nobody chooses among. Its plan says
+    # that it is one and names no route for a submission, so no page offers its capabilities as a choice.
+    product = run_flow.product(config) if found else bool((_maybe(review / "receipt.json") or {}).get("product"))
     return {"schema_version": 1, "available": True, "phase": "job" if found else "review",
             **shape, "project": _clip(run.get("project"), MAX_LABEL) or shape["project"],
-            "review_id": review_id, "submit_url": "/api/jobs" if serving and not found else None, "review": reads,
-            "truncated": truncated}
+            "review_id": review_id, "submit_url": "/api/jobs" if serving and not found and not product else None, "review": reads,
+            "truncated": truncated, **({"product": True} if product else {})}
+
+
+# ------------------------------ a product job ------------------------------
+# A job whose manifest declares a product (run_flow.product: what its commands render is its contract). Its page
+# has the same six stages under names of their own, a card of the contract where another run has its selection,
+# and in stages 04 and 05 its units, its comparisons with the reference and the last candidate that rendered
+# the same. Everything below is a whitelist, read by name and type from records other code writes: ids, enums,
+# counts, seconds and the declared output paths (relative, below the tree). Never a reference's digest or
+# fingerprint, a path outside the tree, a command's arguments or an environment value, whatever a record holds.
+# EVERY DECLARED COMMAND decides such a job: the commands of the manifest's block, of the tier probe as of the
+# tier full, and the hidden ones the job drew at its freeze (tier hidden, ids hidden-<n>). Nothing here reads
+# "full" as "what decides". Of a hidden command the page is given its id, its tier and how its comparison ended,
+# and nothing else. And a product job has no size target and one ruler for its size (the units' files and the
+# files the delivery added): no view of it carries a target, met or missed, or a split into source and configuration.
+PRODUCT_TITLES = {"discover": "Find the product", "scope": "The product contract", "freeze": "Freeze the print",
+                  "rewrite": "Reduce step by step", "verify": "Check the print", "deliver": "Deliver"}
+# The stages of a product run: STAGES' ids, order and roles, each with its product title and what it is for.
+PRODUCT_STAGES = tuple({**stage, "title": PRODUCT_TITLES[stage["id"]], "does": run_flow.PRODUCT_STAGE_DOES[stage["id"]]}
+                       for stage in STAGES)
+PRODUCT_DIR = "product"  # JOB/product: contract.json, units.json, segments.json (its references and kept trees are never read)
+PRODUCT_KINDS = ("video",)
+PRODUCT_TIERS = ("probe", "full")  # of a command the manifest declares, and of a comparison (which commands it was asked to render)
+PRODUCT_HIDDEN = "hidden"          # of a command the job drew at its freeze: no manifest writes it, and no author saw the command
+ROW_TIERS = (*PRODUCT_TIERS, PRODUCT_HIDDEN)  # of a command's row in a comparison or in a delivery
+# How two renders are compared: equal frames, within a tolerance the freeze measured on the original, or visually
+# (the pictures the encoder reads within fixed bounds of the original's).
+PRODUCT_MATCH = ("exact", "tolerance", "visual")
+PRODUCT_TRACE = ("strace", "none")
+# What a comparison says of one command, and how one comparison ended.
+PRODUCT_STATUSES = ("identical", "within_tolerance", "within_bounds", "different", "not_built", "failed", "not_compared")
+PRODUCT_OUTCOMES = ("identical", "within_tolerance", "within_bounds", "different", "not_built")
+# The measures a pass within tolerance was held to, each stated for the original's own renders and for the delivered
+# code (a delivery's ``tolerance``): of a block of a frame and of one pixel, of a stretch of sound.
+PRODUCT_FIGURES = ("mean", "step", "rms", "peak")
+# The record of what a film is held to (a sealed contract's and a delivery's ``acceptance``), by the names of its
+# keys, and the three numbers a figure of a pass within the bounds has (under a delivery's ``visual``).
+PRODUCT_ACCEPTANCE = ("asked", "mode", "bounds", "at", "why")
+PRODUCT_VISUAL_NUMBERS = ("reading", "bound", "share")
+# A product job's size is counted by one ruler on both sides (the units' files in the original; the same files and
+# the files the delivery added in the delivered code), and the job has no size target. Of the ``size`` of its result
+# a page is given these six fields alone, and of the result none of what states a target or another size.
+PRODUCT_RESULT_SIZE = ("metric", "tokenizer", "baseline_tokens", "total_tokens", "retained_percent", "complete")
+NOT_OF_A_PRODUCT_RESULT = ("budget_status", "size_target_policy", "repository_size", "size_parts")
+# A unit before any author call for it ended; after one that changed files, or changed none; after its files were
+# put back; and after a call of which the records do not say whether it changed a file ("authored"). A delivery,
+# which measured the unit, says "changed" of one whose files changed and that did not become smaller.
+UNIT_STATES = ("pending", "reduced", "changed", "unchanged", "reverted", "authored")
+RESULT_UNIT_STATES = ("reduced", "changed", "unchanged", "reverted")  # as a delivery says them
+COMMAND_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,39}\Z")
+PICTURE = re.compile(r"[1-9][0-9]{0,5}x[1-9][0-9]{0,5}\Z")
+# (A manifest declares at most 16 commands and a job draws at most 4 hidden ones: no row of a command is cut off.)
+MAX_PRODUCT_COMMANDS, MAX_UNITS, MAX_COMPARISONS, MAX_NOT_HELD, MAX_DIRECTORIES = 16 + 4, 200, 40, 20, 50
+MAX_HIDDEN = 8  # the hidden commands of a sealed contract that a page counts
+_DIGEST = re.compile(r"[A-Fa-f0-9]{32,}")
+_OUTSIDE = re.compile(r"(?:^|[\s\"'(=:,])(?:~|/|[A-Za-z]:[\\/])[^\s]")
+
+
+def _tree_path(value, limit=300):
+    """A path below the tree's top as a record spells it (a declared output, a directory): relative, with no
+    part that leaves the tree or names Git's store (``.git`` in any case, as the contract refuses it: a file
+    system that does not tell the cases apart opens the same store), on one line; None for anything else."""
+    if not isinstance(value, str) or not value or len(value) > limit or CONTROL.search(value) or "\\" in value:
+        return None
+    parts = value.split("/")
+    if (value.startswith(("/", "~")) or re.match(r"[A-Za-z]:", value) or ".." in parts
+            or any(part.lower() == ".git" for part in parts) or "" in parts[:-1]):
+        return None
+    return value
+
+
+def _candidate_id(value):
+    """A candidate's id as the ledger gives it (candidate-N); None for any other value."""
+    return value if isinstance(value, str) and re.fullmatch(r"candidate-[1-9][0-9]{0,8}|candidate-0", value) else None
+
+
+def _seconds(value):
+    """A span of seconds a record gives: a finite number that is not negative, else None."""
+    return value if type(value) in (int, float) and 0 <= value < float("inf") else None
+
+
+def _same_render(status, match):
+    """Whether a command's status (or a comparison's outcome) says its render is the reference's under ``match``:
+    identical, or within tolerance in a job that compares within tolerance, or within the bounds in a job that
+    compares visually. Under an exact match, and where the record names no match, neither of the two is the
+    reference's; a render within tolerance is not in a visual job, nor one within the bounds in a job that
+    compares within tolerance (product_result.HELD, the rule a delivery is accepted by)."""
+    return status == "identical" or (status, match) in (("within_tolerance", "tolerance"), ("within_bounds", "visual"))
+
+
+def _said(value, limit=400):
+    """A sentence a delivery wrote for its reader, bounded; None for one that holds what a page never shows:
+    a long run of hexadecimal digits (a digest) or a path that starts outside the tree."""
+    text = _clip(value, limit)
+    return None if text is None or _DIGEST.search(text) or _OUTSIDE.search(text) else text
+
+
+def _measures():
+    """The names under which a product job's records count what renders differ by: product_result.MEASURES (the
+    sealed jitter's and a delivery's ``original_jitter`` and ``candidate_difference``), with ``commands``, of how
+    many commands the delivered code's differences are. One list, the result's: what a record writes under one
+    of these names is what a page says, of the picture and of the sound alike."""
+    from .product_result import MEASURES
+    return ("commands", *MEASURES)
+
+
+def _product_file(path):
+    """A record of JOB/product as JSON (an object or a list), or None: before it exists, while it cannot be
+    read or parsed, when it is a link or larger than a record may be. Other code writes these files, and the
+    page shows less without one, never an error."""
+    try:
+        if path.is_symlink() or path.stat().st_size > MAX_RECORD_BYTES:
+            return None
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def _product_acceptance(contract):
+    """What a product job holds its film to, read from its sealed contract (``contract``: the record of
+    JOB/product/contract.json, or the match and the ``acceptance`` record a delivery says of it): what the owner
+    asked and what the job does (``asked``, ``mode``: each visual or exact), in the mode visual the version of
+    the bounds and where they are measured (``bounds``, ``at``), the code of why a visual acceptance that was
+    asked is not used (``why``), and that reason in the words a result says it in (``said``:
+    product_contract.acceptance_words; None where the mode is the one that was asked). The record is checked as
+    the freeze seals it (product_contract.acceptance): a contract sealed before a job could be asked for anything
+    but equal frames answers exact, asked and held; one whose record says two things, holds a value of another
+    type or does not go with its match has none: None, and the page names no mode but the match."""
+    from . import product_contract
+    try:
+        record = product_contract.acceptance(contract)
+    except (ValueError, TypeError):  # (TypeError: a list or an object in the place of a code)
+        return None
+    return {**record, "said": product_contract.acceptance_words(record)}
+
+
+def _product_sealed(path):
+    """What the page reads of a job's sealed product contract (JOB/product/contract.json): how renders are
+    compared (``match``), what the film is held to (``acceptance``: what was asked, the mode and why it is not
+    the one asked, _product_acceptance), whether the reference renders were traced (``trace``), how many files
+    the renders need (``need_files``: the list's length), of each command's reference how many frames and
+    audio units it has and the picture's size (``commands``: by command id; the three are read where the
+    freeze writes them, in the command's ``reference``, each by its name and where it has its form), and in
+    tolerance mode what the original's own renders differ by (``jitter``: the numbers by the names a result
+    writes, _measures), and the ids of the hidden commands the job drew (``hidden``: the names under
+    ``hidden.commands``, at most MAX_HIDDEN; of a hidden command nothing but its id is read); None before the
+    file exists. Nothing else of a command's ``reference`` (its digests, its outputs) and nothing else of the
+    file is read."""
+    record = _product_file(path)
+    if not isinstance(record, dict):
+        return None
+    need, commands = record.get("need"), {}
+    drawn = record["hidden"].get("commands") if isinstance(record.get("hidden"), dict) else None
+    hidden = [name for name in (drawn if isinstance(drawn, (dict, list)) else ()) if isinstance(name, str) and COMMAND_ID.match(name)]
+    for name, entry in (record["commands"].items() if isinstance(record.get("commands"), dict) else ()):
+        reference = entry.get("reference") if isinstance(entry, dict) else None
+        if isinstance(reference, dict):  # (the card asks for the commands the manifest declares, by their ids)
+            picture = reference.get("picture")
+            commands[name] = {"frames": _whole(reference.get("frames")), "audio_units": _whole(reference.get("audio_units")),
+                              "picture": picture if isinstance(picture, str) and PICTURE.match(picture) else None}
+    said = record["jitter"] if isinstance(record.get("jitter"), dict) else {}
+    jitter = {name: said[name] for name in _measures() if _seconds(said.get(name)) is not None}
+    return {"match": record.get("match") if record.get("match") in PRODUCT_MATCH else None,
+            "acceptance": _product_acceptance(record),
+            "trace": record.get("trace") if record.get("trace") in PRODUCT_TRACE else None,
+            "need_files": len(need) if isinstance(need, list) else None,
+            "commands": commands, "jitter": jitter or None,
+            "hidden": sorted(dict.fromkeys(hidden), key=lambda name: (len(name), name))[:MAX_HIDDEN]}
+
+
+def _product_units(path):
+    """The units of a product job (JOB/product/units.json: a list, or an object that holds one under ``units``):
+    each with its id, its label, how many files it holds and the units it depends on, and for this module
+    alone the files themselves (``_files``, which no view carries); None before the file exists."""
+    record = _product_file(path)
+    listed = record.get("units") if isinstance(record, dict) else record
+    if not isinstance(listed, list):
+        return None
+    units, seen = [], set()
+    for unit in listed[:MAX_UNITS]:
+        name = _ident(unit.get("id")) if isinstance(unit, dict) else None
+        if not name or name in seen:
+            continue
+        seen.add(name)
+        files = [value for value in _list(unit.get("files")) if isinstance(value, str)]
+        units.append({"id": name, "label": _clip(unit.get("label"), MAX_LABEL) or name, "files": len(files),
+                      "depends_on": _ids(unit.get("depends_on"), 50), "_files": frozenset(files)})
+    return {"units": units, "total": len(listed)}
+
+
+def _product_segments(path):
+    """How many segments a product job froze (JOB/product/segments.json: a list, or an object that holds one
+    under ``segments``); None before the file exists."""
+    record = _product_file(path)
+    listed = record.get("segments") if isinstance(record, dict) else record
+    return len(listed) if isinstance(listed, list) else None
+
+
+def _product_observation(path):
+    """A comparison's saved observation (a ledger artifact of kind ``product``) as an object, or None."""
+    record = _product_file(path)
+    return record if isinstance(record, dict) else None
+
+
+def _product_contract(block, sealed=None):
+    """The contract card of a product run, from the manifest's block (``block``: the job's configuration holds
+    it normalized) and the sealed contract (``sealed``: _product_sealed, None before the seal): each command
+    with its id, tier, declared output files and what it runs with (processors where the manifest names them,
+    GPUs, seconds allowed), how many build steps come before them and how many of those keep the network, and
+    once the reference is frozen how renders are compared, what the film is held to (``acceptance``: what the
+    owner asked, the mode the job holds it in and, where that is not the one asked, why, in words;
+    _product_acceptance; None before the seal), whether they were traced, of each command's reference its
+    frames, audio units and picture size, in tolerance mode what the original's own renders differ by, and how
+    many hidden commands the job drew (``hidden``: a count, None before the seal; they decide like the
+    declared ones, and the card names none of them). No argv, no environment, no limit of the build's own: of
+    the block, what a public view of a plan shows of it (public_view._public_product, the one whitelist of the
+    block)."""
+    from .public_view import _public_product
+    card = _public_product(block) or {"commands": [], "build_steps": 0, "build_network": 0}
+    sealed = sealed or {}
+    frozen = sealed.get("commands") or {}
+    return {"commands": [{**command, **(frozen.get(command["id"]) or {"frames": None, "audio_units": None, "picture": None})}
+                         for command in card["commands"]],
+            "build_steps": card["build_steps"], "build_network": card["build_network"],
+            "match": sealed.get("match"), "acceptance": sealed.get("acceptance"), "trace": sealed.get("trace"),
+            "need_files": sealed.get("need_files"),
+            "jitter": sealed.get("jitter"), "hidden": len(sealed.get("hidden") or ()) if sealed else None, "sealed": bool(sealed)}
+
+
+def _product_commands(listed, *, delivered=False):
+    """The commands of a comparison (or, ``delivered``, of a delivery's result) as the page shows them: id,
+    tier (probe, full or hidden), how the render compared, whether the files' bytes were equal too, and its
+    seconds; of a delivery also the frames and audio units compared, the picture's size and how many files
+    it wrote. Of a hidden command (a value the job drew at its freeze, which no author saw) the row says its
+    id, its tier and how the render compared, and None for everything else, whatever the record holds: how
+    long it took, its picture's size and its counts could give the value away. So does a row whose tier is
+    none the page knows (a record that lost it, or names another): it may be a hidden command's, and only a
+    row that says it is a probe's or a full command's shows a number."""
+    rows = []
+    for command in _list(listed)[:MAX_PRODUCT_COMMANDS]:
+        if not isinstance(command, dict) or not isinstance(command.get("id"), str) or not COMMAND_ID.match(command["id"]):
+            continue
+        row = {"id": command["id"], "tier": command.get("tier") if command.get("tier") in ROW_TIERS else None,
+               "status": command.get("status") if command.get("status") in PRODUCT_STATUSES else None,
+               "bytes_equal": command["bytes_equal"] if isinstance(command.get("bytes_equal"), bool) else None,
+               "seconds": _seconds(command.get("seconds"))}
+        if delivered:
+            picture = command.get("picture")
+            row.update({"frames": _whole(command.get("frames")), "audio_units": _whole(command.get("audio_units")),
+                        "picture": picture if isinstance(picture, str) and PICTURE.match(picture) else None,
+                        "outputs": _whole(command.get("outputs"))})
+        if row["tier"] not in PRODUCT_TIERS:
+            row.update(dict.fromkeys(key for key in row if key not in ("id", "tier", "status")))
+        rows.append(row)
+    return rows
+
+
+def _product_tolerance(value, match, commands):
+    """What a pass within tolerance was held to (a delivery's ``tolerance``), by name and type: how many times
+    the original's own differences were allowed (``factor``: a number above zero, else None), how many commands
+    passed within it (``commands``: a count, else None), and under ``original`` and ``candidate`` the figures of
+    PRODUCT_FIGURES that are numbers (the largest difference among the original's own renders, and the largest
+    of the delivered code's render from its nearest original: the two of one name are a pair). A figure that is
+    no number is absent. None for a delivery without the record, in exact mode, and where no command
+    (``commands``: the delivery's rows as the page shows them) is within tolerance: no tolerance was used then,
+    and the page shows no figure of one."""
+    if match != "tolerance" or not isinstance(value, dict) or not any(row["status"] == "within_tolerance" for row in commands):
+        return None
+    factor = _seconds(value.get("factor"))
+    sides = {side: {name: found[name] for name in PRODUCT_FIGURES if _seconds(found.get(name)) is not None}
+             for side, found in ((side, value[side] if isinstance(value.get(side), dict) else {}) for side in ("original", "candidate"))}
+    return {"factor": factor or None, "commands": _whole(value.get("commands")), **sides}
+
+
+def _product_visual(value, match, commands):
+    """What a pass within the bounds used of them (a delivery's ``visual``), by name and type: the version of the
+    bounds (``bounds``: a whole number from 1, else None), how many commands passed within them (``commands``: a
+    count, else None), the largest share of a bound that was used (``share``: a number, else None; 0.37 is 37
+    percent) with the name of its figure (``worst``: None unless it names a figure this record keeps), and under
+    ``figures`` each figure of product_result.VISUAL whose reading, bound and share are numbers
+    (PRODUCT_VISUAL_NUMBERS), in that order, with what the figure is in words (``what``: the second column of
+    VISUAL). A figure of another name, and one that is not three numbers, is absent. None for a delivery without
+    the record, under a match that is not visual, and where no command (``commands``: the delivery's rows as the
+    page shows them) is within the bounds: no bound was used then, and the page shows no figure of one."""
+    if match != "visual" or not isinstance(value, dict) or not any(row["status"] == "within_bounds" for row in commands):
+        return None
+    from .product_result import VISUAL
+    found, figures = value["figures"] if isinstance(value.get("figures"), dict) else {}, {}
+    for name, what in VISUAL:
+        entry = found[name] if isinstance(found.get(name), dict) else {}
+        numbers = {key: _seconds(entry.get(key)) for key in PRODUCT_VISUAL_NUMBERS}
+        if None not in numbers.values():
+            figures[name] = {"what": what, **numbers}
+    bounds, worst = value.get("bounds"), value.get("worst")
+    return {"bounds": bounds if type(bounds) is int and bounds >= 1 else None, "commands": _whole(value.get("commands")),
+            "share": _seconds(value.get("share")), "worst": worst if isinstance(worst, str) and worst in figures else None,
+            "figures": figures}
+
+
+def _product_result(value):
+    """A delivery's ``product`` block (job_tools.deliver) as the page is given it, each value read by its name
+    and type: how renders were compared, what the film was held to (``acceptance``: the block's record of what
+    was asked, the mode and why, with the reason in words, _product_acceptance; None where the block has none
+    that can be read), every declared command with how it compared (a hidden one by its id, its tier and that
+    alone), what a pass within tolerance was held to (``tolerance``: _product_tolerance), what a pass within
+    the bounds used of them (``visual``: _product_visual), what two renders of the original differed by and
+    what the delivered code's differ from them by (every number the result writes of them, by the result's own
+    names, _measures: frames and audio units, the picture's largest figures and the sound's; numbers of other
+    measures than the tolerance's: no pair), each unit's tokens and state, the sizes by the job's one ruler
+    (the whole original, the need set, the delivered code and the files the delivery added with their tokens:
+    no size target, which a product job does not have, and no other number), the delivery's sentences of what
+    it does not hold and the files left out by directory."""
+    value = value if isinstance(value, dict) else {}
+    numbers = lambda record, keys: ({key: _number(record.get(key)) for key in keys} if isinstance(record, dict) else None)
+    # (What was counted of a side's differences: the names its record holds, of the result's own, and no other.)
+    counted = lambda record: ({key: record[key] for key in _measures() if _seconds(record.get(key)) is not None}
+                              if isinstance(record, dict) else None)
+    units = [{"id": unit["id"], "original_tokens": _whole(unit.get("original_tokens")), "tokens": _whole(unit.get("tokens")),
+              "state": unit.get("state") if unit.get("state") in RESULT_UNIT_STATES else None,
+              "reverted_files": _whole(unit.get("reverted_files"))}
+             for unit in _list(value.get("units"))[:MAX_UNITS] if isinstance(unit, dict) and _ident(unit.get("id"))]
+    left = value.get("left_out") if isinstance(value.get("left_out"), dict) else None
+    directories = left.get("by_directory") if left and isinstance(left.get("by_directory"), dict) else {}
+    match = value.get("match") if value.get("match") in PRODUCT_MATCH else None
+    commands = _product_commands(value.get("commands"), delivered=True)
+    # (The five keys of the block's record by name, checked with the block's match as a sealed contract's record is:
+    # a record that lacks one of them is none.)
+    accepted = value.get("acceptance")
+    accepted = (_product_acceptance({"match": match, "acceptance": {key: accepted[key] for key in PRODUCT_ACCEPTANCE}})
+                if isinstance(accepted, dict) and all(key in accepted for key in PRODUCT_ACCEPTANCE) else None)
+    return {
+        "kind": value.get("kind") if value.get("kind") in PRODUCT_KINDS else None,
+        "match": match,
+        "acceptance": accepted,
+        "commands": commands,
+        "tolerance": _product_tolerance(value.get("tolerance"), match, commands),
+        "visual": _product_visual(value.get("visual"), match, commands),
+        "original_jitter": counted(value.get("original_jitter")),
+        "candidate_difference": counted(value.get("candidate_difference")),
+        "units": units,
+        # (``new_files``, ``new_tokens``: what the delivery holds that the original does not have.)
+        "size": numbers(value.get("size"), ("original_tokens", "need_tokens", "delivered_tokens", "new_files", "new_tokens")),
+        "not_held": [text for text in map(_said, _list(value.get("not_held"))[:MAX_NOT_HELD]) if text],
+        "left_out": None if left is None else {
+            "files": _whole(left.get("files")),
+            "by_directory": {name: count for name, count in list(directories.items())[:MAX_DIRECTORIES]
+                             if _tree_path(name) and _whole(count) is not None}},
+    }
+
+
+def _product_sized(result):
+    """A product job's delivery result as its pages are given its size. Of ``size`` the fields of
+    PRODUCT_RESULT_SIZE alone, each as it is where the result has it: what is counted and with which tokenizer,
+    the units' files in the original (``baseline_tokens``), the same files and the new ones in the delivered code
+    (``total_tokens``), the share kept and whether the count is complete. No target, no word of one met or
+    missed, no split into source and configuration, and no key of the result that states a target or another
+    size (NOT_OF_A_PRODUCT_RESULT): such a job has no size target and one ruler, and a result that says more
+    (written before that was so) shows none of it on a page. Every other key stays as it is."""
+    kept = {key: value for key, value in result.items() if key not in NOT_OF_A_PRODUCT_RESULT}
+    if isinstance(kept.get("size"), dict):
+        kept["size"] = {key: kept["size"][key] for key in PRODUCT_RESULT_SIZE if key in kept["size"]}
+    return kept
+
+
+def _product_comparisons(job_dir, history):
+    """Every comparison of a candidate's renders with the reference that started (compare_product), oldest
+    first: its operation, tier, the candidate it rendered, how renders were compared, its outcome (None while
+    it runs or where it ended without one), its seconds and its commands (_product_commands). Read from the
+    call's result, else from the observation it saved (a ledger artifact of kind ``product``)."""
+    from .job_tools import ledger, operation_id
+    from .strategies.controller import UNRUN
+    rows = []
+    for op in history:
+        if op.get("tool") != "compare_product" or op.get("status") in UNRUN:
+            continue
+        params, result = (op.get(key) if isinstance(op.get(key), dict) else {} for key in ("params", "result"))
+        if not isinstance(result.get("commands"), list):
+            saved = next((item.get("id") for item in _list(op.get("artifacts"))
+                          if isinstance(item, dict) and item.get("kind") == "product" and ledger.ID.fullmatch(str(item.get("id")))), None)
+            observed = _cached(Path(job_dir) / ledger.ROOT / (saved + ".json"), _product_observation) if saved else None
+            result = {**(observed or {}), **result}
+        tier = next((value for value in (result.get("tier"), params.get("tier")) if value in PRODUCT_TIERS), None)
+        outcome = next((value for value in (result.get("outcome"), op.get("outcome")) if value in PRODUCT_OUTCOMES), None)
+        rows.append({"id": _enum(operation_id(op)) if op.get("id") or "seq" in op else None, "tier": tier,
+                     "candidate": _candidate_id(result.get("candidate")) or _candidate_id(op.get("candidate")),
+                     "match": result.get("match") if result.get("match") in PRODUCT_MATCH else None,
+                     "status": _enum(op.get("status")), "outcome": outcome if op.get("status") == "ok" else None,
+                     "seconds": _seconds(op.get("duration_seconds")), "commands": _product_commands(result.get("commands"))})
+    return rows
+
+
+def _product_call(history, tool):
+    """The newest call of ``tool`` that started, as a stage's item shows it: its status, its outcome once it
+    ended, its seconds and the candidate it made; None before one."""
+    from .strategies.controller import UNRUN
+    op = next((op for op in reversed(history) if op.get("tool") == tool and op.get("status") not in UNRUN), None)
+    if op is None:
+        return None
+    result = op.get("result") if isinstance(op.get("result"), dict) else {}
+    made = next((item.get("id") for item in _list(op.get("artifacts")) if isinstance(item, dict) and item.get("kind") == "candidate"), None)
+    return {"status": _enum(op.get("status")), "outcome": _enum(op.get("outcome")) if op.get("status") == "ok" else None,
+            "seconds": _seconds(op.get("duration_seconds")), "candidate": _candidate_id(made) or _candidate_id(result.get("candidate_id"))}
+
+
+def _unit_states(units, history, members):
+    """Each unit's state as the journal tells it (UNIT_STATES), with how many author calls for it ended
+    (``author_calls``), whether one runs now (``running``) and how many of its files a revert put back
+    (``reverted_files``). An author call (run_agent, or a request of a parallel group) is for the units it
+    names: by ``unit``, by its ``scope`` (the unit itself, or the plan's scope that holds it: ``members``) or
+    among its ``capabilities``; one for a group of repeated passages (``passages``) names several units and
+    counts for none, and neither does a revert that names such a group or that the layer made while it was
+    open (product_result.layer_reverts: the delivery's rule). One that completed leaves its units reduced where it says it changed files,
+    unchanged where it says it changed none, and authored where it does not say. A revert
+    (revert_product_changes) that names a unit leaves it reverted; one that names files counts those of each
+    unit, and leaves a unit reverted once every file it holds was put back (the files and the unit its result
+    names, else those it was asked for). The newest call decides."""
+    from .strategies.controller import UNRUN
+    known = {unit["id"]: unit for unit in units}
+    found = {name: {"state": "pending", "author_calls": 0, "running": False, "reverted_files": 0} for name in known}
+
+    def named(item):
+        if item.get("passages"):  # a call for a group of repeated passages names several units and is no unit's own
+            return []
+        names = [item.get("unit"), item.get("scope"), *_list(members.get(item.get("scope")) if isinstance(item.get("scope"), str) else None),
+                 *_list(item.get("capabilities"))]
+        return [name for name in dict.fromkeys(value for value in names if isinstance(value, str)) if name in known]
+
+    from .product_result import layer_reverts
+    layers = layer_reverts(history)  # the reverts of the layer of repeated passages, by the rule the delivery reads
+    for place, op in enumerate(history):
+        tool, status = op.get("tool"), op.get("status")
+        if status in UNRUN:
+            continue
+        params, result = (op.get(key) if isinstance(op.get(key), dict) else {} for key in ("params", "result"))
+        if tool in ("run_agent", "run_parallel_agents"):
+            if tool == "run_agent":
+                calls = [(params, {**result, "status": op.get("outcome")} if status == "ok" else None)]
+            else:
+                entries = {entry.get("request"): entry for entry in _list(result.get("requests")) if isinstance(entry, dict)}
+                calls = [(item if isinstance(item, dict) else {}, entries.get(number))
+                         for number, item in enumerate(_list(params.get("requests")), 1)]
+            for item, ended in calls:
+                for name in named(item):
+                    if status == "running" and ended is None:
+                        found[name]["running"] = True
+                        continue
+                    found[name]["running"] = False
+                    if not ended or ended.get("status") != "completed":
+                        continue
+                    found[name]["author_calls"] += 1
+                    changes = ended.get("changes") if isinstance(ended.get("changes"), dict) else None
+                    changed = None if changes is None else sum(_whole(changes.get(key)) or 0 for key in CHANGES)
+                    found[name]["state"] = "authored" if changed is None else "reduced" if changed else "unchanged"
+        elif tool == "revert_product_changes" and status == "ok":
+            if place in layers:
+                continue  # the layer's own, also one that names no unit while the layer is open: no unit's change was put back
+            # What was put back as the call's result says it, else as it was asked (the delivery reads it so too).
+            whole = next((value for value in (result.get("unit"), params.get("unit")) if isinstance(value, str)), None)
+            listed = result["files"] if isinstance(result.get("files"), list) else params.get("files")
+            if whole is not None and whole not in known:
+                continue  # of a group of repeated passages: its files are several units', and no unit's change was put back
+            if whole in known:
+                unit = found[whole]
+                unit["state"], unit["reverted_files"] = "reverted", max(unit["reverted_files"], known[whole]["files"])
+            files = {value for value in _list(listed) if isinstance(value, str)}
+            for name, unit in known.items() if files else ():
+                back = len(files & unit["_files"])
+                if back:
+                    found[name]["reverted_files"] = min(unit["files"], found[name]["reverted_files"] + back)
+                    if found[name]["reverted_files"] >= unit["files"]:
+                        found[name]["state"] = "reverted"
+    return found
+
+
+def _candidates_compared(comparisons):
+    """What the comparisons that ended say of each candidate they rendered: {candidate: {"good", "failed",
+    "last"}}. A candidate is good only where the newest row of EVERY command compared on it held (_same_render),
+    whatever the order of the comparisons: a probe that is identical does not make good a candidate whose full
+    comparison differs, before it or after it. A row that says not_compared compared nothing and leaves an
+    earlier row of the command standing; a comparison that names no command is read by its outcome. ``failed``
+    is the place (in ``comparisons``) of the newest comparison in which a command's newest row did not hold, None
+    for a good candidate; ``last`` the place of the candidate's newest comparison."""
+    found = {}
+    for place, row in enumerate(comparisons):
+        if row["status"] != "ok" or row["candidate"] is None:
+            continue
+        entry = found.setdefault(row["candidate"], {"rows": {}, "last": place})
+        entry["last"] = place
+        named = [(command["id"], command["status"]) for command in row["commands"]] or [("/" + str(row["tier"]), row["outcome"])]
+        for name, status in named:
+            if status != "not_compared" or name not in entry["rows"]:
+                entry["rows"][name] = (status, row["match"], place)
+    return {candidate: {"good": all(_same_render(status, match) for status, match, _ in entry["rows"].values()),
+                        "failed": max((place for status, match, place in entry["rows"].values()
+                                       if not _same_render(status, match)), default=None),
+                        "last": entry["last"]}
+            for candidate, entry in found.items()}
+
+
+def _author_calls(history):
+    """How many author sessions of a product job ended: each run_agent call that completed, and each request
+    of a parallel group that completed. A group of four authors is four, as each of its units says one."""
+    from .strategies.controller import UNRUN
+    ended = 0
+    for op in history:
+        if op.get("status") in UNRUN:
+            continue
+        if op.get("tool") == "run_agent":
+            ended += op.get("status") == "ok" and op.get("outcome") == "completed"
+        elif op.get("tool") == "run_parallel_agents":
+            result = op.get("result") if isinstance(op.get("result"), dict) else {}
+            ended += sum(1 for entry in _list(result.get("requests")) if isinstance(entry, dict) and entry.get("status") == "completed")
+    return ended
+
+
+def _product_view(job_dir, config, journal, result=None):
+    """What a product job's page shows beside the flow (see the section's comment), from the job's
+    configuration, its journal and the records under JOB/product, each of which may be missing:
+
+    ``contract``     the contract card (_product_contract).
+    ``units``        each unit with its files, what it depends on and its state (_unit_states); once the job
+                     delivered, with the tokens and the state its delivery says (``result``: the delivery's
+                     product block as _product_result gives it). ``units_total`` where more exist than are listed.
+    ``comparisons``  the newest MAX_COMPARISONS comparisons with the reference (_product_comparisons), and
+                     ``comparisons_total``.
+    ``last_good``    the newest candidate on which the newest row of EVERY command that was compared held
+                     (identical, or within tolerance in a job that compares so; _candidates_compared): one row
+                     that did not hold makes a candidate not good, whatever was compared before or after;
+                     None before one. ``differing``: of each candidate that is not good, the tier and the
+                     outcome of the newest comparison in which a command did not hold.
+    ``author_calls`` how many author sessions ended (_author_calls: each author of a group counts).
+    ``held``         whether EVERY declared command's render is the reference's (_same_render): the commands of
+                     the block, probe and full, and the hidden ones the sealed contract names. As the delivery
+                     says once there is one (every row of its result). Before that, as the comparisons of the
+                     candidate compared last found: each declared command by its newest row among them, and
+                     a command none of them rendered is not held.
+    ``segments``     how many segments the freeze placed (``frozen``), how many segment checks ended
+                     (``checks``) by outcome (``outcomes``) and whether one runs.
+    ``locates``, ``reverts``: how many times a difference was located, and files were put back.
+    ``reference``, ``start``: the newest render of the reference and the newest laying out of the original as
+                     the first candidate (_product_call); None before one."""
+    from .job_tools import _operations
+    from .strategies.controller import UNRUN
+    job_dir, root = Path(job_dir), Path(job_dir) / PRODUCT_DIR
+    block = config.get("product") if isinstance(config.get("product"), dict) else {}
+    session = max((entry.get("session", 0) for entry in journal or [] if entry.get("kind") == "session"), default=0)
+    history = _operations(journal or [], session)
+    listed = _cached(root / "units.json", _product_units) or {"units": [], "total": 0}
+    members = (_cached(job_dir / "plan.json", _partition) or {}).get("members") or {}
+    states = _unit_states(listed["units"], history, members)
+    delivered = {unit["id"]: unit for unit in (result or {}).get("units") or []}
+    units = []
+    for unit in listed["units"]:
+        row = {key: unit[key] for key in ("id", "label", "files", "depends_on")} | states[unit["id"]]
+        said = delivered.get(unit["id"])
+        if said:
+            # The delivery measured the unit: its state and tokens are what was delivered.
+            row.update({key: said[key] for key in ("original_tokens", "tokens")})
+            row["state"] = said["state"] or row["state"]
+            row["reverted_files"] = said["reverted_files"] if said["reverted_files"] is not None else row["reverted_files"]
+        units.append(row)
+    comparisons = _product_comparisons(job_dir, history)
+    compared = sorted(_candidates_compared(comparisons).items(), key=lambda item: item[1]["last"])
+    good = [candidate for candidate, entry in compared if entry["good"]]
+    sealed = _cached(root / "contract.json", _product_sealed)
+    contract = _product_contract(block, sealed)
+    if result and result.get("commands"):
+        # The delivery's own word: every row of its result, whatever its tier.
+        held = all(_same_render(command["status"], result.get("match")) for command in result["commands"])
+    else:
+        # Every declared command, by its newest row among the comparisons of the candidate compared last (a
+        # comparison that names no candidate stands alone). A row that says not_compared compared nothing, which
+        # is never the candidate's doing, and leaves an earlier row of the command standing, as acceptance reads
+        # it; a status the page does not know is the newest word on the command, and holds nothing.
+        ended = [row for row in comparisons if row["status"] == "ok"]
+        last = ended[-1] if ended else None
+        newest = {}
+        for row in ended:
+            if row is last or last["candidate"] is not None and row["candidate"] == last["candidate"]:
+                for command in row["commands"]:
+                    if command["status"] != "not_compared" or command["id"] not in newest:
+                        newest[command["id"]] = (command["status"], row["match"])
+        declared = [command["id"] for command in contract["commands"]] + list((sealed or {}).get("hidden") or ())
+        held = bool(declared) and all(name in newest and _same_render(*newest[name]) for name in declared)
+    checks = [op for op in history if op.get("tool") == "check_product_segments" and op.get("status") not in UNRUN]
+    outcomes = {}
+    for op in checks:
+        word = _enum(op.get("outcome")) if op.get("status") == "ok" else None
+        if word:
+            outcomes[word] = outcomes.get(word, 0) + 1
+    ran = lambda tool: sum(1 for op in history if op.get("tool") == tool and op.get("status") == "ok")
+    return {
+        "kind": block.get("kind") if block.get("kind") in PRODUCT_KINDS else None,
+        "contract": contract,
+        "units": units, **({"units_total": listed["total"]} if listed["total"] > len(units) else {}),
+        "comparisons": comparisons[-MAX_COMPARISONS:], "comparisons_total": len(comparisons),
+        "last_good": good[-1] if good else None,
+        "differing": {candidate: {key: comparisons[entry["failed"]][key] for key in ("tier", "outcome")}
+                      for candidate, entry in compared[-MAX_UNITS:] if entry["failed"] is not None},
+        "author_calls": _author_calls(history),
+        "held": held,
+        "segments": {"frozen": _cached(root / "segments.json", _product_segments),
+                     "checks": sum(1 for op in checks if op.get("status") != "running"), "outcomes": outcomes,
+                     "running": any(op.get("status") == "running" for op in checks)},
+        "locates": ran("locate_product_difference"), "reverts": ran("revert_product_changes"),
+        "reference": _product_call(history, "capture_product_reference"), "start": _product_call(history, "start_from_original"),
+    }
 
 
 def _draft_view(job_status, state, review_id, config):
@@ -2840,6 +3511,14 @@ def _job_view(record, removed=None):
         shown = _scope_baseline_shown(job["result"]["scope_baseline"], removed=removed)
         job["result"] = {**{key: value for key, value in job["result"].items() if key != "scope_baseline"},
                          **({"scope_baseline": shown} if shown else {})}
+    if isinstance(job.get("result"), dict) and "product" in job["result"]:
+        # A product job's delivery says what its renders compared as (job_tools.deliver: counts, enums and ids).
+        # The page is given what it shows of that, each value read by its name and type (_product_result).
+        # A value there that is no object is no such block, and nothing of it is passed on.
+        # A product job has no size target and one ruler for its size: what a result says of a target, of a split
+        # into source and configuration or of another size (a record of an earlier form) is left out (_product_sized).
+        said = job["result"]["product"]
+        job["result"] = {**_product_sized(job["result"]), "product": _product_result(said) if isinstance(said, dict) else None}
     progress = _step_progress(record)
     if progress:
         job["step_progress"] = progress
@@ -2882,6 +3561,11 @@ def run_view(state_root, run_id, job_status=None):
                           **({"unattended": True} if receipt.get("unattended") is True else {}),
                           # The scope check of the selection the review opened with, when it made one.
                           **({"scope_check": checked} if (checked := _scope_record(review / "scope-check.json")) else {})}
+        if receipt.get("product"):
+            # The review of a manifest that declares a product says so in its receipt: the run is a product run
+            # before it has a job, and where the receipt holds the block (it names commands) its contract card is shown.
+            card = _product_contract(receipt["product"]) if isinstance(receipt["product"], dict) else None
+            view["product"] = {"kind": None, **({"contract": card} if card and card["commands"] else {})}
         found = _latest_job(state, review_id, run.get("linked_epoch"))
         if found:
             _, job_id, config = found
@@ -2905,7 +3589,14 @@ def run_view(state_root, run_id, job_status=None):
             from .job_tools import read_journal
             job_dir = state / "jobs" / "jobs" / job_id
             journal = read_journal(job_dir)
-            view["selection"] = _selection(config, _plan_scope(job_dir))
+            if run_flow.product(config):
+                # A product job has no selection: its contract card stands in that place, with its units and
+                # its comparisons with the reference (_product_view).
+                delivered = (view["job"].get("result") or {}).get("product") if isinstance(view["job"].get("result"), dict) else None
+                view["product"] = _product_view(job_dir, config, journal, delivered)
+            else:
+                view.pop("product", None)  # the run's job decides what the run is, whatever its review's receipt said
+                view["selection"] = _selection(config, _plan_scope(job_dir))
             # Whether a worker runs the job: not while it waits for its owner, has ended or is stopping,
             # nor while the owner's call by hand holds it (that call has a window of its own).
             running = view["job"].get("status") in {"queued", "running"} and not _by_hand(job_dir)
@@ -2927,6 +3618,11 @@ PHASE_STAGE = {"queued": "scope", "preparing": "freeze", "baseline": "freeze",
                # Only a job with performance acceptance on has these two: "performance" is the comparison
                # with the original on the frozen benchmarks, "performance_repair" the decision to repair.
                **dict.fromkeys(("performance", "performance_repair"), "verify"),
+               # Only a product job (a manifest that declares a product) has these: the renders of the original that
+               # are frozen as the reference, the original laid out as the first candidate, and what holds a candidate
+               # to the reference (its segments checked, its renders compared, a difference located).
+               "product_reference": "freeze", "product_start": "rewrite",
+               **dict.fromkeys(("product_segments", "product_compare", "product_locate"), "verify"),
                # "original_replay": the left-out original tests run on the delivered code, once the delivery is decided.
                **dict.fromkeys(("publishing", "original_replay", "completed", "failed", "cancelled", "budget_exhausted"),
                                "deliver")}
@@ -2985,6 +3681,13 @@ def _stage_state(index, view, job, status, current, visited):
     result = job.get("result") or {}
     if status == "succeeded":
         return "done"
+    if status == "completed_with_gaps" and isinstance(result.get("product"), dict):
+        # A product job's delivery has no comparison of checks. Its gap is in the verification where a declared
+        # command's render was not shown to be the reference's on the delivered code (not compared there), of
+        # whatever tier: a probe and a hidden command decide as a full one. A gap of the size alone is the delivery's.
+        declared = [command for command in _list(result["product"].get("commands")) if isinstance(command, dict)]
+        open_ = any(not _same_render(command.get("status"), result["product"].get("match")) for command in declared)
+        return "gap" if stage == "deliver" or stage == "verify" and open_ else "done"
     if status == "completed_with_gaps":
         verified = result.get("verification_status")
         # A delivery that did not hold the original's performance (a job with performance acceptance
@@ -3011,7 +3714,8 @@ def _stage_state(index, view, job, status, current, visited):
 def stage_model(view):
     """The run's stage model, computed once for the page, run_watch and run_dashboard_status.
 
-    ``stages`` lists each stage's id, title and role; ``states`` has one state per stage;
+    ``stages`` lists each stage's id, title and role (for a product run, ``view["product"]``, the product's
+    titles and what each stage is for: PRODUCT_STAGES); ``states`` has one state per stage;
     ``current`` is the stage shown by default (the live stage,
     06 once the job ended); ``event_stages`` maps each job event to a stage index or None;
     ``calls`` lists each rewrite's author-call mode; ``loops`` counts repair and optimization
@@ -3065,7 +3769,9 @@ def stage_model(view):
         current = 5 if terminal else current
     else:
         current = 1 if states[1] in {"active", "failed"} or states[0] == "done" else 0
-    return {"stages": STAGES, "states": states, "current": current, "terminal": terminal, "paused": status == "paused",
+    # A product run's stages are the same six under the names of what such a run does (PRODUCT_STAGES).
+    return {"stages": PRODUCT_STAGES if view.get("product") else STAGES, "states": states, "current": current,
+            "terminal": terminal, "paused": status == "paused",
             "event_stages": stages[:-1] if job else [],
             "calls": calls, "loops": loops}
 
@@ -3191,6 +3897,9 @@ PAGE_POLICY = ("default-src 'none'; script-src 'self'; style-src 'self'; font-sr
                "frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 SELECT_POLICY = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; "
                  "img-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'")
+# A report's page under that policy, and with the pictures of its own site (REPORT_PICTURE): pictures from where
+# the page itself came from, and from nowhere else.
+REPORT_POLICY = SELECT_POLICY.replace("img-src data:", "img-src 'self' data:")
 # In the frame, vh is the frame's own height, which the dashboard fits to the page: a chat sized in vh grows
 # the page, the frame, and the chat again without end. The chat follows the dashboard window instead
 # (--nanolize-view, set by run-dashboard.js), and the narrow layout's rules are repeated so they still win.
@@ -3265,8 +3974,9 @@ class DashboardServer(ThreadingHTTPServer):
     def report(self, name):
         """The file ``name`` of the report site the linked job generated at its delivery, or None: the site is the
         directory the job's own record names (report-site.json), which lies in the job's directory under the name
-        a job gives one, and the file is one of its own (no link). A report site holds what may be published:
-        public labels, relative file mappings, hashes and summary observations."""
+        a job gives one, and the file is one of its own (no link). Beside the pictures of frames that the site of
+        a product job may hold, which are never published and are not read here (_report_picture), a report site
+        holds what may be published: public labels, relative file mappings, hashes and summary observations."""
         site = _report_site(self._job_dir())
         try:
             path = _report_file(site, name) if site else None
@@ -3461,6 +4171,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
         value = cookie.get(self.server.cookie_name)
         return bool(value) and hmac.compare_digest(value.value.encode(), self.server.cookie_token.encode())
 
+    def _report_picture(self):
+        """GET a picture of the report site the linked job generated (REPORT_PICTURE): for who opened the page's
+        link, as the report's other files, and only a picture the site's manifest lists, with the bytes it records
+        for it (_report_picture). Anything else is answered as a picture the site does not have."""
+        if not self._cookie():
+            return self._json(401, {"error": "Open this page through the link nanolize gave when it started"})
+        raw = _report_picture(self.server._job_dir(), self.path)
+        if raw is None:
+            return self._json(404, {"error": "This run's report holds no such picture"})
+        return self._send(200, raw, "image/png", REPORT_POLICY)
+
     def _page(self, query, name):
         """GET / or /detail (_PAGES): the page ``name`` with the run's cookie, for who names the page's
         key in the query or already has the cookie (a reload, or the link from one page to the other)."""
@@ -3516,6 +4237,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         if self.path in _ASSETS:  # the pages' own scripts and styles: the same for every run, and no data
             name, content_type = _ASSETS[self.path]
             return self._send(200, files("nanolize").joinpath("assets/" + name).read_bytes(), content_type)
+        if REPORT_PICTURE.fullmatch(self.path):
+            return self._report_picture()
         if (self.path in {"/api/run", "/api/catalog", "/api/graph", "/api/plan", "/select", STRUCTURE_ROUTE, ADVICE_ROUTE, *REPORT_ROUTES}
                 or JOB_ROUTE.fullmatch(self.path)) and not self._cookie():
             return self._json(401, {"error": "Open this page through the link nanolize gave when it started"})
@@ -3538,7 +4261,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             raw = self.server.report(name)
             if raw is None:
                 return self._json(404, {"error": "This run's job has generated no report site"})
-            return self._send(200, raw, content_type, SELECT_POLICY)
+            return self._send(200, raw, content_type, REPORT_POLICY)
         if self.path == "/select":
             target = self.server.review()
             if target is None or not target[2].is_file():

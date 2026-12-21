@@ -54,8 +54,17 @@ class RegistryTests(unittest.TestCase):
         # nanolize.pair) and the step that settles what the freeze cannot verify (settle_untested:
         # nanolize.untested), which its mainline takes, and one that only a job whose owner turned performance
         # acceptance on has (compare_performance). Each is of one of the four stages of the mainline.
-        self.assertEqual(len(self.before), 40)
-        self.assertEqual([spec.name for spec in job_tools.tools() if spec.available is not None], ["compare_performance"])
+        # And the steps that only a product job has (its manifest declares a product: job_tools.product_steps and
+        # the tools of its freeze and comparison), which no other job is offered.
+        switched = [spec.name for spec in job_tools.tools() if spec.available is not None and spec.name != "probe"]
+        product = [name for name in switched if name != "compare_performance"]
+        self.assertEqual(len(self.before), 40 + len(product))
+        self.assertEqual(switched[0], "compare_performance")
+        self.assertIn("start_from_original", product)
+        for name in product:
+            spec = job_tools.lookup(name)
+            self.assertEqual((job_tools.offered(spec, {}), job_tools.offered(spec, {"performance": {}}),
+                              job_tools.offered(spec, {"product": {"kind": "video"}})), (False, False, True), name)
         self.assertEqual({spec.stage for spec in job_tools.tools()}, set(advice.STAGES))
         self.assertEqual(advice.STAGES, ("freeze", "rewrite", "verify", "deliver"))
         for gone in ("run_author", "decide_next", "adopt_workspace"):
@@ -129,7 +138,8 @@ class RegistryTests(unittest.TestCase):
                                          if spec.available is None and spec.name not in advice.HIDDEN_TOOLS))
         self.assertIn("probe", offered)
         judged = advice.answer_schema(config={"performance": {}})["properties"]["calls"]["items"]["properties"]["tool"]["enum"]
-        self.assertEqual(judged, sorted(spec.name for spec in job_tools.tools() if spec.name not in advice.HIDDEN_TOOLS))
+        self.assertEqual(judged, sorted(spec.name for spec in job_tools.tools() if spec.name not in advice.HIDDEN_TOOLS
+                                        and job_tools.offered(spec, {"performance": {}})))  # none of a product job's
         self.assertEqual(sorted(set(judged) - set(offered)), ["compare_performance"])
         self.assertEqual((len(offered), len(judged)), (28 + 1, 29 + 1))  # with the test's probe
         calls, dropped, errors = advice.parse([{"tool": "probe", "arguments_json": '{"reason": "look"}'},

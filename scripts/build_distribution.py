@@ -16,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PLUGIN_DIRECTORIES = (".antigravity-plugin", ".codex-plugin", ".claude-plugin", ".pi", "skills")
+PLUGIN_DIRECTORIES = (".antigravity-plugin", ".codex-plugin", ".claude-plugin", ".pi", "src/skills")
 PLUGIN_FILES = (
     "mcp_config.json", "package.json",
     "scripts/plugin_mcp_launcher.py", "LICENSE", "README.md", "docs/manual.md", "docs/manual.zh-CN.md",
@@ -24,43 +24,43 @@ PLUGIN_FILES = (
     "docs/reliable-workflows.md", "docs/capability-planner.png",
     "docs/structure-index.md", "docs/graph-rewrite.md", "docs/post-nanolize-reports.md",
     "docs/run-page.md", "docs/run-page-demo.html",  # the manuals link the run page and its demo
-    "docs/agent-knowledge.md", "examples/knowledge-demo/README.md",
-    "examples/knowledge-demo/enrichment.json",
-    "examples/run_understanding_demo.py",
-    "examples/run_understanding_delivery_demo.py", "examples/run_graph_rewrite_demo.py",
-    "examples/understanding_delivery/build_wheel.py",  # the graph rewrite demo's wheel and its check
-    "examples/understanding_delivery/smoke_installed.py",
+    "docs/agent-knowledge.md", "docs/examples/knowledge-demo/README.md",
+    "docs/examples/knowledge-demo/enrichment.json",
+    "docs/examples/run_understanding_demo.py",
+    "docs/examples/run_understanding_delivery_demo.py", "docs/examples/run_graph_rewrite_demo.py",
+    "docs/examples/understanding_delivery/build_wheel.py",  # the graph rewrite demo's wheel and its check
+    "docs/examples/understanding_delivery/smoke_installed.py",
     # The sample project of the two understanding demos, its recorded structure index, its reviewed
     # manifest and its delivery checks: every file, since a demo copies the whole project.
-    "examples/structure_index/sample.py", "examples/structure_index/index.jsonl",
-    "examples/structure_index/capabilities.json",
-    "examples/structure_index/delivery/build_wheel.py",
-    "examples/structure_index/delivery/snapshot.py",
-    "examples/structure_index/delivery/smoke_installed.py",
-    "examples/structure_index/project/README.md",
-    "examples/structure_index/project/scripts/build.sh",
-    "examples/structure_index/project/shapes/__init__.py",
-    "examples/structure_index/project/shapes/base.py",
-    "examples/structure_index/project/shapes/circle.py",
-    "examples/structure_index/project/shapes/config/default.yaml",
-    "examples/structure_index/project/shapes/draw.py",
-    "examples/structure_index/project/shapes/native/area.cpp",
-    "examples/structure_index/project/shapes/native/area.h",
-    "examples/structure_index/project/shapes/plugins/__init__.py",
-    "examples/structure_index/project/shapes/plugins/builtin.py",
-    "examples/structure_index/project/shapes/registry.py",
-    "examples/structure_index/project/shapes/render.py",
-    "examples/structure_index/project/shapes/square.py",
-    "examples/structure_index/project/shapes/units.py",
-    "examples/structure_index/project/tests/test_shapes.py",
-    "examples/structure_index/project/tools/report.py",
-    "examples/execution_portal/README.md", "examples/execution_portal/worker.mjs",
-    "examples/capability_project/capabilities.json",
-    "examples/capability_project/core.py", "examples/capability_project/shared.py",
-    "examples/capability_project/report.py",
-    "examples/capability_project/tests/check_core.py",
-    "examples/capability_project/tests/check_shared.py",
-    "examples/capability_project/tests/check_report.py",
+    "docs/examples/structure_index/sample.py", "docs/examples/structure_index/index.jsonl",
+    "docs/examples/structure_index/capabilities.json",
+    "docs/examples/structure_index/delivery/build_wheel.py",
+    "docs/examples/structure_index/delivery/snapshot.py",
+    "docs/examples/structure_index/delivery/smoke_installed.py",
+    "docs/examples/structure_index/project/README.md",
+    "docs/examples/structure_index/project/scripts/build.sh",
+    "docs/examples/structure_index/project/shapes/__init__.py",
+    "docs/examples/structure_index/project/shapes/base.py",
+    "docs/examples/structure_index/project/shapes/circle.py",
+    "docs/examples/structure_index/project/shapes/config/default.yaml",
+    "docs/examples/structure_index/project/shapes/draw.py",
+    "docs/examples/structure_index/project/shapes/native/area.cpp",
+    "docs/examples/structure_index/project/shapes/native/area.h",
+    "docs/examples/structure_index/project/shapes/plugins/__init__.py",
+    "docs/examples/structure_index/project/shapes/plugins/builtin.py",
+    "docs/examples/structure_index/project/shapes/registry.py",
+    "docs/examples/structure_index/project/shapes/render.py",
+    "docs/examples/structure_index/project/shapes/square.py",
+    "docs/examples/structure_index/project/shapes/units.py",
+    "docs/examples/structure_index/project/tests/test_shapes.py",
+    "docs/examples/structure_index/project/tools/report.py",
+    "docs/examples/execution_portal/README.md", "docs/examples/execution_portal/worker.mjs",
+    "docs/examples/capability_project/capabilities.json",
+    "docs/examples/capability_project/core.py", "docs/examples/capability_project/shared.py",
+    "docs/examples/capability_project/report.py",
+    "docs/examples/capability_project/tests/check_core.py",
+    "docs/examples/capability_project/tests/check_shared.py",
+    "docs/examples/capability_project/tests/check_report.py",
 )
 
 
@@ -72,7 +72,7 @@ def build_plugin(root, output, version):
     required = {".antigravity-plugin/plugin.json", "mcp_config.json",
                 "package.json", ".pi/extensions/nanolize.ts",
                 ".codex-plugin/plugin.json", ".codex-plugin/mcp.json",
-                ".claude-plugin/plugin.json", "skills/simplify-code/SKILL.md",
+                ".claude-plugin/plugin.json", "src/skills/simplify-code/SKILL.md",
                 "scripts/plugin_mcp_launcher.py", "LICENSE"}
     if not required <= {p.relative_to(root).as_posix() for p in files}:
         raise ValueError("Plugin inputs are incomplete")

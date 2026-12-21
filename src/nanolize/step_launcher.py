@@ -45,6 +45,18 @@ left, and writes what it found to the descriptor it was given, a line a fact, in
                              end of its last process); the processor seconds of every process of the step
                              that ended; the largest resident set of one of them (as the system counts it:
                              kibibytes, bytes on macOS)
+    most N                   the most bytes the step's processes held TOGETHER at one of this process's looks
+                             (all of them at one moment, where ``rss`` is of one process). Said only where
+                             the settings ask for it (``most=1``: a render of a product command; a verifier
+                             that does not know the line never asks, and no other step's record has it),
+                             they name a limit of memory, and a look found processes that held any. Always
+                             the sum of the processes' own figures (``own``), also on a look that goes on to
+                             their shares for the limit: the same step says the same whatever it is allowed.
+                             A page that several of its processes share is so counted for each of them: more
+                             than the step held where they share memory, never less for that. What the
+                             processes held between two looks is not in it, nor a page of a file (also one
+                             of a memory file system, which holds memory), nor what a device holds for them
+                             (a GPU's memory)
     limit KIND ALLOWED SEEN  the step passed a limit (processes: threads; memory: megabytes) and was ended
     left N                   processes that still held the step's output when their wait was over
     told 1                   the verifier asked for the end (its time limit, an interruption)
@@ -137,7 +149,7 @@ def own(pid):
         return 0
 
 
-def memory(pids, allowed, gone=None):
+def memory(pids, allowed, gone=None, peak=None):
     """The bytes the processes ``pids`` hold together, as a batch's control group would count what they map:
     what is resident and is no page of a file, a shared page once. First each process's own figures (``own``;
     a page that several of them map is then counted for each: never too little), which is all that is read
@@ -145,8 +157,12 @@ def memory(pids, allowed, gone=None):
     among those that map it), where the system gives it. A process whose share cannot be read counts with its
     own figures: that is nothing for one that has ended (a process nobody waited for yet, one that ends during
     this look), and never too little for one that made itself unreadable. 0 where ``gone`` says meanwhile that
-    the look is left."""
+    the look is left. ``peak``: a list of one number, raised to the first sum where that is more (the record's
+    ``most``): the processes' own figures on every look, also on one that goes on to the shares, so that it
+    is a number of one kind and does not change with ``allowed``."""
     most = sum(own(pid) for pid in pids)
+    if peak is not None and most > peak[0]:
+        peak[0] = most
     if most <= allowed:
         return most
     shared = 0
@@ -163,18 +179,19 @@ def memory(pids, allowed, gone=None):
     return shared
 
 
-def looked(root, most, allowed, gone=None):
+def looked(root, most, allowed, gone=None, peak=None):
     """What the step has passed, or None: ("processes", allowed, seen) where its processes, each thread
     counted, are more than ``most``; ("memory", allowed, seen) in megabytes where they hold more than
     ``allowed`` bytes. 0 for a limit says that there is none. ``gone``: asked between two processes; where it
-    says so the look is left and has found nothing."""
+    says so the look is left and has found nothing. ``peak``: ``memory``'s, where the settings ask for the
+    record's ``most``."""
     found = processes(root, gone)
     if not found:
         return None
     if most and sum(found.values()) > most:
         return ("processes", most, sum(found.values()))
     if allowed:
-        held = memory(found, allowed, gone)
+        held = memory(found, allowed, gone, peak)
         if held > allowed:
             return ("memory", allowed // (KIB * KIB), held // (KIB * KIB))
     return None
@@ -326,14 +343,14 @@ def main(arguments):
             return True
 
     gone = ended if hasattr(os, "waitid") else None
-    limit, last = None, begun
+    limit, last, peak = None, begun, [0] if settings.get("most") == "1" else None
     while used["status"] is None and limit is None and not state["told"]:
         wait(max(0.0, last + every - time.monotonic()) if watching else None)
         reap()
         if watching and used["status"] is None and time.monotonic() - last >= every:
             # A look that is under way when the command ends is left (``gone``): the command's seconds end
             # with the command and not with the look.
-            last, limit = time.monotonic(), looked(me, most, allowed, gone)
+            last, limit = time.monotonic(), looked(me, most, allowed, gone, peak)
     left = 0
     if used["status"] is not None and not state["told"] and reap():
         # A child is left. Where a sandbox program started the command, that may be the program's own inner
@@ -344,7 +361,7 @@ def main(arguments):
         # The command has ended and processes of the step are left. Looked at once more: a program that was
         # refused a further process may have ended for that, and its processes are still there. Then those
         # that hold the step's output have their short while, as a check's descendants have.
-        limit = looked(me, most, allowed) if watching else None
+        limit = looked(me, most, allowed, None, peak) if watching else None
         until = time.monotonic() + grace
         while whole and limit is None and not state["told"]:
             # A run whose figures are asked for: its seconds end when its last process has ended, so every
@@ -354,7 +371,7 @@ def main(arguments):
             if not reap():
                 break
             if watching and time.monotonic() - last >= every:
-                last, limit = time.monotonic(), looked(me, most, allowed)
+                last, limit = time.monotonic(), looked(me, most, allowed, None, peak)
         while not whole and limit is None and not state["told"] and time.monotonic() < until and holding(me):
             wait(min(STEP, max(0.0, until - time.monotonic())))
             if not reap():
@@ -382,6 +399,8 @@ def main(arguments):
     elif status is not None:
         lines.append("signal %d" % os.WTERMSIG(status) if os.WIFSIGNALED(status) else "exit %d" % os.WEXITSTATUS(status))
         lines += ["wall %.6f" % used["wall"], "cpu %.6f" % used["cpu"], "rss %d" % used["rss"]]
+    if peak and peak[0]:
+        lines.append("most %d" % peak[0])
     if limit is not None:
         lines.append("limit %s %d %d" % limit)
     if left:

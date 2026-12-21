@@ -160,8 +160,10 @@ def layering(config):
     what its calls leave or what it does not answer for (strategies.advice.planned). So the layers
     are every controller job's, and only the layers: the wider concurrency defaults, repairs
     in groups and speculation stay the parallel mode's. None for a fixed job, whose one implement
-    call writes its scopes in sessions one after another."""
-    if strategy_of(config) != "controller":
+    call writes its scopes in sessions one after another. A product job (the strategy ``product``)
+    has them as a controller job has: its units of one layer are reduced at once, max_agents at a time, and
+    fewer where the memory holds fewer of its authors' renders (product_steps.authors_at_once)."""
+    if strategy_of(config) not in ("controller", "product"):
         return None
     return parallel_mode(config) or dict(LAYERS)
 
@@ -502,8 +504,15 @@ def _blocked(spec, state, params=None):
     """Why ``spec`` cannot run on ``state``, or None. A delivered job's sealed state changes only by
     an owner's authorization, so only queries and cancel_operation run on it, also a call that was
     chosen or queued before the delivery ended. With the ``params`` of a call: None also where the
-    tool's requirement blocks it and the tool waives that for this call (Tool.waived)."""
+    tool's requirement blocks it and the tool waives that for this call (Tool.waived).
+
+    First of all, a tool of a job of checks never runs in a product job, whatever its state
+    (product_contract.NOT_OF_PRODUCT: such a job has no checks to capture, design, run or compare)."""
     from . import ledger
+    from .. import product_contract
+    refused = product_contract.tool_refusal(state.config, spec.name)
+    if refused:
+        return refused
     if not set(spec.effects) <= CONCURRENT and ledger.head(state.progress)["delivered"]:
         return DELIVERED
     reason = spec.requires(state) if spec.requires else None
@@ -784,3 +793,6 @@ def _load():
     # tools, pair those that join the two jobs of a pair.
     from . import freeze, contract, authoring, workspaces, verify, decide, deliver, manage, history  # noqa: F401
     from . import pair  # noqa: F401
+    from . import product  # noqa: F401  (a product job's own steps of the freeze and of the verification)
+    from . import product_steps  # noqa: F401  (a product job's own rewrite steps: available to no other job)
+    from . import product_shared  # noqa: F401  (and its layer of repeated passages: the find and the settle)

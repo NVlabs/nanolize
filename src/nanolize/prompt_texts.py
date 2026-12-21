@@ -605,12 +605,14 @@ def search(word, everything=False, skills=None):
 
 
 def skills_directory():
-    """The skills beside this package where it runs from a checkout (the wheel does not carry them), or None."""
+    """The plugin skills beside this package where it runs from a checkout (src/skills; the wheel does not carry
+    them), or None."""
     from importlib.resources import files
     from pathlib import Path
 
     try:
-        found = Path(str(files(__package__))).resolve().parents[1] / "skills"
+        package = Path(str(files(__package__))).resolve()
     except (OSError, IndexError):
         return None
-    return found if found.is_dir() and (found.parent / "src").is_dir() else None
+    found = package.parent / "skills"
+    return found if package.parent.name == "src" and found.is_dir() else None

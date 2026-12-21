@@ -29,7 +29,7 @@ IGNORE_TERM = "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN
 JOB = ("-m", "nanolize.execution", "--worker", "/state/jobs/jobs/x/config.json")
 REVIEW = ("-m", "nanolize.execution_server", "--worker")
 PAGE = ("-m", "nanolize.run_dashboard", "--worker")
-MCP = ("-m", "nanolize", "plugin-serve", "--expected-version", "1.0")
+MCP = ("-m", "nanolize", "plugin-serve", "--expected-version", "1.1")
 INSTALLER = ("-m", "nanolize.test_environment", "--worker", "/runs/demo/test-env", "env-0123456789ab")
 
 

@@ -458,7 +458,7 @@ command measures and to the benchmark files a designer writes for its leaves.
 - **The project's own benchmark command** (a script of `package.json`, a file that tinybench,
   benchmark.js or vitest's `bench` runs) is a command claim of the manifest (`performance_commands`),
   with the benchmark's files as its `scripts`, and a claim of the project names it in its `"command"`:
-  [what a host writes](../skills/nanolize-run/references/owner-checks.md) has the fields. Its runs have
+  [what a host writes](../src/skills/nanolize-run/references/owner-checks.md) has the fields. Its runs have
   the project's install, as its checks have (the manifest's `dependency_directories`), in the trial
   before Submit too.
 - **A benchmark file is designed** for a leaf of JavaScript or TypeScript source where the command that

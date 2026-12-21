@@ -178,8 +178,8 @@ was not run, as well as before the pin moves to a new release, on each platform
 whose archive is listed: `python scripts/verify_codegraph_integration.py --output
 /path/to/new-directory` (with `--archive FILE` on a machine that does not reach
 the registry) builds the index of
-`examples/structure_index/project` with the real tool and must print `"status":
-"passed"`: the index equals the recorded one (`examples/structure_index/index.jsonl`),
+`docs/examples/structure_index/project` with the real tool and must print `"status":
+"passed"`: the index equals the recorded one (`docs/examples/structure_index/index.jsonl`),
 two builds are equal, the build with the tool's fallback parser is equal, the
 repository and the home directory are untouched, and a changed source file makes
 the stored index stale. To move the pin, then change `VERSION`, `EXTRACTION_VERSION` and
@@ -1347,16 +1347,16 @@ passing selected checks never proves full upstream equivalence.
 ## Examples
 
 ```bash
-python examples/run_understanding_demo.py
-python examples/run_understanding_delivery_demo.py
+python docs/examples/run_understanding_demo.py
+python docs/examples/run_understanding_delivery_demo.py
 ```
 
 These offline demos work on the small sample project in
-`examples/structure_index/project` and on the **recorded index** of that project,
-`examples/structure_index/index.jsonl`: the rows the pinned tool wrote for it,
+`docs/examples/structure_index/project` and on the **recorded index** of that project,
+`docs/examples/structure_index/index.jsonl`: the rows the pinned tool wrote for it,
 kept as text, one JSON object for each row. The demos load those rows into a
 database file and bind a reviewed manifest of the sample project to it
-(`examples/structure_index/capabilities.json`). They exercise the binding, scope
+(`docs/examples/structure_index/capabilities.json`). They exercise the binding, scope
 export, frozen comparisons and retained regression detection. The delivery demo
 also builds and installs a real minimal wheel and retains behavioral mismatches
 and installation failures as failures. They require no model, network, GPU or
@@ -1433,7 +1433,7 @@ change with a comparison in it:
    on which platforms the present pin was run), and start the manually started
    check of the pinned tool for Linux x86-64. The script
    builds the index of the sample project with the new bundle and compares it
-   with the recording, `examples/structure_index/index.jsonl`.
+   with the recording, `docs/examples/structure_index/index.jsonl`.
 3. With a new release the recording will differ. Record the index again, and read
    the difference before it is committed: the definitions and their lines, the
    top-level imports, and `resolvedBy`. A value the table of

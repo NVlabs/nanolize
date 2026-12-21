@@ -36,13 +36,16 @@ performance (scope `declared` and no claim): nothing can be measured there, so i
 what those of a job without the switch read, and its result says `not_declared`, which is
 neither passed nor a gap. The registry, the catalog and a call by hand still know the tool;
 called by hand it answers `disabled` on a job without the switch and `not_declared` on a job
-whose project declares nothing, and saves nothing in either. Two strategies choose among the
+whose project declares nothing, and saves nothing in either. Three strategies choose among the
 tools:
 
 - `controller` (`strategy="controller"`, the default for new jobs): a source-free agent chooses
   every call (see the controller loop).
 - `fixed` (`strategy="fixed"`, and every job saved without a strategy): plugin's pipeline order
   on the same tools, with options only it takes (see the fixed strategy).
+- `product` (no owner names it: the review sets it for a manifest that declares a `product`):
+  a fixed order on the product tools and the common ones, with no agent that chooses (see a
+  product job, below the table).
 
 | Stage (run page) | Tool | What it does |
 | --- | --- | --- |
@@ -54,6 +57,7 @@ tools:
 | | `seal_contract` | Checks the baseline (a controller job refuses one a comparison would not use now, and seals an unusable one and reports its problems), the authoring workspace, the verification bundle, the first checkpoint; a controller job's result lists the delivery-status caps (`caps`) |
 | | `save_contract(reason, notes, check_names, environment)` | A diagnostic contract: a subset of the requirements' checks with notes for the author; never fewer requirements for delivery |
 | | `request_revision(revision, wait)` | Propose appended checks or a replacement knowledge library; validated statically, saved, grants nothing; with `wait` a job its owner attends (`owner_attends: true`) pauses until the owner authorizes, any other job only records the request |
+| | `capture_product_reference` | Only in a product job (its manifest declares a `product`): renders every command of the block twice on the original, in two exports at different paths, the first render traced (its build steps with the command). Where the block declares a `space`, the values the job draws of it are rendered and sealed with them, as commands that nothing names. The job seals what it holds the film to (`acceptance`: what the block's `accept` asks, the mode, and why the mode is `exact` where `visual` was asked) and how two renders are compared: the match `visual` in the mode `visual`; otherwise two equal renders seal the match `exact`; two that differ are followed by a third, and the job seals `tolerance` with the original's own jitter. It writes the job's product contract (the references, the need set, the kind of node), the graph of the render's steps and the segments |
 | Rewrite | `run_agent(role, instructions, capabilities, issue_ids, scope, charge)` | One author call in the authoring workspace; it only writes drafts. Roles `implement`, `repair`, `optimize`, `reviewer` (whose report comes back as `review` in the result); `scope` names one of the context's `scopes` (its capabilities are the call's). For the length of the call the author is lent the original's files of the call's capabilities, of their declared dependencies and of their ancestors, read-only (a call that names none: of the whole selection); `charge="after"` is the fixed strategy's |
 | | `save_candidate(reason, restore_drafts)` | Integrates the drafts (protected files, import shadowing), commits and archives them as the next candidate; when integration refuses them, `restore_drafts` puts back the drafts from before the latest author call. In a controller job `unchanged` says whether the new candidate holds exactly the files of the code the job held before. An author's drafts that repeat the original beyond the owner's limits are refused first (`reproduces_original`; each file is sent back at most `max_rewrites` times, and only while an author call can follow; `original_overlap` in [graph-rewrite.md](graph-rewrite.md)) |
 | | `restore_candidate(candidate_id, reason, discard_drafts)` | A saved candidate's files as the drafts, saved as a new candidate |
@@ -63,15 +67,22 @@ tools:
 | | `compare_candidates(a, b)` | Two saved candidates' files: those only one has, those that differ (lines added and removed from a to b, or binary) and how many are identical; never their content (read-only) |
 | | `create_implementation_workspace(reason, candidate_id)` | An independent authoring workspace, empty or with a saved candidate's files |
 | | `run_workspace_agents(requests, max_parallel)` | Author calls in up to 20 workspaces at once, each request with its role and guidance or a `scope` (whose author is told that other scopes are written at the same time); each call's result carries `run_agent`'s fields |
-| | `run_parallel_agents(requests, group, base, reason, discard_drafts)` | A controller job's parallel group, only in its owner's parallel mode (`strategy.parallel`; blocked while it is off, but for the mainline's split of one layer of a first implementation): 2 to 20 author requests of one role (`implement`, `repair` or `optimize`, each with a `scope` or capabilities), each in a new workspace from `base`, at most `max_agents` at a time, as one author call (a `repair` group also one repair round); each workspace's changed drafts are saved as a candidate. `split` merges base's files and what the requests changed into one new current candidate (the earlier request keeps a shared path: `conflicts`, `rerun`; nothing is deleted: `deleted`), replacing the drafts (`discard_drafts`); `speculate` (at most `speculation` requests) keeps the versions side by side (`candidates`). Ends `done`, `partial`, `rejected` or `no_candidate` (see Parallel groups) |
+| | `run_parallel_agents(requests, group, base, reason, discard_drafts)` | A controller job's parallel group, only in its owner's parallel mode (`strategy.parallel`; blocked while it is off, but for the mainline's split of one layer of a first implementation): 2 to 20 author requests of one role (`implement`, `repair` or `optimize`, each with a `scope` or capabilities), each in a new workspace from `base`, at most `max_agents` at a time (fewer in a product job whose memory holds fewer of its authors' renders), as one author call (a `repair` group also one repair round); each workspace's changed drafts are saved as a candidate. `split` merges base's files and what the requests changed into one new current candidate (the earlier request keeps a shared path: `conflicts`, `rerun`; nothing is deleted: `deleted`), replacing the drafts (`discard_drafts`); `speculate` (at most `speculation` requests) keeps the versions side by side (`candidates`). Ends `done`, `partial`, `rejected` or `no_candidate` (see Parallel groups) |
 | | `get_workspace_status(workspace_id)` | Every workspace, whether a running batch holds it, and every call made in it (read-only) |
 | | `save_workspace_candidate(workspace_id, reason)` | A workspace's drafts as a candidate, without changing the current one |
 | | `import_draft` | Only in the main job of a pair (see Two jobs), once its contract is sealed and before any author call of its own: waits for the draft job's first implementation, checks it against what the draft job sealed, puts its files into this job's own workspace and saves them as an author's drafts are saved (measured against the original, integrated, committed: one author attempt of mode `initial`). Ends `imported`, `rejected` (the save refused the files: `rejected_paths` for what integration refused, `original_overlap` for drafts over the owner's limits; the drafts stay for an implement call) or `unavailable` (`why`: the draft job `failed`, was `cancelled`, is `paused`, `timed_out`, has `no_candidate` or does not match (`mismatch`); the job then writes the first implementation itself). One sealed transition, made once |
 | | `finish_draft` | Only in the draft job of a pair: seals its current candidate as what the main job imports (the first implementation of every scope; in parallel mode the candidate the job holds when it ends, see Two jobs) and ends the job as `draft_ready`; called again it only says what is sealed |
+| | `start_from_original(level)` | Only in a product job: lays the original's own files into the authoring workspace and saves them as the first candidate, without an author call. `level` says which files: `narrow` (what the renders of the freeze read), `wide` (also what a listed directory holds and what the plan's units own) or `all` (every tracked file); a later call names a higher level, for a job whose first candidate does not render the same product, and answers `unchanged` where that level holds no file more |
+| | `revert_product_changes(reason, files, unit, candidate_id)` | Only in a product job: puts files of the current candidate back to what an earlier candidate holds (a file that one does not hold is removed) and saves the result as a candidate, without an author call. `files` names the paths, and `unit` then says whose change they are; `unit` alone puts a unit's own files back; `candidate_id` names the earlier candidate, and without it that is the last one whose product was found identical, within the bounds or within tolerance. The result lists the paths that were put back (`files`); `unchanged` where none differs |
+| | `collect_product_coverage(skip)` | Only in a product job: renders the original once more by each command that is delivered (the tier `full`; where the product declares a `space`, by its probe too, a declared value of another size; never by a hidden value) with its compilers and its Python interpreter counting what ran, and keeps which functions and lines of the units' files ran in none of these renders (C, C++ and Python; a job with no such file is `skipped`). Each render has a time limit of its own: four times what the reference's render of the command took, the build's limits and twenty minutes, never more than the command's own limits and never past the job's time; inside it the command's run has what is left of that time, not the command's own limit, which was declared for a run that counts nothing. A hint for the authors and evidence of nothing: a command whose build or render fails with the counting, runs out of that time (`timed_out`) or leaves counts that cannot be read is left out and named (`left_out`), and of the files its recorded render read nothing is told (what only that command runs was counted by no render); where none gave counts there are no hints (`none`, with the reasons and one event). Neither fails the job. With `skip` (`no_time`: the time the job has left does not hold these renders beside the comparisons it still owes) nothing is rendered: `skipped` with that reason, and the event says it |
+| | `merge_identical_files(reason)` | Only in a product job: replaces each file of the current candidate that is a copy of another, byte for byte, by one line that includes the other, and saves the result as a candidate, without an author call. Only files the C preprocessor reads are merged, where the recorded render read the copy in build steps alone and what the copy includes is found from the kept file's place too. The result lists the copies that were replaced (`files`), the files they now include (`kept`), which file each replaced copy includes (`includes`: what the job counted of a copy when it rendered the original counts for that file too, so its author is told that code never ran only where it ran through none of its copies either) and the units that need another unit since (`ties`: the unit of a replaced copy is worked on after the unit of the file it includes); a copy whose merge would make units need each other in a ring stays as it is; `unchanged`, and no candidate, where there is none. The candidate is compared like any other |
+| | `find_repeated_passages(reason)` | Only in a product job: finds, without an author call, the passages of six lines or more that files of two or more units of the current candidate hold alike (white space and comments aside; in a Python, YAML or make file the indentation counts) and joins the files that share them into groups that share no file. `groups` lists each group: its id, its files, its units with the host first (the unit the group's one new file will count for), `file` (the path of that new file), `repeated` (the characters of its passages) and `saves` (what one copy of each would save at most); a group that would save less than 400 characters is left out. An author call with `passages` set to a group's id (`run_agent`, a request of `run_parallel_agents`) then moves the group's repetition into the new file: it may change the group's files and add that one file, and nothing else (`product_outside_passages`), and what it hands in is measured by the group. `none`, and nothing kept, where the units repeat nothing; no candidate is made |
+| | `settle_repeated_passages(reason)` | Only in a product job: ends the layer of repeated passages, without an author call: every save after it is measured by unit again. `kept` lists the groups whose files the current candidate holds changed, `unchanged` those it holds as they were found; `base` says what each unit of a kept group holds now, which it may hold from here on where that is more than the original's (the host holds the shared file); `ties` names, for each kept group, its other units as needing the host (they are worked on after it); `tokens` counts the groups' files with their new files before and after, `group_tokens` each group's. No candidate is made |
 | Verify & repair | `run_checks(check_names, stop_at_first_failure, timing)` | The checks it names as they are (`check-N`, `candidate-check-N`); without names a controller job's runs the owner's delivery checks (`not_run`, `not_configured`, without any), a fixed job's every retained behavior check and delivery check; every one runs, whatever fails, unless `stop_at_first_failure` ends the run at the first delivery check that does not pass (`stopped_at`); `timing` adds each one's duration |
 | | `compare_behavior(check_names)` | One comparison with the original baseline: every retained check, or the named ones (targeted); blocked while the contract in force owes a freeze step. A controller job's result names the checks it left unverified (`unverified`), the capabilities a full comparison left unverified when nothing else keeps it from passing, and why (`unverified_capabilities`, `unverified_causes`), the size it measured (`size`) and whether a screen found nothing to repair (`cleared`). In a job with performance acceptance on the comparison also runs the contract's count checks, which are no behavior checks and fail no comparison; a controller job's result says how many there are and which did not pass (`count_checks`: `total`, `failed`, `failed_total`, `failed_capabilities`, `not_established`) |
 | | `check_installation` | Fresh-environment build, install and smoke checks (`not_configured` without installation checks) |
 | | `compare_performance` | Only in a job with performance acceptance on whose project declares performance (`disabled` in a job without the option, `not_declared` where the project declares none; nothing is measured or saved in either): the behavior-accepted current candidate measured against the original on the frozen performance benchmarks, both in one batch on one machine; before behavior acceptance it records why not and nothing runs, and where the job froze nothing to measure against it says that instead, whatever the candidate's evidence shows (`no_criteria`, or `not_evaluated` with `no_contract`, `design_not_run` or `contract_not_readable`: never `behavior_acceptance_pending`, which is said only while a frozen criterion waits for the acceptance). It runs no count test: what those showed is read from the full behavior comparison of the same code. Its outcome is `passed`, `failed`, `inconclusive`, `no_criteria` (the contract has no criterion) or `not_evaluated` with the reason; in a job that measures what the project itself declares the result also lists the claims by id with how each ended (`claims`) A job whose manifest declares the project's own benchmark commands (`performance_commands`) measures those too, the original and the candidate in turns (`commands`: each number with how it ended and how much worse the candidate is; the two medians are in the owner's record and on the run page), and measures them alone for a candidate whose full comparison showed no failure and left gaps: the result then says `behavior: not_fully_verified` and is information (its outcome is `inconclusive` whatever the numbers showed: no acceptance, no repair, and a gap that is not closable, so it holds no delivery back), stands for that code while the gaps do, and is no comparison of the candidate once it is accepted. A command whose program is built (`build`) is built on both sides in the batch before it runs, the original twice; the result's `commands` rows say how each side's build ended (`builds`: `built`, `failed`, `timed_out`, `not_started`, `over_limit`, with the seconds; `products_removed` where the candidate held products of the original's build), which capabilities the claim names and on how many processors it ran, and for each number what the original's two builds differed by (`noise_percent`) and what the candidate was allowed with it (`allowed_percent`, `widened`). A criterion ends `error` with `build_failed` where the benchmark program did not build on the candidate: nothing was timed, it counts as a failed criterion, and a performance repair's author is told the lines of its own files that the compiler named and how many names the linker missed. It ends `error` with `over_limit` where the candidate's run was ended because its processes became too many or held too much memory; `inconclusive` with `original_build_failed` where the original did not build in that batch. A designed benchmark of a compiled language whose build gave no program on the candidate ends `error` as well, and the `error_type` of its entry under `failed` says why: `build_failed`, `build_timed_out`, or `toolchain_unavailable` where the programs that build it were not there where the measurement ran. |
+| | `compare_product(tier, commands, hidden)` | Only in a product job: renders the current candidate, each command in a fresh export of its own (the commands of the tier, `probe` or `full`, or the named ones; at `full` without names also the hidden values of a job whose block declares a `space`), and compares each output with its reference; saves a `product` observation, which acceptance reads. With `hidden` false the hidden values are left out: what the order asks while its work goes on, so that no candidate is rendered at a drawn value before its authors are called again; such a comparison decides no delivery |
 | | `run_benchmark(check_names)` | The named checks, run as `run_checks` runs them, with each one's duration and the limits of such a number |
 | | `audit_coverage` | The coverage audit of the original requirements (static) |
 | | `measure_code` | The worktree's size against the original and the target, and its structure |
@@ -117,6 +128,96 @@ also in the context), `evaluate_acceptance` (the context's `acceptance`, with `n
 them out, and an answer that calls one is invalid for that call, with where the same is now. The
 registry, `job-call`, MCP `job_operation(call)`, the fixed strategy, the advice and the run page keep
 every tool: the owner calls each of them as before, and the run page shows those calls.
+
+**A product job** (its manifest declares a `product`: [product mode](product-mode.md)) has eight
+tools of its own, which no other job is offered: `capture_product_reference`,
+`start_from_original`, `collect_product_coverage`, `merge_identical_files`, `find_repeated_passages`,
+`settle_repeated_passages`, `compare_product` and `revert_product_changes`. Its strategy calls them
+and the common tools in one order, a program replayed against the job's journal (the next step
+is the first step of it that the journal does not hold, so a resumed job has exactly one):
+
+1. The freeze: `create_workspace`, `capture_product_reference`, `seal_contract`. A capture that
+   leaves no reference ends the job.
+2. The first candidate: `start_from_original` at the level `narrow`, then a `compare_product`
+   of every tier the product declares, the probe and the `full` commands. This step is never
+   skipped. Where a command of the first candidate differs, does not build or fails, the next
+   level is laid and compared, `wide` and then `all` (a level that holds no file more is passed
+   over). A first candidate that still differs with every tracked file ends the job: no author
+   was called, and the job says that this is no candidate's fault. Where the trace of the recorded
+   render says that it used io_uring, a mount or a chroot, the level after the first is every
+   tracked file at once. Then, once, `collect_product_coverage`: the original rendered once more by
+   each delivered command (with a declared `space` by the probe too, never by a hidden value) with
+   its compilers and its Python interpreter counting what ran, each render within a time limit of
+   its own. It can only add a hint: the authors are told which functions of their unit did not run,
+   as a hint that the film decides; a render that fails with the counting or runs out of its time
+   leaves no hint and never fails the job. Where the time left does not hold its limits beside the
+   comparisons the order owes after it, the step is asked to render nothing and to say so (`skip`:
+   `no_time`; it answers `skipped`). A step that was refused, or that did not end (its worker died in
+   it, it was stopped, it raised), is never taken a second time: the job goes on without the hint.
+   Then, once, `merge_identical_files`: each file that is another's copy,
+   byte for byte, becomes one line that includes the other (files the C preprocessor reads, which
+   only build steps read). The result is compared by the probe like any change; where the
+   product differs, the copies that can stay merged are found by halving, with a
+   `revert_product_changes` and a comparison for each trial, and the others are put back. The unit
+   of a copy that stays merged is worked on after the unit of the file it now includes.
+3. The passages that files of several units repeat, before any unit's author: `find_repeated_passages`
+   names the groups of files that share them, and each group has one author call (`run_agent` or a
+   request of `run_parallel_agents` with `passages`, the group's id; twenty groups at a time at
+   most), which moves the group's repetition into one new file that counts for one unit of the
+   group, its host. What the groups' authors left is compared by the probe once; where the product
+   differs, the groups are taken one at a time like the units of a layer: a group whose change
+   alone alters the product gets its author again, twice at most, and is put back when that does
+   not help. In a job with a probe, what stayed is then compared by the delivered commands once,
+   before any unit is worked on: a group that alters a delivered size is put back there without
+   a repair (the groups one at a time where it differs), while no unit's reduction stands on it.
+   Then `settle_repeated_passages`, whatever stayed: a kept group's other units are
+   worked on after its host. A job whose units repeat nothing takes the find alone. The two tools
+   take one find and one settle a first candidate, whoever asks: the order goes by the find and
+   the settle the journal holds, and asks nothing of a settled layer again.
+4. The units, layer by layer of their dependencies, one author call a unit (`run_agent` and
+   `save_candidate` for one unit, `run_parallel_agents` for a layer of several), then one
+   `compare_product` of the probe on the merged candidate. Where that differs, the layer's units
+   are taken one at a time on top of the last candidate that rendered the product
+   (`revert_product_changes`, then a comparison for each): a unit whose change alone alters the
+   product gets its author again, twice at most, and `revert_product_changes` puts its change
+   back when that does not help. The other units keep their reductions.
+5. A `compare_product` of the `full` commands on what is left; a unit, or a group of repeated
+   passages, that alters a delivered size is put back without a repair. Then `deliver`. What that
+   stage left was compared by the `full` commands alone, and the delivery asks for the probe's
+   comparison of it: where the probe differs there, the newest change that is left is put back
+   first (`revert_product_changes`, no repair), and so on until the probe and the `full` commands
+   hold on the same files: one comparison of the probe a round, at most as many rounds as changes
+   were left, at worst the first candidate's files. (A group's
+   change is taken alone as its layer left it, and each unit's change on top: what a unit's author
+   made of a group's file afterwards is the unit's.)
+
+Where the job's checks run on a scheduler, each command of each render is a batch of its own, and
+the batches of one sending go out one after another. A `check_executor` that says
+`"render_batches": N` (an integer from 2 to 64) lets N batches of a sending be outstanding at
+once, queued or running: of each render of the capture, of a comparison, and of the renders of
+`collect_product_coverage` together. The results are those of one after another
+([where the commands run](product-mode.md#where-the-commands-run)), and `prepare_product` takes
+the same key in its `executor`.
+
+Every verdict is a whole render of the candidate in a fresh export: a check of one unit's
+segments alone is not in this version. A comparison is a verdict on the files it rendered,
+whichever candidate held them, and before a step the order brings the job back to the files the
+step is for, so a step by hand or a worker that died between two steps leaves one next step.
+A comparison that says nothing of the candidate (`not_compared`, or a render that failed for the node, the verifier's tools, the sandbox or the decoder) is taken again, twice at most in a session; then the job waits for its owner (`paused`, `waits_for` `product_paused`) with every candidate and comparison kept, and a resume takes the comparison again.
+So does a step that is refused twice where it stands, and a step the order would take a second
+time in one session though nothing changed. Before a comparison is asked the clock is looked at:
+where the time left does not hold it, the last candidate known to render the product is compared
+at the delivered size and delivered, else the newest one of which every tier is on record. Such a job never delivers a candidate on
+which a declared command is none of `identical`, `within_bounds` and `within_tolerance`, so its own order never
+ends as `delivered_with_failures`: at worst it delivers the first candidate.
+It asks for the delivery with `require` `succeeded`, and only once every declared tier's comparison that the delivery itself reads found the product on the files the job holds. `deliver` itself
+refuses, blocked and with the gaps, while a declared command differs or has no comparison on
+the delivered content, unless `require` is explicitly `any`: only the job's owner gives that
+word, by hand, and such a delivery is `delivered_with_failures` or `completed_with_gaps`, never
+`succeeded`. A resume with `deliver=True` changes nothing of the order. The tools of the ordinary freeze
+and verification that have no meaning there (`capture_baseline`, `design_leaf_tests`,
+`settle_untested`, `run_checks`, `compare_behavior`, `check_installation`,
+`compare_performance`) are not called by it and answer `blocked` on such a job.
 
 **Queries** are the tools whose only effect is `read_state`: `get_run_state`,
 `get_operation_status`, `get_operation_history`, `get_feedback_history`, `get_knowledge`,
@@ -506,12 +607,15 @@ head's `records` until a journal line names it. Rejected output makes no candida
   `speculation` requests (so `speculation: 1` allows none); `base` is a saved candidate, null for
   the current one (no file before the first). All of it is refused before anything is spent. Each
   request gets a new workspace from `base` (its record names the group: `{"operation", "kind",
-  "request"}`), its feedback as `run_workspace_agents` prepares it (a split's request for a scope
+  "request"}`, and `at_once` where memory made a product job's group narrower), its feedback as `run_workspace_agents` prepares it (a split's request for a scope
   with `scope_brief.concurrent`, and a first draft's also with `scope_brief.concurrent_layers`
   where the split's scopes lie in more than one layer, which a layer of the mainline's first
   implementation never does and a group of its parallel mode does wherever it holds more than
   one layer (`advice._waves`); a speculating group's without either) and its author; at most
-  `max_agents` sessions run at once and the rest wait (`workspaces._batch`'s pool). The group is
+  `max_agents` sessions run at once and the rest wait (`workspaces._batch`'s pool); in a product
+  job, whose authors each render the product on the job's machine, no more than the renders its
+  memory holds less one (`product_steps.authors_at_once`, [product-mode.md](product-mode.md):
+  the group's event then has the code `product_authors_narrowed`). The group is
   one author call: one author attempt (an `optimize` group also one optimization attempt, a
   `repair` group one repair round and one behavior repair of the owner's limit, or one
   performance repair where that is its mode in a job with performance acceptance on, however
@@ -546,7 +650,8 @@ head's `records` until a journal line names it. Rejected output makes no candida
   path; what was saved is merged or kept), `rejected` (the save of the split's candidate was refused:
   the worktree stays on the candidate it held and the merged drafts stay) or `no_candidate`
   (nothing was saved, or a file and a directory of one name would meet); `group`, `base`, `role`,
-  `mode`, `counted: false` for a group given back, and `requests`, each with its number (`request`,
+  `mode`, `counted: false` for a group given back, `memory` where memory made a product job's
+  group narrower (`at_once` and the numbers that width comes from), and `requests`, each with its number (`request`,
   from 1), `scope`, `run_workspace_agents`' call fields (`status`, `workspace_id`, `exit_code`,
   `changes`, a rejection's `reason` and `codes`, ...), `candidate_id` and `not_saved`. A split adds
   `candidate_id`, `conflicts` (`path`, `kept`, `dropped`, by request numbers), `rerun` (the
@@ -1743,6 +1848,29 @@ failure, the others are missing evidence:
 | --- | --- |
 | `current_full_behavior_comparison_missing_or_failed`, `original_retained_checks_not_passed`, `owner_delivery_checks_not_passed`, `installation_not_passed`, `unstable_observations` | both |
 | `candidate_preparation_not_passed`, `original_coverage_incomplete`, `behavior_obligations_incomplete`, `original_checks_not_verified`, `performance_not_preserved`, `performance_not_measured`, `code_size_not_measured`, `unresolved_unknowns`, `candidate_not_selected` | delivery |
+| `product_not_identical`, `product_not_compared` | both, in a product job alone |
+
+A product job (its manifest declares a `product`) is judged by its product and by nothing
+else, so of the gaps above only `unstable_observations` (a `full` command has, on the same code,
+a comparison that holds the product and one that does not: no failure by itself, and the newest
+still decides) and, in the delivery profile, `code_size_not_measured`, `unresolved_unknowns` and
+`candidate_not_selected` arise for it, and `code_size_not_measured` is no failure there
+(`acceptance.PRODUCT_GAPS`). Its own two: `product_not_identical`, a failure, when a declared command
+is `different`, `not_built` or `failed` on the current code, or `within_tolerance` or
+`within_bounds` under a sealed match that is not theirs; and `product_not_compared`, missing
+evidence, when a declared command has
+no comparison on the current code. Every declared command decides: the probe, the `full`
+commands and the hidden ones a job's contract holds. Each is judged by the newest comparison
+that rendered it, among all `product` observations of the current code whose match is the
+sealed one; a comparison that could not be made (`not_compared`), and one whose status the code
+does not know, is no comparison. `behavior` reads the product alone. A delivery is `succeeded`
+when every declared command is `identical`, `within_tolerance` under the match `tolerance` or
+`within_bounds` under the match `visual`;
+`delivered_with_failures` with `product_not_identical`; `completed_with_gaps` with
+`product_not_compared`, with `unstable_observations` or without a measured size. `deliver` is
+refused while a declared command differs or has no comparison on the current code, unless
+`require` is explicitly `any`; with the other gaps it delivers as before. A product job has no
+size target: its result has no `budget_status`, and its `size_target_policy` is `none`.
 
 `behavior` passes exactly when plugin's behavior acceptance (`rewrite_stages.checks_accepted`)
 holds and nothing is unstable; `delivery` when plugin's delivery would report `succeeded`, the

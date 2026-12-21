@@ -2,8 +2,8 @@
   "mcpServers": {
     "nanolize": {
       "command": "nanolize",
-      "args": ["plugin-serve", "--expected-version", "1.0"],
-      "env_vars": ["SLURM_CONF", "SLURM_CONF_SERVER"],
+      "args": ["plugin-serve", "--expected-version", "1.1"],
+      "env_vars": ["SLURM_CONF", "SLURM_CONF_SERVER", "NANOLIZE_FFMPEG", "NANOLIZE_FFPROBE"],
       "startup_timeout_sec": 30
     }
   }

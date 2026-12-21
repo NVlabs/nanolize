@@ -311,7 +311,7 @@ class RemovedTests(unittest.TestCase):
 
     def test_the_owners_page_and_the_document_say_what_such_a_candidates_author_is_told(self):
         root = Path(__file__).resolve().parents[1]
-        page = " ".join((root / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
+        page = " ".join((root / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
         for words in ("A candidate that cheats nothing can lose a file to either rule",
                       "a criterion of the claim that does not pass tells that author which of its own files went and why "
                       "(`removed_before_build` in the finding, each with `at_a_path_the_build_creates` or `compiled_file`",

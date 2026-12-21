@@ -321,7 +321,7 @@ class TrialCallTextTests(unittest.TestCase):
         read = lambda name: " ".join((root / name).read_text(encoding="utf-8").split())
         self.assertEqual(check_trial.WAIT_SECONDS, 100)  # the "about 100 seconds" of the texts
         self.assertLessEqual({"wait_seconds", "trial_id"}, check_trial.SETTINGS)
-        step = read("skills/nanolize-run/SKILL.md")
+        step = read("src/skills/nanolize-run/SKILL.md")
         for said in ("A call the trial outlives returns after about 100 seconds with `status: running`, the trial's `trial_id`",
                      'Make the same call again with `"trial_id": <that id>` added to the trial object until its `status` is '
                      "no longer `running`: such a call reads on and sends nothing again.",
@@ -330,8 +330,8 @@ class TrialCallTextTests(unittest.TestCase):
                      "`status: interrupted` means that the trial's worker ended without a record: make a new trial."):
             self.assertIn(said, step)
         self.assertIn("A call answers within about 100 seconds: `status: running` with a `trial_id` means that the trial "
-                      "goes on in a worker of its own", read("skills/nanolize/SKILL.md"))
-        page = read("skills/nanolize-run/references/events-and-results.md")
+                      "goes on in a worker of its own", read("src/skills/nanolize/SKILL.md"))
+        page = read("src/skills/nanolize-run/references/events-and-results.md")
         for said in ("the call waits `wait_seconds` for it (a key of the trial object: 100 by default, `0` until the trial "
                      "has ended)", "answers that trial, with `sent: false`: no second batch goes out",
                      "with `reason`: `" + check_trial.STOPPED + "` (it was asked to end: `nanolize stop`) or `"

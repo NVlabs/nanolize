@@ -984,6 +984,35 @@ def extract(spec, stdout, stderr=""):
     return _figure(found) if isinstance(found, (int, float)) else None
 
 
+def started(tree, command, made, limit=None, side=None, taken=None, gate="performance"):
+    """The process of one run of ``command`` in ``tree`` as the check ``made``, for at most ``limit``
+    seconds (None: the check's own limit): (its result as verification._run_process gives it, the
+    processors it was confined to or None). What a run of a command claim (_run) and a render of a
+    product command (product_runs) have in common, so that the one is started as the other is:
+    the placeholders of its argv replaced (``stated``), on the processors ``command`` declares
+    (``cpus``: those ``taken`` holds, else ``confined``), as a step under limits (``limits`` of
+    ``command``, see the module), with the cache side ``side`` where the check declares caches,
+    and once more where a stopping signal ended it in a job of a local pair
+    (check_executor.twice_if_stopped, which keeps such a run under ``gate``). ``command`` is read
+    for ``cpus`` and ``limits`` alone."""
+    from . import check_executor, check_sandbox
+    made = {**made, **({"timeout": max(1.0, min(made["timeout"], limit))} if limit is not None else {}),
+            **({check_sandbox.SIDE: side} if side and made.get("caches") else {})}
+    if any(_PLACEHOLDER.search(argument) for argument in made["argv"]):  # {env:NAME}, {cpus}: as the process is started
+        made["argv"] = stated(made["argv"], made.get("env") or {}, cores(command.get("cpus")))
+    # A claim that declares processors: this run's process is started on those, and stays there (verification._run_process).
+    held = (taken["cpus"] if taken else confined(command["cpus"])) if command.get("cpus") else None
+    if held:
+        made["_cpus"] = held
+    made = core.limited(made, **(command.get("limits") or {}))  # a run is a step under limits (see the module)
+    # A declared command's run that ended as a stopping signal ends one, in a job of a local pair, is started
+    # once more before any number is read from it (check_executor.twice_if_stopped).
+    result = check_executor.twice_if_stopped(
+        made, lambda again: core._run_process(Path(tree), again, output_limit=MAX_OUTPUT_BYTES, stop_on_overflow=False),
+        gate=gate)
+    return result, held
+
+
 def _run(tree, command, made, limit=None, side=None, taken=None):
     """One run of ``command`` in ``tree`` as the check ``made``, for at most ``limit`` seconds
     (None: the check's own limit): {"status" (the check's: passed, failed, timed_out,
@@ -1005,24 +1034,9 @@ def _run(tree, command, made, limit=None, side=None, taken=None):
     process's output is kept from its beginning, so what the patterns would find is an earlier
     line (a progress figure in the place of the result, on which a criterion was frozen), and a
     chatty error stream alone cuts the result off. Every number of such a run is missing."""
-    from . import check_sandbox
-    made = {**made, **({"timeout": max(1.0, min(made["timeout"], limit))} if limit is not None else {}),
-            **({check_sandbox.SIDE: side} if side and made.get("caches") else {})}
-    if any(_PLACEHOLDER.search(argument) for argument in made["argv"]):  # {env:NAME}, {cpus}: as the process is started
-        made["argv"] = stated(made["argv"], made.get("env") or {}, cores(command.get("cpus")))
-    # A claim that declares processors: this run's process is started on those, and stays there (verification._run_process).
-    held = (taken["cpus"] if taken else confined(command["cpus"])) if command.get("cpus") else None
-    if held:
-        made["_cpus"] = held
-    made = core.limited(made, **(command.get("limits") or {}))  # a run is a step under limits (see the module)
     if any("measured" in spec for spec in specs(command)):
-        made["_usage"] = True  # a number of the claim is one the verifier measures of the run's process itself
-    from . import check_executor
-    # A declared command's run that ended as a stopping signal ends one, in a job of a local pair, is started
-    # once more before any number is read from it (check_executor.twice_if_stopped).
-    result = check_executor.twice_if_stopped(
-        made, lambda again: core._run_process(Path(tree), again, output_limit=MAX_OUTPUT_BYTES, stop_on_overflow=False),
-        gate="performance")
+        made = {**made, "_usage": True}  # a number of the claim is one the verifier measures of the run's process itself
+    result, held = started(tree, command, made, limit, side, taken)
     passed = result["status"] == "passed"
     met = bool(held and taken and contended(taken))  # another measurement ran on its processors too: looked at now
     stdout, stderr = result.get("stdout", ""), result.get("stderr", "")
@@ -1222,7 +1236,7 @@ def author_removed(entry, own):
     return {"files": told, "more": max(0, count - len(told)) if type(count) is int else 0}
 
 
-def _built(tree, item, name, side, deadline, done):
+def _built(tree, item, name, side, deadline, done, gate="performance"):
     """The build of the claim ``item`` (``asked``'s) in ``tree``, the tree of the side ``name``:
     its steps in order until one does not pass, by ``deadline`` (monotonic). {"status": "built",
     "seconds": what the steps took together, "steps": [{"status", "exit_code", "seconds"}]}, or
@@ -1238,7 +1252,13 @@ def _built(tree, item, name, side, deadline, done):
     (``stated``; a preparation recipe's ``{worktree}`` is the tree) and with its own time limit:
     no run's ``timeout`` counts for it. ``done`` keeps what a tree's build showed, by the side
     and the steps: two claims of a batch with the same steps are built once in a tree, and a
-    build that did not pass is not started again for the second."""
+    build that did not pass is not started again for the second. ``gate``: under which a second
+    run of a step after a stopping signal is kept (check_executor.twice_if_stopped).
+
+    Which of the two ended a step that ran out of time is decided by which was the smaller when
+    the step was started: its own limit, or what the batch had left. (It was decided by a clock
+    read after the step's own temporary files were removed, which takes as long as the step made
+    files: a step that its own limit ended was then the batch's.)"""
     from . import check_executor, check_sandbox
     key = (name, *_build_key(item))  # the same commands in the same tree are one build
     if key in done:
@@ -1263,14 +1283,14 @@ def _built(tree, item, name, side, deadline, done):
         made = core.limited(made, **(item.get("limits") or {}))  # a build step is a step under limits (see the module)
         result = check_executor.twice_if_stopped(
             made, lambda again: core._run_process(Path(tree), again, output_limit=MAX_BUILD_OUTPUT_BYTES,
-                                                  stop_on_overflow=False), gate="performance")
+                                                  stop_on_overflow=False), gate=gate)
         took = result.get("duration_seconds")
         took = round(took, 3) if isinstance(took, (int, float)) else 0.0
         record["seconds"] = round(record["seconds"] + took, 3)
         record["steps"].append({"status": result["status"], "exit_code": result.get("exit_code"), "seconds": took})
         if result["status"] == "passed":
             continue
-        if result["status"] == "timed_out" and deadline - time.monotonic() <= 0:
+        if result["status"] == "timed_out" and left < step["timeout"]:
             return {"reason": "budget_exhausted"}  # the batch's time ended in it: the step's own limit did not
         stdout, stderr = result.get("stdout", ""), result.get("stderr", "")
         # Of a step that printed more than is read: the start that was kept, and the end, where a build that
@@ -1348,6 +1368,23 @@ def _without(tree, products, named=None):
         if named is not None and len(named) < MAX_REMOVED_LISTED and len(name) <= MAX_REMOVED_PATH:
             named.append(name)
     return removed
+
+
+def taken_out(removals, files):
+    """What a build's record says of the files that were taken out of a candidate's tree before it:
+    {"products_removed": how many, "products_removed_kinds": {kind: how many},
+    "products_removed_files": the first MAX_REMOVED_LISTED of ``files``}, or {} where nothing
+    went. ``removals``: what each removal counted ({kind: how many} or None: _swept, _without);
+    ``files``: [{"path", "reason"}] of what went, the ones to name first at its start."""
+    kinds = {}
+    for removed in removals:
+        for kind, count in (removed or {}).items():
+            kinds[kind] = kinds.get(kind, 0) + count
+    if not kinds:
+        return {}
+    files = list(files)[:MAX_REMOVED_LISTED]
+    return {"products_removed": sum(kinds.values()), "products_removed_kinds": kinds,
+            **({"products_removed_files": files} if files else {})}
 
 
 # What a file's first bytes say it is, where it is a compiled product. The numbers by which a Mach-O file
@@ -1977,14 +2014,8 @@ def _runs(trees, item, sides, deadline, built=None):
                 and _left_nothing(item, built[("products", *key)]):
             builds[name] = {**builds[name], "left_nothing": True}
         if name == "candidate":
-            kinds = {}
-            for removed in (built.get(("swept",)), built.get(("removed", *key))):
-                for kind, count in (removed or {}).items():
-                    kinds[kind] = kinds.get(kind, 0) + count
-            if kinds:
-                files = [*(built.get(("named", *key)) or ()), *(built.get(("named",)) or ())][:MAX_REMOVED_LISTED]
-                builds[name] = {**builds[name], "products_removed": sum(kinds.values()), "products_removed_kinds": kinds,
-                                **({"products_removed_files": files} if files else {})}
+            builds[name] = {**builds[name], **taken_out((built.get(("swept",)), built.get(("removed", *key))),
+                                                        [*(built.get(("named", *key)) or ()), *(built.get(("named",)) or ())])}
         if builds[name]["status"] != "built" and not apart:
             return {"reason": None, "runs": runs, "builds": builds}
     order = [name for name in order if name not in builds or builds[name]["status"] == "built"]

@@ -130,7 +130,25 @@ REJECTIONS = {
     "invalid_configuration": lambda: prompts.text("shared.rejection.invalid_configuration"),
     "unseparable_test_runner_settings": lambda: prompts.text("shared.rejection.unseparable_test_runner_settings"),
     "unrestorable_test_runner_settings": lambda: prompts.text("shared.rejection.unrestorable_test_runner_settings"),
+    # The three refusals of a product job alone (integrate's ``product``; product_drafts says what each holds and
+    # why): a draft that changes or removes a file of another unit than the call's, a file that is not text and
+    # not the original's, and a text file that is mostly literal data and holds more of it than the original's.
+    "product_other_unit": lambda: prompts.text("shared.rejection.product_other_unit"),
+    "product_binary_file": lambda: prompts.text("shared.rejection.product_binary_file"),
+    "product_embedded_data": lambda: prompts.text("shared.rejection.product_embedded_data"),
+    # And the one of a unit's files together: they hold more information than the same unit's files in the
+    # original (the compressed size of the files; the paths of this category are units, each with its figures).
+    "product_unit_grew": lambda: prompts.render("shared.rejection.product_unit_grew",
+                                                allowance=format(_unit_allowance(), ",")),
+    # And of the one call that is for files of several units, the group of a product job's repeated passages: a
+    # path that is none of the group's and not the one new file the job named.
+    "product_outside_passages": lambda: prompts.text("shared.rejection.product_outside_passages"),
 }
+
+
+def _unit_allowance():
+    from . import product_drafts
+    return product_drafts.ALLOWANCE
 
 
 def rejection_words(category):
@@ -397,6 +415,8 @@ def contract(plan):
 
     if plan.get("protected_files"):
         raise ValueError("Rewrite graph has unmapped production source; map every source file to reviewed capabilities before execution")
+    if product_plan(plan):
+        return _product_contract(plan)  # a product job's contract: its product, its units and its own rules
     from .graph_contract import enabled as graph_contract
 
     kept, removed = set(plan["selection"]["kept"]), plan["selection"]["removed"]
@@ -465,6 +485,92 @@ def contract(plan):
         ],
         "instructions": wording["instructions"],
         "limitations": wording["limitations"],
+    }
+
+
+def product_plan(plan):
+    """Whether ``plan`` is a product job's: its manifest declares a product (the block ``product``:
+    render commands and the files they write), which is then the job's contract."""
+    from . import product_contract
+    return product_contract.enabled(plan.get("manifest"))
+
+
+def product_instructions(accept="exact"):
+    """What a product job's contract states as its instructions: what stays as it is in code whose
+    values reach the product, what a hand-in is refused for, and what an author leaves alone. The
+    author's prompt holds the same three texts (author_prompt).
+    ``accept``: what the product's block asks a candidate's film to be held to
+    (product_contract.asked). A block that asks for an exact comparison gets one, and its contract
+    states what stays as it is under one, as every product contract did. Any other block asks to be
+    compared by the pictures its encoder reads, and whether its job does so is settled at the
+    freeze, after the contract is written (the workspace is the freeze's first step): the first
+    text of such a contract says that, where to read which it is (feedback.product.match) and that
+    the prompt of each call states the rules of the job's own (author.product.fidelity.settled).
+    A contract never states the rules of a comparison its job may not make."""
+    return [prompts.text("author.product.fidelity" if accept == "exact" else "author.product.fidelity.settled"),
+            prompts.text("author.product.rules"), prompts.text("author.product.conduct")]
+
+
+SPACE_STATED = ("argv", "outputs", "range", "values")  # of a block's parameter space, what a product contract states
+
+
+def _product_contract(plan):
+    """The contract of a product job (contract): the product as the manifest declares it (its
+    commands, their outputs, the shared build steps and the environment: nothing of it is a test
+    that an author must not see), the units of the code with their files, the files the job keeps
+    as the original's, and the instructions of such a job. It is a function of the plan, as every
+    contract is; what a job learns of its product at the freeze (the recorded commands of a unit,
+    its segments) reaches a call in its feedback. No rewrite policy, no behavior obligation and no
+    word of lent files: a product job's author reduces the original's code in place, builds it and
+    runs it, and the "write your own implementation" rules are no rules of such a job.
+    Never a reference digest, a fingerprint or a media file.
+
+    Where the block declares a parameter space, the contract states it as the block does
+    (product.space: the command with ``{value}``, the files it writes, and the range or the list
+    of the values it allows): it is the project's own documentation, and an author has to know
+    that the product is compared at other values than the declared commands' (author_prompt,
+    ``space``). Which values the job drew is the job's secret and is in no contract."""
+    from . import product_contract
+    from .capabilities import carried_paths
+    from .knowledge import compile_knowledge
+
+    kept, block = set(plan["selection"]["kept"]), plan["manifest"]["product"]
+    files = {node["id"]: sorted(node.get("files") or ()) for node in plan.get("capabilities") or ()
+             if node.get("id") in kept}
+    nodes = [{"id": node["id"], "label": _semantic_text(node["label"], plan),
+              "description": _semantic_text(node.get("description", ""), plan),
+              "parent": node.get("parent"), "depends_on": list(node.get("depends_on", [])), "required": True}
+             for node in plan["manifest"]["capabilities"] if node["id"] in kept]
+    package = compile_knowledge(plan)
+    if package.get("blocking_issues"):
+        raise ValueError("Selected knowledge needs explicit scope adaptation: "
+                         + ", ".join(issue["code"] for issue in package["blocking_issues"]))
+    carried = carried_paths(plan)
+    return {
+        "schema_version": 1, "mode": "product",
+        "name": _semantic_text(plan["manifest"]["name"], plan),
+        "goal": _semantic_text(plan["manifest"]["goal"], plan),
+        "capabilities": nodes,
+        "source_budget": author_budget(plan),
+        "knowledge": {"directory": CONTROL + "/knowledge", "index": CONTROL + "/knowledge/index.json",
+                      "manifest_sha256": plan["manifest_sha256"], "contract_count": len(package["contracts"])},
+        "product": {
+            "kind": block.get("kind"),
+            "build": [dict(step) for step in block.get("build") or ()],
+            "env": dict(block.get("env") or {}),
+            "commands": [{key: command[key] for key in ("id", "tier", "argv", "outputs", "env", "timeout", "cpus", "gpus")
+                          if key in command} for command in block.get("commands") or ()],
+            **({"space": {key: copy.deepcopy(block["space"][key]) for key in SPACE_STATED if key in block["space"]}}
+               if block.get("space") else {}),
+            # A unit is a capability that owns files: the call for it may change those files and no other.
+            "units": [{"id": node["id"], "depends_on": node["depends_on"], "files": files[node["id"]]}
+                      for node in nodes if files.get(node["id"])],
+        },
+        **({"kept_files": carried[:MAX_CARRIED_PATHS],
+            **({"kept_files_more": len(carried) - MAX_CARRIED_PATHS} if len(carried) > MAX_CARRIED_PATHS else {})}
+           if carried else {}),
+        "instructions": product_instructions(product_contract.asked(block)),
+        "limitations": [prompts.text("author.product.limitation")],
     }
 
 
@@ -974,9 +1080,16 @@ def verifier_files_text(protected, baseline, frozen=(), counted=None, designed=(
     paths it has: a function of the job's record of the verifier's files (``protected``,
     ``frozen``, ``counted``, ``designed``) and the baseline its contract was sealed on (``baseline``), so whoever
     writes the notice again from that record (job_tools.contract.install_controls, after an
-    authorization added to it) writes the same bytes for every workspace of the job."""
+    authorization added to it) writes the same bytes for every workspace of the job.
+
+    ``baseline`` None: the job has no baseline of checks (a product job, whose contract is its
+    product: job_tools.product's seal). Its notice names the files the job keeps and nothing of a
+    check, in the bytes that seal wrote into the job's own workspace."""
     from . import verification
 
+    if baseline is None:
+        paths = verifier_paths(protected, {})
+        return json.dumps(verifier_notice(paths, frozen, counted, False, designed), indent=1, ensure_ascii=False) + "\n", len(paths)
     original = verification._load_baseline(Path(baseline["original_baseline_path"]))
     paths = verifier_paths(protected, original["snapshot"]["files"], verifier_directories(original))
     # Whether the original declares a Node project, as the verifier itself decides whose its package.json is
@@ -1140,7 +1253,8 @@ def runner_paths(path):
             "feedback_path": str(root / CONTROL / "feedback.json")}
 
 
-def runner_prompt(paths, *, controller=False, overlap=None, performance=False, session=False, beside=False, build=None):
+def runner_prompt(paths, *, controller=False, overlap=None, performance=False, session=False, beside=False, build=None,
+                  visual=False):
     """The author's instructions for the workspace at ``paths``; controller jobs add how to read the
     Controller's request (feedback.controller_request) and the handoff. ``overlap``: what a job that
     tells its authors about the comparison with the original says of it (original_overlap.prompt_note).
@@ -1150,14 +1264,55 @@ def runner_prompt(paths, *, controller=False, overlap=None, performance=False, s
     is one is its caller's word, never read from the workspace: the file is no frozen input, and
     one that an author left there told the next author that it writes one scope.
     ``beside``: the job is one of a local pair (author_prompt).
-    ``build``: what the job builds of the files its authors hand in (author_prompt)."""
+    ``build``: what the job builds of the files its authors hand in (author_prompt).
+    ``visual``: the job is a product job that compares visually (author_prompt). Its caller's word,
+    read from the contract the job sealed: the workspace's own contract is written before the
+    freeze settles it, and no file of the workspace says it for the prompt."""
     return author_prompt(
         paths["worktree"], paths["plan_path"], controller=controller,
         feedback_path=paths["feedback_path"] if Path(paths["feedback_path"]).exists() else None,
         scoped=session,
         graph=_graph_workspace(paths["plan_path"]), ecosystem=_workspace_ecosystem(paths["plan_path"]), overlap=overlap,
         verifier_files=(Path(paths["worktree"]) / CONTROL / VERIFIER_FILES).is_file(), performance=performance,
-        beside=beside, build=build)
+        beside=beside, build=build,
+        **({"product": True, "space": _product_space(paths["plan_path"]), "visual": visual}
+           if _product_workspace(paths["plan_path"]) else {}))
+
+
+def _product_workspace(contract_path):
+    """Whether the contract at ``contract_path`` is a product job's (_product_contract)."""
+    body = read_object(contract_path, None)
+    return isinstance(body, dict) and body.get("mode") == "product"
+
+
+def _product_space(contract_path):
+    """The parameter space that the product contract at ``contract_path`` states (its product.space:
+    _product_contract), or None where it states none or not as a contract does."""
+    body = read_object(contract_path, None)
+    space = body["product"].get("space") if isinstance(body, dict) and isinstance(body.get("product"), dict) else None
+    if not isinstance(space, dict) or not isinstance(space.get("argv"), list) or not all(
+            isinstance(word, str) for word in space["argv"]):
+        return None
+    stated, listed = space.get("range"), space.get("values")
+    if isinstance(stated, dict) and all(type(stated.get(key)) is int for key in ("from", "to", "step")) and listed is None:
+        return space
+    if isinstance(listed, list) and listed and all(type(item) in (int, str) for item in listed) and stated is None:
+        return space
+    return None
+
+
+def space_words(space):
+    """What an author of a product job is told of the parameter space its product declares
+    (author.product.space): the command with ``{value}`` in it and the values the block allows, as the
+    block declares them, and that the product is compared at values of it that nobody is told.
+    Nothing here is a value the job drew: this reads the declaration alone."""
+    if "range" in space:
+        stated = space["range"]
+        allowed = prompts.render("author.product.space.range", first=str(stated["from"]), last=str(stated["to"]),
+                                 step=str(stated["step"]))
+    else:
+        allowed = prompts.render("author.product.space.values", values=", ".join(str(item) for item in space["values"]))
+    return prompts.render("author.product.space", control=CONTROL, argv=json.dumps(space["argv"]), values=allowed)
 
 
 def _graph_workspace(contract_path):
@@ -1180,6 +1335,51 @@ def count_command(python=None):
     return shlex.join([python or sys.executable or "python", "-P", "-m", "nanolize", "count-tokens", "."])
 
 
+def measure_command(python=None):
+    """The shell line with which an author of a product job that compares visually measures the
+    pictures of two of its own renders (author.product.running.compare.visual), for the same reasons as
+    count_command: the interpreter by its path and ``-P``. KEPT and NEW stand for the two sides:
+    what the author kept of its render before a change, and its render after it. ``--json``: the
+    text names the fields of that answer (within, share, and of each figure its reading, bound,
+    share, frames and outside), which the command prints under those names only as a document."""
+    return shlex.join([python or sys.executable or "python", "-P", "-m", "nanolize", "product-measure", "KEPT", "NEW",
+                       "--json"])
+
+
+def replay_command(python=None):
+    """The shell line with which an author of a product job runs the recorded steps its feedback lists
+    (author.product.running; product_segments.workspace), for the same reasons as count_command: the
+    interpreter by its path and ``-P``. The numbers of the steps to run may follow it; without any
+    it runs all of them."""
+    return shlex.join([python or sys.executable or "python", "-P", "-m", "nanolize", "product-replay"])
+
+
+def product_task(visual=False):
+    """What the call is for, in the prompt of a product job's author (author.product.task): the
+    product, the unit of the call and the two roles. What the job holds a candidate to, what the
+    roles ask and what the contract's size target is are said for the job's way of comparing: the
+    entries named after the template's slots, and their ``.visual`` ones where the job compares
+    ``visual``ly. A sentence that both jobs read stands once, in the template."""
+    return prompts.render(
+        "author.product.task", control=CONTROL,
+        held=prompts.text("author.product.task.held.visual" if visual else "author.product.task.held"),
+        roles=prompts.text("author.product.task.roles.visual" if visual else "author.product.task.roles"),
+        budget=prompts.text("author.product.task.budget.visual" if visual else "author.product.task.budget"))
+
+
+def product_running(python=None, visual=False):
+    """How a product job's author builds and runs, in its prompt (author.product.running): what it
+    may run, the command that runs the recorded steps and says how each ended (replay_command
+    with ``python``) and what it removes are every product job's; how it compares its own renders
+    before and after a change is its job's (bytes; in a job that compares ``visual``ly the
+    pictures, by measure_command with ``python``), and so is the list of what it removes."""
+    return prompts.render(
+        "author.product.running", replay=replay_command(python),
+        compare=(prompts.render("author.product.running.compare.visual", command=measure_command(python)) if visual
+                 else prompts.text("author.product.running.compare")),
+        left=prompts.text("author.product.running.left.visual" if visual else "author.product.running.left"))
+
+
 def query_command(python=None):
     """The shell line with which an author queries its workspace's knowledge package, for the same
     reasons as count_command: the interpreter by its path and ``-P``. In one run an author looked
@@ -1190,7 +1390,7 @@ def query_command(python=None):
 
 def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, scoped=False, graph=False,
                   overlap=None, verifier_files=False, python=None, performance=False, beside=False, ecosystem=None,
-                  build=None):
+                  build=None, product=False, space=None, visual=False):
     """The author's whole prompt: its instructions with the policy's, the feedback
     file when there is one, a controller job's part and, when a fixed job's first implementation is
     written scope by scope (job_tools.authoring._sessions: ``scoped``), what this session writes.
@@ -1219,7 +1419,42 @@ def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, 
     example of a source file, a name. They were passages that this function cut out of the
     rendered prompt between six of its phrases, so a rewording of one of those phrases would
     have left every author of Node source without a prompt; what an author of Python reads is
-    character for character what it was."""
+    character for character what it was.
+    ``product``: the job is a product job (its workspace's contract says so: _product_workspace).
+    Its author reads a prompt of its own (author.product.prompt): the task is to make one unit of
+    the code that is there smaller without changing what the project renders, with what must stay
+    as it is, how to build, run and compare, and what a hand-in is refused for. Nothing of the
+    prompt above reaches it: no "write your own implementation", no word of lent files or of not
+    running them, no policy, no line on the comparison with the original, on the verifier's files
+    or on a build of the job's own (``overlap``, ``verifier_files``, ``build``, ``performance``,
+    ``controller``, ``scoped``, ``graph`` and ``ecosystem`` are not read). Every other job reads
+    what it always did.
+    ``space``: the parameter space the product declares (the contract's product.space), or None.
+    The job compares the product at values of it that it drew and tells nobody, before a
+    delivery: an author who is not told that reduces the code to what the declared commands
+    need, and the job puts the unit back at the end. So the prompt names the command and the
+    values the block allows (space_words), after the task; a job without a space reads the
+    prompt it always read, character for character.
+    ``visual``: the product job compares visually (its sealed contract's acceptance: the
+    caller's word, runner_prompt). Its author reads the same prompt with that job's own parts
+    in it (the entries that end in ``.visual``): what the pictures are held to, what an exact
+    comparison forbids and such a job allows, what stays as it is all the same, and how to
+    measure two of its own renders (measure_command). It holds the rules, the size and the
+    conduct of every product job, word for word, and no word of a space: a job whose product
+    declares one never compares visually. Every other product job reads the prompt it always
+    read, character for character."""
+    if product:
+        text = prompts.render(
+            "author.product.prompt",
+            aim=prompts.text("author.product.prompt.aim.visual" if visual else "author.product.prompt.aim"),
+            task=product_task(visual), space="\n" + space_words(space) if space and not visual else "",
+            fidelity=prompts.text("author.product.fidelity.visual" if visual else "author.product.fidelity"),
+            running=product_running(python, visual), rules=prompts.text("author.product.rules"),
+            size=prompts.render("author.product.size", command=count_command(python)),
+            conduct=prompts.text("author.product.conduct"), worktree=worktree, plan_path=plan_path,
+            feedback=("\n" + prompts.render("author.prompt.feedback_line", feedback_path=feedback_path)
+                      if feedback_path else ""))
+        return text + "\n" + (prompts.text("shared.other_processes") + "\n" if beside else "")
     node = ecosystem == "node"
     text = prompts.render(
         "author.prompt", policy_instructions="\n".join(policy_instructions(graph=graph)),
@@ -2170,6 +2405,18 @@ def _rejection(problems, details):
         "Generated output was rejected. It contains " + "; and ".join(shown) + ".", problems)
 
 
+def _links_below(root, directory):
+    """The symbolic links in and below ``directory``, as paths below ``root``, sorted; a linked
+    directory is named and not entered."""
+    found = []
+    for base, dirs, names in os.walk(directory):
+        for name in sorted(dirs + names):
+            if Path(base, name).is_symlink():
+                found.append(Path(base, name).relative_to(root).as_posix())
+        dirs[:] = [name for name in dirs if not Path(base, name).is_symlink()]
+    return sorted(found)
+
+
 def _foreign_product(path, name, item, original):
     """Whether the draft file at ``path`` (``item``: its path in the drafts, ``name``: its own name) is a
     compiled product by its first bytes (performance_commands.compiled_kind: the rule by which a built command
@@ -2185,7 +2432,7 @@ def _foreign_product(path, name, item, original):
 
 
 def integrate(authoring, worktree, protected, *, baseline=None, carried=(), restore=True, submodules=None, designed=(),
-              built=False):
+              built=False, product=None):
     """Replace the verifier's implementation with generated files only.
 
     Copy, delete and draft handling classify directories identically (see
@@ -2270,6 +2517,47 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
     candidate, of its designed tests, its benchmark files and its command claims, compiles what
     its source says, and the delivered branch holds what was verified. A job that builds nothing
     takes such a file as the data it is, as it always did.
+
+    ``product``: the job is a product job (its contract is what its render commands write, and its
+    candidates are the original's own files, made smaller in place), with what its rules read:
+    ``{"original": product_drafts.Original, "held": the files of the candidate the drafts started
+    from ({path: sha256}, None before the first), "held_modes": their modes, "unit": the paths this
+    call may change or remove (None: no call's drafts, so nothing is another unit's), "added":
+    {path: unit} for the files earlier calls added, "only": whether the call is for a group of
+    repeated passages, whose drafts may differ at the paths of "unit" and at no other, a new file
+    neither (``product_outside_passages`` in the place of ``product_other_unit``), "sources": {the
+    new file of each such group: the group's files}, whose literal data such a file may hold,
+    "measure": what the measure of information reads (None: not asked; see below)}``.
+    Four refusals are then added: three of single files (product_drafts.problems:
+    ``product_other_unit``, ``product_binary_file``, ``product_embedded_data``) and one of a unit's
+    files together (``product_unit_grew``: ``measure`` is ``{"units": {unit: its paths}, "added":
+    {path: unit} for every file that counts for a unit without being the plan's, "before": the
+    information of each unit's files in the original and of the first candidate's files together,
+    "kept": the kept paths those figures left out, where they are not ``carried``}``;
+    the refusal names the units, each with what it holds and what it may hold). They are asked of
+    the files that would become the candidate and of no other: what a build left in a directory at
+    the top that no candidate takes is not judged (a link there is refused as every link is, by its
+    path, because no archive of the drafts holds one). A draft at a path the job keeps
+    (``carried``) is left out without a word and before any rule reads it: such a job's
+    workspace holds the kept files, because its author builds and runs there, and the candidate
+    holds the original's whatever the draft is (the job's save puts the original's back into the
+    drafts first). A draft with the bytes the original's commit holds at that path is never refused
+    as a compiled file, with or without a baseline of checks, nor for its directory: where the
+    original tracks files in a directory nanolize never measures (vendor, a nested build, ...),
+    the drafts hold them, the candidate's commit holds exactly those of them that the drafts hold,
+    and one that is changed or new there is refused as in every job (``unmeasured``). And no draft
+    is refused as a test by its path: such a job has no test of the
+    verifier's, and what a render reads may lie in a directory of tests. Nor is any configuration
+    the verifier's there: such a job runs no check, so ignore rules, a test runner's files and
+    sections and the build and lock files of an ecosystem are files like any other, taken from the
+    drafts where the product needs them (its unit's author may reduce them) and absent from the
+    candidate where it does not. So a product job's candidate holds the drafts and what its seal
+    protects (the files the job keeps: job_tools.product's seal lists nothing else), and nothing
+    else of the original (but what the original tracks in a directory of build output at the top,
+    which stays whole as in every job and is no draft). The license notices are among the drafts: the first candidate lays them out
+    with the files the product needs (job_tools.product_steps.start_from_original), and no call may
+    change them, since no unit owns them. Every other job is given none of this and is integrated
+    as it always was.
     """
     from . import verification
     from .capabilities import source_inventory
@@ -2283,12 +2571,14 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
     # The original's pytest configuration stays in force in the candidate.
     collection, naming = pytest_collection(target), pytest_naming(target)
     production = source_inventory(source)
-    owned, sections = _verifier_configuration(target)
-    settings = _kept_configuration(target, (owned, sections))  # what may name files, read before anything changes
+    plain = product is not None  # a product job: no configuration is the verifier's (see the docstring)
+    owned, sections = (set(), {}) if plain else _verifier_configuration(target)
+    # What may name files, read before anything changes.
+    settings = {} if plain else _kept_configuration(target, (owned, sections))
     # The ecosystems the original declares (the candidate's tree, where no baseline says): what their
     # tables call the verifier's stays in place, and an author's file of such a name is left out.
     held = original["snapshot"]["files"] if original is not None else list(_tree_files(target))
-    declared = verification.declared_ecosystems(held)
+    declared = frozenset() if plain else verification.declared_ecosystems(held)
     # Where the original declares a Node package, what its test run loads beside the tests is a test by its
     # name at or below that package (repository.setup_test): an author's file of such a name is refused.
     node_packages = repository_node_packages(held)
@@ -2306,7 +2596,9 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
     generated, runtime, dropped, stripped, texts, tools = [], [], [], [], {}, []
     # (``compiled_file`` has its list only where a draft is one: a rejection's categories are a record, and one
     # of a job that has no such draft reads as it always did.)
-    problems, details = {category: [] for category in REJECTIONS if category != "compiled_file"}, {}
+    from . import product_drafts
+    problems, details = {category: [] for category in REJECTIONS
+                         if category != "compiled_file" and category not in product_drafts.REASONS}, {}
     # The directories of the job's designed tests, each as a path that ends with its separator.
     places = sorted({place.rstrip("/") + "/" for place in designed if isinstance(place, str) and place.strip("/")})
     for directory, dirs, names in os.walk(source):
@@ -2318,6 +2610,10 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
             if kind in {"private", "runtime", "output"}:
                 if kind != "private":
                     runtime.append(PurePosixPath(*parts, name).as_posix())
+                if plain and kind == "output":
+                    # What a build left there is no part of the candidate and is not judged. A link is named:
+                    # the archive of a candidate's drafts holds none, and a save that failed there said nothing.
+                    problems["symbolic_link"].extend(_links_below(source, base / name))
                 continue
             if not text_name(name):  # and nothing below it is named in text
                 problems["non_utf8_name"].append(shown_name(PurePosixPath(*parts, name).as_posix()))
@@ -2354,12 +2650,15 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
                 details[item] = "the submodule at " + held if held is not None else (
                     "a file where the folder of the submodule at " + above + " is")
                 continue
-            if _directory_kind(source, parts) == "unmeasured":
-                problems["unmeasured"].append(item)
+            if item in carried and plain:
+                continue  # a product job's workspace holds the kept files to build with: the candidate's is the original's
+            if _directory_kind(source, parts) == "unmeasured" and not (
+                    plain and _readable(path) and product["original"].same(item, path.read_bytes())):
+                problems["unmeasured"].append(item)  # (a product job's drafts hold the original's own files there)
                 continue
-            if (name in dedicated or item in owned or item == ".gitmodules" and submodules
-                    or verification.verifier_file(item, declared)
-                    or (item in protected and name in configuration)):
+            if (item == ".gitmodules" and submodules or not plain and (
+                    name in dedicated or item in owned or verification.verifier_file(item, declared)
+                    or (item in protected and name in configuration))):
                 # Verifier-owned configuration stays in force; generated copies are
                 # left out and reported, never used.
                 dropped.append(item)
@@ -2370,13 +2669,16 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
             if not _readable(path):  # refused here, before the worktree loses a file to a copy that fails
                 problems["unreadable_file"].append(item)
                 continue
-            if built and _foreign_product(path, name, item, original):
+            if built and _foreign_product(path, name, item, original) and not (
+                    plain and product["original"].same(item, path.read_bytes())):
+                # (A product job has no baseline of checks: its original's commit says which file is the original's.)
                 problems.setdefault("compiled_file", []).append(item)  # the job builds from source: no compiled draft
                 continue
             if item in carried:
                 problems["kept_file"].append(item)  # the original's, kept: said as that, and not as a test
                 continue
-            if (classify(item) == "test" and item not in production or setup_test(item, node_packages)
+            if product is None and (
+                    classify(item) == "test" and item not in production or setup_test(item, node_packages)
                     or collected_name(item, collection) and collected_as_test(item, path.read_bytes(), collection, naming)):
                 problems["verifier_owned"].append(item)
                 continue
@@ -2389,7 +2691,7 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
             if any(item.startswith(p + "/") or p.startswith(item + "/") for p in protected):
                 problems["frozen_path_conflict"].append(item)
                 continue
-            data = path.read_bytes() if name in verification.SHARED_RUNNER_FILES else None
+            data = path.read_bytes() if name in verification.SHARED_RUNNER_FILES and not plain else None
             if data is not None and (item in sections
                                      or verification.test_runner_settings(item, data) is not None):
                 text, removed, problem = _without_runner_settings(item, data)
@@ -2401,7 +2703,7 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
                 texts[item] = text
                 if removed:
                     stripped.append(item)
-            identity = verification.import_identity(item, shadow["roots"])
+            identity = None if plain else verification.import_identity(item, shadow["roots"])
             if (identity is not None and identity not in shadow["baseline"]
                     and verification.shadows(identity, shadow["names"])):
                 problems["shadow"].append(item)
@@ -2412,6 +2714,25 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
             texts[name] = _restore_runner_sections(name, texts.get(name, ""), section)
         except ValueError:
             problems["unrestorable_test_runner_settings"].append(name)
+    if product is not None and not any(problems.values()):
+        # Asked of drafts that every other rule takes (a link or a file that cannot be read is refused above, and
+        # is none of these rules' to read), and of those alone that would become the candidate: what a product job
+        # alone refuses.
+        import hashlib
+        mine = {relative.as_posix(): hashlib.sha256(path.read_bytes()).hexdigest() for path, relative in generated}
+        problems.update(product_drafts.problems(
+            source, mine, product["original"], held=product.get("held"), unit=product.get("unit"), kept=carried,
+            modes={relative.as_posix(): path.stat().st_mode & 0o777 for path, relative in generated},
+            held_modes=product.get("held_modes"), added=product.get("added"), only=bool(product.get("only")),
+            sources=product.get("sources")))
+        measure = product.get("measure")
+        if measure and not any(problems.values()):
+            # Of drafts that each rule of a single file takes: what the units' files hold together.
+            over = product_drafts.grown(product_drafts.unit_information(
+                source, mine, measure["units"], measure.get("added"), measure.get("kept", carried)), measure["before"])
+            if over:
+                problems[product_drafts.UNIT_GREW] = sorted(over)
+                details.update({name: product_drafts.grew(*figures) for name, figures in over.items()})
     if any(problems.values()):
         raise _rejection(problems, details)
     if not generated:
@@ -2421,6 +2742,8 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
             + ("; it wrote only files that are not delivered: " + ", ".join(_limited(undelivered))
                if undelivered else ""),
             {"not_delivered": undelivered})
+    # (A product job's own seal protects the files the job keeps and nothing else, and none of its configuration is
+    # the verifier's: ``owned`` is empty there.)
     keep = protected | owned
     files, directories, unmeasured = [], [], []
     for directory, dirs, names in os.walk(target):
@@ -2432,8 +2755,9 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
             kind = _directory_kind(target, parts + (name,))
             if kind in {"private", "runtime"}:
                 continue
-            if kind in {"output", "unmeasured"}:
-                # Original files nanolize never measures stay as verifier-owned input.
+            if kind == "output" or kind == "unmeasured" and not plain:
+                # Original files nanolize never measures stay as verifier-owned input. (A product job's drafts
+                # hold the original's own files of an unmeasured directory, and its candidate those the drafts hold.)
                 unmeasured.append(PurePosixPath(*parts, name).as_posix())
                 continue
             if path.is_symlink():
@@ -2447,7 +2771,7 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
         dirs[:] = descend
         files.extend(base / name for name in names
                      if not _private_name(name) and PurePosixPath(*parts, name).as_posix() not in keep
-                     and not verification.verifier_file(PurePosixPath(*parts, name).as_posix(), declared))
+                     and (plain or not verification.verifier_file(PurePosixPath(*parts, name).as_posix(), declared)))
     kinds = {} if original is None else {name: value.get("kind") for name, value in original["snapshot"]["files"].items()}
     known = set(kinds) if original is not None else keep | {path.relative_to(target).as_posix() for path in files}
     for path in files:

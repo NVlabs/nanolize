@@ -401,9 +401,10 @@ def _beside(scope_evidence: dict, plan: dict) -> int:
 def _measures_as_planned(root: Path, snapshot: dict, plan: dict) -> bool:
     """Whether the tree ``root``, as ``snapshot`` holds it, measures as ``plan`` says it does (its
     ``size_measurement``, with the files the plan left out as carried)."""
-    from .code_size import carried_files, measure_code_size
+    from .code_size import carried_files, measure_code_size, owned_files
 
-    return measure_code_size(root, snapshot=snapshot, carried=carried_files(plan["size_measurement"])) == plan["size_measurement"]
+    return measure_code_size(root, snapshot=snapshot, carried=carried_files(plan["size_measurement"]),
+                             owned=owned_files(plan["size_measurement"])) == plan["size_measurement"]
 
 
 def _observe(root: Path, plan: dict, policy: dict | None, *, _deadline: float | None = None, _vary: bool = False,

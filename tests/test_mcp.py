@@ -123,13 +123,17 @@ class MCPIntegrationTests(unittest.IsolatedAsyncioTestCase):
                     "discover_performance_claims",
                     "open_input_branch",
                     "close_input_branch",
+                    "prepare_product",
                 },
             )
             # Leaf test design runs owner runners and checks; it defaults to no execution. (No tool writes
             # test facts any more: write_test_facts went with the facts.)
-            for name in ("design_leaf_tests",):
+            # So does the trial of a product run, which runs the project's render commands on the original.
+            for name in ("design_leaf_tests", "prepare_product"):
                 self.assertTrue(tools[name].annotations.destructive_hint, name)
                 self.assertIs(tools[name].input_schema["properties"]["allow_execution"]["default"], False)
+            self.assertTrue(tools["prepare_product"].annotations.open_world_hint)
+            self.assertEqual(tools["prepare_product"].input_schema["required"], ["path", "state_root"])
             self.assertIn("check_validation", tools["capture_capability_baseline"].input_schema["properties"])
             self.assertTrue(tools["propose_test_environment"].annotations.read_only_hint)
             self.assertIs(tools["prepare_test_environment"].input_schema["properties"]["allow_execution"]["default"], False)

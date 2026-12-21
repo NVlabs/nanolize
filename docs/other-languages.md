@@ -46,13 +46,20 @@ has the rest.
   a benchmark command of the project (`go test -bench`, `cargo bench`, the bench program a C or C++ project
   builds) is a command claim of the manifest (`performance_commands`; one whose program is built first says
   how, with `build`), and a claim of the project names it in its `"command"`:
-  [what a host writes](../skills/nanolize-run/references/owner-checks.md) has the fields. Benchmark files
+  [what a host writes](../src/skills/nanolize-run/references/owner-checks.md) has the fields. Benchmark files
   are designed besides for leaves of C/C++, Rust and Go source where the job has a build shell
   ([below](#benchmark-files-and-the-slowdown)). A claim on a leaf of any other language that names no
   command is listed as not measured (`no_exclusive_source`): the review's answer says so before Submit, and
   it is no gap of the delivery.
 - **The keep rule** lists no compiled code as a candidate to keep in a project without Python source:
   there the files a compiler reads are the project's own source, not an extension of it.
+- **A project whose purpose is to render a video needs none of this.** In [product mode](product-mode.md)
+  (`product=video`) a run is held to the video its declared commands render, in whatever language the
+  renderer is written. Such a run needs no build shell, no test runner and no preparation recipe: the
+  product block's own `build` steps build each side where it is rendered, no test is designed, nothing
+  is knocked out, and no check is a command of the host's. The toolchain is the machine's, named through
+  the block's `env`. Files of the need set count as source whatever their suffix, so a header with a
+  suffix of the project's own needs no other name.
 
 ## Designed tests for C/C++, Rust and Go
 
@@ -127,7 +134,7 @@ leaf's own language, and knocks the leaf out under them, as it does for Python a
 ### The build shell
 
 What turns a tree into something a designed file is built against. The manifest names it by language in
-`build_shells`, and [build shells](../skills/nanolize-run/references/build-shells.md) says what a host
+`build_shells`, and [build shells](../src/skills/nanolize-run/references/build-shells.md) says what a host
 writes there: the two kinds for C and C++ (`cmake` for a project with a CMake library target, `sources`
 for one without CMake) with what each needs, and the fields of a Rust and of a Go entry.
 

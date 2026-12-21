@@ -20,7 +20,7 @@ test("the selection page says which revision request a paused job waits to have 
   assert.deepEqual(lines.find(line => line.className === "execution-paused"), {className: "execution-paused", text: SENTENCE});
   assert.deepEqual(Object.keys(execution.pauseReasons).sort(), ["awaiting_authorization", "awaiting_clarification", "budget_exhausted",
     "check_executor_unavailable", "checks_unrunnable", "controller_unavailable", "original_changed", "owner_hold",
-    "runner_trial_failed", "scope_failures", "token_budget_exhausted"]);
+    "product_paused", "runner_trial_failed", "scope_failures", "token_budget_exhausted"]);
 });
 
 test("a job that waits for its owner's word on its scope baseline says what holds and what a resume does, on both pages", () => {
@@ -97,11 +97,11 @@ test("every pause reason the service records has a sentence on both pages", () =
   // What a job waits for besides its owner's word (a budget, its compute node, checks it cannot run, an original that
   // changed under its first baseline capture, a runner that failed the trial of the job's first step, a controller
   // agent that did not answer at a stop it may override, a scope baseline that found more than a job goes on with by
-  // itself): the record's waits_for.
+  // itself, a product job whose order stopped where a resume goes on): the record's waits_for.
   const waits = /\nWAITS = \(([^)]*)\)/.exec(service)[1];
   const reasons = [...pause.matchAll(/"(owner_hold|awaiting_[a-z]+)"/g)].map(match => match[1])
     .concat([...waits.matchAll(/"([a-z_]+)"/g)].map(match => match[1]));
-  assert.equal(reasons.length, 11);
+  assert.equal(reasons.length, 12);
   assert.deepEqual([...new Set(reasons)].sort(), Object.keys(execution.pauseReasons).sort());
   const page = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/run-dashboard.js"), "utf8");
   for (const reason of reasons) assert.ok(page.includes('pause.reason === "' + reason + '"'), reason);

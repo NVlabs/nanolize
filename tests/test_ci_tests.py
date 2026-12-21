@@ -232,6 +232,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertGreater(total, 1)
         self.assertEqual(listed, [(str(index), str(total)) for index in range(1, total + 1)])
 
+    @unittest.skipUnless(WORKFLOW.is_file(), "a tree without the workflow")
+    def test_the_runner_gets_what_the_product_tests_render_and_trace_with(self):
+        # The tests of product mode skip themselves where ffmpeg or strace is missing: the workflow installs
+        # both, in the test job and before its first test step, so that a pull request runs them.
+        text = WORKFLOW.read_text(encoding="utf-8")
+        job = text[text.index("\n  test:"):text.index("\n  distribution:")]
+        installed = re.search(r"sudo apt-get install -y ([^\n]+)", job)
+        self.assertIsNotNone(installed, "the test job installs no system package")
+        self.assertLessEqual({"ffmpeg", "strace"}, set(installed.group(1).split()))
+        self.assertIn("sudo apt-get update && sudo apt-get install", job)
+        self.assertLess(installed.start(), job.index("python -m unittest discover"))
+        self.assertLess(installed.start(), job.index("python scripts/ci_tests.py"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2025,7 +2025,7 @@ class ReferenceTests(unittest.TestCase):
     """What the run skill's page on performance claims says of the finder, held to the finder's own words."""
 
     def setUp(self):
-        page = Path(__file__).resolve().parents[1] / "skills" / "nanolize-run" / "references" / "performance-claims.md"
+        page = Path(__file__).resolve().parents[1] / "src" / "skills" / "nanolize-run" / "references" / "performance-claims.md"
         text = page.read_text(encoding="utf-8")
         self.finding = " ".join(text[text.index("**Find the places.**"):text.index("**What can be a claim.**")].split())
         self.claim = " ".join(text[text.index("**What can be a claim.**"):text.index("**One claim for each workload.**")].split())

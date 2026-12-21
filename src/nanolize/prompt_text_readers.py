@@ -210,6 +210,9 @@ READERS = {
     "cli_workflow.py": {
         "BACKGROUND_HELP": "people",  # command-line help
         "REQUEST_ID_HELP": "people",  # command-line help
+        # what product-prepare prints on stderr, once, while it waits for a trial: the trial's id, for a caller that
+        # is interrupted
+        "_trial_runs": "people",
         # cli_workflow.py: next_step of the answer of the bind_understanding tool (mcp_server.bind_understanding
         # returns it)
         "bind_understanding_artifacts": "host next step",
@@ -319,7 +322,7 @@ READERS = {
         # compiled/__init__.py main writes it to standard error: what became of a build or of a run. A designer's
         # session reads it when it builds and runs a draft with .nanolize/run_designed.sh (leaf_test_design.py
         # _draft_script starts this command in its workspace), a host when it tries a build shell with the command
-        # (skills/nanolize-run/references/build-shells.md); a person and a test read the same
+        # (src/skills/nanolize-run/references/build-shells.md); a person and a test read the same
         "main": "test_designer,host feedback",
     },
     "compiled/common.py": {
@@ -712,6 +715,9 @@ READERS = {
         "ExecutionController._status": "host next step",
         "FREEZE_INTERRUPTED": "host next step",
         "RunnerArgvRefused": "host next step",
+        # the public reason of a product job whose record of its hidden values is gone (strategies/product.py
+        # _compare): the job's error in its public record, after "Not resumable: "
+        "ProductSpaceChanged": "host next step",
         "RuntimeIncompatible": "host next step",
         "ScopeFailures.__init__": "host next step",
         "UNATTENDED_HINT": "host next step",
@@ -882,6 +888,9 @@ READERS = {
         # job_tools/acceptance.py coverage_observation returns them as limitations of the audit_coverage job tool's
         # result
         "LIMITATIONS": "controller,host note",
+        # the limitations of the audit of a product manifest, kept in the job's execution-readiness.json: a product
+        # job has no controller agent, and no receipt carries the audit
+        "PRODUCT_LIMITATIONS": "status",
         # what a host writes to give a job the build shell of a compiled language: joined into the note of _unshelled
         # (below), into the remedy of a trial's answer on the designed tests (leaf_test_design.py _compiled_answer,
         # which the capture_capability_baseline tool returns) and into an event of a job's design
@@ -890,6 +899,11 @@ READERS = {
         # execution_server.py start_execution_review returns the notes' detail as check_notes of the receipt
         # (mcp_server tool)
         "_notes": "host note",
+        # the detail of an issue of a product manifest's audit: execution_server.py _known_refusals puts it into
+        # submit_refusals of start_execution_review's receipt, and ReadinessBlocked.details hands it to _perform,
+        # which answers a refused Submit with it on the owner's channel (submit_execution_review raises it)
+        "_product_audit": "host refusal",
+        "product_block_issues": "host refusal",
         "_undesigned": "host note",
         "_unreached": "host note",
         "_unshelled": "host note",
@@ -939,8 +953,12 @@ READERS = {
         # execution_server.py _readiness_refusal: advice of a refused selection; _perform answers a Submit with it,
         # which submit_execution_review raises to its caller (a page shows it too), and _known_refusals puts it into
         # submit_refusals of start_execution_review's receipt
+        # execution_server.py start_execution_review: bundle_notes of the receipt of a product manifest's review:
+        # why a job of it will not export its verification bundle, in the product exporter's own words
+        "_product_bundle_notes": "host note",
         "_readiness_refusal|Deselect the listed capabilities": "host next step",
         "_readiness_refusal|The owner has to correct the checks": "host next step",
+        "_readiness_refusal|The owner has to correct the manifest's": "host next step",
         "_review_plan": "people",  # planning notes of the review page
         # execution_server.py start_execution_review: submit_warnings of the receipt, where the latest trial of the
         # commit found what ends a job in its first capture: which checks, and what to correct before Submit
@@ -1049,9 +1067,17 @@ READERS = {
         # acceptance.py evaluate_acceptance: the report's limitations, in evaluate's result and the delivered result;
         # no round's context holds them
         "LIMITATIONS": "host note",
+        # acceptance.py product_acceptance: the limitations of a product job's report, in evaluate's result and the
+        # delivered result; such a job has no controller
+        "PRODUCT_LIMITATIONS": "host note",
         # deliver.py _deliverable (deliver's blocked reason, the tools table) and acceptance.py delivery, whose
         # reason summary gives every round
         "UNDELIVERABLE": "controller,host refusal",
+        # acceptance.py product_sealed raises it as Refused: the blocked reason of evaluate_acceptance and, through
+        # deliver.py _deliverable, of deliver on a product job whose sealed contract holds no JSON object
+        "PRODUCT_UNREADABLE": "host refusal",
+        # the same two places for a product job, which has no controller: deliver's blocked reason
+        "UNDELIVERABLE|No command of the product contract": "host refusal",
         # requires of audit_coverage, measure_code, evaluate_acceptance (catalog's blocked); controller.py
         # HIDDEN_TOOLS hides all three
         "_prepared": "host refusal",
@@ -1086,6 +1112,9 @@ READERS = {
         # an author request's issue_ids: controller.py _definition (the tools table) and catalog (job_debug.py
         # describe)
         "REQUEST:description": "controller,host parameter description",
+        # an author call's passages in catalog's params (job_debug.py describe): a product job's key, which
+        # controller.py HIDDEN and HIDDEN_IN_REQUESTS leave out of the controller's table
+        "PASSAGES:description": "host parameter description",
         "RESTORED": "status",  # the event of a restore the fixed pipeline scheduled (restore_candidate)
         # an author call's scope: controller.py _definition (the tools table) and catalog (job_debug.py describe)
         "SCOPE:description": "controller,host parameter description",
@@ -1151,6 +1180,12 @@ READERS = {
         "_lacks": "host note",
         "_left_out_clause": "status",  # words of a delivery's summary sentence
         "_left_out_words": "status",  # words of a delivery's summary sentence
+        # deliver.py _product returns it as the reason of a product job's delivery its require held back (outcome
+        # blocked); such a job has no controller
+        "_product:reason": "host refusal",
+        # deliver.py _product joins it into that reason where no requirement was named and the product differs or
+        # was not compared
+        "WITHHELD": "host refusal",
         "_summary": "status",  # the delivery's public sentence: its terminal event and result
         "deliver_current": "code",  # the tool's effects
         # deliver's require: controller.py _definition (the tools table) and catalog (job_debug.py describe)
@@ -1160,6 +1195,8 @@ READERS = {
         # deliver's adopt in catalog's params (job_debug.py describe); controller.py HIDDEN leaves it out of the
         # controller's table
         "deliver_current|Fixed jobs only: deliver as the adopted": "host parameter description",
+        # deliver.py deliver_current raises it as Refused for adopt on a product job (outcome blocked)
+        "deliver_current|A product job delivers on the comparisons": "host refusal",
     },
     "job_tools/freeze.py": {
         # freeze.py untested_capabilities returns it as advice; deliver.py _untested puts it into the delivered
@@ -1245,11 +1282,64 @@ READERS = {
         "refusal": "host refusal",
         "session_commands": "status",  # what the delivered result's pair.session_commands reports as not read
     },
+    "job_tools/product_steps.py": {
+        # requires of a product job's rewrite steps: blocked in catalog (job_debug.py describe), and the reason
+        # __init__.py _call returns. A product job has no controller's agent: its strategy and a host by hand call
+        # these tools
+        "_sealed": "host refusal",
+        # the reason the record of the first candidate keeps of how it was made (authoring.py save: made.reason)
+        "start_from_original": "status",
+        # start_from_original's widen in catalog's params (job_debug.py describe)
+        "start_from_original:description": "host parameter description",
+        # revert_product_changes' unit and candidate_id in catalog's params (job_debug.py describe)
+        "revert_product_changes:description": "host parameter description",
+        # the event an author call of a product job writes when it starts (authoring.py run_agent: ex._event), which
+        # the job's owner reads on the run page and in the job's status
+        "call_event": "status",
+        # the words of the one event of the step that counts what the original runs, where it left no hints (why)
+        "collect_product_coverage": "status",
+        # the same event's words where the step's caller asked it to render nothing (the reason it gave)
+        "SKIPS": "status",
+        # what the event of a parallel group says after its width where memory made the group narrower
+        # (workspaces.py run_parallel_agents: the event's message, _batch), which the job's owner reads on the run
+        # page and in the job's status
+        "narrowed_words": "status",
+    },
     "job_tools/suggest.py": {
         "_said": "status",  # the paths the event carry_suggested names
         # an event of the job's record that tells what to do; a host follows a job by its events
         # (execution_job_status), as the skill tells it to
         "delivered|{count} performance [criterion is | criteria are] still failed": "host next step",
+    },
+    "job_tools/product.py": {
+        # requires of capture_product_reference: the reason __init__.py _call returns for a call that is blocked
+        # (a product job has no controller's agent: whoever calls its tools by hand reads it)
+        "_capturable": "host refusal",
+        # requires of compare_product: the reason __init__.py _call returns for a call that is blocked
+        "_comparable": "host refusal",
+        # product.py capture_reference: why a later render of the original is no render of the same reference; it
+        # is kept in the owner's record of the contract and is one of the sentences the failed capture's result
+        # says (``said``), which whoever called the tool reads
+        "capture_reference.other_decoder": "host note",
+        # product.py compare: the descriptions of the tool's two parameters, in the catalog of the job's tools
+        "compare:description": "host parameter description",
+        # product.py seal: why the reference on record is not this job's, inside the message of the Refused that
+        # seal_contract raises
+        "seal": "host refusal",
+        # product.py seal and compare: why the job has no usable reference, inside the message of the Refused each
+        # of the two raises
+        "usable": "host refusal",
+        # why a job that asked to be compared by the pictures its encoder reads is compared exactly: ``because`` of
+        # capture_product_reference's answer, which whoever called the tool reads, and a clause of the events of
+        # the capture and of the seal (_how)
+        "NOT_VISUAL": "host note",
+        # the words of the events of the capture and of the seal that say how candidates are compared
+        "_how": "status",
+        # what the renders' records said of why the job is not compared by its pictures: acceptance_said of the
+        # contract, the owner's record, and ``acceptance.said`` of a trial's answer (mcp_server prepare_product),
+        # which its caller reads as what was found: data
+        "_not_visual": "status",
+        "_spoken": "status",
     },
     "job_tools/verify.py": {
         # verify.py observe_checks (with timing) and run_benchmark return it as the result's limitations
@@ -1717,6 +1807,123 @@ READERS = {
     "probe_diagnosis.py": {
         "_WRAPPER": "code",  # the program of a check's second run, which the harness starts
     },
+    "product_drafts.py": {
+        # the detail of a unit in rewrite.py _rejection's message for product_unit_grew (what its files hold and may
+        # hold), which an author gets as feedback.json rejected_output and a host as a workspace's not_saved
+        "grew": "author,host refusal",
+    },
+    "product_contract.py": {
+        # only ever the message of the ValueError that _refuse raises for a manifest's product block, and the
+        # sentence refusal returns for an option of a review, which execution.py ExecutionController raises as a
+        # ValueError
+        "*": "error",
+        # job_tools/__init__.py _blocked: the reason of a blocked call of a tool a product job has no use for,
+        # which the job_operation tool (mcp_server.py) returns to a host that called it by hand
+        "tool_refusal": "host refusal",
+        # product_contract.py acceptance_words: why a visual acceptance that was asked is not used, as words of the
+        # first sentence of a delivery's summary (product_result.py mode_words), of the report (report_site.py
+        # _acceptance) and of the run page (run_dashboard.py _product_acceptance); no event of the freeze says them
+        "WHYS": "status",
+        "acceptance_words": "status",
+    },
+    "product_coverage.py": {
+        # the start-up file a render with coverage gives every Python process it starts: a program, read by no agent
+        "_STARTUP": "code",
+        # the wrapper a render with coverage starts a compiler through: a shell script, read by no agent
+        "_script": "code",
+        # python -m nanolize.product_coverage: its options' help and what it prints, for whoever runs it by hand
+        "main": "people",
+    },
+    "product_evidence.py": {
+        # what the report of a product job says beside its tables of the frames, the lines that never ran and the
+        # repeated passages (report_site.py _product_report puts them into the report's methodology): read on the page
+        "*": "people",
+    },
+    "product_encode.py": {
+        # the line of the interpreter an encoder step is started again through: a program, read by no agent
+        "_START": "code",
+    },
+    "product_passages.py": {
+        # product_passages.py main: why the measure as a command refused its arguments, on the standard error of
+        # whoever runs it
+        "main": "status",
+    },
+    "product_segments.py": {
+        "_run": "code",  # the shell line a replayed command is started through: its limit of processes and its name
+        # product_segments.py main: why the replay as a command refused its arguments, told to the caller that
+        # runs it in a sandbox
+        "main": "status",
+        # product_segments.py said: the lines nanolize product-replay prints (cli.py _render), which rewrite.py
+        # author_prompt tells an author of a product job to run in its workspace
+        "said": "author note",
+    },
+    "product_trace.py": {
+        "_PATTERNS": "code",  # the forms of the lines of a trace log
+        # product_trace.py _steps: one of those sentences (the next entry), under a name of its own because
+        # product_encode.plan asks a step's `why` whether it is this one
+        "OUTSIDE": "status",
+        # product_trace.py graph: why a step of a traced render cannot be run again on its own, kept as the step's
+        # `why` in the graph a product job keeps
+        "_steps": "status",
+        # product_trace.py usable: why a render cannot be traced on this machine, which a product trial reports
+        "_usable": "status",
+    },
+    "product_result.py": {
+        "_FIRST": "status",  # what the two figures of a pass within tolerance are of: words of the summary's first sentence
+        "VISUAL": "status",  # what each figure of a pass within the bounds is: words of the summary's first sentence
+        "_visual_words": "status",  # the first sentence of the summary of a delivery that was held in visual mode
+        "gap_words": "status",  # words of the summary sentence of a product job's delivery
+        "held_words": "status",  # the first sentence of the summary of a delivery whose every declared command holds
+        # product_result.py build: not_held of the product block of a delivery's result, which the report shows
+        "not_held": "status",
+        "summary": "status",  # the public sentences of a product job's delivery: its terminal event and result
+    },
+    "product_runs.py": {
+        # product_runs.py _joined: the detail of a sending whose later batch was made by another decoder than its
+        # first; the freeze keeps it among what it found of the renders (the owner's record in the product contract)
+        "_joined": "status",
+        # product_runs.py _files, _pictures: that a render's keeper kept not all the render took away, and which
+        # files of an encoder step a render of the original does not have (``said`` of the render's record); the
+        # freeze keeps the sentence as it keeps _pictures', and a trial's answer carries it as it carries those
+        "_Had.said": "status",
+        "_lacking": "status",
+        # product_runs.py _pictures: why the pictures of an output could not be kept, in the render's record; the
+        # freeze keeps it among what the renders' records said (acceptance_said of the contract, the owner's
+        # record), and a trial's answer carries it there too (acceptance.said: data)
+        "_pictures": "status",
+    },
+    "product_trial.py": {
+        # product_trial.py prepare: next_step of the answer of a call that finds a trial of the same request running
+        # (mcp_server prepare_product)
+        "ALREADY": "host next step",
+        # product_trial.py _answer: next_step of the answer for a trial whose worker ended without a record
+        # (mcp_server prepare_product)
+        "INTERRUPTED": "host next step",
+        # product_trial.py run puts them into the notes of the trial's record, which prepare returns (mcp_server
+        # prepare_product): what the two renders, the trace and the manifest mean for the job that follows
+        "NOT_PICTURES": "host note",
+        "NOT_SAME": "host note",
+        "NOT_SAME_PICTURES": "host note",
+        "NOWHERE": "host note",
+        # product_trial.py _answer, prepare: next_step of the answer for a trial that still runs (mcp_server
+        # prepare_product)
+        "READ_ON": "host next step",
+        "STRUCTURAL": "host note",
+        "UNCOMMITTED": "host note",
+        # trace_reason of the record where neither a render's record nor the trace module gives a reason
+        "UNTRACEABLE": "status",
+        "UNTRACED": "host note",
+    },
+    "product_visual.py": {
+        # parts of the message of the Unreadable that pack raises for pictures it does not pack; the freeze keeps
+        # the sentence among what the renders' records said (acceptance_said of the contract, the owner's record),
+        # and a trial's answer carries it there too (acceptance.said: data)
+        "_REFUSED": "error",
+        "pack": "error",
+        # why a figure is measured and not held, by the code a sealed limit and a row's figure carry: the words
+        # of the code, for whoever reads the record (no tool's answer and no event says them today)
+        "UNHELD": "status",
+    },
     "prompt_cli.py": {
         "*": "people",  # what nanolize prompts prints, and its command-line help
     },
@@ -2131,6 +2338,37 @@ READERS = {
         # job_state tool) or in the journal (job_tools/history.py view)
         "parse": "controller,host refusal",
     },
+    "strategies/product.py": {
+        # the end of every sentence at which a product job waits (execution.ProductPaused: the job's last event,
+        # which its owner reads on the run page and in the job's status)
+        "KEPT": "error",
+        # how compare_product's refusal begins where the kept reference is not the sealed one: compared with a
+        # refused step's reason, never shown as it stands here (the stop carries the tool's own sentence)
+        "UNSEALED": "code",
+        # the message of the Stop at which a product job waits: its step is refused where it stands, or the order
+        # would take a step again in one session though nothing changed since
+        "_blocked": "error",
+        "_again": "error",
+        # the reason of a step of a product job's order (a group of authors, a revert, the delivery): the record of
+        # the candidate or of the delivery keeps it; a product job has no agent that reads a step's reason
+        "_layer:reason": "status",
+        "_deliver:reason": "status",
+        "_aligned:reason": "status",
+        # the reason of a revert of the order, which _put hands to revert_product_changes: the candidate's record
+        # keeps it
+        "_settle": "status",
+        "_one_at_a_time": "status",
+        "_fit": "status",
+        "_whole": "status",
+        # the reason of the step that merges identical files, and of the reverts that put copies back or merge
+        # them again while the copies that can stay are looked for: the candidates' records keep them
+        "_copies:reason": "status",
+        "_copies.trial": "status",
+        # the reason of the two steps around the authors of the repeated passages (the job's record of the passages
+        # keeps them), and of the save of a group's change: the candidate's record keeps it
+        "_passages:reason": "status",
+        "_layer": "status",
+    },
     "test_environment.py": {
         # test_environment.py _next_step: next_step of what the propose_test_environment tool returns (mcp_server.py)
         "ALSO_NODE": "host next step",
@@ -2220,6 +2458,8 @@ READERS = {
         "_elsewhere": "code",  # the program that starts a build tool in the build's own directory
         # raised as LinkedInputs or ValueError; the same function keeps the words as the error of a fingerprint record
         "_input_fingerprint": "error",
+        # the settings a step's launcher is started with (step_launcher.main reads them from its command line)
+        "_launched": "code",
         # the standard error, or the error, of the result of a designed check of a compiled language whose build gave
         # no program: a job's record of the check holds it, a trial shows it to a host beside its remedy (shown), and
         # no author's feedback carries a check's output (repair_policy tells the types and places of it, never its
@@ -2264,6 +2504,8 @@ READERS = {
         # written into the bundle file alone (the payload's limitations); neither the export's answer nor the
         # bundle's verification repeats it
         "export_verification_bundle": "unknown note",
+        # written into the bundle file of a product job alone (the payload's limitations), as the ones above
+        "export_product_bundle": "unknown note",
     },
     "workflow.py": {
         # workflow.py check_installation / create_run_report: limitations of the report the check_installation and

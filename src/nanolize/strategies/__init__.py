@@ -6,13 +6,15 @@
 ``controller`` (the default for new jobs) lets a source-free agent choose batches of tool
 calls; ``fixed`` is plugin's pipeline order, chosen with ``strategy="fixed"`` and kept by every
 job saved without a strategy. When the agent cannot answer, the controller takes the step of
-the repair policy's advice (strategies.advice).
+the repair policy's advice (strategies.advice). ``product`` is the strategy of every job whose manifest
+declares a product (product_contract): an order of its own with no controller agent, which no owner
+chooses and no other job has.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-NAMES = ("fixed", "controller")
+NAMES = ("fixed", "controller", "product")
 
 
 @dataclass(frozen=True)
@@ -43,6 +45,9 @@ def load(config):
     if name == "controller":
         from . import controller
         return controller
+    if name == "product":
+        from . import product
+        return product
     from . import fixed
     return fixed
 
@@ -56,6 +61,13 @@ def normalize(name="controller", policy=None, job_runner=("codex",), job_timeout
         if policy:
             raise ValueError("controller_policy applies only to strategy controller")
         return {"name": "fixed"}
+    if name == "product":
+        # No controller agent: of a controller's policy a product job takes the parallel mode and nothing else.
+        from .. import product_contract
+        if policy and (not isinstance(policy, dict) or set(policy) - {"parallel"}):
+            raise ValueError("controller_policy applies only to strategy controller; strategy product takes of it "
+                             "only parallel")
+        return product_contract.strategy(policy, job_timeout)
     from .controller import normalize_policy
     return {"name": "controller", **normalize_policy(policy, job_runner, job_timeout)}
 

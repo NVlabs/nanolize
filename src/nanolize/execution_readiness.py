@@ -31,6 +31,15 @@ UNDESIGNED = frozenset({"selected_leaf_checks_missing", "behavior_output_contrac
 # ``expected`` beside the draft job's audit in the scope check's class ``readiness``.
 DRAFT_EXPECTED = "draft_designs_no_tests"
 
+# The issues of a manifest that declares a product (product_contract; _product_audit): each is in the block or in
+# what the manifest maps, a job with one fails at its freeze or has nothing to do, and no selection avoids it.
+PRODUCT_FAILURES = frozenset({"product_output_committed", "product_output_below_file", "product_program_missing",
+                              "product_units_missing"})
+PRODUCT_LIMITATIONS = [
+    "Readiness reads the product commands and the files of the original; no command was run and nothing was rendered.",
+    "Whether a command renders, and renders the same twice, is settled by the freeze of the job.",
+]
+
 LIMITATIONS = [
     "Readiness checks declared mappings and frozen-input availability, not passing tests or semantic equivalence.",
     "Output comparison is a declared behavior contract; execution must still establish meaningful, deterministic output on both versions.",
@@ -132,6 +141,10 @@ def audit_execution_readiness(
     root = Path(path).expanduser().resolve(strict=True)
     if not root.is_dir():
         raise ValueError("Execution readiness requires a repository directory")
+    from . import product_contract
+    if isinstance(plan.get("manifest"), dict) and product_contract.enabled(plan["manifest"]):
+        # A product manifest has no checks: none of the rules below is of it, and it has rules of its own.
+        return _product_audit(root, plan)
     try:
         capabilities = {cap["id"]: cap for cap in plan["capabilities"]}
         kept = set(plan["selection"]["kept"])
@@ -408,6 +421,154 @@ def audit_execution_readiness(
     }
 
 
+def _tracked(root, head=None):
+    """The files Git lists of the checkout ``root`` (those of its commit: the review holds the
+    checkout to it), or of the commit ``head`` where one is named, by their paths from ``root``;
+    none where Git cannot say. A plan's measurement does not hold them all: a snapshot never lists
+    what lies below a directory of repository.SKIP_DIRS (``build``, ``dist``, ``vendor``,
+    ``target``, ...), tracked or not, and a render's output or program often lies exactly there."""
+    from .repository import run_git
+    asked = ("ls-files", "-z") if head is None else ("ls-tree", "-r", "-z", "--name-only", "--full-tree", str(head))
+    try:
+        listed = run_git(root, *asked, timeout=120)  # the one way Git is started on a tree (repository)
+    except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+        return set()
+    return set(filter(None, os.fsdecode(listed.stdout).split("\0"))) if listed.returncode == 0 else set()
+
+
+def product_block_issues(root, block, head=None, files=()):
+    """What is wrong with the product block ``block`` (product_contract.normalize's) against the
+    files of the original, found without running anything and without a plan: the issues
+    ``product_output_committed``, ``product_output_below_file`` and ``product_program_missing``
+    (see ``_product_audit``, which asks this for a review), each {"code", "command", "paths",
+    "detail": one sentence for the owner}, in a fixed order; [] where there is none.
+
+    The files of the original are those Git lists of the checkout ``root``, or of its commit
+    ``head`` where one is named (a caller that renders an export of a commit asks about that
+    commit: the trial before a job), and ``files`` beside them (what a plan measured). Whoever
+    renders the block before a review can ask this first, with a path, a head and a block: a
+    block that fails here would end its job at the freeze. ValueError where a commit is named
+    and Git lists no file of it."""
+    from . import product_contract
+    listed = _tracked(root, head)
+    if head is not None and not listed:
+        # Asked about a commit, and Git names no file of it: nothing can be said, and "no file" would be an answer.
+        raise ValueError("Git lists no file of the commit %s in %s" % (head, root))
+    every = {*files, *listed}
+    above = {parent.as_posix() for name in every for parent in Path(name).parents}  # the original's directories
+    issues = []
+    for command in product_contract.commands(block):
+        held = sorted(name for name in command["outputs"] if name in every or name in above)
+        if held:
+            issues.append({
+                "code": "product_output_committed", "command": command["id"], "paths": held,
+                "detail": "Command " + command["id"] + " declares an output that is a file of the original, or a "
+                          "directory that holds one (" + _listed(held) + "): an output is made by the run, so take the "
+                          "file out of the repository or name the file the command really writes.",
+            })
+        below = sorted(name for name in command["outputs"]
+                       if any(parent.as_posix() in every for parent in Path(name).parents))
+        if below:
+            issues.append({
+                "code": "product_output_below_file", "command": command["id"], "paths": below,
+                "detail": "Command " + command["id"] + " declares an output below a path that is a file of the original ("
+                          + _listed(below) + "), where nothing can be written.",
+            })
+        program = command["argv"][0]
+        named = posixpath.normpath(program) if "/" in program and not program.startswith("/") else None
+        if named and (named == ".." or named.startswith("../")):
+            issues.append({
+                "code": "product_program_missing", "command": command["id"], "paths": [named],
+                "detail": "Command " + command["id"] + " starts " + program + ", a path that leads out of the tree: a "
+                          "product command starts a program of the repository, or one the machine has.",
+            })
+        elif named and not block["build"] and named not in every:
+            issues.append({
+                "code": "product_program_missing", "command": command["id"], "paths": [named],
+                "detail": "Command " + command["id"] + " starts " + program + ", which is no file of the original, and the "
+                          "product block has no build step that could make it.",
+            })
+    return sorted(issues, key=lambda issue: (issue["code"], issue["command"], issue["detail"]))
+
+
+def _product_audit(root, plan):
+    """The audit of a plan whose manifest declares a product (product_contract): in the shape of
+    every audit, with the issues of such a manifest and none of a manifest with checks.
+
+    Its contract is what its commands render, so no leaf needs a check and no output comparison is
+    asked: every unit with files is held by the product (``coverage.product_commands`` names the
+    commands). What ends such a job at its freeze, or leaves it nothing to do, is found here from
+    the block and the files of the original, without running anything (PRODUCT_FAILURES; each
+    names its command and its paths). The files of the original are those Git lists of the
+    checkout and those the plan measured (_tracked: a file below ``build/`` or ``vendor/`` is one
+    of them too):
+
+    - ``product_output_committed``: an output of a command is a file the original holds, or a
+      directory that holds one. An output is made by the run: the freeze takes a file that is
+      there before the run for no render at all, and a candidate could keep the original's.
+    - ``product_output_below_file``: an output lies below a path that is a file of the original,
+      where no command can write it.
+    - ``product_program_missing``: a command's program is named by a path from the tree's top,
+      and it leads out of the tree, or no file of the original is there and the block has no
+      build step that could make it. (A program that an earlier command of the block leaves for
+      a later one is refused too: what a command needs made before it runs is a build step's.)
+    - ``product_units_missing``: no capability of the manifest maps a file, so the job has
+      nothing to reduce.
+
+    Every one of them refuses a Submit, also of a job that takes other issues for gaps
+    (require_execution_readiness): none is a gap a delivery could report.
+    """
+    from . import product_contract
+    try:
+        block = plan["manifest"][product_contract.FIELD]
+        capabilities = {cap["id"]: cap for cap in plan["capabilities"]}
+        kept = set(plan["selection"]["kept"])
+        if not kept <= capabilities.keys():
+            raise ValueError("Selection references unknown capabilities")
+        measured = plan.get("size_measurement") or {}
+        commands = product_contract.commands(block)
+        # What the block itself gets wrong, against the checkout's files and those the plan measured.
+        issues = product_block_issues(root, block, files={*(measured.get("inventory") or {}),
+                                                          *(measured.get("excluded_files") or {})})
+    except (KeyError, TypeError, AttributeError) as exc:
+        raise ValueError("Execution readiness requires a complete capability plan") from exc
+    parents = {cap.get("parent") for key, cap in capabilities.items() if key in kept}
+    leaves = sorted(key for key in kept if capabilities[key]["files"] and key not in parents)
+    if not leaves:
+        issues.append({
+            "code": "product_units_missing", "capabilities": sorted(kept),
+            "detail": "No capability of the manifest maps a file: the units of a product own the files its renders "
+                      "read, and a job without one has nothing to reduce.",
+        })
+    # (No file of such a plan is unmapped: what it holds is what its units own, capabilities._product_files.)
+    issues.sort(key=lambda issue: (issue["code"], issue.get("command", ""), tuple(issue.get("capabilities", [])),
+                                   issue["detail"]))
+    return {
+        "schema_version": 1,
+        "operation": "execution_readiness",
+        "status": "blocked" if issues else "ready",
+        "require_behavior_checks": True,
+        "issues": issues,
+        "notes": [],
+        "coverage": {
+            "selected_source_leaves": leaves,
+            # Held by the product: what the commands render is the contract of every unit.
+            "covered_source_leaves": leaves,
+            "uncovered_source_leaves": [],
+            "exempted_source_leaves": [],
+            "leaf_checks": {key: [] for key in leaves},
+            "usable_checks": [],
+            "output_contract_checks": [],
+            "retired_checks": [],
+            "mixed_checks": [],
+            "adaptations": {},
+            "uninspected_checks": [],
+            "product_commands": [command["id"] for command in commands],
+        },
+        "limitations": list(PRODUCT_LIMITATIONS),
+    }
+
+
 def _reports_cases(check):
     """Whether ``check`` is a command that says it reports its cases: it names where the report
     goes (``{junit_path}``), or its runner prints the cases itself (case_reports.kind: ``go test
@@ -468,6 +629,9 @@ def check_notes(path: str | Path, plan: dict) -> list:
     start of a review: execution_server). A plan of which they cannot be read, whatever it lacks
     (its checks, its selection, its inventory, a ``carry`` that is a list), is a ValueError."""
     root = Path(path).expanduser().resolve(strict=True)
+    from . import product_contract
+    if isinstance(plan, dict) and product_contract.enabled(plan.get("manifest")):
+        return []  # no check, so no command of one to read (_product_audit)
     try:
         executable = {check["name"]: check for check in scoped._all_checks(plan)}
         retained = {check["name"] for check in
@@ -653,7 +817,7 @@ def _undesigned(plan, policy=None, root=None):
 # How a job comes by the build shell of a compiled language, by language (_unshelled): what its host writes.
 _BUILD_SHELLS = {
     "cpp": ("C or C++", "For C and C++ the manifest has to name one, as build_shells.cpp: "
-                        "skills/nanolize-run/references/build-shells.md says what to write."),
+                        "src/skills/nanolize-run/references/build-shells.md says what to write."),
     "rust": ("Rust", "For Rust it is read from the Cargo.toml at the project's top; where the crate is elsewhere, or "
                      "that file is a workspace without a package of its own, the manifest names it as build_shells.rust "
                      "(crate: the package's name, path: its directory)."),
@@ -810,14 +974,15 @@ class ReadinessBlocked(ValueError):
     """Strict readiness refusal; `issues` maps each code to public capability IDs, never paths or checks.
 
     ``details`` is for the owner alone: what the audit says of each certain failure
-    (CERTAIN_FAILURES), which names the check and its files. The error's own text names neither."""
+    (CERTAIN_FAILURES, and PRODUCT_FAILURES of a product manifest), which names the check or the
+    command and its files. The error's own text names neither."""
 
     def __init__(self, issues):
         self.issues = {}
         for issue in issues:
             self.issues.setdefault(issue["code"], set()).update(issue.get("capabilities", []))
         self.details = [issue["detail"] for issue in issues
-                        if issue["code"] in CERTAIN_FAILURES and isinstance(issue.get("detail"), str)]
+                        if issue["code"] in CERTAIN_FAILURES | PRODUCT_FAILURES and isinstance(issue.get("detail"), str)]
         super().__init__("Execution readiness blocked: " + ", ".join(sorted(self.issues)))
 
 
@@ -829,11 +994,13 @@ def require_execution_readiness(
     when readiness is blocked.
 
     With ``advisory`` (a controller job, which reports incomplete coverage as a gap of what it
-    delivers) only the issues on which the job would fail for certain refuse (CERTAIN_FAILURES):
+    delivers) only the issues on which the job would fail for certain refuse (CERTAIN_FAILURES,
+    and every issue of a product manifest, PRODUCT_FAILURES, whatever its job's strategy is called):
     the audit of a plan with other issues is returned as it is, blocked, for the job to observe."""
     result = audit_execution_readiness(path, plan, require_behavior_checks, exempted=exempted, policy=policy, job=job,
                                        built=built)
-    refusing = [issue for issue in result["issues"] if not advisory or issue["code"] in CERTAIN_FAILURES]
+    refusing = [issue for issue in result["issues"]
+                if not advisory or issue["code"] in CERTAIN_FAILURES or issue["code"] in PRODUCT_FAILURES]
     if refusing:
         raise ReadinessBlocked(refusing)
     return result

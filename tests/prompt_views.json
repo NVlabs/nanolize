@@ -27,7 +27,7 @@
  "author/reference.json": "ff8fefba744167cbdb32bca4818ee69c654502903488677a9437f59be2aa82fd",
  "author/reference.json[manifest bound to a structure index]": "f4003ab7947acbca7f4f964fd333d35d80e2cc45b34a0bada2d60ecc28c499bb",
  "author/feedback.json": "fe95421eeac981f1696c4a981763febe04a2525e1947d9490af90be107750a26",
- "author/feedback.json[other fields]": "82649984e8d8a4c35d93eafc38231f55e1bc918d1415a56b14281e4b4ac5aa4c",
+ "author/feedback.json[other fields]": "f1d8855c369bb1dd4f36efb3441962bea0758f47752999a5e393ef7f0c0d8883",
  "author/feedback.json[what was found in a file that reaches a lent release]": "f9617c362edc3eccd09d8b8b444eef99064e15073d538dde72d5262c0dbae660",
  "author/feedback.json[scopes of several layers at once]": "1ba7b86cde3e837c13c84411db12f6506ffd9b04cb36024e9d920595ce9fb99f",
  "author/feedback.json[performance]": "94f992a4a2e5de338b77d34fbbea0506542236627d6b9e12fb402ddd87bbd339",
@@ -48,8 +48,8 @@
  "controller/prompt": "b0cc6ca38f55cb59753297dad46c77438e27dfe6a28b4a1cc2404a91926f327d",
  "controller/prompt[performance]": "e9bd57e888deba8bf0dbeb5d7cd32eccc584145f5b16d7bc53d1246243b1b979",
  "controller/installation without Python": "d8d1203e22f014229ebc80b27bae0cd0512b5ae4bc0a8198cc6d16871c08f128",
- "controller/parallel": "848843d5ce27223b3485825a183d65b99a4824be57315eec495645e418e42fe2",
- "controller/prompt[parallel mode on]": "b9d754ff4d2b5b8b031a01f8e42c43463601bde1eaf89aa61d4bc12bd9c3c2b3",
+ "controller/parallel": "98132fe755003a0dba9d84aeae3d7ea2b5d9b8267dee05501b5e9884360dd50d",
+ "controller/prompt[parallel mode on]": "b26d8dc7a4a0c9a448b481beda9300f33a333c7773c4786b09aebd0e3af33b8b",
  "controller/other processes": "c44c7b0bdc57200e655a461a7a0bef17a29d0da325ff979c8edf188faf4642fb",
  "controller/context.json[scope_references]": "164320f035cd1fce9d76ce72a5e7f4d6f89d3d668cd528d0619be152f7033430",
  "controller/correction": "61d61a9b3838300e34678e74fc6efd940d14af954c443edf15d77e6bf6da40e5",
@@ -117,7 +117,7 @@
  "test_reviewer/other processes": "c44c7b0bdc57200e655a461a7a0bef17a29d0da325ff979c8edf188faf4642fb",
  "review_chat/prompt": "45112b0da404f7fba2e26be92c640672146026c17cef8dcc6d74dc9e8f8db325",
  "review_chat/advice": "c9125c923529ab7c92c4956339777e8251e3e5e6977f2607da72925d25a0d728",
- "host/mcp/instructions": "8298ad92184b946e44f59a17fe646104d76e6a817f9942f434def12e198f5fbc",
- "host/mcp/tools": "32dc9d13e7135a3de0a8d51c1a8415d546e3396594cf20905f13b18ffa5146fc",
- "host/job-tools": "3ed2648dcd417a455741f4743761ffd229a3d8db97ea683a68e92dad867c7744"
+ "host/mcp/instructions": "63ea65bf38504276884d4fcb3ca23cd3790f2f7789aafe3db5ed5de67774797f",
+ "host/mcp/tools": "f30ec13ba1be83e3f2b7166d32f18bed736c1d3c085e756e8412645541ca9819",
+ "host/job-tools": "6168f788473507f9efada0b573015c893427847854bf6977c2c491b03182bcca"
 }

@@ -5,6 +5,104 @@
   "use strict";
   const payload = JSON.parse(document.getElementById("nanolize-data").textContent);
   const original = payload.plan, verification = payload.verification;
+  /* ------------------------------ the review of a product manifest ------------------------------
+     A manifest that declares a product has no selection: what its commands render is the contract, its
+     capability tree is generated (one root and one capability for each unit) and reviewed by nobody, and its job
+     is submitted by the host agent with the code of the review's receipt. The address in that receipt opened
+     this page as it opens for any plan: the presets, a tree whose units could be unticked and a Submit, which
+     the service then refused in a sentence the page had never said. Such a plan's page now shows the contract,
+     read-only, and nothing to choose: the commands, each with its tier, the files it writes and what it runs
+     with (as the run page's contract card says them), the number of build steps, what the block asks a
+     candidate's film to be held to and how renders are compared, each where the plan says it. Everything a
+     selection is made with is taken out of the document before anything is drawn (the presets, the tree with
+     its checkboxes, the inspector's pin and keep, the export, the Submit, the notes of a selection page), none
+     of it is wired, there is no chat, and the page asks its service nothing.
+
+     The plan carries the block beside it (``product``, as public_view._public_product writes it for a review
+     and for a public page) or, where the page was made from the owner's own plan file, in its manifest. A page
+     that carries a verification or a report is the record of a job, not a review, and is drawn as it always
+     was; so is the page of every plan without the block: nothing below this part reads it. */
+  // The block by name and type: ids, enums, counts and the declared output paths below the tree. Nothing else
+  // of it is read (no arguments, no environment, no limit, no field a later version adds).
+  function productContract(plan) {
+    const object = value => value !== null && typeof value === "object" && !Array.isArray(value);
+    const block = [plan.product, plan.manifest && plan.manifest.product].find(object);
+    if (!block) return null;
+    const counted = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
+    // (A path that is empty, or absolute, has an empty part.)
+    const below = path => typeof path === "string" && path.length <= 300 && !/[\\:]/.test(path) && !path.startsWith("~")
+      && [...path].every(char => char.charCodeAt(0) >= 32 && char.charCodeAt(0) !== 127)
+      && path.split("/").every(part => part !== "" && part !== "." && part !== ".." && part !== ".git");
+    const commands = (Array.isArray(block.commands) ? block.commands : []).slice(0, 16)
+      .filter(command => object(command) && typeof command.id === "string" && /^[a-z0-9][a-z0-9-]{0,39}$/.test(command.id))
+      .map(command => ({id: command.id, tier: ["probe", "full"].includes(command.tier) ? command.tier : "",
+        outputs: (Array.isArray(command.outputs) ? command.outputs : []).filter(below).slice(0, 8),
+        cpus: counted(command.cpus), gpus: counted(command.gpus),
+        timeout: typeof command.timeout === "number" && command.timeout >= 0 ? command.timeout : null}));
+    // (The owner's own plan lists the build steps; a public one counts them.)
+    const steps = Array.isArray(block.build) ? block.build : null;
+    return {commands, buildSteps: counted(block.build_steps) ?? (steps ? steps.length : null),
+      buildNetwork: counted(block.build_network) ?? (steps ? steps.filter(step => object(step) && step.network === true).length : null),
+      // What the block asks a candidate's film to be held to: said only where the plan's block names one of the
+      // two words. A plan made before a block could say it has no such field, and the page guesses none for it.
+      accept: ["visual", "exact"].includes(block.accept) ? block.accept : null,
+      // Entered by the freeze, so a review seldom knows it: said only where the plan names one of the three.
+      match: ["exact", "tolerance", "visual"].includes(block.match) ? block.match : null};
+  }
+  function showProduct(contract) {
+    const byId = id => document.getElementById(id);
+    // What stays of the page: its heading, the section that says what the page is for, and the footer.
+    const stays = new Set([document.querySelector(".page-heading"), document.querySelector(".workflow-choice"), document.querySelector("footer")]);
+    for (const node of [...byId("main").children]) if (!stays.has(node)) node.remove();
+    for (const id of ["export-button", "submit-button"]) byId(id).remove();
+    // The link a local review is opened with carries the page's key: it leaves the address bar here too.
+    if (new URLSearchParams(location.search).has("key")) {
+      try { window.history.replaceState(null, "", location.pathname + location.hash); } catch (_) { /* sandboxed preview */ }
+    }
+    byId("project-name").textContent = original.name || "Product contract";
+    byId("project-goal").textContent = original.goal || "";
+    byId("snapshot-label").textContent = typeof original.git_head === "string" && /^[a-fA-F0-9]{40,64}$/.test(original.git_head)
+      ? "Snapshot " + original.git_head.slice(0, 10) : "Local source snapshot";
+    byId("workflow-heading").textContent = "Product contract";
+    const lead = byId("workflow-description");
+    lead.textContent = "This run needs no selection. What these commands render is the contract: the original’s renders are frozen as the reference, and a candidate has to render the same.";
+    lead.after(element("p", {id: "product-submission"}, "Nothing is chosen or submitted on this page: the host agent submits the job with the code of the review’s receipt."));
+    document.querySelector(".workflow-badge").textContent = "READ-ONLY · NO SELECTION";
+    if (payload.execution) document.querySelector(".local-badge").textContent = "REVIEW · PRODUCT CONTRACT";
+    const of = tier => contract.commands.filter(command => command.tier === tier).length;
+    const time = seconds => seconds >= 120 ? Math.round(seconds / 60) + " min" : Math.round(seconds) + " s";
+    const card = element("section", {id: "product-contract", class: "product-contract", "aria-labelledby": "product-commands-heading"});
+    const list = element("ul", {class: "product-commands"});
+    for (const command of contract.commands) {
+      const item = element("li", {"data-command": command.id});
+      // (A dash for the processors of a command whose manifest names none, as on the run page.)
+      item.append(element("strong", {}, command.id), badge(command.tier || "—", command.tier === "full" ? "purple" : ""),
+        element("span", {class: "product-outputs"}, command.outputs.join(", ")),
+        element("span", {class: "product-runs"}, ["CPUs: " + (command.cpus ?? "—"), "GPUs: " + (command.gpus ?? "—"),
+          command.timeout != null ? "at most " + time(command.timeout) : ""].filter(Boolean).join(" · ")));
+      list.append(item);
+    }
+    const facts = element("dl", {class: "product-facts"});
+    for (const [name, value, says] of [
+      ["Build steps", (contract.buildSteps ?? "—") + (contract.buildNetwork ? " · " + contract.buildNetwork + " with the network" : ""),
+        "Run once in the tree of each side before its first command."],
+      ...(contract.accept ? [["Acceptance", contract.accept,
+        "Visual: the delivered film has to look the same as the original’s (every picture its encoder reads lies within fixed bounds of the original’s picture) where the freeze finds that the job can hold it so, and to be the original’s frame for frame otherwise. Exact: every frame and every audio unit has to be the original’s."]] : []),
+      ["Match", contract.match || "known once the reference is frozen",
+        "Exact: every frame and every audio unit is the reference’s. Tolerance: the original’s own renders differ from each other, and a candidate may be no farther from its nearest original render than a fixed multiple of what they differ by. Visual: every picture a candidate’s encoder reads lies within fixed bounds of the reference’s picture, and its film is what the original’s own encoder command turns those pictures into; the film need not be the reference’s frame for frame."]]) {
+      const fact = element("div", {"data-fact": name.toLowerCase().replaceAll(" ", "-")});
+      fact.append(element("dt", {}, name), element("dd", {}, value), element("dd", {class: "product-says"}, says));
+      facts.append(fact);
+    }
+    card.append(element("h2", {id: "product-commands-heading"}, "Commands"),
+      element("p", {class: "product-count"}, [of("probe") ? of("probe") + " probe" : "", of("full") + " full"].filter(Boolean).join(" · ")
+        + ". A probe is the quick whole render the job compares while it works. Every declared command decides in the end: the probe, every full render, "
+        + "and the hidden commands the job draws when it freezes the reference, which no author sees."),
+      list, facts);
+    document.querySelector(".workflow-choice").after(card);
+  }
+  const declaredProduct = !payload.report && !verification ? productContract(original) : null;
+  if (declaredProduct) { showProduct(declaredProduct); return; }
   const explicitScope = original.scope_policy === "explicit";
   const engine = globalThis.NanolizePlanner;
   const tokenBudget = engine.usesTokens(original), unit = engine.sizeUnit(original);

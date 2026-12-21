@@ -105,24 +105,42 @@ class PrivacyTests(loop.Loop, unittest.TestCase):
         self.assertIn(ORACLE, (self.job_dir / "baseline-result.json").read_text())
 
 
+# The tools of a job that is held to the video it renders (a manifest with `product`): offered to such a job alone.
+PRODUCT_TOOLS = frozenset({"capture_product_reference", "compare_product", "start_from_original",
+                           "revert_product_changes", "collect_product_coverage", "merge_identical_files", "check_product_segments",
+                           "locate_product_difference", "find_repeated_passages", "settle_repeated_passages"})
+
+
 class ToolListTests(loop.Loop, unittest.TestCase):
     def test_each_round_lists_every_tool_by_name_parameters_and_what_blocks_it_and_no_summary(self):
         self.assertEqual(self.drive(loop.follow)["status"], "completed_with_gaps")
         # Every tool this job has but those a controller does not see (plan S8): one that belongs to a switch
         # its owner did not turn on is not among them.
         specs = controller.visible_tools()
-        self.assertEqual([spec.name for spec in job_tools.tools() if not job_tools.offered(spec, None)],
-                         ["compare_performance"])
+        withheld = [spec.name for spec in job_tools.tools() if not job_tools.offered(spec, None)]
+        self.assertEqual([name for name in withheld if name not in PRODUCT_TOOLS], ["compare_performance"])
         self.assertNotIn("compare_performance", [spec.name for spec in specs])
+        # A product job's tools are no other job's: every one that is registered is withheld from this job and
+        # from its controller, and a tool withheld under another name fails the line above.
+        registered = {spec.name for spec in job_tools.tools()}
+        self.assertEqual(sorted(PRODUCT_TOOLS & registered), sorted(set(withheld) - {"compare_performance"}))
+        self.assertFalse(PRODUCT_TOOLS & {spec.name for spec in specs})
         # What the controller cannot use is left out of its table, and the questions of a job nobody attends
         # (the fixture's owner does not attend it) say that they are only recorded (plan S2).
-        left_out = {"run_agent": {"charge"}, "evaluate_acceptance": {"adopt"}, "deliver": {"adopt"}}
+        # (And a product job's key of an author call, the group of repeated passages it is for: in run_agent and in
+        # each request of a parallel group.)
+        left_out = {"run_agent": {"charge", "passages"}, "evaluate_acceptance": {"adopt"}, "deliver": {"adopt"}}
         for context in self.contexts:
             sent = json.dumps(context, ensure_ascii=False)
             self.assertEqual([item["name"] for item in context["tools"]], [spec.name for spec in specs])
             for item, spec in zip(context["tools"], specs):
                 params = {name: value for name, value in spec.params["properties"].items()
                           if name not in left_out.get(spec.name, ())}
+                if spec.name == "run_parallel_agents":
+                    request = params["requests"]["items"]
+                    params["requests"] = {**params["requests"], "items": {**request, "properties": {
+                        name: value for name, value in request["properties"].items() if name != "passages"}}}
+                    self.assertIn("passages", request["properties"])
                 if spec.name == "run_agent":  # every role, the reviewer's too: its report comes back in the result
                     self.assertEqual(params["role"]["enum"], ["implement", "repair", "optimize", "reviewer"])
                 # The fixture's owner configured no delivery check either: run_checks says it has nothing to run.

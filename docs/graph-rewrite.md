@@ -19,9 +19,9 @@ original files. A graph omission is a coverage gap, not permission to omit behav
 ## Try the small pipeline
 
 ```bash
-python examples/run_graph_rewrite_demo.py
+python docs/examples/run_graph_rewrite_demo.py
 # Or keep every artifact in a chosen new directory:
-python examples/run_graph_rewrite_demo.py --output /path/to/new-rewrite-demo
+python docs/examples/run_graph_rewrite_demo.py --output /path/to/new-rewrite-demo
 ```
 
 This synthetic demonstration uses a fixed writer in the actual execution
@@ -5583,6 +5583,9 @@ The owner settings of `review` that shape a run:
   without GPUs asks for. A batch of that partition asks for no longer than
   it lets a job run, also where the owner's `time_minutes` says more, and
   one that itself needs longer is not sent at all: it is unavailable at once.
+  `gpu_partition` may name several partitions, separated by commas: the
+  scheduler starts the batch in whichever of them has room first, and the
+  batch asks for no longer than the shortest of their limits.
   `batch_queued` names the partition the batch was sent to. `gpu_qos`
   without `gpu_partition` is refused. Without `gpu_partition` there is one
   partition, which every batch goes to, each asking for what its checks
@@ -5721,7 +5724,11 @@ The owner settings of `review` that shape a run:
   more time or GPUs than it has gets an allocation of its own; 0 gives every
   batch a job of its own; an allocation that was started for a performance
   measurement and holds GPUs does not stay, whatever this says, see
-  `gpu_partition`) and `python`. A job whose `gpus` asks for them for every
+  `gpu_partition`), `render_batches` (2 to 64: how many render batches of a
+  product job may be outstanding with the scheduler at once, queued or
+  running; without it they are sent one after another, see
+  [product mode](product-mode.md#where-the-commands-run)) and `python`.
+  A job whose `gpus` asks for them for every
   batch never runs its checks on a machine without one: it is paused instead,
   whatever kept its checks from a node. A check may declare the `gpus` it needs; a batch
   asks the scheduler for them. Where the job's checks run on a machine without

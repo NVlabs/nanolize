@@ -599,6 +599,55 @@ def _unconfined(root, check, env, names, now):
     return command, env, _lent_as(lambda: shutil.rmtree(own, ignore_errors=True), SANDBOX if standing else None)
 
 
+MADE = ("/dev", "/proc", "/sys", "/run")  # what a sandbox makes anew or what is the machine's own state, never a tool chain's place
+
+
+def _over(wrapped, kept, writable=()):
+    """The mounts that put a wrapper in a compiler's place for one check (``wrapped``: what the
+    verifier prepared for a render that counts what ran, product_coverage.absolute: each with
+    ``real``, the compiler's file, ``wrapper``, the script, and ``mirror``, an empty directory):
+    the directory two levels above the compiler's file a second time at ``mirror``, read-only, and
+    the wrapper over the file. Both for a compiler or neither. ``writable``: the directories the
+    check may write (its tree, the verifier's directories it is given): a wrapper or a second
+    view that lies in one, or that is a link, is not bound, and no file in a wrapper's place
+    that does not begin as a wrapper does (product_coverage.HEAD): whoever put the entry on the
+    check, no other file of the machine is shown at a compiler's path.
+
+    A second view of a directory shows what stands there on the machine, not what the sandbox
+    made of it. So it is never given where it could show the check something the sandbox keeps
+    from it or gives it another of: where that directory is the top of the machine, or holds one
+    of ``kept`` (what is hidden, the temporary directories, the tree, what the check writes, and
+    the directories it is given a store or a copy of: caches, assets, what an install is lent
+    from), or lies in one. Such a compiler stays as it is: it compiles without counts."""
+    from . import product_coverage
+    binds = []
+    for entry in wrapped if isinstance(wrapped, (list, tuple)) else ():
+        try:
+            real, wrapper, mirror = (Path(entry[key]) for key in ("real", "wrapper", "mirror"))
+        except (KeyError, TypeError):
+            continue
+        prefix = real.parent.parent
+        if prefix == Path(prefix.anchor) or not real.is_file() or not wrapper.is_file() or not mirror.is_dir():
+            continue
+        # What is bound must be what the verifier prepared, where the check cannot have written: bubblewrap
+        # follows a link at a bind's source on the machine, outside the sandbox.
+        if any(path.is_symlink() or confinement.real(path) != path or confinement.under(path, [Path(other) for other in writable])
+               is not None for path in (real, wrapper, mirror)):
+            continue
+        try:
+            with open(wrapper, "rb") as script:
+                begun = script.read(len(product_coverage.HEAD))
+        except OSError:
+            continue
+        if begun != product_coverage.HEAD.encode():  # not a wrapper: whatever named it, a file of the machine is not shown
+            continue
+        if any(confinement.under(Path(path), [prefix]) is not None or confinement.under(prefix, [Path(path)]) is not None
+               for path in kept):
+            continue
+        binds += ["--ro-bind", str(prefix), str(mirror), "--ro-bind", str(wrapper), str(real)]
+    return binds
+
+
 def confine(root, check, env, writable=(), borrowed=None):
     """How ``check`` runs in the tree ``root`` with the environment ``env``: (command, environment,
     done). ``done()`` is called when the process has ended; it removes the check's own temporary
@@ -670,6 +719,19 @@ def confine(root, check, env, writable=(), borrowed=None):
     command += ["--bind", str(root), str(root)]
     for path in shown:
         command += ["--bind", str(path), str(path)]
+    # A render that counts what ran: the wrappers of the compilers its build names by a full path, after the
+    # directory of its counts is there (the second views lie in it).
+    over = _over(check.get("_over"), [*hidden, *temporary, root, *shown, checkout, *caches, *assets,
+                                      *dependencies.homes(lent), *map(Path, MADE)], [root, *shown])
+    command += over
+    for entry in check.get("_over") or () if isinstance(check.get("_over"), (list, tuple)) else ():
+        # A compiler that is left as it is compiles without counts: said beside its wrapper, where the check
+        # cannot write, for whoever reads the counts afterwards (product_coverage.collect).
+        if isinstance(entry, dict) and isinstance(entry.get("wrapper"), str) and entry["wrapper"] not in over:
+            try:
+                Path(entry["wrapper"] + ".refused").touch()
+            except OSError:
+                pass
     command += _stores(caches, check, root, now, own)  # the directory of the check's side, where each cache directory is
     # What an install left outside the tree, at its paths of this tree (dependencies): over the tree, for reading.
     command += dependencies.mounts(lent, own)

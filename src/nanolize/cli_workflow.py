@@ -26,7 +26,9 @@ COMMANDS = {"identity", "workflow", "discover-evidence", "discover-performance-c
             "knowledge-build", "knowledge-export", "knowledge-query",
             "run-dashboard", "run-progress", "run-dashboard-status", "run-dashboard-stop",
             "env-propose", "env-prepare", "codegraph-prepare", "code-index", "run-watch", "run-dashboard-restart", "reset", "stop",
-            "job-hold", "job-unstable", "review-submit", *JOB_COMMANDS}
+            "job-hold", "job-unstable", "review-submit", "product-prepare", *JOB_COMMANDS}
+# product-prepare without --no-wait reads a trial on until it has ended: the least time between two reads.
+PRODUCT_READ_SECONDS = 5.0
 
 
 def add_parsers(sub):
@@ -346,6 +348,21 @@ def add_parsers(sub):
     codegraph.add_argument("--timeout", type=float, default=600)
     codegraph.add_argument("--allow-execution", action="store_true")
     codegraph.add_argument("--json", action="store_true")
+    product = sub.add_parser("product-prepare", help="Try a product block on the original (the render commands of a "
+                             "repository whose purpose is to render a video) and write the manifest of a product run")
+    product.add_argument("path")
+    product.add_argument("--product", required=True, help="JSON file with the product block: kind, commands, build, env, space")
+    product.add_argument("--state-root", required=True, help="The run's state directory, outside the repository")
+    product.add_argument("--executor", help="JSON file with the check_executor the review will be started with "
+                                            "(account, partition, qos); without it the scheduler's defaults, or this "
+                                            "machine where there is none")
+    product.add_argument("--output", help="New .json file, outside the repository, for the generated manifest (a new one for each trial)")
+    product.add_argument("--trial-id", help="Read on a trial that an earlier call started; starts nothing")
+    product.add_argument("--no-wait", action="store_true", help="Answer once, also where the trial still runs "
+                                                               "(status running, with the trial_id to read on with)")
+    product.add_argument("--allow-execution", action="store_true",
+                         help="Confirm that the render commands and their build steps may run on the original")
+    product.add_argument("--json", action="store_true")
     index = sub.add_parser("code-index", help="Build the structure index of a checkout at its commit with the "
                            "pinned codegraph, or find it in the state directory")
     index.add_argument("path")
@@ -482,7 +499,64 @@ def propose_contract_manifest(path, manifest_path, output_path, **options):
     return convert_to(path, json.loads(Path(manifest_path).read_text(encoding="utf-8")), output_path, **options)
 
 
+def prepare_product(path, product, state_root, *, executor=None, allow_execution=False, trial_id=None, output=None,
+                    wait=True, pause=None, clock=None, tell=None):
+    """The trial of a product run for a caller that can wait (nanolize product-prepare): what
+    product_trial.prepare answers, read on with the trial's id while it says ``running``, since
+    one call of it answers within what a tool call may take. Nothing is started twice: every call
+    after the first names the trial, and ``tell`` is given that id once, as soon as it is known,
+    so that a caller who is interrupted can read the same trial on. With ``wait`` false the first
+    answer is returned as it is. The trial ends by its own limits (the block's time limits and
+    the wait for a node), so the loop has no bound of its own. ``pause`` and ``clock`` stand in
+    for time.sleep and time.monotonic."""
+    import time
+    from .product_trial import prepare
+    pause, clock = pause or time.sleep, clock or time.monotonic
+
+    def answered(value):
+        if not isinstance(value, dict):
+            raise RuntimeError("The trial answered no object")
+        return value
+    answer = answered(prepare(path, product, state_root, executor=executor, allow_execution=allow_execution,
+                              trial_id=trial_id, output=output))
+    told = False
+    while wait and answer.get("status") == "running":
+        identifier = answer.get("trial_id")
+        if not isinstance(identifier, str) or not identifier:
+            raise RuntimeError("The trial says that it runs and names no trial_id to read on with")
+        if tell is not None and not told:
+            tell(identifier)
+            told = True
+        started = clock()
+        answer = answered(prepare(path, product, state_root, executor=executor, allow_execution=allow_execution,
+                                  trial_id=identifier, output=output))
+        if answer.get("status") == "running":
+            # A read that came back at once waited for nothing: do not ask in a tight loop.
+            pause(max(0.0, PRODUCT_READ_SECONDS - (clock() - started)))
+    return answer
+
+
+def _trial_runs(identifier):
+    """On stderr, once: the id of the trial this command waits for, so that a command that is
+    interrupted is not started again for a second trial."""
+    import sys
+    print("nanolize: note: the trial runs (trial_id " + identifier + "); if this command is interrupted, "
+          "--trial-id " + identifier + " reads the same trial on", file=sys.stderr)
+
+
 def dispatch(args):
+    if args.command == "product-prepare":
+        block = read_json(args.product)
+        if not isinstance(block, dict):
+            raise ValueError("--product must contain a JSON object: the product block")
+        executor = read_json(args.executor)
+        if args.executor and not isinstance(executor, dict):
+            raise ValueError("--executor must contain a JSON object")
+        result = prepare_product(args.path, block, args.state_root, executor=executor,
+                                 allow_execution=args.allow_execution, trial_id=args.trial_id, output=args.output,
+                                 wait=not args.no_wait, tell=_trial_runs)
+        # 0: the probe rendered and the manifest is written, or the trial still runs and was not waited for.
+        return result, 0 if result.get("status") in {"ready", "running"} else 1
     if args.command == "knowledge-build":
         from .knowledge_operations import build_agent_knowledge
         return build_agent_knowledge(args.path, _understanding_json(args.capabilities),

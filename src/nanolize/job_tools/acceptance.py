@@ -112,6 +112,33 @@ Gaps of delivery alone:
   the blocked question its controller records for it;
 - candidate_not_selected: the current candidate is not the selected one.
 
+A product job (its manifest declares a ``product``: render commands and their output files, DESIGN
+of product mode) is judged by its product alone. Its contract is what its declared commands render:
+the commands of its block, of the tiers ``probe`` and ``full``, and the hidden ones the job drew at
+the freeze (product_result.declared). EVERY one of them decides: the quick command is a declared
+command of the product like the others. Its report has these gaps and no other:
+
+- product_not_identical: a declared command did not render the original's product on the current
+  code: the newest comparison of it (compare_product's observation, kind ``product``) says different,
+  not_built or failed, or says within_tolerance or within_bounds where the sealed contract compares
+  renders another way (``match``: within_tolerance holds the product under tolerance alone,
+  within_bounds under visual alone, and under exact neither does: product_result.HELD). A failure.
+  The detail names the commands by id under what was observed;
+- product_not_compared: a declared command has no comparison on the current code: none was made, the
+  one made did not compare it, the newest thing said of it is a status this code does not know, or
+  the job has no readable sealed contract that says how renders are compared (then nothing is
+  evidence). Missing evidence and never a failure; where no declared command was compared at all
+  nothing is delivered (delivery);
+- unstable_observations: a declared command rendered both the product and something else on this
+  code (one comparison of it holds, another fails), so rendering again until it holds is never a
+  pass, as for a check that both failed and passed. No failure by itself; the newest comparison
+  still says whether the product is held now;
+- code_size_not_measured: no measurement of the current code by the product's ruler is on record
+  (measure_code on a product job, product_measurement), or it is incomplete. For a product job the
+  size is reported and never a failure, and it has no target: the product is the contract. Profile
+  "behavior" reads the product alone;
+- unresolved_unknowns and candidate_not_selected, as above.
+
 Each gap says whether it is a failure (the evidence shows the candidate failing, as plugin's
 delivery counts failures: a failed or timed-out check, changed frozen inputs, a failed owner or
 installation check, an unmeasured size) or only missing
@@ -128,7 +155,7 @@ from pathlib import Path
 from .. import controller_memory as memory
 from .. import execution as ex
 from .. import original_checks
-from .. import performance, performance_evidence, records
+from .. import performance, performance_evidence, product_result, records
 from .. import rewrite_stages as stages
 from ..repair_policy import behavior_repair_limit, classify_verification_failures, criteria
 from ..rewrite_policy import size_target_allows_delivery
@@ -143,11 +170,26 @@ GAPS = (COMPARISON, RETAINED, "owner_delivery_checks_not_passed",
         "behavior_obligations_incomplete", original_checks.GAP, *performance_evidence.GAPS,
         "code_size_not_measured", "unresolved_unknowns",
         "candidate_not_selected")  # in the order a report lists them
+# The gaps a product job's report can have, in the order it lists them: its own two, and the four of the
+# list above that are of no check (see the module docstring).
+PRODUCT_DIFFERS, PRODUCT_MISSING = "product_not_identical", "product_not_compared"
+PRODUCT_GAPS = (PRODUCT_DIFFERS, PRODUCT_MISSING, "unstable_observations", "code_size_not_measured",
+                "unresolved_unknowns", "candidate_not_selected")
 LISTED = 50  # check ids a report lists per group
 LIMITATIONS = ["Passing checks is not proof of semantic equivalence.",
                "The report lists gaps; it does not choose the next action."]
 # The bound artifact kinds acceptance reads (a job without performance acceptance has none of the last).
 EVIDENCE = ("verification", "checks", "installation", "performance")
+# The kinds a product job's acceptance reads in their place: every comparison of its renders on the current
+# code, oldest first, and the measurement of that code (_product_artifacts).
+PRODUCT = "product"
+PRODUCT_EVIDENCE = (PRODUCT, "measurement")
+# What a declared command of a product job rendered on the current code, as a comparison says it
+# (compare_product): the statuses that hold the product, by the sealed contract's match (product_result.HELD,
+# beside the one list of the statuses a row can have).
+PRODUCT_HELD = product_result.HELD
+PRODUCT_LIMITATIONS = ["Equal renders of the declared commands are not proof of equal behavior beside them.",
+                       "The report lists gaps; it does not choose the next action."]
 # The reasons original_coverage_incomplete names that nothing the job's tools do after the seal
 # changes while its baseline is current (a capture would observe the same original again: see
 # closable): a check the original itself failed or ran unstably (such a check caps delivery at
@@ -182,7 +224,12 @@ UNDELIVERABLE = {
                                "(frozen_evidence_changed), so it is no evidence to deliver on: save or restore a "
                                "candidate that leaves them alone and compare it",
     "diagnostic": "The contract in force selects some of the requirements' checks: save the complete contract "
-                  "(save_contract without check_names), capture its baseline and compare again before delivering"}
+                  "(save_contract without check_names), capture its baseline and compare again before delivering",
+    PRODUCT_MISSING: "No command of the product contract was compared on the current code under the match the "
+                     "contract was sealed with: run compare_product first (tier full, and the probe)"}
+# Why a product job whose sealed contract cannot be read has nothing to judge or deliver.
+PRODUCT_UNREADABLE = ("The sealed product contract of this job cannot be read (product/contract.json holds no JSON "
+                      "object): nothing says how its renders are compared, so nothing is judged or delivered")
 
 
 def performance_enabled(config):
@@ -1002,10 +1049,202 @@ def _pending(state):
     return False
 
 
+def product_job(config):
+    """The normalized ``product`` block of a job whose reviewed manifest declares one (a product job:
+    its contract is what the declared commands render), else None. The key is absent for every other
+    job, whose configuration is what it always was (product_contract.declared)."""
+    from .. import product_contract
+    return product_contract.declared(config)
+
+
+def product_rows(config, observations, match=None, hidden=()):
+    """What the comparisons of a product job's renders say of each declared command on one code:
+    (the match; {command id: its newest row}; {command id: every row's status, oldest first};
+    {command id: which observation its newest row is of}). ``observations``: the ``product``
+    observations of that code, oldest first (bound_artifacts); ``match``: how the job's sealed
+    contract compares two renders, which decides (a comparison that states another is no evidence;
+    None, no readable sealed contract: nothing is); ``hidden``: the ids of the hidden commands the
+    contract holds. A command is judged by the newest comparison that compared it, whatever commands
+    or tier that comparison was asked for: one of two commands rendered again stands beside the
+    earlier render of the other, and a command no comparison names has no row (product_result.rows,
+    which the delivery's result reads too)."""
+    return product_result.rows(product_job(config), observations, match, hidden)
+
+
+# A measurement made by the product's ruler (product_measurement): the one a product job's size is read from.
+PRODUCT_RULER = "product"
+
+
+def product_record(job_dir, name):
+    """A record of JOB/product that may not be there (a job's product records are written step by step),
+    as the JSON it holds: None for a file that is missing or holds no JSON. What a result says is less
+    then; a delivery is decided by the comparisons, not by these."""
+    import json
+    from .. import product_contract
+    try:
+        return json.loads((Path(job_dir) / product_contract.DIRECTORY / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def product_units(job_dir):
+    """The units a product job's code is reduced in, as its record lists them (a list, or a mapping
+    that holds it under ``units``); None where the job has no such record."""
+    listed = product_record(job_dir, "units.json")
+    listed = listed.get("units") if isinstance(listed, dict) else listed
+    return listed if isinstance(listed, list) else None
+
+
+def _reduced(job_dir):
+    """The files a product job's size is read from, as its records name them: the units' files and the
+    sealed need sets. None where no record names any: every file is asked for then."""
+    from .. import product_contract
+    contract = product_record(job_dir, product_contract.CONTRACT)
+    lists = [contract.get(key) for key in ("need", "need_wide")] if isinstance(contract, dict) else []
+    lists += [unit.get("files") for unit in product_units(job_dir) or [] if isinstance(unit, dict)]
+    lists = [listed for listed in lists if isinstance(listed, list)]
+    return {name for listed in lists for name in listed if isinstance(name, str)} if lists else None
+
+
+def _tracked(tree):
+    """The files Git tracks below ``tree``, by their paths in it; None where Git lists nothing of it
+    (a plain folder)."""
+    import subprocess
+    from ..repository import run_git
+    try:
+        listed = run_git(Path(tree), "ls-files", "-z", timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if listed.returncode:
+        return None
+    return [name for name in listed.stdout.decode("utf-8", "surrogateescape").split("\0") if name]
+
+
+def product_measurement(config, plan, job_dir, worktree):
+    """The size of a product job's code, by ONE ruler for both sides: the record a caller keeps as the
+    bound ``measurement`` artifact, ``{"ruler": "product", "tokenizer", "original": {...}, "code":
+    {...}}`` (each side as product_result.count gives it).
+
+    The measure a job of checks uses leaves kinds of files out of the original (tests, documents,
+    launcher settings, what no capability owns) and counts such a file in a candidate once it is
+    changed. In a product job a render may read any file: an example, a document or a build script
+    is the product's source there, and the two sides were counted by two rules (an original of 41,678
+    tokens "became" 60,924 while every unit shrank). Here every tracked file of the original and
+    every file of the candidate's tree is read as text and counted by the pinned tokenizer, nothing is
+    filed by its kind, and what a result says of the size (product_result.sizes) takes the same files
+    from both. A side is ``complete`` when every file the size is read from was counted (_reduced: the
+    units' files and the need sets; in the candidate also the files the original does not have); a
+    file elsewhere that could not be counted leaves only the whole tree's total a subtotal (``whole``).
+
+    Both sides are LISTED alike too, by Git (_tracked). The plan's measurement names no file below a
+    directory its snapshot skips (repository.SKIP_DIRS: ``vendor``, ``build``, ``dist`` and the like),
+    while the need sets, the units and the candidate's list are cut from what Git tracks and can hold
+    one: listed by the plan alone, the original counted nothing for such a file, and the delivered
+    code counted it in its unit and once more as a file the original does not have (a need set of
+    592,234 tokens read 28,772, and a delivery of 589,809 read 1,153,493: "4009 % retained"). So the
+    original's files are the plan's names, every file Git tracks of the original, and, for an
+    original Git does not list (a plain folder), each file the size is read from that it holds."""
+    from ..code_size import TOKENIZER
+    reduced = _reduced(job_dir)
+    original = ex._project_path(config, Path(job_dir) / freeze.ORIGINAL)
+    if not original.is_dir():  # a job that keeps no copy of the original: the reviewed tree itself
+        original = Path(plan["root"])
+    listed = plan.get("size_measurement") or {}
+    held = [name for name in reduced or () if product_result._below(name)
+            and ((original / name).is_symlink() or (original / name).exists())]
+    before = {*(listed.get("excluded_files") or {}), *(listed.get("inventory") or {}), *(_tracked(original) or ()), *held}
+    after = _tracked(worktree)
+    if after is None:
+        raise RuntimeError("The files of the candidate's tree could not be listed")
+    return {"ruler": PRODUCT_RULER,
+            "tokenizer": {key: TOKENIZER[key] for key in ("library", "version", "encoding", "ranks_sha256")},
+            "original": product_result.count(original, before, reduced),
+            "code": product_result.count(worktree, after, None if reduced is None else reduced | (set(after) - before))}
+
+
+def product_sealed(job_dir):
+    """What acceptance reads of the sealed contract of the product job in ``job_dir``: (how it says two
+    renders are compared: exact, tolerance or visual, None where the job has no sealed contract yet,
+    the contract names no way this code knows, or its record of what the film is held to cannot be
+    read or does not go with that match (product_result.sealed_match): a contract that says two
+    things is none, and nothing is evidence under it; the ids of the hidden commands it holds). A
+    contract that is there and holds no JSON object is no contract: Refused with PRODUCT_UNREADABLE,
+    never a guess."""
+    import json
+    from .. import product_contract
+    from . import Refused
+    path = Path(job_dir) / product_contract.DIRECTORY / product_contract.CONTRACT
+    if not path.is_file():
+        return None, []
+    try:
+        sealed = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        sealed = None
+    if not isinstance(sealed, dict):
+        raise Refused(PRODUCT_UNREADABLE)
+    return product_result.sealed_match(sealed), product_result.hidden(sealed)
+
+
+def product_acceptance(config, profile, *, binding, product, measurement, selected, unknowns=(), sealed=True,
+                       match=None, hidden=()):
+    """evaluate_acceptance for a product job: the gaps between what its comparisons rendered on the
+    current code and the product contract (see the module docstring), in a report of the same
+    shape. It reads the product (``product``: product_rows' observations, under ``match`` and with
+    the ``hidden`` commands) and, for delivery, the size (``measurement``: measure_code's record of
+    this code, None without one), the questions left blocked and the selection. Nothing of the
+    ordinary evidence is asked: a product job has no checks, no installation, no baseline of checks
+    and no obligations. The report says under ``product`` what was read: the match (None without a
+    readable sealed one) and each declared command's tier and status (not_compared without a row)."""
+    gaps = {}
+
+    def gap(name, failed=False, **detail):
+        gaps[name] = {"failed": bool(failed), **detail}
+
+    match, rows, seen, _ = product_rows(config, product, match, hidden)
+    commands = product_result.declared(product_job(config), hidden)
+    names = [name for name, _ in commands]
+    held = PRODUCT_HELD.get(match, ())
+    differs = [name for name in names if name in rows and rows[name]["status"] not in held]
+    missing = [name for name in names if name not in rows]
+    if differs:
+        observed = {}
+        for name in differs:
+            observed.setdefault(rows[name]["status"], []).append(name)
+        gap(PRODUCT_DIFFERS, True, match=match, commands={key: _listed(found) for key, found in observed.items()})
+    if missing or not names:
+        gap(PRODUCT_MISSING, commands=_listed(missing), compared=len(names) - len(missing), declared=len(names))
+    # A command that both held the product and did not on this code: the same code rendered two things.
+    unstable = [name for name in names if {status in held for status in seen.get(name, ())} == {True, False}]
+    if unstable:
+        gap("unstable_observations", commands=_listed(unstable))
+    if profile == "delivery":
+        # Both sides of the product's measurement: a size whose original was not counted says nothing either.
+        complete = isinstance(measurement, dict) and all(
+            isinstance(measurement.get(side), dict) and measurement[side].get("complete") is True
+            for side in ("original", "code"))
+        if not complete:
+            gap("code_size_not_measured", reason="not_measured" if measurement is None else "incomplete")
+        if unknowns:
+            gap("unresolved_unknowns", count=len(unknowns), unknowns=_listed([item["id"] for item in unknowns]),
+                capabilities=_listed(sorted({name for item in unknowns for name in item.get("capabilities") or ()})))
+        if not binding.get("candidate") or selected != binding["candidate"]:
+            gap("candidate_not_selected", candidate=binding.get("candidate"), selected=selected)
+    for name, detail in gaps.items():
+        detail["closable"] = closable(config, name, detail, sealed=sealed)
+    listed = [name for name in PRODUCT_GAPS if name in gaps]
+    return {"outcome": "incomplete" if listed else "passed", "profile": profile, "gaps": listed,
+            "failed": any(gaps[name]["failed"] for name in listed), "details": {name: gaps[name] for name in listed},
+            PRODUCT: {"match": match, "commands": [
+                {"id": name, "tier": tier, "status": rows[name]["status"] if name in rows else "not_compared"}
+                for name, tier in commands]},
+            "binding": binding, "limitations": list(PRODUCT_LIMITATIONS)}
+
+
 def evaluate_acceptance(config, plan, profile="delivery", *, binding, verification, checks, installation,
                         coverage, baseline, selected, unstable, diagnostic=False, baseline_problems=(),
                         original=None, performance=None, performance_repairs=0, sealed=True,
-                        baseline_stale=None, unknowns=(), repairs=None, preparation=None, joins=None):
+                        baseline_stale=None, unknowns=(), repairs=None, preparation=None, joins=None,
+                        product=None, measurement=None, product_match=None, product_hidden=()):
     """The gaps between the evidence bound to the current candidate and acceptance (see the module
     docstring): {"outcome": "passed" or "incomplete", "profile", "gaps", "failed", "details", ...}.
 
@@ -1032,9 +1271,17 @@ def evaluate_acceptance(config, plan, profile="delivery", *, binding, verificati
     newest preparation of the candidate's worktree says where it did not pass
     (freeze.preparation_failed's counts), else None. ``joins``: what the static check of names
     between the kept files and the candidate's rewritten code says where a name is missing
-    (job_tools.joins.gap's detail), else None."""
+    (job_tools.joins.gap's detail), else None. ``product`` and ``measurement``: a product job's
+    evidence, which nothing else reads (product_acceptance): every comparison of its renders on the
+    current code, oldest first, the measurement of that code (None: not measured), how its sealed
+    contract compares two renders (``product_match``; None: no readable sealed contract) and the
+    ids of the hidden commands that contract holds (``product_hidden``)."""
     if profile not in PROFILES:
         raise ValueError("An acceptance profile is behavior or delivery")
+    if product_job(config):
+        return product_acceptance(config, profile, binding=binding, product=product, measurement=measurement,
+                                  selected=selected, unknowns=unknowns, sealed=sealed, match=product_match,
+                                  hidden=product_hidden)
     report, gaps, spent = verification or {}, {}, repairs or None
 
     def gap(name, failed=False, **detail):
@@ -1230,7 +1477,8 @@ def delivery(config, acceptance):
     Nothing is delivered ("blocked", so a report is never made up) without a candidate, without
     a full comparison of its code (none; in a fixed job also a screen as the newest one), under a
     diagnostic contract, or when that comparison saw frozen inputs change, which makes nothing it
-    observed evidence. Otherwise the status is
+    observed evidence; in a product job, without a comparison of any declared command of its
+    contract on this code. Otherwise the status is
     "succeeded" when acceptance passed, "delivered_with_failures" when the evidence shows the
     candidate failing (never "failed", which says a job did not finish) and "completed_with_gaps"
     when evidence is only missing or, in a job that judges performance, the candidate did not hold
@@ -1242,6 +1490,10 @@ def delivery(config, acceptance):
     details = acceptance["details"]
     refusal = ("No candidate to deliver: save one and compare it first" if not acceptance["binding"].get("candidate")
                else UNDELIVERABLE.get(details.get(COMPARISON, {}).get("reason")))
+    # A product job: no declared command was compared on this code (one compared beside others that were
+    # not is a delivery with that gap, which only its owner's explicit word makes: deliver._product).
+    if not refusal and details.get(PRODUCT_MISSING, {}).get("compared") == 0:
+        refusal = UNDELIVERABLE[PRODUCT_MISSING]
     if refusal:
         return {"outcome": "blocked", "reason": refusal, "acceptance": acceptance}
     status = ("succeeded" if acceptance["outcome"] == "passed" else "delivered_with_failures" if acceptance["failed"]
@@ -1289,6 +1541,8 @@ def bound_artifacts(ctx):
     from . import contract, joins
     from .manage import held
     state = ctx.state
+    if product_job(ctx.config):
+        return _product_artifacts(ctx)
     current, _ = freeze._contract(state)
     run = ledger.head(state.progress)
     plan = _requirements(ctx, current)
@@ -1317,6 +1571,49 @@ def bound_artifacts(ctx):
                       **({"performance_repairs": state.progress.get("performance_repair_attempts", 0)}
                          if performance_enabled(ctx.config) else {})), \
         {kind: found[0] for kind, found in evidence.items()}
+
+
+def product_observations(state, binding=None):
+    """Every comparison of a product job's renders that is evidence for the code ``binding`` names
+    (the job's current one by default), oldest first, as [(its index entry, its content)]: the
+    ``product`` artifacts of operations that returned, bound to the same code as ledger.current
+    reads it (the same binding, or in a job that keeps the controller's ledger another candidate's
+    with the same content and every other field equal, unless its owner turned evidence reuse off)."""
+    now = ledger.binding(state) if binding is None else binding
+    reuse = ledger.enabled(state.config) and ledger.reuses(state.config)
+    found = []
+    for op in state.history:
+        bound = op.get("binding")
+        if op["status"] != "ok" or not (ledger.same_code(bound, now) if reuse else bound == now):
+            continue
+        for reference in op.get("artifacts") or []:
+            if reference["kind"] == PRODUCT:
+                found.append((ledger._indexed(op, reference), ledger._content(state.job_dir, reference)))
+    return found
+
+
+def _product_artifacts(ctx):
+    """bound_artifacts for a product job: the plan its review sealed, the comparisons of its renders
+    on the current code (product_observations), how its sealed contract compares two renders and
+    the hidden commands it holds (product_sealed), the newest measurement of that code, the
+    selection and the questions left blocked. The index entries name the newest comparison and the
+    measurement (PRODUCT_EVIDENCE); every comparison a verdict was read from is the delivery's to
+    name (deliver._product). Nothing of a job of checks is read: such a job has no audit, no baseline and no
+    contract of checks."""
+    from .manage import held
+    state = ctx.state
+    binding, run = ledger.binding(state), ledger.head(state.progress)
+    compared = product_observations(state, binding)
+    measured = ledger.current(state, "measurement")
+    if not isinstance(measured[1], dict) or measured[1].get("ruler") != PRODUCT_RULER:
+        measured = (None, None)  # a measurement by another ruler says nothing of a product job's size
+    found = dict(zip(PRODUCT_EVIDENCE, (compared[-1][0] if compared else None, measured[0])))
+    match, hidden = product_sealed(ctx.job_dir)
+    return ctx.read("plan.json"), dict(
+        binding=binding, verification=None, checks=None, installation=None, coverage=None, baseline=None,
+        selected=(run["selected"] or {}).get("id"), unstable=[], unknowns=held(state),
+        sealed=state.checkpoint is not None, product=[content for _, content in compared],
+        measurement=measured[1], product_match=match, product_hidden=hidden), found
 
 
 def _requirements(ctx, current):
@@ -1357,6 +1654,15 @@ def audit(ctx):
       "complete measurement is saved as an artifact; the result has totals and counts.",
       requires=_prepared, effects="write_evidence", neutral=True)
 def measure(ctx):
+    if product_job(ctx.config):
+        # A product job's size is counted by its own ruler (product_measurement): the files of both sides alike.
+        record = product_measurement(ctx.config, ctx.read("plan.json"), ctx.job_dir, ctx.worktree)
+        ctx.save("measurement", record)
+        unmeasured = sum(entry["category"] == "unmeasured" for entry in record["code"]["excluded_files"].values())
+        return {"outcome": "measured" if record["code"]["complete"] and record["original"]["complete"] else "incomplete",
+                "tokens": {"total": record["code"]["total_tokens"], "original": record["original"]["total_tokens"]},
+                "files": {"counted": len(record["code"]["inventory"]),
+                          "not_text": len(record["code"]["excluded_files"]) - unmeasured, "unmeasured": unmeasured}}
     record, observation = measure_code(ctx.read("plan.json"), ctx.worktree)
     ctx.save("measurement", record)
     return observation

@@ -38,10 +38,10 @@ from .. import execution as ex
 from .. import original_overlap, records, reviewer_report, rewrite
 from .. import rewrite_stages as stages
 from . import Refused, context, layering, ledger, operation_id, parallel_mode, read_state, tool
-from .authoring import (CANDIDATE_ID, DISCARD, REASON, REQUEST, SCOPE, _drafts, _reason, authorable, clashes,
+from .authoring import (CANDIDATE_ID, DISCARD, PASSAGES, REASON, REQUEST, SCOPE, _drafts, _reason, authorable, clashes,
                         copy_parts, keep_drafts, left, listed, merge_mappings, merged_files, number, parts_plan, refund,
-                        request, request_feedback, reseal, reviewed, role_mode, save, saved, scope_capabilities,
-                        seal_frozen, spend, uncounted, unchanged_worktree)
+                        remove_deleted, request, request_feedback, reseal, reviewed, role_mode, save, saved,
+                        scope_capabilities, seal_frozen, spend, uncounted, unchanged_worktree)
 
 ROOT = "implementation-workspaces"
 ID = re.compile(r"workspace-[0-9a-f]{12}\Z")
@@ -56,7 +56,7 @@ GROUPS = ("split", "speculate")  # what run_parallel_agents does with what its r
 # A parallel group's request: run_workspace_agents' without the workspace (each gets a new one) and
 # without the reviewer role (a reviewer writes nothing a group could save), with run_agent's scope.
 GROUP_REQUEST = {"role": {**REQUEST["role"], "enum": [role for role in REQUEST["role"]["enum"] if role != "reviewer"]},
-                 **{key: value for key, value in REQUEST.items() if key != "role"}, "scope": SCOPE}
+                 **{key: value for key, value in REQUEST.items() if key != "role"}, "scope": SCOPE, "passages": PASSAGES}
 
 
 def _frozen(state):
@@ -151,7 +151,8 @@ def _create(ctx, reason, start, source, names, group=None):
     # The verifier's paths by name, written from what the job froze: never copied from the job's own
     # workspace, which its author can write to (a rewritten notice, a link to a file of the verifier).
     sealed = ctx.read("rewrite-state.json")
-    rewrite.install_verifier_files(directory / "authoring", sealed["protected_files"], ctx.read("baseline-result.json"),
+    from .authoring import _baseline  # (None in a product job, which has no baseline of checks)
+    rewrite.install_verifier_files(directory / "authoring", sealed["protected_files"], _baseline(ctx),
                                    sealed.get("frozen_test_modules", ()), sealed.get("verifier_tokens"),
                                    sealed.get("designed_test_directories", ()))
     _copy(source, directory / "authoring", names)
@@ -250,12 +251,13 @@ def _beside(ctx, asked):
             for name in names]
 
 
-def _batch(ctx, calls, parallel, message=None):
+def _batch(ctx, calls, parallel, message=None, codes=None):
     """Run the prepared author calls (workspace id, directory, mode, instruction, role), ``parallel`` at a
-    time; the rest wait for one to end. ``message``: what the job's event says (a parallel group's)."""
+    time; the rest wait for one to end. ``message``: what the job's event says (a parallel group's), and
+    ``codes`` the codes of that event."""
     config, job_dir = ctx.config, ctx.job_dir
     ex._event(job_dir, "workspace_agents", message or str(len(calls)) + " author call" + ("s" if len(calls) > 1 else "")
-              + " in implementation workspaces, " + str(parallel) + " at a time.")
+              + " in implementation workspaces, " + str(parallel) + " at a time.", **({"event_codes": codes} if codes else {}))
     deadline, submitted = ex._work_deadline(config), []
     try:
         with ThreadPoolExecutor(max_workers=parallel) as pool:
@@ -494,15 +496,21 @@ def save_workspace_candidate(ctx, workspace_id, reason):
             "files": len(candidate["archive"]["files"]), "current_candidate": ledger.candidate(ctx.state)}
 
 
-def _keep(ctx, workspace_id, reason, **made):
+def _keep(ctx, workspace_id, reason, asked=None, **made):
     """Save the drafts of the workspace ``workspace_id`` as a candidate that was never integrated
     (save_workspace_candidate; ``made`` adds to how its record says it was made) and return its
     record. Refused, before anything changes, for a workspace that is not usable (_usable), holds no
-    generated file or links, and for drafts over the owner's limits on what repeats the original."""
+    generated file or links, and for drafts over the owner's limits on what repeats the original.
+    In a product job also for what such a job refuses of drafts (_product_refusal; ``asked``: the
+    request of the author call whose drafts they are, which names its unit)."""
     _, (directory,) = _known(ctx, [{"workspace_id": workspace_id}])
     drafts = _drafts(directory / "authoring", workspace_id)
     if not drafts:
         raise Refused(workspace_id + " holds no generated file")
+    refused, counted = _product_refusal(ctx, workspace_id, directory, asked)
+    if refused:
+        raise Refused(workspace_id + ": " + refused)
+    drafts = _drafts(directory / "authoring", workspace_id)  # (a product job's kept files are back as the original's)
     if original_overlap.setting(ctx.config) is not None:
         # Drafts over the limits are not saved, as the job's own are not (authoring.save): once the job
         # tells its authors, or when these drafts by themselves would turn that on. Only so many
@@ -525,13 +533,43 @@ def _keep(ctx, workspace_id, reason, **made):
                                       for item in refusal.get("listed_functions", [])[:12]))
     calls = ex._read(directory / "record.json")["calls"]
     made = {"by": "workspace", "mode": calls[-1].get("mode") if calls else None,
-            "workspaces": [{"workspace_id": workspace_id, "files": len(drafts)}], "reason": reason, **made}
+            "workspaces": [{"workspace_id": workspace_id, "files": len(drafts)}], "reason": reason, **made, **counted}
     progress = ex._progress(ctx.config)
     candidate = ledger.archive(ctx.job_dir, progress, number(ctx), made, None, drafts=directory / "authoring")
     reference = ledger.record(ctx.job_dir, ctx.state.history, progress, candidate)
     reseal(ctx, progress)  # the head names the record until the journal does (see ledger.record)
     ctx.saved.append(reference)
     return candidate
+
+
+def _product_refusal(ctx, workspace_id, directory, asked=None):
+    """Why a product job does not save the drafts of the workspace in ``directory`` as a candidate, as
+    integration words a refusal (or None), and what the candidate's record keeps of a product job
+    (to which unit each file counts that the original does not hold); (None, {}) for every other
+    job, whose workspaces are saved as they always were. A workspace's drafts are archived without
+    being integrated, and a split merges what each request changed: so what a save of the job's
+    own drafts refuses of a product job's author (product_steps.judge: a change outside the call's
+    unit, a file that is not text, a text file that is mostly data, a unit that holds more
+    information than the original's) is refused here, of that one request, and the other requests
+    of its group are merged without it. The unit is that of the request ``asked``, or of the
+    workspace's last author call in the job's journal where the save names none
+    (save_workspace_candidate, product_steps.workspace_request); the
+    candidate the drafts are held against is the one the workspace started from. The drafts' kept
+    files are brought back to the original's first (product_steps.heal_kept)."""
+    from . import product_steps
+    if not product_steps.enabled(ctx.config):
+        return None, {}
+    plan, authoring = ctx.read("plan.json"), directory / "authoring"
+    kept = product_steps.kept_files(plan)
+    product_steps.heal_kept(ctx, authoring, kept)
+    start = ex._read(directory / "record.json").get("start")
+    if asked is None:  # the job's journal says for which unit the workspace's last author call was
+        asked = product_steps.workspace_request(ctx.state, workspace_id)
+    product = product_steps.rules(ctx, plan, authoring, start=start if isinstance(start, str) and start != "empty" else None,
+                                  asked=asked)
+    found, details = product_steps.judge(authoring, product, kept)
+    return (product_steps.refusal(found, details) if found else None,
+            {product_steps.ADDED: product["added"]} if product["added"] else {})
 
 
 def _parallel(state):
@@ -554,11 +592,20 @@ def _layer_call(state, params):
     selection into scopes (strategies.advice._layer). Repairs in a group, requests by capability
     or with instructions, and versions side by side stay the mode's."""
     requests = params.get("requests")
+    from .product_steps import enabled as product_job
+    # A product job's layer is of units: each request names one capability that owns files, and nothing else
+    # (strategies.product: a unit has an author call of its own, however small it is). Or it is the layer of the
+    # job's repeated passages: each request names a group of them, with the group's units, and nothing else.
+    by_unit = product_job(state.config) and isinstance(requests, list) and (all(
+        isinstance(item, dict) and isinstance(item.get("capabilities"), list) and len(item["capabilities"]) == 1
+        and not set(item) - {"role", "capabilities"} for item in requests) or all(
+        isinstance(item, dict) and isinstance(item.get("passages"), str) and isinstance(item.get("capabilities"), list)
+        and not set(item) - {"role", "capabilities", "passages"} for item in requests))
     return (layering(state.config) is not None and ledger.enabled(state.config) and authorable(state) is None
             and params.get("group") == "split" and params.get("base") is None
             and isinstance(requests, list) and len(requests) >= 2
             and all(isinstance(item, dict) and item.get("role", "implement") == "implement"
-                    and isinstance(item.get("scope"), str) and not set(item) - {"role", "scope"}
+                    and (by_unit or isinstance(item.get("scope"), str) and not set(item) - {"role", "scope"})
                     for item in requests))
 
 
@@ -610,11 +657,15 @@ def _split(ctx, base, entries, kept, reason, mode):
     fields = {"candidate_id": None, **listed("conflicts", conflicts), "rerun": rerun, **listed("deleted", deleted)}
     claimed = {name for _, _, names in plan for name in names}
     held = base["archive"] if base else {"files": {}, "modes": {}}
+    # A product job's split carries deletions: its authors reduce the original's files in place, and a file one of
+    # them removed is gone from the merged candidate (authoring.remove_deleted). Every other job's deletes none.
+    from .product_steps import enabled as product_job
+    removing = [item for item in deleted if item["path"] not in claimed] if product_job(ctx.config) and base else []
     # Drafts that hold base's files stay as they are, with what else they hold that is no generated file (a
     # directory an author left empty), which merge_candidate_parts reads too; other drafts are replaced first.
-    same = bool(claimed) and _same(authoring, base)
+    same = bool(claimed or removing) and _same(authoring, base)
     blocked = clashes(held["files"], claimed) or (clashes(authoring, claimed) if same else [])
-    if not claimed or blocked:
+    if not (claimed or removing) or blocked:
         # Nothing to copy: no request's drafts were saved (each one's not_saved says why: a rejected call, no file of
         # base changed, a refused save), or the saved ones only removed files of base, which a merge never does.
         why = ("A file and a directory of the same name would meet at: " + ", ".join(blocked[:5]) if claimed else
@@ -632,6 +683,8 @@ def _split(ctx, base, entries, kept, reason, mode):
         else:
             stages.clear_drafts(authoring)
     copy_parts(authoring, plan, replace=True)  # also over a draft its author left read-only, which base may hold
+    if removing:
+        fields["removed"] = remove_deleted(authoring, removing, claimed)
     merge_mappings(ctx, authoring, parts, plan)
     progress.pop("author_call", None)  # the drafts are no author call's any more
     merged = [{"candidate_id": part["candidate_id"], "request": index, "files": len(names),
@@ -687,12 +740,15 @@ def run_parallel_agents(ctx, requests, group, reason, base=None, discard_drafts=
                       + " and ".join(roles) + ")")
     role, asked = roles[0], []
     for index, item in enumerate(requests, 1):
-        scope, capabilities = item.get("scope"), item.get("capabilities")
+        scope, capabilities, passages = item.get("scope"), item.get("capabilities"), item.get("passages")
         try:  # as run_agent makes its own (a scope's capabilities, authoring.scope_capabilities), its number named
             if scope:
                 capabilities = scope_capabilities(ctx, scope, capabilities)
+            if passages:  # (a group of a product job's repeated passages: the group's units)
+                from . import product_shared
+                capabilities = product_shared.call_capabilities(ctx, passages, capabilities)
             asked.append({**request(ctx, role, item.get("instructions"), capabilities, item.get("issue_ids")),
-                          **({"scope": scope} if scope else {})})
+                          **({"scope": scope} if scope else {}), **({"passages": passages} if passages else {})})
         except Refused as refusal:
             raise Refused("Request " + str(index) + ": " + str(refusal)) from None
     base = ledger.candidate(ctx.state) if base is None else base
@@ -707,10 +763,17 @@ def run_parallel_agents(ctx, requests, group, reason, base=None, discard_drafts=
     # judged by that candidate's evidence, not by the current one's (role_mode's base).
     mode = role_mode(ctx, role, base)
     spend(config, deepcopy(ex._progress(config)), [role], [mode])  # what the owner's limits refuse, before anything is made
+    # How many of the group's authors run at once: the settings' max_agents, one a request at most, and in a
+    # product job no more than the renders the memory holds (product_steps.authors_at_once: each author renders
+    # the product itself, and all of them in this process's memory). ``narrowed``: what memory said where it
+    # made the group narrower, which the group's event, its result and its workspaces' records then say.
+    from . import product_steps
+    width, narrowed = product_steps.authors_at_once(ctx, min(settings["max_agents"], len(asked)))
     # A workspace for each request from base, each with the contract in force and its inputs sealed (_create).
     ids = [_create(ctx, reason, base or "empty", archive if record else ctx.job_dir,
                    sorted(record["archive"]["files"]) if record else [],
-                   group={"operation": ctx.operation, "kind": group, "request": index})["workspace_id"]
+                   group={"operation": ctx.operation, "kind": group, "request": index,
+                          **({"at_once": width} if narrowed else {})})["workspace_id"]
            for index in range(1, len(asked) + 1)]
     directories = [ctx.job_dir / ROOT / identity for identity in ids]
     # A split's request for a scope: its author is told that other scopes are written at the same time
@@ -729,11 +792,12 @@ def run_parallel_agents(ctx, requests, group, reason, base=None, discard_drafts=
     reseal(ctx, progress)
     for directory, item in zip(directories, feedback):
         ex._save(directory / "authoring" / rewrite.CONTROL / "feedback.json", item)
-    width = min(settings["max_agents"], len(asked))
     batch = _batch(ctx, [(identity, directory, mode, item["instructions"], role)
                          for identity, directory, item in zip(ids, directories, asked)], width,
                    message="A parallel group (" + group + ") of " + str(len(asked)) + " author sessions in "
-                           "implementation workspaces, " + str(width) + " at a time.")
+                           "implementation workspaces, " + str(width) + " at a time."
+                           + (product_steps.narrowed_words(narrowed) if narrowed else ""),
+                   codes=[product_steps.NARROWED] if narrowed else None)
     calls = batch["calls"]
     # Given back only when no session counted: each stopped at nanolize's time limit with drafts, or
     # could not run (authoring.uncounted, the runner's limit).
@@ -746,7 +810,9 @@ def run_parallel_agents(ctx, requests, group, reason, base=None, discard_drafts=
                 **{key: value for key, value in call.items() if key != "counted"}, "candidate_id": None}
                for index, (item, call) in enumerate(zip(asked, calls), 1)]
     result = {"outcome": batch["outcome"], "group": group, "base": base, "role": role, "mode": mode,
-              **({"counted": False} if given_back else {}), "requests": entries}
+              **({"counted": False} if given_back else {}), "requests": entries,
+              # Where memory made the group narrower than its settings: how many ran at once, and the numbers.
+              **({"memory": {"at_once": width, **narrowed}} if narrowed else {})}
     ctx.settled = result  # what the group's line keeps when a stop below ends it
     refused = next((call["problem"] for call in calls if call.get("unavailable")), None)
     if refused:
@@ -759,7 +825,7 @@ def run_parallel_agents(ctx, requests, group, reason, base=None, discard_drafts=
         why = _unsaved(entry, directory, record)
         if why is None:
             try:
-                candidate = _keep(ctx, entry["workspace_id"], reason,
+                candidate = _keep(ctx, entry["workspace_id"], reason, asked[entry["request"] - 1],
                                   group={"operation": ctx.operation, "kind": group, "request": entry["request"]})
             except Refused as refusal:
                 why = str(refusal)

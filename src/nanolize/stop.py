@@ -45,7 +45,9 @@ WORKERS = {"nanolize.execution": "job", "nanolize.execution_server": "review_ser
            "nanolize.test_environment": "environment_installer",
            # The worker of a trial before a job (check_trial._launch): on SIGTERM it ends what the trial waits in
            # and closes the trial as interrupted. Before it had a worker, the trial ended with the server that ran it.
-           "nanolize.check_trial": "check_trial"}
+           "nanolize.check_trial": "check_trial",
+           # And the worker of a product's trial before a job (product_trial._work), which ends the same way.
+           "nanolize.product_trial": "check_trial"}
 ORDER = ("job", "environment_installer", "check_trial", "review_service", "run_page", "mcp_server")
 JOB_WAIT, SERVICE_WAIT, KILL_WAIT = 30.0, 5.0, 2.0  # seconds; services still running get SIGKILL
 ACTIONS = {"job": ("would_cancel", "cancelled")}  # (dry run, done); other kinds stop

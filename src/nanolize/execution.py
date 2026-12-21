@@ -113,6 +113,10 @@ SYSTEM_ENV = {
     "OPENBLAS_NUM_THREADS",
     "NANOLIZE_CHECK_SANDBOX",  # the owner's word that this machine's checks run outside the sandbox (check_sandbox.SWITCH)
     "NANOLIZE_CODEX_DEFAULTS",  # the mark of an owner's process, under which Codex defaults are read (owner_process)
+    # The verifier's own ffmpeg and ffprobe, where the owner names them (product_video.ENVIRONMENT): a product job
+    # decodes the rendered films with them, in its worker and in its batches on a node. No check is given them.
+    "NANOLIZE_FFMPEG",
+    "NANOLIZE_FFPROBE",
 }
 UNSAFE_ISSUES = FROZEN_INPUT_ISSUES | {
     "retained_source_missing",
@@ -186,6 +190,27 @@ class BaselineUnusable(CheckpointInvalid):
     the rule that refused and how many checks it is about, for an event that names no check."""
     public_reason = "the frozen original baseline is not a usable behavior oracle."
     kind = concerns = None
+
+
+class ProductSpaceChanged(CheckpointInvalid):
+    """A product job whose record of the hidden values of its product can no longer be read (the
+    job's secret is gone, or the product's declaration changed since the values were drawn): no
+    candidate can be compared with them any more, and no resume brings the record back. The
+    order of such a job ends on it (strategies.product) and never takes the comparison again."""
+    public_reason = ("the job's record of the hidden values of its product is gone or no longer fits the product's "
+                     "declaration, so no candidate can be compared with them. No candidate is at fault, and what the "
+                     "job reduced is kept in its candidates. Start a new job, which draws its own values.")
+
+
+class ProductReferenceChanged(CheckpointInvalid):
+    """A product job whose kept reference is no longer the one its checkpoint sealed: compare_product
+    refuses to compare with it (job_tools.product), since an answer made of it would be evidence of
+    nothing. The order of such a job ends on that refusal (strategies.product), and no resume mends
+    a reference that changed. ``public_reason`` is the comparison's own sentence."""
+
+    def __init__(self, sentence):
+        super().__init__(sentence)
+        self.public_reason = sentence
 
 
 class RunnerArgvRefused(CheckpointInvalid):
@@ -385,6 +410,20 @@ class ControllerUnanswered(RuntimeError):
             "The job stopped before its first comparison (" + reason + "), where no controller round is held, "
             "so it waits for its owner instead of ending. What it has made so far is kept: resume it "
             "(nanolize job-resume) once the cause is gone, and it takes the step again.")
+
+
+class ProductPaused(RuntimeError):
+    """The order of a product job stopped where a resume goes on (strategies.product): the product
+    could not be compared (the node, the verifier's tools), a step was refused where it stands, the
+    time left does not hold the comparison a delivery needs, or the order would take a step again
+    that changed nothing. No failure of the job and none of a candidate: with a checkpoint the job
+    waits for its owner (waits_for product_paused), every candidate, comparison and reduction
+    kept, and a resume takes the step again. ``public_text`` is the order's own sentence, which
+    names no file of the job."""
+
+    def __init__(self, sentence):
+        super().__init__(sentence)
+        self.public_text = sentence
 
 
 class OwnerStopped(ValueError):
@@ -1331,8 +1370,10 @@ def _original(config, taken=None):
     if config.get("size_measurement") is not None:
         from .code_size import measure_code_size
 
-        from .code_size import carried_files
-        if measure_code_size(root, carried=carried_files(config["size_measurement"])) != config["size_measurement"]:
+        from .code_size import carried_files, owned_files
+        # Measured again as it was measured: a product manifest's original by the files its units own.
+        if measure_code_size(root, carried=carried_files(config["size_measurement"]),
+                             owned=owned_files(config["size_measurement"])) != config["size_measurement"]:
             raise SourceVersionChanged("The reviewed source and configuration token inventory changed")
 
 
@@ -1392,9 +1433,11 @@ def _paused(record, message, **fields):
 # more tokens, the compute node its checks run on, an original that no longer changes while its
 # first baseline is captured, a runner that passes the trial call of the job's first step, or a
 # controller agent that answers at a stop it may override (ControllerUnanswered), or its owner's word on a
-# selection whose scope baseline found more failures than a job goes on with by itself (ScopeFailures) (see _worker).
+# selection whose scope baseline found more failures than a job goes on with by itself (ScopeFailures), or, a
+# product job, what its order's sentence names (ProductPaused: a comparison that could be made, a step that is no
+# longer refused, more run time) (see _worker).
 WAITS = ("budget_exhausted", "token_budget_exhausted", "check_executor_unavailable", "checks_unrunnable",
-         "original_changed", "runner_trial_failed", "controller_unavailable", "scope_failures")
+         "original_changed", "runner_trial_failed", "controller_unavailable", "scope_failures", "product_paused")
 UNRUNNABLE = "unrunnable-checks.json"  # in a job directory: the checks its freeze found it cannot execute here
 
 
@@ -1665,6 +1708,29 @@ def _performance_reserve(config, directory, latest):
     return seconds if _finite(seconds) and seconds > 0 else 0
 
 
+def _product_reserve(directory):
+    """Seconds a product job keeps to compare its final candidate with the reference at the delivered
+    size: one and a half times what its own latest comparison of the tier full took, by its
+    journal; before one has ended, three times what the reference renders of the delivered commands
+    took on the original (the sealed product contract records each: a comparison builds the
+    candidate, renders it and reads what it wrote). 0 where neither is on record."""
+    from .job_tools import read_journal
+    taken = None
+    for entry in read_journal(directory):
+        if (entry.get("kind") == "op" and entry.get("status") == "ok" and entry.get("tool") == "compare_product"
+                and (entry.get("params") or {}).get("tier") == "full" and entry.get("outcome") != "not_compared"
+                and _finite(entry.get("duration_seconds"))):
+            taken = entry["duration_seconds"]
+    if taken is not None:
+        return 1.5 * taken
+    from .records import read_object
+    sealed = read_object(Path(directory) / "product" / "contract.json", {})
+    commands = sealed.get("commands") if isinstance(sealed.get("commands"), dict) else {}
+    seconds = [(command.get("reference") or {}).get("seconds") for command in commands.values()
+               if isinstance(command, dict) and command.get("tier") == "full"]
+    return 3 * sum(value for value in seconds if _finite(value) and value > 0)
+
+
 def _work_deadline(config):
     """When authoring stops: the deadline less a reserve to verify and deliver the final candidate.
 
@@ -1680,10 +1746,17 @@ def _work_deadline(config):
     comparison takes 40 minutes kept 30 of a two-hour budget). Only a budget under twenty minutes,
     of which the fixed 300 s alone is more than a quarter, keeps a quarter as its limit: without
     it such a job could not call an author at all.
+
+    A product job (product_contract) has no baseline of checks and compares none: its final
+    candidate is held to the renders of every delivered command, so the reserve is 300 s plus what
+    those take (_product_reserve).
     """
     directory = Path(config["job_dir"])
     latest = _wrap_up(directory)
-    if "compare_behavior" not in latest:
+    from . import product_contract
+    if product_contract.enabled(config):
+        reserve = 300 + _product_reserve(directory)
+    elif "compare_behavior" not in latest:
         checks = _read(directory / "baseline-result.json")["checks"]
         reserve = 300 + 3 * sum((check.get("duration_seconds") or 0) + (check.get("staging_seconds") or 0)
                                 for check in checks)
@@ -2337,6 +2410,18 @@ class ExecutionController:
             raise ValueError(
                 "Original source, tests and dependencies must be committed before execution"
             )
+        # A manifest that declares a product (product_contract) makes a product job: what a review of it cannot be
+        # made with is refused here by its name, before anything is planned. Only what its caller named is: the
+        # values a review has when nobody says anything are none of them.
+        from . import product_contract
+        produces = product_contract.enabled(supplied)
+        if produces:
+            refused = product_contract.refusal(self._made_with)
+            if refused:
+                raise ValueError(refused)
+        elif strategy == product_contract.STRATEGY:
+            raise ValueError("strategy " + product_contract.STRATEGY + " is the strategy of a job whose manifest "
+                             "declares a product, and this manifest declares none")
         if carry:
             # Files the owner has the verifier carry into every candidate, with the manifest's own (its ``carry``).
             if not isinstance(carry, (list, tuple)) or not all(isinstance(name, str) for name in carry):
@@ -2349,6 +2434,16 @@ class ExecutionController:
         self._plan = plan_capabilities(self.root, supplied, retain_percent=retain_percent, locked=locked or None,
                                        mode="rewrite", scope_policy="explicit", scope_preset=scope_preset)
         _require_readable(self._plan)
+        if produces:
+            # What a unit owns and what the manifest carries is what a candidate of the job holds, and a job reads
+            # the original from its commit: a file of the checkout that the commit does not hold (one nobody
+            # committed, in a mapped directory) would be owned, counted and in no candidate.
+            stray = sorted({*self._plan["inventory"], *(self._plan["manifest"].get("carry") or ())} - tracked)
+            if stray:
+                raise ValueError("A product manifest's units own, or it carries, files that the reviewed commit does "
+                                 "not hold: " + ", ".join(stray[:5]) + ("" if len(stray) <= 5 else " and %d more"
+                                                                         % (len(stray) - 5))
+                                 + "; commit them, or take them out of the tree")
         # What every selection of this review is decided by (submit), and what the selection the review
         # opens with does not use, said with the notes.
         self._findings = self._plan.get("findings")
@@ -2408,7 +2503,10 @@ class ExecutionController:
         backend_config = normalize_backend(execution_backend)
         from .check_executor import normalize as normalize_check_executor
         from .strategies import normalize as normalize_strategy
-        strategy_config = normalize_strategy(strategy, controller_policy, runner, _budget(job_timeout, "job_timeout"))
+        # A product job has the strategy of its own, whatever the review was started with (a strategy and a policy
+        # that do not go with it were refused above).
+        strategy_config = normalize_strategy(product_contract.STRATEGY if produces else strategy, controller_policy,
+                                             runner, _budget(job_timeout, "job_timeout"))
         # Parallel mode with widen: the concurrency settings its owner left unset take wider defaults, which the
         # job's configuration holds (WIDENED). A job without it is configured as it always was.
         wide = _widens(strategy_config)
@@ -2461,7 +2559,12 @@ class ExecutionController:
             self._config["max_total_tokens"] = max_total_tokens
         if known_unstable_checks:  # checks whose changing verdict on unchanged code is no acceptance gap
             self._config["known_unstable_checks"] = self._check_names(known_unstable_checks, self._config)
-        if original_overlap is not None:
+        if produces:
+            # A product job's candidate starts as the original and is reduced in place: its source is the original's
+            # by design, and nothing is compared with it.
+            from .original_overlap import normalize as normalize_overlap
+            self._config["original_overlap"] = normalize_overlap("off")
+        elif original_overlap is not None:
             # What authors write is compared with the original function by function. A job whose owner
             # says nothing here runs under "auto": silent until drafts are over a limit, then told to the
             # agents in numbers and one save refused (original_overlap).
@@ -2514,8 +2617,14 @@ class ExecutionController:
                                      + public_reason(str(found.get("reason"))) + "). Two jobs share one machine "
                                      "only where none of the scheduler's commands is on this server's PATH")
             self._config[pairs.SETTING] = pair
+        if produces:
+            # The key of a product job, and of no other: the normalized block, which every tool of such a job
+            # reads here (product_contract.enabled).
+            self._config[product_contract.FIELD] = copy.deepcopy(self._plan["manifest"][product_contract.FIELD])
         from .leaf_test_validity import JOB_KNOCKOUT_SCOPE, sized_budget, upstream_base, validate_policy
-        policy = validate_policy(check_validation)
+        # No test is designed for a product job and nothing is knocked out: its policy is off, also where the
+        # caller's interface asks for the default policy (leaf_test_validity.requested_policy).
+        policy = validate_policy(None if produces else check_validation)
         from .performance import held as holds_performance
         if holds_performance(self._config) and (policy is None or not policy["design"]):
             # Said when the review starts: a job would otherwise be measured on nothing, in silence. Not where
@@ -2731,10 +2840,14 @@ class ExecutionController:
             or any(ord(char) < 33 or ord(char) > 126 for char in idempotency_key)
         ):
             raise ValueError("Idempotency-Key must be bounded printable ASCII without whitespace")
+        from . import product_contract
         planned = _plan_from_inventory(
             self.root,
             self._config["manifest"],
-            self._config["original"]["inventory"],
+            # What a product manifest's units own is the review's plan's to say, whatever a file's name: the
+            # original's own inventory lists production source by suffix.
+            (self._plan["inventory"] if product_contract.enabled(self._config)
+             else self._config["original"]["inventory"]),
             git_head=self._config["base_commit"],
             retain_percent=selection["retain_percent"],
             locked=selection["locked"],
@@ -2833,8 +2946,10 @@ class ExecutionController:
                 trees = lambda identity: {"scratch": str(confinement.scratch_of(identity))} if confinement.scratch_of(
                     identity) is not None else {}
                 job_dir.mkdir(mode=0o700, parents=True)
-                queued = [{"phase": "queued", "message": "Selection accepted; waiting for an execution slot.",
-                           "time": _now()}]
+                # A product job has no selection: its manifest's product is what the review took, whole.
+                queued = [{"phase": "queued", "message": "The product's contract is taken as reviewed; waiting for an "
+                                                         "execution slot." if product_contract.enabled(self._config)
+                           else "Selection accepted; waiting for an execution slot.", "time": _now()}]
                 if second is not None:
                     # A local pair says so first (local_pair_said), with what keeps its sessions' processes apart.
                     more, codes = local_pair_said(second["here"]) if second["here"] else ("", [])
@@ -4470,6 +4585,15 @@ def _validate_candidate(config, record):
     if record["phase"] != "frozen" and rewrite.authoring_snapshot(authoring) != sealed:
         raise CheckpointInvalid("Rewrite authoring checkpoint changed; refusing to resume")
     _authoring_repository(authoring)
+    from . import product_contract
+    if product_contract.enabled(config):
+        # A product job has no baseline of checks and no check's inputs to hold a candidate to: what its seal
+        # froze is the product's contract and the records of its reference (job_tools.product.validate), and its
+        # oracle is that contract (_require_behavior_baseline reads it, and no baseline).
+        from .job_tools import product
+        product.validate(directory, record)
+        _require_behavior_baseline(config, None)
+        return record
     baseline = _read(directory / "baseline-result.json")
     original = checks_api._load_baseline(Path(baseline["original_baseline_path"]))
     # In a job whose own preparation builds its trees, a program a recipe builds is no frozen input of the
@@ -4786,6 +4910,21 @@ def timing_note(config):
     return "\n".join(lines)
 
 
+def compares_visually(config):
+    """Whether the job is a product job whose sealed contract holds a candidate's film by the
+    pictures its encoder reads (product_contract.mode: "visual"). False for every other job: one
+    that sealed no product contract, one that compares exactly (also where its owner asked for the
+    pictures and the freeze found it cannot), and one whose record of it does not read (its authors
+    then write as for an exact comparison, which no comparison refuses)."""
+    from . import product_contract
+    from .job_tools import product as product_tools
+    try:
+        sealed = product_tools.contract(config["job_dir"])
+        return sealed is not None and product_contract.mode(sealed) == "visual"
+    except (OSError, ValueError, KeyError, TypeError):
+        return False
+
+
 def _run_runner(config, deadline, *, authoring=None, log_path=None, mode=None, session=False):
     """Call the owner's author once in the job's authoring workspace (or another one of the job,
     such as an implementation workspace), stopping it at ``deadline`` (an epoch time) or after
@@ -4816,7 +4955,9 @@ def _run_runner(config, deadline, *, authoring=None, log_path=None, mode=None, s
         # What the job builds of the files its authors hand in, and what a save refuses for it (job_tools.authoring).
         build=build_note(config),
         # The authors of a job of a local pair are told to leave other processes alone, as its other sessions are.
-        beside=pairs.here(config))
+        beside=pairs.here(config),
+        # A product job that compares visually tells its authors so: they read the prompt of such a job.
+        visual=compares_visually(config))
     protected_inputs = rewrite.control_snapshot(authoring)
     argv = _replace(config["runner_argv"], paths)
     if _runner_argv_exposes(argv, config, paths["worktree"], authoring):
@@ -5352,6 +5493,10 @@ def _require_behavior_baseline(config, baseline, *, stable_output=False, named=N
     (repair_policy.TREE_DEPENDENT): every candidate runs in another tree.
     A baseline is never recaptured, so these refusals are final. ``named`` (a check's
     name -> its alias) names the checks for a reader who sees aliases only.
+
+    A product job (product_contract) is not held to any of this: what it is asked for is its
+    sealed product contract with a reference for at least one ``full`` command
+    (product_contract.referenced), and ``baseline`` is not read.
     """
     def listed(names):
         return ", ".join(sorted(names) if named is None else (named[name] for name in sorted(names)))
@@ -5360,6 +5505,19 @@ def _require_behavior_baseline(config, baseline, *, stable_output=False, named=N
         error = BaselineUnusable(message)
         error.kind, error.concerns = kind, concerns
         return error
+    from . import product_contract
+    if product_contract.enabled(config):
+        # A product job has no checks and captures no such baseline: its oracle is the product contract its
+        # freeze sealed, usable when it holds a reference for a command that is delivered (a render that was
+        # the same twice on the original, or a tolerance the freeze measured there).
+        try:
+            sealed = _read(Path(config["job_dir"]) / product_contract.DIRECTORY / product_contract.CONTRACT)
+        except (OSError, ValueError, RecursionError):  # no file, no JSON, or JSON no reader takes
+            sealed = None
+        if not product_contract.referenced(sealed, config[product_contract.FIELD]):
+            raise refused("The product job has no sealed product contract with a reference for a full command: nothing "
+                          "was rendered on the original that a candidate could be held to", "no_product_reference")
+        return
     readiness = _read(Path(config["job_dir"]) / "execution-readiness.json")
     coverage = readiness.get("coverage", {})
     names = coverage.get("usable_checks", [])
@@ -5538,12 +5696,48 @@ def _report_public_state(receipt):
             if key in receipt}
 
 
+def _published_report_site(config, report):
+    """The copy for publication of a delivery's report, where the report holds pictures of frames of
+    a film (a product job compared at its pictures: ``report`` holds what product_evidence.gathered
+    made); None for every other report, which is published as it is.
+
+    A report that is published holds no picture of the film. The copy is a site of its own in the
+    job's directory (report-site-published-<the first digits of the digest of the record it is made
+    from>), made by the same writer from the record with the pictures left out
+    (product_evidence.published): it has its own manifest and its own report id, since it says other
+    things, and its page says in the frames' place where the pictures are. It is made at every such
+    delivery, with a repository for reports or without one, so that there is always a site that may
+    be published (report_publication refuses the one that holds pictures). A delivery of the same
+    record finds the copy it made, which must still be the one it recorded
+    (report-site-published.json), as the report's own site must."""
+    from . import product_evidence
+    from .report_site import write_report_site
+    record = product_evidence.published(report)
+    if record is None:
+        return None
+    directory = Path(config["job_dir"])
+    identity = records.digest({"verification": record})
+    site, saved = directory / ("report-site-published-" + identity[:24]), directory / "report-site-published.json"
+    if site.exists():
+        previous = _read(saved) if saved.is_file() else {}
+        if (previous.get("evidence_sha256") != identity or previous.get("site_dir") != str(site)
+                or previous.get("manifest_sha256") != _sha256(site / "nanolize-report-site.json")):
+            raise ValueError("Saved report site no longer matches this candidate's evidence")
+    else:
+        receipt = write_report_site(_job_worktree(config), record, site)
+        _save(saved, {**receipt, "evidence_sha256": identity, "manifest_sha256": _sha256(site / "nanolize-report-site.json")})
+    return site
+
+
 def _deliver_report_site(config, report, installation, mapping_attempt=None, structure_index=None):
     """Create the post-run graph; report hosting never changes candidate verification.
 
     ``structure_index``: whether the job had a structure index, as its delivery read it from the
     job's own records (job_tools.deliver.structure_index). The report says it, in one sentence,
-    of a job that went without an index or whose manifest was not bound to the one it had."""
+    of a job that went without an index or whose manifest was not bound to the one it had.
+
+    A report that holds pictures of frames of a film is published as its copy without them
+    (_published_report_site), which the job's record of its report site names beside the site."""
     from .report_site import write_report_site
     from .report_publication import _snapshot, publish_report_site
 
@@ -5587,6 +5781,8 @@ def _deliver_report_site(config, report, installation, mapping_attempt=None, str
                                    **({"original_checks": left} if left else {}),
                                    **({"structure_index": indexed} if indexed else {})})
         site = directory / ("report-site-" + identity[:24])
+        # Made first, so that a failure of it leaves no site without its record.
+        public = _published_report_site(config, report)
         if site.exists():
             previous = _read(directory / "report-site.json")
             if (previous.get("evidence_sha256") != identity or previous.get("site_dir") != str(site)
@@ -5602,7 +5798,8 @@ def _deliver_report_site(config, report, installation, mapping_attempt=None, str
                                         source_reference=referenced, quality=quality, left_out=left,
                                         assertion_values=told, draft=draft, structure_index=indexed)
         _save(directory / "report-site.json", {**receipt, "evidence_sha256": identity,
-                                               "manifest_sha256": _sha256(site / "nanolize-report-site.json")})
+                                               "manifest_sha256": _sha256(site / "nanolize-report-site.json"),
+                                               **({"published_site_dir": str(public)} if public else {})})
         result = {"status": "generated", "report_id": receipt["report_id"],
                   "publication_status": "not_requested"}
     except (ValueError, OSError, RuntimeError) as error:
@@ -5619,9 +5816,11 @@ def _deliver_report_site(config, report, installation, mapping_attempt=None, str
         result.update(publication_status="not_attempted",
                       message="The run deadline elapsed before report hosting; the local report is retained.")
         return result
-    _event(directory, "publishing", "Publishing this run's public-safe functional graph report.")
+    _event(directory, "publishing", "Publishing this run's public-safe functional graph report."
+           if public is None else "Publishing this run's public-safe functional graph report without the pictures of "
+                                  "frames of the film, which stay in the local report.")
     try:
-        published = publish_report_site(site, config["report_repository"],
+        published = publish_report_site(public or site, config["report_repository"],
             branch=config.get("report_branch", "gh-pages"), allow_publication=True)
         _save(directory / "report-publication.json", published)
         result.update(publication_status=published["status"], publication=_report_public_state(published))
@@ -8878,6 +9077,11 @@ def submission_refusals(config, plan, root=None):
     where the refusal used to be seen only at the Submit. Of the tree (``root``: the repository,
     where the caller has it) one thing is read: whether the package file at its top gives a compiled
     language a build shell (_apart), which the plan's names alone cannot say."""
+    from . import product_contract
+    if product_contract.enabled(config):
+        # A product job designs no test, measures no speed and is verified by what its commands render: none of
+        # the three is of it. What its manifest lacks is said by its readiness audit.
+        return []
     from .graph_contract import enabled as graph_contract
     from .performance import enabled as performance_enabled
     policy = config.get("check_validation")
@@ -9453,6 +9657,10 @@ def _worker(path):
                  # And a scope baseline with more findings than a job goes on with by itself (ScopeFailures): raised
                  # in the freeze of a controller job, whose resumed freeze goes on after the capture that found them.
                  else "scope_failures" if isinstance(error, ScopeFailures) and _budget_remaining(job_dir, config) > 0
+                 # A product job whose order stopped where a resume goes on (strategies.product): the machine's
+                 # answer or a refused step, never a candidate's failure. With a checkpoint only: its freeze is not
+                 # one of the stops a job is continued from.
+                 else "product_paused" if isinstance(error, ProductPaused) and _has_checkpoint(job_dir)
                  else None if not _has_checkpoint(job_dir)
                  else None if not budget or isinstance(error, RejectedOutputLimit)
                  else "token_budget_exhausted" if isinstance(error, TokenBudgetExceeded) else "budget_exhausted")
@@ -9562,7 +9770,7 @@ def _worker(path):
                                    "dependency, move the file to a kept capability or carry it), or with the same "
                                    "selection and more run time.")
                            if isinstance(error, ScopeFailures) and not waits
-                      else error.public_text if isinstance(error, (ControllerUnanswered, ScopeFailures))
+                      else error.public_text if isinstance(error, (ControllerUnanswered, ScopeFailures, ProductPaused))
                       else "Waiting for the owner to authorize the controller's revision request (nanolize "
                            "job-authorize); then resume the job." if isinstance(error, AwaitingAuthorization)
                       else "Waiting for the owner to answer the controller's question (nanolize job-answer); "

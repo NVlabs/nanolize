@@ -191,9 +191,9 @@ class UnderstandingCliTests(unittest.TestCase):
         self.assertNotIn("raphify", process.stdout)
 
     def test_the_sample_demo_binds_selects_and_verifies(self):
-        # The demo is rebuilt on the sample project (examples/run_understanding_demo.py): it binds the
+        # The demo is rebuilt on the sample project (docs/examples/run_understanding_demo.py): it binds the
         # reviewed manifest to the recorded index, selects a scope and verifies a smaller edition.
-        process = subprocess.run([sys.executable, str(ROOT / "examples/run_understanding_demo.py")],
+        process = subprocess.run([sys.executable, str(ROOT / "docs/examples/run_understanding_demo.py")],
             capture_output=True, text=True, timeout=180, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
         self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
         result = json.loads(process.stdout)

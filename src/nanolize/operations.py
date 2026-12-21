@@ -55,6 +55,11 @@ OPERATIONS = {
     # spawn_process: the trial runs in a detached worker that outlives the call (check_trial._launch).
     "capture_capability_baseline": _policy("read_target read_evidence write_evidence execute_checks write_state "
                                            "probe_backend optional_create_environment spawn_process", **_EXEC),
+    # The trial of a product run (product_trial): the project's render commands, with their build steps, on the
+    # original in private exports, here or in a batch on a compute node; a record in the state directory and the
+    # generated manifest as a new file. spawn_process: the trial runs in a detached worker that outlives the call.
+    "prepare_product": _policy("read_target write_evidence write_state execute_product_commands probe_backend "
+                               "spawn_process", **_EXEC),
     "design_leaf_tests": _policy("read_target read_evidence write_state execute_checks invoke_runner create_branch", **_EXEC),
     "verify_capability_scope": _policy("read_target write_evidence execute_checks default_repair create_worktree invoke_runner", **_EXEC),
     "audit_check_scope": _policy("read_target read_evidence", **_READ),

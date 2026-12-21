@@ -1,12 +1,12 @@
 {
  "texts": {
   "author": {
-   "texts": 217,
-   "sha256": "0a80c2823b1bba9d0a9fb170aa970a48e238c1078a3a4a749733ec29434c6608"
+   "texts": 234,
+   "sha256": "66108f4fe6d8fffd4b70041e173eca421d113c9a48976b0975b597d4987cacda"
   },
   "controller": {
-   "texts": 299,
-   "sha256": "441b811c85088ebc7d6f257727b754bd983d8727066517089c74c9398d7d887c"
+   "texts": 326,
+   "sha256": "942e8b219b9c169055b9c1a42c801a1eb0a59458becc5284eb26cb2f59b505d0"
   },
   "examiner": {
    "texts": 11,
@@ -33,22 +33,22 @@
    "sha256": "90a1f0ce989f5d242bcaa9d5e4652c4f2b279b2b224776a5f65c6165271ef5f2"
   },
   "host": {
-   "texts": 1296,
-   "sha256": "6b6bdf3bdc262b3af359b020fe587fef22d549cdd92f7bf5c4c89b446710a6b0"
+   "texts": 1397,
+   "sha256": "ebaf4cb16f1a631e51efb2cb96b4bc4da58762aea28164187ecd77d8f5933264"
   },
   "unknown": {
-   "texts": 5,
-   "sha256": "8fb5e56b57a1bf415130271c21aba4b5c37a4fb8eec5463080029158800ce728"
+   "texts": 9,
+   "sha256": "780827d6fdf4a0ef1b9f0faab93bfb254d0137ec2e86397e36d989eb45d85530"
   }
  },
  "entries": {
   "author": {
-   "entries": 205,
-   "sha256": "31504e82d148958216ead667fbe454fb1f6554c41da2e2c3c3baf287eb0a78ba"
+   "entries": 245,
+   "sha256": "bb4b4724ef9869e0a7266382ef12f6a8f7a8c8d245036a99334f70d40434566b"
   },
   "controller": {
    "entries": 12,
-   "sha256": "2ba4afabb30593cd911220d9c3bb560ad7892986eac0690ba07064591a7fe5b5"
+   "sha256": "0ce009c6b6a72958ed6313a9b4555e51fba144be3de6677006927220526d19ed"
   },
   "examiner": {
    "entries": 5,
@@ -75,12 +75,12 @@
    "sha256": "589ecdef1ab982e2d75d026a0eb8130415e8b7b60fe31ec2852645925559a718"
   },
   "host": {
-   "entries": 76,
-   "sha256": "f91fcfe1e2475080f3497dd250ce1ca9d1ed764558b9d01f4fc55bb053347d80"
+   "entries": 81,
+   "sha256": "61c1f6b243440928be07f67bbd0da37af82a6aab27235a68c4bf735cabfedeeb"
   },
   "all": {
-   "entries": 471,
-   "sha256": "a82dd85ddb6b53864778b57da78ca0de9cf17d26ee9f99d55d5e2c50702a7113"
+   "entries": 511,
+   "sha256": "5296daf9ca27d0bb5d49766465907d8ae4f0c89d192c470c4db691ed72665d8b"
   }
  }
 }

@@ -148,13 +148,18 @@ PROGRESS = {"run_workspace_agents", "create_implementation_workspace", "save_wor
 # HIDDEN_ROLES are the roles of an author call left out the same way: none now. The reviewer role
 # was one while no tool returned its report; the call's result now carries it (review, see
 # reviewer_report), so the controller sees the role and may call it.
-HIDDEN = {"run_agent": ("charge",), "evaluate_acceptance": ("adopt",), "deliver": ("adopt",)}
+# And a product job's key, which no controller job has (``passages``: the group of repeated passages an author
+# call is for), in run_agent and in each request of a parallel group (HIDDEN_IN_REQUESTS).
+HIDDEN = {"run_agent": ("charge", "passages"), "evaluate_acceptance": ("adopt",), "deliver": ("adopt",)}
+HIDDEN_IN_REQUESTS = {"run_parallel_agents": ("passages",)}
 HIDDEN_ROLES = ()
 ROLE_PARAMS = {"run_agent": "role", "run_workspace_agents": "requests"}  # the parameter that holds an author call's role
 CONCEALED = {"charge": "the fixed pipeline's (an author call counted when it ends): a controller job's author call is "
                        "counted before it starts, so leave charge out",
              "adopt": "the fixed pipeline's (the repair policy's decision taken as it is): a controller job decides "
-                      "itself, so leave adopt out"}
+                      "itself, so leave adopt out",
+             "passages": "a product job's (the group of repeated passages an author call is for): this job has no such "
+                         "group, so leave passages out"}
 # The registry's tools a controller does not see (plan S8), each with where the same is now: in the
 # round's context and its workspace's files, or in another tool's result. A call of one is invalid, with these words
 # (parse). The registry, the CLI and MCP, the fixed strategy, the advice and the owner keep every tool.
@@ -1312,11 +1317,16 @@ def parse(calls, config=None):
 
 def _concealed(name, params):
     """Refuse what the tools table leaves out of the tool ``name`` (decision 29): a parameter HIDDEN
-    names, and a role of HIDDEN_ROLES in run_agent's role or in a request of run_workspace_agents,
+    names, a key HIDDEN_IN_REQUESTS names in a request of a parallel group, and a role of
+    HIDDEN_ROLES in run_agent's role or in a request of run_workspace_agents,
     each for the reason CONCEALED gives. ``params`` passed the tool's own schema. Raises ValueError."""
     for key in HIDDEN.get(name, ()):
         if key in params:
             raise ValueError("parameter " + key + " is " + CONCEALED[key])
+    for key in HIDDEN_IN_REQUESTS.get(name, ()):
+        for number, request in enumerate(params.get("requests") or []):
+            if isinstance(request, dict) and key in request:
+                raise ValueError("requests[" + str(number) + "]." + key + " is " + CONCEALED[key])
     where = ROLE_PARAMS.get(name)
     if where is None:
         return
@@ -1908,12 +1918,17 @@ def _blocked(state, spec):
 
 def _definition(spec, attends=True, checked=True):
     """A tool as every round's context names it: its name and its parameters, without what the
-    controller cannot use (HIDDEN, HIDDEN_ROLES), and for a question to an owner who does not attend
+    controller cannot use (HIDDEN, HIDDEN_IN_REQUESTS, HIDDEN_ROLES), and for a question to an owner who does not attend
     the job (``attends`` false) a note that it is only recorded, for run_checks in a job whose owner
     configured no delivery check (``checked`` false) a note that it has nothing to run by itself."""
     hidden = HIDDEN.get(spec.name, ())
     params = {name: _roles(value) if ROLE_PARAMS.get(spec.name) == name else value
               for name, value in spec.params["properties"].items() if name not in hidden}
+    inner = HIDDEN_IN_REQUESTS.get(spec.name, ())
+    if inner:
+        items = params["requests"]["items"]
+        params["requests"] = {**params["requests"], "items": {**items, "properties": {
+            name: value for name, value in items["properties"].items() if name not in inner}}}
     required = [name for name in spec.params.get("required", []) if name in params]
     note = (UNATTENDED if not attends and spec.name in ASKING
             else NO_DELIVERY_CHECKS if not checked and spec.name == "run_checks" else None)

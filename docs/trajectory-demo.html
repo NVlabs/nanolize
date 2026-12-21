@@ -598,7 +598,9 @@ window.fetch = async function (url, options) {
   const ROUND_HEADERS = ["Round", "Mode", "Author", "Retained checks", "Install", "Decision"];
   const MODES = {initial: "Initial rewrite", behavior_repair: "Behavior repair", delivery_repair: "Delivery repair",
     performance_repair: "Performance repair", task_optimization: "Optimization", restore: "Restore saved candidate",
-    restore_best: "Restore the best candidate", review: "Review", merge: "Merge saved candidates"};
+    restore_best: "Restore the best candidate", review: "Review", merge: "Merge saved candidates",
+    // a product job's: the original laid down as the first candidate, and files put back
+    product_start: "Start from the original", product_revert: "Put files back", product_copies: "Merge identical files"};
   const DECISIONS = {restore: "Restore the saved candidate", restore_best: "Restore the candidate with the fewest failures",
     behavior_repair: "Repair failed behavior",
     delivery_repair: "Repair delivery checks", performance_repair: "Repair performance",
@@ -736,7 +738,10 @@ window.fetch = async function (url, options) {
     behavior_obligations_incomplete: "Behavior obligations incomplete", original_checks_not_verified: "Left-out original tests not verified",
     performance_not_preserved: "Performance not preserved", performance_not_measured: "Performance not measured",
     code_size_not_measured: "Code size not measured", unresolved_unknowns: "Blocked questions not settled",
-    candidate_not_selected: "Candidate not selected"};
+    candidate_not_selected: "Candidate not selected",
+    // A product job's two (its contract is what its declared commands render).
+    product_not_identical: "A declared render is not the reference's",
+    product_not_compared: "A declared render was not compared on the delivered code"};
   // The kinds of evidence a delivery reads (job_tools.acceptance.EVIDENCE), as the page names them.
   const EVIDENCE_KINDS = {verification: "the comparison", checks: "the owner's delivery checks", installation: "the installation",
     performance: "the performance comparison"};
@@ -877,6 +882,8 @@ window.fetch = async function (url, options) {
     // the scope baseline: the pause of a job whose run found too much, its item in stage 03, and what a delivery set aside
     "Paused in its freeze: one run of the scope baseline found more than a job goes on with by itself. Each finding is a check of a kept capability that the run newly shows failing on the original once what the selection removes is taken out, twice and the same way, and passing on the original unchanged; such a check is a finding also where the baseline's tree attributes no check. The job has called no author since. Either cancel it and start a job with a corrected selection (keep the capability, declare the dependency, move the file to a kept capability or carry it), or resume it: it goes on with what it found. A check that a candidate then fails only as the scope baseline shows it failing is never sent to an author, and a delivery carries it as a gap; where a kept file cannot be imported in the baseline's tree, no check is attributed to the scope and each stays its author's to make pass. The job's events say how many findings and for which capabilities; its scope-baseline.json names the checks with what each misses, the places in kept code that use a removed name, and the kept files that cannot be imported.":
       "已在冻结阶段暂停：范围基线的一次运行发现的问题，超过了作业自己继续往下跑的上限。每一项问题是保留能力的一项检查：这次运行新发现它在去掉被排除部分的原版上失败，跑了两次、两次失败的方式相同，而在未改动的原版上通过；基线的树无法把检查归因时，这样的检查同样算作问题。此后作业没有调用过作者。可以取消这个作业、改正选择后另起一个（保留那项能力、声明依赖、把文件移到保留的能力里，或者把它列为 carry）；也可以续跑：作业带着已经发现的问题继续。之后候选版本如果只是像范围基线里那样让某项检查失败，这项检查不会交给作者去修，交付时记为缺口；如果基线的树里有保留的文件无法导入，就没有检查归因于范围，每项检查仍由作者负责修到通过。有多少项问题、涉及哪些能力，见作业的事件；作业的 scope-baseline.json 里记着这些检查和各自缺的东西、保留代码里用到被排除名字的位置，以及无法导入的保留文件。",
+    "Paused: the order of this product job stopped where a resume goes on. A comparison of the product could not be made (the compute node, the verifier's tools, the sandbox or the decoder), a step was refused where it stands, or the time left does not hold the comparison a delivery needs. No candidate is at fault and nothing is lost: every candidate, comparison and reduction is kept. The job's last event says which it was and what to mend; then resume the job.":
+      "已暂停：这个 product job 的流程停在一个可以继续的位置。原因可能是产物的比较无法进行（计算节点、验证方的工具、沙箱或解码器），某一步在当前状态下被拒绝，或剩余时间不够做交付所需的比较。这不是任何 candidate 的问题，也没有丢失任何东西：所有 candidate、比较结果和已完成的精简都保留。job 的最后一条事件说明了具体是哪一种以及需要修什么；修好后恢复 job。",
     "Scope baseline": "范围基线",
     "{n} or more": "至少 {n}",
     "not reported": "未上报",
@@ -1559,6 +1566,170 @@ window.fetch = async function (url, options) {
     "Connection lost · retrying": "连接中断 · 正在重试", "Live · updated {s}s ago": "实时 · {s} 秒前更新",
     "The dashboard service is not responding. The run itself is unaffected.": "进度页服务没有响应。运行本身不受影响。",
     "This page's service was started again. Open the link nanolize gave for this run once more. The run itself is unaffected.": "这个页面的服务重新启动过。请再打开一次 nanolize 为这次运行给出的链接。运行本身不受影响。",
+    // a product run (a manifest that declares a product): its stages' names, its contract card, its units and its comparisons
+    "Submitting the contract": "正在提交契约", "the product order's step": "产物模式的顺序给出的步骤",
+    "the original's own files": "原版自己的文件", "files put back from the last good candidate": "从上一个合格的候选版本改回的文件",
+    "Start from the original": "从原版开始", "Put files back": "把文件改回原样", "Merge identical files": "合并内容相同的文件", "Newest comparison": "最近一次比较",
+    "new files: {n}": "新增文件：{n}", "new files: {n} ({tokens} tokens)": "新增文件：{n}（{tokens} token）",
+    "Find the product": "找到产物",
+    "The product contract": "产物契约",
+    "Freeze the print": "冻结样片",
+    "Reduce step by step": "逐步精简",
+    "Check the print": "核对样片",
+    "no result": "没有结果",
+    "bytes equal": "字节相同",
+    "bytes differ": "字节不同",
+    "{n} frames": "{n} 帧",
+    "{n} audio units": "{n} 个音频单元",
+    "CPUs: {n}": "CPU：{n}",
+    "GPUs: {n}": "GPU：{n}", "{n} with the network": "其中 {n} 步保留网络",
+    "at most {time}": "最多 {time}",
+    "known once the reference is frozen": "基准冻结后才知道",
+    "Commands": "命令",
+    "{n} probe": "{n} 条探测命令",
+    "{n} full": "{n} 条完整命令",
+    "{n} hidden": "{n} 条隐藏命令",
+    "What these commands render is the contract: the original's renders are frozen as the reference, and a candidate has to render the same. A probe is the quick whole render the job compares while it works. Every declared command decides in the end: the probe, every full render, and the hidden commands the job draws when it freezes the reference, which no author sees": "这些命令渲染出的结果就是契约：原版的渲染结果被冻结为基准，候选版本必须渲染出同样的结果。探测命令是 job 工作过程中用来比较的一次快速完整渲染。最终每一条声明的命令都起决定作用：探测命令、每一条完整命令，以及 job 在冻结基准时抽取的隐藏命令（任何 author 都看不到它们）",
+    "Build steps": "构建步骤",
+    "Run once in the tree of each side before its first command": "在每一方的代码树里、第一条命令之前运行一次",
+    "Match": "比较方式",
+    "Exact: every frame and every audio unit is the reference's. Tolerance: the original's own renders differ from each other, and a candidate may be no farther from its nearest original render than a fixed multiple of what they differ by. Visual: every picture a candidate's encoder reads lies within fixed bounds of the reference's picture, and its film is what the original's own encoder command makes of those pictures": "精确：每一帧、每一个音频单元都与基准相同。容差：原版自己的几次渲染彼此就有差异，候选版本与最接近的那次原版渲染之间的差异，不得超过它们彼此差异的固定倍数。肉眼一致：候选版本交给编码器的每一张图片都在基准图片的固定上限之内，影片由原版自己的编码命令用这些图片生成",
+    // a visual acceptance that was asked and is not used (the acceptance record of the sealed contract and of the delivery)
+    "Visual acceptance": "肉眼一致验收",
+    "What the manifest asked for the film and this job does not use, with the reason: the film is held in exact or tolerance mode instead": "manifest 要求按肉眼一致验收影片，而这个 job 没有采用，以及原因：影片改按精确模式或容差模式验收",
+    "Trace": "追踪",
+    "A traced reference render says which files the commands read and which recorded step makes which part of the output": "带追踪的基准渲染记录了命令读取了哪些文件，以及哪个记录下来的步骤产生了输出的哪一部分",
+    "{from} → {to} tokens": "{from} → {to} token",
+    "an author is working on it": "有 author 正在处理",
+    "{n} files put back": "{n} 个文件已改回原样",
+    "{mode} mode": "{mode}模式",
+    "{n} renders": "{n} 次渲染",
+    "{n} commands": "{n} 条命令",
+    "{n} of {of} frames differ": "{of} 帧中有 {n} 帧不同",
+    "{n} frames differ": "{n} 帧不同",
+    "largest block mean {n}": "最大块均值 {n}",
+    "largest frame mean {n}": "最大帧均值 {n}",
+    "largest pixel step {n}": "最大像素差 {n}",
+    "{n} of {of} audio units differ": "{of} 个音频单元中有 {n} 个不同",
+    "{n} audio units differ": "{n} 个音频单元不同",
+    "largest sound rms {n}": "声音差异的最大均方根 {n}",
+    "largest sound peak {n}": "声音差异的最大峰值 {n}",
+    "Every declared render is the reference's": "每一条声明的命令的渲染结果都与基准相同",
+    "Code size measured": "已测量代码规模",
+    "Renders": "渲染结果",
+    "{same} of {n} declared renders are the reference's": "{n} 条声明的命令中有 {same} 条的渲染结果与基准相同",
+    "{n} of them hidden": "其中 {n} 条是隐藏命令",
+    "held for the declared commands, on the node kind the reference was frozen on, and for nothing else": "只对声明的命令成立，只在冻结基准时所用的那类节点上成立，此外不作任何保证",
+    "Units": "单元",
+    "Contract submitted; the job owns the rest of the run.": "契约已提交；之后的运行由 job 负责。",
+    "The review service is {status}; restart the review to submit the contract.": "审阅服务{status}；请重启审阅后再提交契约。",
+    "The host agent submits the contract: a product run has no selection.": "由 host agent 提交契约：产物模式的运行没有范围选择。",
+    "The contract is reviewed once the product is found.": "找到产物之后才审阅契约。",
+    "Review service": "审阅服务",
+    "Owner-configured runner and limits; a product run sends no selection": "runner 和限额由 owner 配置；产物模式的运行不发送范围选择",
+    "Starts once the contract is submitted.": "契约提交后开始。",
+    "The original's renders are frozen as the reference.": "原版的渲染结果已冻结为基准。",
+    "Rendering the original.": "正在渲染原版。",
+    "Reference renders": "基准渲染",
+    "Every command is rendered on the original twice, in two exports at different paths. Where the two differ, a third render measures by how much, and the job compares within that tolerance": "每条命令都在原版上渲染两次，分别在两个路径不同的导出目录里进行。两次结果不同的，再渲染第三次来测量差异有多大，job 就在这个容差之内比较",
+    "Segments placed": "已定位的片段",
+    "Intermediate media that a later step reads, each placed in the output it feeds: a change is checked on its segments first": "后面的步骤会读取的中间媒体文件，每一个都定位到它所进入的输出里：一处改动先在它涉及的片段上检查",
+    "Files the renders need": "渲染需要的文件",
+    "The tracked files the build and the renders read: the first candidate is made of these": "构建和渲染读取过的受版本管理的文件：第一个候选版本由它们组成",
+    "An author is reducing 1 unit.": "有一个 author 正在精简 1 个单元。",
+    "Authors are reducing {n} units.": "author 正在精简 {n} 个单元。",
+    "Reducing the original, unit by unit.": "正在逐个单元精简原版。",
+    "Waiting for the reference.": "等待基准。",
+    "A unit's change that the renders do not hold is repaired at most twice; what stays wrong is put back from the last good candidate; deadlines always apply": "一个单元的改动如果让渲染结果不再相同，最多修复两次；仍然不对的部分从上一个合格的候选版本改回原样；时限始终有效",
+    "First candidate": "第一个候选版本",
+    "{id} · the original's own files": "{id} · 原版自己的文件",
+    "The files the renders need, laid out as they are in the original: authors reduce them in place, and the job can always fall back to them": "渲染需要的文件，按原版里的样子摆好：author 在原地精简它们，job 随时可以退回到它们",
+    "A unit is the sources of one program of the render, or files that several programs share: an author reduces one unit and may read the others": "一个单元是渲染用到的某个程序的源码，或者是几个程序共用的文件：一个 author 精简一个单元，可以读其他单元",
+    "Files put back": "改回原样的文件",
+    "{n} times": "{n} 次",
+    "A change that the renders did not hold after its repairs was put back from the last good candidate": "修复之后渲染结果仍然不同的改动，已从上一个合格的候选版本改回原样",
+    "Rendering {id} and comparing it with the reference ({tier}).": "正在渲染 {id} 并与基准比较（{tier}）。",
+    "the candidate": "候选版本",
+    "Checking the candidate's renders.": "正在核对候选版本的渲染结果。",
+    "Full comparison: {result}.": "完整比较：{result}。",
+    "Last good candidate": "上一个合格的候选版本",
+    "none yet": "还没有",
+    "The newest candidate on which every render that was compared is the reference's: what does not hold is put back to it": "所有比较过的渲染结果都与基准相同的最新候选版本：不成立的改动都改回到它的样子",
+    "The delivery's record of its renders can be read": "交付结果里关于渲染比较的记录可以读取",
+    "Segment checks": "片段检查",
+    "After a change only the recorded steps of the segments it reaches run again, in a kept tree, and what they make is compared with the frozen segments: quick, and never acceptance": "一处改动之后，只重新运行它涉及的片段所对应的记录步骤，在一棵保留下来的代码树里进行，并把产生的结果与冻结的片段比较：很快，但从不算作验收",
+    "Probe comparison": "探测比较",
+    "The quick whole render of the current candidate in a fresh export, compared with the reference: it decides whether a layer's changes stand": "在全新的导出目录里对当前候选版本做一次快速完整渲染，并与基准比较：它决定一层的改动是否成立",
+    "Full comparison": "完整比较",
+    "Every full render of the candidate in a fresh export, compared with the reference. A delivery counts every declared command: the probe, every full render and the hidden commands, each compared on the delivered code": "在全新的导出目录里渲染候选版本的每一条完整命令，并与基准比较。交付要看每一条声明的命令：探测命令、每一条完整命令和隐藏命令，都要在交付的代码上比较过",
+    "Differences located": "已定位的差异",
+    "From a comparison that differs: the segments that differ, the recorded steps that make them, and the changed files among their sources": "从一次有差异的比较出发：找出不同的片段、产生它们的记录步骤，以及这些步骤的输入里被改动过的文件",
+    "Delivering the last good candidate.": "正在交付上一个合格的候选版本。",
+    "Declared commands": "声明的命令",
+    "Each declared command rendered on the delivered code in a fresh export and compared with the reference: frame by frame and audio unit by audio unit, and whether the files' bytes are equal too": "每一条声明的命令都在全新的导出目录里用交付的代码渲染，并与基准比较：逐帧、逐个音频单元比较，还比较文件的字节是否也相同",
+    "The original against itself": "原版与自身相比",
+    "What the job counted among the renders of the unchanged original: the tolerance is made from these renders": "job 在未改动的原版几次渲染之间统计到的差异：容差就是根据这几次渲染得出的",
+    "The delivered code against the reference": "交付的代码与基准相比",
+    "What the job counted of the delivered code's renders against the reference: other measures than the original's own, and no pair with them": "job 统计到的交付代码渲染结果与基准的差异：与原版自身的那些数字不是同一种度量，不能成对比较",
+    // what a pass within tolerance was held to (the delivery's tolerance record): both sides' figure of one measure
+    "Within tolerance": "在容差之内通过",
+    "at most {factor} times the original's own differences": "不超过原版自身差异的 {factor} 倍",
+    "the allowed multiple of the original's own differences is not on record": "没有记录允许超过原版自身差异多少倍",
+    "the figures it was held to are not on record": "没有记录通过时所依据的数字",
+    "; ": "；",  // between the lines of two measures that differ (the picture's and the sound's)
+    "{measure}: the original's own renders {original} · the delivered code {candidate}": "{measure}：原版自身的几次渲染 {original} · 交付的代码 {candidate}",
+    "mean difference of a 16 by 16 block of a frame, in levels of 256": "一帧里 16×16 像素块的平均差异（以 256 级计）",
+    "largest step of one pixel, in levels of 256": "单个像素的最大差值（以 256 级计）",
+    "root mean square of the difference over a stretch of sound, of full scale": "一段声音差异的均方根（相对满刻度）",
+    "peak of the difference over a stretch of sound, of full scale": "一段声音差异的峰值（相对满刻度）",
+    "What a render within tolerance was held to. Each line is one measure, with both sides' largest figure: the largest difference among the original's own renders, and the largest of the delivered code's render from its nearest original render": "在容差之内通过的渲染所依据的标准。每一行是同一种度量下双方的最大值：原版自身几次渲染之间的最大差异，以及交付代码的渲染与最接近的那次原版渲染之间的最大差异",
+    // what a pass within the bounds used of them (the delivery's visual record): one figure a line
+    "Within the bounds": "在上限之内通过",
+    "bounds of version {n}": "上限第 {n} 版",
+    "the version of the bounds is not on record": "没有记录上限的版本",
+    "{figure}: reading {reading} · bound {bound} · {percent}% of the bound": "{figure}：读数 {reading} · 上限 {bound} · 用掉上限的 {percent}%",
+    "What a render within the bounds used of them. Each line is one figure of the pictures the encoder reads, with the reading that used the largest share of its bound, that bound and the share. The line said first is the figure that used the largest share": "在上限之内通过的渲染用掉了上限的多少。每一行是编码器读取的图片的一项指标：用掉上限比例最大的那个读数、对应的上限，以及用掉的比例。最先说的一行是用掉比例最大的那项指标",
+    "Code size": "代码规模",
+    "needed by the renders {need} → delivered {delivered} tokens": "渲染需要的 {need} → 交付 {delivered} token",
+    "{percent}% of what the renders need": "为渲染所需的 {percent}%",
+    "whole original {original}": "整个原版 {original}",
+    "One ruler on both sides: the files of the units, every text file counted, and the files the delivery added. The percent is the delivered code's share of what the renders need. A product run has no size target": "双方用同一把尺子：各单元的文件（每个文本文件都计入），以及交付新增的文件。百分比是交付的代码占渲染所需部分的比例。产物模式的运行没有规模目标",
+    "Not held": "不作保证的内容",
+    "{n} statements": "{n} 条说明",
+    "What this delivery does not claim: nothing but the declared commands was compared": "这次交付不保证的内容：除了声明的命令，其他什么都没有比较过",
+    "Files left out": "没有带上的文件",
+    "Tracked files the build and the renders never read: they are not in the delivery, and nothing was compared for them": "构建和渲染从未读取过的受版本管理的文件：它们不在交付内容里，也没有为它们比较过任何东西",
+    "Unit": "单元",
+    "Files": "文件数",
+    "State": "状态",
+    "Author calls": "author 调用",
+    "Comparisons": "各次比较",
+    "Operation": "操作",
+    "Tier": "档位",
+    "Outcome": "结果",
+    "Time": "用时",
+    "identical": "完全相同",
+    "within tolerance": "在容差之内",
+    "within the bounds": "在上限之内",
+    "different": "不同",
+    "not built": "没有构建成功",
+    "not compared": "没有比较",
+    "exact": "精确",
+    "tolerance": "容差",
+    "visual": "肉眼一致",
+    "probe": "探测",
+    "full": "完整",
+    "hidden": "隐藏",
+    "not started": "尚未开始",
+    "reduced": "已精简",
+    "changed": "有改动，没有变小",
+    "unchanged": "没有改动",
+    "put back": "已改回原样",
+    "author call ended": "author 调用已结束",
+    "traced": "已追踪",
+    "not traced": "没有追踪",
+    "A declared render is not the reference's": "有一条声明的命令的渲染结果与基准不同",
+    "A declared render was not compared on the delivered code": "有一条声明的命令没有在交付的代码上比较过",
   };
   // Status words recorded by the job or the agent; other values are shown exactly as recorded.
   const ENUM_WORDS = {passed: "通过", failed: "失败", regressed: "退化", carried: "按原样保留",
@@ -1584,7 +1755,10 @@ window.fetch = async function (url, options) {
     // why a cap holds a delivery at completed with gaps (job_tools.acceptance): a real run's Chinese page said
     // "行为义务不完整 — no valid test — keras, tk"
     no_valid_test: "没有有效测试", no_case_on_original: "在原版上没有执行任何用例", no_criterion: "没有判定标准",
-    unstable_observations: "观测结果不稳定"};
+    unstable_observations: "观测结果不稳定",
+    // how a product job's comparison of renders ended (run_flow.GOOD and BAD: compare_product), as the flow says it
+    identical: "完全相同", within_tolerance: "在容差之内", within_bounds: "在上限之内", different: "不同", not_built: "没有构建成功",
+    not_compared: "没有比较"};
   for (const [key, value] of Object.entries(ENUM_WORDS)) ZH[key] = value;
   // Counted nouns; Chinese uses a measure word and no plural.
   const ZH_NOUNS = {"check": "{n} 项检查", "group": "{n} 组", "output comparison": "{n} 项输出比对",
@@ -1627,7 +1801,8 @@ window.fetch = async function (url, options) {
     }
     if (m.states[0] === "failed" || m.states[1] === "failed") return {label: T("Needs attention"), cls: "failed"};
     // An unattended run waits for nobody's Submit: its host agent submits the scope its owner's options name.
-    if (m.states[1] === "active") return {label: view.review && view.review.unattended ? T("Submitting the scope") : T("Waiting for Submit"), cls: "active"};
+    // (A product run has no scope: its host agent submits the contract.)
+    if (m.states[1] === "active") return {label: view.product ? T("Submitting the contract") : view.review && view.review.unattended ? T("Submitting the scope") : T("Waiting for Submit"), cls: "active"};
     if (m.states[0] === "active") return {label: T("Discovering"), cls: "active"};
     return {label: T("Preparing"), cls: ""};
   }
@@ -2159,6 +2334,8 @@ window.fetch = async function (url, options) {
       // execution.ScopeFailures, raised in the freeze by job_tools.freeze._scope_baseline: a resumed freeze reuses
       // the run, and what it found stays on record for every comparison of a candidate.
       : pause.reason === "scope_failures" ? T("Paused in its freeze: one run of the scope baseline found more than a job goes on with by itself. Each finding is a check of a kept capability that the run newly shows failing on the original once what the selection removes is taken out, twice and the same way, and passing on the original unchanged; such a check is a finding also where the baseline's tree attributes no check. The job has called no author since. Either cancel it and start a job with a corrected selection (keep the capability, declare the dependency, move the file to a kept capability or carry it), or resume it: it goes on with what it found. A check that a candidate then fails only as the scope baseline shows it failing is never sent to an author, and a delivery carries it as a gap; where a kept file cannot be imported in the baseline's tree, no check is attributed to the scope and each stays its author's to make pass. The job's events say how many findings and for which capabilities; its scope-baseline.json names the checks with what each misses, the places in kept code that use a removed name, and the kept files that cannot be imported.")
+      // execution.ProductPaused: the order of a product job stopped where a resume goes on (strategies.product).
+      : pause.reason === "product_paused" ? T("Paused: the order of this product job stopped where a resume goes on. A comparison of the product could not be made (the compute node, the verifier's tools, the sandbox or the decoder), a step was refused where it stands, or the time left does not hold the comparison a delivery needs. No candidate is at fault and nothing is lost: every candidate, comparison and reduction is kept. The job's last event says which it was and what to mend; then resume the job.")
       : T("Paused: the job waits for its owner.");
   }
 
@@ -2734,7 +2911,11 @@ window.fetch = async function (url, options) {
     const job = view.job, progress = view.progress || {};
     if (!job || !["succeeded", "completed_with_gaps", "delivered_with_failures"].includes(job.status)) return [];
     // The size: one figure, or the rewritten part's beside the whole repository's with what the tokens are made of (sizeFacts).
-    const facts = sizeFacts(job.result || {});
+    // (Of a product run, first how its declared renders compared: productFacts.)
+    const rendered = (job.result || {}).product && typeof job.result.product === "object";
+    // (Its size too is the product's own: by one ruler, against what the renders need, and never the size facts of a
+    // job of checks, which split a size into parts a product job does not have.)
+    const facts = rendered ? productFacts(job.result) : sizeFacts(job.result || {});
     // The delivered candidate's comparison: a controller job names the candidate it selected, a fixed job delivers its last.
     const selected = ((progress.ledger || {}).candidates || []).find(candidate => candidate.selected), attempts = progress.attempts || [];
     const compared = (selected && selected.verification) || (attempts.length ? attempts[attempts.length - 1].verification : null);
@@ -2779,6 +2960,13 @@ window.fetch = async function (url, options) {
      criterion stands for. Where it does not hold, the end note and the Outcome item of stage 06 do not say those
      gaps beside it (otherGaps). */
   function outcomeCriteria(view, m) {
+    // A product job's delivery is measured by its renders alone (productCriteria): it has no checks, no baseline
+    // of them and no installation check.
+    if (m.result.product && typeof m.result.product === "object") return productCriteria(m.result);
+    // A product run whose delivery holds no readable record of its renders is drawn as that: never with the
+    // criteria of a job of checks, which such a run has none of.
+    if (view.product || m.result.mode === "product")
+      return [{label: T("The delivery's record of its renders can be read"), ok: false, why: "", gaps: ["product_not_identical", "product_not_compared"]}];
     const result = m.result, installation = result.installation || {}, base = (((view.progress || {}).freeze) || {}).baseline || {};
     const criteria = [
       {label: T("Behavior checks passed"), ok: result.verification_status === "checks_passed", why: "",
@@ -3148,6 +3336,494 @@ window.fetch = async function (url, options) {
       verified && verified.checks.failed ? plural(verified.checks.failed, "failed check") : T("not accepted"));
   }
 
+  /* ------------------------------ a product run ------------------------------
+     A run whose manifest declares a product (view.product, run_dashboard._product_view): what its commands render
+     is the contract. It has the same six stages under names of their own (the view's model titles them), no
+     selection, and its job reduces the original in place, unit by unit, and holds every change to the reference
+     renders. So its stages show other things: 02 the contract card (the commands with their tiers and output
+     files, the build steps, how renders are compared and whether they were traced), 03 the reference, 04 the first
+     candidate and each unit's state, 05 the last good candidate, the segment checks and each comparison, 06 what
+     the delivery says of every declared command. The page is given ids, enums, counts and the declared output
+     paths, and shows nothing else of a command.
+     EVERY DECLARED COMMAND decides: the manifest's commands of the tier probe as of the tier full, and the hidden
+     ones the job drew at its freeze. Nothing here reads "full" as "what decides" (heldRender over every row). Of a
+     hidden command the page shows its id, its tier and how its render compared, and nothing else. And a product
+     run has no size target: no item, gap or note of it names one. */
+  // The words of a product job's records: how a render compared, how renders are compared, a command's tier, a
+  // unit's state, and whether the reference renders were traced.
+  const PRODUCT_WORDS = {identical: "identical", within_tolerance: "within tolerance", within_bounds: "within the bounds", different: "different",
+    not_built: "not built", failed: "failed", not_compared: "not compared", exact: "exact", tolerance: "tolerance", visual: "visual",
+    probe: "probe", full: "full", hidden: "hidden",
+    pending: "not started", reduced: "reduced", changed: "changed", unchanged: "unchanged", reverted: "put back", authored: "author call ended",
+    strace: "traced", none: "not traced"};
+  // What the server says of a product run in words of its own, which the page shows as they are: what each figure of
+  // a visual verdict is (product_result.VISUAL) and why a visual acceptance that was asked is not used
+  // (product_contract.acceptance_words). The page holds none of those words. Its Chinese says each by its code (the
+  // figure's name, the reason's code); a code it has no line for is said in the server's words.
+  const PRODUCT_SAID_ZH = {
+    largest_block: "一张图片里 16×16 像素块的最大平均差异（以 256 级计）",
+    mean_block: "一张图片里各个 16×16 像素块差异的平均值（以 256 级计）",
+    mean_pixel: "一张图片里各个像素的平均差异（以 256 级计）",
+    far_pixels: "一张图片里差异达到 8 级或以上的像素所占的百分比",
+    flicker: "相邻两张图片之间差异的变化量里最大的 16×16 像素块（以 256 级计）",
+    no_pictures: "要求按肉眼一致验收，但没有采用：画面不是以图片文件的形式交给编码器的",
+    pictures_removed: "要求按肉眼一致验收，但没有采用：渲染在结束之前，删掉了用来编码影片的那些文件",
+    pictures_outside: "要求按肉眼一致验收，但没有采用：编码器没有读项目里面的图片，读的是渲染写在项目之外的文件",
+    film_joined: "要求按肉眼一致验收，但没有采用：写出影片的那条命令没有读过图片，它用的是前面的命令由图片做出来的文件",
+    film_changed: "要求按肉眼一致验收，但没有采用：影片由图片编码出来之后，又被渲染改动过",
+    input_from_pictures: "要求按肉眼一致验收，但没有采用：编码器还读了渲染用这些图片生成的一个文件，就像两遍编码的第二遍那样",
+    no_encoder_command: "要求按肉眼一致验收，但没有采用：渲染记录下来的步骤里，没有一步是用这些图片生成影片的",
+    encoder_not_repeatable: "要求按肉眼一致验收，但没有采用：编码器用同样的图片编码两次，得不到同样的影片",
+    no_trace: "要求按肉眼一致验收，但没有采用：渲染没有被追踪，或者做了追踪跟不上的事，所以不知道编码器读取了什么",
+    pictures_unreadable: "要求按肉眼一致验收，但没有采用：编码器读取的图片无法打包测量，或者在原版的各次渲染里数量、尺寸、格式不一致",
+    sound_not_repeatable: "要求按肉眼一致验收，但没有采用：原版自己的几次渲染之间，除了画面的帧以外还有别的差异",
+    hidden_values: "要求按肉眼一致验收，但没有采用：产物声明了参数空间，而隐藏取值不按图片比较",
+    not_measured: "要求按肉眼一致验收，但没有采用：在渲染原版的地方，没能查明影片能否按图片来验收",
+  };
+  const productSaid = (code, words) => locale === "zh-CN" && Object.hasOwn(PRODUCT_SAID_ZH, code) ? PRODUCT_SAID_ZH[code] : words;
+  // A code of those records in the page's words; one the page does not know is shown as it is named.
+  const productWord = code => Object.hasOwn(PRODUCT_WORDS, code) ? T(PRODUCT_WORDS[code])
+    : typeof code === "string" && CODE.test(code) ? code.replaceAll("_", " ") : "";
+  const sameRender = status => status === "identical" || status === "within_tolerance" || status === "within_bounds";
+  // Whether a declared command's render holds the product under ``match``: identical, or within tolerance in a run
+  // that compares within tolerance, or within the bounds in a run that compares visually (under an exact match, or
+  // none, neither of the two holds it; nor does a render within tolerance in a visual run, or one within the bounds
+  // in a run that compares within tolerance).
+  const heldRender = (status, match) => status === "identical" || status === "within_tolerance" && match === "tolerance"
+    || status === "within_bounds" && match === "visual";
+  // A command the job drew at its freeze: its id, its tier and how its render compared are all a page says of it.
+  const hiddenCommand = command => command.tier === "hidden";
+  // A row that says no number: a hidden command's, and one whose tier is none the page knows (it may be a hidden
+  // command's that lost its tier). Only a row that says it is a probe's or a full command's shows its bytes, its
+  // seconds, its counts and its picture.
+  const quietRow = command => command.tier !== "probe" && command.tier !== "full";
+  // How a render's comparison stands as a mark: the reference's, not the reference's, not compared, or not there yet.
+  const renderMark = status => sameRender(status) ? "done" : ["different", "not_built", "failed"].includes(status) ? "failed"
+    : status === "not_compared" ? "gap" : "pending";
+  // A whole number of a record, or null: a delivery says null where its records hold no number, and the page a dash.
+  const counted = value => typeof value === "number" && Number.isFinite(value) ? value : null;
+  const dash = value => counted(value) == null ? "—" : tokens(value);
+
+  /* One command of a comparison, or of a delivery (which also says the frames and audio units compared and the
+     picture's size), in a line. */
+  function renderLine(command) {
+    const told = [command.id || "?", command.tier ? productWord(command.tier) : "", command.status ? productWord(command.status) : T("no result")];
+    if (quietRow(command)) return told.filter(Boolean).join(" · ");
+    return [...told,
+      command.bytes_equal === true ? T("bytes equal") : command.bytes_equal === false ? T("bytes differ") : "",
+      counted(command.frames) != null ? T("{n} frames", {n: command.frames}) : "",
+      counted(command.audio_units) != null ? T("{n} audio units", {n: command.audio_units}) : "",
+      typeof command.picture === "string" ? command.picture : "",
+      counted(command.seconds) != null ? minutes(command.seconds) : ""].filter(Boolean).join(" · ");
+  }
+
+  /* The contract card of a product run (view.product.contract): the commands, each with its tier, the files it
+     writes and what it runs with (a dash for the processors of a command whose manifest names none); the build
+     steps before them, with how many keep the network; and, known once the reference is frozen, how renders are
+     compared, whether the reference renders were traced, and of each command's reference the picture's size and
+     its frames and audio units; and, where a visual acceptance that was asked is not used, why (acceptanceItems).
+     Every item stays in sight (``stays``): the card is what the stage is for. */
+  function contractItems(contract) {
+    if (!contract || typeof contract !== "object") return [];
+    const commands = records(contract.commands), of = tier => commands.filter(command => command.tier === tier).length;
+    const line = command => [command.id || "?", command.tier ? productWord(command.tier) : "", strings(command.outputs).join(", "),
+      T("CPUs: {n}", {n: counted(command.cpus) ?? "—"}), T("GPUs: {n}", {n: counted(command.gpus) ?? "—"}),
+      counted(command.timeout) != null ? T("at most {time}", {time: minutes(command.timeout)}) : "",
+      typeof command.picture === "string" ? command.picture : "", counted(command.frames) != null ? T("{n} frames", {n: command.frames}) : "",
+      counted(command.audio_units) != null ? T("{n} audio units", {n: command.audio_units}) : ""].filter(Boolean).join(" · ");
+    const later = T("known once the reference is frozen");
+    return [
+      item("gate", T("Commands"), "done", {stays: true, plain: true, key: "commands",
+        // (With how many hidden commands the job drew, once the reference is frozen: they decide like the declared ones.)
+        value: [of("probe") ? T("{n} probe", {n: of("probe")}) : "", T("{n} full", {n: of("full")}),
+          counted(contract.hidden) ? T("{n} hidden", {n: contract.hidden}) : ""].filter(Boolean).join(" · "),
+        rule: T("What these commands render is the contract: the original's renders are frozen as the reference, and a candidate has to render the same. A probe is the quick whole render the job compares while it works. Every declared command decides in the end: the probe, every full render, and the hidden commands the job draws when it freezes the reference, which no author sees"),
+        criteria: commands.map(command => ({label: line(command), status: "done"}))}),
+      item("step", T("Build steps"), "done", {stays: true, plain: true, key: "build",
+        value: String(counted(contract.build_steps) ?? 0) + (contract.build_network ? " · " + T("{n} with the network", {n: contract.build_network}) : ""),
+        rule: T("Run once in the tree of each side before its first command")}),
+      item("step", T("Match"), contract.match ? "done" : "pending", {stays: true, plain: true, key: "match",
+        value: contract.match ? productWord(contract.match) : later,
+        tells: T("Exact: every frame and every audio unit is the reference's. Tolerance: the original's own renders differ from each other, and a candidate may be no farther from its nearest original render than a fixed multiple of what they differ by. Visual: every picture a candidate's encoder reads lies within fixed bounds of the reference's picture, and its film is what the original's own encoder command makes of those pictures")}),
+      ...acceptanceItems(contract.acceptance),
+      item("step", T("Trace"), contract.trace ? "done" : "pending", {stays: true, plain: true, key: "trace",
+        value: contract.trace ? productWord(contract.trace) : later,
+        tells: T("A traced reference render says which files the commands read and which recorded step makes which part of the output")}),
+    ];
+  }
+
+  /* A visual acceptance that was asked and is not used, as an item (``accepted``: the acceptance record of a sealed
+     contract or of a delivery, as run_dashboard gives it with ``said``, the server's own sentence of why, and
+     ``why``, the reason's code). The sentence is the server's, said in Chinese by the reason's code (productSaid).
+     No item where the record has no such sentence: the film is held as it was asked to be. */
+  function acceptanceItems(accepted) {
+    const said = accepted && typeof accepted === "object" && typeof accepted.said === "string" ? accepted.said : "";
+    return said ? [item("note", T("Visual acceptance"), "skipped", {stays: true, plain: true, key: "acceptance", value: productSaid(accepted.why, said),
+      tells: T("What the manifest asked for the film and this job does not use, with the reason: the film is held in exact or tolerance mode instead")})] : [];
+  }
+
+  // The units by state, in a line: "3 reduced · 1 unchanged · 2 not started".
+  function unitCounts(units) {
+    return ["reduced", "changed", "unchanged", "reverted", "authored", "pending"].map(name => [name, units.filter(unit => unit.state === name).length])
+      .filter(([, n]) => n).map(([name, n]) => n + " " + productWord(name)).join(" · ");
+  }
+  const unitTokens = unit => counted(unit.original_tokens) != null && counted(unit.tokens) != null
+    ? T("{from} → {to} tokens", {from: tokens(unit.original_tokens), to: tokens(unit.tokens)}) : "";
+  const unitMark = unit => unit.running ? "active" : unit.state === "pending" ? "pending" : unit.state === "reverted" ? "gap" : "done";
+
+  /* The units of a product job as rows of the stage's table (view.product.units): the unit, its files, its state
+     (with whether an author works on it now and how many of its files were put back), the author calls that ended
+     for it, and its tokens before and after once the delivery measured them. */
+  function unitRows(units) {
+    return records(units).map(unit => ({id: [unit.id || "?", unit.label && unit.label !== unit.id ? unit.label : ""].filter(Boolean).join(" · "),
+      files: counted(unit.files) != null ? String(unit.files) : "—",
+      state: [productWord(unit.state) || "—", unit.running ? T("an author is working on it") : "",
+        unit.reverted_files ? T("{n} files put back", {n: unit.reverted_files}) : ""].filter(Boolean).join(" · "),
+      status: unitMark(unit), calls: String(counted(unit.author_calls) ?? 0), tokens: unitTokens(unit) || "—"}));
+  }
+
+  // A comparison in a few words: the candidate it rendered, how it ended, the mode and its time.
+  function comparisonText(row) {
+    return [row.candidate || "", row.outcome ? productWord(row.outcome) : enumWord(row.status),
+      row.match ? T("{mode} mode", {mode: productWord(row.match)}) : "", counted(row.seconds) != null ? minutes(row.seconds) : ""]
+      .filter(Boolean).join(" · ");
+  }
+  const comparisonMark = row => row.status === "running" ? "active" : row.outcome ? renderMark(row.outcome) : row.status === "ok" ? "pending" : "gap";
+
+  /* The comparisons of a product job as rows of the stage's table (view.product.comparisons, oldest first): the
+     operation, the tier, the candidate, how it ended, each command with how its render compared and whether the
+     files' bytes were equal, and its time. */
+  function comparisonRows(comparisons) {
+    return records(comparisons).map(row => ({id: row.id || "?", tier: productWord(row.tier) || "—", candidate: row.candidate || "—",
+      outcome: row.outcome ? productWord(row.outcome) : enumWord(row.status) || "—", status: comparisonMark(row),
+      commands: records(row.commands).map(command => [command.id || "?", command.status ? productWord(command.status) : T("no result"),
+        quietRow(command) ? "" : command.bytes_equal === true ? T("bytes equal") : command.bytes_equal === false ? T("bytes differ") : ""].filter(Boolean).join(" ")).join(T("; ")) || "—",
+      time: counted(row.seconds) != null ? minutes(row.seconds) : "—"}));
+  }
+
+  /* What several renders of the original differed by, or what the delivered code's renders differ from the
+     reference by, as the record counts it under the result's own names (run_dashboard._measures): of the picture
+     how many frames differ (of how many) and its largest figures, of the sound how many audio units differ (of
+     how many) and its largest figures, each where the record holds it. So a line that says of the frames that
+     none differs still says the sound's count beside it: what the record counted is what is said. */
+  function differenceText(found) {
+    const n = name => figure(found[name]), step = figure(found.largest_pixel_step ?? found.largest_step);
+    const frames = counted(found.frames_differing) == null ? "" : counted(found.frames) != null
+      ? T("{n} of {of} frames differ", {n: found.frames_differing, of: found.frames}) : T("{n} frames differ", {n: found.frames_differing});
+    const sound = counted(found.audio_units_differing) == null ? "" : counted(found.audio_units) != null
+      ? T("{n} of {of} audio units differ", {n: found.audio_units_differing, of: found.audio_units})
+      : T("{n} audio units differ", {n: found.audio_units_differing});
+    return [counted(found.renders) != null ? T("{n} renders", {n: found.renders}) : "",
+      counted(found.commands) != null ? T("{n} commands", {n: found.commands}) : "",
+      frames, n("largest_block_mean") != null ? T("largest block mean {n}", {n: n("largest_block_mean")}) : "",
+      n("largest_mean") != null ? T("largest frame mean {n}", {n: n("largest_mean")}) : "",
+      step != null ? T("largest pixel step {n}", {n: step}) : "",
+      sound, n("largest_sound_rms") != null ? T("largest sound rms {n}", {n: n("largest_sound_rms")}) : "",
+      n("largest_sound_peak") != null ? T("largest sound peak {n}", {n: n("largest_sound_peak")}) : ""].filter(Boolean).join(" · ");
+  }
+
+  // How the declared commands of a delivery compared, in a line: the mode, how many of ALL of them (probe, full and
+  // hidden alike) render the reference's, and how many of them are hidden where some are.
+  function declaredText(said) {
+    const commands = records(said.commands), hidden = commands.filter(hiddenCommand).length;
+    return [said.match ? T("{mode} mode", {mode: productWord(said.match)}) : "",
+      T("{same} of {n} declared renders are the reference's", {same: commands.filter(command => heldRender(command.status, said.match)).length, n: commands.length}),
+      hidden ? T("{n} of them hidden", {n: hidden}) : ""].filter(Boolean).join(" · ");
+  }
+
+  /* The criteria of a product job's delivery (its result's product block): the render of every declared command
+     is the reference's, in the job's mode (a probe and a hidden command decide as a full one), and the code's
+     size was measured. A product job has no size target, so none is a criterion. */
+  function productCriteria(result) {
+    const commands = records(result.product.commands);
+    return [
+      {label: T("Every declared render is the reference's"), ok: commands.length > 0 && commands.every(command => heldRender(command.status, result.product.match)), why: "",
+       gaps: ["product_not_identical", "product_not_compared"]},
+      {label: T("Code size measured"), ok: !recordedGaps(result).names.includes("code_size_not_measured"), why: "", gaps: ["code_size_not_measured"]},
+    ];
+  }
+
+  /* What a pass within tolerance was held to (a delivery's tolerance record, as run_dashboard._product_tolerance
+     gives it): for each measure a side has a figure of, the largest difference among the original's own renders
+     beside the largest of the delivered code's render from its nearest original. The two figures of a line are of
+     ONE measure; a dash where a side's is not on record. ``said`` are the lines the item says first: of the
+     picture's mean and the sound's root mean square, those that both sides have a figure of and that differ on a
+     side (a measure whose two figures are zero says nothing of where the renders differ: a film whose frames are
+     the same every time is said by its sound); where none does, the one that differs on the side that has it,
+     else the first that both sides have, else the first line.
+     null where the delivery has no such record: in exact mode, and where no command is within tolerance. */
+  // (Each measure with its words, said in the page's language when a line is made.)
+  const FIGURES = [["mean", () => T("mean difference of a 16 by 16 block of a frame, in levels of 256")], ["step", () => T("largest step of one pixel, in levels of 256")],
+    ["rms", () => T("root mean square of the difference over a stretch of sound, of full scale")],
+    ["peak", () => T("peak of the difference over a stretch of sound, of full scale")]];
+  const figure = value => counted(value) != null && value >= 0 ? value.toLocaleString("en-US", {maximumSignificantDigits: 3}) : null;
+  function toleranceView(said) {
+    const held = said.tolerance && typeof said.tolerance === "object" && !Array.isArray(said.tolerance) ? said.tolerance : null;
+    if (!held || said.match !== "tolerance" || !records(said.commands).some(command => command.status === "within_tolerance")) return null;
+    const side = name => held[name] && typeof held[name] === "object" && !Array.isArray(held[name]) ? held[name] : {};
+    const own = side("original"), delivered = side("candidate");
+    const rows = FIGURES.filter(([name]) => figure(own[name]) != null || figure(delivered[name]) != null).map(([name, what]) => ({name,
+      both: figure(own[name]) != null && figure(delivered[name]) != null,
+      differs: (figure(own[name]) != null && own[name] > 0) || (figure(delivered[name]) != null && delivered[name] > 0),
+      text: T("{measure}: the original's own renders {original} · the delivered code {candidate}",
+        {measure: what(), original: figure(own[name]) ?? "—", candidate: figure(delivered[name]) ?? "—"})}));
+    const firsts = ["mean", "rms"].map(name => rows.find(row => row.name === name)).filter(Boolean);
+    const differing = firsts.filter(row => row.both && row.differs);
+    const one = firsts.find(row => row.differs) || firsts.find(row => row.both) || firsts[0] || rows[0];
+    return {factor: figure(held.factor) != null && held.factor > 0 ? figure(held.factor) : null, commands: counted(held.commands), rows,
+      said: differing.length ? differing : one ? [one] : []};
+  }
+
+  /* What a pass within the bounds used of them (a delivery's visual record, as run_dashboard._product_visual gives
+     it): a line for each figure of the pictures the encoder reads, with the reading that used the largest share
+     of its bound, that bound and the share in percent. What a figure is comes in the server's words (``what``),
+     said in Chinese by the figure's name (productSaid); a figure that lacks one of its three numbers has no
+     line. ``said`` is the line the item says first: of the figure the record names as the one that used the
+     largest share (``worst``), else of the one whose share is the largest.
+     null where the delivery has no such record: in another mode, and where no command is within the bounds. */
+  function visualView(said) {
+    const used = said.visual && typeof said.visual === "object" && !Array.isArray(said.visual) ? said.visual : null;
+    if (!used || said.match !== "visual" || !records(said.commands).some(command => command.status === "within_bounds")) return null;
+    const figures = used.figures && typeof used.figures === "object" && !Array.isArray(used.figures) ? used.figures : {};
+    const rows = Object.entries(figures).filter(([name, entry]) => CODE.test(name) && entry && typeof entry === "object"
+      && ["reading", "bound", "share"].every(key => figure(entry[key]) != null)).map(([name, entry]) => ({name, share: entry.share,
+        text: T("{figure}: reading {reading} · bound {bound} · {percent}% of the bound",
+          {figure: typeof entry.what === "string" && entry.what ? productSaid(name, entry.what) : name.replaceAll("_", " "),
+           reading: figure(entry.reading), bound: figure(entry.bound), percent: figure(100 * entry.share)})}));
+    const worst = rows.find(row => row.name === used.worst) || rows.reduce((most, row) => most && most.share >= row.share ? most : row, null);
+    return {bounds: Number.isInteger(used.bounds) && used.bounds >= 1 ? used.bounds : null, commands: counted(used.commands), rows,
+      said: worst ? [worst] : []};
+  }
+
+  /* The size of a product delivery in a line (its result's product.size), by the job's one ruler on both sides
+     (the files of the units and the files the delivery added): what the renders need against what is delivered,
+     the delivered code's share of what the renders need (the page's own percent is of these two numbers and of
+     no other), the new files with their tokens where the delivery counted them, and the whole original. A number
+     the delivery does not hold is a dash, and no share is made of one. No target, no split into source and
+     configuration, and no number that is not one of these. */
+  function productSizeText(size) {
+    const need = counted(size.need_tokens), delivered = counted(size.delivered_tokens);
+    return [T("needed by the renders {need} → delivered {delivered} tokens", {need: dash(size.need_tokens), delivered: dash(size.delivered_tokens)}),
+      need > 0 && delivered != null ? T("{percent}% of what the renders need", {percent: (100 * delivered / need).toFixed(1)}) : "",
+      counted(size.new_files) == null ? "" : counted(size.new_tokens) == null ? T("new files: {n}", {n: size.new_files})
+        : T("new files: {n} ({tokens} tokens)", {n: size.new_files, tokens: tokens(size.new_tokens)}),
+      T("whole original {original}", {original: dash(size.original_tokens)})].filter(Boolean).join(" · ");
+  }
+
+  // The facts of a delivered product run for the top of the page: how its declared renders compared, its units, its size.
+  function productFacts(result) {
+    const said = result.product;
+    const facts = [{label: T("Renders"), value: declaredText(said),
+      note: T("held for the declared commands, on the node kind the reference was frozen on, and for nothing else")}];
+    const units = records(said.units);
+    if (units.length) facts.push({label: T("Units"), value: unitCounts(units)});
+    const size = said.size && typeof said.size === "object" ? said.size : null;
+    if (size) facts.push({label: T("Size"), value: productSizeText(size)});
+    return facts;
+  }
+
+  /* The detail of one stage of a product run, from 02 on (01 is the host agent's steps, as in any run). ``at``:
+     what stageItems knows of the stage (its state, whether it stopped here, the item states of a stage that
+     runs, its newest event, the job's live phase). */
+  function productStage(view, m, index, out, at) {
+    const stage = m.stages[index], product = view.product, job = m.job, progress = view.progress || {};
+    const freeze = progress.freeze || {}, limits = progress.limits || {}, counters = progress.counters || {};
+    const contract = product.contract && typeof product.contract === "object" ? product.contract : null;
+    const {state, failedHere, later, latest, phase} = at, live = state === "active";
+    if (stage.id === "scope") {
+      const review = view.review, recorded = view.stages.scope;
+      const ready = Boolean(review && review.status === "ready"), down = Boolean(review && REVIEW_DOWN.has(review.status));
+      out.now = job ? T("Contract submitted; the job owns the rest of the run.")
+        : down ? T("The review service is {status}; restart the review to submit the contract.", {status: enumWord(review.status)})
+        : recorded.summary || (ready ? T("The host agent submits the contract: a product run has no selection.") : T("The contract is reviewed once the product is found."));
+      out.items.push(item("step", T("Review service"), review && (ready || job) ? "done" : down ? "failed" : "pending",
+        {value: review ? (review.public ? T("public link") : T("local")) + " · " + (ready ? T("serving") : enumWord(review.status)) : "",
+         rule: T("Owner-configured runner and limits; a product run sends no selection")}));
+      out.items.push(...contractItems(contract));
+      out.items.push(item("step", T("Job queued"), job ? "done" : "pending", {value: job ? "job " + job.job_id.slice(0, 8) : ""}));
+      return out;
+    }
+    if (!job) { out.now = T("Starts once the contract is submitted."); return out; }
+    const comparisons = records(product.comparisons), units = records(product.units);
+    const segments = product.segments && typeof product.segments === "object" ? product.segments : {};
+    // A call of one of the job's own tools as the view gives it ({status, outcome, seconds}), as an item's state.
+    const callMark = (call, running) => !call ? later(false, running) : call.status === "running" ? "active" : call.status === "ok" ? "done"
+      : failedHere ? later(false, false) : "gap";
+    const callText = call => !call || call.status === "running" ? "" : [enumWord(call.status === "ok" ? call.outcome || call.status : call.status),
+      counted(call.seconds) != null ? minutes(call.seconds) : ""].filter(Boolean).join(" · ");
+    if (stage.id === "freeze") {
+      const made = product.reference || null;
+      out.now = state === "done" ? T("The original's renders are frozen as the reference.")
+        : job.interrupted === "freeze" ? endedText(job) : latest || T("Rendering the original.");
+      out.items.push(item("step", T("Isolated worktree"), later(freeze.worktree, true), {value: T("branch {name}", {name: job.branch || ""}),
+        rule: T("New Git worktree at the reviewed commit; the original checkout is never edited")}));
+      out.items.push(item("gate", T("Reference renders"), callMark(made, phase === "product_reference"), {key: "reference", value: callText(made),
+        rule: T("Every command is rendered on the original twice, in two exports at different paths. Where the two differ, a third render measures by how much, and the job compares within that tolerance")}));
+      out.items.push(...contractItems(contract).filter(entry => ["match", "acceptance", "trace"].includes(entry.key)));
+      // In tolerance mode: what the original's own renders differ by, as the sealed contract says it.
+      const jitter = contract && contract.jitter && typeof contract.jitter === "object" ? differenceText(contract.jitter) : "";
+      if (jitter) out.items.push(item("step", T("The original against itself"), "done", {plain: true, stays: true, key: "jitter", value: jitter,
+        rule: T("What the job counted among the renders of the unchanged original: the tolerance is made from these renders")}));
+      if (counted(segments.frozen) != null) out.items.push(item("step", T("Segments placed"), "done", {plain: true, value: String(segments.frozen),
+        rule: T("Intermediate media that a later step reads, each placed in the output it feeds: a change is checked on its segments first")}));
+      if (contract && counted(contract.need_files) != null) out.items.push(item("step", T("Files the renders need"), "done",
+        {plain: true, value: plural(contract.need_files, "file"), rule: T("The tracked files the build and the renders read: the first candidate is made of these")}));
+      out.items.push(item("gate", T("Frozen seals"), freeze.checkpoint ? "done" : later(false, false),
+        {value: freeze.checkpoint ? T("checkpoint {phase}", {phase: enumWord(freeze.checkpoint.phase)}) : "",
+         rule: T("sha256 of every frozen file; any later change stops the job")}));
+      return out;
+    }
+    if (stage.id === "rewrite") {
+      const started = product.start || null, working = units.filter(unit => unit.running).length;
+      out.now = live && working ? (working === 1 ? T("An author is reducing 1 unit.") : T("Authors are reducing {n} units.", {n: working}))
+        : live ? latest || T("Reducing the original, unit by unit.") : unitCounts(units) || latest || T("Waiting for the reference.");
+      out.items.push(item("gate", T("Budgets"), job.phase === "budget_exhausted" ? "failed" : "done",
+        {value: [limits.max_attempts ? T("≤ {n} author calls", {n: limits.max_attempts}) : "",
+          limits.runner_timeout ? T("runner ≤ {time}", {time: minutes(limits.runner_timeout)}) : "", limits.job_timeout ? T("job ≤ {time}", {time: minutes(limits.job_timeout)}) : "",
+          limits.max_total_tokens != null ? T("≤ {tokens} tokens", {tokens: tokens(limits.max_total_tokens)}) : ""].filter(Boolean).join(" · "),
+         rule: T("A unit's change that the renders do not hold is repaired at most twice; what stays wrong is put back from the last good candidate; deadlines always apply")}));
+      out.items.push(item("step", T("First candidate"), callMark(started, phase === "product_start"), {key: "start",
+        value: started && started.candidate ? T("{id} · the original's own files", {id: started.candidate}) : callText(started),
+        rule: T("The files the renders need, laid out as they are in the original: authors reduce them in place, and the job can always fall back to them")}));
+      const open = units.filter(unit => unit.state === "pending").length;
+      out.items.push(item("step", T("Units"), !units.length ? later(false, false) : working ? "active" : !open ? "done" : later(false, true),
+        {key: "units", stays: true, value: units.length ? unitCounts(units) : "",
+         rule: T("A unit is the sources of one program of the render, or files that several programs share: an author reduces one unit and may read the others"),
+         ...(units.length ? {criteria: [...units.slice(0, 40).map(unit => ({status: unitMark(unit),
+             label: [unit.id || "?", productWord(unit.state), unit.running ? T("an author is working on it") : "",
+               unit.reverted_files ? T("{n} files put back", {n: unit.reverted_files}) : "", unitTokens(unit)].filter(Boolean).join(" · ")})),
+           ...(units.length > 40 || product.units_total > units.length
+             ? [{label: T("+{n} more", {n: Math.max(units.length, product.units_total || 0) - Math.min(units.length, 40)}), status: "pending"}] : [])]} : {})}));
+      if (product.reverts) out.items.push(item("step", T("Files put back"), "gap", {key: "reverts", value: T("{n} times", {n: product.reverts}),
+        rule: T("A change that the renders did not hold after its repairs was put back from the last good candidate")}));
+      // (Each author session that ended, as the units count them: a group of four authors is four.)
+      out.chips = [[T("Completed author calls"), String(counted(product.author_calls) ?? counters.author_attempts ?? 0)
+        + (counters.author_tokens != null ? " · " + T("{tokens} tokens", {tokens: tokens(counters.author_tokens)}) : "")]];
+      if (units.length) out.units = units;
+      // Its candidates, each with how it was made (the original, an author, a merge of a group, a revert) and
+      // how it compared: the comparison in which a render of it did not hold where there is one (whatever was
+      // compared after it), else its newest comparison. Without the columns of checks a product job does not have.
+      const differing = product.differing && typeof product.differing === "object" ? product.differing : {};
+      const made = records((progress.ledger || {}).candidates);
+      if (made.length) out.made = made.map(candidate => ({id: [candidate.id || "?", candidate.current ? T("current") : "",
+          candidate.id === product.last_good ? T("Last good candidate") : ""].filter(Boolean).join(" · "),
+        made: madeText(candidate.made || {}),
+        compared: (row => row ? [productWord(row.tier), row.outcome ? productWord(row.outcome) : enumWord(row.status)].filter(Boolean).join(" · ") : "—")(
+          Object.hasOwn(differing, candidate.id) && differing[candidate.id] && typeof differing[candidate.id] === "object"
+            ? differing[candidate.id] : comparisons.filter(row => row.candidate === candidate.id).pop())}));
+      return out;
+    }
+    if (stage.id === "verify") {
+      const newest = tier => comparisons.filter(row => row.tier === tier).pop() || null;
+      const running = comparisons.filter(row => row.status === "running").pop() || null, full = newest("full");
+      out.now = live ? (running ? T("Rendering {id} and comparing it with the reference ({tier}).",
+          {id: running.candidate || T("the candidate"), tier: productWord(running.tier) || "?"}) : latest || T("Checking the candidate's renders."))
+        : full ? T("Full comparison: {result}.", {result: comparisonText(full)}) : latest;
+      // (Never the item a stopped stage is blamed on: a comparison below says what failed.)
+      out.items.push(item("step", T("Last good candidate"), product.last_good ? "done" : "pending", {stays: true, plain: true, key: "last-good",
+        value: product.last_good || T("none yet"),
+        tells: T("The newest candidate on which every render that was compared is the reference's: what does not hold is put back to it")}));
+      const checks = counted(segments.checks) || 0, ended = Object.entries(segments.outcomes && typeof segments.outcomes === "object" ? segments.outcomes : {})
+        .filter(([word, n]) => CODE.test(word) && counted(n) != null);
+      // A job that made no segment check has no such item, and one whose manifest declares no probe no probe
+      // comparison: an item of a step the run does not take would stand as pending in a finished stage, and be
+      // the one a stopped stage is blamed on.
+      if (checks || segments.running) out.items.push(item("gate", T("Segment checks"), segments.running ? "active" : !checks ? later(false, phase === "product_segments")
+        : ended.some(([word]) => !sameRender(word) && renderMark(word) === "failed") ? "gap" : "done",
+        {key: "segments", value: checks ? [T("{n} ended", {n: checks}), ...ended.map(([word, n]) => productWord(word) + ": " + n)].join(" · ") : "",
+         rule: T("After a change only the recorded steps of the segments it reaches run again, in a kept tree, and what they make is compared with the frozen segments: quick, and never acceptance")}));
+      for (const [tier, label, rule] of [
+        ["probe", T("Probe comparison"), T("The quick whole render of the current candidate in a fresh export, compared with the reference: it decides whether a layer's changes stand")],
+        ["full", T("Full comparison"), T("Every full render of the candidate in a fresh export, compared with the reference. A delivery counts every declared command: the probe, every full render and the hidden commands, each compared on the delivered code")]]) {
+        const row = newest(tier);
+        if (tier === "probe" && !row && !records((product.contract || {}).commands).some(command => command.tier === "probe")) continue;
+        out.items.push(item("gate", label, row ? comparisonMark(row) : later(false, phase === "product_compare" && tier === "probe"), {key: tier,
+          value: row ? comparisonText(row) : "", rule,
+          ...(row && records(row.commands).length ? {criteria: records(row.commands).map(command => ({label: renderLine(command), status: renderMark(command.status)}))} : {})}));
+      }
+      if (product.locates) out.items.push(item("step", T("Differences located"), "done", {key: "locates", value: T("{n} times", {n: product.locates}),
+        rule: T("From a comparison that differs: the segments that differ, the recorded steps that make them, and the changed files among their sources")}));
+      if (comparisons.length) out.comparisons = comparisons;
+      return out;
+    }
+    // Stage 06: what the delivery says of the declared commands (the result's product block, as run_dashboard gives it).
+    const result = m.result, said = result.product && typeof result.product === "object" ? result.product : {};
+    if (!m.terminal) { out.now = live ? T("Delivering the last good candidate.") : T("Runs when the job finishes."); return out; }
+    out.now = result.summary || endedText(job);
+    const judged = outcomeCriteria(view, m);
+    out.items.push(item("gate", T("Outcome: {label}", {label: overall(view, m).label}), m.status === "succeeded" ? "done"
+      : ["completed_with_gaps", "delivered_with_failures"].includes(m.status) ? "gap" : "failed",
+      {rule: T("Succeeded only when every criterion below holds; otherwise completed with gaps or failed"),
+       criteria: [...judged.map(criterion => ({label: criterion.label, status: criterion.ok ? "done" : "gap"})),
+         ...otherGaps(result, judged).map(label => ({label, status: "gap"}))]}));
+    // Every declared command decides, whatever its tier: the item is done only when each of them holds, and a
+    // render within tolerance holds only in a run that compares within tolerance, one within the bounds only in
+    // a run that compares visually.
+    const commands = records(said.commands), holds = command => heldRender(command.status, said.match);
+    const mark = command => holds(command) ? "done" : sameRender(command.status) ? "failed" : renderMark(command.status);
+    if (commands.length) out.items.push(item("gate", T("Declared commands"),
+      commands.every(holds) ? "done" : commands.some(command => mark(command) === "failed") ? "failed" : "gap",
+      {key: "commands", stays: true, value: declaredText(said),
+       rule: T("Each declared command rendered on the delivered code in a fresh export and compared with the reference: frame by frame and audio unit by audio unit, and whether the files' bytes are equal too"),
+       criteria: commands.map(command => ({label: renderLine(command), status: mark(command)}))}));
+    // Where a visual acceptance that was asked is not used: why, as the delivery says it.
+    out.items.push(...acceptanceItems(said.acceptance));
+    // What a pass within tolerance was held to: both sides' figure of each measure that differs, and how many times
+    // the original's own differences were allowed. Where a render is within tolerance and the delivery records no
+    // figure, that is said.
+    const tolerated = toleranceView(said);
+    if (tolerated) out.items.push(item("step", T("Within tolerance"), "done", {plain: true, stays: true, key: "tolerance",
+      value: [counted(tolerated.commands) != null ? T("{n} commands", {n: tolerated.commands}) : "",
+        tolerated.factor ? T("at most {factor} times the original's own differences", {factor: tolerated.factor}) : T("the allowed multiple of the original's own differences is not on record"),
+        tolerated.said.length ? tolerated.said.map(row => row.text).join(T("; ")) : T("the figures it was held to are not on record")].filter(Boolean).join(" · "),
+      rule: T("What a render within tolerance was held to. Each line is one measure, with both sides' largest figure: the largest difference among the original's own renders, and the largest of the delivered code's render from its nearest original render"),
+      ...(tolerated.rows.length ? {criteria: tolerated.rows.map(row => ({label: row.text, status: "done"}))} : {})}));
+    else if (said.match === "tolerance" && commands.some(command => command.status === "within_tolerance"))
+      out.items.push(item("step", T("Within tolerance"), "skipped", {plain: true, stays: true, key: "tolerance", value: T("the figures it was held to are not on record")}));
+    // What a pass within the bounds used of them, in the same manner: the version of the bounds, the figure that
+    // used the largest share of its bound, and a line for each figure. Where a render is within the bounds and
+    // the delivery records no figure, that is said.
+    const seen = visualView(said);
+    if (seen) out.items.push(item("step", T("Within the bounds"), "done", {plain: true, stays: true, key: "visual",
+      value: [counted(seen.commands) != null ? T("{n} commands", {n: seen.commands}) : "",
+        seen.bounds ? T("bounds of version {n}", {n: seen.bounds}) : T("the version of the bounds is not on record"),
+        seen.said.length ? seen.said.map(row => row.text).join(T("; ")) : T("the figures it was held to are not on record")].filter(Boolean).join(" · "),
+      rule: T("What a render within the bounds used of them. Each line is one figure of the pictures the encoder reads, with the reading that used the largest share of its bound, that bound and the share. The line said first is the figure that used the largest share"),
+      ...(seen.rows.length ? {criteria: seen.rows.map(row => ({label: row.text, status: "done"}))} : {})}));
+    else if (said.match === "visual" && commands.some(command => command.status === "within_bounds"))
+      out.items.push(item("step", T("Within the bounds"), "skipped", {plain: true, stays: true, key: "visual", value: T("the figures it was held to are not on record")}));
+    // What the job counted of each side's differences: other measures than the tolerance's and than each other's,
+    // so each has an item of its own and neither is said beside the other.
+    const jitter = said.original_jitter && typeof said.original_jitter === "object" ? said.original_jitter : null;
+    const differs = said.candidate_difference && typeof said.candidate_difference === "object" ? said.candidate_difference : null;
+    if (jitter) out.items.push(item("step", T("The original against itself"), "done", {plain: true, stays: true, key: "jitter", value: differenceText(jitter),
+      rule: T("What the job counted among the renders of the unchanged original: the tolerance is made from these renders")}));
+    if (differs) out.items.push(item("step", T("The delivered code against the reference"), "done",
+      {plain: true, stays: true, key: "difference", value: differenceText(differs),
+       rule: T("What the job counted of the delivered code's renders against the reference: other measures than the original's own, and no pair with them")}));
+    const size = said.size && typeof said.size === "object" ? said.size : null;
+    if (size) out.items.push(item("step", T("Code size"), counted(size.delivered_tokens) != null ? "done" : "gap", {plain: true, stays: true, key: "size",
+      value: productSizeText(size),
+      // (No size target: a product job has none, and no word of one, met or missed, is said here or anywhere of it.)
+      rule: T("One ruler on both sides: the files of the units, every text file counted, and the files the delivery added. The percent is the delivered code's share of what the renders need. A product run has no size target")}));
+    const measured = records(said.units);
+    if (measured.length) out.items.push(item("step", T("Units"), "done", {plain: true, stays: true, key: "units", value: unitCounts(measured),
+      rule: T("A unit is the sources of one program of the render, or files that several programs share: an author reduces one unit and may read the others")}));
+    const notHeld = strings(said.not_held);
+    if (notHeld.length) out.items.push(item("gate", T("Not held"), "skipped", {plain: true, stays: true, key: "not-held", value: T("{n} statements", {n: notHeld.length}),
+      rule: T("What this delivery does not claim: nothing but the declared commands was compared"),
+      criteria: notHeld.map(text => ({label: text, status: "skipped"}))}));
+    const left = said.left_out && typeof said.left_out === "object" ? said.left_out : null;
+    if (left && counted(left.files)) {
+      const where = Object.entries(left.by_directory && typeof left.by_directory === "object" ? left.by_directory : {}).filter(([, n]) => counted(n) != null);
+      out.items.push(item("step", T("Files left out"), "skipped", {plain: true, stays: true, key: "left-out", value: plural(left.files, "file"),
+        rule: T("Tracked files the build and the renders never read: they are not in the delivery, and nothing was compared for them"),
+        ...(where.length ? {criteria: where.slice(0, 20).map(([name, n]) => ({label: name + ": " + plural(n, "file"), status: "skipped"}))} : {})}));
+    }
+    deliveryTail(out, job, result, progress);
+    return out;
+  }
+
   function stageItems(view, m, index) {
     const stage = m.stages[index], state = m.states[index];
     const progress = view.progress || {}, freeze = progress.freeze || {}, limits = progress.limits || {};
@@ -3169,6 +3845,9 @@ window.fetch = async function (url, options) {
     if (held) out.performance = true;
     const stageEvents = m.events.filter((e, position) => m.event_stages[position] === index);
     const latest = stageEvents.length ? stageEvents[stageEvents.length - 1].message || "" : "";
+    // A product run (view.product): from 02 on its stages show the product's own things (productStage).
+    const product = view.product && typeof view.product === "object" ? view.product : null;
+    if (product && stage.id !== "discover") return productStage(view, m, index, out, {state, failedHere, later, latest, phase});
     if (stage.id === "discover") {
       const recorded = view.stages.discover;
       out.now = recorded.summary || (state === "active" ? T("The host agent is mapping the repository.") : T("Waiting for the host agent."));
@@ -3179,6 +3858,10 @@ window.fetch = async function (url, options) {
         const status = got ? got.status : state === "done" ? (def.optional ? "skipped" : "unknown") : "pending";
         // The agent's own wording is shown only when it differs from the canonical label in either language.
         const reported = got ? got.label || "" : "";
+        // The host agent of a product run reports what it did under some of these ids with labels of its own (the
+        // input branch, the render commands, the trial render) and the others as skipped: such a step is shown by
+        // its own label, as a step, without the rule of the step whose id it borrows.
+        if (product && reported && reported !== def.label) { out.items.push(item("step", reported, status)); continue; }
         out.items.push(item(def.kind, T(def.label), status, {rule: T(def.rule),
           value: reported && reported !== def.label && reported !== T(def.label) ? reported : def.optional && !got ? T("optional") : ""}));
       }
@@ -3494,7 +4177,9 @@ window.fetch = async function (url, options) {
       const sized = v || (earlier && earlier.size ? earlier : null) || (final ? {budget_status: final.target_met ? "met" : "unmet",
         size: {total_tokens: (final.source_tokens ?? 0) + (final.configuration_tokens ?? 0), retained_percent: final.retained_percent, target_percent: final.target_percent}} : null);
       const size = sized ? sized.size : null, quality = progress.quality;
-      out.items.push(item("step", T("Token target (advisory)"), sized && sized.budget_status ? (sized.budget_status === "met" ? "done" : "gap") : st(false, "gap", false),
+      // (Never for a job whose result holds a product block: a product job has no size target, met or missed.)
+      const targetless = Boolean(view.job && view.job.result && view.job.result.product && typeof view.job.result.product === "object");
+      if (!targetless) out.items.push(item("step", T("Token target (advisory)"), sized && sized.budget_status ? (sized.budget_status === "met" ? "done" : "gap") : st(false, "gap", false),
         {value: size && size.total_tokens != null ? T("{tokens} tokens · {percent}% of original · target {target}%", {tokens: tokens(size.total_tokens),
             percent: size.retained_percent != null ? size.retained_percent.toFixed(1) : "?", target: size.target_percent})
             + (quality && quality.code_tokens != null ? T(" · code only {tokens} tokens ({percent}% of original) · {documented}% of public definitions documented",
@@ -3674,50 +4359,69 @@ window.fetch = async function (url, options) {
         {value: reused.map(([kind, found]) => T("{evidence} observed on {id}", {evidence: T(EVIDENCE_KINDS[kind] || kind), id: found.candidate})
           + (found.artifact ? " (" + found.artifact + ")" : "")).join(" · "),
          rule: T("Observed on another candidate with the same files, contract, revisions and check environment, and delivered on: nothing ran again for the delivered one")}));
-      const site = result.report_site || {}, publication = site.publication || {};
-      out.items.push(item("step", T("Report site"), site.status === "generated" ? "done" : site.status ? "gap" : "pending",
-        {value: [enumWord(site.status), enumWord(site.publication_status).replaceAll("_", " ")].filter(Boolean).join(" · "),
-         rule: T("Graph-first read-only report bound to this candidate and its evidence")}));
-      out.items.push(item("gate", T("Source branch publication"), result.publication_status === "published" ? "done" : "skipped",
-        {value: (job.branch || "") + " · " + enumWord(result.publication_status).replaceAll("_", " "),
-         rule: T("Pushed only when succeeded and a publish remote is configured; never merged")}));
-      // The delivered code is kept once as a standalone repository; uploading it waits for the user's click.
-      if ((progress.report || {}).route === "/report/") out.notes.push({href: "/report/", label: T("Open the report")});
-      const copy = progress.export || {};
-      if (copy.status) {
-        out.items.push(item("step", T("Local copy"), copy.status === "failed" ? "failed" : "done", {
-          value: [copy.name, copy.status === "failed" ? "" : T("a folder next to the project's own"), copy.error].filter(Boolean).join(" · "),
-          rule: T("The delivered code as a standalone repository in the working directory, saved once")}));
-        if (copy.status === "uploaded" && safeURL(copy.url)) out.notes.push({href: safeURL(copy.url), label: T("Open on GitHub")});
-        if (copy.status === "saved") out.actions.push({label: T("Upload to GitHub"), path: "/api/export/upload",
-          confirm: T("Create a private GitHub repository named {name} and push this copy?", {name: copy.name})});
-      }
-      const url = safeURL(publication.url) || safeURL(result.url);
-      if (url) out.notes.push({href: url, label: T("Open the published result")});
+      deliveryTail(out, job, result, progress);
       return out;
     }
     return out;
   }
 
+  /* The end of stage 06, of any run that delivered: the report site, the publication of the source branch, the
+     local copy with its upload, and the links to the report and to what was published. */
+  function deliveryTail(out, job, result, progress) {
+    const site = result.report_site || {}, publication = site.publication || {};
+    out.items.push(item("step", T("Report site"), site.status === "generated" ? "done" : site.status ? "gap" : "pending",
+      {value: [enumWord(site.status), enumWord(site.publication_status).replaceAll("_", " ")].filter(Boolean).join(" · "),
+       rule: T("Graph-first read-only report bound to this candidate and its evidence")}));
+    out.items.push(item("gate", T("Source branch publication"), result.publication_status === "published" ? "done" : "skipped",
+      {value: (job.branch || "") + " · " + enumWord(result.publication_status).replaceAll("_", " "),
+       rule: T("Pushed only when succeeded and a publish remote is configured; never merged")}));
+    // The delivered code is kept once as a standalone repository; uploading it waits for the user's click.
+    if ((progress.report || {}).route === "/report/") out.notes.push({href: "/report/", label: T("Open the report")});
+    const copy = progress.export || {};
+    if (copy.status) {
+      out.items.push(item("step", T("Local copy"), copy.status === "failed" ? "failed" : "done", {
+        value: [copy.name, copy.status === "failed" ? "" : T("a folder next to the project's own"), copy.error].filter(Boolean).join(" · "),
+        rule: T("The delivered code as a standalone repository in the working directory, saved once")}));
+      if (copy.status === "uploaded" && safeURL(copy.url)) out.notes.push({href: safeURL(copy.url), label: T("Open on GitHub")});
+      if (copy.status === "saved") out.actions.push({label: T("Upload to GitHub"), path: "/api/export/upload",
+        confirm: T("Create a private GitHub repository named {name} and push this copy?", {name: copy.name})});
+    }
+    const url = safeURL(publication.url) || safeURL(result.url);
+    if (url) out.notes.push({href: url, label: T("Open the published result")});
+  }
+
   // What the page calls a job tool (the catalog's title, in the page's language) and what a stage is
   // for; the tool's id while no catalog is known. start() sets both when the catalog arrives.
+  // (``own``: the line a run's own model gives the stage, which a product run's does: run_dashboard.PRODUCT_STAGES.)
   let toolTitle = name => name || "?", stageDoes = () => "";
   function useCatalog(catalog, translate = text => text) {
     // A catalog that did not load, or is not one, names nothing.
     const tools = (catalog && typeof catalog.tools === "object" && catalog.tools) || {};
     const stages = new Map((catalog && Array.isArray(catalog.stages) ? catalog.stages : []).map(stage => [stage.id, stage]));
     toolTitle = name => Object.hasOwn(tools, name) && tools[name].title ? translate(tools[name].title) : name || "?";
-    stageDoes = id => stages.has(id) && stages.get(id).does ? translate(stages.get(id).does) : "";
+    stageDoes = (id, own) => typeof own === "string" && own ? translate(own) : stages.has(id) && stages.get(id).does ? translate(stages.get(id).does) : "";
+  }
+  /* The catalog a run's flow is drawn with: the served one, which names the stages as every run's page does, and
+     for a product run (view.product) the same with its stages under the titles and lines the run's own model
+     gives them. Any other run's is the served catalog itself. */
+  function runCatalog(catalog, view) {
+    const own = view && view.product && view.model && Array.isArray(view.model.stages) ? view.model.stages : null;
+    if (!own || !catalog || !Array.isArray(catalog.stages)) return catalog;
+    const named = new Map(own.filter(stage => stage && typeof stage.title === "string").map(stage => [stage.id, stage]));
+    return {...catalog, stages: catalog.stages.map(stage => named.has(stage.id)
+      ? {...stage, title: named.get(stage.id).title, does: named.get(stage.id).does || stage.does} : stage)};
   }
   /* Whose step it is that no agent chose, as the stage's detail says it, by the job's strategy: the mainline's in
      a controller job, the fixed order's in a fixed job. The flow decides the same by the same field (run-flow.js:
      policyWord, and the line under its sentence), so that the page has one word for such a step.
      ``jobStrategy``: that field of a view, its flow's strategy. */
-  const policyStep = strategy => strategy === "controller" ? T("the mainline's step") : T("the fixed order's step");
+  // (A product job has an order of its own and no controller: the step is that order's.)
+  const policyStep = strategy => strategy === "controller" ? T("the mainline's step") : strategy === "product" ? T("the product order's step")
+    : T("the fixed order's step");
   const jobStrategy = view => ((view || {}).flow || {}).strategy;
   // Who asked for an operation, in words (job_tools: the caller of a call), in a job of ``strategy``.
   function callerName(caller, strategy) {
-    return caller === "strategy:fixed" ? policyStep(strategy)
+    return caller === "strategy:fixed" || caller === "strategy:product" ? policyStep(strategy)
       : {"strategy:controller": T("chosen by the controller"), owner: T("called by the owner")}[caller] || caller || "";
   }
   // Why a controller round's answer was not used (strategies.controller); other outcomes as recorded.
@@ -3734,6 +4438,10 @@ window.fetch = async function (url, options) {
     const over = since.length === 1 && since[0] ? " · " + T("changed since {id}", {id: since[0]}) : "";
     return made.by === "author" ? T("author · {mode}", {mode: modeName(made.mode) || "—"})
       : made.by === "restore" ? T("restore of {id}", {id: made.restored_from || "?"})
+      // A product job's two: its first candidate is the original's own files, laid down as they are
+      // (start_from_original), and a revert puts files back from the last good candidate (revert_product_changes).
+      : made.by === "original" ? T("the original's own files")
+      : made.by === "revert" ? T("files put back from the last good candidate")
       : made.by === "merge" && group ? T("merge of parallel group {id}: {parts}", {id: group.id || "?", parts: parts(made.parts)}) + over
       : made.by === "merge" ? T("merge of {parts}", {parts: parts(made.parts)}) + over
       : made.by === "workspace" && group ? T("request {n} of parallel group {id} ({kind})", {n: group.request ?? "?", id: group.id || "?",
@@ -4113,7 +4821,7 @@ window.fetch = async function (url, options) {
       updateAgo(m.terminal);
 
       shownStage = m.stages[showing].id;
-      if (flowUI) flowUI.render(view, catalog);
+      if (flowUI) flowUI.render(view, runCatalog(catalog, view));
       renderDetail(view, m, showing);
       // The capabilities somebody works on right now are marked in the function graph.
       if (win.NanolizeRunFlow && win.NanolizeRunGraph && win.NanolizeRunGraph.live) win.NanolizeRunGraph.live(win.NanolizeRunFlow.liveLeaves(view));
@@ -4180,7 +4888,7 @@ window.fetch = async function (url, options) {
       const head = h("div", "detail-h", h("span", "n", pad(index + 1)), h("h2", "", T(stage.title)),
         h("span", "role", h("i"), T(ROLES[stage.role])), h("span", "chip " + st, T(LABEL[st])));
       head.dataset.stage = stage.id;  // which stage this panel is of, for the function graph under it (run-graph.js)
-      const does = stageDoes(stage.id);
+      const does = stageDoes(stage.id, stage.does);
       if (does) head.append(h("p", "detail-does", does));  // what this stage is for, for someone new to the run
       if (index !== m.current) {
         const back = h("button", "text-button", T("Back to current stage →"));
@@ -4274,6 +4982,22 @@ window.fetch = async function (url, options) {
           [row.suite, "c-" + row.suiteStatus + (row.reused ? " wrap" : "")], [row.delivery, row.reused ? "wrap" : ""],
           [row.install, row.reused ? "wrap" : ""], [row.behavior, "c-" + row.behaviorStatus],
           ...(flow.performance ? [[row.performance || "—", "wrap" + (row.performanceStatus ? " c-" + row.performanceStatus : "")]] : [])])), reused));
+      }
+      if (flow.units) {
+        // A product run's units (stage 04), in the order its records list them.
+        body.append(fold("units", T("Units") + " · " + flow.units.length, grid([T("Unit"), T("Files"), T("State"), T("Author calls"), T("Tokens")],
+          unitRows(flow.units).map(row => [[row.id, "wrap"], [row.files], [row.state, "c-" + row.status + " wrap"], [row.calls], [row.tokens]]))));
+      }
+      if (flow.made) {
+        // A product run's candidates (stage 04), newest first.
+        body.append(fold("made", T("Candidates") + " · " + flow.made.length, grid([T("Candidate"), T("Made by"), T("Newest comparison")],
+          flow.made.slice().reverse().map(row => [[row.id], [row.made, "wrap"], [row.compared]]))));
+      }
+      if (flow.comparisons) {
+        // A product run's comparisons with the reference (stage 05), newest first, as the other tables.
+        body.append(fold("comparisons", T("Comparisons") + " · " + flow.comparisons.length, grid([T("Operation"), T("Tier"), T("Candidate"),
+          T("Outcome"), T("Commands"), T("Time")], comparisonRows(flow.comparisons).reverse().map(row => [[row.id], [row.tier], [row.candidate],
+          [row.outcome, "c-" + row.status], [row.commands, "wrap"], [row.time]]))));
       }
       if (flow.controller) {
         // A round that delegated names the stage it went up to by the page's title of that stage.
@@ -4422,7 +5146,9 @@ window.fetch = async function (url, options) {
     GAPS, REQUIRE, EVIDENCE_KINDS, CLAIM_REASONS, BENCHMARK_LANGUAGES, COMMAND_REASONS, COMMAND_OUTCOMES, commandLines, PAGE_TEXT, setLocale, T, model, stageFlow, jobActions, pauseText, pauseNeeds, resultFacts, outcomeCriteria, endNote, endedText,
     KEEP_GROUPS, KEEP_GROUP_LABELS, KEEP_REASONS, CARRY_WHY, CARRY_KINDS, keptView, droppedView, droppedNote, sizeParts, sizeFacts, pairView, pairItem,
     deliveryNotes, carryCandidates, lacksView, joinsItem, PAIR_JOBS, PAIR_GATES, JOIN_STATUS, LACK_REASONS, LACK_KINDS, LACK_USERS, LACK_STATES, LACK_MARKERS,
-    overall, runSpan, stepLimit, span, useCatalog, roundRows,
+    overall, runSpan, stepLimit, span, useCatalog, runCatalog, roundRows,
+    PRODUCT_WORDS, PRODUCT_SAID_ZH, contractItems, acceptanceItems, unitRows, comparisonRows, productCriteria, toleranceView, visualView, differenceText,
+    heldRender, productSizeText,
     candidateRows, controllerRows, groupRows, conditionText, stopText, adviceName, performanceText, claimLines, overall, timeline, tabState, tabIcon, start};
 });
 
@@ -5263,7 +5989,7 @@ window.fetch = async function (url, options) {
     "Host agent": "Host agent", "Controller": "Controller", "Fixed order": "固定顺序", "Job worker": "Job worker", "Author": "Author",
     "Test agents": "测试 agent", "Verifier": "验证方",
     "Create the workspace": "创建工作区", "Prepare the environment": "准备环境", "Capture the original baseline": "采集原版基线",
-    "Design missing tests": "设计缺少的测试", "Seal the contract": "封存契约", "Save a diagnostic contract": "保存诊断契约",
+    "Design missing tests": "设计缺少的测试", "Seal the contract": "封存契约", "Render the product's reference": "渲染产物的参考成片", "Compare the product": "比较产物", "Start from the original": "从原版出发", "Save a diagnostic contract": "保存诊断契约",
     "Settle what cannot be verified": "处理本机没法验证的功能",
     "Request a revision": "请求修订", "Author call": "调用 author", "Save the candidate": "保存候选版本",
     "Restore a candidate": "恢复候选版本", "Merge candidate parts": "合并候选版本的部分文件",
@@ -5277,10 +6003,17 @@ window.fetch = async function (url, options) {
     "Ask the owner": "向 owner 提问", "Flag a check": "标记一项检查", "Read the run state": "读取运行状态",
     "Read an operation": "读取一次操作", "Read the operation history": "读取操作历史", "Read the feedback history": "读取反馈历史",
     "Read the knowledge": "读取知识", "Cancel an operation": "取消一次操作",
+    // The other tools only a product job has (run_flow.PRODUCT_TOOLS; three of them stand above).
+    "Check the changed segments": "检查受影响的片段",
+    "Locate the difference": "定位差异", "Put files back": "把文件改回原样", "Count what the original runs": "统计原版实际运行到的函数",
+    "Merge identical files": "合并内容相同的文件",
+    "Find repeated passages": "查找跨单元重复的段落", "Settle the repeated passages": "结束重复段落这一层",
     "Test environment": "测试环境", "Static evidence": "静态证据", "Structure index": "结构索引", "Capability map": "能力图",
     "Behavior knowledge": "行为知识", "Bind to the index": "绑定到索引", "Scope plan": "范围规划", "Readiness audit": "就绪审计", "Prerequisites": "前置条件",
     // header and tiles
     "job {id}": "作业 {id}", "parallel mode": "并行模式", "controller": "controller", "fixed order": "固定顺序", "not submitted": "尚未提交",
+    // a product job (a manifest that declares a product): an order of its own, with no controller
+    "product order": "产物模式的顺序", "Product order": "产物模式的顺序", "the product order": "产物模式的顺序",
     "recorded while the job was still running": "记录时作业还在运行", "public detail": "公开级别",
     "Run time": "运行时间", "{n} active": "其中活跃 {n}", "Controller rounds": "Controller 轮数", "{n} deciding": "决策用时 {n}",
     "Tool calls": "工具调用", "{n} did not end ok": "{n} 次没有正常结束", "all ended ok": "全部正常结束",
@@ -5294,7 +6027,7 @@ window.fetch = async function (url, options) {
     "Behavior": "行为", "Installation": "安装", "Author calls": "Author 调用", "Repairs": "修复", "Optimizations": "优化",
     "Restores": "恢复", "Refused saves": "被拒的保存", "Branch": "分支", "No result yet": "还没有结果",
     "The job has not delivered.": "作业尚未交付。", "{n} of {total} tokens": "{n} / {total} tokens", "target {n}": "目标 {n}",
-    "Size against the original": "相对原版的体积", "Settings": "设置", "Retain target": "体积目标", "Checks": "检查",
+    "Size against the original": "相对原版的体积", "Size against the files the renders need": "相对渲染所需文件的体积", "Settings": "设置", "Retain target": "体积目标", "Checks": "检查",
     "{b} behavior, {d} delivery, {i} installation": "行为 {b}，交付 {d}，安装 {i}", "Capabilities": "能力节点", "{n} declared, {x} excluded": "共 {n} 个，排除 {x} 个",
     "Runners": "Runner", "Limits": "上限", "{n} rounds": "{n} 轮", "on": "开", "off": "关", "up to {n} authors": "最多 {n} 个 author",
     "Parallel mode": "并行模式", "nanolize": "nanolize",
@@ -5704,6 +6437,26 @@ window.fetch = async function (url, options) {
     const full = (parts.comparisons || []).filter((item) => item.scope === "full");
     return full.length ? full[full.length - 1] : null;
   }
+  // A job's strategy in words: a controller job, a product job (an order of its own, no controller), else the fixed order.
+  const strategyWord = (name) => name === "controller" ? T("controller") : name === "product" ? T("product order") : T("fixed order");
+
+  /* What a job's result says of a size target, for the meter and its legend: the target's tokens and its share
+     of the original, or null where the size names none. And the retain target of a job's settings in words
+     (retainTarget), or null where they name none. Both are null for a product job (an order of its own, or a
+     result that holds a product block): such a job has no size target, whatever its records say. */
+  const productJob = (job) => Boolean(job) && (job.strategy === "product" || Boolean(job.result) && job.result.product != null && typeof job.result.product === "object");
+  function sizeTarget(job, size) {
+    return !productJob(job) && size && isNumber(size.target_tokens) ? {tokens: size.target_tokens, percent: size.target_percent} : null;
+  }
+  // What the size meter of a job's result is measured against, in words: the original, or for a product job the
+  // files its renders need (its size is counted by one ruler: the units' files, and its base is the need set).
+  const sizeBase = (job) => productJob(job) ? T("Size against the files the renders need") : T("Size against the original");
+  function retainTarget(job) {
+    const settings = (job || {}).settings || {};
+    return productJob(job) || !isNumber(settings.retain_percent) ? null
+      : percent(settings.retain_percent, 0) + (settings.size_target_policy ? " (" + words(settings.size_target_policy) + ")" : "");
+  }
+
   /* The stat tiles of one job's parts: label, value, note. */
   function tiles(parts) {
     const totals = parts.totals || {}, sessions = totals.sessions || {}, rounds = totals.rounds || {}, calls = totals.calls || {};
@@ -6037,7 +6790,7 @@ window.fetch = async function (url, options) {
           state.compare ? null : el("div", {class: "meta"},
             pill(job.status ? words(job.status) : T("not submitted"), statusTone(job.status)),
             job.job_id ? el("span", {class: "mono", text: T("job {id}", {id: String(job.job_id).slice(0, 8)})}) : null,
-            job.strategy ? chip(job.strategy === "controller" ? T("controller") : T("fixed order")) : null,
+            job.strategy ? chip(strategyWord(job.strategy)) : null,
             (((job.settings || {}).strategy || {}).parallel || {}).enabled ? chip(T("parallel mode")) : null,
             (parts.totals || {}).started_at ? el("span", {class: "num", text: day(parts.totals.started_at) + " " + clock(parts.totals.started_at, false) + " – " + clock(parts.totals.ended_at, false) + " UTC"}) : null,
             document_.recorder.complete ? null : chip(T("recorded while the job was still running"), "warn"),
@@ -6246,6 +6999,7 @@ window.fetch = async function (url, options) {
       const job = parts.job || {}, result = job.result || {}, settings = job.settings || {}, acceptance = result.acceptance || {};
       const progress = result.rewrite_progress || {}, size = result.size || (parts.totals || {}).size || {}, strategy = settings.strategy || {};
       const gaps = acceptance.gaps || [], installation = result.installation || {}, runners = settings.runners || {}, checks = settings.checks || {};
+      const target = sizeTarget(job, size);
       const left = el("div", {class: "card pad"}, el("h3", {style: "margin-top:0", text: T("Result")}),
         job.result ? [
           el("p", {text: result.summary || T("Status") + ": " + words(job.status)}),
@@ -6261,21 +7015,23 @@ window.fetch = async function (url, options) {
             [T("Refused saves"), progress.rejected_attempts ? count(progress.rejected_attempts) : null],
             [T("Branch"), job.branch ? el("code", {text: job.branch}) : null]]),
           isNumber(size.total_tokens) && isNumber(size.baseline_tokens) && size.baseline_tokens > 0 ? el("div", {class: "meter"},
-            el("div", {class: "muted", text: T("Size against the original")}),
+            el("div", {class: "muted", text: sizeBase(job)}),
             el("div", {class: "track", style: "margin-top:6px"},
               el("div", {class: "fill", style: "width:" + Math.min(100, 100 * size.total_tokens / size.baseline_tokens).toFixed(2) + "%"}),
-              isNumber(size.target_tokens) ? el("div", {class: "target", style: "left:" + Math.min(100, 100 * size.target_tokens / size.baseline_tokens).toFixed(2) + "%"}) : null),
+              target ? el("div", {class: "target", style: "left:" + Math.min(100, 100 * target.tokens / size.baseline_tokens).toFixed(2) + "%"}) : null),
             el("div", {class: "legend"},
               el("span", {class: "num", text: T("{n} of {total} tokens", {n: count(size.total_tokens), total: count(size.baseline_tokens)}) + " · " + percent(size.retained_percent)}),
-              isNumber(size.target_tokens) ? el("span", {class: "num", text: T("target {n}", {n: count(size.target_tokens)}) + " (" + percent(size.target_percent, 0) + ")"}) : null)) : null,
+              target ? el("span", {class: "num", text: T("target {n}", {n: count(target.tokens)}) + " (" + percent(target.percent, 0) + ")"}) : null)) : null,
         ] : [el("p", {class: "muted", text: job.job_id ? T("The job has not delivered.") : T("No result yet")}),
           job.error ? el("pre", {class: "text", text: typeof job.error === "string" ? job.error : JSON.stringify(job.error, null, 2)}) : null,
           job.pause ? el("pre", {class: "json", text: JSON.stringify(job.pause, null, 2)}) : null]);
       const parallel = strategy.parallel || {};
       const right = el("div", {class: "card pad"}, el("h3", {style: "margin-top:0", text: T("Settings")}),
-        kv([[T("Strategy"), job.strategy ? (job.strategy === "controller" ? T("controller") : T("fixed order")) : null],
-          [T("Parallel mode"), job.strategy === "controller" ? (parallel.enabled ? T("on") + " · " + T("up to {n} authors", {n: parallel.max_agents}) : T("off")) : null],
-          [T("Retain target"), isNumber(settings.retain_percent) ? percent(settings.retain_percent, 0) + (settings.size_target_policy ? " (" + words(settings.size_target_policy) + ")" : "") : null],
+        kv([[T("Strategy"), job.strategy ? strategyWord(job.strategy) : null],
+          // (A product job runs groups of authors as a controller job does, with no controller: its parallel mode is said too.)
+          [T("Parallel mode"), job.strategy === "controller" || job.strategy === "product" ? (parallel.enabled ? T("on") + " · " + T("up to {n} authors", {n: parallel.max_agents}) : T("off")) : null],
+          // (A product job has no size target: no row of one, and no mark of one on the meter beside it.)
+          [T("Retain target"), retainTarget(job)],
           [T("Checks"), settings.checks ? T("{b} behavior, {d} delivery, {i} installation", {b: checks.behavior, d: checks.delivery, i: checks.installation}) : null],
           [T("Capabilities"), settings.capabilities ? T("{n} declared, {x} excluded", {n: settings.capabilities.declared, x: settings.capabilities.excluded}) : null],
           [T("Runners"), Object.keys(runners).length ? el("div", {class: "chips"}, Object.keys(runners).map((key) => chip(words(key) + ": " + String(runners[key]).replace("nanolize.runners.", "")))) : null],
@@ -6415,7 +7171,8 @@ window.fetch = async function (url, options) {
         }
       } else {
         head.append(el("span", {class: "badge plain", text: block.by === "owner" ? "O" : "M"}),
-          el("b", {text: block.by === "owner" ? T("Called by the owner") : (parts.job || {}).strategy === "controller" ? T("Mainline") : T("Fixed order")}),
+          el("b", {text: block.by === "owner" ? T("Called by the owner") : (parts.job || {}).strategy === "controller" ? T("Mainline")
+            : (parts.job || {}).strategy === "product" ? T("Product order") : T("Fixed order")}),
           block.by === "owner" ? null : el("span", {class: "facts", text: T("steps no round chose")}));
       }
       const node = el("div", {class: "card block", id: round ? "step-" + round.id : null}, head);
@@ -6469,7 +7226,7 @@ window.fetch = async function (url, options) {
       const panel = el("div", {class: "panel"}), params = step.params || {};
       const by = step.by === "controller" ? T("the controller, round {n}", {n: step.round})
         : step.by === "owner" ? T("the owner") : isNumber(step.round) ? T("the mainline, after round {n}", {n: step.round})
-        : (parts.job || {}).strategy === "controller" ? T("the mainline") : T("the fixed order");
+        : (parts.job || {}).strategy === "controller" ? T("the mainline") : (parts.job || {}).strategy === "product" ? T("the product order") : T("the fixed order");
       panel.append(kv([[T("Call"), el("code", {text: step.id})], [T("Tool"), el("span", {}, el("code", {text: step.tool}), " · " + stageTitle(catalog, step.stage))],
         [T("Chosen by"), by], [T("Started"), step.started_at ? day(step.started_at) + " " + clock(step.started_at) + " UTC" : null],
         [T("Took"), isNumber(step.seconds) ? duration(step.seconds) : null], [T("Outcome"), words(step.status) + (step.outcome && step.outcome !== step.status ? " · " + words(step.outcome) : "")],
@@ -6714,7 +7471,7 @@ window.fetch = async function (url, options) {
             // a run rebuilt from a Markdown trajectory holds less than a recorded one: its row says so
             (item.recorder || {}).rebuilt ? el("div", {class: "muted", text: T("rebuilt from a Markdown trajectory")}) : null), "run"),
           cell(pill(job.status ? words(job.status) : T("not submitted"), statusTone(job.status))),
-          cell((job.strategy === "controller" ? T("controller") : job.strategy ? T("fixed order") : "–") + (parallel ? " · " + T("parallel mode") : "")),
+          cell((job.strategy ? strategyWord(job.strategy) : "–") + (parallel ? " · " + T("parallel mode") : "")),
           cell(duration(totals.wall_seconds), "r"), cell(count((totals.rounds || {}).recorded), "r"), cell(count((totals.calls || {}).recorded), "r"),
           cell(isNumber(authors) ? count(authors) : "–", "r"), cell(compact(sessions.tokens), "r"), cell(isNumber(sessions.cost_usd) ? money(sessions.cost_usd) : "–", "r"),
           cell(count(totals.candidates), "r"), cell(full && full.checks ? full.checks.passed + " / " + full.checks.total : "–", "r"),
@@ -6740,7 +7497,7 @@ window.fetch = async function (url, options) {
     render();
   }
 
-  return {LOCALES, ZH, T, setLanguage, count, compact, duration, brief, textWidth, clock, day, money, percent, words, ms, timeScale, pack, lanes, blocks, callLine, matches, tiles,
+  return {LOCALES, ZH, T, setLanguage, count, compact, duration, brief, textWidth, clock, day, money, percent, words, ms, timeScale, pack, lanes, blocks, callLine, matches, tiles, strategyWord, sizeTarget, retainTarget, sizeBase,
     lastFull, statusTone, sessionTone, momentAt, graphAt, marksAt, boundaries, timeAt, facts, recordEnd, start};
 });
 

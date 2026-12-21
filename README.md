@@ -1,6 +1,6 @@
 <p>
 <picture><img src="docs/assets/readme/hero/top.gif" width="100%" align="top"
-  alt="nanolize Code with Agents. One line in a terminal: an agent (claude, codex, gemini, deepseek), nanolize, a repository."></picture><picture><img src="docs/assets/readme/hero/row-left.png" width="6.77%" align="top"
+  alt="nanolize Code with Agents. One coding agent (claude, codex, gemini, deepseek) branching into nanolize for existing repositories and nano-skill for writing lean code and Code2Video from scratch."></picture><picture><img src="docs/assets/readme/hero/row-left.png" width="6.77%" align="top"
   alt=""></picture><a href="https://nvlabs.github.io/nanolize/"><picture><img src="docs/assets/readme/hero/project-page.png" width="15%" align="top"
   alt="Project page"></picture></a><picture><img src="docs/assets/readme/hero/gap-1.png" width="1.041%" align="top"
   alt=""></picture><a href="https://nvlabs.github.io/nanolize/doc"><picture><img src="docs/assets/readme/hero/document.png" width="13.229%" align="top"
@@ -17,9 +17,12 @@
   alt="Join the nanolize community to ask questions, share nano repositories, and discuss ideas."></picture>
 </p>
 
-## 💡 Rewrite any repo into a nano one, and keep every behavior you want.
+## 💡 Start nano. Stay nano.
 
-Agents write more of our code every day, and codebases bloat. Bloat is cognitive load. Agents pay for it in tokens, every time they read, edit or run the code. *nanolize* rewrites the code so that every one of those tasks costs less. Install *nanolize* once, name a repository, and the coding agent you already use does the rewrite.
+Write nano code from the start, or rewrite any repo into a nano one.
+
+- ***nano-skill*** is an always-on skill that keeps agent-written code lean from the first pass—across **general software** and **Code2Video** (GLSL, Three.js, Blender, C++).
+- ***nanolize*** rewrites any existing repository into a compact nano repo while preserving every behavior you select.
 
 🎬 Watch the *nanolize* video on **[YouTube](https://youtu.be/xcmsp6PqqwI)**.
 
@@ -27,100 +30,90 @@ Agents write more of our code every day, and codebases bloat. Bloat is cognitive
 
 ## Quick Start
 
-### Installation
+### Option 1 (*nano-skill*): Start nano - Write nano code from the start
 
-*nanolize* needs Python 3.11+, Git, and a logged-in coding agent. Claude Code and Gemini runners also need `bwrap` (bubblewrap).
-
-1. Install the runtime and put `nanolize` on the `PATH` your agent starts with:
+Copy the zero-daemon skill folders from [`nano-skill/`](nano-skill/)—**`nano-coding`** (general software) and **`nano-code2video`** (procedural video, 3D & shaders)—once into your agent's `skills/` directory; both skills and each stack's `references/` load on demand via progressive disclosure:
 
 ```bash
-uv tool install --python 3.12 git+https://github.com/NVlabs/nanolize.git
-nanolize --version
+git clone --depth 1 https://github.com/NVlabs/nanolize.git /tmp/nanolize-skills && \
+  mkdir -p ~/.claude/skills && \
+  cp -R /tmp/nanolize-skills/nano-skill/nano-* ~/.claude/skills/ && \
+  rm -rf /tmp/nanolize-skills
 ```
 
 <details>
-<summary>Without <code>uv</code> (<code>pipx</code> or standard <code>venv</code>)</summary>
+<summary>Paths for <b>Codex</b>, <b>Gemini / Antigravity</b>, and <b>Cursor</b></summary>
+
+Replace `~/.claude/skills` above with your harness's skill directory (keep `references/` & `assets/` inside `nano-code2video/`):
+
+- **Codex**: `~/.codex/skills/`
+- **Gemini / Antigravity**: `~/.gemini/antigravity/skills/` (or `~/.gemini/skills/`)
+- **Cursor**: `~/.cursor/skills/`
+
+</details>
+
+### Option 2 (*nanolize*): Stay nano - Rewrite any repo into a nano one
+
+Install the CLI and plugin once, then point your agent at any clean Git checkout:
 
 ```bash
-# With pipx
+uv tool install --python 3.12 git+https://github.com/NVlabs/nanolize.git
+claude plugin marketplace add https://github.com/NVlabs/nanolize.git && claude plugin install nanolize@nanolize
+```
+
+```text
+/nanolize:nanolize path/to/repo                              # interactive capability selector
+/nanolize:nanolize path/to/repo scope=all unattended=on      # full-repo unattended rewrite
+/nanolize:nanolize path/to/repo product=video                # Code2Video repo: verify rendered video & audio
+```
+
+<details>
+<summary>More options (<code>product=video</code> flags, <b>Codex</b>, <b>Gemini / Antigravity</b>, MCP, or without <code>uv</code>)</summary>
+
+#### Video / Code2Video repositories (`product=video`)
+
+Traces only the files the render reads, verifies the rendered video and audio against the original, and shrinks the code in place with no capability selection or Submit step. See [Product mode](docs/product-mode.md).
+
+```text
+# Defaults: accept=visual (visual match + bit-identical audio), sizes=one (single delivery size)
+/nanolize:nanolize path/to/repo product=video
+/nanolize:nanolize path/to/repo product=video render="bash render.sh"
+/nanolize:nanolize path/to/repo product=video accept=exact sizes=all
+```
+
+- **Works with**: `agent=`, `model=`, `effort=`, `parallel=`, Slurm flags (`gpu_partition=`, `gpu_qos=`), `--cn`
+- **Not combined with**: `scope=`, `carry=`, `untested=`, `performance=on`, `pair=on`
+
+#### Other harnesses & install methods
+
+```bash
+# Codex plugin — invoke with: $nanolize path/to/repo [product=video]
+codex plugin marketplace add https://github.com/NVlabs/nanolize.git
+codex plugin add nanolize@nanolize
+
+# Gemini / Antigravity CLI — invoke with: /nanolize path/to/repo [product=video]
+agy plugin install https://github.com/NVlabs/nanolize.git
+
+# Any other MCP client
+nanolize serve
+
+# Without uv (pipx)
 pipx install git+https://github.com/NVlabs/nanolize.git
 
-# Or with standard venv
+# Without uv (standard venv)
 python3 -m venv ~/.local/share/nanolize/venv
 ~/.local/share/nanolize/venv/bin/pip install git+https://github.com/NVlabs/nanolize.git
 mkdir -p ~/.local/bin && ln -sf ~/.local/share/nanolize/venv/bin/nanolize ~/.local/bin/nanolize
 ```
 
+> **Requirements:** Python 3.11+, Git, and `bwrap` (bubblewrap) on Linux (required for Claude Code / Gemini runners and `product=video` renders). Runs never touch your checkout or branch (work stays under `nanolize-runs/<repository>/`); run `nanolize stop` to shut down leftover background processes.
+
 </details>
-
-2. Add the plugin to your agent (or start the MCP server directly with `nanolize serve` in any other MCP client):
-
-```bash
-# Claude Code
-claude plugin marketplace add https://github.com/NVlabs/nanolize.git
-claude plugin install nanolize@nanolize
-
-# Codex
-codex plugin marketplace add https://github.com/NVlabs/nanolize.git
-codex plugin add nanolize@nanolize
-
-# Gemini (Antigravity CLI)
-agy plugin install https://github.com/NVlabs/nanolize.git
-```
-
-### *nanolize* your repo in one line
-
-Start a conversation next to a clean Git checkout and invoke *nanolize*:
-
-```text
-/nanolize:nanolize path/to/repo        # Claude Code
-$nanolize path/to/repo                 # Codex
-/nanolize path/to/repo                 # Gemini (Antigravity CLI)
-```
-
-A local page opens where you choose the capabilities to keep and press **Submit**. Append `scope=all unattended=on` to run end-to-end without interaction.
-
-Runs never touch your checkout or branch: all work stays in `nanolize-runs/<repository>/` on separate branches, with no merges or uploads unless requested. Run `nanolize stop` to shut down leftover background processes.
 
 ## Examples
 
-Representative repositories rewritten by *nanolize* across domains and languages. All 23 nano repositories are published under [`github.com/nanolize`](https://github.com/nanolize), with side-by-side demos on the [project page](https://nvlabs.github.io/nanolize/).
-
-| Repository | Nano | Area | Language | Tokens | Checks | Scope |
-|---|---|---|---|---:|---:|---|
-| [facebookresearch/detectron2](https://github.com/facebookresearch/detectron2) | [detectron2-nano](https://github.com/nanolize/detectron2-nano) | Object detection | Python | −36.0% | 222/222 | All |
-| [huggingface/accelerate](https://github.com/huggingface/accelerate) | [accelerate-nano](https://github.com/nanolize/accelerate-nano) | Distributed training | Python | −42.5% | 153/153 | All |
-| [NVlabs/LongLive](https://github.com/NVlabs/LongLive) | [longlive-nano](https://github.com/nanolize/longlive-nano) | Video generation | Python | −72.3% | 36/36 | Selected |
-| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | [llama.cpp-nano](https://github.com/nanolize/llama.cpp-nano) | LLM inference | C++ | −94.8% | 104/104 | Selected |
-| [facebook/react](https://github.com/facebook/react) | [react-nano](https://github.com/nanolize/react-nano) | Web UI | JavaScript | −85.6% | 52/52 | Selected |
-| [lz4/lz4](https://github.com/lz4/lz4) | [lz4-nano](https://github.com/nanolize/lz4-nano) | Compression | C | −60.7% | 31/31 | Selected |
-| [seanmonstar/httparse](https://github.com/seanmonstar/httparse) | [httparse-nano](https://github.com/nanolize/httparse-nano) | HTTP parsing | Rust | −45.7% | 22/22 | All |
-| [google/uuid](https://github.com/google/uuid) | [uuid-nano](https://github.com/nanolize/uuid-nano) | Identifiers | Go | −62.0% | 53/53 | All |
-| [flightcontrolhq/superjson](https://github.com/flightcontrolhq/superjson) | [superjson-nano](https://github.com/nanolize/superjson-nano) | Serialization | TypeScript | −31.4% | 10/10 | All |
-
-<details>
-<summary>14 more benchmark repositories (all 23 pass 1,318/1,318 frozen checks)</summary>
-
-| Repository | Nano | Area | Language | Tokens | Checks | Scope |
-|---|---|---|---|---:|---:|---|
-| [nerfstudio-project/nerfstudio](https://github.com/nerfstudio-project/nerfstudio) | [nerfstudio-nano](https://github.com/nanolize/nerfstudio-nano) | 3D reconstruction | Python | −48.5% | 28/28 | All |
-| [mit-han-lab/llm-awq](https://github.com/mit-han-lab/llm-awq) | [llm-awq-nano](https://github.com/nanolize/llm-awq-nano) | LLM quantization | Python | −50.1% | 35/35 | All |
-| [deepseek-ai/DeepInfer](https://github.com/deepseek-ai/DeepInfer) | [deepinfer-nano](https://github.com/nanolize/deepinfer-nano) | LLM serving | Python | −19.8% | 47/47 | All |
-| [morluto/rea](https://github.com/morluto/rea) | [rea-nano](https://github.com/nanolize/rea-nano) | Reverse engineering | TypeScript | −99.2% | 8/8 | Selected |
-| [ai/nanoid](https://github.com/ai/nanoid) | [nanoid-nano](https://github.com/nanolize/nanoid-nano) | ID generation | JavaScript | −62.4% | 6/6 | Selected |
-| [antfu/utils](https://github.com/antfu/utils) | [antfu-utils-nano](https://github.com/nanolize/antfu-utils-nano) | Utilities | TypeScript | −47.6% | 18/18 | Selected |
-| [psf/requests](https://github.com/psf/requests) | [requests-nano](https://github.com/nanolize/requests-nano) | HTTP client | Python | −40.1% | 101/101 | All |
-| [pallets/click](https://github.com/pallets/click) | [click-nano](https://github.com/nanolize/click-nano) | Command-line interfaces | Python | −39.1% | 102/102 | All |
-| [pypa/packaging](https://github.com/pypa/packaging) | [packaging-nano](https://github.com/nanolize/packaging-nano) | Python packaging | Python | −47.5% | 123/123 | All |
-| [tqdm/tqdm](https://github.com/tqdm/tqdm) | [tqdm-nano](https://github.com/nanolize/tqdm-nano) | Progress bars | Python | −39.5% | 77/77 | All |
-| [more-itertools/more-itertools](https://github.com/more-itertools/more-itertools) | [more-itertools-nano](https://github.com/nanolize/more-itertools-nano) | Iterator tools | Python | −59.2% | 10/10 | All |
-| [jab/bidict](https://github.com/jab/bidict) | [bidict-nano](https://github.com/nanolize/bidict-nano) | Data structures | Python | −51.7% | 53/53 | All |
-| [hukkin/tomli](https://github.com/hukkin/tomli) | [tomli-nano](https://github.com/nanolize/tomli-nano) | TOML parsing | Python | −46.7% | 17/17 | All |
-| [theskumar/python-dotenv](https://github.com/theskumar/python-dotenv) | [python-dotenv-nano](https://github.com/nanolize/python-dotenv-nano) | Configuration | Python | −48.2% | 10/10 | All |
-
-</details>
-
-> **Notes:** **Tokens** measures reduction excluding tests, non-code, and carried-unchanged files (source + config for the 9 full-repo Python benchmarks, averaging −45.3%; source tokens for the 14 multi-language repos, averaging −58.8%; `Selected` originals include unselected features). **Checks** counts frozen behavior checks passing out of those passing on the original (1,318/1,318 across all 23 repos).
+- **General repositories**: 23 repositories rewritten by *nanolize* across Python, C++, C, Rust, Go, JavaScript, and TypeScript, averaging **45.3% fewer tokens** across 9 full-repo Python benchmarks and **58.8% fewer source tokens** across 14 multi-language repos, with **1,318/1,318** frozen behavior checks passing. Browse the repos under [`github.com/nanolize`](https://github.com/nanolize) and side-by-side demos on the [project page](https://nvlabs.github.io/nanolize/#repos).
+- **Code2Video**: Across 23 side-by-side procedural video comparisons (without vs. with *nano-skill*), runs average **51.4% smaller code**, **68.7% fewer session tokens**, and **53.2% lower cost**. Browse the source code under [`nanolize/code2video-nano`](https://github.com/nanolize/code2video-nano) and side-by-side videos on the [Code2Video page](https://nanolize.github.io/nanolize-code2video-page/).
 
 ## Documentation
 
@@ -129,6 +122,7 @@ Representative repositories rewritten by *nanolize* across domains and languages
 | [Docs Home](https://nvlabs.github.io/nanolize/doc) | Full documentation, concepts, verification model, FAQ, and other agents (e.g. `pi`) |
 | [Options & CLI](https://nvlabs.github.io/nanolize/doc/reference/options/) | Run flags (`scope`, `parallel`, `pair`, `carry`, `untested`, `performance`) and CLI reference |
 | [Guides](https://nvlabs.github.io/nanolize/doc/guides/run-page/) | Live run page, unattended runs, keeping code unchanged, and Slurm clusters |
+| [Product Mode (Code2Video)](docs/product-mode.md) | Video-verified rewrites (`product=video`), visual/exact acceptance, and trace-based need sets |
 | [中文手册](docs/manual.zh-CN.md) | Complete Chinese user manual |
 
 ## How to contribute

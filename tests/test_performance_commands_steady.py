@@ -283,14 +283,14 @@ class SkillTests(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
 
     def test_the_page_and_the_skill_say_when_to_name_processors_and_how_a_built_claim_is_compared(self):
-        page = " ".join((self.ROOT / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
+        page = " ".join((self.ROOT / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
         for words in ("`cpus` confines every run of the command to the same N processors of the node, on both sides, and makes "
                       "the batch ask the scheduler for at least N",
                       "from five repeats on, the spread of a number's repeats is taken without the one farthest from their median",
                       "A claim with a `build` is compared in three arms: the original is built twice",
                       "Do not set a tolerance below 20% for the numbers of a compiled program"):
             self.assertIn(words, page)
-        skill = " ".join((self.ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8").split())
+        skill = " ".join((self.ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8").split())
         self.assertIn("A multi-threaded benchmark on the processor also names `cpus`, the processors its runs are confined to, "
                       "and five `repeats`", skill)
 

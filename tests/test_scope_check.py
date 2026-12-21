@@ -3,7 +3,7 @@
 
 """The scope check: what a selection's kept part still asks of what it leaves out, class by class.
 
-Every case reads the sample project of the structure-index fixture (examples/structure_index) with
+Every case reads the sample project of the structure-index fixture (docs/examples/structure_index) with
 a hand-written manifest; the index is the fixture's recorded one, loaded into a SQLite file. No
 case runs the real tool or needs the network.
 """

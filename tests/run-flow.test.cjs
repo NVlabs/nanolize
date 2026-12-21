@@ -664,7 +664,8 @@ test("every string of the flow has a Chinese translation with the same slots, an
   // (run_flow.py), the states of lanes, steps and stages, and why a lap began.
   for (const m of python.matchAll(/"(?:title|does|arrives)": "([^"]+)"/g)) used.add(m[1]);
   // What the page calls the job's tools and the discovery steps, and what each stage is for (the catalog's, also from run_flow.py).
-  for (const table of ["STAGE_DOES", "TOOL_TITLES", "HOST_STEPS"])
+  // (and what each stage of a product run is for: PRODUCT_STAGE_DOES)
+  for (const table of ["STAGE_DOES", "PRODUCT_STAGE_DOES", "TOOL_TITLES", "HOST_STEPS"])
     for (const m of new RegExp("^" + table + " = \\{([^}]*)\\}", "m").exec(python)[1].matchAll(/: "([^"]+)"/g)) used.add(m[1]);
   // Singular and plural of a count, and the label of a budget row, are passed to T by their callers.
   for (const m of source.matchAll(/\bcount\([^,]+, "([^"]+)", "([^"]+)"\)/g)) { used.add(m[1]); used.add(m[2]); }
@@ -676,11 +677,20 @@ test("every string of the flow has a Chinese translation with the same slots, an
     // what a delivery requires (deliver's require, but any), the word that tells its calls apart
     "best reachable", "no failures", "succeeded",
     // what a parallel group does with what its authors wrote (run_parallel_agents' group), the word that tells its calls apart
-    "split", "speculate"]) used.add(value);
+    "split", "speculate",
+    // a product job: the tier that tells its comparisons apart, and how its renders are compared
+    "probe", "full", "exact", "tolerance", "visual"]) used.add(value);
   assert.deepEqual([...used].filter(key => !Object.hasOwn(ui.ZH, key)), [], "untranslated");
   assert.deepEqual(Object.keys(ui.ZH).filter(key => !used.has(key)), [], "stale translations");
   for (const [key, value] of Object.entries(ui.ZH)) assert.deepEqual(slots(value), slots(key), key);
   assert.equal(ui.setLocale("fr"), "en");
+});
+
+test("a comparison of a product job says how its renders are compared, each of the three ways in the page's language", () => {
+  const compared = (match, statuses) => ui.factsText({kind: "tool", tool: "compare_product", stage: "verify", actor: "verifier", by: "policy",
+    status: "ok", state: "done", outcome: "within_bounds", tone: "good", detail: {tier: "full", match, statuses}});
+  assert.deepEqual(compared("visual", {identical: 1, within_bounds: 1}), ["visual mode", "renders: identical 1, within bounds 1"]);
+  inChinese(() => assert.deepEqual(["exact", "tolerance", "visual"].map(match => compared(match)[0]), ["精确模式", "容差模式", "肉眼一致模式"]));
 });
 
 /* A minimal document: enough for mount() to render into, and to find what it rendered. */

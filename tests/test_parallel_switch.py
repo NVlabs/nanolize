@@ -181,7 +181,7 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "controller_policy applies only to strategy controller"):
             normalize("fixed", {"max_parallel_agents": 2})
         self.assertIn("They need a controller job", " ".join(execution.ExecutionController._second.__doc__.split()))
-        entry = " ".join((ROOT / "skills" / "nanolize" / "SKILL.md").read_text().split())
+        entry = " ".join((ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text().split())
         self.assertIn("Several authors also write at once without the mode: a first implementation of more than one "
                       "scope (a scope holds at most 72,000 tokens of original source) is written layer by layer, the "
                       "scopes of one dependency layer at once, at most four author sessions at a time with `off`. That "
@@ -194,7 +194,7 @@ class PolicyTests(unittest.TestCase):
         # two) are what happens where the controller's agent does not answer; before, its layers were.
         self.assertIn("Its agent is then asked before every author call of the first implementation",
                       " ".join(advice.planned.__doc__.split()))
-        simplify = " ".join((ROOT / "skills" / "simplify-code" / "SKILL.md").read_text().split())
+        simplify = " ".join((ROOT / "src" / "skills" / "simplify-code" / "SKILL.md").read_text().split())
         self.assertIn("Without it a controller job still writes the scopes of one dependency layer of its first "
                       "implementation at once, at most four author sessions at a time, which "
                       "`controller_policy.max_parallel_agents` does not bound: that setting is for a batch of author "
@@ -261,15 +261,15 @@ class EntryTests(unittest.TestCase):
         self.assertIn('parallel (parallel mode, off unless {"enabled": true}', described)
 
     def test_the_skills_offer_parallel_on_and_say_what_it_passes(self):
-        entry = (ROOT / "skills" / "nanolize" / "SKILL.md").read_text()
+        entry = (ROOT / "src" / "skills" / "nanolize" / "SKILL.md").read_text()
         front = entry.split("---")[1]
         self.assertIn("[parallel=on|off]", front)
         self.assertIn("- `parallel=on|off` (default `off`)", entry)
         self.assertIn('`controller_policy={"parallel": {"enabled": true}}` only with `parallel=on`', entry)
-        run = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        run = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
         self.assertIn('only when the user turned it on (`parallel=on` of `$nanolize`, or in their own words) put '
                       '`"parallel": {"enabled": true}` into `controller_policy`', run)
-        simplify = " ".join((ROOT / "skills" / "simplify-code" / "SKILL.md").read_text().split())
+        simplify = " ".join((ROOT / "src" / "skills" / "simplify-code" / "SKILL.md").read_text().split())
         self.assertIn("`nanolize review --parallel`", simplify)
 
 
@@ -484,7 +484,7 @@ class WideningTests(unittest.TestCase):
         self.assertIn("without it one number for every batch of the job, its probe's too: %d, that is 32 GB, and %d for "
                       "each check where the job runs more than eight at once, at most %d, which is what a job in "
                       "parallel mode asks for its sixteen." % (least, each, most), graph)
-        skill = " ".join((ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
+        skill = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text().split())
         self.assertIn("Every batch asks the scheduler for %d MB of memory, whatever the partition would give a request "
                       "that names none, and for %d MB for each check where the job runs more than eight at once, %d MB "
                       "at most. A run in parallel mode knocks out sixteen leaves at once, so every batch of it asks for "
@@ -499,7 +499,7 @@ class WideningTests(unittest.TestCase):
                       "mode what step 9 says, %d unless its `check_executor` names `cpus` under sixteen): set "
                       "`memory_mb` (step 9)." % (least, most), skill)
         self.assertNotIn("above %d for a run in parallel mode" % most, skill)
-        scheduler = " ".join((ROOT / "skills" / "nanolize-run" / "references" / "scheduler.md").read_text().split())
+        scheduler = " ".join((ROOT / "src" / "skills" / "nanolize-run" / "references" / "scheduler.md").read_text().split())
         self.assertIn("(`--mem=NM` where the `check_executor` will say `memory_mb`; without it, what a batch of the run "
                       "asks for by itself, which for a run in parallel mode is `--mem=%dM`, or %d MB for each of its "
                       "`cpus` where the `check_executor` names fewer than sixteen, %d MB at least)." % (most, each, least),

@@ -703,7 +703,7 @@ class PageTests(unittest.TestCase):
 
     def test_the_page_says_whose_the_processors_are_and_which_build_a_candidate_is_held_against(self):
         root = Path(__file__).resolve().parents[1]
-        page = " ".join((root / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
+        page = " ".join((root / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
         for words in ("In a step of `build` it is all the processors the batch has, whatever `cpus` says of the runs",
                       "The processors are the measurement's own while its runs last: two measurements on one machine",
                       "says `cpus_shared` where its runs had to share theirs after all, and `cpus_had` where the place had fewer",
@@ -722,7 +722,7 @@ class PageTests(unittest.TestCase):
                       "A criterion that reads `slower` while a run of its claim says `cpus_contended` decides nothing"):
             self.assertIn(words, document)
         self.assertNotIn("then runs on the first N as before", document)
-        events = " ".join((root / "skills" / "nanolize-run" / "references" / "events-and-results.md").read_text(encoding="utf-8").split())
+        events = " ".join((root / "src" / "skills" / "nanolize-run" / "references" / "events-and-results.md").read_text(encoding="utf-8").split())
         for words in ("or the number read slower while another measurement ran on the processors of the claim's runs, and the benchmark "
                       "then says `cpus_contended`", "`cpus_contended` says that another measurement did run on them"):
             self.assertIn(words, events)

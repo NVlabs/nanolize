@@ -780,10 +780,18 @@ def provide(config, authoring, *, mode=None, session=False):
     was bound to a structure index also what the index said of the original's structure
     (``structure``: _structure). ``mode``: the call's
     mode where its caller knows it, for the record. ``session``: the call is one session of a first
-    implementation written scope by scope (asked)."""
+    implementation written scope by scope (asked).
+
+    A call of a product job (product_contract) is lent nothing: its workspace holds the original's
+    own files, as the job's candidate has them, and its author changes them in place. A second
+    copy beside them would be the files it must not rewrite from, and nothing of such a job's
+    prompt speaks of one."""
     authoring = Path(authoring)
     directory, job_dir = authoring / DIRECTORY, Path(config["job_dir"])
     _clear(directory)  # what an interrupted call left behind is no input of this one
+    from . import product_contract
+    if product_contract.enabled(config):
+        return None
     seal, plan, call = sealed(job_dir), read_object(job_dir / "plan.json", {}), asked(authoring, session)
     # A first draft of a part that holds other capabilities whole is lent their files before the group's: it
     # alone writes them, and a group of more files than a call is lent would cut them from the end of the

@@ -1038,11 +1038,11 @@ class SkillTests(unittest.TestCase):
     def setUp(self):
         # The step is short: it names the page that holds the rules of a list of claims (the detail is needed only
         # with performance acceptance on, and the skill is read in every run). The step and that page are read here.
-        skill = (self.ROOT / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8")
+        skill = (self.ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8")
         start = skill.index("10. **What the project declares about its performance**")
         step = skill[start:skill.index("Finish with `status=\"done\"`", start)]
         self.assertIn("[the project's performance claims](references/performance-claims.md)", step)
-        page = self.ROOT / "skills" / "nanolize-run" / "references" / "performance-claims.md"
+        page = self.ROOT / "src" / "skills" / "nanolize-run" / "references" / "performance-claims.md"
         self.step = " ".join((step + page.read_text(encoding="utf-8")).split())
 
     def test_the_step_names_the_bounds_the_tools_enforce(self):
@@ -1198,7 +1198,7 @@ class SkillTests(unittest.TestCase):
         # to a designer and measures its file with one GPU. So neither text sends a script to a command because no
         # designer could hold it. The step says what such a claim then decides, and what a command beside it does.
         from nanolize import leaf_test_design, prompts
-        owned = " ".join((self.ROOT / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(
+        owned = " ".join((self.ROOT / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(
             encoding="utf-8").split())
         for said in ("The designers write a claim's benchmark as a small workload without downloaded weights or data, on "
                      "the processor or, for a claim whose `device` is `gpu`, on one GPU, and the job times its calls.",
@@ -1289,7 +1289,7 @@ class SkillTests(unittest.TestCase):
     def test_the_qos_of_the_gpu_partition_is_left_out_where_it_is_the_jobs_own(self):
         # Step 9 of the same stage, for the batches of a claim whose device is gpu: such a batch takes the job's
         # QOS where none is named for the partition (check_executor), so a QOS that is the job's own is not passed.
-        skill = " ".join((self.ROOT / "skills" / "nanolize-run" / "references" / "scheduler.md").read_text(
+        skill = " ".join((self.ROOT / "src" / "skills" / "nanolize-run" / "references" / "scheduler.md").read_text(
             encoding="utf-8").split())  # the page step 9 names for how the values are found
         self.assertIn("leave `gpu_qos` out where the site needs no QOS, and where the QOS for the GPU partition, found or "
                       "given by the user, is the job's own, the one settled above: the batches of that partition take the "

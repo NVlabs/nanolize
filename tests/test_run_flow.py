@@ -113,7 +113,13 @@ class CatalogTests(unittest.TestCase):
         # read neither docs/job-tools.md nor the skill. Each now has a few words; the id stays the handle.
         catalog = run_flow.catalog(rd.STAGES)
         from nanolize.job_tools import tools
-        self.assertEqual(set(run_flow.TOOL_TITLES), {spec.name for spec in tools()}, "a tool without a title, or a title of no tool")
+        registered = {spec.name for spec in tools()}
+        # A product job's own tools (run_flow.PRODUCT_TOOLS) are registered slice by slice: the title of one that
+        # is not registered yet waits for it, and has its words in both languages when it comes. Every other title
+        # is of a registered tool, and every registered tool has one.
+        waiting = {name for name in run_flow.PRODUCT_TOOLS if name not in registered}
+        self.assertLessEqual(set(run_flow.PRODUCT_TOOLS), set(run_flow.TOOL_TITLES))
+        self.assertEqual(set(run_flow.TOOL_TITLES) - waiting, registered, "a tool without a title, or a title of no tool")
         titles = [entry["title"] for entry in catalog["tools"].values()]
         self.assertEqual(len(set(titles)), len(titles), "two tools the page could not tell apart")
         for name, entry in catalog["tools"].items():

@@ -265,6 +265,9 @@ partition, which therefore had to be one of GPU nodes for the whole job; a batch
 a partition for no GPU (the trial of designed tests) was refused by it. An allocation of that
 partition takes the batches that go there, and no other allocation takes one. Without the
 setting there is one partition, which every batch goes to, each asking for what it needs.
+``gpu_partition`` may name several partitions, separated by commas, as the scheduler takes them:
+it starts the batch in whichever has room first, and the batch asks for no longer than the
+shortest of their limits (_gpu_partition_limit).
 
 What an observation says of where the checks run (identity) is the job's own partition and the
 kind of node the probe ran on, as it was: the probe asks for what a batch of checks without
@@ -347,10 +350,23 @@ allocation up to the policy's number (leaf_test_validity.knockouts). Environment
 local, whatever is installed and whatever a job resolved before: for test suites and machines
 whose scheduler must not be used. A job whose baseline was observed on a node then compares in
 another place, and its reports say that the environment changed.
+
+The renders of a product job (product_runs.send) and of the trial before it (product_trial) are
+batches like any other, each command of each render one, and one is sent when the one before it
+has answered. ``render_batches`` (slurm; 2 to MAX_WORKERS, and 1 is the same as no setting) lets
+that many of one sending be outstanding together, in the queue or on a node: the sender starts
+them from threads of its own (product_batches.Ahead) and reads their answers in the order it
+would have sent them. For that such a batch never shares an allocation (_stay), and its slot is
+its own until the scheduler shows nothing of it any more: after its answer, and after the cancel
+that follows a failure or a withdrawal (_gone). What it writes onto the job's state it writes onto
+the state as it then is (_one, _submit), and what an interrupted sending left with the scheduler is
+waited out before the next one is sent (_stale).
 """
 from __future__ import annotations
 
 import contextlib
+import contextvars
+import hashlib
 import json
 import math
 import os
@@ -369,7 +385,7 @@ import uuid
 from pathlib import Path
 
 KINDS = ("auto", "local", "slurm")
-OPTIONS = {"kind", "workers", "partition", "account", "qos", "cpus", "memory_mb", "gpus", "time_minutes",
+OPTIONS = {"kind", "workers", "render_batches", "partition", "account", "qos", "cpus", "memory_mb", "gpus", "time_minutes",
            "queue_timeout", "python", "constraint", "exclude", "nodelist", "keep_alive", "gpu_partition", "gpu_qos",
            "client_environment", "gpu_request", "gpu_minimum"}
 # How a batch writes its request for GPUs (the owner's ``gpu_request``; "gpus" where it names none). A
@@ -677,7 +693,8 @@ def normalize(value=None):
     if kind not in KINDS or set(value) - OPTIONS:
         raise ValueError("check_executor has kind auto, local or slurm and options " + ", ".join(sorted(OPTIONS - {"kind"})))
     value["kind"] = kind
-    for field, low, high in (("workers", 1, MAX_WORKERS), ("cpus", 1, 4096), ("memory_mb", 1, 16 * 1024 * 1024),
+    for field, low, high in (("workers", 1, MAX_WORKERS), ("render_batches", 1, MAX_WORKERS),
+                             ("cpus", 1, 4096), ("memory_mb", 1, 16 * 1024 * 1024),
                              ("gpus", 0, 64), ("gpu_minimum", 1, 64), ("time_minutes", 1, 7 * 24 * 60),
                              ("keep_alive", 0, 3600)):
         if field in value and (type(value[field]) is not int or not low <= value[field] <= high):
@@ -686,7 +703,12 @@ def normalize(value=None):
                                      or not math.isfinite(value["queue_timeout"]) or not 1 <= value["queue_timeout"] <= 86400):
         raise ValueError("check_executor queue_timeout must be a number of seconds from 1 to 86400")
     for field in ("partition", "account", "qos", "gpu_partition", "gpu_qos"):
-        if field in value and (not isinstance(value[field], str) or not _NAME.match(value[field])):
+        if field not in value:
+            continue
+        # One name; of gpu_partition several, separated by commas and each once, as the scheduler takes them:
+        # the batch starts in whichever of them has room first.
+        names = value[field].split(",") if field == "gpu_partition" and isinstance(value[field], str) else [value[field]]
+        if not all(isinstance(name, str) and _NAME.match(name) for name in names) or len(set(names)) != len(names):
             raise ValueError("Invalid check_executor " + field)
     if "gpu_request" in value and (not isinstance(value["gpu_request"], str) or value["gpu_request"] not in GPU_REQUESTS):
         raise ValueError("check_executor gpu_request is the form of a batch's request for GPUs: one of "
@@ -739,6 +761,32 @@ def cpu_model(cpuinfo="/proc/cpuinfo"):
         return found["model name"]
     parts = [found[name] for name in ("CPU implementer", "CPU part") if found.get(name)]  # ARM names no model
     return " ".join(parts) if parts else (found.get("cpu") or found.get("Hardware") or None)
+
+
+FLAGS = "flags"  # beside NODE_IDENTITY, in the kind of node a product job's renders are held to: cpu_flags' digest
+
+
+def cpu_flags(cpuinfo="/proc/cpuinfo"):
+    """A digest of the instruction sets the first processor of this machine names (the ``flags``
+    of its block, ``Features`` on ARM), whatever their order; None where the system does not say.
+
+    The CPU model's name does not say them: one model is sold with and without an extension, and
+    a hypervisor masks some. A program that was built for the instructions of the machine it was
+    built on is another program where they differ, and what it renders may be another film, so
+    the renders of a product job run on nodes that name the same ones (same_kind, FLAGS). No other
+    job's kind of node holds it: NODE_IDENTITY is what it was."""
+    found = {}
+    try:
+        with open(cpuinfo, encoding="utf-8", errors="replace") as stream:
+            for line in stream:
+                name, _, value = line.partition(":")
+                found.setdefault(name.strip(), value.strip())
+                if not line.strip() and found:
+                    break  # the first processor's block says it
+    except OSError:
+        return None
+    named = found.get("flags") or found.get("Features")
+    return hashlib.sha256(" ".join(sorted(set(named.split()))).encode("utf-8")).hexdigest() if named else None
 
 
 def gpu_models(command=None):
@@ -1129,7 +1177,11 @@ def _gpu_partition_limit(settings, command):
     job's state keeps it (``gpu_time_limit_minutes``); {} without that setting, and where the
     scheduler names no limit for it or does not answer. An allocation there never asks for more,
     as one of the job's own partition does not. Not a condition of the job: a GPU partition that
-    cannot be used keeps the batches that go there from running, like any batch, and no other."""
+    cannot be used keeps the batches that go there from running, like any batch, and no other.
+
+    Where the setting names several partitions, it is the shortest limit of those that the
+    scheduler shows, up or not: the scheduler starts a batch in any of them, so a batch asks for
+    what every one of them lets a job run."""
     if not settings.get("gpu_partition"):
         return {}
     try:
@@ -1137,7 +1189,9 @@ def _gpu_partition_limit(settings, command):
                                                   "--partition=" + settings["gpu_partition"]]).splitlines()]
     except RuntimeError:
         return {}
-    limits = [_minutes_of(fields[2]) for fields in rows if len(fields) > 2 and fields[1] == "up"]
+    names = settings["gpu_partition"].split(",")
+    limits = [_minutes_of(fields[2]) for fields in rows if len(fields) > 2 and
+              (fields[1] == "up" if len(names) == 1 else fields[0].rstrip("*") in names)]
     limit = min((value for value in limits if value), default=None)
     return {"gpu_time_limit_minutes": limit} if limit else {}
 
@@ -1969,9 +2023,12 @@ def kind_difference(old, new):
 def same_kind(expected, node):
     """Whether ``node`` (what a node says of itself) is the kind of node ``expected`` (the job's
     probe's) is: the same architecture, system, Python and CPU model, and the same GPU models
-    where both name some (a batch that was given no GPU says nothing about the node's)."""
+    where both name some (a batch that was given no GPU says nothing about the node's). Where
+    ``expected`` names the instruction sets of its processor (FLAGS: the batch of a product job
+    whose reference was rendered, _submit), the node has to name the same ones."""
     return (all(expected.get(name) == node.get(name) for name in NODE_IDENTITY if name != "gpu")
-            and (not expected.get("gpu") or not node.get("gpu") or expected["gpu"] == node["gpu"]))
+            and (not expected.get("gpu") or not node.get("gpu") or expected["gpu"] == node["gpu"])
+            and (expected.get(FLAGS) is None or expected[FLAGS] == node.get(FLAGS)))
 
 
 def resolved(config, executor=None, **probe):
@@ -2443,6 +2500,29 @@ def _spawn(argv):
     return None
 
 
+# ---- render batches that are outstanding together (render_batches) ------------------------------
+# Set in the thread of one render batch of a sending whose batches are outstanding together
+# (product_batches.Ahead), and nowhere else: what ends that batch's wait from outside. The sender's
+# own thread is where a signal, a cancelled operation or an earlier batch's failure arrives, while
+# the batches wait for their nodes in threads of their own; each of them then ends its own wait
+# where it looks at the scheduler next (_pause), and unwinds through its own _batch, which cancels
+# it: also a submission that has a name and no scheduler's id yet.
+_WITHDRAW = contextvars.ContextVar("nanolize_render_withdraw", default=None)
+
+
+class Withdraw(threading.Event):
+    """What ends the wait of one render batch from outside (set: the batch is withdrawn).
+    ``leaving``: its process is being stopped (a signal, a cancelled operation), so the batch is
+    cancelled and nobody waits for the scheduler to say that it is gone; what is then still
+    ending there is waited out before the job's next render batch is sent (SlurmExecutor._stale)."""
+    leaving = False
+
+
+class Withdrawn(BaseException):
+    """Raised in the thread of a render batch that was withdrawn, where it waits. Not an
+    Exception: no handler takes it for the batch's failure, and only its sender reads it."""
+
+
 class SlurmExecutor:
     """Runs a batch of checks as one job on a compute node."""
 
@@ -2737,6 +2817,18 @@ class SlurmExecutor:
             raise
         if function == "_run_checks":
             _timed(self.directory, answer.get("value"))  # what a later batch of checks no baseline measured asks by
+        if self._together(request):
+            # Render batches that are outstanding together answer beside each other, and each read the
+            # job's state before it was sent: what one of them writes onto that reading takes away
+            # what another wrote meanwhile. So each writes onto the state as it is when it answers, one
+            # at a time (never while the scheduler is asked anything).
+            with _LOCK:
+                return self._observed(request, self._saved() or state, answer)
+        return self._observed(request, state, answer)
+
+    def _observed(self, request, state, answer):
+        """What the batch ``request`` answered (``answer``: its value and its node), once the job's
+        state (``state``) holds what its node says of the kind of node the job is on."""
         if self._needs(request):
             state = self._had(self._needs(request), state)  # a batch that needs GPUs got them (not_had, _gpu_wait)
         if self._own_kind(request):
@@ -3041,12 +3133,22 @@ class SlurmExecutor:
         return request.get("function") == "measure" and isinstance(files, list) and any(
             isinstance(item, dict) and item.get("device") == "gpu" for item in files)
 
+    def _together(self, request):
+        """Whether the batch ``request`` is a render of a product whose owner lets several be
+        outstanding together (``render_batches`` above 1; see the module docstring). Every such
+        batch is sent the same way, whether its sender has others outstanding or not."""
+        return request.get("function") == "product" and self.settings.get("render_batches", 1) > 1
+
     def _stay(self, request, probe=False):
         """How long the allocation of the batch ``request`` waits for the job's next batch, in
         seconds: the owner's ``keep_alive`` (0: every batch a scheduler job of its own, as the
         probe always is). Never longer than GPU_STAY for a measurement that asks for GPUs
         (_measuring), whose allocation is ended as soon as the measurement has answered unless
-        another one follows at once (_unreached)."""
+        another one follows at once (_unreached). 0 for a render batch of a job whose owner lets
+        several be outstanding together (_together): an allocation that stays would be asked by two
+        batches at once, or hold a slot while it waits for none."""
+        if self._together(request):
+            return 0
         keep = 0 if probe else self.settings.get("keep_alive", KEEP_ALIVE)
         return min(keep, GPU_STAY) if keep and not probe and self._measuring(request) else keep
 
@@ -3252,6 +3354,11 @@ class SlurmExecutor:
         claim is confined to) asks for no fewer than the most one of them declares: before, the
         number came from this setting alone, whatever the benchmark's threads."""
         asked = self.settings.get("cpus") or max(self.settings.get("workers", 1), self._pool(request))
+        if request.get("function") == "product":
+            # The renders of a product job: no fewer than the most one of the batch's commands declares
+            # (product_runs.send), on the one node every batch is.
+            most = (request.get("arguments") or {}).get("cpus")
+            return max(asked, most) if type(most) is int and most > 0 else asked
         files = (request.get("arguments") or {}).get("files") if request.get("function") == "measure" else None
         return max([asked, *(item["cpus"] for item in files or () if isinstance(item, dict) and type(item.get("cpus")) is int)])
 
@@ -3296,6 +3403,12 @@ class SlurmExecutor:
             # owner's ``gpus``; a job that settled before checks went by need asked for its checks' GPUs).
             # The batch is held to that kind, as such a job's batches were, and not to none.
             expected = _node_identity(state.get("node"))
+        # The renders of a product job whose reference was rendered are held to the instruction sets of the
+        # node that rendered it too (the batch names them, product_runs.send): a node of the job's kind
+        # that names others runs nothing of the batch and is left out, as a node of another kind is.
+        pinned = (request.get("arguments") or {}).get("kind") if request.get("function") == "product" else None
+        if not probe and isinstance(pinned, dict) and isinstance(pinned.get(FLAGS), str):
+            expected = {**(expected or _node_identity(pinned)), FLAGS: pinned[FLAGS]}
         avoid = [name for name in state.get(left_out) or [] if isinstance(name, str) and _NAME.match(name)]
         keep = self._stay(request, probe)
         held = None  # the allocation of another kind that waits for the batch: (its folder, its scheduler job)
@@ -3327,7 +3440,14 @@ class SlurmExecutor:
             others.append((_node_identity(answer.get("node")), host))
             if isinstance(host, str) and _NAME.match(host) and host not in avoid:
                 avoid.append(host)
-                _save(self.directory / STATE, {**state, left_out: avoid})
+                if self._together(request):
+                    # Onto the state as it is now, with the nodes another render batch left out meanwhile (_one).
+                    with _LOCK:
+                        latest = self._saved() or state
+                        _save(self.directory / STATE, {**latest, left_out: list(dict.fromkeys(
+                            [*(name for name in latest.get(left_out) or [] if isinstance(name, str)), *avoid]))})
+                else:
+                    _save(self.directory / STATE, {**state, left_out: avoid})
         if others:
             self._move(state, expected, others, held, request.get("function"), apart, own)
         return self._submit_once(request, seconds, probe, measured=measured, guessed=guessed, memory=memory)
@@ -3395,6 +3515,8 @@ class SlurmExecutor:
         allowed, the next submission asks for the batch's own time: the second request such an
         answer always got, made once nothing of the first can be alive."""
         self.reap()
+        if self._together(request):
+            self._stale()  # what an interrupted sending left with the scheduler holds no slot beside this batch
         # The node gets the GPUs the owner set, or as many as the batch's most demanding check declares (_gpus).
         checks = [] if probe else request.get("arguments", {}).get("checks", [])
         gpus = self._gpus(request, probe)
@@ -3459,14 +3581,32 @@ class SlurmExecutor:
                 if tell is not None:  # the job's record then shows one batch submitted twice: it says why (told)
                     tell("resubmitted", function=request["function"], checks=count, name=unanswered.batch, after=wait,
                          submission=sent + 1, submissions=SUBMISSIONS)
-                self.sleep(wait)
+                self._pause(wait)
+
+    def _pause(self, seconds):
+        """Wait ``seconds`` between two looks at the scheduler. In the thread of a render batch that
+        its sender can withdraw (_WITHDRAW) the wait ends when it is withdrawn, and the batch ends
+        there (Withdrawn): its _batch cancels it. Everywhere else it is the sleep it always was."""
+        withdraw = _WITHDRAW.get()
+        if withdraw is None:
+            self.sleep(seconds)
+            return
+        if self.sleep is time.sleep:
+            withdraw.wait(seconds)
+        else:
+            self.sleep(seconds)  # a test's clock
+        if withdraw.is_set():
+            raise Withdrawn("the render batch was withdrawn")
 
     def _sent(self, argv, mine, tell, request, count, name):
         """The scheduler's answer to the submission ``argv`` of the batch called ``name``, asked again
         while the client fails before it asks the scheduler anything (asked_again): nothing of the
         batch was sent then, so it is the same batch, under the same name, that is submitted, and
         there is nothing to look for or to cancel first. ``mine``: the owner's names in the request."""
-        return asked_again(self.command, argv, self.sleep, tell, mine, function=request["function"], checks=count, name=name)
+        withdraw = _WITHDRAW.get()
+        if withdraw is not None and withdraw.is_set():
+            raise Withdrawn("the render batch was withdrawn")  # before the scheduler is asked to take it
+        return asked_again(self.command, argv, self._pause, tell, mine, function=request["function"], checks=count, name=name)
 
     def _batch(self, request, seconds, probe, avoid, hold, queue, measured, guessed, gpus, cpus, needed, count, number=1,
                short=False, memory=None):
@@ -3560,7 +3700,9 @@ class SlurmExecutor:
             return [*argv, "--time=" + str(minutes), str(script)]
 
         measuring = bool(keep) and self._measuring(request)  # an allocation for a measurement, with GPUs in its hands
+        together = not probe and self._together(request)  # a render batch that holds a slot of its sender's (_gone)
         record = {"name": name, "pid": os.getpid(), "host": socket.gethostname(),
+                  **({"render": True} if together else {}),  # its slot is its own until the scheduler shows it no more
                   **({"serving": True, "gpus": gpus, "cpus": cpus, "memory_mb": memory} if keep else {}),
                   **({"gpu_partition": partition} if apart else {}),  # which batches an allocation there takes (_servers)
                   **({"measurement": True} if measuring else {})}  # it ends when its measurement has answered (GPU_STAY)
@@ -3655,7 +3797,11 @@ class SlurmExecutor:
             if not answered:
                 record = {**record, "job_id": job}
                 _save(batch / "job.json", record)
-            limit = self.settings.get("queue_timeout", 120) * (1 if probe or avoid else LATER_QUEUE_FACTOR)
+            limit = self.settings.get("queue_timeout", 120)
+            # A job's batch after the probe waits LATER_QUEUE_FACTOR times that. Not a render of a product's trial
+            # whose owner said how long a batch may wait: each of its batches waits that long (check_trial._on_node).
+            if not (probe or avoid or self.config.get("product_trial")):
+                limit *= LATER_QUEUE_FACTOR
             if not probe and self._needs(request):
                 limit = self._gpu_wait(limit)  # what is left of the time the job's batches that need GPUs wait in vain
             limit = limit if queue is None else min(limit, queue)
@@ -3676,6 +3822,10 @@ class SlurmExecutor:
                 # An answer that was read from the folder has no word of the scheduler's on how the batch ended.
                 ended = None if answered else self._wait(
                     job, batch, self._run_limit(seconds, measured, guessed, minutes), limit, say)
+                if together:
+                    # The node's answer may be there before the scheduler has ended the job that wrote it. The
+                    # slot is this batch's until then: its sender sends the next one when this call returns.
+                    self._gone(job, name)
                 value = self._answered(self._result(batch, ended, minutes), batch)
             except _RanOut as late:
                 late.had = self._given(seconds, measured, guessed, minutes)  # in this allocation, its own
@@ -3706,22 +3856,34 @@ class SlurmExecutor:
                 # its name when the id never became known. A cancel the scheduler did not take leaves
                 # the record open, and reap asks again.
                 settled = self._cancel(job, name)
+            if together and asked and isinstance(error, (CheckExecutorUnavailable, Withdrawn)):
+                # A render batch that failed or was withdrawn gives its slot back when the scheduler shows
+                # nothing of it any more, and not before: the request that is sent in its place (_submit,
+                # _submit_once), or its sender's next batch, is not outstanding beside it. A worker that
+                # is stopped does not wait for that (Withdraw.leaving, and every other error): _stale does.
+                settled = self._gone(job, name, batch, cancelled=settled) or settled
             if isinstance(error, _Unanswered):
                 error.cancelled = settled  # only then is nothing of this batch alive, and its request sent again
                 error.batch, error.short = name, timed
             raise
         finally:
-            _WAITING.discard(batch.name)
-            # Closed without the scheduler's id while it had not said what became of the submission: the
-            # cancel by the name may have come before the scheduler knew the job, so reap asks once more.
-            self._ended(batch, settled, unanswered=asked and not stated and job is None)
-            if finished and keep and job is not None and not released:
-                (batch / "result.json").unlink(missing_ok=True)  # the allocation stays for the next batch: only this request's answer goes
-            elif finished and (job is not None or settled or not keep):
-                # Its result was read: nothing of it is needed (a failed batch keeps its log). Not where the
-                # answer was read without the scheduler's id and the cancel of an allocation that stays was
-                # not taken: that record stays open, for reap.
-                shutil.rmtree(batch, ignore_errors=True)
+            if not together:
+                _WAITING.discard(batch.name)
+            try:
+                # Closed without the scheduler's id while it had not said what became of the submission: the
+                # cancel by the name may have come before the scheduler knew the job, so reap asks once more.
+                self._ended(batch, settled, unanswered=asked and not stated and job is None)
+                if finished and keep and job is not None and not released:
+                    (batch / "result.json").unlink(missing_ok=True)  # the allocation stays for the next batch: only this request's answer goes
+                elif finished and (job is not None or settled or not keep):
+                    # Its result was read: nothing of it is needed (a failed batch keeps its log). Not where the
+                    # answer was read without the scheduler's id and the cancel of an allocation that stays was
+                    # not taken: that record stays open, for reap.
+                    shutil.rmtree(batch, ignore_errors=True)
+            finally:
+                # A render batch that is outstanding beside others is waited for until its record is closed and
+                # its folder gone: the thread of another one never takes it for one nobody waits for (reap, _stale).
+                _WAITING.discard(batch.name)
 
     @staticmethod
     def _answered(value, batch):
@@ -3880,7 +4042,7 @@ class SlurmExecutor:
             value = _answer(folder)
             if value is not None:
                 return value
-            self.sleep(POLL_SECONDS)
+            self._pause(POLL_SECONDS)
         return _answer(folder)
 
     @staticmethod
@@ -3985,7 +4147,7 @@ class SlurmExecutor:
                 if now - started >= RECONCILE_SECONDS:
                     raise _Unanswered("the batch could not be submitted: " + said + ", and the scheduler showed no job "
                                       "of the batch's name in the " + str(int(RECONCILE_SECONDS)) + " s after", absent=True)
-            self.sleep(POLL_SECONDS)
+            self._pause(POLL_SECONDS)
 
     def left(self):
         """Whether the scheduler may still run something of this job, asked after reap: a batch whose
@@ -4053,7 +4215,80 @@ class SlurmExecutor:
                     say("started", now - queued)
             if started is not None and now - started > seconds:
                 raise _RanOut("the batch ran past its time on the node")
-            self.sleep(POLL_SECONDS)
+            self._pause(POLL_SECONDS)
+
+    def _gone(self, job, name, batch=None, cancelled=True):
+        """Wait until the scheduler shows nothing of the render batch ``job`` (its id; by ``name``
+        when the id never became known) that is not ended: its slot is free then, and not before
+        (a job that was cancelled, or whose answer is read, is the scheduler's for some seconds
+        more, while it ends it). True then, and the batch's record (in ``batch``) says so
+        (``released``) for whoever looks at what the job left with the scheduler (_stale). False,
+        at once, where this batch's sender is being stopped (Withdraw.leaving): nobody waits then.
+        ``cancelled`` False: the cancel that was asked was not taken, and is asked again once the
+        scheduler shows the batch alive.
+
+        A scheduler that does not say so within UNANSWERED_SECONDS (it does not answer, or goes on
+        showing the batch) is one that cannot be used, as where it stops answering while a batch
+        waits (_wait): what would be sent next would be outstanding beside this batch."""
+        withdraw, began, shown = _WITHDRAW.get(), self.clock(), None  # shown: the last state the scheduler named
+        while not (withdraw is not None and withdraw.leaving):
+            state = self._state(job, name)
+            if state is None or state in _TERMINAL:
+                if batch is not None:
+                    with contextlib.suppress(OSError, ValueError):
+                        record = Path(batch) / "job.json"
+                        if record.is_file():
+                            _save(record, {**json.loads(record.read_text()), "released": True})
+                return True
+            if state != "UNKNOWN":
+                shown = state
+                if not cancelled:
+                    cancelled = self._cancel(job, name)
+            if self.clock() - began > UNANSWERED_SECONDS:
+                raise CheckExecutorUnavailable(
+                    ("the scheduler did not answer" if shown is None else "the scheduler still showed the batch (" + shown + ")")
+                    + " " + str(int(UNANSWERED_SECONDS)) + " s after a render batch had ended or was cancelled: its "
+                    "slot is not free for the next one (render_batches)", cause=SCHEDULER_SILENT if shown is None else None)
+            if withdraw is None or withdraw.is_set() or self.sleep is not time.sleep:
+                self.sleep(POLL_SECONDS)
+            else:
+                withdraw.wait(POLL_SECONDS)  # a sender that is stopped meanwhile is not kept waiting (leaving)
+        return False
+
+    def finish_renders(self):
+        """Nothing of the render batches this job sent before is with the scheduler any more: those
+        that no live process waits for are cancelled (reap), and each is waited for until the
+        scheduler shows it no more (_stale). For a sender that starts where another one was
+        stopped or killed (a product's trial beside the trials before it)."""
+        self.reap()
+        self._stale()
+
+    def _stale(self):
+        """Wait out what earlier render batches of this job still hold with the scheduler, before
+        one more is sent (after reap, which cancelled those that no live process waits for): a
+        batch that was cancelled as its worker was stopped, or by reap just now, is the
+        scheduler's until it has ended it, and would be outstanding beside the batches that are
+        sent now. Only render batches (the record's ``render``) whose slot was not seen free
+        (``released``, _gone), that no thread of this process waits for and no other live process
+        of this machine. Raises as _gone does where the scheduler does not let one go."""
+        here = socket.gethostname()
+        for record in sorted((self.directory / BATCHES).glob("*/job.json")):
+            try:
+                sent = json.loads(record.read_text())
+            except (OSError, ValueError):
+                continue
+            if not isinstance(sent, dict) or not sent.get("render") or sent.get("released") \
+                    or record.parent.name in _WAITING:
+                continue
+            if sent.get("host") == here and sent.get("pid") != os.getpid() and _alive(sent.get("pid")):
+                continue  # another process of this machine waits for it, as in reap
+            job, name = sent.get("job_id"), sent.get("name")
+            job = job if re.fullmatch(r"[0-9]+", str(job)) else None
+            name = name if isinstance(name, str) and re.fullmatch(r"nanolize-checks-[0-9a-f]{32}", name) else None
+            if not (job or name):
+                continue
+            if self._gone(job, name, record.parent, cancelled=bool(sent.get("ended"))) and not sent.get("ended"):
+                self._ended(record.parent, True)  # the scheduler holds nothing of it: reap need not ask again
 
     def _cancel(self, job, name=None):
         """Ask the scheduler to cancel the batch ``job`` (its id; by ``name`` when the id never became

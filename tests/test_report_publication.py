@@ -157,6 +157,27 @@ class ReportPublicationTests(unittest.TestCase):
             self.publish(prefix="reports/stable")
         self.assertEqual(self.git("--git-dir", str(self.remote), "rev-parse", "gh-pages"), first["commit"])
 
+    def test_a_site_that_holds_pictures_of_frames_of_a_film_is_refused_before_the_network(self):
+        """A report that is published holds no picture of a film: the report a product job keeps on its machine may
+        hold frames (below PICTURES in its site), and what is published of it is its copy without them."""
+        picture = "evidence/film/0123456789abcdef/frame-3-original.png"
+        self.write_site(extra={picture: b"\x89PNG\r\n\x1a\n"})
+        with self.assertRaisesRegex(ValueError, "a report that is published holds no picture of the film"):
+            self.publish()
+        # Whatever the file below that folder is called: the folder is where a report keeps frames.
+        for name in ("evidence/notes.json", "evidence/film/frame.webp"):
+            self.write_site(extra={name: b"{}"})
+            with self.assertRaisesRegex(ValueError, "holds no picture of the film"):
+                self.publish()
+        self.assertFalse(self.api_calls)
+        self.assertFalse(self.commands)
+        # (evidence.json, a record every report site has, is no file below it.)
+        self.assertEqual(publication.PICTURES, "evidence/")
+        self.write_site(extra={"evidence.json": b"{}"})
+        self.assertEqual(self.publish()["status"], "pending")
+        self.assertEqual(self.tree(), [".nojekyll", "reports/rpt_example/evidence.json", "reports/rpt_example/index.html",
+                                      "reports/rpt_example/nanolize-report-site.json", "reports/rpt_example/report.json"])
+
     def test_failed_push_and_failed_build_never_return_a_public_url(self):
         original_git = publication._git
 

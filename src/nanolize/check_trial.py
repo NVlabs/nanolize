@@ -583,15 +583,20 @@ def _gpu_less(settings, directory, tree, wait):
     return {"status": "accepted", "started": True}
 
 
-def _on_node(settings, found, directory, tree, checks, queue, run, heard=None, measure=None, rounds=None):
+def _on_node(settings, found, directory, tree, checks, queue, run, heard=None, measure=None, rounds=None, product=None):
     """The brief results of ``checks`` from one batch on a compute node, and the node; or what kept
     the batch from running (``unavailable``: the cause and what was said). With ``measure`` (the
     arguments of a measurement of command claims, performance.measure's, whose checks ``checks``
     are) the batch is that measurement and its answer is the measurement's. With ``rounds`` (the
     arguments of leaf_test_design.edition_rounds beside its checks, which ``checks`` are) it is the
-    builds of a designed file in a candidate's tree, and its answer is theirs. The batch is the first
+    builds of a designed file in a candidate's tree, and its answer is theirs. With ``product`` (the
+    arguments of product_runs.product but its ``budget``, the commands of its renders as the checks
+    ``checks``) it is the renders of a product's trial (product_trial), given what the scheduler
+    gives the batch as their time, and its answer is theirs. The batch is the first
     of a job of its own in ``directory``: it waits ``queue`` seconds for its node (a job's later
     batch waits LATER_QUEUE_FACTOR times its queue_timeout) and no empty probe goes before it.
+    Where the owner's setting names a ``queue_timeout``, a product's trial passes that as
+    ``queue`` and every submission of its batch waits exactly that long, whatever the number.
 
     Either way the answer says what the executor asked the scheduler for and where, by its own
     rules for a job's batch of these checks (SlurmExecutor._gpus, _apart): ``asked``, the GPUs,
@@ -607,16 +612,25 @@ def _on_node(settings, found, directory, tree, checks, queue, run, heard=None, m
               "check_executor": {**{key: value for key, value in settings.items() if key != "time_minutes"},
                                  "kind": "slurm", "keep_alive": 0,
                                  "queue_timeout": max(1, queue / check_executor.LATER_QUEUE_FACTOR)}}
+    if product is not None and "queue_timeout" in settings:
+        # The owner's own word for how long a batch waits (product_trial.run): not a tenth of it times ten, which
+        # is another number below ten seconds, and the same for a submission that leaves nodes out (SlurmExecutor._batch).
+        config["check_executor"]["queue_timeout"] = queue
+        config["product_trial"] = True
     check_executor._save(directory / check_executor.STATE, {**found, "requested": settings["kind"], "confirmed": False})
     executor = _executor(config)
-    request = {"function": "measure" if measure is not None else "edition_rounds" if rounds is not None else "trial_items",
-               "arguments": {"checks": checks}}
+    request = {"function": "measure" if measure is not None else "edition_rounds" if rounds is not None
+               else "product" if product is not None else "trial_items",
+               "arguments": {"checks": checks, **({"cpus": product.get("cpus")} if product is not None else {})}}
     sent = {"asked": executor._gpus(request),
             "partition": executor.settings["gpu_partition"] if executor._apart(request) else executor.settings.get("partition")}
     try:
         with check_executor.told(config, heard) if heard is not None else contextlib.nullcontext():
             value = (executor.call("measure", run, checks=checks, **measure) if measure is not None else
                      executor.call("edition_rounds", run, checks=checks, **rounds) if rounds is not None else
+                     executor.call("product", run, **{**product, "checks": checks,
+                                                      "budget": max(0.0, min(run, executor.batch_seconds(run) - 120))})
+                     if product is not None else
                      executor.call("trial_items", run, root=str(tree), checks=checks, limit=run))
     except check_executor.CheckExecutorUnavailable as error:
         answer = ("timed_out" if error.cause == check_executor.QUEUE_LIMIT else
@@ -2155,17 +2169,18 @@ def _reap():
     _WORKERS[:] = [worker for worker in _WORKERS if worker.poll() is None]
 
 
-def _launch(directory):
+def _launch(directory, module="nanolize.check_trial"):
     """Start the detached worker of a claimed trial (_work). It outlives the call, and the server
     that started it: a client that gave the call up, or a server that was restarted, finds the
     trial where it is. It starts from this process's environment and directory, as the trial
     did while the server ran it itself (what its items get is a job worker's either way: _as_job),
-    with this source first on its import path; -P keeps the directory it starts in off that path."""
+    with this source first on its import path; -P keeps the directory it starts in off that path.
+    ``module``: the module whose worker it is (a product's trial has its own: product_trial)."""
     _reap()
     source = os.pathsep.join(filter(None, [str(Path(__file__).resolve().parent.parent), os.environ.get("PYTHONPATH")]))
     with (directory / LOG).open("ab", buffering=0) as log:
         _WORKERS.append(subprocess.Popen(
-            [sys.executable, "-P", "-m", "nanolize.check_trial", "--worker", str(directory)],
+            [sys.executable, "-P", "-m", module, "--worker", str(directory)],
             env={**os.environ, "PYTHONPATH": source}, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True, close_fds=True))
 

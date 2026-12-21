@@ -1,0 +1,319 @@
+1049 execve("./render.sh", ["./render.sh"], ["HOME=/home/user", "PATH=/usr/bin:/bin"]) = 0
+1049 openat(AT_FDCWD</work/film>, "./render.sh", O_RDONLY) = 3</work/film/render.sh>
+1049 pipe2([3<pipe:[1294544306]>, 4<pipe:[1294544306]>], 0) = 0
+1049 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f0000000000) = 1000
+1000 dup2(4<pipe:[1294544306]>, 1<pipe:[1294571461]>) = 1<pipe:[1294544306]>
+1000 execve("/usr/bin/dirname", ["dirname", "./render.sh"], ["HOME=/home/user", "PATH=/usr/bin:/bin"]) = 0
+1000 +++ exited with 0 +++
+1049 chdir("/work/film") = 0
+1049 vfork( <unfinished ...>
+1001 execve("/usr/bin/mkdir", ["mkdir", "-p", "build", "out"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1049 <... vfork resumed>)            = 1001
+1001 <... execve resumed>)           = 0
+1001 +++ exited with 0 +++
+1049 vfork( <unfinished ...>
+1002 execve("/usr/bin/cc", ["cc", "-O2", "-o", "build/scene_a", "src/scene_a.c", "-lm"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1049 <... vfork resumed>)            = 1002
+1002 <... execve resumed>)           = 0
+1002 openat(AT_FDCWD</work/film>, "/tmp/ccei4vZc.s", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccei4vZc.s>
+1002 pipe2([3<pipe:[1294556963]>, 4<pipe:[1294556963]>], O_CLOEXEC) = 0
+1002 vfork( <unfinished ...>
+1003 execve("/usr/lib/gcc/x86_64-linux-gnu/11/cc1", ["/usr/lib/gcc/x86_64-linux-gnu/11/cc1", "-quiet", "-imultiarch", "x86_64-linux-gnu", "src/scene_a.c", "-quiet", "-dumpdir", "build/", "-dumpbase", "scene_a.c", "-dumpbase-ext", ".c", "-mtune=generic", "-march=x86-64", "-O2", "-fasynchronous-unwind-tables", "-fstack-protector-strong", "-Wformat", "-Wformat-security", "-fstack-clash-protection", "-fcf-protection", "-o", "/tmp/ccei4vZc.s"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1002 <... vfork resumed>)            = 1003
+1003 <... execve resumed>)           = 0
+1003 openat(AT_FDCWD</work/film>, "src/scene_a.c", O_RDONLY|O_NOCTTY) = 3</work/film/src/scene_a.c>
+1003 newfstatat(3</work/film/src/scene_a.c>, "", {st_mode=S_IFREG|0644, st_size=895, ...}, AT_EMPTY_PATH) = 0
+1003 openat(AT_FDCWD</work/film>, "/tmp/ccei4vZc.s", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3</tmp/ccei4vZc.s>
+1003 newfstatat(3</tmp/ccei4vZc.s>, "", {st_mode=S_IFREG|0600, st_size=0, ...}, AT_EMPTY_PATH) = 0
+1003 openat(AT_FDCWD</work/film>, "src/common.h", O_RDONLY|O_NOCTTY) = 4</work/film/src/common.h>
+1003 newfstatat(4</work/film/src/common.h>, "", {st_mode=S_IFREG|0644, st_size=615, ...}, AT_EMPTY_PATH) = 0
+1003 +++ exited with 0 +++
+1002 openat(AT_FDCWD</work/film>, "/tmp/ccaZiuda.o", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccaZiuda.o>
+1002 pipe2([3<pipe:[1294585047]>, 4<pipe:[1294585047]>], O_CLOEXEC) = 0
+1002 vfork( <unfinished ...>
+1004 execve("/usr/bin/as", ["as", "--64", "-o", "/tmp/ccaZiuda.o", "/tmp/ccei4vZc.s"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1002 <... vfork resumed>)            = 1004
+1004 <... execve resumed>)           = 0
+1004 newfstatat(AT_FDCWD</work/film>, "/tmp/ccaZiuda.o", {st_mode=S_IFREG|0600, st_size=0, ...}, 0) = 0
+1004 newfstatat(AT_FDCWD</work/film>, "/tmp/ccei4vZc.s", {st_mode=S_IFREG|0600, st_size=4930, ...}, 0) = 0
+1004 newfstatat(AT_FDCWD</work/film>, "/tmp/ccaZiuda.o", {st_mode=S_IFREG|0600, st_size=0, ...}, 0) = 0
+1004 openat(AT_FDCWD</work/film>, "/tmp/ccaZiuda.o", O_RDWR|O_CREAT|O_TRUNC, 0666) = 3</tmp/ccaZiuda.o>
+1004 openat(AT_FDCWD</work/film>, "/tmp/ccei4vZc.s", O_RDONLY) = 4</tmp/ccei4vZc.s>
+1004 newfstatat(4</tmp/ccei4vZc.s>, "", {st_mode=S_IFREG|0600, st_size=4930, ...}, AT_EMPTY_PATH) = 0
+1004 newfstatat(3</tmp/ccaZiuda.o>, "", {st_mode=S_IFREG|0600, st_size=0, ...}, AT_EMPTY_PATH) = 0
+1004 +++ exited with 0 +++
+1002 openat(AT_FDCWD</work/film>, "/tmp/ccCbFaeG.res", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccCbFaeG.res>
+1002 pipe2([3<pipe:[1294556964]>, 4<pipe:[1294556964]>], O_CLOEXEC) = 0
+1002 vfork( <unfinished ...>
+1005 execve("/usr/lib/gcc/x86_64-linux-gnu/11/collect2", ["/usr/lib/gcc/x86_64-linux-gnu/11/collect2", "-plugin", "/usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so", "-plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper", "-plugin-opt=-fresolution=/tmp/ccCbFaeG.res", "-plugin-opt=-pass-through=-lgcc", "-plugin-opt=-pass-through=-lgcc_s", "-plugin-opt=-pass-through=-lc", "-plugin-opt=-pass-through=-lgcc", "-plugin-opt=-pass-through=-lgcc_s", "--build-id", "--eh-frame-hdr", "-m", "elf_x86_64", "--hash-style=gnu", "--as-needed", "-dynamic-linker", "/lib64/ld-linux-x86-64.so.2", "-pie", "-z", "now", "-z", "relro", "-o", "build/scene_a", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o", "/usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o", "-L/usr/lib/gcc/x86_64-linux-gnu/11", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib", "-L/lib/x86_64-linux-gnu", "-L/lib/../lib", "-L/usr/lib/x86_64-linux-gnu", "-L/usr/lib/../lib", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../..", "/tmp/ccaZiuda.o", "-lm", "-lgcc", "--push-state", "--as-needed", "-lgcc_s", "--pop-state", "-lc", "-lgcc", "--push-state", "--as-needed", "-lgcc_s", "--pop-state", "/usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1002 <... vfork resumed>)            = 1005
+1005 <... execve resumed>)           = 0
+1005 openat(AT_FDCWD</work/film>, "/tmp/ccdOAh9p.cdtor.c", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccdOAh9p.cdtor.c>
+1005 openat(AT_FDCWD</work/film>, "/tmp/ccu9ccMB.cdtor.o", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccu9ccMB.cdtor.o>
+1005 pipe2([3<pipe:[1294590981]>, 4<pipe:[1294590981]>], O_CLOEXEC) = 0
+1005 vfork( <unfinished ...>
+1006 execve("/usr/bin/ld", ["/usr/bin/ld", "-plugin", "/usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so", "-plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper", "-plugin-opt=-fresolution=/tmp/ccCbFaeG.res", "-plugin-opt=-pass-through=-lgcc", "-plugin-opt=-pass-through=-lgcc_s", "-plugin-opt=-pass-through=-lc", "-plugin-opt=-pass-through=-lgcc", "-plugin-opt=-pass-through=-lgcc_s", "--build-id", "--eh-frame-hdr", "-m", "elf_x86_64", "--hash-style=gnu", "--as-needed", "-dynamic-linker", "/lib64/ld-linux-x86-64.so.2", "-pie", "-z", "now", "-z", "relro", "-o", "build/scene_a", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o", "/usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o", "-L/usr/lib/gcc/x86_64-linux-gnu/11", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib", "-L/lib/x86_64-linux-gnu", "-L/lib/../lib", "-L/usr/lib/x86_64-linux-gnu", "-L/usr/lib/../lib", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../..", "/tmp/ccaZiuda.o", "-lm", "-lgcc", "--push-state", "--as-needed", "-lgcc_s", "--pop-state", "-lc", "-lgcc", "--push-state", "--as-needed", "-lgcc_s", "--pop-state", "/usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1005 <... vfork resumed>)            = 1006
+1006 <... execve resumed>)           = 0
+1006 openat(AT_FDCWD</work/film>, "build/scene_a", O_RDWR|O_CREAT|O_TRUNC, 0666) = 3</work/film/build/scene_a>
+1006 newfstatat(AT_FDCWD</work/film>, "/tmp/ccaZiuda.o", {st_mode=S_IFREG|0600, st_size=3856, ...}, 0) = 0
+1006 openat(AT_FDCWD</work/film>, "/tmp/ccaZiuda.o", O_RDONLY) = 7</tmp/ccaZiuda.o>
+1006 newfstatat(7</tmp/ccaZiuda.o>, "", {st_mode=S_IFREG|0600, st_size=3856, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(7</tmp/ccaZiuda.o>, "", {st_mode=S_IFREG|0600, st_size=3856, ...}, AT_EMPTY_PATH) = 0
+1006 openat(AT_FDCWD</work/film>, "/tmp/ccaZiuda.o", O_RDONLY) = 8</tmp/ccaZiuda.o>
+1006 newfstatat(8</tmp/ccaZiuda.o>, "", {st_mode=S_IFREG|0600, st_size=3856, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(7</tmp/ccaZiuda.o>, "", {st_mode=S_IFREG|0600, st_size=3856, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=0, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=14270, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 newfstatat(3</work/film/build/scene_a>, "", {st_mode=S_IFREG|0644, st_size=16256, ...}, AT_EMPTY_PATH) = 0
+1006 +++ exited with 0 +++
+1005 newfstatat(AT_FDCWD</work/film>, "/tmp/ccdOAh9p.cdtor.c", {st_mode=S_IFREG|0600, st_size=0, ...}, AT_SYMLINK_NOFOLLOW) = 0
+1005 unlink("/tmp/ccdOAh9p.cdtor.c") = 0
+1005 newfstatat(AT_FDCWD</work/film>, "/tmp/ccu9ccMB.cdtor.o", {st_mode=S_IFREG|0600, st_size=0, ...}, AT_SYMLINK_NOFOLLOW) = 0
+1005 unlink("/tmp/ccu9ccMB.cdtor.o") = 0
+1005 +++ exited with 0 +++
+1002 newfstatat(AT_FDCWD</work/film>, "/tmp/ccCbFaeG.res", {st_mode=S_IFREG|0600, st_size=0, ...}, 0) = 0
+1002 unlink("/tmp/ccCbFaeG.res")     = 0
+1002 newfstatat(AT_FDCWD</work/film>, "/tmp/ccaZiuda.o", {st_mode=S_IFREG|0600, st_size=3856, ...}, 0) = 0
+1002 unlink("/tmp/ccaZiuda.o")       = 0
+1002 newfstatat(AT_FDCWD</work/film>, "/tmp/ccei4vZc.s", {st_mode=S_IFREG|0600, st_size=4930, ...}, 0) = 0
+1002 unlink("/tmp/ccei4vZc.s")       = 0
+1002 +++ exited with 0 +++
+1049 vfork( <unfinished ...>
+1007 execve("/usr/bin/cc", ["cc", "-O2", "-o", "build/scene_b", "src/scene_b.c", "-lm"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1049 <... vfork resumed>)            = 1007
+1007 <... execve resumed>)           = 0
+1007 openat(AT_FDCWD</work/film>, "/tmp/ccdKpJZB.s", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccdKpJZB.s>
+1007 pipe2([3<pipe:[1294565222]>, 4<pipe:[1294565222]>], O_CLOEXEC) = 0
+1007 vfork( <unfinished ...>
+1008 execve("/usr/lib/gcc/x86_64-linux-gnu/11/cc1", ["/usr/lib/gcc/x86_64-linux-gnu/11/cc1", "-quiet", "-imultiarch", "x86_64-linux-gnu", "src/scene_b.c", "-quiet", "-dumpdir", "build/", "-dumpbase", "scene_b.c", "-dumpbase-ext", ".c", "-mtune=generic", "-march=x86-64", "-O2", "-fasynchronous-unwind-tables", "-fstack-protector-strong", "-Wformat", "-Wformat-security", "-fstack-clash-protection", "-fcf-protection", "-o", "/tmp/ccdKpJZB.s"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1007 <... vfork resumed>)            = 1008
+1008 <... execve resumed>)           = 0
+1008 openat(AT_FDCWD</work/film>, "src/scene_b.c", O_RDONLY|O_NOCTTY) = 3</work/film/src/scene_b.c>
+1008 newfstatat(3</work/film/src/scene_b.c>, "", {st_mode=S_IFREG|0644, st_size=996, ...}, AT_EMPTY_PATH) = 0
+1008 openat(AT_FDCWD</work/film>, "/tmp/ccdKpJZB.s", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3</tmp/ccdKpJZB.s>
+1008 newfstatat(3</tmp/ccdKpJZB.s>, "", {st_mode=S_IFREG|0600, st_size=0, ...}, AT_EMPTY_PATH) = 0
+1008 openat(AT_FDCWD</work/film>, "src/common.h", O_RDONLY|O_NOCTTY) = 4</work/film/src/common.h>
+1008 newfstatat(4</work/film/src/common.h>, "", {st_mode=S_IFREG|0644, st_size=615, ...}, AT_EMPTY_PATH) = 0
+1008 +++ exited with 0 +++
+1007 openat(AT_FDCWD</work/film>, "/tmp/ccHbsIPa.o", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccHbsIPa.o>
+1007 pipe2([3<pipe:[1294563246]>, 4<pipe:[1294563246]>], O_CLOEXEC) = 0
+1007 vfork( <unfinished ...>
+1009 execve("/usr/bin/as", ["as", "--64", "-o", "/tmp/ccHbsIPa.o", "/tmp/ccdKpJZB.s"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1007 <... vfork resumed>)            = 1009
+1009 <... execve resumed>)           = 0
+1009 newfstatat(AT_FDCWD</work/film>, "/tmp/ccHbsIPa.o", {st_mode=S_IFREG|0600, st_size=0, ...}, 0) = 0
+1009 newfstatat(AT_FDCWD</work/film>, "/tmp/ccdKpJZB.s", {st_mode=S_IFREG|0600, st_size=4959, ...}, 0) = 0
+1009 newfstatat(AT_FDCWD</work/film>, "/tmp/ccHbsIPa.o", {st_mode=S_IFREG|0600, st_size=0, ...}, 0) = 0
+1009 openat(AT_FDCWD</work/film>, "/tmp/ccHbsIPa.o", O_RDWR|O_CREAT|O_TRUNC, 0666) = 3</tmp/ccHbsIPa.o>
+1009 openat(AT_FDCWD</work/film>, "/tmp/ccdKpJZB.s", O_RDONLY) = 4</tmp/ccdKpJZB.s>
+1009 newfstatat(4</tmp/ccdKpJZB.s>, "", {st_mode=S_IFREG|0600, st_size=4959, ...}, AT_EMPTY_PATH) = 0
+1009 newfstatat(3</tmp/ccHbsIPa.o>, "", {st_mode=S_IFREG|0600, st_size=0, ...}, AT_EMPTY_PATH) = 0
+1009 +++ exited with 0 +++
+1007 openat(AT_FDCWD</work/film>, "/tmp/ccwx10Mi.res", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccwx10Mi.res>
+1007 pipe2([3<pipe:[1294563247]>, 4<pipe:[1294563247]>], O_CLOEXEC) = 0
+1007 vfork( <unfinished ...>
+1010 execve("/usr/lib/gcc/x86_64-linux-gnu/11/collect2", ["/usr/lib/gcc/x86_64-linux-gnu/11/collect2", "-plugin", "/usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so", "-plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper", "-plugin-opt=-fresolution=/tmp/ccwx10Mi.res", "-plugin-opt=-pass-through=-lgcc", "-plugin-opt=-pass-through=-lgcc_s", "-plugin-opt=-pass-through=-lc", "-plugin-opt=-pass-through=-lgcc", "-plugin-opt=-pass-through=-lgcc_s", "--build-id", "--eh-frame-hdr", "-m", "elf_x86_64", "--hash-style=gnu", "--as-needed", "-dynamic-linker", "/lib64/ld-linux-x86-64.so.2", "-pie", "-z", "now", "-z", "relro", "-o", "build/scene_b", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o", "/usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o", "-L/usr/lib/gcc/x86_64-linux-gnu/11", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib", "-L/lib/x86_64-linux-gnu", "-L/lib/../lib", "-L/usr/lib/x86_64-linux-gnu", "-L/usr/lib/../lib", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../..", "/tmp/ccHbsIPa.o", "-lm", "-lgcc", "--push-state", "--as-needed", "-lgcc_s", "--pop-state", "-lc", "-lgcc", "--push-state", "--as-needed", "-lgcc_s", "--pop-state", "/usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1007 <... vfork resumed>)            = 1010
+1010 <... execve resumed>)           = 0
+1010 openat(AT_FDCWD</work/film>, "/tmp/ccC30kJa.cdtor.c", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccC30kJa.cdtor.c>
+1010 openat(AT_FDCWD</work/film>, "/tmp/ccttn8RP.cdtor.o", O_RDWR|O_CREAT|O_EXCL, 0600) = 3</tmp/ccttn8RP.cdtor.o>
+1010 pipe2([3<pipe:[1294460827]>, 4<pipe:[1294460827]>], O_CLOEXEC) = 0
+1010 vfork( <unfinished ...>
+1011 execve("/usr/bin/ld", ["/usr/bin/ld", "-plugin", "/usr/lib/gcc/x86_64-linux-gnu/11/liblto_plugin.so", "-plugin-opt=/usr/lib/gcc/x86_64-linux-gnu/11/lto-wrapper", "-plugin-opt=-fresolution=/tmp/ccwx10Mi.res", "-plugin-opt=-pass-through=-lgcc", "-plugin-opt=-pass-through=-lgcc_s", "-plugin-opt=-pass-through=-lc", "-plugin-opt=-pass-through=-lgcc", "-plugin-opt=-pass-through=-lgcc_s", "--build-id", "--eh-frame-hdr", "-m", "elf_x86_64", "--hash-style=gnu", "--as-needed", "-dynamic-linker", "/lib64/ld-linux-x86-64.so.2", "-pie", "-z", "now", "-z", "relro", "-o", "build/scene_b", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/Scrt1.o", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crti.o", "/usr/lib/gcc/x86_64-linux-gnu/11/crtbeginS.o", "-L/usr/lib/gcc/x86_64-linux-gnu/11", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../../../lib", "-L/lib/x86_64-linux-gnu", "-L/lib/../lib", "-L/usr/lib/x86_64-linux-gnu", "-L/usr/lib/../lib", "-L/usr/lib/gcc/x86_64-linux-gnu/11/../../..", "/tmp/ccHbsIPa.o", "-lm", "-lgcc", "--push-state", "--as-needed", "-lgcc_s", "--pop-state", "-lc", "-lgcc", "--push-state", "--as-needed", "-lgcc_s", "--pop-state", "/usr/lib/gcc/x86_64-linux-gnu/11/crtendS.o", "/usr/lib/gcc/x86_64-linux-gnu/11/../../../x86_64-linux-gnu/crtn.o"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1010 <... vfork resumed>)            = 1011
+1011 <... execve resumed>)           = 0
+1011 openat(AT_FDCWD</work/film>, "build/scene_b", O_RDWR|O_CREAT|O_TRUNC, 0666) = 3</work/film/build/scene_b>
+1011 newfstatat(AT_FDCWD</work/film>, "/tmp/ccHbsIPa.o", {st_mode=S_IFREG|0600, st_size=3800, ...}, 0) = 0
+1011 openat(AT_FDCWD</work/film>, "/tmp/ccHbsIPa.o", O_RDONLY) = 7</tmp/ccHbsIPa.o>
+1011 newfstatat(7</tmp/ccHbsIPa.o>, "", {st_mode=S_IFREG|0600, st_size=3800, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(7</tmp/ccHbsIPa.o>, "", {st_mode=S_IFREG|0600, st_size=3800, ...}, AT_EMPTY_PATH) = 0
+1011 openat(AT_FDCWD</work/film>, "/tmp/ccHbsIPa.o", O_RDONLY) = 8</tmp/ccHbsIPa.o>
+1011 newfstatat(8</tmp/ccHbsIPa.o>, "", {st_mode=S_IFREG|0600, st_size=3800, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(7</tmp/ccHbsIPa.o>, "", {st_mode=S_IFREG|0600, st_size=3800, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=0, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=14353, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 newfstatat(3</work/film/build/scene_b>, "", {st_mode=S_IFREG|0644, st_size=16344, ...}, AT_EMPTY_PATH) = 0
+1011 +++ exited with 0 +++
+1010 newfstatat(AT_FDCWD</work/film>, "/tmp/ccC30kJa.cdtor.c", {st_mode=S_IFREG|0600, st_size=0, ...}, AT_SYMLINK_NOFOLLOW) = 0
+1010 unlink("/tmp/ccC30kJa.cdtor.c") = 0
+1010 newfstatat(AT_FDCWD</work/film>, "/tmp/ccttn8RP.cdtor.o", {st_mode=S_IFREG|0600, st_size=0, ...}, AT_SYMLINK_NOFOLLOW) = 0
+1010 unlink("/tmp/ccttn8RP.cdtor.o") = 0
+1010 +++ exited with 0 +++
+1007 newfstatat(AT_FDCWD</work/film>, "/tmp/ccwx10Mi.res", {st_mode=S_IFREG|0600, st_size=0, ...}, 0) = 0
+1007 unlink("/tmp/ccwx10Mi.res")     = 0
+1007 newfstatat(AT_FDCWD</work/film>, "/tmp/ccHbsIPa.o", {st_mode=S_IFREG|0600, st_size=3800, ...}, 0) = 0
+1007 unlink("/tmp/ccHbsIPa.o")       = 0
+1007 newfstatat(AT_FDCWD</work/film>, "/tmp/ccdKpJZB.s", {st_mode=S_IFREG|0600, st_size=4959, ...}, 0) = 0
+1007 unlink("/tmp/ccdKpJZB.s")       = 0
+1007 +++ exited with 0 +++
+1049 pipe2([3<pipe:[1294544307]>, 4<pipe:[1294544307]>], 0) = 0
+1049 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f0000000000) = 1012
+1049 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f0000000000) = 1013
+1012 dup2(4<pipe:[1294544307]>, 1<pipe:[1294571461]> <unfinished ...>
+1013 dup2(3<pipe:[1294544307]>, 0<pipe:[1294474961]>) = 0<pipe:[1294544307]>
+1012 <... dup2 resumed>)             = 1<pipe:[1294544307]>
+1012 execve("./build/scene_a", ["./build/scene_a", "64", "32", "0", "24"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1013 execve("/usr/bin/ffmpeg", ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "64x32", "-framerate", "24", "-i", "pipe:0", "-c:v", "libx264", "-preset", "medium", "-threads", "1", "-crf", "15", "-pix_fmt", "yuv420p", "-x264-params", "keyint=24:bframes=2", "out/a.mp4"], ["HOME=/home/user", "PATH=/usr/bin:/bin"]) = 0
+1012 <... execve resumed>)           = 0
+1013 dup(0<pipe:[1294544307]>)       = 4<pipe:[1294544307]>
+1013 openat(AT_FDCWD</work/film>, "out/a.mp4", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 5</work/film/out/a.mp4>
+1013 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1014], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1014
+1013 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1015], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1015
+1013 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1016], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1016
+1013 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1017], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1017
+1012 +++ exited with 0 +++
+1015 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1018], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1018
+1017 +++ exited with 0 +++
+1016 +++ exited with 0 +++
+1015 +++ exited with 0 +++
+1014 +++ exited with 0 +++
+1018 +++ exited with 0 +++
+1013 +++ exited with 0 +++
+1049 pipe2([3<pipe:[1294544308]>, 4<pipe:[1294544308]>], 0) = 0
+1049 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f0000000000) = 1019
+1049 clone(child_stack=NULL, flags=CLONE_CHILD_CLEARTID|CLONE_CHILD_SETTID|SIGCHLD, child_tidptr=0x7f0000000000) = 1020
+1019 dup2(4<pipe:[1294544308]>, 1<pipe:[1294571461]> <unfinished ...>
+1020 dup2(3<pipe:[1294544308]>, 0<pipe:[1294474961]> <unfinished ...>
+1019 <... dup2 resumed>)             = 1<pipe:[1294544308]>
+1020 <... dup2 resumed>)             = 0<pipe:[1294544308]>
+1019 execve("./build/scene_b", ["./build/scene_b", "64", "32", "24", "24"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1020 execve("/usr/bin/ffmpeg", ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "64x32", "-framerate", "24", "-i", "pipe:0", "-c:v", "libx264", "-preset", "medium", "-threads", "1", "-crf", "15", "-pix_fmt", "yuv420p", "-x264-params", "keyint=24:bframes=2", "out/b.mp4"], ["HOME=/home/user", "PATH=/usr/bin:/bin"]) = 0
+1019 <... execve resumed>)           = 0
+1020 dup(0<pipe:[1294544308]>)       = 4<pipe:[1294544308]>
+1020 openat(AT_FDCWD</work/film>, "out/b.mp4", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 5</work/film/out/b.mp4>
+1020 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1021], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1021
+1020 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1022], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1022
+1020 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1023], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1023
+1020 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1024], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1024
+1019 +++ exited with 0 +++
+1022 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1025], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1025
+1024 +++ exited with 0 +++
+1023 +++ exited with 0 +++
+1022 +++ exited with 0 +++
+1021 +++ exited with 0 +++
+1025 +++ exited with 0 +++
+1020 +++ exited with 0 +++
+1049 vfork( <unfinished ...>
+1026 execve("/usr/bin/python3", ["python3", "tools/score.py", "out/score.wav"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1049 <... vfork resumed>)            = 1026
+1026 <... execve resumed>)           = 0
+1026 dup(0<pipe:[1294474961]>)       = 3<pipe:[1294474961]>
+1026 dup(1<pipe:[1294571461]>)       = 3<pipe:[1294571461]>
+1026 dup(2<pipe:[1294571462]>)       = 3<pipe:[1294571462]>
+1026 newfstatat(AT_FDCWD</work/film>, "/work/film/tools/score.py", {st_mode=S_IFREG|0644, st_size=590, ...}, 0) = 0
+1026 openat(AT_FDCWD</work/film>, "/work/film/tools/score.py", O_RDONLY|O_CLOEXEC) = 3</work/film/tools/score.py>
+1026 newfstatat(3</work/film/tools/score.py>, "", {st_mode=S_IFREG|0644, st_size=590, ...}, AT_EMPTY_PATH) = 0
+1026 newfstatat(3</work/film/tools/score.py>, "", {st_mode=S_IFREG|0644, st_size=590, ...}, AT_EMPTY_PATH) = 0
+1026 newfstatat(AT_FDCWD</work/film>, "/work/film/tools/score.py", {st_mode=S_IFREG|0644, st_size=590, ...}, 0) = 0
+1026 openat(AT_FDCWD</work/film>, "/work/film/tools/score.py", O_RDONLY) = 3</work/film/tools/score.py>
+1026 newfstatat(3</work/film/tools/score.py>, "", {st_mode=S_IFREG|0644, st_size=590, ...}, AT_EMPTY_PATH) = 0
+1026 newfstatat(3</work/film/tools/score.py>, "", {st_mode=S_IFREG|0644, st_size=590, ...}, AT_EMPTY_PATH) = 0
+1026 openat(AT_FDCWD</work/film>, "/work/film/tools", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 3</work/film/tools>
+1026 openat(AT_FDCWD</work/film>, "out/score.wav", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 3</work/film/out/score.wav>
+1026 newfstatat(3</work/film/out/score.wav>, "", {st_mode=S_IFREG|0644, st_size=0, ...}, AT_EMPTY_PATH) = 0
+1026 +++ exited with 0 +++
+1049 openat(AT_FDCWD</work/film>, "out/list.txt", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 3</work/film/out/list.txt>
+1049 dup2(3</work/film/out/list.txt>, 1) = 1</work/film/out/list.txt>
+1049 dup2(11<pipe:[1294571461]>, 1</work/film/out/list.txt>) = 1<pipe:[1294571461]>
+1049 vfork( <unfinished ...>
+1027 execve("/usr/bin/ffmpeg", ["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", "out/list.txt", "-i", "out/score.wav", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", "out/film-64.mp4"], ["HOME=/home/user", "PATH=/usr/bin:/bin"] <unfinished ...>
+1049 <... vfork resumed>)            = 1027
+1027 <... execve resumed>)           = 0
+1027 openat(AT_FDCWD</work/film>, "out/list.txt", O_RDONLY) = 4</work/film/out/list.txt>
+1027 openat(AT_FDCWD</work/film>, "out/a.mp4", O_RDONLY) = 5</work/film/out/a.mp4>
+1027 openat(AT_FDCWD</work/film>, "out/score.wav", O_RDONLY) = 6</work/film/out/score.wav>
+1027 openat(AT_FDCWD</work/film>, "out/film-64.mp4", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 7</work/film/out/film-64.mp4>
+1027 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1028], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1028
+1027 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1029], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1029
+1027 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1030], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1030
+1027 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1031], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1031
+1027 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1032], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1032
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1033], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1033
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1034], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1034
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1035], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1035
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1036], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1036
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1037], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1037
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1038], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1038
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1039], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1039
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1040], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1040
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1041], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1041
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1042], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1042
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1043], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1043
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1044], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1044
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1045], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1045
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1046], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1046
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1047], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1047
+1029 clone(child_stack=0x7f0000000000, flags=CLONE_VM|CLONE_FS|CLONE_FILES|CLONE_SIGHAND|CLONE_THREAD|CLONE_SYSVSEM|CLONE_SETTLS|CLONE_PARENT_SETTID|CLONE_CHILD_CLEARTID, parent_tid=[1048], tls=0x7f0000000000, child_tidptr=0x7f0000000000) = 1048
+1032 +++ exited with 0 +++
+1031 openat(AT_FDCWD</work/film>, "out/b.mp4", O_RDONLY) = 5</work/film/out/b.mp4>
+1030 +++ exited with 0 +++
+1031 +++ exited with 0 +++
+1044 +++ exited with 0 +++
+1043 +++ exited with 0 +++
+1042 +++ exited with 0 +++
+1040 +++ exited with 0 +++
+1037 +++ exited with 0 +++
+1036 +++ exited with 0 +++
+1034 +++ exited with 0 +++
+1033 +++ exited with 0 +++
+1047 +++ exited with 0 +++
+1046 +++ exited with 0 +++
+1045 +++ exited with 0 +++
+1041 +++ exited with 0 +++
+1039 +++ exited with 0 +++
+1038 +++ exited with 0 +++
+1035 +++ exited with 0 +++
+1029 +++ exited with 0 +++
+1028 +++ exited with 0 +++
+1048 +++ exited with 0 +++
+1027 +++ exited with 0 +++
+1049 +++ exited with 0 +++

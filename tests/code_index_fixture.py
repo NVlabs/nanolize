@@ -3,7 +3,7 @@
 
 """The structure-index fixture: a small sample project and the index codegraph 1.6.4 builds for it.
 
-No test runs the real tool. ``examples/structure_index/index.jsonl`` holds that index as text, one JSON
+No test runs the real tool. ``docs/examples/structure_index/index.jsonl`` holds that index as text, one JSON
 object for each row (``{"table": ..., column: value, ...}``), in a fixed order and without the columns
 that differ from one build to the next (timestamps, the row numbers of edges and unresolved references,
 the commit the build saw). ``load`` writes the rows into a SQLite file with the tables of the real
@@ -35,7 +35,7 @@ from unittest.mock import patch
 
 from nanolize import codegraph_tool
 
-ROOT = Path(__file__).resolve().parents[1] / "examples" / "structure_index"
+ROOT = Path(__file__).resolve().parents[1] / "docs" / "examples" / "structure_index"
 PROJECT = ROOT / "project"
 INDEX = ROOT / "index.jsonl"
 
