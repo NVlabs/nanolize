@@ -1,0 +1,11 @@
+# made by run_all.sh
+/scene/*.blend
+/scene/*.blend1
+/scene/preview/
+/frames/
+/preview/
+/film/
+/log/
+/sound/ambience.wav
+/sound/SOUNDNOTES.md
+__pycache__/

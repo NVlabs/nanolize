@@ -1,0 +1,2547 @@
+[
+ {
+  "id": "RIDGE",
+  "title": "Approach cut, rock shelf and mountain skyline",
+  "box": [
+   [
+    -420,
+    -70,
+    -110
+   ],
+   [
+    340,
+    460,
+    185
+   ]
+  ],
+  "brief": "Build the treeless mountain outside YARD_X by YARD_Y. Your envelope is a ring with a rectangular hole. Join grade(x,y) precisely along its four edges, then drop away toward the S1 camera and both ravines. Continue a ploughed approach down the foreground slope with dirty windrows, fractured rock ribs and crust where the road has been cut through. Avoid intrusions into CAMERA_ZONES. Look through CAM_S1 early. An important fraction of the frame lies between the pole and dish above the roof. Give it three receding, geologically related broken ridgelines with oblique bedding, chutes and wind combs on the snow. Let a taller summit rise on the left, step down into a saddle over the roof and rise again near the right edge. Keep the beacon and big dish against open sky. Preserve ragged gaps, ice runnels, clustering, believable scales and atmospheric separation in the materials. Read as snow over dark stone even before the look. Own the far ground seen at either edge of S2 too. No sky plane, haze, floating particles, fence or hut. LIFE handles blowing powder, look handles sky. Budget 180000 polygons, zero lamps or emission.",
+  "inventory": [
+   {
+    "thing": "continuous approach and shelf",
+    "count": 1
+   },
+   {
+    "thing": "overlapping mountain ranges",
+    "count": 3
+   },
+   {
+    "thing": "individual asymmetric summits",
+    "count": 16
+   },
+   {
+    "thing": "branching gullies",
+    "count": 26
+   },
+   {
+    "thing": "snow cornice lips",
+    "count": 18
+   },
+   {
+    "thing": "stratified cliff ribs",
+    "count": 46
+   },
+   {
+    "thing": "avalanche and snow tongues",
+    "count": 37
+   },
+   {
+    "thing": "dark exposed rock islands",
+    "count": 26
+   },
+   {
+    "thing": "angular shoulder boulders",
+    "count": 52
+   },
+   {
+    "thing": "scree clusters",
+    "count": 260
+   },
+   {
+    "thing": "separate small rock shards",
+    "count": 1100
+   },
+   {
+    "thing": "hard wind ridges in foreground",
+    "count": 24
+   },
+   {
+    "thing": "ragged snow banks along road",
+    "count": 2
+   },
+   {
+    "thing": "clumps of alpine stubble",
+    "count": 34
+   },
+   {
+    "thing": "narrow ice runnels",
+    "count": 14
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "collapsed cornice gaps",
+    "count": 6
+   },
+   {
+    "thing": "fresh rock falls",
+    "count": 12
+   },
+   {
+    "thing": "cross fractures through bedding",
+    "count": 9
+   },
+   {
+    "thing": "wind stripped saddles",
+    "count": 8
+   },
+   {
+    "thing": "black melt stains",
+    "count": 21
+   },
+   {
+    "thing": "debris fans",
+    "count": 15
+   },
+   {
+    "thing": "dirty chunks in roadside snow",
+    "count": 28
+   },
+   {
+    "thing": "bare stubble clumps flattened downwind",
+    "count": 18
+   },
+   {
+    "thing": "snapped ice sheets",
+    "count": 8
+   },
+   {
+    "thing": "scalloped plough gouges",
+    "count": 7
+   }
+  ],
+  "moving": [],
+  "seen": {
+   "S1": "mid",
+   "S2": "far",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "YARD",
+  "title": "Drifts, access apron, tyre scars and disappearing footprints",
+  "box": [
+   [
+    -12,
+    -10,
+    -1.1
+   ],
+   [
+    12,
+    10,
+    1.28
+   ]
+  ],
+  "brief": "Own all ground inside YARD_X and YARD_Y. Meet RIDGE at grade(x,y) on the perimeter. Preserve the flat datum at occupied feet, grow anisotropic drifts against the fence, wall, TANK, GUYS and WHEELS, and send shallow sastrugi downwind across the open gate. Bring drift peaks near BANK_H to make FENCE half buried along side runs and front stretches. Leave the center sightline clear. Match the TRUCK_YAW wheel approach. Use BOOT_PATH as a route with the last steps as individual sole centres leading from the pickup to the step. Give the last several prints in S2 deep compressed heels, tread voids, tilted toe digs, crumbled rims and dark slush. Vary the stride. Animate powder settling into these cavities and softening the edges through GUSTS with keyed shapes or moving caps. This must be visible between frames. Let the lamp reflect on irregular refrozen melt, grit and exposed wet stone. Avoid STEP_X by STEP_Y above grade, leave SHOVEL visible and keep the door usable. No step, traffic props, wall snow, airborne flakes, or interior ground. Match adjacent snow by roughness and broken relief. Budget 190000 polygons, zero lights and no emission.",
+  "inventory": [
+   {
+    "thing": "continuous snow apron",
+    "count": 1
+   },
+   {
+    "thing": "large fence drifts",
+    "count": 12
+   },
+   {
+    "thing": "wall or equipment banks",
+    "count": 15
+   },
+   {
+    "thing": "wheel hollows",
+    "count": 4
+   },
+   {
+    "thing": "swept tyre track routes",
+    "count": 2
+   },
+   {
+    "thing": "staggered tyre lug marks",
+    "count": 125
+   },
+   {
+    "thing": "boot impressions with heels",
+    "count": 18
+   },
+   {
+    "thing": "boot tread recesses",
+    "count": 154
+   },
+   {
+    "thing": "visible animated powder infills",
+    "count": 6
+   },
+   {
+    "thing": "crumbling footprint lips",
+    "count": 42
+   },
+   {
+    "thing": "wind carved snow ridges",
+    "count": 54
+   },
+   {
+    "thing": "exposed gravel pockets",
+    "count": 28
+   },
+   {
+    "thing": "broken melt pools",
+    "count": 8
+   },
+   {
+    "thing": "refrozen ice margins",
+    "count": 24
+   },
+   {
+    "thing": "kicked snow clods",
+    "count": 94
+   },
+   {
+    "thing": "small grit fans",
+    "count": 76
+   },
+   {
+    "thing": "loose pebbles and salt grains",
+    "count": 560
+   },
+   {
+    "thing": "frozen grass tufts",
+    "count": 21
+   },
+   {
+    "thing": "buried pieces of service debris",
+    "count": 12
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "crossed or trampled bootprints",
+    "count": 3
+   },
+   {
+    "thing": "heel slides",
+    "count": 4
+   },
+   {
+    "thing": "old prints almost filled",
+    "count": 7
+   },
+   {
+    "thing": "plough scuffs",
+    "count": 14
+   },
+   {
+    "thing": "patches of diesel stained crust",
+    "count": 8
+   },
+   {
+    "thing": "dirt spirals behind obstacles",
+    "count": 12
+   },
+   {
+    "thing": "corroded washers",
+    "count": 9
+   },
+   {
+    "thing": "discarded cut wire ties",
+    "count": 6
+   },
+   {
+    "thing": "chipped melt rims",
+    "count": 19
+   },
+   {
+    "thing": "splashed grit trails",
+    "count": 16
+   },
+   {
+    "thing": "old buried tyre arcs",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "powder fills the bootprints",
+   "wind polishes and partly erases the track edges"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "near",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "FENCE",
+  "title": "Gate wings, chain link, service pole and windsock",
+  "box": [
+   [
+    -23,
+    -13,
+    -0.92
+   ],
+   [
+    11.1,
+    9.85,
+    7.18
+   ]
+  ],
+  "brief": "The near sides and overhead frame of S1. Follow FENCE_X and FENCE_Y at grade(x,y). Gap GATE on the front only. Use FENCE_H above local grade. Fold gate leaves back along the fence runs or tie them to adjacent bays, keeping the lens and the sightline from gate to hut clear. Give us real open diamond mesh, irregular frost, a near warning plate and glove-sized locking hardware. Preserve the truck nose and tank through the mesh. YARD banks the lower rails with snow. Install a tall utility pole reaching POLE, crossarms and cable heads, insulated overhead service wires from off left to the pole and on to SERVICE on the hut. SHELL owns the receiving insulator. Swell the sag and lateral swing of your cable spans with GUSTS. Mount a weathered vermilion fabric windsock at SOCK on the right side of the pole away from the wires. Make it unmistakable against the sky, 1.5 to 1.8 m long, ring mouth, tapered, visibly folding and pulling taut towards +X. Avoid the MAST guys. Cover the fence return at the far right of S2. Budget 100000 polygons, no lights or emission.",
+  "inventory": [
+   {
+    "thing": "perimeter runs",
+    "count": 4
+   },
+   {
+    "thing": "galvanized posts",
+    "count": 36
+   },
+   {
+    "thing": "mesh panels",
+    "count": 40
+   },
+   {
+    "thing": "rail spans",
+    "count": 52
+   },
+   {
+    "thing": "folded gate leaves",
+    "count": 2
+   },
+   {
+    "thing": "gate end stiles",
+    "count": 4
+   },
+   {
+    "thing": "strap hinges",
+    "count": 7
+   },
+   {
+    "thing": "tensioner drums",
+    "count": 4
+   },
+   {
+    "thing": "mesh tension ties",
+    "count": 94
+   },
+   {
+    "thing": "angled security arms",
+    "count": 24
+   },
+   {
+    "thing": "taut or slack upper wire sections",
+    "count": 46
+   },
+   {
+    "thing": "hazard plates",
+    "count": 3
+   },
+   {
+    "thing": "reflective strips",
+    "count": 7
+   },
+   {
+    "thing": "chains",
+    "count": 2
+   },
+   {
+    "thing": "open chain links",
+    "count": 33
+   },
+   {
+    "thing": "padlocks",
+    "count": 2
+   },
+   {
+    "thing": "timber service pole",
+    "count": 1
+   },
+   {
+    "thing": "crossarm timbers",
+    "count": 3
+   },
+   {
+    "thing": "ribbed insulators",
+    "count": 11
+   },
+   {
+    "thing": "incoming feeder spans",
+    "count": 3
+   },
+   {
+    "thing": "outgoing service spans",
+    "count": 3
+   },
+   {
+    "thing": "pole staples and clamps",
+    "count": 13
+   },
+   {
+    "thing": "animated tapered windsock",
+    "count": 1
+   },
+   {
+    "thing": "swivel mast with bridle",
+    "count": 1
+   },
+   {
+    "thing": "sewn cloth seams",
+    "count": 26
+   },
+   {
+    "thing": "ledges of caked snow",
+    "count": 52
+   },
+   {
+    "thing": "ice tufts",
+    "count": 85
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "leaning posts",
+    "count": 5
+   },
+   {
+    "thing": "burst mesh diamonds",
+    "count": 6
+   },
+   {
+    "thing": "badly sagging spans",
+    "count": 4
+   },
+   {
+    "thing": "replacement wire splices",
+    "count": 8
+   },
+   {
+    "thing": "gate corners dragged out of square",
+    "count": 2
+   },
+   {
+    "thing": "torn warning sign corners",
+    "count": 3
+   },
+   {
+    "thing": "mismatched post caps",
+    "count": 5
+   },
+   {
+    "thing": "orange rust fans",
+    "count": 13
+   },
+   {
+    "thing": "chain with taped tail",
+    "count": 1
+   },
+   {
+    "thing": "torn windsock seams",
+    "count": 2
+   },
+   {
+    "thing": "missing or dead reflectors",
+    "count": 3
+   },
+   {
+    "thing": "extra pole brace",
+    "count": 1
+   }
+  ],
+  "moving": [
+   "windsock snaps taut then collapses",
+   "overhead service drop sways",
+   "loose gate chain sways against post"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "far",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "TRUCK",
+  "title": "Buried maintenance pickup and loose bed cover",
+  "box": [
+   [
+    -8.35,
+    -5.45,
+    -0.1
+   ],
+   [
+    -2.03,
+    -1.15,
+    2.59
+   ]
+  ],
+  "brief": "Make a recognisable contemporary, unbranded service pickup parked diagonally on TRUCK, dimensions TRUCK_SIZE excluding mirrors and accumulated snow. Point its nose along local +X using TRUCK_YAW and truck_world(). Wheels match AXLES, WHEEL_R, WHEEL_Y and WHEELS. YARD owns the track, road and tyre hollows. Keep intact sightlines to the door, stay inside your rotated footprint and leave BOOT_PATH walkable. S1 sees grille, near flank, roofline and bed. The very edge of the nose can wipe out of frame at the left of S2, so finish the lamp optics, bumper hardware and snow here especially well. Shape fenders, arched wheel openings, raked windshield, wheel wells, panel reveals and actual cabin depth. Use oxidized brick or old utility ochre paint under varying dirty snow. Part-cleared windscreen, dark wet lower panels, visibly loaded bed and equipment on rack give it scale. Key a broad loose bed cover corner to billow irregularly, plus a tied strap tail in GUSTS. No truck lights on, no occupant and no exhaust. Budget 180000 polygons, no lamps or emissive materials.",
+  "inventory": [
+   {
+    "thing": "pickup body shell",
+    "count": 1
+   },
+   {
+    "thing": "open bed",
+    "count": 1
+   },
+   {
+    "thing": "tailgate",
+    "count": 1
+   },
+   {
+    "thing": "doors",
+    "count": 4
+   },
+   {
+    "thing": "sculpted wheel arches",
+    "count": 4
+   },
+   {
+    "thing": "treaded tyres",
+    "count": 4
+   },
+   {
+    "thing": "tread blocks",
+    "count": 180
+   },
+   {
+    "thing": "steel rims",
+    "count": 4
+   },
+   {
+    "thing": "lug nuts",
+    "count": 24
+   },
+   {
+    "thing": "running boards",
+    "count": 2
+   },
+   {
+    "thing": "formed bumpers",
+    "count": 2
+   },
+   {
+    "thing": "towing hooks",
+    "count": 2
+   },
+   {
+    "thing": "grille with depth",
+    "count": 1
+   },
+   {
+    "thing": "grille ribs",
+    "count": 22
+   },
+   {
+    "thing": "headlamp clusters with lenses",
+    "count": 2
+   },
+   {
+    "thing": "rear lamp clusters",
+    "count": 2
+   },
+   {
+    "thing": "marker or fog lenses",
+    "count": 4
+   },
+   {
+    "thing": "side mirrors",
+    "count": 2
+   },
+   {
+    "thing": "wipers",
+    "count": 2
+   },
+   {
+    "thing": "glass panes",
+    "count": 8
+   },
+   {
+    "thing": "cab seat assemblies",
+    "count": 3
+   },
+   {
+    "thing": "dashboard",
+    "count": 1
+   },
+   {
+    "thing": "steering wheel",
+    "count": 1
+   },
+   {
+    "thing": "exterior handles",
+    "count": 4
+   },
+   {
+    "thing": "blank make-free registration plate",
+    "count": 1
+   },
+   {
+    "thing": "utility carrier",
+    "count": 1
+   },
+   {
+    "thing": "rack crossrails",
+    "count": 4
+   },
+   {
+    "thing": "ladder stringers",
+    "count": 2
+   },
+   {
+    "thing": "ladder rungs",
+    "count": 9
+   },
+   {
+    "thing": "bed work cases",
+    "count": 4
+   },
+   {
+    "thing": "cable coils",
+    "count": 2
+   },
+   {
+    "thing": "loose canvas cover",
+    "count": 1
+   },
+   {
+    "thing": "tie straps",
+    "count": 6
+   },
+   {
+    "thing": "distinct snow lobes",
+    "count": 38
+   },
+   {
+    "thing": "slush fringes",
+    "count": 27
+   },
+   {
+    "thing": "icicles",
+    "count": 16
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "dented fender",
+    "count": 1
+   },
+   {
+    "thing": "patched paint panels",
+    "count": 2
+   },
+   {
+    "thing": "salt stripes",
+    "count": 4
+   },
+   {
+    "thing": "chips to primer",
+    "count": 13
+   },
+   {
+    "thing": "mismatched mirror housing",
+    "count": 1
+   },
+   {
+    "thing": "partially swept glass arcs",
+    "count": 2
+   },
+   {
+    "thing": "skewed bed loads",
+    "count": 3
+   },
+   {
+    "thing": "knotted strap repairs",
+    "count": 2
+   },
+   {
+    "thing": "torn canvas corner",
+    "count": 1
+   },
+   {
+    "thing": "exposed wiper melt edges",
+    "count": 7
+   },
+   {
+    "thing": "wheelwell dirt cakes",
+    "count": 4
+   },
+   {
+    "thing": "bent number plate",
+    "count": 1
+   },
+   {
+    "thing": "broken grille slats",
+    "count": 2
+   }
+  ],
+  "moving": [
+   "loose bed cover flaps",
+   "free strap end cracks in the wind"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "near",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "PLANT",
+  "title": "Diesel island, generator and bridge trays",
+  "box": [
+   [
+    3.26,
+    -3.56,
+    -0.31
+   ],
+   [
+    10.34,
+    2.69,
+    3.1
+   ]
+  ],
+  "brief": "Own the machinery island to the right of the station and the elevated cable link only. The tank at TANK with TANK_SIZE lies along X. Put domed ends, hoops, ladder and off-centre filler silhouette above the front fence. Make its mass read through open mesh. Put the generator at GENSET with GEN_SIZE, exhaust lip at EXHAUST for LIFE, and show how fuel, filtration, bonding and cables connect. Anchor to grade(x,y) on skids, with an oily spill bund. Keep powered equipment within PLANT_X by PLANT_Y, clear of the nearest guy from GUY_HEADS[0] to GUYS[0]. Leave gate and window sightlines free. The only exception is the tray from FEED's TRAY_START around TRAY_ELBOW to MAST's TRAY_END. Build an open ladder tray topped with irregular parallel coax, clamps, sagging returns and narrow supports. Keep the bridge within .20 m of that route above z=2.08 except for supports at the elbow. Use TRAY_WIDTH with FEED_D jackets on TRAY_PORTS and MAST_PORTS, tangents +X and +Y respectively. No wall junction boxes, tower runs or plumes. Animate a loose filler chain and a vibrating exhaust flap. Budget 110000 polygons, no light objects. Two tiny generator status indicators may emit up to strength 2.",
+  "inventory": [
+   {
+    "thing": "horizontal bulk tank",
+    "count": 1
+   },
+   {
+    "thing": "domed caps",
+    "count": 2
+   },
+   {
+    "thing": "restraint hoops",
+    "count": 4
+   },
+   {
+    "thing": "saddle blocks",
+    "count": 2
+   },
+   {
+    "thing": "bund with drain",
+    "count": 1
+   },
+   {
+    "thing": "access ladder",
+    "count": 1
+   },
+   {
+    "thing": "rungs",
+    "count": 7
+   },
+   {
+    "thing": "guard rails",
+    "count": 2
+   },
+   {
+    "thing": "filler and vent caps",
+    "count": 3
+   },
+   {
+    "thing": "sight gauge",
+    "count": 1
+   },
+   {
+    "thing": "flexible fill hose",
+    "count": 1
+   },
+   {
+    "thing": "filters",
+    "count": 2
+   },
+   {
+    "thing": "brass valves",
+    "count": 6
+   },
+   {
+    "thing": "rigid pipe sections",
+    "count": 17
+   },
+   {
+    "thing": "union collars",
+    "count": 16
+   },
+   {
+    "thing": "concrete bollards or curbs",
+    "count": 5
+   },
+   {
+    "thing": "generator enclosure",
+    "count": 1
+   },
+   {
+    "thing": "access panels",
+    "count": 6
+   },
+   {
+    "thing": "cooling louvers",
+    "count": 34
+   },
+   {
+    "thing": "silencer",
+    "count": 1
+   },
+   {
+    "thing": "hinged exhaust cap",
+    "count": 1
+   },
+   {
+    "thing": "fuel warning plates",
+    "count": 2
+   },
+   {
+    "thing": "service labels",
+    "count": 5
+   },
+   {
+    "thing": "status lamps",
+    "count": 2
+   },
+   {
+    "thing": "overhead tray spans",
+    "count": 2
+   },
+   {
+    "thing": "longitudinal rails",
+    "count": 4
+   },
+   {
+    "thing": "cross rungs",
+    "count": 21
+   },
+   {
+    "thing": "cable runs",
+    "count": 8
+   },
+   {
+    "thing": "clip banks",
+    "count": 15
+   },
+   {
+    "thing": "supporting angles",
+    "count": 6
+   },
+   {
+    "thing": "exposed fasteners",
+    "count": 95
+   },
+   {
+    "thing": "snow loads and rime ridges",
+    "count": 31
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "dents in tank",
+    "count": 2
+   },
+   {
+    "thing": "dark fuel dribbles",
+    "count": 3
+   },
+   {
+    "thing": "damaged paint zones under bands",
+    "count": 7
+   },
+   {
+    "thing": "rusted welds",
+    "count": 6
+   },
+   {
+    "thing": "lagging patch",
+    "count": 1
+   },
+   {
+    "thing": "crooked valve wheels",
+    "count": 2
+   },
+   {
+    "thing": "patched cable jackets",
+    "count": 3
+   },
+   {
+    "thing": "slack earth cable",
+    "count": 1
+   },
+   {
+    "thing": "chipped bund corners",
+    "count": 5
+   },
+   {
+    "thing": "broken grille fins",
+    "count": 4
+   },
+   {
+    "thing": "oil-darkened snow patches in bund",
+    "count": 2
+   },
+   {
+    "thing": "chain hanging off cap",
+    "count": 1
+   }
+  ],
+  "moving": [
+   "exhaust rain cap chatters on its hinge",
+   "tether on filler cap swings"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "MAST",
+  "title": "Tower steelwork, climbing rail, guys and feeder loop",
+  "box": [
+   [
+    -5.74,
+    -7.12,
+    -0.42
+   ],
+   [
+    10.58,
+    8.72,
+    10.41
+   ]
+  ],
+  "brief": "Build the tapered lattice itself above MAST, square chord centres at plus or minus mast_half(z), from MAST_FOOT to MAST_Z in MAST_BAYS. Four concrete pedestals start below grade. Read as fine real engineering through the sky in S1. RIG owns everything mounted outboard, all antennas, brackets, dishes and beacons. Leave the front clear for the westward ROTATOR sweep at z=6.3 to 9.0, and east mounts at z=4 to 6. Put climbing gear inside or on the back, keep open triangles. Bring eight feeds from MAST_PORTS at TRAY_END, continuing FEED_D jackets along +Y then bending up inside the section with intermittent clamp stacks and a conspicuous unfastened bight projecting left from LOOP_TOP to LOOP_BOTTOM and back. Swing this loop across sky with .35 m travel and uneven lag. Own three stays from GUY_HEADS on the outward chords at GUY_Z to GUYS, including their angled concrete deadmen and hardware. Keep them clear of the dish, roof and plant. Bow laterally then recoil through GUSTS with fixed endpoints and traveling vibration. The front ground block is an important foreground object. Include chipped paint, snow, caution sleeve and grouped hardware there. No wires to POLE. Budget 125000 polygons, no lights or emitters.",
+  "inventory": [
+   {
+    "thing": "footings",
+    "count": 4
+   },
+   {
+    "thing": "base plates",
+    "count": 4
+   },
+   {
+    "thing": "leg lengths",
+    "count": 40
+   },
+   {
+    "thing": "horizontal cross ties",
+    "count": 40
+   },
+   {
+    "thing": "diagonal angle braces",
+    "count": 80
+   },
+   {
+    "thing": "splice or gusset plates",
+    "count": 48
+   },
+   {
+    "thing": "bolt heads",
+    "count": 260
+   },
+   {
+    "thing": "climbing rails",
+    "count": 2
+   },
+   {
+    "thing": "ladder rungs",
+    "count": 33
+   },
+   {
+    "thing": "safety hoops",
+    "count": 8
+   },
+   {
+    "thing": "fall arrest track",
+    "count": 1
+   },
+   {
+    "thing": "climbing rest grates",
+    "count": 2
+   },
+   {
+    "thing": "vertical cable trunks",
+    "count": 8
+   },
+   {
+    "thing": "saddle clamp rows",
+    "count": 17
+   },
+   {
+    "thing": "visibly swinging loop",
+    "count": 1
+   },
+   {
+    "thing": "animated guy spans",
+    "count": 3
+   },
+   {
+    "thing": "deadman anchors",
+    "count": 3
+   },
+   {
+    "thing": "steel thimbles",
+    "count": 6
+   },
+   {
+    "thing": "turnbuckles",
+    "count": 3
+   },
+   {
+    "thing": "wire rope clips",
+    "count": 12
+   },
+   {
+    "thing": "anti-climb sleeves or guy flags",
+    "count": 6
+   },
+   {
+    "thing": "feed jumpers",
+    "count": 7
+   },
+   {
+    "thing": "grounding straps",
+    "count": 4
+   },
+   {
+    "thing": "access or warning tags",
+    "count": 8
+   },
+   {
+    "thing": "frost ridges",
+    "count": 65
+   },
+   {
+    "thing": "snow deposits",
+    "count": 41
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "mismatched leg patches",
+    "count": 4
+   },
+   {
+    "thing": "weeping bolt rust trails",
+    "count": 12
+   },
+   {
+    "thing": "skewed tie plates",
+    "count": 8
+   },
+   {
+    "thing": "missing ladder ties",
+    "count": 3
+   },
+   {
+    "thing": "broken feeder saddles",
+    "count": 2
+   },
+   {
+    "thing": "repair wraps",
+    "count": 3
+   },
+   {
+    "thing": "nicked rungs",
+    "count": 6
+   },
+   {
+    "thing": "faded front warning sleeve",
+    "count": 1
+   },
+   {
+    "thing": "spalled anchor corners",
+    "count": 7
+   },
+   {
+    "thing": "asymmetric rime combs",
+    "count": 10
+   },
+   {
+    "thing": "bent cage bars",
+    "count": 2
+   },
+   {
+    "thing": "loose jumper hanging from a tie",
+    "count": 1
+   }
+  ],
+  "moving": [
+   "guys bow and rebound",
+   "loose feeder loop swings",
+   "warning streamers snap on the front stay"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "RIG",
+  "title": "Tracking dish, radomes, aerial arrays and dual beacons",
+  "box": [
+   [
+    2.18,
+    0.62,
+    3.42
+   ],
+   [
+    8.02,
+    5.12,
+    11.38
+   ]
+  ],
+  "brief": "Own the external radio hardware and complete beacon fixtures on MAST. Hinge brackets and short leads at chord centres from mast_half(z). Use ROTATOR as the altitude/azimuth head for a DISH_D open tracking reflector with ribs visible under the lip. Offset its aperture centre forward by DISH_OFFSET along its normal to clear the west tower chord and front guy. Sweep its pointing direction visibly from oblique left toward camera, between DISH_NORMALS, with brief easing, including its feed arms and snow. Let the profile change. Use EAST_D at EAST_DISH for the smaller reflector. Keep the vertical panel stacks and fine aerials varied in azimuth, with real rear frames and mounting rails. Avoid all three GUY_HEADS to GUYS lines. MAST owns rising coax up to your clamps. Leave air in the skyline. Crown tops out at TIP_Z. Build red Fresnel domes at BEACONS with protective cages. Use BEACON_KEYS for both domes and points. The light peaks at FLASH, holds briefly and fades with enough between-flash presence to find the masthead. Two red point lamps, 3 W peak each, 0.11 m radius and matching red emitter strength around 8 to 18 peak. Budget 135000 polygons. No further lights.",
+  "inventory": [
+   {
+    "thing": "animated tracking dish",
+    "count": 1
+   },
+   {
+    "thing": "azimuth and elevation gimbal",
+    "count": 1
+   },
+   {
+    "thing": "pressed dish ribs",
+    "count": 14
+   },
+   {
+    "thing": "reflector segments",
+    "count": 8
+   },
+   {
+    "thing": "central receiver horn",
+    "count": 1
+   },
+   {
+    "thing": "feed support stays",
+    "count": 4
+   },
+   {
+    "thing": "geared drive motors",
+    "count": 2
+   },
+   {
+    "thing": "smaller side dish",
+    "count": 1
+   },
+   {
+    "thing": "enclosed microwave radome",
+    "count": 1
+   },
+   {
+    "thing": "sector panels",
+    "count": 5
+   },
+   {
+    "thing": "yagi aerials",
+    "count": 2
+   },
+   {
+    "thing": "yagi elements",
+    "count": 22
+   },
+   {
+    "thing": "whip aerials",
+    "count": 3
+   },
+   {
+    "thing": "lightning finials or rods",
+    "count": 2
+   },
+   {
+    "thing": "outboard mounting arms",
+    "count": 14
+   },
+   {
+    "thing": "clamps and collars",
+    "count": 21
+   },
+   {
+    "thing": "short feeder jumpers",
+    "count": 19
+   },
+   {
+    "thing": "connector boots",
+    "count": 25
+   },
+   {
+    "thing": "pulsing red obstruction domes",
+    "count": 2
+   },
+   {
+    "thing": "lens rings",
+    "count": 20
+   },
+   {
+    "thing": "cage stays",
+    "count": 8
+   },
+   {
+    "thing": "beacon brackets",
+    "count": 2
+   },
+   {
+    "thing": "bolt ends",
+    "count": 84
+   },
+   {
+    "thing": "distinct rime formations",
+    "count": 38
+   },
+   {
+    "thing": "patchy snow caps",
+    "count": 17
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "patched radome chips",
+    "count": 4
+   },
+   {
+    "thing": "faded replacement panels",
+    "count": 2
+   },
+   {
+    "thing": "orange corrosion streaks",
+    "count": 5
+   },
+   {
+    "thing": "drooping patch leads",
+    "count": 3
+   },
+   {
+    "thing": "mismatched rubber boots",
+    "count": 4
+   },
+   {
+    "thing": "kinked whip tips",
+    "count": 2
+   },
+   {
+    "thing": "bent cooling ribs",
+    "count": 6
+   },
+   {
+    "thing": "replaced mounting ears",
+    "count": 3
+   },
+   {
+    "thing": "broken ice crescents",
+    "count": 5
+   },
+   {
+    "thing": "repairs on feed insulation",
+    "count": 2
+   },
+   {
+    "thing": "erratic rime beards",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "red obstruction beacons pulse",
+   "big dish slews into the wind",
+   "thin whip tips flex out of phase"
+  ],
+  "seen": {
+   "S1": "far",
+   "S2": "no",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "SHELL",
+  "title": "Concrete envelope, snowy roof, icicle fringe and interior depth",
+  "box": [
+   [
+    -3.85,
+    -0.43,
+    -0.46
+   ],
+   [
+    3.69,
+    5.59,
+    4.34
+   ]
+  ],
+  "brief": "Make the solid low building on HUT_X and HUT_Y, from footings to FLOOR and WALL_TOP. Use WALL thickness and FRONT plane. Cut DOOR_X by DOOR_Z and WIN_X by WIN_Z all the way through the wall. Leave both openings empty. Give concrete readable aggregate, seams, formwork ghosts, anchor repairs, freeze spalls, exposed layers, splash and rain shadows, especially the front center, skirt below the window, corners and right return visible from S1. Build interior ceiling, floor, back wall, workbench and service depth beyond RACK_BACK for gaps. Leave the front strips for DOOR, FRAME and FEED. Do not cover them with props. Own ROOF_TOP slab, OVERHANG, snow depth near ROOF_SNOW, EAVE, roof vents, flashing, drip rails, icy gutter and all hanging icicles on it. End seven of the icicles exactly at DRIP_TIPS. Keep SODIUM_CLEAR free and put longer irregular icicles against the wall between equipment. Keep the lower face of the flue cap open at FLUE. LIFE supplies water falling from EAVE and wind stripping snow. Land a service riser with insulator at SERVICE for FENCE and pipe lip at FLUE for LIFE. No exterior fixtures at the openings. Budget 130000 polygons, zero lights and no emission.",
+  "inventory": [
+   {
+    "thing": "building slab and foundation",
+    "count": 1
+   },
+   {
+    "thing": "walls with clear openings",
+    "count": 4
+   },
+   {
+    "thing": "interior ceiling",
+    "count": 1
+   },
+   {
+    "thing": "roof slab",
+    "count": 1
+   },
+   {
+    "thing": "formwork divisions",
+    "count": 18
+   },
+   {
+    "thing": "form tie recesses",
+    "count": 46
+   },
+   {
+    "thing": "visible patch repairs",
+    "count": 17
+   },
+   {
+    "thing": "flashing lengths",
+    "count": 9
+   },
+   {
+    "thing": "fascia sections",
+    "count": 25
+   },
+   {
+    "thing": "front gutter",
+    "count": 1
+   },
+   {
+    "thing": "gutter brackets",
+    "count": 14
+   },
+   {
+    "thing": "downpipes along sides",
+    "count": 2
+   },
+   {
+    "thing": "pipe clips",
+    "count": 12
+   },
+   {
+    "thing": "service riser and insulator",
+    "count": 1
+   },
+   {
+    "thing": "flue with cap",
+    "count": 1
+   },
+   {
+    "thing": "vents",
+    "count": 3
+   },
+   {
+    "thing": "rear roof access rails",
+    "count": 2
+   },
+   {
+    "thing": "side cooling grille",
+    "count": 1
+   },
+   {
+    "thing": "louver blades",
+    "count": 27
+   },
+   {
+    "thing": "continuous windloaded snow cap",
+    "count": 1
+   },
+   {
+    "thing": "overhanging snow rolls",
+    "count": 29
+   },
+   {
+    "thing": "tapering translucent icicles",
+    "count": 86
+   },
+   {
+    "thing": "short frozen drips",
+    "count": 110
+   },
+   {
+    "thing": "exposed stone clusters",
+    "count": 14
+   },
+   {
+    "thing": "masonry anchors",
+    "count": 82
+   },
+   {
+    "thing": "interior bench",
+    "count": 1
+   },
+   {
+    "thing": "interior service shelves",
+    "count": 3
+   },
+   {
+    "thing": "mixed boxes or spares behind racks",
+    "count": 33
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "large thaw spalls",
+    "count": 7
+   },
+   {
+    "thing": "hairline branching cracks",
+    "count": 23
+   },
+   {
+    "thing": "rain runs below anchors",
+    "count": 19
+   },
+   {
+    "thing": "darker cement patches",
+    "count": 8
+   },
+   {
+    "thing": "chipped roof corners",
+    "count": 4
+   },
+   {
+    "thing": "bent flashing ends",
+    "count": 2
+   },
+   {
+    "thing": "separated gutter joints",
+    "count": 4
+   },
+   {
+    "thing": "missing bracket fixings",
+    "count": 5
+   },
+   {
+    "thing": "dark vent fans of soot",
+    "count": 3
+   },
+   {
+    "thing": "icicles snapped midway",
+    "count": 11
+   },
+   {
+    "thing": "slumped snow lips",
+    "count": 5
+   },
+   {
+    "thing": "rust stains at pipe clips",
+    "count": 9
+   },
+   {
+    "thing": "incompatible repair panels",
+    "count": 2
+   }
+  ],
+  "moving": [],
+  "seen": {
+   "S1": "far",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "FEED",
+  "title": "Wall cable entry, isolation boxes and abandoned snow tools",
+  "box": [
+   [
+    -3.46,
+    -1.08,
+    -0.13
+   ],
+   [
+    3.26,
+    0.028,
+    2.97
+   ]
+  ],
+  "brief": "You have two disjoint strips FEED_L and FEED_R on FRONT and the ground immediately in front of them. Keep the space between strips free. On the right, build a crowded gang of service loops, strain reliefs, ice boots, a grounded entry hood centered at ENTRY, wet junction panels and the ends of eight fat feeders meeting PLANT at TRAY_START. End your FEED_D jackets on TRAY_PORTS heading along +X. Let one long bight swing and tap against the wall, fixed at its ends. PLANT owns the crossing to the tower. On the left make breaker cabinets and a meter, visibly older conduit, isolator, weather covers and a rough tool hook. Put a used cobalt plastic snow shovel at SHOVEL with scraped edge, uneven snow and a D grip leaning against the wall. Add an open grit pail, spilled salt, discarded glove and service odds. Keep shovel visible just left of STEP_X and reserve room for its handle. Slip real mounting pads into FRONT. Stop clear of the window trim, door and gutter. YARD owns ground and banks. No lamps. A tiny powered isolator lens can emit strength 1.5. Budget 140000 polygons.",
+  "inventory": [
+   {
+    "thing": "blue shovel with D handle",
+    "count": 1
+   },
+   {
+    "thing": "steel wear strip with rivets",
+    "count": 1
+   },
+   {
+    "thing": "galvanized grit pail",
+    "count": 1
+   },
+   {
+    "thing": "discarded work glove",
+    "count": 1
+   },
+   {
+    "thing": "service brush",
+    "count": 1
+   },
+   {
+    "thing": "tool hooks",
+    "count": 2
+   },
+   {
+    "thing": "isolation meter",
+    "count": 1
+   },
+   {
+    "thing": "electrical cabinets",
+    "count": 4
+   },
+   {
+    "thing": "switch handles",
+    "count": 3
+   },
+   {
+    "thing": "hinged weather covers",
+    "count": 8
+   },
+   {
+    "thing": "service entry rain hood",
+    "count": 1
+   },
+   {
+    "thing": "large coax runs",
+    "count": 8
+   },
+   {
+    "thing": "entry boots",
+    "count": 8
+   },
+   {
+    "thing": "small signal or power conduits",
+    "count": 12
+   },
+   {
+    "thing": "bends and elbows",
+    "count": 19
+   },
+   {
+    "thing": "hanging service bights",
+    "count": 6
+   },
+   {
+    "thing": "earth braids",
+    "count": 3
+   },
+   {
+    "thing": "copper bonding bars",
+    "count": 2
+   },
+   {
+    "thing": "gland nuts",
+    "count": 21
+   },
+   {
+    "thing": "conduit saddles",
+    "count": 35
+   },
+   {
+    "thing": "DIN terminal covers",
+    "count": 9
+   },
+   {
+    "thing": "numbered cable flags",
+    "count": 14
+   },
+   {
+    "thing": "warning or wiring labels",
+    "count": 8
+   },
+   {
+    "thing": "stamped data tags",
+    "count": 5
+   },
+   {
+    "thing": "screws or rivets",
+    "count": 140
+   },
+   {
+    "thing": "ledges of snow",
+    "count": 23
+   },
+   {
+    "thing": "small icicles",
+    "count": 16
+   },
+   {
+    "thing": "spilled salt lumps or leftover bits",
+    "count": 52
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "shovel split stitched with wire",
+    "count": 1
+   },
+   {
+    "thing": "torn grip wraps",
+    "count": 2
+   },
+   {
+    "thing": "crooked service boxes",
+    "count": 2
+   },
+   {
+    "thing": "rust tails on cabinet faces",
+    "count": 8
+   },
+   {
+    "thing": "replaced cable boots",
+    "count": 3
+   },
+   {
+    "thing": "runs of fraying insulation tape",
+    "count": 5
+   },
+   {
+    "thing": "bent or missing clamp tabs",
+    "count": 6
+   },
+   {
+    "thing": "overlapping label ghosts",
+    "count": 4
+   },
+   {
+    "thing": "broken cabinet clasp",
+    "count": 1
+   },
+   {
+    "thing": "oil stained connector bases",
+    "count": 7
+   },
+   {
+    "thing": "crushed pail rim",
+    "count": 1
+   },
+   {
+    "thing": "dropped cable offcuts",
+    "count": 3
+   },
+   {
+    "thing": "unclamped hanging cable",
+    "count": 1
+   }
+  ],
+  "moving": [
+   "hanging cable bight rocks against the wall",
+   "a torn identification ribbon shivers on a cable"
+  ],
+  "seen": {
+   "S1": "far",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "DOOR",
+  "title": "Steel entrance, threshold, warnings and failing sodium fixture",
+  "box": [
+   [
+    -1.82,
+    -0.83,
+    -0.18
+   ],
+   [
+    0.055,
+    0.255,
+    3.01
+   ]
+  ],
+  "brief": "Own the lit steel door filling DOOR_X and DOOR_Z on FRONT. Land its threshold at FLOOR. Build a convincing heavy insulated door, worn fatigued olive, with steel jambs, layered rubber seal, exposed hinges, closer arm, handle and locking hardware people could use with gloves. Etch the history of gloved traffic into paint, wet kick plate and hinge grease. A weathered NORTH SPUR or NS 17 plate, high voltage symbol and concise practical access notices should read at S2. Hang a loose service tag on short links to slap and twist during GUSTS. Form the step in STEP_X and STEP_Y up to STEP_TOP including embedded entrance grate, snow and partial tread scrapes on top. YARD owns all prints below. Confine wall details to DOOR_ZONE and the lamp to SODIUM_CLEAR clear of FEED, FRAME and the eave. Build the cage and enamel shade around LAMP. Own one warm sodium source just below its glass around 72 W, radius .14 m, linear colour (1,.35,.075), emitter about 6 to 12. Follow POWER_KEYS for the two-stage dip at SAG in both bulb and lamp, with a little additional high frequency buzz. Let shadow and illumination visibly fluctuate across the snow and steel without a full blackout. Budget 145000 polygons and one light.",
+  "inventory": [
+   {
+    "thing": "insulated leaf",
+    "count": 1
+   },
+   {
+    "thing": "folded jambs",
+    "count": 3
+   },
+   {
+    "thing": "rubber seal runs",
+    "count": 4
+   },
+   {
+    "thing": "steel threshold",
+    "count": 1
+   },
+   {
+    "thing": "strap hinges",
+    "count": 4
+   },
+   {
+    "thing": "hinge pins",
+    "count": 4
+   },
+   {
+    "thing": "closer cylinder",
+    "count": 1
+   },
+   {
+    "thing": "articulated arms",
+    "count": 2
+   },
+   {
+    "thing": "lock with escutcheon",
+    "count": 1
+   },
+   {
+    "thing": "bent lever",
+    "count": 1
+   },
+   {
+    "thing": "padlock and hasp",
+    "count": 1
+   },
+   {
+    "thing": "kick plate",
+    "count": 1
+   },
+   {
+    "thing": "site number plate",
+    "count": 1
+   },
+   {
+    "thing": "danger or access notices",
+    "count": 2
+   },
+   {
+    "thing": "service or inspection decals",
+    "count": 4
+   },
+   {
+    "thing": "hanging inspection tag",
+    "count": 1
+   },
+   {
+    "thing": "chain links",
+    "count": 13
+   },
+   {
+    "thing": "sodium bulb",
+    "count": 1
+   },
+   {
+    "thing": "ribbed diffuser",
+    "count": 1
+   },
+   {
+    "thing": "enamel shade",
+    "count": 1
+   },
+   {
+    "thing": "cage bars",
+    "count": 11
+   },
+   {
+    "thing": "wall bracket",
+    "count": 1
+   },
+   {
+    "thing": "conduit runs",
+    "count": 2
+   },
+   {
+    "thing": "clamps",
+    "count": 8
+   },
+   {
+    "thing": "concrete step",
+    "count": 1
+   },
+   {
+    "thing": "recessed drainage grate",
+    "count": 1
+   },
+   {
+    "thing": "grate bars",
+    "count": 23
+   },
+   {
+    "thing": "crossbars",
+    "count": 5
+   },
+   {
+    "thing": "exposed screws or rivets",
+    "count": 118
+   },
+   {
+    "thing": "retained snow clumps",
+    "count": 18
+   },
+   {
+    "thing": "compacted tread remnants",
+    "count": 7
+   },
+   {
+    "thing": "melt beads and drip ends",
+    "count": 32
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "tool dents",
+    "count": 6
+   },
+   {
+    "thing": "paint chips down to primer",
+    "count": 14
+   },
+   {
+    "thing": "hinge grease trails",
+    "count": 9
+   },
+   {
+    "thing": "mismatched hinge bolts",
+    "count": 3
+   },
+   {
+    "thing": "reinforced lock patch",
+    "count": 1
+   },
+   {
+    "thing": "flaking sticker edges",
+    "count": 2
+   },
+   {
+    "thing": "old plate outline",
+    "count": 1
+   },
+   {
+    "thing": "salt splash bands",
+    "count": 8
+   },
+   {
+    "thing": "boot scuffs",
+    "count": 12
+   },
+   {
+    "thing": "bent grille bars",
+    "count": 3
+   },
+   {
+    "thing": "corroded conduit clips",
+    "count": 2
+   },
+   {
+    "thing": "crooked bulb cage",
+    "count": 1
+   },
+   {
+    "thing": "broken step corners",
+    "count": 5
+   },
+   {
+    "thing": "doubled screw holes",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "lamp sputters across the wet steel and snow",
+   "inspection tag twists on its chain"
+  ],
+  "seen": {
+   "S1": "far",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "FRAME",
+  "title": "Inspection surround, thawing sill and auxiliary equipment bays",
+  "box": [
+   [
+    0.09,
+    -0.23,
+    0.76
+   ],
+   [
+    2.03,
+    0.98,
+    2.66
+   ]
+  ],
+  "brief": "Fit WIN_X by WIN_Z on FRONT. Own the thermally broken metal casing, putty, seals, corners, reveals, hood and sill. Keep the rectangle CLEAR_X by CLEAR_Z completely open for GLASS, seated at GLASS_Y with GLASS_T. Recess GLASS_BITE of pane edge in your inner seals. Use FRAME_Y for jambs. Bottom and head trim must end at TRIM_STOP behind the glass wherever they would hit RACK. Set the ledge at SILL_Z and its lip at SILL_FRONT. In S3 the left and bottom are large. Give them mitres, grain, cracked caulk, gasket lips, screws, refrozen water, dirt in seams and small chips. Finish the inner returns where the camera sees down the left edge into the cabinet, with a slim angled liner behind the gasket ending just shy of RACK_X. Preserve a view across the lower left. No mullions, pane, frost on glass or melt drops on glass. Own the two secondary racks on AUX_X, front at AUX_Y, up to RACK_Z top, receding into the interior. Populate them differently with dense asymmetric rows of equipment, patching and blinking lamps readable in S2, never crossing RACK_X. Own the cabinet strip at CAB_LIGHT along the upper inner rail, one 11 W broad area angled down and inward, slightly green neutral white. Keep a little spill on the surround. The strip shares a gentler version of POWER_KEYS, with only a quarter of the dip. LEDs emission strength 2 to 5, no LED lights. Budget 135000 polygons, one lamp.",
+  "inventory": [
+   {
+    "thing": "exterior trim rails",
+    "count": 4
+   },
+   {
+    "thing": "internal reveal liners",
+    "count": 4
+   },
+   {
+    "thing": "mitered metal corner joints",
+    "count": 4
+   },
+   {
+    "thing": "weather seal runs",
+    "count": 8
+   },
+   {
+    "thing": "cracked caulk beds",
+    "count": 4
+   },
+   {
+    "thing": "insulated sill",
+    "count": 1
+   },
+   {
+    "thing": "small drip hood",
+    "count": 1
+   },
+   {
+    "thing": "weep holes",
+    "count": 3
+   },
+   {
+    "thing": "frame latches",
+    "count": 2
+   },
+   {
+    "thing": "fixing screws",
+    "count": 38
+   },
+   {
+    "thing": "repair shims",
+    "count": 8
+   },
+   {
+    "thing": "exposed paint flakes in lower left",
+    "count": 22
+   },
+   {
+    "thing": "sill ice beads",
+    "count": 46
+   },
+   {
+    "thing": "packed snow lips and crumbs",
+    "count": 18
+   },
+   {
+    "thing": "caged work tube",
+    "count": 1
+   },
+   {
+    "thing": "auxiliary rack bays",
+    "count": 2
+   },
+   {
+    "thing": "rack uprights",
+    "count": 4
+   },
+   {
+    "thing": "varied instrument or data modules",
+    "count": 19
+   },
+   {
+    "thing": "perforated vent panels",
+    "count": 4
+   },
+   {
+    "thing": "patch sockets",
+    "count": 45
+   },
+   {
+    "thing": "patch cables",
+    "count": 18
+   },
+   {
+    "thing": "colored pilot lenses",
+    "count": 140
+   },
+   {
+    "thing": "switch or fuse bodies",
+    "count": 17
+   },
+   {
+    "thing": "serial or port tags",
+    "count": 32
+   },
+   {
+    "thing": "rack screws",
+    "count": 85
+   },
+   {
+    "thing": "vent openings",
+    "count": 48
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "separating seal edges",
+    "count": 3
+   },
+   {
+    "thing": "chips in lower left enamel",
+    "count": 9
+   },
+   {
+    "thing": "cracked sealant forks",
+    "count": 7
+   },
+   {
+    "thing": "replacement screw heads",
+    "count": 5
+   },
+   {
+    "thing": "blocked drain edges",
+    "count": 3
+   },
+   {
+    "thing": "amber grime streaks",
+    "count": 12
+   },
+   {
+    "thing": "patched mitres",
+    "count": 2
+   },
+   {
+    "thing": "flattened sill lip",
+    "count": 1
+   },
+   {
+    "thing": "mismatched rack modules",
+    "count": 2
+   },
+   {
+    "thing": "dead indicators",
+    "count": 7
+   },
+   {
+    "thing": "torn paper labels",
+    "count": 4
+   },
+   {
+    "thing": "loosely hung patch leads",
+    "count": 3
+   },
+   {
+    "thing": "vacant module spaces",
+    "count": 2
+   }
+  ],
+  "moving": [
+   "secondary rack lights blink",
+   "work strip dips gently on the power sag"
+  ],
+  "seen": {
+   "S1": "far",
+   "S2": "mid",
+   "S3": "near"
+  }
+ },
+ {
+  "id": "RACK",
+  "title": "Hero DC voltmeter and live receiver bank",
+  "box": [
+   [
+    0.3,
+    0.012,
+    0.98
+   ],
+   [
+    0.914,
+    0.88,
+    2.365
+   ]
+  ],
+  "brief": "Build only the left equipment bay within RACK_X and RACK_Z. Face towards -Y at RACK_Y. RACK_BACK is the cabinet back. Keep controls at y>=.085 and bring actual instrument trim close to the left jamb. Only the dedicated lamp reaches METER_LIGHT. FRAME supplies right bays and work strip. GLASS supplies the inspection window. S3 sees primarily z=1.06 to 1.40. Make the round analogue meter at METER with DIAL_D ivory dial and deep blackened metal bezel. A physical pointer pivots over precise readable graduations, DC V scale and calibration marks. Show actual voltage near 50 on a 0 to 60 V scale, falling to about 39 at SAG then springing back with overshoot and faint jitter. Follow POWER_KEYS for the meter illumination, preserving legibility even during the dip. Put large jewel lenses around LED_FIELD and green traffic ladders left of the dial, guarded switches, engraved functional labels and a raspberry-pink repair sleeve in the visible lower band. Most of the S3 image falls on the equipment between x=.34 and .91, z=1.09 to 1.39. Keep its finest inscriptions and user wear there, down to 0.3 mm. Give metals brushed anisotropy, stippled paint, finger polish, dust arcs and tiny tool scars. Avoid obscuring specular layers. Continue the whole bank up through the S2 aperture with different generations of electronics. Key grouped traffic, alarm and recovery states. One soft warm meter light near METER_LIGHT at 0.88 W aimed into the dial, with visible amber backlight and green and amber lens emitters around strength 2 to 6. No LED light objects. Budget 265000 polygons, one lamp.",
+  "inventory": [
+   {
+    "thing": "left equipment chassis",
+    "count": 1
+   },
+   {
+    "thing": "rack ears",
+    "count": 2
+   },
+   {
+    "thing": "mixed-height electronics modules",
+    "count": 11
+   },
+   {
+    "thing": "recessed circular DC voltmeter",
+    "count": 1
+   },
+   {
+    "thing": "spun bezel and gasket",
+    "count": 1
+   },
+   {
+    "thing": "enamel dial",
+    "count": 1
+   },
+   {
+    "thing": "graduation ticks",
+    "count": 61
+   },
+   {
+    "thing": "numbered major ticks",
+    "count": 7
+   },
+   {
+    "thing": "red limit arc",
+    "count": 1
+   },
+   {
+    "thing": "needle with hub and counterweight",
+    "count": 1
+   },
+   {
+    "thing": "mechanical zero adjuster",
+    "count": 1
+   },
+   {
+    "thing": "meter unit and calibration inscriptions",
+    "count": 2
+   },
+   {
+    "thing": "traffic bar ladders",
+    "count": 2
+   },
+   {
+    "thing": "visible hero light lenses with bezels",
+    "count": 24
+   },
+   {
+    "thing": "guarded toggle or push switches in lower band",
+    "count": 6
+   },
+   {
+    "thing": "rotary controls with witness marks",
+    "count": 4
+   },
+   {
+    "thing": "knurled fuse caps",
+    "count": 2
+   },
+   {
+    "thing": "patch or test sockets near dial",
+    "count": 8
+   },
+   {
+    "thing": "short patched leads",
+    "count": 3
+   },
+   {
+    "thing": "raspberry heatshrink repair",
+    "count": 1
+   },
+   {
+    "thing": "legible lower panel legends",
+    "count": 18
+   },
+   {
+    "thing": "serial plates",
+    "count": 2
+   },
+   {
+    "thing": "inspection stamps or calibration stickers",
+    "count": 6
+   },
+   {
+    "thing": "upper indicator lenses",
+    "count": 86
+   },
+   {
+    "thing": "upper ports",
+    "count": 28
+   },
+   {
+    "thing": "jumper or coax leads",
+    "count": 14
+   },
+   {
+    "thing": "switch bodies",
+    "count": 23
+   },
+   {
+    "thing": "cooling grilles",
+    "count": 6
+   },
+   {
+    "thing": "vent perforations",
+    "count": 90
+   },
+   {
+    "thing": "screws and washers",
+    "count": 116
+   },
+   {
+    "thing": "stamped rack numbers",
+    "count": 34
+   },
+   {
+    "thing": "local dust specks or fibres on lower lip",
+    "count": 70
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "mismatched repair screws by dial",
+    "count": 2
+   },
+   {
+    "thing": "damaged fastener slots",
+    "count": 4
+   },
+   {
+    "thing": "screwdriver slips around controls",
+    "count": 7
+   },
+   {
+    "thing": "polished paint chips",
+    "count": 12
+   },
+   {
+    "thing": "decal ghosts",
+    "count": 3
+   },
+   {
+    "thing": "overlapping handwritten service label",
+    "count": 1
+   },
+   {
+    "thing": "dead bar segments",
+    "count": 2
+   },
+   {
+    "thing": "yellowing lens caps",
+    "count": 4
+   },
+   {
+    "thing": "replaced toggle boot",
+    "count": 1
+   },
+   {
+    "thing": "rubbed legends",
+    "count": 3
+   },
+   {
+    "thing": "dark corner dust crescents",
+    "count": 7
+   },
+   {
+    "thing": "crooked older module",
+    "count": 1
+   },
+   {
+    "thing": "unmatched blanking covers",
+    "count": 2
+   },
+   {
+    "thing": "bent cable ties",
+    "count": 4
+   },
+   {
+    "thing": "cracked enamel islands",
+    "count": 2
+   }
+  ],
+  "moving": [
+   "green traffic rows chase and amber warnings pulse",
+   "voltmeter needle dips, rebounds and settles",
+   "meter backlight briefly browns down",
+   "separate green ladders die back then rebuild"
+  ],
+  "seen": {
+   "S1": "far",
+   "S2": "mid",
+   "S3": "near"
+  }
+ },
+ {
+  "id": "GLASS",
+  "title": "Heated pane, dendritic frost and mobile melt",
+  "box": [
+   [
+    0.266,
+    -0.065,
+    1.056
+   ],
+   [
+    1.854,
+    -0.04,
+    2.414
+   ]
+  ],
+  "brief": "Own one clear inspection pane, GLASS_BITE into the seals beyond CLEAR_X and CLEAR_Z, outer face GLASS_Y and thickness GLASS_T. FRAME owns gasket, surround and sill, RACK owns everything behind. Study HERO_PANE_X and HERO_PANE_Z at full resolution. Build fine hoarfrost at natural scale growing inward from the edges, with individual asymmetric fern stems, secondary and tertiary facets, tiny satellites, mica glints and clear holes. Cluster strongest families along the left and lower edge in S3. Extend tapered tongues several centimetres into frame. Keep the METER_CLEAR circle around METER_SIGHT free of frost, and a clear view to LED_FIELD. In the heated patch OPTICAL_X by OPTICAL_Z, use open geometry for pure transmission. Feather the surrounding thin pane to full transparency before that boundary. Leave this optically empty core free of continuous sheets, as even a transparent one would block the rack in opaque diagnostic views. Model individual wet and dirty traces there to carry reflections and keep the surface continuous to the eye. Do not veil switches with uniform grain. Grow additional thick frost around top and right for S2. Animate several distinct flattened water beads that gather, hesitate, merge and accelerate down visible paths, leaving crooked thin trails with shifting highlights. Stage one prominent rivulet near RUNOFF_X[0] to run past the gauge during SAG, another near RUNOFF_X[1] on a different beat. Catch local light and bend individual LED images. Preserve sharp transmitted details through clean areas, avoid stacked glossy noise and deep transparency. Include minute wipe arcs, mineral edges and old dried spots. Budget 230000 polygons with instancing or generated masks, no lights or emission.",
+  "inventory": [
+   {
+    "thing": "inspection pane",
+    "count": 1
+   },
+   {
+    "thing": "large fern colonies round perimeter",
+    "count": 38
+   },
+   {
+    "thing": "primary fern sprays in hero corner",
+    "count": 12
+   },
+   {
+    "thing": "distinct secondary branches in hero patch",
+    "count": 136
+   },
+   {
+    "thing": "tertiary crystalline teeth or facets",
+    "count": 1400
+   },
+   {
+    "thing": "tiny icy satellites",
+    "count": 2400
+   },
+   {
+    "thing": "milky rime islands",
+    "count": 19
+   },
+   {
+    "thing": "clear melt tongues",
+    "count": 9
+   },
+   {
+    "thing": "animated descending beads in S3",
+    "count": 8
+   },
+   {
+    "thing": "animated beads elsewhere",
+    "count": 14
+   },
+   {
+    "thing": "hairline melt paths",
+    "count": 16
+   },
+   {
+    "thing": "pinned edge droplets",
+    "count": 46
+   },
+   {
+    "thing": "microbeads in hero corner",
+    "count": 105
+   },
+   {
+    "thing": "dried droplet rings",
+    "count": 13
+   },
+   {
+    "thing": "narrow finger or cloth streaks",
+    "count": 12
+   },
+   {
+    "thing": "embedded dust particles",
+    "count": 34
+   },
+   {
+    "thing": "hairline scratches",
+    "count": 26
+   },
+   {
+    "thing": "small water menisci at perimeter",
+    "count": 8
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "interrupted fern fans",
+    "count": 5
+   },
+   {
+    "thing": "wiped looking-through patches",
+    "count": 4
+   },
+   {
+    "thing": "chipped frost borders",
+    "count": 9
+   },
+   {
+    "thing": "refrozen trails",
+    "count": 7
+   },
+   {
+    "thing": "double or merged drops",
+    "count": 6
+   },
+   {
+    "thing": "oily arcs",
+    "count": 3
+   },
+   {
+    "thing": "trapped gasket fibres",
+    "count": 7
+   },
+   {
+    "thing": "minute hard water rings",
+    "count": 11
+   },
+   {
+    "thing": "dirty thaw pools",
+    "count": 4
+   },
+   {
+    "thing": "fractured crystal centres",
+    "count": 6
+   },
+   {
+    "thing": "diagonal scraping lines",
+    "count": 3
+   }
+  ],
+  "moving": [
+   "melt beads run and join in irregular clear tracks",
+   "thin rivulets catch shifting glints",
+   "new fine droplets swell in place before breaking away"
+  ],
+  "seen": {
+   "S1": "far",
+   "S2": "mid",
+   "S3": "near"
+  }
+ },
+ {
+  "id": "LIFE",
+  "title": "Storm layers, snow streamers, vapor and detached water",
+  "box": [
+   [
+    -48,
+    -23,
+    -2.2
+   ],
+   [
+    39,
+    22,
+    19
+   ]
+  ],
+  "brief": "Make the wind occupy the picture. Own only the moving air outside solids, plus detached eave drips. Follow WIND and swell through GUSTS. Use CAM_PATHS to distribute near fast flakes, smaller crosswind streaks, far flake curtains, visibly rolling powder at the open gate and anisotropic eddies against the wall. Include lit falling snow between LAMP and camera, low translucent streamers racing in front of the pickup and through the lamp pool, and visibly peeling plumes from ROOF_TOP plus ROOF_SNOW. Keep windows readable. Vary sizes, brightness, clustering, depth, velocity, tumbling and trajectory. Avoid a wall of equally bright parallel streaks, lens specks and obvious loop resets. Leave the short S3 sightline entirely clear. Keep frost, flakes and glints physically distinct, with flake streaks tumbling into the warm key. Key airborne spray from DRIP_TIPS under EAVE, especially near the heated lamp, with tiny splash glints. A faint heated breath from FLUE and gusting diesel exhaust from EXHAUST should have different texture, speed and opacity. SHELL owns icicles. GLASS owns wet pane. YARD owns accumulating snow in bootprints. Use efficient meshes or Scene Time instancing, swept shapes for fast motion and local thin wisps with restrained overlap. No global volume or sky. Budget 75000 source polygons plus lightweight instances, no light objects. Lit snow should take its colour from the scene.",
+  "inventory": [
+   {
+    "thing": "major flake depth bands",
+    "count": 3
+   },
+   {
+    "thing": "irregular flake silhouettes",
+    "count": 14
+   },
+   {
+    "thing": "moving far field flakes",
+    "count": 22000
+   },
+   {
+    "thing": "middle distance flakes",
+    "count": 9300
+   },
+   {
+    "thing": "swept near flakes",
+    "count": 1800
+   },
+   {
+    "thing": "lamp pool snow motes",
+    "count": 190
+   },
+   {
+    "thing": "independently moving clumps or eddies",
+    "count": 16
+   },
+   {
+    "thing": "windborne ground streamers",
+    "count": 9
+   },
+   {
+    "thing": "cornice spindrift plumes",
+    "count": 5
+   },
+   {
+    "thing": "fence line snow tails",
+    "count": 4
+   },
+   {
+    "thing": "heated outlet plumes",
+    "count": 2
+   },
+   {
+    "thing": "transient vapor wisps",
+    "count": 11
+   },
+   {
+    "thing": "detached eave drops",
+    "count": 21
+   },
+   {
+    "thing": "tiny splash fans",
+    "count": 9
+   },
+   {
+    "thing": "lifted grain clusters",
+    "count": 42
+   },
+   {
+    "thing": "short snow bursts in the door recess",
+    "count": 9
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "sparse holes in storm curtains",
+    "count": 6
+   },
+   {
+    "thing": "denser bands on different diagonals",
+    "count": 13
+   },
+   {
+    "thing": "erratic fluttering near flakes",
+    "count": 18
+   },
+   {
+    "thing": "broken plume tips",
+    "count": 9
+   },
+   {
+    "thing": "reverse eddies at wall",
+    "count": 7
+   },
+   {
+    "thing": "roof shedding bursts at different offsets",
+    "count": 5
+   },
+   {
+    "thing": "double drops",
+    "count": 6
+   },
+   {
+    "thing": "vapor pulses from engine",
+    "count": 4
+   },
+   {
+    "thing": "pockets of darker dirty spray",
+    "count": 9
+   },
+   {
+    "thing": "swirling snow ribbons behind posts",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "snow streams at three depths through the door light",
+   "spindrift peels off the roof and banks",
+   "flurries curl through sodium light",
+   "meltwater falls from the eave",
+   "heated wisps shear away from the vent",
+   "exhaust puffs pulse and flatten",
+   "gusts pick up powder from the fence"
+  ],
+  "seen": {
+   "S1": "near",
+   "S2": "near",
+   "S3": "no"
+  }
+ }
+]
