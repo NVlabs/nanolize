@@ -1,0 +1,37 @@
+{
+  "S1": {
+    "source": "S1fix",
+    "frames": 216,
+    "look": null
+  },
+  "S2": {
+    "source": "S2fix",
+    "frames": 144,
+    "look": {
+      "ambient": 0.18,
+      "exposure": 0.9,
+      "lens": true,
+      "size": "medium"
+    }
+  },
+  "S3": {
+    "source": "S3fix",
+    "frames": 108,
+    "look": {
+      "ambient": 0.18,
+      "exposure": 0.9,
+      "lens": true,
+      "size": "medium"
+    }
+  },
+  "S4": {
+    "source": "S4fix",
+    "frames": 96,
+    "look": null
+  },
+  "S5": {
+    "source": "S5fix",
+    "frames": 156,
+    "look": null
+  }
+}

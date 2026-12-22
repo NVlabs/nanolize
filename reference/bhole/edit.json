@@ -1,0 +1,52 @@
+{
+  "frames": 720,
+  "fades": true,
+  "aac_kbps": 192,
+  "clips": [
+    {
+      "scene": "bhole",
+      "shot": "S1",
+      "start": 1,
+      "offset": 0,
+      "from": 1,
+      "to": 216,
+      "frames": 216
+    },
+    {
+      "scene": "bhole",
+      "shot": "S2",
+      "start": 217,
+      "offset": 216,
+      "from": 1,
+      "to": 144,
+      "frames": 144
+    },
+    {
+      "scene": "bhole",
+      "shot": "S3",
+      "start": 361,
+      "offset": 360,
+      "from": 1,
+      "to": 108,
+      "frames": 108
+    },
+    {
+      "scene": "bhole",
+      "shot": "S4",
+      "start": 469,
+      "offset": 468,
+      "from": 1,
+      "to": 96,
+      "frames": 96
+    },
+    {
+      "scene": "bhole",
+      "shot": "S5",
+      "start": 565,
+      "offset": 564,
+      "from": 1,
+      "to": 156,
+      "frames": 156
+    }
+  ]
+}

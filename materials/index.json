@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "id": "stars_8k",
+      "kind": "space",
+      "group": "sky",
+      "files": {
+        "hdri": "space/stars_8k.exr"
+      },
+      "source": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr"
+    }
+  ],
+  "files": {
+    "space/stars_8k.exr": {
+      "scenes": [
+        "bhole"
+      ],
+      "size": 130530278,
+      "sha256": "dc6c4f413e85707a29a25a9451148154554ecca2c996f84fa8f47b65ef9ff7c4",
+      "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr"
+    }
+  }
+}

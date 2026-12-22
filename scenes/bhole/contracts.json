@@ -1,0 +1,205 @@
+{
+ "title": "Sounding",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "hero": "LOG",
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The missing sky",
+   "frames": 216,
+   "intent": "Hold the whole hole for nine seconds. Let the eye follow the thin ring, high lifted back and narrow underside before it discovers a tiny survey ship crossing into the pale approaching wing at left. Keep the shadow clear, the full tapered ends and black space. A late tracking pulse gives the scale for the cut.",
+   "size": "wide",
+   "moves": [
+    "Fast inner streaks stream right across the foreground",
+    "Slow outer filaments shear away",
+    "Far streaks climb and cross the upper arch",
+    "The narrow return turns under the shadow",
+    "Lensed star arcs slide with the track",
+    "White tracking flashes give away the ship after five seconds"
+   ],
+   "must_see": [
+    "SPINE",
+    "RING",
+    "LIFE"
+   ],
+   "subject": [
+    0.0,
+    480000.0,
+    0.0
+   ],
+   "camera_zone": [
+    [
+     1517.0,
+     -8103.0,
+     429.0
+    ],
+    [
+     1843.0,
+     -8067.0,
+     897.0
+    ]
+   ],
+   "lens_mm": 37.0
+  },
+  {
+   "id": "S2",
+   "title": "Heat rejection",
+   "frames": 144,
+   "intent": "Find the black gaps in the glowing radiator fan, now a working hot loop. Track toward the bow on the lit side, grazing along the open spine past the science mast, silver tanks and the scorched face that shelters the bus. The mast may run out of frame. Hold against quiet space, then let the line of the truss lead to the payout.",
+   "size": "medium",
+   "moves": [
+    "Radiator blades feather on their radial shafts",
+    "Scissor shadows slide over pale faces",
+    "Communications dish and feed trim together",
+    "A reflected stripe crosses the tank domes",
+    "Feed strut shadows travel over the reflector"
+   ],
+   "must_see": [
+    "SPINE",
+    "RING",
+    "TANKS",
+    "SHIELD",
+    "ARRAY"
+   ],
+   "subject": [
+    -147.0,
+    -7.0,
+    0.0
+   ],
+   "camera_zone": [
+    [
+     -251.5,
+     87.0,
+     40.6
+    ],
+    [
+     -230.5,
+     89.85,
+     42.9
+    ]
+   ],
+   "lens_mm": 37.0,
+   "camera_by": "c2"
+  },
+  {
+   "id": "S3",
+   "title": "Sounding",
+   "frames": 108,
+   "intent": "Follow the single bright thread from deployed hoop at near left to an inspection-lit instrument sailing into the glow at right. Keep a dark stretch where the thread reads. See the growing separation and some working mechanism. Cut from the round hull to a round pressure window.",
+   "size": "medium",
+   "moves": [
+    "P01 coasts outward at 0.40 metres per second",
+    "Tension bow travels down the lit braid",
+    "Pilot pickup rolls round the probe axis",
+    "Indexed drum turns at two radians per second",
+    "Tip damper yields and settles"
+   ],
+   "must_see": [
+    "REEL",
+    "PROBE"
+   ],
+   "subject": [
+    -39.0,
+    16.2,
+    0.0
+   ],
+   "camera_zone": [
+    [
+     -37.29,
+     1.27,
+     1.17
+    ],
+    [
+     -35.21,
+     3.88,
+     3.17
+    ]
+   ],
+   "lens_mm": 48.0,
+   "camera_by": "c2"
+  },
+  {
+   "id": "S4",
+   "title": "The second sky",
+   "frames": 96,
+   "intent": "From outside, find the bent reflection of the hole in the crown pane, then see through a clearer patch into a warm occupied station. Sweep the reflection off the drifting log and reveal at least one rack beyond it. Keep a rim in frame so glass reads. Cut across the glass to the opposite look.",
+   "size": "close",
+   "moves": [
+    "Reflected disc traverses the convex pressure window",
+    "Shutter eases a little farther open",
+    "Logbook turns below the reflected line",
+    "Coffee rolls behind glass",
+    "Correlation trace updates on rear rack"
+   ],
+   "must_see": [
+    "DOME",
+    "GLASS",
+    "RACK",
+    "LOG"
+   ],
+   "subject": [
+    0.0,
+    0.8,
+    0.0
+   ],
+   "camera_zone": [
+    [
+     -1.31,
+     2.06,
+     -1.71
+    ],
+    [
+     1.37,
+     5.0,
+     1.99
+    ]
+   ],
+   "lens_mm": 67.5,
+   "camera_by": "c1"
+  },
+  {
+   "id": "S5",
+   "title": "Slack",
+   "frames": 156,
+   "intent": "Inside at hand distance. Find the tethered notebook against the dark rim, let its caught corner echo the paid-out probe. The bulb coasts free. Allow a plot and grip at the margin. Return to the first picture through the curved crown, the shadow unobstructed, framed now at the scale of a hand. Leave room for a last breath.",
+   "size": "close",
+   "moves": [
+    "Notebook runs out of slack and twists at one corner",
+    "Keeper cord straightens and relaxes",
+    "Coffee bulb drifts and rolls independently",
+    "Phase peak gathers into lock and P01 count advances",
+    "Inner filaments shear through the pane"
+   ],
+   "must_see": [
+    "LOG",
+    "DOME",
+    "GLASS",
+    "PANEL",
+    "RACK"
+   ],
+   "subject": [
+    -0.212,
+    -0.194,
+    -0.065
+   ],
+   "camera_zone": [
+    [
+     -1.03,
+     -1.99,
+     -0.87
+    ],
+    [
+     0.97,
+     0.19,
+     1.17
+    ]
+   ],
+   "lens_mm": 25.5,
+   "camera_by": "c2"
+  }
+ ]
+}

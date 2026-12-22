@@ -1,0 +1,5 @@
+/out/
+__pycache__/
+*.pyc
+*.blend*
+/materials/space/stars_8k.exr
