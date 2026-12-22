@@ -1,0 +1,4 @@
+scene,shot,file,psnr,ssim
+ctl_team,S1,1060.png,64.338897,0.999903
+ctl_team,S2,2060.png,61.322042,0.999835
+ctl_team,S3,3060.png,65.07752,0.999799

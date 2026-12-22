@@ -1,0 +1,130 @@
+{
+ "title": "The last drops",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "hero": "BASIN",
+ "shots": [
+  {
+   "id": "S1",
+   "title": "A light at the turning",
+   "frames": 120,
+   "intent": "Glide left across a broken reflection. Hold the lit stall left of the deep lane, with enough upstairs life and sky light to read the street. Don't lose the wet foreground.",
+   "size": "wide",
+   "moves": [
+    "lantern pendulum and tassels",
+    "motorbike headlamp sweep",
+    "breathing laundry across lane",
+    "bougainvillea branches in gusts",
+    "television light behind upstairs curtain",
+    "reflections trembling in street puddles",
+    "scalloped awning hem lifting"
+   ],
+   "must_see": [
+    "HOUSE",
+    "LANE",
+    "FRAME",
+    "LIFE",
+    "ROAD",
+    "WEST",
+    "EAST",
+    "WIRE"
+   ],
+   "lens_mm": 29.0,
+   "subject": [
+    0.0,
+    -2.1,
+    1.65
+   ],
+   "camera_zone": [
+    [
+     2.95,
+     -16.8,
+     1.05
+    ],
+    [
+     5.95,
+     -13.8,
+     2.55
+    ]
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Still serving",
+   "frames": 120,
+   "intent": "Step closer on a diagonal, from the blue stool and basin to the steam against a loaded kitchen. Keep the catch basin and lantern in the composition, show the light that will break on the water.",
+   "size": "medium",
+   "moves": [
+    "backlit stockpot plume",
+    "lantern pendulum and tassels",
+    "scalloped awning hem lifting",
+    "turning hanging utensils",
+    "swaying bulb and moving light",
+    "stream of intermittent drops to basin"
+   ],
+   "must_see": [
+    "FRAME",
+    "FIRE",
+    "GOODS",
+    "LIFE",
+    "SEATS",
+    "BASIN"
+   ],
+   "lens_mm": 32.0,
+   "subject": [
+    -0.48,
+    -2.08,
+    1.38
+   ],
+   "camera_zone": [
+    [
+     1.15,
+     -8.15,
+     1.14
+    ],
+    [
+     3.85,
+     -5.85,
+     2.14
+    ]
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Where it lands",
+   "frames": 120,
+   "intent": "Near still. Hold impact on the right, wander a breath across the red rim. Let ripples carry the lamp to the flowers and distort a painted fish. Keep much of the surface sharp.",
+   "size": "close",
+   "moves": [
+    "stream of intermittent drops to basin",
+    "crowns and spreading wave trains",
+    "floating bougainvillea twists and drifts",
+    "bulb reflection slides over painted fish"
+   ],
+   "must_see": [
+    "BASIN"
+   ],
+   "lens_mm": 54.0,
+   "subject": [
+    1.343,
+    -3.651,
+    0.655
+   ],
+   "camera_zone": [
+    [
+     0.89,
+     -4.71,
+     0.76
+    ],
+    [
+     1.89,
+     -3.71,
+     1.76
+    ]
+   ]
+  }
+ ]
+}
