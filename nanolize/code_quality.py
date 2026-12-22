@@ -23,6 +23,8 @@ import tokenize
 from collections import Counter
 from pathlib import Path
 
+from .python_analysis import exposed_names
+
 DATA_LITERAL_TOKENS = 2000  # a top-level literal container at least this large is data, not logic
 MIN_LINE = 8                # shorter lines ("else:", "}", "pass") say nothing about a rewrite
 
@@ -95,22 +97,14 @@ def _blank(lines, node):
 def _public(tree):
     """Documented and total public definitions, as python_analysis exposes names: ``__all__`` when the
     module states it, else no leading underscore; methods of public classes; nothing nested in a function."""
-    exports = None
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets):
-            try:
-                value = ast.literal_eval(node.value)
-            except (ValueError, TypeError):
-                continue
-            if isinstance(value, (list, tuple)) and all(isinstance(item, str) for item in value):
-                exports = set(value)
+    exposes = exposed_names(tree)
     total = documented = 0
     def visit(nodes, top):
         nonlocal total, documented
         for node in nodes:
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 continue
-            exposed = node.name in exports if top and exports is not None else not node.name.startswith("_")
+            exposed = exposes(node.name) if top else not node.name.startswith("_")
             if not exposed:
                 continue
             total += 1

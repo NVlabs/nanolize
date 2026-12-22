@@ -3,6 +3,7 @@
 
 """Concrete boundary failures found during independent review."""
 
+import ast
 import os
 import subprocess
 import tempfile
@@ -11,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from nanolize.analysis import inspect_repository
+from nanolize.code_quality import _public
 from nanolize.python_analysis import analyze_python
 from nanolize.repository import collect_snapshot
 
@@ -50,6 +52,38 @@ class ReviewRegressions(unittest.TestCase):
         result = analyze_python(text, "app.py")
         self.assertEqual(set(result["contracts"]), {"fallback", "matched"})
         self.assertEqual({f["name"] for f in result["functions"]}, {"fallback", "matched"})
+
+    def test_names_added_to_all_keep_their_contracts(self):
+        """A public name is one however ``__all__`` comes to list it, and a computed one hides none."""
+        body = "def public(): pass\ndef added(x): pass\ndef _listed(): pass\ndef _private(): pass\n"
+        cases = {
+            '__all__ = ["public"]\n': {"public"},
+            '__all__ = ["public"]\n__all__ += ["added"]\n': {"public", "added"},
+            '__all__ = ["public"]\n__all__ += ("added",)\n': {"public", "added"},
+            '__all__ = ["public"]\n__all__.extend(["added"])\n': {"public", "added"},
+            '__all__ = ["public"]\n__all__.append("added")\n': {"public", "added"},
+            '__all__: list[str] = ["_listed"]\n': {"_listed"},
+            '__all__ = ["_listed"]\n__all__ += other.__all__\n': {"public", "added", "_listed"},
+            '__all__ = ["public"]\n__all__ = other.__all__ + ["added"]\n': {"public", "added"},
+            '__all__ = ["_listed"]\n__all__ = __all__ + ["added"]\n': {"added", "_listed"},
+            '__all__ = ["_listed"]\n__all__ = [*__all__, "added"]\n': {"added", "_listed"},
+            '__all__ = ["_listed", other.name]\n': {"public", "added", "_listed"},
+            '__all__ = ["public"]\nif flag:\n    __all__ += ["_listed"]\n': {"public", "_listed"},
+            'try:\n    import x\nexcept ImportError:\n    __all__ = ["public"]\n'
+            'else:\n    __all__ = ["_listed"]\n': {"public", "added", "_listed"},
+            '__all__ = ["public"]\n__all__.insert(0, "_listed")\n': {"public", "_listed"},
+            '__all__ = ["public"]\n__all__.sort()\n__all__.reverse()\n': {"public"},
+            '__all__ = ["public", "added", "public"]\n__all__.remove("public")\n': {"public", "added"},
+            '__all__ = ["public", "added"]\nif flag:\n    __all__.remove("added")\n': {"public", "added"},
+            '__all__ = sorted(["public", "_listed"])\n': {"public", "_listed"},
+            '__all__ = ["public"]\n__all__ = list(set(__all__ + ["_listed"]))\n': {"public", "_listed"},
+            '__all__ = ["public"]\ndef _private():\n    __all__ = ["added"]\n': {"public"},
+        }
+        for exports, expected in cases.items():
+            with self.subTest(exports):
+                contracts = analyze_python(exports + body, "app.py")["contracts"]
+                self.assertEqual(set(contracts), expected)
+                self.assertEqual(_public(ast.parse(exports + body)), (len(expected), 0))
 
     def test_nested_generator_does_not_change_parent_contract(self):
         old = "def outer():\n    def inner():\n        yield 1\n    return list(inner())\n"
