@@ -1,4 +1,4 @@
-# Reproducing Fish Market · 鱼市
+# Reproducing Fish Market
 
 All 3 shots rebuilt from this checkout matched their recorded scene summaries.
 The 4K samples below come from the earlier render test of these scenes.

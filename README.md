@@ -1,4 +1,4 @@
-# Fish Market · 鱼市
+# Fish Market
 
 ![A lit stall at the edge of the quay before sunrise](assets/cover.jpg)
 
