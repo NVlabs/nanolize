@@ -28,10 +28,174 @@ def _read_json(path):
     return json.loads(Path(path).read_text(encoding="utf-8")) if path else None
 
 
-def _check_validation(value):
-    """--check-validation: the default policy when omitted, a policy file, or off."""
+def _check_validation(
+    value,
+    *,
+    diff_test=None,
+    ref_oracle=None,
+    diff_fuzz=None,
+    diff_early_stop=None,
+):
+    """--check-validation: the default policy when omitted, a policy file, or off; with optional
+    --differential-testing (--diff-test) / --ref-oracle / --differential-fuzzing / --differential-early-stop overlays."""
+    from .differential_testing import (
+        _parse_early_stop_config,
+        _parse_fuzzing_config,
+        diff_test_config,
+    )
     from .leaf_test_validity import requested_policy
-    return requested_policy(False if value == "off" else _read_json(value))
+
+    def _load_diff_test_overlay(raw_arg):
+        if raw_arg is None:
+            return None, None
+        if raw_arg == "off":
+            return False, False
+        if raw_arg in ("on", "auto"):
+            return True, True
+        loaded_dt = _read_json(raw_arg)
+        if not isinstance(loaded_dt, dict):
+            raise ValueError("--differential-testing must be on, off, or a JSON object file")
+        parsed_dt = diff_test_config({"differential_testing": loaded_dt}, check_cross_field=False)
+        return dict(loaded_dt), bool(parsed_dt["enabled"])
+
+    def _load_fuzz_overlay(raw_arg):
+        if raw_arg is None:
+            return None, False
+        if raw_arg == "off":
+            return False, False
+        if raw_arg == "on":
+            return True, True
+        loaded_fz = _read_json(raw_arg)
+        if not isinstance(loaded_fz, dict):
+            raise ValueError("--differential-fuzzing must be on, off, or a JSON object file")
+        parsed_fz = _parse_fuzzing_config(loaded_fz, "--differential-fuzzing")
+        return dict(loaded_fz), bool(parsed_fz["enabled"])
+
+    def _load_es_overlay(raw_arg):
+        if raw_arg is None:
+            return None, False
+        if raw_arg == "off":
+            return False, False
+        if raw_arg == "on":
+            return True, True
+        loaded_es = _read_json(raw_arg)
+        if not isinstance(loaded_es, dict):
+            raise ValueError("--differential-early-stop must be on, off, or a JSON object file")
+        parsed_es = _parse_early_stop_config(loaded_es, "--differential-early-stop")
+        return dict(loaded_es), bool(parsed_es["enabled"])
+
+    dt_val, dt_on = _load_diff_test_overlay(diff_test)
+    fuzz_val, fuzz_on = _load_fuzz_overlay(diff_fuzz)
+    es_val, es_on = _load_es_overlay(diff_early_stop)
+
+    is_global_off = value == "off"
+    if is_global_off:
+        if dt_on or (ref_oracle not in (None, "off")) or fuzz_on or es_on:
+            raise ValueError(
+                "--differential-testing, --ref-oracle, --differential-fuzzing, and --differential-early-stop "
+                "cannot be enabled when --check-validation is off"
+            )
+        base = {}
+    else:
+        base = _read_json(value)
+        if diff_test is None and ref_oracle is None and diff_fuzz is None and diff_early_stop is None:
+            return requested_policy(base)
+        if base is None and diff_test == "off" and ref_oracle is None and diff_fuzz is None and diff_early_stop is None:
+            return requested_policy(None)
+        if base is not None and not isinstance(base, dict):
+            raise ValueError("--check-validation must contain a JSON object")
+        if isinstance(base, dict):
+            diff_test_config(base, check_cross_field=False)
+    merged = dict(base or {})
+    cur_obj = merged.get("differential_testing")
+    has_dt_overlay = diff_test is not None
+    if diff_test == "off":
+        cur_obj = False
+        if not fuzz_on:
+            merged.pop("differential_fuzzing", None)
+        if not es_on:
+            merged.pop("differential_early_stop", None)
+    elif diff_test in ("on", "auto"):
+        cur_obj = dict(cur_obj) if isinstance(cur_obj, dict) else {"enabled": True}
+        cur_obj["enabled"] = True
+    elif dt_val is not None:
+        cur_obj = dict(dt_val)
+        if not dt_on:
+            if not fuzz_on:
+                merged.pop("differential_fuzzing", None)
+            if not es_on:
+                merged.pop("differential_early_stop", None)
+
+    cur_explicit_off = cur_obj is False or (isinstance(cur_obj, dict) and cur_obj.get("enabled", True) is False)
+
+    if ref_oracle is not None:
+        has_dt_overlay = True
+        if ref_oracle == "off" and not fuzz_on:
+            merged.pop("differential_fuzzing", None)
+            if isinstance(cur_obj, dict):
+                cur_obj = {k: v for k, v in cur_obj.items() if k != "differential_fuzzing"}
+        if cur_explicit_off:
+            if ref_oracle != "off":
+                raise ValueError("--ref-oracle cannot be enabled when --differential-testing is off")
+            if isinstance(cur_obj, dict):
+                cur_obj = {**cur_obj, "reference_oracle": "off"}
+        elif isinstance(cur_obj, dict):
+            cur_obj = {**cur_obj, "reference_oracle": ref_oracle}
+        elif ref_oracle == "off":
+            cur_obj = {"enabled": False, "reference_oracle": "off"}
+            cur_explicit_off = True
+        else:
+            cur_obj = {"enabled": True, "reference_oracle": ref_oracle}
+
+    if diff_fuzz is not None:
+        merged.pop("differential_fuzzing", None)
+        if cur_explicit_off:
+            if fuzz_on:
+                raise ValueError("--differential-fuzzing cannot be enabled when --differential-testing is off")
+            if isinstance(cur_obj, dict):
+                has_dt_overlay = True
+                cur_obj = {**cur_obj, "differential_fuzzing": fuzz_val}
+        elif isinstance(cur_obj, dict):
+            has_dt_overlay = True
+            cur_obj = {**cur_obj, "differential_fuzzing": fuzz_val}
+        elif cur_obj is True or (isinstance(cur_obj, str) and cur_obj == "auto"):
+            has_dt_overlay = True
+            cur_obj = {"enabled": True, "differential_fuzzing": fuzz_val}
+        elif fuzz_on:
+            has_dt_overlay = True
+            cur_obj = {"enabled": True, "differential_fuzzing": fuzz_val}
+        else:
+            merged["differential_fuzzing"] = fuzz_val
+
+    if diff_early_stop is not None:
+        merged.pop("differential_early_stop", None)
+        if cur_explicit_off:
+            if es_on:
+                raise ValueError("--differential-early-stop cannot be enabled when --differential-testing is off")
+            if isinstance(cur_obj, dict):
+                has_dt_overlay = True
+                cur_obj = {**cur_obj, "early_stop": es_val}
+        elif isinstance(cur_obj, dict):
+            has_dt_overlay = True
+            cur_obj = {**cur_obj, "early_stop": es_val}
+        elif cur_obj is True or (isinstance(cur_obj, str) and cur_obj == "auto"):
+            has_dt_overlay = True
+            cur_obj = {"enabled": True, "early_stop": es_val}
+        elif es_on:
+            has_dt_overlay = True
+            cur_obj = {"enabled": True, "early_stop": es_val}
+        else:
+            merged["differential_early_stop"] = es_val
+
+    if has_dt_overlay and (cur_obj is not None or "differential_testing" in merged):
+        merged["differential_testing"] = cur_obj
+    if is_global_off:
+        if merged:
+            diff_test_config(merged)
+        return requested_policy(False)
+    if merged:
+        diff_test_config(merged)
+    return requested_policy(merged)
 
 
 def _original_overlap(value):
@@ -351,6 +515,24 @@ def _parser():
                         help="Per-attempt runner budget in seconds (default by the original's size: 1, 2, 3 or 4 h)")
     review.add_argument("--backend", help="A JSON file with the owner's local or Slurm backend")
     review.add_argument("--check-validation", help=CHECK_VALIDATION_HELP)
+    review.add_argument("--differential-testing", "--diff-test", dest="diff_test", metavar="on|off|JSON", default=None,
+                        help="Unified white-box differential testing against the original implementation. off "
+                             "(default unless configured in --check-validation): disabled; on: runs unified static "
+                             "surface radar + sharded white-box audit + positive improvement guards with adaptive "
+                             "defaults (shards='auto', max_tests_per_round='auto', max_rounds='auto', "
+                             "reference_oracle='on'); or a JSON file with differential_testing fields")
+    review.add_argument("--ref-oracle", choices=("on", "auto", "off"), default=None,
+                        help="Reference Execution Oracle mode across Python, Node/TS, Go, Rust, and C/C++ "
+                             "(enables --differential-testing when set to on or auto): on enforces ref_oracle checks "
+                             "for behavioral tests, auto offers ref_oracle alongside plain assertions, off disables ref_oracle")
+    review.add_argument("--differential-fuzzing", metavar="on|off|JSON", default=None,
+                        help="Seeded property sweep switch under ref_oracle (default off unless enabled in config): "
+                             "on enables time-bounded seeded sweeps (max_seeds=256, time_budget_seconds=1.5), "
+                             "off disables it, or a JSON file with differential_fuzzing fields")
+    review.add_argument("--differential-early-stop", metavar="on|off|JSON", default=None,
+                        help="Diminishing-returns early-stop brake for max_rounds='auto' (default on: "
+                             "min_rounds=2, min_new_counterexamples=3, auto_max_rounds=5, patience_rounds=1); "
+                             "off restores full auto extension, or a JSON file with early_stop fields")
     review.add_argument("--strategy", choices=("controller", "fixed"), default="controller",
                         help="controller (default): a read-only controller agent chooses each round's job tool "
                              "calls; fixed: the fixed pipeline order")
@@ -464,6 +646,14 @@ def _parser():
     trial.add_argument("--controller-policy", help="The controller's JSON file as for review; its runner_argv is tried")
     trial.add_argument("--check-validation", help="The leaf test validity JSON file as for review, or off; its runner_argv "
                                                   "(the test designers') is tried")
+    trial.add_argument("--differential-testing", "--diff-test", dest="diff_test", metavar="on|off|JSON", default=None,
+                       help="Optional differential_testing overlay (on, off, or JSON file), as for review")
+    trial.add_argument("--ref-oracle", choices=("on", "auto", "off"), default=None,
+                       help="Optional reference_oracle mode overlay (on, auto, or off), as for review")
+    trial.add_argument("--differential-fuzzing", metavar="on|off|JSON", default=None,
+                       help="Optional differential_fuzzing overlay (on, off, or JSON file), as for review")
+    trial.add_argument("--differential-early-stop", metavar="on|off|JSON", default=None,
+                       help="Optional differential_testing.early_stop overlay (on, off, or JSON file), as for review")
     trial.add_argument("--timeout", type=float, default=None, help="Seconds one trial call may take (default 300)")
     trial.add_argument("--allow-execution", action="store_true")
     trial.add_argument("--json", action="store_true")
@@ -799,7 +989,13 @@ def main(argv=None):
                 public_origin=None if args.local_only else args.public_origin,
                 public_port=0 if args.local_only else args.public_port,
                 cloudflared=None if args.local_only else args.cloudflared, public_max_jobs=args.public_max_jobs,
-                check_validation=_check_validation(args.check_validation),
+                check_validation=_check_validation(
+                    args.check_validation,
+                    diff_test=args.diff_test,
+                    ref_oracle=args.ref_oracle,
+                    diff_fuzz=args.differential_fuzzing,
+                    diff_early_stop=args.differential_early_stop,
+                ),
                 strategy=args.strategy,
                 controller_policy=_controller_policy(args.controller_policy, args.parallel, args.strategy),
                 check_executor=read_recipe(args.check_executor),
@@ -825,7 +1021,13 @@ def main(argv=None):
             _require_execution(args.allow_execution)  # before any settings file is read
             result = try_runners(read_argv(args.runner, "--runner"), strategy=args.strategy,
                                  controller_policy=_read_json(args.controller_policy),
-                                 check_validation=_check_validation(args.check_validation),
+                                 check_validation=_check_validation(
+                                     args.check_validation,
+                                     diff_test=args.diff_test,
+                                     ref_oracle=args.ref_oracle,
+                                     diff_fuzz=args.differential_fuzzing,
+                                     diff_early_stop=args.differential_early_stop,
+                                 ),
                                  timeout=args.timeout, allow_execution=args.allow_execution)
         elif args.command in {"review-status", "review-stop"}:
             from .execution_server import execution_review_status, stop_execution_review

@@ -146,13 +146,20 @@ def ranked_size(size):
     return value if type(value) is int else size.get("total_tokens", size.get("tokens"))
 
 
-def replaces(previous, size, phase, attempt=None, performance=None, worse=False):
+def replaces(previous, size, phase, attempt=None, performance=None, worse=False, *, diff_cleared=None, diff_ratchet_passed=None):
     """Whether a behavior-accepted candidate of ``size``, made in ``phase``, takes the place of the
     remembered one ``previous`` (None: there is none yet).
 
     The smaller one stays (by ranked_size), except that a behavior-accepted optimization
     replaces what was remembered: a later failed optimization then returns to the last
     accepted candidate, keeping what the earlier one improved.
+
+    ``diff_cleared`` and ``diff_ratchet_passed`` track Post-Author Differential Testing progress when differential testing is
+    available (``diff_cleared=True`` once converged/budget_exhausted with zero open counterexamples;
+    ``False`` while unchallenged or open; ``None`` when differential testing is not enabled). Clearance comes first,
+    followed by strictly higher ``diff_ratchet_passed``, before performance and raw token size so a
+    slightly larger differential-repaired candidate (even partial progress like 6/7 vs 0/7) is never rolled
+    back to an unchallenged smaller ``C0``.
 
     ``performance`` is the candidate's class in a job that holds candidates to the original's
     performance (performance_evidence.remembered; None in any other job, which then decides as it
@@ -172,6 +179,12 @@ def replaces(previous, size, phase, attempt=None, performance=None, worse=False)
         return True
     if previous["attempt"] == attempt:
         return False
+    if diff_cleared is not None and bool(diff_cleared) != bool(previous.get("diff_cleared")):
+        return bool(diff_cleared)
+    if diff_ratchet_passed is not None:
+        prev_passed = previous.get("diff_ratchet_passed", 0)
+        if int(diff_ratchet_passed) != int(prev_passed):
+            return int(diff_ratchet_passed) > int(prev_passed)
     if performance is not None and (performance == "passed") != (previous.get("performance") == "passed"):
         return performance == "passed"
     if worse and phase == "task_optimization":

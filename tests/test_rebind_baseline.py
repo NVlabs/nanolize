@@ -938,6 +938,7 @@ NO_END = {
         {"not_run", "control_passed"},
     "a key of the leaf test policy, of a check or of the environment":
         {"budget_seconds", "light_seconds", "max_workers", "runner_workers", "designer_seconds", "extension_knockout",
+         "differential_testing", "differential_fuzzing", "differential_early_stop", "differential_codegraph_alignment",
          "env_allowlist", "nanolize_knockout_progress", "nanolize_knockout_structure"},
     "a field of a pair or of a validity record, a kind of kill, of file or of place, a way the index was used":
         {"built_product_withheld", "functions_from", "knockout_places", "nothing_to_knock_out", "partly_knocked_out",

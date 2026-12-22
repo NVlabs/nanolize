@@ -50,7 +50,7 @@ class ToolTests(unittest.TestCase):
     def test_no_job_tool_prepares_measures_or_tries_a_task(self):
         registered = [spec.name for spec in job_tools.tools()]
         # The tools of a job that is held to the video it renders are counted apart: they are that job's alone.
-        self.assertEqual(len([name for name in registered if name not in run_flow.PRODUCT_TOOLS]), 40)
+        self.assertEqual(len([name for name in registered if name not in run_flow.PRODUCT_TOOLS]), 41)
         for name in TASK_TOOLS:
             self.assertNotIn(name, registered)
             self.assertIsNone(job_tools.lookup(name))

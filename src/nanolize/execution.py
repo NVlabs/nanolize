@@ -349,12 +349,26 @@ class ScopeFailures(JobHeld):
       says nothing check by check: it attributes no check, the ``checks`` that newly fail in it
       stay their authors' to make pass, and no comparison sets one of them aside."""
 
-    def __init__(self, findings, checks, capabilities=None, files=0, unread=0):
+    def __init__(self, findings, checks, capabilities=None, files=0, unread=0, *, all_criteria_lost=False,
+                 missing_build_count=0):
         from .scope_baseline import LIMIT, RECORD
         correct = ("Either cancel this job and start one with a corrected selection (keep the capability, declare the "
                    "dependency, move the file to a kept capability or carry it), or resume this one (nanolize "
                    "job-resume): it goes on with what it found. ")
-        if files or unread:
+        if all_criteria_lost:
+            build_note = (f" ({missing_build_count} referenced build descriptions were omitted from the reduced tree)"
+                          if missing_build_count else "")
+            self.public_text = (
+                f"The scope baseline left 0 surviving behavior checks in the reduced tree ({findings} new scope "
+                f"failures across {checks} checks of kept capabilities fail on the original once what the selection "
+                "removes is taken out"
+                + (", for what belongs to " + capabilities if capabilities else "")
+                + ")" + build_note + ". This job called no author since. The job's "
+                + RECORD + " names each check and any omitted build descriptions or missing modules. " + correct
+                + "A check that a candidate then fails only as the scope baseline shows it failing is never sent to an "
+                "author, and a delivery carries it as a gap; one that a candidate fails in another way stays its "
+                "author's to make pass.")
+        elif files or unread:
             held = " and ".join(part for part in (
                 f"{files} kept files that still import removed code where they are imported, so that none can be "
                 "imported there" if files else "",
@@ -2621,6 +2635,7 @@ class ExecutionController:
             # The key of a product job, and of no other: the normalized block, which every tool of such a job
             # reads here (product_contract.enabled).
             self._config[product_contract.FIELD] = copy.deepcopy(self._plan["manifest"][product_contract.FIELD])
+        from . import differential_testing as _diff_testing
         from .leaf_test_validity import JOB_KNOCKOUT_SCOPE, sized_budget, upstream_base, validate_policy
         # No test is designed for a product job and nothing is knocked out: its policy is off, also where the
         # caller's interface asks for the default policy (leaf_test_validity.requested_policy).
@@ -2635,9 +2650,23 @@ class ExecutionController:
         if policy is not None and wide and "max_workers" not in check_validation:  # what its owner left unset
             policy["max_workers"] = WIDENED["max_workers"]
         if policy is not None:
+            if strategy_config["name"] == "fixed" and _diff_testing.diff_test_config(policy).get("enabled"):
+                raise ValueError(
+                    "check_validation.differential_testing requires strategy controller: "
+                    "a fixed job runs no controller tools"
+                )
             if "knockout_scope" not in check_validation:
                 # A job knocks each leaf out against the checks that declare it, unless its owner asks for every pair.
                 policy["knockout_scope"] = JOB_KNOCKOUT_SCOPE
+            if (
+                "differential_testing" not in check_validation
+                and strategy_config["name"] not in ("fixed", "product")
+                and pairs.role(self._config) != "draft"
+                and _diff_testing.diff_test_config(policy).get("enabled")
+            ):
+                # Materialize differential_testing ONLY when an explicit top-level differential_* opt-in
+                # switch was enabled; unconfigured main jobs stay 100% off by default.
+                policy["differential_testing"] = {"enabled": True}
             sized = sized_budget(self._plan, self._config["job_timeout"])
             if "budget_seconds" not in check_validation:
                 # The freeze steps' time follows the size of what they freeze when the owner names none.
@@ -5414,8 +5443,11 @@ def _repair_decision(config, plan, report, candidate_passed, installation, attem
     restore = bool(remembered) and (
         progress["phase"] == "task_optimization" and (not accepted or bool(slowed))
         or progress["phase"] == "performance_repair" and not accepted)
+    inconclusive = any(gap["reason"] == "verification_timed_out" for gap in classified["unverified_checks"])
+    from .repair_policy import is_scope_baseline_no_criterion
+    scope_wiped = (not accepted) and is_scope_baseline_no_criterion(plan, report, classified)
     action = ("restore" if restore else "behavior_repair" if classified["repairable"]
-              else "delivery_repair" if policy == "bounded" and delivery_failure
+              else "delivery_repair" if policy == "bounded" and delivery_failure and not scope_wiped
               else "performance_repair" if slower and not other_failure and not spent else None)
     # Why a new author call cannot start; a restore calls no author.
     blocked = None if unsafe or action in {None, "restore"} else (
@@ -5428,14 +5460,15 @@ def _repair_decision(config, plan, report, candidate_passed, installation, attem
                                            else tokens_left)
         else "time_exhausted" if not (_author_time_left(config) if time_left is None else time_left) else None)
     retry = action is not None and blocked is None and not unsafe
-    inconclusive = any(gap["reason"] == "verification_timed_out" for gap in classified["unverified_checks"])
     reason = ("frozen_evidence_changed" if unsafe else "restoring_accepted_candidate" if retry and restore
               else "retrying_performance" if retry and action == "performance_repair"
               else "retrying_failed_checks" if retry and classified["repairable"]
               else "retrying_delivery_checks" if retry else blocked
-              or ("nonbehavior_delivery_failure" if other_failure
+              or ("scope_baseline_no_criterion" if scope_wiped
+                  else "nonbehavior_delivery_failure" if other_failure
                   else "performance_repair_limit_reached" if spent  # slower, no repair left and nothing else to try
-                  else "inconclusive_checks" if inconclusive else "no_executed_failures"))
+                  else "inconclusive_checks" if inconclusive
+                  else "no_executed_failures"))
     best, restoring = progress.get("best"), progress["phase"] in {"restore", "restore_best"}
     if unsafe:
         # Nothing this evidence observed counts: the saved accepted candidate, unless it is the one restored
@@ -5940,6 +5973,31 @@ def _unresolved_failures(plan, report):
             cases = original.get("case_status")
             tests, lost = [], (sum(value == "passed" for value in cases.values()) if isinstance(cases, dict)
                                else passed_tests(original) or 0)
+        elif failed.get("build") == "failed":
+            cases = original.get("case_status")
+            failed_pkgs = set(((current.get("build") or {}).get("packages") or ()) if isinstance(current.get("build"), dict) else ())
+            if isinstance(cases, dict) and isinstance(now, dict) and now:
+                # Multi-package run where some packages executed tests while others failed to build:
+                # keep genuine executed case regressions, exclude unbuilt packages' unexecuted cases.
+                tests = [
+                    {"id": case, "problem": now.get(case, "absent")}
+                    for case, value in cases.items()
+                    if value == "passed"
+                    and now.get(case) != "passed"
+                    and (case in now or (failed_pkgs and case.split("::", 1)[0] not in failed_pkgs))
+                ]
+                unbuilt_lost = sum(
+                    1
+                    for case, value in cases.items()
+                    if value == "passed" and case not in now and (not failed_pkgs or case.split("::", 1)[0] in failed_pkgs)
+                )
+                lost = len(tests) + unbuilt_lost
+                pkg_note = " for " + ", ".join(sorted(failed_pkgs)) if failed_pkgs else ""
+                problem = "build failed" + pkg_note + " (exit status " + str(current.get("exit_code")) + ")"
+            else:
+                tests, lost = [], (sum(value == "passed" for value in cases.values()) if isinstance(cases, dict)
+                                   else passed_tests(original) or 0)
+                problem = "build failed (exit status " + str(current.get("exit_code")) + "); no tests ran"
         elif isinstance(original.get("case_status"), dict) and isinstance(now, dict):  # else the output decides
             tests = [{"id": case, "problem": now.get(case, "absent")} for case, value in original["case_status"].items()
                      if value == "passed" and now.get(case) != "passed"]
@@ -6120,7 +6178,9 @@ _STOP_TEXT = {"repair_stalled": "Repair stopped after " + str(STALL_ROUNDS) + " 
               "inconclusive_checks": "Repair stopped with checks the candidate left inconclusive",
               "controller_stopped": "Repair stopped on the controller's advice",
               "frozen_inputs_changed": "Repair stopped because a candidate's checks changed frozen inputs, so nothing "
-                                       "they observed is evidence"}
+                                       "they observed is evidence",
+              "scope_baseline_no_criterion": "Repair stopped because all retained behavior checks failed in the scope "
+                                             "baseline, leaving no criterion to repair against"}
 
 
 def _record_stop(job_dir, progress, repair, attempt):
@@ -9155,6 +9215,143 @@ def _unconfigured_performance(config, plan, policy):
                 "test is designed and so no benchmark is written: give the manifest its knowledge "
                 "(build_agent_knowledge), or turn performance off")
     return None
+
+
+_SHIPPED_ADAPTER_TO_ROLE = {
+    "nanolize.runners.claude_role": "nanolize.runners.claude_role",
+    "nanolize.runners.claude_controller": "nanolize.runners.claude_role",
+    "nanolize.runners.claude_author": "nanolize.runners.claude_role",
+    "nanolize.runners.agy_role": "nanolize.runners.agy_role",
+    "nanolize.runners.agy_controller": "nanolize.runners.agy_role",
+    "nanolize.runners.agy_author": "nanolize.runners.agy_role",
+    "nanolize.runners.pi_role": "nanolize.runners.pi_role",
+    "nanolize.runners.pi_controller": "nanolize.runners.pi_role",
+    "nanolize.runners.pi_author": "nanolize.runners.pi_role",
+}
+
+
+def _extract_codex_reasoning_effort(argv) -> tuple[bool, str | None]:
+    """Return ``(explicit, effort_or_none)`` from a Codex CLI ``argv`` without overriding it."""
+    items = list(argv or ())
+    found_explicit = False
+    effort_val: str | None = None
+    idx = 0
+    while idx < len(items):
+        tok = str(items[idx])
+        if tok in ("-c", "--config") and idx + 1 < len(items):
+            spec = str(items[idx + 1]).strip()
+            idx += 2
+        elif tok.startswith("-c") and len(tok) > 2:
+            spec = tok[2:].strip()
+            idx += 1
+        elif tok.startswith("--config="):
+            spec = tok[len("--config="):].strip()
+            idx += 1
+        else:
+            idx += 1
+            continue
+        if "=" in spec:
+            k, raw_v = spec.split("=", 1)
+            if k.strip() == "model_reasoning_effort":
+                found_explicit = True
+                val_s = raw_v.strip()
+                if len(val_s) >= 2 and val_s[0] == val_s[-1] and val_s[0] in ('"', "'"):
+                    val_s = val_s[1:-1]
+                effort_val = val_s or None
+    return found_explicit, effort_val
+
+
+def _derive_role_runner_argv(
+    argv,
+    *,
+    explicit_role: bool = False,
+) -> tuple[list[str], str | None, str | None, bool] | None:
+    """Derive a headless role-runner ``(argv, model, reasoning_effort, is_codex_author)`` from ``argv``."""
+    from . import effort_runner, runners
+    if not argv or not isinstance(argv, (list, tuple)):
+        return None
+    raw = [str(x) for x in argv]
+    started = runners.started_module(raw)
+    mod = started.get("module") if isinstance(started, dict) else None
+    if mod in _SHIPPED_ADAPTER_TO_ROLE:
+        target_role_mod = _SHIPPED_ADAPTER_TO_ROLE[mod]
+        out = list(raw)
+        at = int(started["index"])
+        opt = out[at]
+        m_pos = opt.find("m")
+        if m_pos < 0:
+            return None
+        if opt[m_pos + 1:]:
+            out[at] = opt[: m_pos + 1] + target_role_mod
+        else:
+            if at + 1 >= len(out):
+                return None
+            out[at + 1] = target_role_mod
+        has_res = any("{result_path}" in part for part in out)
+        has_sch = any("{schema_path}" in part for part in out)
+        if not has_res and not has_sch:
+            out.extend(["{result_path}", "{schema_path}"])
+        elif not (has_res and has_sch) and not explicit_role:
+            return None
+        return out, None, None, False
+    if Path(raw[0]).name == "codex":
+        model = _runner_model(raw)
+        has_eff, eff = _extract_codex_reasoning_effort(raw)
+        has_res = any("{result_path}" in part for part in raw)
+        has_sch = any("{schema_path}" in part for part in raw)
+        if explicit_role or (has_res and has_sch):
+            # Explicit check_validation.runner_argv or role/controller Codex argv: preserve exact flags verbatim.
+            return list(raw), (model or None), eff, False
+        seed: dict = {}
+        if model is not None:
+            seed["model"] = model
+        if has_eff:
+            seed["reasoning_effort"] = eff
+        else:
+            inherited = effort_runner.with_owner_defaults({"model": model} if model is not None else {})
+            if model is None and inherited.get("model"):
+                seed["model"] = inherited["model"]
+            if inherited.get("reasoning_effort"):
+                seed["reasoning_effort"] = inherited["reasoning_effort"]
+        built = effort_runner.default_runner(seed)
+        return built, (seed.get("model") or None), (seed.get("reasoning_effort") or None), True
+    if explicit_role or (any("{result_path}" in p for p in raw) and any("{schema_path}" in p for p in raw)):
+        return list(raw), None, None, False
+    return None
+
+
+def _challenger_runner_config(config, policy=None):
+    """Build normalized role-runner config inheriting check_validation -> host/author -> controller runner."""
+    from . import effort_runner
+    pol = policy if isinstance(policy, dict) else ((config or {}).get("check_validation") or {})
+    strat = (config or {}).get("strategy")
+    strat_argv = strat.get("runner_argv") if isinstance(strat, dict) else None
+    candidates = [
+        (pol.get("runner_argv"), True),
+        ((config or {}).get("runner_argv"), False),
+        (strat_argv, False),
+    ]
+    for cand_argv, is_explicit in candidates:
+        if not cand_argv:
+            continue
+        derived = _derive_role_runner_argv(cand_argv, explicit_role=is_explicit)
+        if derived is None:
+            continue
+        d_argv, d_model, d_effort, _ = derived
+        try:
+            return effort_runner.normalize_runner_config({
+                "runner_argv": d_argv,
+                **({"model": d_model} if d_model is not None else {}),
+                **({"reasoning_effort": d_effort} if d_effort is not None else {}),
+            })
+        except ValueError:
+            continue
+    return None
+
+
+def _supports_default_challenger(policy, config):
+    """Whether the job has or can derive a valid independent role runner (Codex or shipped role adapter)."""
+    return _challenger_runner_config(config, policy) is not None
 
 
 def _leaf_runner(config, job_dir):

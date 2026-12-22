@@ -39,9 +39,10 @@ from .. import original_overlap, records, reviewer_report, rewrite
 from .. import rewrite_stages as stages
 from . import Refused, context, layering, ledger, operation_id, parallel_mode, read_state, tool
 from .authoring import (CANDIDATE_ID, DISCARD, PASSAGES, REASON, REQUEST, SCOPE, _drafts, _reason, authorable, clashes,
-                        copy_parts, keep_drafts, left, listed, merge_mappings, merged_files, number, parts_plan, refund,
-                        remove_deleted, request, request_feedback, reseal, reviewed, role_mode, save, saved,
-                        scope_capabilities, seal_frozen, spend, uncounted, unchanged_worktree)
+                        copy_parts, is_pure_differential_repair, keep_drafts, left, listed, merge_mappings,
+                        merged_files, number, parts_plan, refund, remove_deleted, request, request_feedback,
+                        require_scope_criteria, reseal, reviewed, role_mode, save, saved, scope_capabilities,
+                        seal_frozen, spend, uncounted, unchanged_worktree)
 
 ROOT = "implementation-workspaces"
 ID = re.compile(r"workspace-[0-9a-f]{12}\Z")
@@ -298,6 +299,7 @@ def run_workspace_agents(ctx, requests, max_parallel=None):
     if max_parallel is not None and max_parallel > allowed:
         raise Refused("The owner allows " + str(allowed) + " author call" + ("" if allowed == 1 else "s") + " at a time")
     asked = [_asked(ctx, item) for item in requests]
+    require_scope_criteria(ctx, [item["role"] for item in asked])
     for value, directory, item in zip(ids, directories, asked):
         if item["role"] == "reviewer" and stages.unreadable_drafts(directory / "authoring"):
             # A reviewer's drafts are copied before it starts, so that what it changes can be discarded (_author).
@@ -318,21 +320,30 @@ def run_workspace_agents(ctx, requests, max_parallel=None):
     # gets the contract in force (a change of contract since its last call included), and what was
     # installed is sealed with the charge.
     modes = [role_mode(ctx, item["role"]) for item in asked]
-    spend(config, progress, [item["role"] for item in asked], modes)
+    diff_flags = [is_pure_differential_repair(ctx, item["role"]) for item in asked]
+    spend(config, progress, [item["role"] for item in asked], modes, differential_repairs=sum(diff_flags))
     plan = ctx.read("plan.json")
+    if any(diff_flags):
+        from .. import differential_testing
+        differential_testing.seal_discovery_after_repair_start(ctx.job_dir, config, plan)
     for value, directory in zip(ids, directories):
         progress.setdefault(INPUTS, {})[value] = _install(ctx, directory, plan)
     reseal(ctx, progress)
     for directory, item in zip(directories, feedback):
         ex._save(directory / "authoring" / rewrite.CONTROL / "feedback.json", item)
-    result = _batch(ctx, [(value, directory, mode, item["instructions"], item["role"])
-                          for value, directory, mode, item in zip(ids, directories, modes, asked)],
+    result = _batch(ctx, [(value, directory, mode, item["instructions"], item["role"], is_diff)
+                          for value, directory, mode, item, is_diff in zip(ids, directories, modes, asked, diff_flags)],
                     min(max_parallel or allowed, len(requests)))
-    given_back = [(item["role"], mode) for item, mode, call in zip(asked, modes, result["calls"])
+    given_back = [(item["role"], mode, is_diff) for item, mode, is_diff, call in zip(asked, modes, diff_flags, result["calls"])
                   if call.get("time_limited") or call.get("unavailable")]
     if given_back:
         progress = ex._progress(config)
-        refund(progress, [role for role, _ in given_back], [mode for _, mode in given_back])
+        refund(
+            progress,
+            [role for role, _, _ in given_back],
+            [mode for _, mode, _ in given_back],
+            differential_repairs=sum(1 for _, _, is_diff in given_back if is_diff),
+        )
         reseal(ctx, progress)
         ctx.settled = result  # a batch that stops its job below keeps on its line which calls were given back
     refused = next((call["problem"] for call in result["calls"] if call.get("unavailable")), None)
@@ -369,7 +380,7 @@ def _previous(calls):
             "status": call.get("status"), "author_called": True}
 
 
-def _author(config, deadline, save, workspace_id, directory, mode, instruction, role=None):
+def _author(config, deadline, save, workspace_id, directory, mode, instruction, role=None, differential_repair=False):
     """One author call in one workspace; any problem with its output is this call's result, never
     the job's. Its receipt is saved as soon as it returns, so a stop during a later call of the
     batch still leaves every finished call on record. A reviewer (``role``) changes no generated
@@ -425,7 +436,8 @@ def _author(config, deadline, save, workspace_id, directory, mode, instruction, 
     # The fields of run_agent's result beside the workspace's own: the outcome, a call given back to the
     # owner's limits (counted false) and a rejection's reason code (and codes, as run_agent names them).
     call = {"workspace_id": workspace_id, "status": status, "outcome": status, "exit_code": exit_code, "mode": mode,
-            **({"role": role} if role else {}), **({"time_limited": True} if limited else {}),
+            **({"role": role} if role else {}), **({"differential_repair": True} if differential_repair else {}),
+            **({"time_limited": True} if limited else {}),
             **({"unavailable": True} if unavailable else {}),
             **({"counted": False} if limited or unavailable else {}),
             **({"reason": code or "rejected", "codes": [code or "rejected"]} if status == "rejected" else {}),
@@ -762,7 +774,9 @@ def run_parallel_agents(ctx, requests, group, reason, base=None, discard_drafts=
     # counter and no repair round. A group that starts from another candidate than the job's current one is
     # judged by that candidate's evidence, not by the current one's (role_mode's base).
     mode = role_mode(ctx, role, base)
-    spend(config, deepcopy(ex._progress(config)), [role], [mode])  # what the owner's limits refuse, before anything is made
+    require_scope_criteria(ctx, [role], base=base)
+    is_diff_rep = is_pure_differential_repair(ctx, role, base)
+    spend(config, deepcopy(ex._progress(config)), [role], [mode], differential_repairs=int(is_diff_rep))  # what the owner's limits refuse, before anything is made
     # How many of the group's authors run at once: the settings' max_agents, one a request at most, and in a
     # product job no more than the renders the memory holds (product_steps.authors_at_once: each author renders
     # the product itself, and all of them in this process's memory). ``narrowed``: what memory said where it
@@ -788,11 +802,18 @@ def run_parallel_agents(ctx, requests, group, reason, base=None, discard_drafts=
     # One author call of the owner's limits for the group (and a repair group's one repair round), charged and sealed
     # before any author starts, as for any author call; every session's tokens count as it reports them.
     progress = ex._progress(config)
-    spend(config, progress, [role], [mode])
+    spend(config, progress, [role], [mode], differential_repairs=int(is_diff_rep))
+    if is_diff_rep:
+        from .. import differential_testing
+        try:
+            _pl_seal = ctx.read("plan.json")
+        except (OSError, ValueError):
+            _pl_seal = None
+        differential_testing.seal_discovery_after_repair_start(ctx.job_dir, config, _pl_seal)
     reseal(ctx, progress)
     for directory, item in zip(directories, feedback):
         ex._save(directory / "authoring" / rewrite.CONTROL / "feedback.json", item)
-    batch = _batch(ctx, [(identity, directory, mode, item["instructions"], role)
+    batch = _batch(ctx, [(identity, directory, mode, item["instructions"], role, is_diff_rep)
                          for identity, directory, item in zip(ids, directories, asked)], width,
                    message="A parallel group (" + group + ") of " + str(len(asked)) + " author sessions in "
                            "implementation workspaces, " + str(width) + " at a time."
@@ -804,12 +825,13 @@ def run_parallel_agents(ctx, requests, group, reason, base=None, discard_drafts=
     given_back = all(call.get("time_limited") or call.get("unavailable") for call in calls)
     if given_back:
         progress = ex._progress(config)
-        refund(progress, [role], [mode])
+        refund(progress, [role], [mode], differential_repairs=int(is_diff_rep))
         reseal(ctx, progress)
     entries = [{"request": index, **({"scope": item["scope"]} if "scope" in item else {}),
                 **{key: value for key, value in call.items() if key != "counted"}, "candidate_id": None}
                for index, (item, call) in enumerate(zip(asked, calls), 1)]
     result = {"outcome": batch["outcome"], "group": group, "base": base, "role": role, "mode": mode,
+              **({"differential_repair": True} if is_diff_rep else {}),
               **({"counted": False} if given_back else {}), "requests": entries,
               # Where memory made the group narrower than its settings: how many ran at once, and the numbers.
               **({"memory": {"at_once": width, **narrowed}} if narrowed else {})}

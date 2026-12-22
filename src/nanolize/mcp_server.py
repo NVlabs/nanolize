@@ -1425,7 +1425,11 @@ def start_execution_review(
     freeze and compared case by case on every candidate. check_validation {"scenarios": "all"}
     also asks for them for every selected leaf that has its valid tests (one more designer
     session each), {"scenarios": false} offers none; the default offers them in the designer
-    sessions that run anyway.
+    sessions that run anyway. Post-author white-box differential testing
+    (check_validation.differential_testing) is off by default and opt-in via
+    {"differential_testing": true} on controller jobs; {"differential_fuzzing": true}
+    (or check_validation.differential_testing.differential_fuzzing) enables time-bounded
+    seeded property sweeps under ref_oracle.
     check_notes in the receipt, when present, names the retained checks of the default selection
     whose commands name a file that other tools run or obey (a CI workflow, an agent's settings):
     no candidate holds such a file, so a check that reads one fails on every candidate; add the

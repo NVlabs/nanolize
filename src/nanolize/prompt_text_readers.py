@@ -196,6 +196,7 @@ READERS = {
         # check_trial.py run returns them as limitations of the trial's record (mcp_server
         # capture_capability_baseline, trial)
         "run:limitations": "host note",
+        "scope_blockers:detail": "status",  # the detail of a pre-authoring scope blocker finding: what was found
     },
     "check_worker.py": {
         "_serve_one": "code",  # the program that runs one request on the node
@@ -1938,6 +1939,10 @@ READERS = {
         "_unfit": "people",  # what nanolize prompts check prints, and the stop of a job at its start, of a call an entry does not fit
         "problems": "people",  # what nanolize prompts check prints
     },
+    "public_entrypoints.py": {
+        # diagnostic warning of check_manifest_contract_declarations on a manifest's unparsed interface entries
+        "check_manifest_contract_declarations": "status",
+    },
     "public_preview.py": {
         "_run_worker": "code",  # a header of an HTTP answer
     },
@@ -2059,7 +2064,7 @@ READERS = {
         # runners/agy_author.py _call and runners/agy_controller.py _call put it before the prompt the session reads
         "OFFLINE": "author,controller,review_chat prompt part",
         # runners/_agy_session.py prepare_home writes the locked-down runner agent file every agy session loads
-        "prepare_home": "author,controller,review_chat,test_designer,test_reviewer,examiner,solver,judge prompt part",
+        "prepare_home": "author,controller,review_chat,test_challenger,test_designer,test_reviewer,examiner,solver,judge prompt part",
         "programs": "error",  # a line on the adapter's standard error, kept in the harness's log of the call
     },
     "runners/agy_author.py": {
@@ -2092,7 +2097,7 @@ READERS = {
     "runners/agy_role.py": {
         # runners/agy_role.py _call appends it to the prompt from stdin; the adapter serves the roles that answer
         # with one JSON object
-        "_call": "test_designer,test_reviewer,examiner,solver,judge prompt part",
+        "_call": "test_challenger,test_designer,test_reviewer,examiner,solver,judge prompt part",
         # the message of the adapter's error event for the harness (_agy_session.failed)
         "_call|Antigravity session did not write": "status",
         "main": "people",  # the program description in the adapter's command-line help
@@ -2132,7 +2137,7 @@ READERS = {
     "runners/claude_role.py": {
         # runners/claude_role.py _call appends it to the prompt from stdin; the adapter serves the roles that answer
         # with one JSON object
-        "_call": "test_designer,test_reviewer,examiner,solver,judge prompt part",
+        "_call": "test_challenger,test_designer,test_reviewer,examiner,solver,judge prompt part",
         # the message of the adapter's error event for the harness (_claude_session.failed)
         "_call|Claude session did not write": "status",
         "main": "people",  # the program name in the adapter's command-line help
@@ -2156,7 +2161,7 @@ READERS = {
     "runners/pi_role.py": {
         # runners/pi_role.py _call appends it to the prompt from stdin; the adapter serves the roles that answer
         # with one JSON object
-        "_call": "test_designer,test_reviewer,examiner,solver,judge prompt part",
+        "_call": "test_challenger,test_designer,test_reviewer,examiner,solver,judge prompt part",
         # the message of the adapter's error event for the harness (_pi_session.failed)
         "_call|Pi session did not write": "status",
         "main": "people",  # the program name in the adapter's command-line help
@@ -2368,6 +2373,30 @@ READERS = {
         # keeps them), and of the save of a group's change: the candidate's record keeps it
         "_passages:reason": "status",
         "_layer": "status",
+    },
+    "differential_testing.py": {
+        "_COVERAGE_SITECUSTOMIZE": "code",  # sitecustomize hook script written for per-check Python line hit collection
+        "_extract_nonleaking_candidate_exception": "code",  # Python traceback chain separator matched when parsing JUnit XML
+        "_signature_is_narrowed": "status",  # internal surface-diff diagnostic note, never shown raw to authors
+        "_embed_frozen_twin_snapshot": "code",  # Verifier-sealed frozen snapshot loader injected into private test files
+        "build_challenger_payload": "test_challenger prompt part",  # rules passed to differential test generator session
+        "_CATEGORY_GUIDANCE": "author feedback",  # abstract remediation guidance in sanitized repair feedback
+        "author_feedback": "author feedback",  # unresolved-counterexample prefix in sanitized repair feedback
+        "run_differential_round._record_policy_downgrade|Differential fuzzing triggered": "status",  # owner/job event notice when provider policy auto-disables fuzzing
+        "delivery_summary": "status",  # delivery audit limitation statement for owners/reports
+    },
+    "differential_adapters.py": {
+        "_NODE_BATCH_REPORTER_SOURCE": "code",  # Node custom test reporter emitting per-file JSON verdicts in batch runs
+        "_prepare_rust_harness": "code",  # temporary Cargo.toml manifest written for isolated Rust public-API probes
+    },
+    "ref_oracle_runtime.py": {
+        "*": "code",  # standalone Python reference execution oracle module written into Verifier and generator sandboxes
+    },
+    "ref_oracle_multilang.py": {
+        "*": "code",  # standalone Node/TS, Go, Rust, and C/C++ reference execution oracle runtimes and compilers
+    },
+    "differential_codegraph.py": {
+        "*": "code",  # verifier-only retained-source codegraph SQLite alignment and call-cone slicer
     },
     "test_environment.py": {
         # test_environment.py _next_step: next_step of what the propose_test_environment tool returns (mcp_server.py)

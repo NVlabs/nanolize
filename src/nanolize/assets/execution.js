@@ -98,6 +98,7 @@
     time_exhausted: "Repair stopped with too little job time left for another author call; the candidate with the fewest failures is delivered with them listed.",
     token_limit_reached: "Repair stopped at the owner's token limit; the candidate with the fewest failures is delivered with them listed.",
     inconclusive_checks: "Repair stopped with checks the candidate left inconclusive; the candidate with the fewest failures is delivered with them listed.",
+    scope_baseline_no_criterion: "Repair stopped because all retained behavior checks failed in the scope baseline; the candidate is delivered with the scope gaps listed.",
     nonbehavior_delivery_failure: "Behavior repair stopped; other delivery requirements remain unresolved.",
     no_executed_failures: "No completed failing behavior checks remain. Unverified checks are not counted as passed.",
     retrying_failed_checks: "Repairing failed capabilities before rerunning all retained checks.",

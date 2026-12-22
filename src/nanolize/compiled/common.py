@@ -58,12 +58,38 @@ _LINK = re.compile(r"^(?:.*?:\s)??(?:(?P<file>[^\s:()][^:()\n]*):(?:(?P<line>\d+
                    r"duplicate symbol|cannot find)\s.*)$")
 
 
-def limited(argv, processes=PROCESS_LIMIT):
+def _account_tasks():
+    """The account's existing threads/processes as ``/proc`` counts them toward ``RLIMIT_NPROC`` (0 elsewhere)."""
+    if not hasattr(os, "getuid"):
+        return 0
+    own, account = os.getuid(), 0
+    try:
+        names = [name for name in os.listdir("/proc") if name.isdigit()]
+    except OSError:
+        return 0
+    for name in names:
+        try:
+            if os.stat("/proc/" + name).st_uid != own:
+                continue
+            with open("/proc/" + name + "/stat", "rb") as stream:
+                account += int(stream.read().rpartition(b")")[2].split()[17])
+        except (OSError, ValueError, IndexError):
+            continue
+    return account
+
+
+def _default_process_limit():
+    """Default ``RLIMIT_NPROC`` cap accounting for shared-UID container hosts and existing account threads."""
+    return max(32768, _account_tasks() + PROCESS_LIMIT)
+
+
+def limited(argv, processes=None):
     """``argv`` as it is started: behind a shell line that first sets the limit of processes. Where there is no
     such shell (no POSIX system), ``argv`` itself."""
     if os.name != "posix" or not os.path.exists("/bin/sh"):
         return list(argv)
-    return ["/bin/sh", "-c", _LIMIT % (processes, processes, processes), "nanolize-compiled", *argv]
+    eff = _default_process_limit() if processes is None else int(processes)
+    return ["/bin/sh", "-c", _LIMIT % (eff, eff, eff), "nanolize-compiled", *argv]
 
 
 def execute(argv, *, cwd=None, env=None, timeout=None):
@@ -145,7 +171,7 @@ def _end(process):
     Only a process that started a session of its own is beyond this (a system without a table of processes
     ends the group alone)."""
     if os.name == "posix":
-        if process.returncode is None:  # still there, running or ended: its number is its session's
+        if process.returncode is None and getattr(process, "pid", 0) > 1:  # still there, running or ended: its number is its session's
             with contextlib.suppress(OSError):
                 os.killpg(process.pid, signal.SIGKILL)
         for _ in range(SWEEPS):
@@ -192,6 +218,8 @@ def _kill(pid, leader):
     """End the process ``pid`` of the session ``leader``. Where the system gives a handle on a process, the
     signal goes to the process that was looked at and no other (a number can be another process's a moment
     later)."""
+    if not isinstance(pid, int) or isinstance(pid, bool) or pid <= 1:
+        return
     opened = getattr(os, "pidfd_open", None)
     send = getattr(signal, "pidfd_send_signal", None)
     with contextlib.suppress(OSError):

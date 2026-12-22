@@ -344,7 +344,8 @@ class OrdinaryJobTests(unittest.TestCase):
             "owner_delivery_checks_not_passed", "installation_not_passed", "unstable_observations",
             "candidate_preparation_not_passed", "carried_joins_broken", "original_coverage_incomplete",
             "behavior_obligations_incomplete", "original_checks_not_verified", "performance_not_preserved",
-            "performance_not_measured", "code_size_not_measured", "unresolved_unknowns", "candidate_not_selected"))
+            "performance_not_measured", "differential_counterexamples_unresolved",
+            "code_size_not_measured", "unresolved_unknowns", "candidate_not_selected"))
         # A product job's report lists its own two first, then the four of that list that are of no check.
         self.assertEqual(acceptance.PRODUCT_GAPS, (DIFFERS, MISSING, UNSTABLE, "code_size_not_measured",
                                                    "unresolved_unknowns", "candidate_not_selected"))

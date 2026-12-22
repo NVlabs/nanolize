@@ -57,9 +57,10 @@ class RegistryTests(unittest.TestCase):
         # And the steps that only a product job has (its manifest declares a product: job_tools.product_steps and
         # the tools of its freeze and comparison), which no other job is offered.
         switched = [spec.name for spec in job_tools.tools() if spec.available is not None and spec.name != "probe"]
-        product = [name for name in switched if name != "compare_performance"]
-        self.assertEqual(len(self.before), 40 + len(product))
-        self.assertEqual(switched[0], "compare_performance")
+        product = [name for name in switched if name not in {"compare_performance", "challenge_candidate"}]
+        self.assertEqual(len(self.before), 41 + len(product))
+        self.assertEqual([name for name in switched if name not in product],
+                         ["compare_performance", "challenge_candidate"])
         self.assertIn("start_from_original", product)
         for name in product:
             spec = job_tools.lookup(name)

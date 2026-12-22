@@ -31,6 +31,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 import copy
 
+from .. import differential_testing
 from .. import execution as ex
 from .. import performance, performance_commands, performance_evidence, records
 from .. import rewrite_stages as stages
@@ -735,3 +736,762 @@ def observe_performance(ctx):
 def observe_benchmark(ctx, check_names):
     result, seconds = _run(ctx, check_names, "benchmark checks", "Timing owner-authorized checks.")
     return {**result, "seconds": seconds, "limitations": list(TIMING_LIMITS)}
+
+
+_RUNTIME_CMD_RE = None
+
+
+def _strip_shell_heredocs(cmd: str) -> str:
+    """Remove shell heredoc bodies (``<<EOF ... EOF``, ``<<'PY' ... PY``) while keeping command headers."""
+    import re
+
+    heredoc_re = re.compile(r"<<(-?)\s*(?:'([^']+)'|\"([^\"]+)\"|\\?([A-Za-z0-9_.-]+))")
+    kept: list[str] = []
+    pending: list[tuple[str, bool]] = []
+    for line in cmd.splitlines():
+        if pending:
+            delim, strip_tabs = pending[0]
+            candidate = line.lstrip("\t") if strip_tabs else line
+            if candidate == delim:
+                pending.pop(0)
+            continue
+        kept.append(line)
+        for m in heredoc_re.finditer(line):
+            strip_tabs = m.group(1) == "-"
+            delim = m.group(2) or m.group(3) or m.group(4) or ""
+            if delim:
+                pending.append((delim, strip_tabs))
+    return "\n".join(kept)
+
+
+def _command_invokes_runtime(cmd: str, *, extra_runtime_basename: str = "", _depth: int = 0) -> bool:
+    """Return True iff ``cmd`` actually invokes a target runtime binary in an executable position.
+
+    Strips shell heredoc bodies first and checks only command-position executables (after
+    separators, control keywords, env assignments, redirections, and wrappers like ``env``,
+    ``timeout``, ``time``, ``bash -lc``) so ``ls /venv/bin/python``, ``which python``, or
+    heredoc file writes containing ``import pytest`` never false-count as runtime execution.
+    """
+    from pathlib import Path
+    import re
+    import shlex
+
+    if not isinstance(cmd, str) or not cmd.strip() or _depth > 4:
+        return False
+
+    shell_names = {"bash", "sh", "zsh", "dash", "ksh"}
+    # First unwrap an outer `bash -lc <script>` / `sh -c <script>` BEFORE stripping heredocs so
+    # heredoc lines inside the quoted script never strip the outer shell wrapper's closing quote.
+    try:
+        raw_parts = shlex.split(cmd, posix=True)
+    except ValueError:
+        raw_parts = []
+    if len(raw_parts) >= 3 and Path(raw_parts[0]).name.lower() in shell_names:
+        j = 1
+        while j < len(raw_parts) and raw_parts[j].startswith("-"):
+            if "c" in raw_parts[j][1:] and j + 1 < len(raw_parts):
+                return _command_invokes_runtime(
+                    raw_parts[j + 1],
+                    extra_runtime_basename=extra_runtime_basename,
+                    _depth=_depth + 1,
+                )
+            j += 1
+
+    cleaned = _strip_shell_heredocs(cmd)
+    try:
+        lex = shlex.shlex(cleaned, posix=True, punctuation_chars="();<>|&\n")
+        lex.whitespace = " \t\r"
+        lex.whitespace_split = True
+        tokens = list(lex)
+    except ValueError:
+        tokens = re.findall(r"&&|\|\||[;|&()\n]|[^\s;|&()\n]+", cleaned)
+
+    py_re = re.compile(r"^(?:python\d*(?:\.\d+)?|pypy\d*|pytest)(?:\.exe)?$", re.I)
+    direct_rts = {"cargo", "rustc", "node", "npm", "pnpm", "yarn", "tsx", "g++", "clang++", "c++"}
+    if extra_runtime_basename:
+        direct_rts.add(extra_runtime_basename.lower())
+    go_subcmds = {"test", "run", "build", "vet"}
+    separators = {";", "&&", "||", "|", "&", "(", ")", "\n"}
+    ctrl_keywords = {"do", "then", "else", "elif", "{", "!"}
+    env_assign_re = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
+    redir_re = re.compile(r"^(?:\d*)(?:>>?|<<-?|<>|>&|<&)")
+
+    # Split into simple command segments.
+    segments: list[list[str]] = []
+    cur: list[str] = []
+    for tok in tokens:
+        if tok in separators or (not cur and tok in ctrl_keywords):
+            if cur:
+                segments.append(cur)
+                cur = []
+            continue
+        cur.append(tok)
+    if cur:
+        segments.append(cur)
+
+    var_ref_re = re.compile(r"^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))$")
+    shell_vars: dict[str, str] = {}
+
+    for seg in segments:
+        # Check nested command substitutions $(...) or `...` inside tokens first.
+        for tok in seg:
+            for sub in re.findall(r"\$\(([^()]+)\)|`([^`]+)`", tok):
+                inner = sub[0] or sub[1]
+                if inner and _command_invokes_runtime(inner, extra_runtime_basename=extra_runtime_basename, _depth=_depth + 1):
+                    return True
+
+        idx = 0
+        sn = len(seg)
+        while idx < sn:
+            tok = seg[idx]
+            if tok == "export":
+                idx += 1
+                while idx < sn and (seg[idx].startswith("-") or env_assign_re.match(seg[idx])):
+                    if env_assign_re.match(seg[idx]):
+                        vname, vval = seg[idx].split("=", 1)
+                        shell_vars[vname] = vval.strip("\"'")
+                    idx += 1
+                continue
+            if tok in ctrl_keywords:
+                idx += 1
+                continue
+            if env_assign_re.match(tok):
+                vname, vval = tok.split("=", 1)
+                shell_vars[vname] = vval.strip("\"'")
+                idx += 1
+                continue
+            if redir_re.match(tok):
+                # Skip redirection operator (and its filename argument if separate token, e.g. `> probe.py`).
+                idx += 2 if tok in (">", ">>", "<", "<<", "<<-", "1>", "2>", "&>") and idx + 1 < sn else 1
+                continue
+            m_var = var_ref_re.fullmatch(tok)
+            if m_var:
+                vname = m_var.group(1) or m_var.group(2)
+                if vname in shell_vars:
+                    tok = shell_vars[vname]
+            base = Path(tok).name.lower()
+            if base in ("env", "command", "nohup", "exec"):
+                idx += 1
+                while idx < sn and (seg[idx].startswith("-") or env_assign_re.match(seg[idx])):
+                    if base == "env" and seg[idx] in ("-u", "-C", "-S") and idx + 1 < sn:
+                        idx += 2
+                    else:
+                        idx += 1
+                continue
+            if base == "time":
+                idx += 1
+                while idx < sn and seg[idx].startswith("-"):
+                    idx += 1
+                continue
+            if base in ("timeout", "nice", "stdbuf"):
+                idx += 1
+                while idx < sn and seg[idx].startswith("-"):
+                    if seg[idx] in ("-k", "-s", "-n", "-i", "-o", "-e") and idx + 1 < sn:
+                        idx += 2
+                    else:
+                        idx += 1
+                if base == "timeout" and idx < sn:
+                    idx += 1  # skip duration argument
+                continue
+            if base in shell_names:
+                # Unwrap `bash -lc "..."` / `sh -c '...'` and recursively inspect the script.
+                j = idx + 1
+                while j < sn and seg[j].startswith("-"):
+                    if "c" in seg[j][1:] and j + 1 < sn:
+                        if _command_invokes_runtime(
+                            seg[j + 1],
+                            extra_runtime_basename=extra_runtime_basename,
+                            _depth=_depth + 1,
+                        ):
+                            return True
+                        break
+                    j += 1
+                break
+            # Found the actual executable token for this segment!
+            if py_re.fullmatch(base) or base in direct_rts:
+                return True
+            if base == "go":
+                j = idx + 1
+                while j < sn and seg[j].startswith("-"):
+                    j += 1
+                if j < sn and seg[j].lower() in go_subcmds:
+                    return True
+            break
+    return False
+
+
+def _count_challenger_commands(run_dir, *, target_runtime: str | None = None) -> tuple[int | None, int | None]:
+    """Count executed sandbox shell commands in a Challenger session's ``stdout.ndjson``.
+
+    Reuses ``session_commands._stream_commands`` and ``_adapter_commands`` so Codex sessions count
+    each ``item.completed`` once (never double-counting ``item.started``) and adapter event
+    streams are recognized accurately. Returns ``(total_commands, runtime_commands)`` or
+    ``(None, None)`` if the stream format is absent or unrecognized.
+    """
+    from pathlib import Path
+    import json
+    from .. import session_commands
+
+    ndjson = Path(run_dir) / "runner" / "stdout.ndjson"
+    if not ndjson.is_file():
+        return None, None
+    events: list[dict] = []
+    recognized_stream = False
+    try:
+        for line in ndjson.read_text(encoding="utf-8", errors="replace").splitlines():
+            line = line.strip()
+            if not line.startswith("{"):
+                continue
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(ev, dict):
+                continue
+            events.append(ev)
+            etype = ev.get("type")
+            if (
+                etype in ("item.completed", "item.started", "turn.completed", "thread.started", "nanolize.command", "assistant", "result")
+                or ev.get("event") == "step_update"
+            ):
+                recognized_stream = True
+    except OSError:
+        return None, None
+    cmds = [
+        str(cmd)
+        for cmd in list(session_commands._stream_commands(events)) + list(session_commands._adapter_commands(events))
+        if isinstance(cmd, str) and cmd.strip()
+    ]
+    if not cmds and not recognized_stream:
+        return None, None
+    rt_name = Path(target_runtime).name.lower() if isinstance(target_runtime, str) and target_runtime.strip() else ""
+    rt_count = sum(1 for c in cmds if _command_invokes_runtime(c, extra_runtime_basename=rt_name))
+    return len(cmds), rt_count
+
+
+def _detect_challenger_policy_block(run_dir, res) -> bool:
+    """Return True when a non-completed Challenger run failed due to provider safety/cybersecurity screening.
+
+    Inspects only runner error fields, stream error/failure events (excluding ``item.*`` tool outputs
+    so repository files containing security terms never false-trigger), and runner stderr/supervisor logs.
+    """
+    from pathlib import Path
+    import json
+
+    if not isinstance(res, dict) or res.get("status") == "completed":
+        return False
+    if differential_testing._is_provider_policy_block(res):
+        return True
+    runner_dir = Path(run_dir) / "runner"
+    ndjson = runner_dir / "stdout.ndjson"
+    if ndjson.is_file():
+        try:
+            for raw_line in ndjson.read_text(encoding="utf-8", errors="replace").splitlines():
+                line = raw_line.strip()
+                if not line:
+                    continue
+                if line.startswith("{"):
+                    try:
+                        ev = json.loads(line)
+                    except ValueError:
+                        if differential_testing._PROVIDER_POLICY_BLOCK_RE.search(line):
+                            return True
+                        continue
+                    if not isinstance(ev, dict):
+                        continue
+                    etype = str(ev.get("type") or "")
+                    if etype.startswith("item."):
+                        continue
+                    if (
+                        etype in ("error", "turn.failed", "response.failed")
+                        or ev.get("is_error") is True
+                        or "error" in ev
+                    ):
+                        blob = json.dumps(ev, ensure_ascii=False)
+                        if differential_testing._PROVIDER_POLICY_BLOCK_RE.search(blob):
+                            return True
+                elif differential_testing._PROVIDER_POLICY_BLOCK_RE.search(line):
+                    return True
+        except OSError:
+            pass
+    for log_name in ("stderr.log", "supervisor.log"):
+        lp = runner_dir / log_name
+        if lp.is_file():
+            try:
+                txt = lp.read_text(encoding="utf-8", errors="replace")
+                if differential_testing._PROVIDER_POLICY_BLOCK_RE.search(txt):
+                    return True
+            except OSError:
+                pass
+    return False
+
+
+def _strip_rust_cfg_test_blocks(source: str) -> str:
+    """Remove inline Rust ``#[cfg(test)]`` and ``#[test]`` items safely via shared Rust lexer."""
+    from .. import differential_adapters
+
+    return differential_adapters._strip_rust_test_items(source)
+
+
+def _safe_symlink_dir(dst, src) -> None:
+    import os
+
+    if dst.is_symlink() and not dst.exists():
+        try:
+            dst.unlink()
+        except OSError:
+            return
+    if not os.path.lexists(dst) and dst.parent.is_dir() and src.is_dir():
+        try:
+            dst.symlink_to(src.resolve(), target_is_directory=True)
+        except OSError:
+            pass
+
+
+def _salvage_challenger_outbox(run_dir, outbox_filename: str = "nanolize_verified_probes.jsonl") -> list[dict]:
+    """Harvest sandbox-verified counterexamples incrementally flushed by Challenger before workspace cleanup."""
+    import json as _json
+    import os as _os
+    from pathlib import Path as _Path
+
+    ws_dir = _Path(run_dir) / "workspace"
+    if not ws_dir.is_dir() or ws_dir.is_symlink():
+        return []
+    outbox = ws_dir / _Path(outbox_filename).name
+    try:
+        ws_real = ws_dir.resolve(strict=True)
+        if not outbox.exists() or outbox.is_symlink() or not outbox.is_file():
+            return []
+        if not outbox.resolve(strict=True).is_relative_to(ws_real):
+            return []
+        if outbox.stat().st_size > 2 * 1024 * 1024:
+            return []
+        raw_text = outbox.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+
+    salvaged: list[dict] = []
+    seen_keys: set[tuple[str, str]] = set()
+    for raw_line in raw_text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            obj = _json.loads(line)
+        except ValueError:
+            continue
+        items = obj.get("counterexamples") if (isinstance(obj, dict) and isinstance(obj.get("counterexamples"), list)) else [obj]
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            t_code = item.get("test_code")
+            t_sym = item.get("target_symbol")
+            if not (isinstance(t_code, str) and t_code.strip() and isinstance(t_sym, str) and t_sym.strip()):
+                continue
+            dedup_k = (t_sym.strip(), t_code.strip())
+            if dedup_k in seen_keys:
+                continue
+            seen_keys.add(dedup_k)
+            salvaged.append({
+                "category": str(item.get("category") or "behavior_divergence"),
+                "target_capability": str(item.get("target_capability") or ""),
+                "target_symbol": t_sym.strip(),
+                "rationale": str(item.get("rationale") or "salvaged_outbox_probe"),
+                "test_code": t_code,
+            })
+            if len(salvaged) >= 64:
+                break
+        if len(salvaged) >= 64:
+            break
+
+    if salvaged:
+        try:
+            audit_copy = _Path(run_dir) / "salvaged_outbox.jsonl"
+            audit_copy.write_text(
+                "".join(_json.dumps(it, ensure_ascii=False) + "\n" for it in salvaged),
+                encoding="utf-8",
+            )
+            _os.chmod(audit_copy, 0o600)
+        except OSError:
+            pass
+    return salvaged
+
+
+def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, dependency_dirs=None, prepared=None):
+    """Build an isolated read-only differential challenger callback using the job's role runner."""
+    cfg = differential_testing.diff_test_config(policy)
+    if not cfg.get("dynamic_tests"):
+        return None
+    policy = policy or {}
+    config = dict(ctx.config or {})
+    from .. import dependencies as _deps, execution as ex, leaf_test_design
+    from pathlib import Path
+    import shutil
+    import tempfile
+    import time as _time
+    import uuid
+
+    job_dir = getattr(ctx, "job_dir", None)
+    runner_cfg = ex._challenger_runner_config(config, policy)
+    if not runner_cfg:
+        return None
+    runner_cfg = {
+        **runner_cfg,
+        "run_timeout": float(cfg.get("generator_timeout", differential_testing.CHALLENGER_SECONDS)),
+    }
+
+    has_dl = "deadline_epoch" in config or ("created_epoch" in config and "job_timeout" in config)
+
+    def _remaining_job_seconds() -> float | None:
+        if not has_dl:
+            return None
+        dl_val = ex._deadline(config)
+        return None if dl_val is None else (float(dl_val) - _time.time())
+
+    def _call(prompt_text, payload, schema):
+        rem_before = _remaining_job_seconds()
+        if rem_before is not None and rem_before <= 0:
+            return {"status": "timed_out", "error": "deadline_exhausted", "reason": "deadline_exhausted"}
+        tmp = Path(tempfile.mkdtemp(prefix="nanolize-diff-challenger-"))
+        session_dir = None
+        try:
+            ws = tmp / "workspace"
+            ws.mkdir(parents=True, exist_ok=True)
+            ignore = shutil.ignore_patterns(
+                ".git", "__pycache__", ".pytest_cache", ".nanolize*",
+                "tests", "test", "__tests__", "*_test.go", "*.test.*", "*.spec.*",
+                "node_modules", "target", "build", "dist",
+            )
+            shutil.copytree(original_root, ws / "original", ignore=ignore)
+            shutil.copytree(candidate_root, ws / "candidate", ignore=ignore)
+            from .. import leaf_test_validity as _ltv
+            _ltv._lend_built(Path(original_root), ws / "original", prepared=prepared)
+            _ltv._lend_built(Path(candidate_root), ws / "candidate", prepared=prepared)
+            eff_dep_dirs = dependency_dirs
+            if eff_dep_dirs is None:
+                try:
+                    _pl = ctx.read("plan.json")
+                    _mf = _pl.get("manifest") if isinstance(_pl, dict) else None
+                    eff_dep_dirs = _mf.get("dependency_directories") if isinstance(_mf, dict) else None
+                except Exception:
+                    eff_dep_dirs = None
+            told_places = {rel for rel, _ in _deps.told()}
+            resolved_job = Path(job_dir).resolve() if job_dir is not None else None
+
+            def _outside_job(path_obj: Path) -> bool:
+                if resolved_job is None:
+                    return True
+                try:
+                    return not path_obj.resolve().is_relative_to(resolved_job)
+                except OSError:
+                    return False
+
+            if isinstance(eff_dep_dirs, (list, tuple)):
+                for entry in eff_dep_dirs:
+                    if isinstance(entry, dict):
+                        rel_p, abs_d = entry.get("path"), entry.get("directory")
+                    elif isinstance(entry, (list, tuple)) and len(entry) >= 2:
+                        rel_p, abs_d = entry[0], entry[1]
+                    else:
+                        continue
+                    if not isinstance(rel_p, str) or not rel_p or not isinstance(abs_d, str) or not abs_d:
+                        continue
+                    src_dep = Path(abs_d)
+                    if not src_dep.is_dir():
+                        continue
+                    for sub_tree in (ws / "original", ws / "candidate"):
+                        _safe_symlink_dir(sub_tree / rel_p, src_dep)
+                    if rel_p == "node_modules" and "node_modules" not in told_places:
+                        _safe_symlink_dir(ws / "node_modules", src_dep)
+            pay_lang = (payload or {}).get("language", "python")
+            if pay_lang == "node":
+                orig_nm = Path(original_root) / "node_modules"
+                cand_nm = Path(candidate_root) / "node_modules"
+                if orig_nm.is_dir() and _outside_job(orig_nm):
+                    _safe_symlink_dir(ws / "original" / "node_modules", orig_nm)
+                eff_cand_nm = cand_nm if (cand_nm.is_dir() and _outside_job(cand_nm)) else orig_nm
+                if eff_cand_nm.is_dir() and _outside_job(eff_cand_nm):
+                    _safe_symlink_dir(ws / "candidate" / "node_modules", eff_cand_nm)
+                eff_ws_nm = orig_nm if (orig_nm.is_dir() and _outside_job(orig_nm)) else cand_nm
+                if "node_modules" not in told_places and eff_ws_nm.is_dir() and _outside_job(eff_ws_nm):
+                    _safe_symlink_dir(ws / "node_modules", eff_ws_nm)
+            # Strip inline Rust #[cfg(test)] and #[test] items from original/ copy before staging oracle helpers.
+            for rs_file in (ws / "original").rglob("*.rs"):
+                if rs_file.is_file():
+                    raw_rs = rs_file.read_text(encoding="utf-8", errors="replace")
+                    if "test" in raw_rs and "#" in raw_rs:
+                        cleaned_rs = _strip_rust_cfg_test_blocks(raw_rs)
+                        if cleaned_rs != raw_rs:
+                            rs_file.write_text(cleaned_rs, encoding="utf-8")
+            pay_ref_mode = (payload or {}).get("reference_oracle_mode", "auto")
+            if pay_ref_mode != "off":
+                pay_fuzz = (payload or {}).get("differential_fuzzing")
+                if isinstance(pay_fuzz, dict):
+                    fuzz_cfg = pay_fuzz
+                    eff_fuzz_en = bool(pay_fuzz.get("enabled"))
+                elif isinstance(payload, dict) and "round" in payload:
+                    fuzz_cfg = cfg.get("differential_fuzzing") or differential_testing.DEFAULT_DIFFERENTIAL_FUZZING
+                    eff_fuzz_en = False
+                else:
+                    fuzz_cfg = cfg.get("differential_fuzzing") or differential_testing.DEFAULT_DIFFERENTIAL_FUZZING
+                    eff_fuzz_en = bool(fuzz_cfg.get("enabled"))
+                f_seeds = int(fuzz_cfg.get("max_seeds", differential_testing.DEFAULT_FUZZ_MAX_SEEDS))
+                f_budget = float(fuzz_cfg.get("time_budget_seconds", differential_testing.DEFAULT_FUZZ_TIME_BUDGET_SECONDS))
+                if pay_lang == "python":
+                    from .. import ref_oracle_runtime
+                    (ws / "ref_oracle.py").write_text(
+                        ref_oracle_runtime.build_live_runtime_source(
+                            fuzz_max_seeds=f_seeds,
+                            fuzz_budget_seconds=f_budget,
+                            fuzz_progressive=bool(fuzz_cfg.get("progressive_seeds", True)),
+                            fuzz_enabled=eff_fuzz_en,
+                        ),
+                        encoding="utf-8",
+                    )
+                elif pay_lang in ("node", "go", "rust", "cpp"):
+                    from .. import ref_oracle_multilang
+                    if pay_lang == "node":
+                        ref_oracle_multilang.write_live_oracle_files(
+                            "node", ws, fuzz_max_seeds=f_seeds, fuzz_budget_seconds=f_budget
+                        )
+                    ref_oracle_multilang.write_live_oracle_files(
+                        pay_lang, ws / "original", fuzz_max_seeds=f_seeds, fuzz_budget_seconds=f_budget
+                    )
+                    ref_oracle_multilang.write_live_oracle_files(
+                        pay_lang, ws / "candidate", fuzz_max_seeds=f_seeds, fuzz_budget_seconds=f_budget
+                    )
+            if job_dir is not None:
+                round_no = int((payload or {}).get("round", 0) or 0)
+                shard_id = (payload or {}).get("shard_id")
+                if isinstance(shard_id, int) and not isinstance(shard_id, bool) and shard_id > 0:
+                    sess_name = f"r{round_no:02d}-s{shard_id:02d}-{uuid.uuid4().hex[:8]}"
+                else:
+                    sess_name = f"r{round_no:02d}-{uuid.uuid4().hex[:8]}"
+                session_dir = Path(job_dir) / differential_testing.DIFF_TESTING_DIR / "sessions" / sess_name
+                session_dir.mkdir(parents=True, exist_ok=True)
+                run_dir = session_dir
+            else:
+                run_dir = tmp / "scratch"
+            eff_runner_cfg = runner_cfg
+            if (
+                cfg.get("challenger_low_risk_high_effort") is True
+                and isinstance(payload, dict)
+                and payload.get("is_low_risk_rotation_shard") is True
+                and runner_cfg.get("reasoning_effort") in (None, "xhigh")
+            ):
+                downgraded_argv = differential_testing.downgrade_codex_runner_argv_effort(
+                    runner_cfg.get("runner_argv") or (),
+                    "high",
+                )
+                if downgraded_argv is not None:
+                    eff_runner_cfg = {
+                        **runner_cfg,
+                        "runner_argv": downgraded_argv,
+                        "reasoning_effort": "high",
+                    }
+            rem_run = _remaining_job_seconds()
+            if rem_run is not None:
+                if rem_run <= 0:
+                    return {"status": "timed_out", "error": "deadline_exhausted", "reason": "deadline_exhausted"}
+                eff_runner_cfg = {
+                    **eff_runner_cfg,
+                    "run_timeout": min(float(eff_runner_cfg["run_timeout"]), max(0.1, float(rem_run))),
+                }
+            res = leaf_test_design._run(
+                "test_challenger",
+                ws,
+                prompt_text,
+                payload,
+                schema,
+                run_dir,
+                eff_runner_cfg,
+            )
+            if isinstance(res, dict):
+                rt_hint = (payload or {}).get("target_python") or (payload or {}).get("target_runtime")
+                cmd_count, rt_count = _count_challenger_commands(run_dir, target_runtime=rt_hint)
+                extra_meta: dict = {}
+                if cmd_count is not None:
+                    extra_meta["command_executions"] = cmd_count
+                    extra_meta["runtime_command_executions"] = rt_count
+                if _detect_challenger_policy_block(run_dir, res):
+                    extra_meta["provider_policy_blocked"] = True
+                salvaged_outbox = _salvage_challenger_outbox(
+                    run_dir,
+                    getattr(differential_testing, "CHALLENGER_OUTBOX_FILENAME", "nanolize_verified_probes.jsonl"),
+                )
+                if salvaged_outbox:
+                    extra_meta["salvaged_counterexamples"] = salvaged_outbox
+                if extra_meta:
+                    res = {**res, **extra_meta}
+            return res
+        finally:
+            if session_dir is not None:
+                shutil.rmtree(session_dir / "workspace", ignore_errors=True)
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    return _call
+
+
+@contextmanager
+def _original_tree_for_differential(ctx, plan):
+    """Yield a read-only directory holding the original commit's tree (handles both split and shared layouts)."""
+    if layout(ctx.config) != "shared":
+        yield freeze.original_root(ctx.job_dir, ctx.state.progress)
+        return
+    from ..repository import write_commit_tree
+    from pathlib import Path
+    import shutil
+    import tempfile
+
+    base_commit = ctx.config.get("base_commit") or plan.get("base_commit") or plan.get("git_head") or "HEAD"
+    tmp_dir = Path(tempfile.mkdtemp(prefix="nanolize-diff-orig-"))
+    try:
+        exported = tmp_dir / "original"
+        exported.mkdir(parents=True, exist_ok=True)
+        write_commit_tree(ctx.worktree, base_commit, exported, project_only=True)
+        yield exported
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def _differential_tool_response(rec: dict, artifact: str, *, repeated: bool = False) -> dict:
+    return {
+        "outcome": rec.get("outcome"),
+        "reason": rec.get("reason"),
+        "artifact": artifact,
+        "round": rec.get("round", 0),
+        **({"mode": rec["mode"]} if "mode" in rec else {}),
+        **({"completeness": rec["completeness"]} if "completeness" in rec else {}),
+        **({"tool_statuses": rec["tool_statuses"]} if "tool_statuses" in rec else {}),
+        **({"discovery_rounds_run": rec["discovery_rounds_run"]} if "discovery_rounds_run" in rec else {}),
+        **({"ratchet_replays_run": rec["ratchet_replays_run"]} if "ratchet_replays_run" in rec else {}),
+        **({"discovery_locked": bool(rec["discovery_locked"])} if "discovery_locked" in rec else {}),
+        "ratchet_total": rec.get("ratchet_total", 0),
+        "ratchet_passed": rec.get("ratchet_passed", 0),
+        **(
+            {"ranking_ratchet_passed": rec["ranking_ratchet_passed"]}
+            if "ranking_ratchet_passed" in rec
+            else {}
+        ),
+        **(
+            {"ordinary_ratchet_regressed": bool(rec["ordinary_ratchet_regressed"])}
+            if "ordinary_ratchet_regressed" in rec
+            else {}
+        ),
+        **(
+            {"preserved_fix_regressed": bool(rec["preserved_fix_regressed"])}
+            if "preserved_fix_regressed" in rec
+            else {}
+        ),
+        **(
+            {"ranking_ratchet_score": rec["ranking_ratchet_score"]}
+            if "ranking_ratchet_score" in rec
+            else {}
+        ),
+        "new_counterexamples": rec.get("new_counterexamples", 0),
+        "tests_total": rec.get("tests_total", rec.get("ratchet_total", 0)),
+        "tests_passed": rec.get("tests_passed", rec.get("ratchet_passed", 0)),
+        "new_tests": rec.get("new_tests", rec.get("new_counterexamples", 0)),
+        "open_counterexamples": len(rec.get("open_counterexamples") or []),
+        "vetoed_in_round": rec.get("vetoed_in_round", 0),
+        **({"challenger_error": rec["challenger_error"]} if rec.get("challenger_error") else {}),
+        **(
+            {
+                "fuzzing_auto_disabled": True,
+                "fuzzing_auto_disabled_reason": rec.get("fuzzing_auto_disabled_reason"),
+                "fuzzing_auto_disabled_notice": rec.get("fuzzing_auto_disabled_notice"),
+            }
+            if rec.get("fuzzing_auto_disabled")
+            else {}
+        ),
+        **({"repeated": True} if repeated else {}),
+    }
+
+
+@tool("challenge_candidate", "verify", "Run one round of post-author white-box differential testing against the "
+      "current candidate after behavior comparison passes: re-verifies all prior ratchet counterexamples and "
+      "positive improvement guards, scans public-surface and anti-hardcoding hotspots, and adjudicates new "
+      "public-contract counterexamples through bilateral anti-hacking gates.",
+      params={},
+      requires=_workspace, available=differential_testing.available,
+      effects="execute_checks write_evidence")
+def observe_differential(ctx):
+    config, state = ctx.config, ctx.state
+    if not differential_testing.enabled(config):
+        return {"outcome": "disabled"}
+    policy = config.get("check_validation") or {}
+    entry, decided = ledger.current(state, "differential")
+    if decided is not None and decided.get("outcome") not in (None, "behavior_pending", "challenger_unavailable"):
+        return _differential_tool_response(decided, entry["id"], repeated=True)
+    plan = ctx.read("plan.json")
+    report, passed, installation = bound_acceptance(ctx)
+    if report is None or report.get("verification_scope") == "targeted" or not differential_testing.behavior_ready(
+            plan, report, passed, installation):
+        return {"outcome": "behavior_pending"}
+
+    def look():
+        ex._event(ctx.job_dir, "verifying",
+                  "Running post-author differential testing against the original public contract.")
+        cand_id = ledger.candidate(ctx.state)
+        eff_plan = plan
+        state_hist = getattr(ctx.state, "history", None)
+        if isinstance(plan, dict) and cand_id is not None and state_hist is not None:
+            try:
+                cand_rec, _ = ledger.archived(ctx.job_dir, state_hist, cand_id, getattr(ctx.state, "progress", None))
+                arch_files = sorted((cand_rec.get("archive") or {}).get("files") or ())
+                if arch_files:
+                    eff_plan = {**plan, "candidate_files": arch_files}
+            except (AttributeError, KeyError, OSError, ValueError, ex.CheckpointInvalid):
+                pass
+        prepared = _lent(ctx).get("prepared")
+        manifest = plan.get("manifest") if isinstance(plan, dict) else None
+        dep_dirs = manifest.get("dependency_directories") if isinstance(manifest, dict) else None
+        with _original_tree_for_differential(ctx, plan) as orig_root:
+            from ..strategies import advice as _advice
+            from . import authoring as _authoring
+            time_left = (
+                ex._author_time_left(config)
+                if ("job_dir" in config and "runner_timeout" in config and "job_timeout" in config)
+                else True
+            )
+            tokens_left = ex._tokens_left(config)
+            diff_rep_lim = differential_testing.differential_repair_limit(config)
+            repair_slots_ok = (
+                differential_testing.differential_repairs_left(config, state.progress) != 0
+                if diff_rep_lim is not None
+                else _advice.behavior_repairs_left(config, state.progress) != 0
+            )
+            has_repair_budget = (
+                repair_slots_ok
+                and _authoring.left(config, state.progress) != 0
+                and bool(time_left)
+                and bool(tokens_left)
+            )
+            challenger_fn = (
+                _build_challenger_runner(
+                    ctx, orig_root, ctx.worktree, policy, dependency_dirs=dep_dirs, prepared=prepared
+                )
+                if has_repair_budget
+                else None
+            )
+            round_rec = differential_testing.run_differential_round(
+                ctx.job_dir,
+                orig_root,
+                ctx.worktree,
+                plan=eff_plan,
+                policy=policy,
+                candidate_id=cand_id,
+                prepared=prepared,
+                dependency_dirs=dep_dirs,
+                challenger_fn=challenger_fn,
+                deadline=ex._deadline(config),
+                allow_discovery=has_repair_budget,
+                extra_checks=config.get("candidate_checks"),
+            )
+            if round_rec.get("fuzzing_auto_disabled_this_round") and round_rec.get("fuzzing_auto_disabled_notice"):
+                ex._event(ctx.job_dir, "verifying", str(round_rec["fuzzing_auto_disabled_notice"]))
+            return round_rec
+
+    record, artifact = _observe(ctx, "differential testing", "differential", look)
+    ex._save(_records(ctx) / "differential.json", record)
+    return _differential_tool_response(record, artifact)

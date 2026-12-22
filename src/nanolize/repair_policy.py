@@ -61,7 +61,8 @@ SLOW_CHECK_SECONDS = 60  # the leaf test policy's default light_seconds
 # checks changed frozen inputs, so its evidence is none, and a behavior-accepted candidate was
 # saved, which is restored and delivered in its place.
 STOP_REASONS = ("repair_stalled", "attempt_limit_reached", "repair_limit_reached", "time_exhausted",
-                "token_limit_reached", "inconclusive_checks", "controller_stopped", "frozen_inputs_changed")
+                "token_limit_reached", "inconclusive_checks", "controller_stopped", "frozen_inputs_changed",
+                "scope_baseline_no_criterion")
 # The stops for a budget the owner can add to (time, tokens). With nothing accepted to deliver the
 # job then waits for more instead of delivering what still fails (execution._repair_decision).
 BUDGET_STOPS = ("time_exhausted", "token_limit_reached")
@@ -450,7 +451,7 @@ def _whose_file(error, carried, differing):
 
 
 def _errors(previous, current, imports=(), files=(), members=None, requirements=None, absent=(), carried=(),
-            contract=None):
+            contract=None, prod_symbols=None, check_capabilities=None):
     """What went wrong in a failed check, as far as an author may see it (failure_digest).
 
     With case reports on both sides: the errors of the cases that passed on the original and no
@@ -472,19 +473,79 @@ def _errors(previous, current, imports=(), files=(), members=None, requirements=
     it a missing name is private structure or not (_named).
     """
     from . import failure_digest
+    from .verification import build_outcome
     before, after, reported = previous.get("case_status"), current.get("case_status"), current.get("case_errors")
-    if isinstance(before, dict) and isinstance(after, dict) and isinstance(reported, dict):
+    is_build_fail = build_outcome(current) == "failed"
+    if not is_build_fail and isinstance(before, dict) and isinstance(after, dict) and isinstance(reported, dict):
         found = [reported.get(case) for case, value in before.items() if value == "passed" and after.get(case) != "passed"]
         found += [error for case, error in reported.items() if case not in before]
-    elif isinstance(current.get("output_errors"), list):
+    elif (
+        isinstance(current.get("output_errors"), list)
+        and (
+            current["output_errors"]
+            or current.get("reason") == CANDIDATE_NOT_BUILT
+            or not _text(current).strip()
+        )
+    ):
         found = current["output_errors"]
+        if (
+            prod_symbols is not None
+            and found
+            and all(
+                isinstance(e, dict)
+                and e.get("type") == "CompileError"
+                and "_compile_symbol" not in e
+                and e.get("origin") != "candidate"
+                for e in found
+            )
+            and _text(current).strip()
+        ):
+            comp_diags = failure_digest._compiled_build_output(_text(current))
+            if any(isinstance(d, dict) and d.get("_compile_symbol") for d in comp_diags):
+                if all(e.get("origin") == "verifier" for e in found):
+                    comp_diags = [
+                        {**d, "origin": "verifier"} if isinstance(d, dict) and d.get("origin") == "other" else d
+                        for d in comp_diags
+                    ]
+                found = comp_diags
     else:
-        found = failure_digest.from_output(_text(current))
+        raw_txt = _text(current)
+        py_or_node = failure_digest.from_output(raw_txt)
+        comp_diags = failure_digest._compiled_build_output(raw_txt)
+        # Prefer symbol-bearing compiled diagnostics when no Python/Node stack errors matched
+        if comp_diags and all(e.get("type") == "CompileError" for e in py_or_node if isinstance(e, dict)):
+            found = comp_diags
+        else:
+            found = py_or_node
     told = []
     for error in found:
         if isinstance(error, dict):
-            lacking = told_missing_file(error, files, absent)
-            named = _whose(_named(error, imports, members, contract), requirements)
+            comp_sym = error.get("_compile_symbol")
+            comp_cat = error.get("_compile_category")
+            comp_file = error.get("_compile_file")
+            clean_err = {k: v for k, v in error.items() if not k.startswith("_")}
+            lacking = told_missing_file(clean_err, files, absent)
+            named = _whose(_named(clean_err, imports, members, contract), requirements)
+            if (
+                "missing" not in named
+                and isinstance(comp_sym, str)
+                and isinstance(prod_symbols, dict)
+            ):
+                from . import test_coupling
+                pinfo = test_coupling.resolve_verified_production_symbol(
+                    prod_symbols,
+                    comp_sym,
+                    compile_file=comp_file,
+                    check_capabilities=check_capabilities,
+                )
+                if pinfo is not None:
+                    named = {
+                        **named,
+                        "missing": comp_sym,
+                        **({"category": comp_cat} if isinstance(comp_cat, str) else {}),
+                        **({"signature": pinfo["signature"]} if isinstance(pinfo.get("signature"), str) else {}),
+                        **({"coupling": COUPLING} if not pinfo.get("exported", True) and named.get("origin") not in failure_digest.OWN else {}),
+                    }
             told.append(_whose_file({**{key: value for key, value in named.items()
                                         if key not in {"missing_file", "missing_tail"}},
                                      **({"missing_file": lacking} if lacking else {})}, carried, files))
@@ -1426,6 +1487,15 @@ def classify_verification_failures(plan: dict, report: dict, *, errors=False, as
     # What the external contract states, where the manifest declares one: a missing name that it covers is no
     # private structure, by the judge of the conversion and of the freeze audit (_private).
     contract = _contract(plan) if errors else None
+    prod_symbols = None
+    if errors and isinstance(plan.get("root"), str) and plan["root"]:
+        from pathlib import Path
+        from . import test_coupling
+        if Path(plan["root"]).is_dir():
+            try:
+                prod_symbols = test_coupling.index_production_symbols(Path(plan["root"]), plan)
+            except (OSError, ValueError, TypeError):
+                prod_symbols = None
     failed, unverified, slow, aside, counted = [], [], [], [], []
     # What the longest build of the original's compiled checks took: the compiled checks of a tree share one build,
     # so the first of them paid for the project and each other for the little that is its own (verification._beside).
@@ -1589,7 +1659,8 @@ def classify_verification_failures(plan: dict, report: dict, *, errors=False, as
                        **({"build": outcome} if outcome is not None else {}),
                        **({"original_seconds": took, "timeout_seconds": limit} if beyond else {}),
                        **(_errors(previous, current, imported.get(declaration.get("name"), ()), differing, members,
-                                  requirements, absent, carried=carried, contract=contract) if errors else {}),
+                                  requirements, absent, carried=carried, contract=contract, prod_symbols=prod_symbols,
+                                  check_capabilities=declared & kept if declared else kept) if errors else {}),
                        **_discovered(plan, previous, current),
                        **(_assertions(declaration, previous, current, known, lent) if assertions else {}),
                        **(_output_difference(declaration, previous, current, check.get("trees"))
@@ -1637,3 +1708,23 @@ def repair_check_names(plan: dict, decision: dict) -> list[str] | None:
             if "check-" + str(index + 1) not in slow and set(check.get("capabilities", [])) <= kept and (
                 "check-" + str(index + 1) in failed_ids or not check.get("capabilities")
                 or set(check["capabilities"]) & affected)]
+
+
+def is_scope_baseline_no_criterion(
+    plan: dict | None,
+    report: dict | None,
+    classified: dict | None = None,
+) -> bool:
+    """Return True iff a full behavior comparison has zero surviving criteria solely due to ``fails_in_scope_baseline``."""
+    if not isinstance(plan, dict) or not isinstance(report, dict):
+        return False
+    if report.get("verification_scope", "full") != "full":
+        return False
+    cls = classified if isinstance(classified, dict) else classify_verification_failures(plan, report)
+    if cls.get("repairable") or cls.get("unsafe"):
+        return False
+    if cls.get("unverified_checks"):
+        return False
+    if criteria(plan, report, cls):
+        return False
+    return any(item.get("reason") == SCOPE_FAILURE for item in cls.get("not_criteria", ()))

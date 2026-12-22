@@ -155,7 +155,7 @@ def audit_execution_readiness(
         # without invoking its executor or baseline writer.
         executable = {check["name"]: check for check in scoped._all_checks(plan)}
         partition = classify_checks(checks, kept)
-        scope = inspect_check_scope(root, plan)
+        scope = inspect_check_scope(root, plan, include_project_closure=False)
         inventory = plan["inventory"]
         measured = plan.get("size_measurement") or {}
         # The repository's files, as the plan measured them.

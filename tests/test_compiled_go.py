@@ -1157,7 +1157,7 @@ class RulesTests(unittest.TestCase):
             finally:
                 if process.poll() is None:
                     process.kill()
-                if told.exists() and told.read_text() and alive(int(told.read_text())):
+                if told.exists() and told.read_text().strip().isdigit() and int(told.read_text()) > 1 and alive(int(told.read_text())):
                     os.kill(int(told.read_text()), signal.SIGKILL)
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "what Linux does with a limit of processor time")

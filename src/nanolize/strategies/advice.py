@@ -37,6 +37,7 @@ from __future__ import annotations
 
 from .. import baseline_guard as guard
 from .. import execution as ex
+from .. import differential_testing
 from .. import pair, performance, performance_evidence, records
 from .. import rewrite_stages as stages
 from .. import scopes
@@ -54,7 +55,7 @@ from .fixed import CALLER  # who takes the default step: the caller of the contr
 ROLES = {"initial": "implement", "behavior_repair": "repair", "delivery_repair": "repair",
          "performance_repair": "repair", "task_optimization": "optimize"}
 OBSERVE = {"checks": "run_checks", "verification": "compare_behavior", "installation": "check_installation",
-           "performance": "compare_performance"}
+           "performance": "compare_performance", "differential": "challenge_candidate"}
 # The tools that observe the candidate, which refuse while its preparation is due (job_tools.verify._unprepared).
 OBSERVING = (*OBSERVE.values(), "run_benchmark")
 # The steps a preparation that waited is made in front of (ready): those tools, and the delivery, which no
@@ -78,6 +79,7 @@ NORMAL = {"create_workspace": ("created",), "prepare_environment": ("passed",),
           # nothing, ask the controller: the performance repair that may follow is its decision, as any repair.
           # not_declared: the project declares no performance, so there was nothing to measure and nothing to decide.
           "compare_performance": ("passed", "no_criteria", "not_declared"),
+          "challenge_candidate": ("converged", "disabled", "budget_exhausted", "oracle_unavailable", "challenger_unavailable"),
           # A split of the parallel mainline (_parallel_step) that made its candidate: done, or partial (a request
           # failed, saved nothing or lost a path): the mainline goes on with the requests to write again or with
           # the comparison. rejected and no_candidate made none (controller._made_none ends a batch there too).
@@ -93,6 +95,7 @@ GROUP = 20  # the requests of one run_parallel_agents call at most (the 20 of ru
 AUTHORS = ("run_agent", "run_parallel_agents", "run_workspace_agents")
 # The modes of the author calls the owner's limit on behavior repairs counts (the job's repair_attempts).
 REPAIRING = ("behavior_repair", "delivery_repair")
+_DIFF_REPAIR_TAG = "differential_repair"
 REPLACING = ("restore_candidate", "merge_candidate_parts", "select_candidate")
 LAYER = "The first implementation by scope, layer {number} of {count}: its scopes written at the same time"
 GROUPED = "The first implementation by scope, group {number} of {count}: its scopes written at the same time, whatever they build on"
@@ -210,16 +213,17 @@ def recorded(state):
         if op["tool"] == "run_agent":
             receipt = next((value for kind, value in found if kind == "agent"), None)
             mode = receipt["mode"] if receipt else authoring.ROLES[op["params"].get("role", "implement")]
+            author_tag = _DIFF_REPAIR_TAG if (receipt and receipt.get("differential_repair")) else mode
             if receipt:
                 before(receipt["attempt"])
             if receipt and receipt["status"] == "rejected":
                 if receipt["attempt"] <= sealed:  # else recovery undid it (a fixed job's, sealed with its decision)
-                    latest = attempt(receipt["attempt"], mode, "author", [] if _given_back(receipt) else [mode],
+                    latest = attempt(receipt["attempt"], mode, "author", [] if _given_back(receipt) else [author_tag],
                                      rejected=receipt["reason"])
             elif receipt and _given_back(receipt):
                 pass  # stopped at its time limit with drafts: not counted (authoring.uncounted)
             elif op["params"].get("charge") != "after" or op["seq"] in counted:
-                steps.append({"authors": [mode]})
+                steps.append({"authors": [author_tag]})
                 if receipt is None:
                     unreceipted.append(steps[-1])
             continue
@@ -232,8 +236,15 @@ def recorded(state):
                 continue
         if op["tool"] == "run_workspace_agents":
             calls = (op.get("result") or {}).get("calls")
-            steps.append({"authors": [call["mode"] for call in calls if not _given_back(call)] if calls
-                          else [None] * len(op["params"]["requests"])})
+            steps.append({
+                "authors": [
+                    (_DIFF_REPAIR_TAG if call.get("differential_repair") else call["mode"])
+                    for call in calls
+                    if not _given_back(call)
+                ]
+                if calls
+                else [None] * len(op["params"]["requests"])
+            })
             if not calls:
                 unreceipted.append(steps[-1])
             continue
@@ -250,7 +261,7 @@ def recorded(state):
                 steps.append({"authors": [None]})
                 unreceipted.append(steps[-1])
             elif group.get("counted") is not False:
-                steps.append({"authors": [group.get("mode")]})
+                steps.append({"authors": [_DIFF_REPAIR_TAG if group.get("differential_repair") else group.get("mode")]})
         for kind, value in found:
             if kind == "candidate":
                 integrated(value)
@@ -329,6 +340,13 @@ def _charged(state, steps, unreceipted):
             if owed > 0 and mode in (None, "behavior_repair") and any(step is item for item in kept):
                 step["authors"][position] = authoring.SPEEDING
                 owed -= 1
+    owed = state.progress.get("differential_repair_attempts", 0) - sum(
+        mode == _DIFF_REPAIR_TAG for step in kept for mode in step["authors"])
+    for step in reversed(unreceipted):
+        for position, mode in enumerate(step["authors"]):
+            if owed > 0 and mode in (None, "behavior_repair") and any(step is item for item in kept):
+                step["authors"][position] = _DIFF_REPAIR_TAG
+                owed -= 1
     owed = state.progress.get("repair_attempts", 0) - sum(
         mode in REPAIRING for step in kept for mode in step["authors"])
     for step in reversed(unreceipted):
@@ -385,7 +403,7 @@ def _observed(state, plan, candidate, current):
     found = ({kind: (ledger.compared(state) if kind == "verification" else ledger.current(state, kind))[1]
               for kind in OBSERVE} if current
              else {kind: ledger.of_candidate(state, kind, candidate)[1] for kind in OBSERVE})
-    checks, report, measured = found["checks"], found["verification"], found["performance"]
+    checks, report, measured, differential = found["checks"], found["verification"], found["performance"], found["differential"]
     screened = (report is not None and report.get("verification_scope") == "targeted"
                 and not any(classify_verification_failures(plan, report)[key] for key in ("repairable", "unsafe")))
     passed, installed = checks["all_passed"] if checks else True, found["installation"] or {"status": "not_configured"}
@@ -400,12 +418,20 @@ def _observed(state, plan, candidate, current):
     # condition again), since no repair replaces it and it may be the one delivered.
     unmeasured = unmeasured or (report is not None and not screened and performance_evidence.commands_owed(
         config, measured, plan, report, passed, installed))
+    unchallenged = (differential_testing.available(config) and report is not None and not screened
+                    and differential_testing.behavior_ready(plan, report, passed, installed)
+                    and (differential is None or differential.get("outcome") == "behavior_pending"))
     missing = [kind for kind, absent in (
         ("checks", config.get("candidate_checks") and (checks or {}).get("all_passed") is None),
         ("verification", report is None or screened),
         ("installation", config.get("installation_checks") and found["installation"] is None),
-        ("performance", unmeasured)) if absent]
-    folded = {"performance": measured} if measured is not None else {}
+        ("performance", unmeasured),
+        ("differential", unchallenged)) if absent]
+    folded = {}
+    if measured is not None:
+        folded["performance"] = measured
+    if differential is not None:
+        folded["differential"] = differential
     # How often the candidate was compared, whatever the binding: the report above is the newest
     # comparison alone, and what an earlier one showed is in none of what the policy reads.
     compared = sum(1 for op in state.history if op["status"] == "ok" and op.get("candidate") == candidate
@@ -440,6 +466,8 @@ def replay(config, plan, steps, time_left=True, tokens_left=True):
             progress["repair_attempts"] += mode in REPAIRING
             if mode == "performance_repair":  # counted apart, against the owner's own limit on them
                 progress["performance_repair_attempts"] = progress.get("performance_repair_attempts", 0) + 1
+            elif mode == _DIFF_REPAIR_TAG:  # pure differential repairs counted against max_differential_repairs
+                progress["differential_repair_attempts"] = progress.get("differential_repair_attempts", 0) + 1
         if "attempt" not in step:
             continue
         following = attempts[len(decisions) + 1] if len(decisions) + 1 < len(attempts) else None
@@ -507,6 +535,32 @@ def _decider(config, plan, progress, evidence, attempt, time_left, tokens_left=T
     return decide
 
 
+def _differential_ranking(diff_rec):
+    """Return ``(ranking_passed, ordinary_regressed, ranking_score)`` for candidate selection/restore.
+
+    Preserved original-defect fixes stay mandatory one-way open counterexamples for convergence and
+    repair without inflating ordinary ratchet scores when passing or zeroing ordinary repaired scores
+    when only a preserved fix recurs. Legacy records lacking ranking fields behave identically to
+    ``ratchet_passed`` and ``reason == "ratchet_regression"``.
+    """
+    if not isinstance(diff_rec, dict):
+        return 0, False, 0
+    raw_rank = diff_rec.get("ranking_ratchet_passed")
+    if type(raw_rank) is not int or raw_rank < 0:
+        raw_rank = diff_rec.get("ratchet_passed")
+    ranking_passed = raw_rank if type(raw_rank) is int and raw_rank >= 0 else 0
+    if "ordinary_ratchet_regressed" in diff_rec:
+        ordinary_regressed = bool(diff_rec.get("ordinary_ratchet_regressed"))
+    else:
+        ordinary_regressed = diff_rec.get("reason") == "ratchet_regression"
+    raw_score = diff_rec.get("ranking_ratchet_score")
+    if type(raw_score) is int and raw_score >= 0 and "ordinary_ratchet_regressed" in diff_rec:
+        ranking_score = 0 if ordinary_regressed else raw_score
+    else:
+        ranking_score = 0 if ordinary_regressed else ranking_passed
+    return ranking_passed, ordinary_regressed, ranking_score
+
+
 def _evaluate(config, plan, progress, evidence, step, decide, observed=None, rounds=None):
     """What acceptance records for a verified candidate (see job_tools.verify.evaluate_acceptance):
     the accepted candidate, the verified attempt and the repair round; returns its decision.
@@ -517,15 +571,23 @@ def _evaluate(config, plan, progress, evidence, step, decide, observed=None, rou
     progress["phase"] = step["mode"]
     size, previous = report.get("actual_size", {}), progress.get("accepted")
     ranked = performance_evidence.remembered(config, report)  # None in a job that does not judge performance
+    diff_rec = report.get("differential") if isinstance(report, dict) else None
+    diff_testing_active = differential_testing.available(config)
+    diff_cleared = differential_testing.is_differential_cleared(diff_rec) if diff_testing_active else None
+    diff_ranking_passed, diff_ordinary_regressed, accepted_ratchet_score = _differential_ranking(diff_rec)
     # rewrite_stages.remember without its snapshot: the smallest accepted candidate, or a newer
-    # accepted optimization; where the job judges performance, by that before the size.
+    # accepted optimization; where the job judges differential testing or performance, by those before the size.
     if (stages.checks_accepted(plan, report, evidence["passed"], evidence["installation"])
             and size.get("complete") is True and type(size.get("total_tokens")) is int
             and stages.replaces(previous, size, step["mode"], attempt, ranked,
-                                bool(performance_evidence.worse(config, report, previous)))):
+                                bool(performance_evidence.worse(config, report, previous)),
+                                diff_cleared=diff_cleared,
+                                diff_ratchet_passed=accepted_ratchet_score if diff_testing_active else None)):
         progress["accepted"] = {"attempt": attempt, "tokens": size["total_tokens"],
                                 **({"comparison_tokens": size["comparison_tokens"]}
                                    if type(size.get("comparison_tokens")) is int else {}),
+                                **({"diff_cleared": diff_cleared, "diff_ratchet_passed": accepted_ratchet_score}
+                                   if diff_cleared is not None else {}),
                                 **({"performance": ranked, "slower": performance_evidence.slower_by(report.get("performance"))}
                                    if ranked is not None else {})}
     progress["verified_attempt"] = attempt
@@ -538,8 +600,56 @@ def _evaluate(config, plan, progress, evidence, step, decide, observed=None, rou
         if observed is not None:
             progress["check_failures"] = observed
         group, stalled = step.get("group"), progress.get("stalled_rounds", 0)
-        if ex._round_progress(progress, ex._unresolved_failures(plan, report), ex._screened_checks(report)):
+        unresolved = ex._unresolved_failures(plan, report)
+        prev_best_ratchet = int(progress.get("best_diff_ratchet_passed", -1))
+        inst_status = (evidence.get("installation") or {}).get("status")
+        inst_ok = inst_status in {"passed", "not_configured", "not_run"}
+        diff_ready = (
+            diff_testing_active
+            and isinstance(diff_rec, dict)
+            and not unresolved
+            and differential_testing.behavior_ready(plan, report, evidence["passed"], evidence["installation"])
+            and not diff_ordinary_regressed
+        )
+        diff_step1_unresolved = (
+            isinstance(diff_rec, dict)
+            and diff_rec.get("reason") in ("unresolved_counterexamples", "ratchet_regression")
+        )
+        diff_partial_advance = (
+            diff_ready
+            and diff_step1_unresolved
+            and diff_ranking_passed > prev_best_ratchet
+            and diff_ranking_passed > 0
+        )
+        diff_forward = (
+            diff_ready
+            and (inst_ok or not bool(progress.get("best_inst_ok")))
+            and (
+                bool(diff_cleared)
+                or (
+                    not bool(progress.get("best_diff_cleared"))
+                    and (
+                        not diff_step1_unresolved
+                        or diff_partial_advance
+                    )
+                )
+            )
+        )
+        if diff_forward:
+            if bool(diff_cleared):
+                progress["best_diff_cleared"] = True
+            if diff_ranking_passed > prev_best_ratchet:
+                progress["best_diff_ratchet_passed"] = diff_ranking_passed
+            if inst_ok:
+                progress["best_inst_ok"] = True
+            progress["best_failures"] = 0
+            progress["stalled_rounds"] = 0
             progress["best"] = {"attempt": attempt}
+        elif ex._round_progress(progress, unresolved, ex._screened_checks(report)):
+            if not diff_testing_active or inst_ok or not bool(progress.get("best_inst_ok")):
+                if diff_testing_active and inst_ok:
+                    progress["best_inst_ok"] = True
+                progress["best"] = {"attempt": attempt}
         elif group is not None and group in (rounds or ()) and progress.get("stalled_rounds", 0) > stalled:
             progress["stalled_rounds"] = stalled  # another version of a group whose round is counted: no round of its own
         if group is not None and rounds is not None:
@@ -652,6 +762,42 @@ def advise(state, *, time_left=None):
                 "restore": saved.get({"restore": "accepted", "restore_best": "best"}.get(action))}
         if final and action == "fail":
             step = _deliverable(state, plan, attempts, decisions, step)
+        if (step["action"] in ("deliver", "delivery_repair", "task_optimization", "performance_repair", "fail")
+                and attempts and differential_testing.available(config)):
+            latest_differential = ((attempts[-1].get("evidence") or {}).get("report") or {}).get("differential")
+            if isinstance(latest_differential, dict) and latest_differential.get("outcome") == "counterexamples_found":
+                diff_lim = differential_testing.differential_repair_limit(config)
+                diff_budget_ok = (
+                    differential_testing.differential_repairs_left(config, progress) != 0
+                    if diff_lim is not None
+                    else behavior_repairs_left(config, progress) != 0
+                )
+                if (diff_budget_ok
+                        and authoring.left(config, progress) != 0
+                        and progress.get("stalled_rounds", 0) < ex.STALL_ROUNDS
+                        and time_left and tokens_left):
+                    step.update(action="behavior_repair", reason="differential_counterexamples_found",
+                                stop_reason=None, restore=None)
+                else:
+                    if not diff_budget_ok and not step.get("stop_reason"):
+                        step["stop_reason"] = "repair_limit_reached"
+                    # Stopping with open differential testing counterexamples: restore a higher-ratchet accepted
+                    # (or best) candidate instead of delivering a later regressed candidate.
+                    cur_attempt = attempts[-1]["attempt"]
+                    _, _, cur_passed = _differential_ranking(latest_differential)
+                    acc_info = progress.get("accepted") or {}
+                    acc_passed = int(acc_info.get("diff_ratchet_passed", 0))
+                    if (saved.get("accepted") and acc_info.get("attempt") != cur_attempt
+                            and (acc_info.get("diff_cleared") or acc_passed > cur_passed)):
+                        step.update(action="restore", reason="diff_restore_best_ratchet",
+                                    stop_reason=step.get("stop_reason") or ("repair_stalled" if progress.get("stalled_rounds", 0) >= ex.STALL_ROUNDS else None),
+                                    restore=saved["accepted"])
+                    elif (saved.get("best") and (progress.get("best") or {}).get("attempt") != cur_attempt
+                            and (bool(progress.get("best_diff_cleared"))
+                                 or int(progress.get("best_diff_ratchet_passed", 0)) > cur_passed)):
+                        step.update(action="restore_best", reason="diff_restore_best_ratchet",
+                                    stop_reason=step.get("stop_reason") or ("repair_stalled" if progress.get("stalled_rounds", 0) >= ex.STALL_ROUNDS else None),
+                                    restore=saved["best"])
         if final and step["action"] in ROLES and _paused(state):
             step.update(action="pause", reason=PAUSE)
         if final and step["action"] in {"fail", "pause"}:

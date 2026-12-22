@@ -952,6 +952,8 @@ def protected_files(worktree, baseline, inventory, frozen=None, *, original=None
     files |= {name for name in dependency_lists(root, _kept_configuration(root), kinds)
               if name not in inventory and _ordinary_file(root / name)
               and os.path.realpath(root / name) == os.path.join(os.path.realpath(root), name)}
+    from .build_documents import build_referenced_documents
+    files |= build_referenced_documents(root, set(files) | set(carried), kinds, inventory)
     linked = set()
     # A caller before a job gives each check's inputs as names alone: nothing is a build's there.
     built = {name for inputs in original["verification_inputs"].values() if isinstance(inputs, dict)
@@ -1531,7 +1533,8 @@ def without_assertions(feedback):
     """``feedback`` without what failed assertions compared and where a program's output first
     differed: what a call that is no repair is given (an implementation, a reviewer, an
     optimization), as the feedback read before either was ever stated."""
-    result = {key: value for key, value in feedback.items() if key != "assertion_values"}
+    result = {key: value for key, value in feedback.items()
+              if key not in ("assertion_values", "differential_counterexamples")}
     if isinstance(result.get("installation_obligations"), list):  # a file a build's transform refused: a repair's too
         result["installation_obligations"] = [
             {key: value for key, value in item.items() if key != "transform_failed"} if isinstance(item, dict) else item

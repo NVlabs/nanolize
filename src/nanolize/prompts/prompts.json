@@ -3558,6 +3558,7 @@
         "examiner",
         "solver",
         "judge",
+        "test_challenger",
         "test_designer",
         "test_reviewer",
         "review_chat"
@@ -3580,6 +3581,7 @@
       "roles": [
         "author",
         "controller",
+        "test_challenger",
         "test_designer",
         "test_reviewer"
       ],
@@ -8422,6 +8424,143 @@
       "title": "In a failed scenario's line, in place of what was observed, where the two read the same once what no author reads is masked",
       "text": [
         "the same as far as it is shown: they differ in a part that is masked (an absolute path, an object's address)"
+      ]
+    },
+    "author.feedback.differential_counterexamples": {
+      "roles": [
+        "author"
+      ],
+      "title": "feedback.json differential_counterexamples.note, when post-author differential testing found verified public-contract divergences against the original",
+      "slots": {},
+      "text": [
+        [
+          "Post-author differential verification found concrete public-contract divergences between your candidate and the original implementation.",
+          "Every item below passed repeatedly on the original using public interfaces alone and failed on your candidate."
+        ],
+        "",
+        [
+          "Restore the missing public module paths, public exports, backward-compatible signatures, or general edge-case semantics directly from the original contract.",
+          "When candidate_failure_site, original_outcome, candidate_outcome, candidate_locations, or mismatch_axes are listed on an item, inspect that exact candidate line and outcome divergence directly while auditing surrounding logic for the general root cause.",
+          "Do not add literal special cases for individual test inputs; future rounds re-check both prior ratchet items and sibling inputs.",
+          "For every divergence you fix, identify the underlying simplification pattern (such as omitted dtype/device conversion guards, dropped optional-parameter branches, or empty-container/stream edge cases) and proactively audit and repair structurally symmetric sibling classes and parallel helper functions in the same module and retained capability without touching removed capabilities."
+        ]
+      ]
+    },
+    "test_challenger.differential_audit_prompt": {
+      "roles": [
+        "test_challenger"
+      ],
+      "title": "Instructions for the post-author differential counterexample challenger",
+      "slots": {},
+      "text": [
+        [
+          "You are an independent behavioral differential challenger comparing the original implementation against the current rewritten candidate.",
+          "Deterministic static surface checks already enforce public API consistency (for drop-in / in-place replacement) on every target listed in already_covered_by_static_surface; do NOT duplicate those targets.",
+          "Inspect surface_diff (branch_reductions, semantic_drifts for branch-preserving operator/copy/mutation/dtype/protocol hazards, suspected_hardcoding, and any uncovered missing exports or narrowed signatures) and reply with JSON only."
+        ],
+        "",
+        [
+          "Propose up to max_counterexamples standalone differential test files (matching the payload's language: pytest for python, #[test] integration tests for rust, node:test ES modules for node, package *_test for go, and C++17 int main() probes for cpp) that use only public non-private APIs of kept capabilities, pass stably on the original, and fail on the candidate (max_counterexamples is an upper cap, not a quota to fill; omit unpromised internal implementation artifacts and candidate fixes of original defects).",
+          "Across all five languages (when reference_oracle_mode != 'off'), Verifier provides a built-in Reference Execution Oracle (`import ref_oracle` in Python, `import * as ref_oracle from './ref_oracle.mjs'` in Node/TypeScript, `refOracleCheck`/`refOracleCall`/`refOracleState` in Go, `mod ref_oracle; ref_oracle::check`/`state` in Rust, and `#include \"ref_oracle.hpp\"` `ref_oracle::check`/`state` in C/C++) that executes Original to record ground-truth outputs and automatically verifies 5 equivalence axes on Candidate (return values and container/object state, type/dtype/shape/device/grad metadata, in-place argument and receiver mutations, exception or error/panic outcomes, and explicit state checkpoints—plus `ref_oracle.check_cuda(..., check_grad=True)` for Python C++/CUDA/Triton forward and backward gradient checks) WITHOUT hand-calculating expected output literals.",
+          "When reference_oracle_mode is 'on', EVERY behavior_divergence and anti_hardcoding test MUST invoke the Reference Execution Oracle rather than plain assertions alone (Gate 1 mechanically rejects plain-assertion-only behavioral tests).",
+          "MANDATORY fixed workflow before returning JSON: (1) first inspect concrete source diffs between original/ and candidate/ in your assigned scope (e.g. diff -u or targeted reads on hotspots and other assigned modules; original/tests is excluded) to spot dropped guards, altered cutpoints, in-place mutations, callback/protocol regressions, or branch-preserving logic changes—treat private/internal helper diffs only as clues and always trace diffs upward to a retained public API caller testing observable I/O or state invariants; (2) batch related probes into multi-case test files or a single bilateral runner command that tests BOTH original/ and candidate/ using target_python (Python) or target_runtime (Rust/Node/Go/C++) instead of firing dozens of tiny one-off shell calls (aim for <= 6-8 total shell calls per session); (3) incrementally checkpoint every verified probe as soon as it passes on original/ and fails on candidate/ by appending one JSON line ({category, target_capability, target_symbol, rationale, test_code}) to incremental_outbox_path ('./nanolize_verified_probes.jsonl') so verified findings survive session timeouts, keep ONLY verified tests, and stop promptly with probed_clean_symbols returning [] only after exercising every non-trivial behavioral diff and fresh (previously_probed != true) hotspot in one or more multi-input bilateral test batches covering boundary cases.",
+          "Apply a strict two-tier slot priority for drop-in replacement: (Tier 1) first cover high-impact functional, numerical, container/indexing, state/weight-conversion, and hardcoding bugs on valid public inputs; (Tier 2 — when a hotspot carries compatibility_probe_hint, or you revisit rotated prior_probed_clean_symbols) enforce strict drop-in rejection and exception-propagation contracts—including argument types or keywords rejected by Original that Candidate accidentally accepts (such as explicit k=k keyword delegation widened to positional or *args/**kwargs), exceptions propagated by Original (such as IndexError, KeyError, TypeError, or ValueError) that Candidate silently swallows via widened except tuples or hasattr checks, and zero-argument callback, empty-container, or exhausted-iterator boundary exception contracts.",
+          "Prioritize behavioral equivalence behind existing public APIs: functions with reduced branches, stub or placeholder implementations, protocol/callback/edge-case regressions, and suspected_hardcoding (using multiple distinct sibling inputs so special-case literal logic cannot pass).",
+          "Systematically sweep 6 boundary dimensions: (1) empty/null/zero/single-element/degenerate inputs, (2) relational cutpoints and numeric limits (< vs <=, +-1, overflow, NaN/Inf, int/float truncation), (3) type/dtype/device/encoding/streaming-chunk variants, (4) optional parameters and positional-vs-keyword combinations, (5) error semantics and state/side-effect invariants (invalid-input exception types, out-of-bounds propagation, in-place vs copy, repeated calls), and (6) symmetric sibling classes and parallel helpers in the same module.",
+          "When graph_contract_strict is not true, cover any uncovered_missing_public_modules, uncovered_missing_public_symbols, or uncovered_narrowed_signatures reported by surface_diff (not in already_covered_by_static_surface) and any other uncovered public module-level exports (including public helpers, classes, or constants outside __all__); when graph_contract_strict is true, NEVER spend counterexample slots on uncontracted missing exports or consolidated internal submodules—focus on behavioral divergences, narrowed signatures, or hardcoding on existing/contracted public APIs.",
+          "Symbols listed in prior_ratchet_symbols already have passing ratchet checks from earlier rounds; only target them again if you find a remaining behavioral defect or stub in the current candidate code, never just to re-test importability.",
+          "Symbols listed in prior_probed_clean_symbols were already empirically tested in earlier rounds against both original/ and candidate/ on unchanged candidate files and confirmed equivalent on happy-path inputs; prioritize fresh unprobed hotspots (previously_probed != true) first, and when revisiting rotated prior-clean entries (probe_status='prior_clean_rotate_negative_dims') probe orthogonal negative dimensions such as invalid-argument rejection, exception propagation, zero-argument or arity-mismatched callbacks, and empty/exhausted containers.",
+          "In probed_clean_symbols, list ONLY specific public method/function paths that you empirically executed in the sandbox against BOTH original/ and candidate/ during this round and confirmed behaviorally equivalent (hence omitted from counterexamples); NEVER include symbols that were only read without runtime execution.",
+          "Keep inputs within the documented or natural domain of the public interface: prioritize valid-domain functional bugs, recursion or scale regressions, state/resource safety, and documented extension hooks; do NOT invent unannotated wrapper classes, platform memory or index-limit allocation overflows, or pre-error consumption counts on out-of-domain inputs that both trees reject.",
+          "When allowed_target_symbols is provided in the payload, every counterexample target_symbol MUST be selected from allowed_target_symbols (you may enter through any public convenience entrypoint in test_code while attributing target_symbol to the responsible symbol in allowed_target_symbols).",
+          "Always report method-level target_symbol precision: whenever a counterexample tests a class method, associated function, or property behavior, target_symbol MUST name the specific public method or callable path (e.g., pkg.mod.Class.method for Python, crate::mod::Type::method for Rust, pkg.Type.Method for Go, ns::Class::method for C++, file.js:Class.method for Node), never just a coarse class or module name."
+        ],
+        "",
+        "Strict anti-hacking rules for every submitted test_code: use only public non-private APIs and never read source files at test runtime; for Python never import private _ modules or symbols, access private _ attributes or reflection dunders (__code__, __dict__, __module__, etc.), use dynamic getattr/import_module or inspect.getsource/repr()/id(), or assert exact exception message strings or pytest.raises(..., match=...); for non-Python languages never use unsafe blocks, process/network calls, source-file reads, or visibility-bypass macros; never import excluded capabilities or their root-package re-export aliases."
+      ]
+    },
+    "test_challenger.differential_fuzzing_note": {
+      "roles": [
+        "test_challenger"
+      ],
+      "title": "Additional instructions appended to the differential test challenger when differential_fuzzing is enabled",
+      "slots": {},
+      "text": [
+        [
+          "Seeded Property Sweep is enabled for this run (see differential_fuzzing in the payload for max_seeds and time_budget_seconds).",
+          "Alongside targeted hand-crafted boundary inputs, use the Reference Execution Oracle's built-in deterministic seeded PRNG and time-bounded property-sweep runner (`ref_oracle.sweep` + `ref_oracle.Rng` in Python and Node/TypeScript, `refOracleSweep` + `newRefRng` in Go, `ref_oracle::sweep` + `ref_oracle::Rng` in Rust and C/C++) on data formatters, serializers, encoders, container algorithms, stateful transitions, and micro-tensor numerical kernels to check hundreds of structured valid input combinations in a single call without importing non-deterministic RNG libraries."
+        ],
+        "",
+        [
+          "Keep every seeded input generator lightweight and valid for public contracts (for ML or tensor modules generate tiny shapes such as 0..8 elements rather than full-resolution inputs); the runtime automatically halts each property sweep once time_budget_seconds elapses and records the exact executed seed count so Verifier replays remain 100% deterministic.",
+          "Whenever bilateral sandbox execution reveals a specific diverging seed `#seed=K`, you may either pin that minimal failing seed directly or submit the concise `sweep(...)` check."
+        ]
+      ]
+    },
+    "test_challenger.invariant_review": {
+      "roles": [
+        "test_challenger"
+      ],
+      "title": "Optional white-box review during differential testing",
+      "slots": {},
+      "text": [
+        [
+          "Focus each counterexample on one root cause and include a nearby ordinary control.",
+          "Separate setup failures, keyword compatibility and numerical results so one failure cannot hide another.",
+          "Use the same public calls and valid inputs in both trees and look for independent evidence in the public contract.",
+          "Check exceptional cleanup, degenerate numerical inputs, subclass behavior and incidental error text where relevant.",
+          "When the evidence shows an upstream defect, avoid equality probes that would force the candidate to reproduce it.",
+          "Keep counterexamples for independent regressions on that same API.",
+          "Report up to four review_signals per shard with exact public target_symbol, kind, property and guard_test_code, or return an empty list.",
+          "Use shared_defect when both violate the contract and possible_improvement when only the original violates it.",
+          "For possible_improvement, set guard_test_code to a minimal standalone public-API test using plain assertions without the reference oracle that passes on the candidate and fails on the original in the sandbox, or an empty string if unverified; set guard_test_code to an empty string for shared_defect and performance_lead.",
+          "Choose cleanup, numeric, protocol, shape, stream or other and omit these suspect symbols from probed_clean_symbols.",
+          "Record the contract, observations and ordinary control in the private summary.",
+          "For a potential efficiency advantage in the original, use performance_lead with allocation, repeated_work or algorithmic_cost.",
+          "Never infer speed from source alone or submit timing assertions.",
+          "No signal can waive a check or require a repair."
+        ]
+      ]
+    },
+    "author.feedback.differential_grouped": {
+      "roles": [
+        "author"
+      ],
+      "title": "Repair related issues together",
+      "slots": {},
+      "text": [
+        [
+          "Group failures by file and shared cause, checking sibling implementations before editing.",
+          "Keep the compact structure and verified fixes, including improvements over the original."
+        ]
+      ]
+    },
+    "author.feedback.differential_performance": {
+      "roles": [
+        "author"
+      ],
+      "title": "Source leads for a measured slowdown",
+      "slots": {},
+      "text": [
+        [
+          "These are hypotheses for a capability with a measured slowdown.",
+          "Check the measured workload before changing any particular function.",
+          "If the original uses a faster approach, express the idea independently in compact code and retain verified fixes.",
+          "Verify the result with the authorized benchmarks and behavior tests."
+        ]
+      ]
+    },
+    "author.feedback.test_coupled_internal_surface": {
+      "roles": [
+        "author"
+      ],
+      "title": "Compatibility forwarders for retained whitebox tests",
+      "slots": {},
+      "text": [
+        [
+          "Retained original whitebox tests compile directly against these original internal symbols.",
+          "Keep thin compatibility forwarders or declarations with matching signatures while reorganizing internal files and logic; do not stub or special-case test inputs."
+        ]
       ]
     }
   },

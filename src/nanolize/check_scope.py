@@ -374,7 +374,7 @@ def _imports(tree: ast.Module, node_id: str) -> list[dict]:
     return imports
 
 
-def inspect_check_scope(path: str | Path, plan: dict) -> dict:
+def inspect_check_scope(path: str | Path, plan: dict, *, include_project_closure: bool = True) -> dict:
     """Inspect declared/inferred test nodes against frozen source ownership, read-only."""
     root = Path(path).expanduser().resolve(strict=True)
     kept = set(plan["selection"]["kept"])
@@ -454,6 +454,22 @@ def inspect_check_scope(path: str | Path, plan: dict) -> dict:
                 {"code": "check_scope_invalid", "check": check["name"], "detail": str(exc)}
             )
         results.append(evidence)
+    bc_report = None
+    coupling_report = {"has_internal_coupling": False}
+    if include_project_closure:
+        from . import build_closure, scope_baseline, test_coupling
+        if scope_baseline.applies(plan):
+            bc_report = build_closure.inspect_build_closure(root, plan)
+            if bc_report["missing_in_reduced_tree"]:
+                issues.append(
+                    {
+                        "code": "missing_build_closure_files",
+                        "detail": "Active build files reference intra-repository build descriptions omitted from the reduced scope tree.",
+                        "paths": [item["path"] for item in bc_report["missing_in_reduced_tree"]],
+                        "references": bc_report["missing_in_reduced_tree"],
+                    }
+                )
+        coupling_report = test_coupling.inspect_test_internal_coupling(root, plan)
     return {
         "schema_version": 1,
         "operation": "check_scope_inspection",
@@ -461,4 +477,6 @@ def inspect_check_scope(path: str | Path, plan: dict) -> dict:
         "checks": results,
         "issues": issues,
         "limitations": list(LIMITATIONS),
+        **({"build_closure": bc_report} if bc_report and (bc_report["missing_in_reduced_tree"] or bc_report["ambiguous_references"]) else {}),
+        **({"test_internal_coupling": coupling_report} if coupling_report["has_internal_coupling"] else {}),
     }

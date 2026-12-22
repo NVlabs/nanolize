@@ -37,7 +37,7 @@ from .verification import is_argv
 
 
 MAX_OUTPUT_BYTES = 8 * 1024 * 1024
-_ROLES = {"examiner", "solver", "judge", "test_designer", "test_reviewer", "controller", "review_chat"}
+_ROLES = {"examiner", "solver", "judge", "test_designer", "test_reviewer", "test_challenger", "controller", "review_chat"}
 _ENVIRONMENT = set("PATH HOME CODEX_HOME USERPROFILE SystemRoot WINDIR COMSPEC PATHEXT TEMP TMP TMPDIR LANG LC_ALL LC_CTYPE SSL_CERT_FILE SSL_CERT_DIR REQUESTS_CA_BUNDLE HTTP_PROXY HTTPS_PROXY NO_PROXY http_proxy https_proxy no_proxy CUDA_VISIBLE_DEVICES NVIDIA_VISIBLE_DEVICES ROCR_VISIBLE_DEVICES HIP_VISIBLE_DEVICES SLURM_JOB_ID SLURM_STEP_ID SLURM_CPUS_PER_TASK OMP_NUM_THREADS MKL_NUM_THREADS OPENBLAS_NUM_THREADS".split())
 
 

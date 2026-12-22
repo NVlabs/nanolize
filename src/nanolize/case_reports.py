@@ -90,7 +90,7 @@ def read(argv, result):
     from .leaf_test_validity import IDENTITIES_TOO_LARGE, INVALID_REPORT, MAX_CASE_BYTES, MAX_CASES, TOO_MANY_CASES
     if result.get("output_truncated"):
         return {"case_evidence": "unavailable", "case_evidence_reason": cut_reason()}
-    statuses, seen, size = {}, False, 0
+    statuses, seen, size, build_failed, build_failed_pkgs = {}, False, 0, False, set()
     for line in str(result.get("stdout") or "").splitlines():
         if not line.startswith("{"):
             continue
@@ -99,6 +99,16 @@ def read(argv, result):
         except (ValueError, RecursionError):
             continue
         action = event.get("Action") if isinstance(event, dict) else None
+        if action == "build-fail":
+            build_failed = True
+            seen = True
+            imp = event.get("ImportPath") or event.get("Package")
+            if isinstance(imp, str) and imp.strip():
+                build_failed_pkgs.add(imp.split(" ", 1)[0].strip())
+            continue
+        if isinstance(event, dict) and action == "fail" and isinstance(event.get("FailedBuild"), str) and event["FailedBuild"].strip():
+            build_failed = True
+            build_failed_pkgs.add(event["FailedBuild"].split(" ", 1)[0].strip())
         if not isinstance(action, str) or not isinstance(event.get("Package"), str):
             continue
         seen = True  # an event of a test run: the output is the runner's report
@@ -119,7 +129,17 @@ def read(argv, result):
         return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
     cases = {key: sum(value == key for value in statuses.values()) for key in ("passed", "failed", "errors", "skipped")}
     cases["executed"] = len(statuses) - cases["skipped"]
-    return {"case_evidence": "available", "cases": cases, "case_status": statuses}
+    build_info = (
+        {"status": "failed", **({"packages": sorted(build_failed_pkgs)} if build_failed_pkgs else {})}
+        if build_failed
+        else None
+    )
+    return {
+        "case_evidence": "available",
+        "cases": cases,
+        "case_status": statuses,
+        **({"build": build_info} if build_info else {}),
+    }
 
 
 JEST_FILE = "test file"  # the case that stands for a test file that failed while no test of it did

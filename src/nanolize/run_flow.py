@@ -123,7 +123,7 @@ TOOL_TITLES = {
     "get_workspace_status": "Read the workspaces", "save_workspace_candidate": "Save a workspace's candidate",
     "import_draft": "Import the draft job's code", "finish_draft": "End the draft job",
     "run_checks": "Run the checks", "compare_behavior": "Compare with the original", "check_installation": "Check installation",
-    "compare_performance": "Compare performance",
+    "compare_performance": "Compare performance", "challenge_candidate": "Run differential tests",
     "run_benchmark": "Time the checks", "audit_coverage": "Read the coverage audit",
     "measure_code": "Measure the code", "evaluate_acceptance": "Evaluate acceptance", "deliver": "Deliver",
     "record_unknown": "Record an open question", "request_clarification": "Ask the owner", "flag_check": "Flag a check",

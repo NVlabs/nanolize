@@ -120,7 +120,7 @@ BESIDE = ("reviews", "runs", "code-index", "scope-checks", "input")
 # tests, so the environment of a check's interpreter stays readable for them where it lies in
 # the original repository. Never for an author or a controller, which must not read the original:
 # an environment holds whatever was installed in it.
-REPOSITORY_ROLES = frozenset({"test_designer", "test_reviewer", "examiner", "solver", "judge"})
+REPOSITORY_ROLES = frozenset({"test_designer", "test_reviewer", "test_challenger", "examiner", "solver", "judge"})
 # Options of codex and of codex exec that take a value, as the next item or attached to them.
 _VALUED = frozenset({"-c", "--config", "--enable", "--disable", "-i", "--image", "-m", "--model", "--local-provider",
                      "-p", "--profile", "-s", "--sandbox", "-C", "--cd", "--add-dir", "--thread-source",

@@ -129,7 +129,7 @@ NANOLIZE_TEST(quick) { }
 NANOLIZE_TEST(hangs) {
     pid_t left = fork();
     if (left == 0) { sleep(300); _exit(0); }
-    say("LEFT_PID", (long) left);
+    if (left > 0) say("LEFT_PID", (long) left);
     say("CASE_PID", (long) getpid());
     for (;;) { }
 }
@@ -147,7 +147,7 @@ static void say(const char *variable, long number) {
 NANOLIZE_TEST(leaves) {
     pid_t left = fork();
     if (left == 0) { sleep(300); _exit(0); }
-    say("LEFT_PID", (long) left);
+    if (left > 0) say("LEFT_PID", (long) left);
 }
 NANOLIZE_TEST(moves_away) {
     setpgid(0, getpgid(getppid()));  // into the runner's own group: its case's group is then empty
@@ -258,10 +258,11 @@ def _gone(pid, seconds=10):
 
 def _end(*pids):
     for pid in pids:
-        try:
-            os.kill(pid, signal.SIGKILL)
-        except (ProcessLookupError, TypeError):
-            pass
+        if isinstance(pid, int) and not isinstance(pid, bool) and pid > 1:
+            try:
+                os.kill(pid, signal.SIGKILL)
+            except (ProcessLookupError, TypeError):
+                pass
 
 
 @unittest.skipUnless(COMPILERS, "needs a C and a C++ compiler")

@@ -329,6 +329,18 @@ def _result_details(ctx, config, job_dir, plan, head, result, report, measured, 
     _structure_index(job_dir, plan, result)
     _signature_changes(report, result)
     _not_criteria(plan, report, result)
+    _differential_testing(config, job_dir, ctx, result)
+
+
+def _differential_testing(config, job_dir, ctx, result):
+    """Attach the post-author differential testing audit summary when enabled."""
+    from .. import differential_testing
+    if not differential_testing.enabled(config):
+        return
+    _, latest = ledger.current(ctx.state, "differential")
+    summary = differential_testing.delivery_summary(config, job_dir, latest)
+    if summary is not None:
+        result["differential_testing"] = summary
 
 
 def _performance_gap(config, measured, judged):
@@ -1033,7 +1045,13 @@ def _short_of(require, status, report):
     if require == "any" or status == "succeeded":
         return []
     if require == "no_failures":
-        return [name for name in report["gaps"] if details[name]["failed"]]
+        from .. import differential_testing
+        return [
+            name for name in report["gaps"]
+            if details[name]["failed"]
+            or (name == differential_testing.GAP and details[name].get("status") == "not_run"
+                and details[name].get("closable"))
+        ]
     if require == "best_reachable":
         return [name for name in report["gaps"] if details[name]["closable"]]
     return list(report["gaps"])

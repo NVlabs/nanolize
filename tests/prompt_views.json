@@ -38,6 +38,7 @@
  "author/feedback.json[a repair after a check that Jest ran]": "bf223608c7c3fbad50f909b5ee6bacbcc71718e76aba61dc3a380ffb1ae08b9b",
  "author/feedback.json[a repair after a check that vitest ran]": "19224963ab2a137e997cfca884441bc57ffdfb0fe82af0f8f9b4618a0cbd48b3",
  "author/feedback.json[an error raised in a carried file]": "f798d06fb801c46a4d92cdf82e13dc72990b4c971e92dcf5f1c09ac0681f1aea",
+ "author/feedback.json[post-author differential counterexamples]": "9a44434e0db48dae44969522aaac9918f63ea930a9c4e04a1b0f91d4f340ec5e",
  "author/feedback.json[a candidate defect]": "7eb213eb894354ea18a2863183963adfff87ea9a8ff81e779536d8b3d1f2f99e",
  "author/feedback.json[a report that is not trusted]": "b979a1816c8b60bd143873ea163e8544466cad34d22ff27dd5c6cd2bf62c9056",
  "author/feedback.json[a candidate defect in a file of a compiled language]": "12a396c3ee76c48888ea60b9e64e2e292eeb7c111045ac3d1df7e17ba4c3dd46",
@@ -115,9 +116,12 @@
  "test_designer/trial": "fd737683abe1fa2f40da90a8171aa37079186ddb85f33fc991151a8074afe50a",
  "test_designer/other processes": "c44c7b0bdc57200e655a461a7a0bef17a29d0da325ff979c8edf188faf4642fb",
  "test_reviewer/other processes": "c44c7b0bdc57200e655a461a7a0bef17a29d0da325ff979c8edf188faf4642fb",
+ "test_challenger/other processes": "c44c7b0bdc57200e655a461a7a0bef17a29d0da325ff979c8edf188faf4642fb",
+ "test_challenger/prompt": "3a2dc10a206fc6b3b696a1f011dbba5e4ab7930c7d3a2f5c9958b1745f57b88c",
+ "test_challenger/prompt[with differential_fuzzing]": "72c1feccf693095f8a0699696f805817e161f9116a9d02a9e849c696d02ba4da",
  "review_chat/prompt": "45112b0da404f7fba2e26be92c640672146026c17cef8dcc6d74dc9e8f8db325",
  "review_chat/advice": "c9125c923529ab7c92c4956339777e8251e3e5e6977f2607da72925d25a0d728",
  "host/mcp/instructions": "63ea65bf38504276884d4fcb3ca23cd3790f2f7789aafe3db5ed5de67774797f",
- "host/mcp/tools": "f30ec13ba1be83e3f2b7166d32f18bed736c1d3c085e756e8412645541ca9819",
- "host/job-tools": "6168f788473507f9efada0b573015c893427847854bf6977c2c491b03182bcca"
+ "host/mcp/tools": "70a742f4232b1b7b2e9a9a148aef7ae327e541581c67a7ace8cd0b4ed165a412",
+ "host/job-tools": "fe5c738424424d7303d1cbe6deb7ab357d814a22d8aeec6fdf19683dd2c8e05b"
 }

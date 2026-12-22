@@ -551,7 +551,7 @@ class RunTests(unittest.TestCase):
                 result = compiled.run_designed(tree, "fake", "test", {}, [], tree / "said")
             said = (tree / "said").read_text().split()
             self.assertEqual((result["status"], said[1]), ("passed", str(tree)))
-            self.assertTrue(said[0].isdigit() and int(said[0]) <= common.PROCESS_LIMIT, said)
+            self.assertTrue(said[0].isdigit() and int(said[0]) <= common._default_process_limit() + 512, said)
             # A program whose time is over is ended, and so is what it left running.
             slow = _script(tree / "slow", 'sleep 60 &\necho $! > "$2"\nsleep 60\n')
             started = time.monotonic()
@@ -694,14 +694,18 @@ class CommonTests(unittest.TestCase):
             second.join()
             self.assertEqual(order, ["first in", "first out", "second in", "second out"])
             # The limit is set where the caller's is higher or none: one that is lower stays what it was.
+            lower = common._default_process_limit() - 1024
             script = ("import json, resource, sys\nfrom nanolize.compiled import common\n"
                       "soft, hard = resource.getrlimit(resource.RLIMIT_NPROC)\n"
-                      "resource.setrlimit(resource.RLIMIT_NPROC, (1000, hard))\n"
+                      f"eff_low = min({lower}, hard) if hard != resource.RLIM_INFINITY and hard > 0 else {lower}\n"
+                      "resource.setrlimit(resource.RLIMIT_NPROC, (eff_low, hard))\n"
                       "ran = common.execute([sys.executable, '-c', 'import resource; print(resource.getrlimit(resource.RLIMIT_NPROC)[0])'])\n"
-                      "print(ran['stdout'].strip())\n")
+                      "print(eff_low, ran['stdout'].strip())\n")
             ran = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=120,
                                  env={**os.environ, "PYTHONPATH": str(Path(compiled.__file__).resolve().parents[2])})
-            self.assertEqual(ran.stdout.strip(), "1000", ran.stderr)
+            parts = ran.stdout.strip().split()
+            self.assertEqual(len(parts), 2, (ran.stdout, ran.stderr))
+            self.assertEqual(parts[1], parts[0], ran.stderr)
 
     @unittest.skipUnless(os.path.isdir("/proc/self"), "needs the system's table of processes")
     def test_what_a_program_started_in_a_group_of_its_own_ends_with_the_program(self):
@@ -753,6 +757,9 @@ class CommonTests(unittest.TestCase):
         self.assertEqual(common.tellable("  no such thing below /work/tree/lib\x1b[0m and /work/tree \n", "/work/tree"),
                          "no such thing below lib [0m and .")
         self.assertEqual(len(common.tellable("w" * 900)), common.MAX_WORD)
+        with mock.patch("os.kill", side_effect=AssertionError("pid <= 1 must never be signalled")):
+            for bad_pid in (-1, 0, 1, None, False):
+                common._kill(bad_pid, 999999)
         self.assertEqual(common.tail("x" * 100 + "\nsecond\nthe last line", 24), "second\nthe last line")
         self.assertEqual(common.tail("short", 24), "short")
         self.assertEqual(common.digest("a", ["b"]), common.digest("a", ["b"]))

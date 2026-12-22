@@ -81,16 +81,23 @@ class TableTests(unittest.TestCase):
                          [name for name in registry if name not in CALLS])
         self.assertEqual(enum(controller.answer_schema()), sorted(name for name in registry if name not in CALLS))
         judged = {"performance": {}}
+        all_switches = {"strategy": {"name": "controller"}, "performance": {}, "check_validation": {"differential_testing": True}}
         self.assertEqual([spec.name for spec in controller.visible_tools(config=judged)],
                          [spec.name for spec in job_tools.tools() if spec.name not in CALLS and job_tools.offered(spec, judged)])
+        self.assertEqual([spec.name for spec in controller.visible_tools(config=all_switches)],
+                         [spec.name for spec in job_tools.tools() if spec.name not in CALLS and job_tools.offered(spec, all_switches)])
         self.assertEqual(sorted(set(enum(controller.answer_schema(config=judged))) - set(enum(controller.answer_schema()))),
                          ["compare_performance"])
-        # 40 tools are registered, and those only a product job has (which no controller is shown): a controller
-        # sees 28 of the 40, and 29 in a job with performance acceptance.
-        product = [spec.name for spec in job_tools.tools() if spec.available is not None and spec.name != "compare_performance"]
+        self.assertEqual(sorted(set(enum(controller.answer_schema(config=all_switches))) - set(enum(controller.answer_schema()))),
+                         ["challenge_candidate", "compare_performance"])
+        # 41 tools are registered beside those only a product job has (which no controller is shown): a controller
+        # sees 28 by default, 29 with performance, and 30 with performance + differential testing.
+        product = [spec.name for spec in job_tools.tools()
+                   if spec.available is not None and spec.name not in {"compare_performance", "challenge_candidate"}]
         self.assertEqual((len(job_tools.tools()) - len(product), len(controller.visible_tools()),
-                          len(controller.visible_tools(judged))), (40, 28, 29))
-        self.assertFalse(set(product) & {spec.name for spec in controller.visible_tools(judged)})
+                          len(controller.visible_tools(judged)), len(controller.visible_tools(all_switches))),
+                         (41, 28, 29, 30))
+        self.assertFalse(set(product) & {spec.name for spec in controller.visible_tools(all_switches)})
         # In the words of the plan's table (S8): the round's context and the workspace's files, or what replaces it.
         where = controller.HIDDEN_TOOLS
         self.assertTrue(all("context" in where[name] for name in ("get_run_state", "get_operation_status",

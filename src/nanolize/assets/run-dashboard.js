@@ -51,6 +51,7 @@
     time_exhausted: "Repair stopped with too little time left for another author call; the candidate with the fewest failures was delivered",
     token_limit_reached: "Repair stopped at the owner's token limit; the candidate with the fewest failures was delivered",
     inconclusive_checks: "Repair stopped with checks the candidate left inconclusive; the candidate with the fewest failures was delivered",
+    scope_baseline_no_criterion: "Repair stopped because all retained behavior checks failed in the scope baseline; the candidate was delivered with scope gaps",
     controller_stopped: "Repair stopped on the controller's advice; the candidate with the fewest failures was delivered"};
   const REASONS = {no_executed_failures: "no executed failures", retrying_failed_checks: "failed checks",
     retrying_delivery_checks: "delivery checks failed",
@@ -62,6 +63,7 @@
     frozen_inputs_changed: "checks changed frozen inputs; the accepted candidate was restored",
     repair_stalled: "no progress for 3 rounds", nonbehavior_delivery_failure: "delivery failure",
     time_exhausted: "too little time left", token_limit_reached: "token limit reached", inconclusive_checks: "checks left inconclusive",
+    scope_baseline_no_criterion: "no surviving scope baseline criteria",
     controller_stopped: "controller advised stopping", controller_repair: "controller-focused repair",
     controller_restore_accepted: "controller restored the accepted candidate",
     controller_restore_best: "controller restored the best candidate",
@@ -173,6 +175,7 @@
     original_coverage_incomplete: "Original coverage or baseline incomplete",
     behavior_obligations_incomplete: "Behavior obligations incomplete", original_checks_not_verified: "Left-out original tests not verified",
     performance_not_preserved: "Performance not preserved", performance_not_measured: "Performance not measured",
+    differential_counterexamples_unresolved: "Differential counterexamples unresolved",
     code_size_not_measured: "Code size not measured", unresolved_unknowns: "Blocked questions not settled",
     candidate_not_selected: "Candidate not selected",
     // A product job's two (its contract is what its declared commands render).
@@ -401,6 +404,7 @@
     "Working…": "处理中…", "The action failed": "操作失败",
     "Delivered with failures": "已交付（有未通过测试）", "no progress for 3 rounds": "连续 3 轮没有进展",
     "too little time left": "剩余时间不足", "token limit reached": "已达 token 上限", "checks left inconclusive": "检查结果不确定",
+    "no surviving scope baseline criteria": "范围基线无剩余行为判据",
     "Restore the best candidate": "恢复最好的候选版本", "Restore the candidate with the fewest failures": "恢复未通过测试最少的候选版本",
     "Unresolved failures": "未解决的失败", "{tests} in {checks}": "{checks}中的 {tests}", "{checks} without test names": "{checks}没有测试名",
     "Candidate defect": "候选版本缺陷",
@@ -416,6 +420,8 @@
       "修复已达 owner 的 token 上限，已交付未通过测试最少的版本",
     "Repair stopped with checks the candidate left inconclusive; the candidate with the fewest failures was delivered":
       "候选版本留下结果不确定的检查，修复已停止，已交付未通过测试最少的版本",
+    "Repair stopped because all retained behavior checks failed in the scope baseline; the candidate was delivered with scope gaps":
+      "所有保留的行为检查在范围基线中均未通过，修复已停止，已按范围缺口交付候选版本",
     "Repair stopped on the controller's advice; the candidate with the fewest failures was delivered":
       "按 controller 的建议停止修复，已交付未通过测试最少的版本",
     "controller advised stopping": "controller 建议停止", "controller-focused repair": "controller 指定重点的修复",
@@ -470,7 +476,9 @@
     "Unstable observations": "观察结果不稳定", "Original coverage or baseline incomplete": "原版的覆盖或基线不完整",
     "Candidate preparation not passed": "候选版本的准备步骤没有通过",
     "Behavior obligations incomplete": "行为义务不完整", "Left-out original tests not verified": "转换时留下的原始测试没有验证",
-    "Performance not preserved": "性能没有保持", "Performance not measured": "性能未测量", "the performance comparison": "性能比较",
+    "Performance not preserved": "性能没有保持", "Performance not measured": "性能未测量",
+    "Differential counterexamples unresolved": "差分反例未解决",
+    "the performance comparison": "性能比较",
     "Code size not measured": "代码规模没有测出", "Candidate not selected": "候选版本没有选定",
     "Blocked questions not settled": "有标为 blocked 的问题没有了结",
     // controller rounds: conditions, receipts and delegation to the mainline (run_flow: when, follow)

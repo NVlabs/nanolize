@@ -1,12 +1,12 @@
 {
  "texts": {
   "author": {
-   "texts": 234,
-   "sha256": "66108f4fe6d8fffd4b70041e173eca421d113c9a48976b0975b597d4987cacda"
+   "texts": 244,
+   "sha256": "4dc24d4f290e3f49ce1c05d8b36bc2b397c0d1c44cd9c5191716668565c2a89a"
   },
   "controller": {
-   "texts": 326,
-   "sha256": "942e8b219b9c169055b9c1a42c801a1eb0a59458becc5284eb26cb2f59b505d0"
+   "texts": 327,
+   "sha256": "d1b384202e3b50e24081f599c9e5788ba8ca9522731751aa82f5fb9cee3d0f7a"
   },
   "examiner": {
    "texts": 11,
@@ -19,6 +19,10 @@
   "judge": {
    "texts": 16,
    "sha256": "dcd37d5c7f8725b858628ca9673b9e67aab644d8acb8d181b73e1a29bae1873b"
+  },
+  "test_challenger": {
+   "texts": 53,
+   "sha256": "609dcd351ee31505318d32cec813e360e2996ea34b6af0a26981a0fa5fedbb51"
   },
   "test_designer": {
    "texts": 155,
@@ -33,8 +37,8 @@
    "sha256": "90a1f0ce989f5d242bcaa9d5e4652c4f2b279b2b224776a5f65c6165271ef5f2"
   },
   "host": {
-   "texts": 1397,
-   "sha256": "ebaf4cb16f1a631e51efb2cb96b4bc4da58762aea28164187ecd77d8f5933264"
+   "texts": 1401,
+   "sha256": "d0fda2eb84784c9dafcff20957ad4e09930edfb21105a0dfc950216f8d2f1ce9"
   },
   "unknown": {
    "texts": 9,
@@ -43,8 +47,8 @@
  },
  "entries": {
   "author": {
-   "entries": 245,
-   "sha256": "bb4b4724ef9869e0a7266382ef12f6a8f7a8c8d245036a99334f70d40434566b"
+   "entries": 249,
+   "sha256": "aa8d6603b256a082ce5dc49f94ed566c7451bc474e19884b4ea2ca0639817c2e"
   },
   "controller": {
    "entries": 12,
@@ -61,6 +65,10 @@
   "judge": {
    "entries": 3,
    "sha256": "2b181ee1c28cceb2417b69f027bc8586c1561130329789600b8b85d5a774d2b6"
+  },
+  "test_challenger": {
+   "entries": 5,
+   "sha256": "c8260acb9c32ae8377a6bdd5983cf15c2b874d5f751e9e15f82309c1ad20ad21"
   },
   "test_designer": {
    "entries": 234,
@@ -79,8 +87,8 @@
    "sha256": "61c1f6b243440928be07f67bbd0da37af82a6aab27235a68c4bf735cabfedeeb"
   },
   "all": {
-   "entries": 511,
-   "sha256": "5296daf9ca27d0bb5d49766465907d8ae4f0c89d192c470c4db691ed72665d8b"
+   "entries": 518,
+   "sha256": "70963512cb943a78106fadeeeb65e901cbdbb83da4b22f80d184daeaed6a1a0a"
   }
  }
 }

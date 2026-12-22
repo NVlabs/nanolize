@@ -651,6 +651,7 @@
     time_exhausted:"Repair stopped because too little job time remained for another author call.",
     token_limit_reached:"Repair stopped at the owner's token limit.",
     inconclusive_checks:"Repair stopped with checks the candidate left inconclusive.",
+    scope_baseline_no_criterion:"Repair stopped because all retained behavior checks failed in the scope baseline.",
     controller_stopped:"Repair stopped on the controller's advice."};
   function repairHistory(progress) {
     // A job with performance acceptance on counts its performance repairs apart; any other job has no such field.

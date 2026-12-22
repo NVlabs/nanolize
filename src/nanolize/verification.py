@@ -3491,7 +3491,7 @@ def _run_check(root: Path, check: dict) -> dict:
         ran = _tests_ran(result)
         if ran is not None:
             result["tests_ran"] = ran
-    if result.get("status") != "passed" and result.get("case_evidence") != "available":
+    if result.get("status") != "passed" and result.get("case_evidence") != "available" and "output_errors" not in result:
         from .repair_policy import _text
         errors = [error for error in failure_digest.from_output(_text(result), root, started, tracked=tracked) if error]
         if errors:

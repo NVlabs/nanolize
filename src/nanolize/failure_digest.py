@@ -1263,7 +1263,126 @@ def from_output(output, root=None, started=None, installed=(), tracked=None):
                               tracked=tracked))
     if not _PYTHON_FRAME.search(text):
         found += _node_output(text, root, started, installed, tracked)
+        found += [
+            {k: v for k, v in item.items() if not k.startswith("_")}
+            for item in _compiled_build_output(text, root, started, tracked)
+        ]
     return found + _unresolved(text, root, started, tracked)
+
+
+_COMPILER_LOC_RE = re.compile(r"^\s*([^\s:][^:\n]{0,300}?\.(?:go|c|cc|cpp|cxx|h|hpp|rs)):(\d+)(?::\d+)?:\s*(.+)$")
+_GO_UNDEFINED_RE = re.compile(r"\bundefined:\s*([A-Za-z_][A-Za-z0-9_]*)\b")
+_GO_MEMBER_UNDEFINED_RE = re.compile(r"\.([A-Za-z_][A-Za-z0-9_]*)\s+undefined\b")
+_GO_CALL_ARITY_RE = re.compile(r"\b(?:not enough|too many) arguments in call to\s+([A-Za-z_][A-Za-z0-9_.]*)\b")
+_GO_ARG_TYPE_RE = re.compile(r"\bcannot use\b.*?\bin argument to\s+([A-Za-z_][A-Za-z0-9_.]*)\b")
+_C_UNDECLARED_RE = re.compile(
+    r"(?:['‘`]([A-Za-z_][A-Za-z0-9_]*)['’`]\s+undeclared\b"
+    r"|implicit declaration of function\s+['‘`]([A-Za-z_][A-Za-z0-9_]*)['’`]"
+    r"|unknown type name\s+['‘`]([A-Za-z_][A-Za-z0-9_]*)['’`]"
+    r"|use of undeclared identifier\s+['‘`]([A-Za-z_][A-Za-z0-9_]*)['’`])"
+)
+_RUST_CANNOT_FIND_RE = re.compile(
+    r"cannot find (?:function|value|type|struct|enum|constant|macro|trait)\s+`([A-Za-z_][A-Za-z0-9_]*)`"
+)
+
+
+def _compiled_build_output(text, root=None, started=None, tracked=None):
+    """Extract sanitized compiler build diagnostics from ``go test -json`` ``build-output`` events
+    or plain Go / C / C++ / Rust compiler lines.
+
+    Never retains raw compiler message text or test lines. Candidate file:line locations are kept
+    only when ``whose`` confirms ``origin == 'candidate'``. Extracted ``_compile_symbol`` tokens are
+    gated in ``repair_policy._errors`` strictly against frozen original production source symbols.
+    """
+    import json as _json
+    from . import ecosystems
+    from .repository import classify
+
+    raw_lines: list[str] = []
+    for ln in text.splitlines():
+        s = ln.strip()
+        if s.startswith("{") and '"build-output"' in s:
+            try:
+                ev = _json.loads(s)
+            except (ValueError, RecursionError):
+                ev = None
+            if isinstance(ev, dict) and ev.get("Action") == "build-output" and isinstance(ev.get("Output"), str):
+                raw_lines.extend(ev["Output"].splitlines())
+                continue
+        raw_lines.append(ln)
+
+    errors: list[dict] = []
+    seen_keys: set[tuple] = set()
+    for ln in raw_lines[:400]:
+        m_loc = _COMPILER_LOC_RE.match(ln)
+        if not m_loc:
+            # Rust error[E0425]: cannot find function `foo` in this scope
+            m_rs = _RUST_CANNOT_FIND_RE.search(ln)
+            if m_rs:
+                sym = m_rs.group(1)
+                key = ("other", None, "undefined_symbol", sym)
+                if key not in seen_keys:
+                    seen_keys.add(key)
+                    errors.append({
+                        "type": "CompileError",
+                        "origin": "other",
+                        "_compile_category": "undefined_symbol",
+                        "_compile_symbol": sym,
+                    })
+            continue
+
+        raw_path, raw_line, msg = m_loc.group(1).strip(), int(m_loc.group(2)), m_loc.group(3).strip()
+        if msg.lower().startswith(("note:", "warning:")):
+            continue
+        clean_rel = raw_path[2:] if raw_path.startswith("./") else raw_path
+        where_val = None
+        if root is not None:
+            owner, rel = whose(clean_rel, root, started=started, tracked=tracked)
+            if owner == "candidate" and rel is not None:
+                where_val = f"{rel}:{raw_line}"
+        else:
+            norm_p = PurePosixPath(clean_rel).as_posix()
+            if norm_p.endswith("_test.go") or classify(norm_p) == "test" or ecosystems.is_test_name(norm_p):
+                owner = "verifier"
+            else:
+                owner = "other"
+
+        sym = None
+        cat = "compile_error"
+        for rx, c_kind in (
+            (_GO_UNDEFINED_RE, "undefined_symbol"),
+            (_GO_MEMBER_UNDEFINED_RE, "undefined_symbol"),
+            (_GO_CALL_ARITY_RE, "signature_mismatch"),
+            (_GO_ARG_TYPE_RE, "signature_mismatch"),
+            (_RUST_CANNOT_FIND_RE, "undefined_symbol"),
+        ):
+            mm = rx.search(msg)
+            if mm:
+                sym = mm.group(1).rsplit(".", 1)[-1]
+                cat = c_kind
+                break
+        if sym is None:
+            mc = _C_UNDECLARED_RE.search(msg)
+            if mc:
+                sym = next((g for g in mc.groups() if g), None)
+                cat = "undefined_symbol"
+
+        key = (owner, where_val, clean_rel, cat, sym)
+        if key in seen_keys:
+            continue
+        seen_keys.add(key)
+        entry = {"type": "CompileError", "origin": owner}
+        if where_val:
+            entry["where"] = where_val
+        if clean_rel:
+            entry["_compile_file"] = clean_rel
+        if sym:
+            entry["_compile_category"] = cat
+            entry["_compile_symbol"] = sym
+        errors.append(entry)
+        if len(errors) >= 40:
+            break
+    return errors
 
 
 def _node_output(text, root, started, installed, tracked):

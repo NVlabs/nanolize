@@ -153,6 +153,7 @@ from collections import Counter
 from pathlib import Path
 
 from .. import controller_memory as memory
+from .. import differential_testing
 from .. import execution as ex
 from .. import original_checks
 from .. import performance, performance_evidence, product_result, records
@@ -168,7 +169,7 @@ GAPS = (COMPARISON, RETAINED, "owner_delivery_checks_not_passed",
         "installation_not_passed", "unstable_observations", "candidate_preparation_not_passed",
         "carried_joins_broken", "original_coverage_incomplete",
         "behavior_obligations_incomplete", original_checks.GAP, *performance_evidence.GAPS,
-        "code_size_not_measured", "unresolved_unknowns",
+        differential_testing.GAP, "code_size_not_measured", "unresolved_unknowns",
         "candidate_not_selected")  # in the order a report lists them
 # The gaps a product job's report can have, in the order it lists them: its own two, and the four of the
 # list above that are of no check (see the module docstring).
@@ -209,7 +210,7 @@ SETTLED_OBLIGATIONS = frozenset({"no_valid_test", "no_criterion", "no_case_on_or
 # The gaps that stay once the owner's limit on behavior repairs is reached and the job has nothing better
 # than the candidate it holds: the gap of a full comparison that failed, which only a repair would close,
 # and those that only wait for that comparison to pass (evaluate_acceptance, closable).
-CAPPED_WITH = (COMPARISON, RETAINED, "behavior_obligations_incomplete", *performance_evidence.GAPS)
+CAPPED_WITH = (COMPARISON, RETAINED, "behavior_obligations_incomplete", *performance_evidence.GAPS, differential_testing.GAP)
 # The reasons of the ledger's coverage obligations (obligations.build_obligation_ledger) that say a
 # capability has no valid test: its leaf's checks passed with it knocked out, only pinned tests stand for
 # it, or no check covers it at all.
@@ -946,6 +947,17 @@ def closable(config, name, detail, *, sealed=True):
             return not sealed
         if status == "not_measured":
             return not sealed or detail.get("reason") in (*performance_evidence.NOT_YET, "not_measured")
+    if name == differential_testing.GAP:
+        if _spent(detail.get("differential_repairs")) or _spent(detail.get("behavior_repairs")):
+            return False
+        st = detail.get("status")
+        if st in ("oracle_unavailable", "challenger_unavailable"):
+            return False
+        if st == "not_run" and detail.get("reason") == "repair_budget_exhausted":
+            return False
+        if st == "partial":
+            return False
+        return True
     return True
 
 
@@ -999,6 +1011,27 @@ def repairs_spent(state):
     current = advised["next"]["candidate"]
     mine = newest.get(files.get(current, current))
     if mine is None or any(count < mine for count in newest.values()):
+        return None
+    return {"used": used, "max": limit}
+
+
+def differential_repairs_spent(state):
+    """The dedicated differential repairs a controller job used and its owner allows ({"used", "max"})
+    once ``max_differential_repairs`` is reached and the job's policy advice is ready to deliver;
+    None when no dedicated limit applies or repairs remain."""
+    config = state.config
+    limit = differential_testing.differential_repair_limit(config)
+    used = int(state.progress.get("differential_repair_attempts", 0) or 0)
+    if limit is None or used < limit or state.checkpoint is None or not ledger.enabled(config):
+        return None
+    from ..strategies import DONE, Stop, advice
+    first = advice._preliminary(state)
+    if first not in (None, DONE) and not (isinstance(first, Stop) and first.overridable):
+        return None
+    if _pending(state):
+        return None
+    advised = advice.advise(state)
+    if advised["next"]["action"] != "deliver":
         return None
     return {"used": used, "max": limit}
 
@@ -1243,7 +1276,8 @@ def product_acceptance(config, profile, *, binding, product, measurement, select
 def evaluate_acceptance(config, plan, profile="delivery", *, binding, verification, checks, installation,
                         coverage, baseline, selected, unstable, diagnostic=False, baseline_problems=(),
                         original=None, performance=None, performance_repairs=0, sealed=True,
-                        baseline_stale=None, unknowns=(), repairs=None, preparation=None, joins=None,
+                        baseline_stale=None, unknowns=(), repairs=None, differential_repairs=None,
+                        preparation=None, joins=None, differential=None,
                         product=None, measurement=None, product_match=None, product_hidden=()):
     """The gaps between the evidence bound to the current candidate and acceptance (see the module
     docstring): {"outcome": "passed" or "incomplete", "profile", "gaps", "failed", "details", ...}.
@@ -1381,6 +1415,10 @@ def evaluate_acceptance(config, plan, profile="delivery", *, binding, verificati
         missed = performance_evidence.gap(config, performance)
         if missed is not None:
             gap(missed, **performance_evidence.gap_detail(config, performance, performance_repairs))
+        diff_issue = differential_testing.acceptance_gap(config, differential)
+        if diff_issue is not None:
+            diff_failed, diff_detail = diff_issue
+            gap(differential_testing.GAP, diff_failed, **diff_detail)
         if verification is not None and not size_target_allows_delivery(report):
             gap("code_size_not_measured", True, budget_status=report.get("budget_status", "unverified"))
         # Questions the job's agent recorded as blocked and has not settled: by the job's own record
@@ -1404,6 +1442,10 @@ def evaluate_acceptance(config, plan, profile="delivery", *, binding, verificati
                      *([performance_evidence.UNMEASURED] if waiting else [])):
             if name in gaps:
                 gaps[name]["behavior_repairs"] = dict(spent)
+    if differential_repairs and gaps.get(differential_testing.GAP, {}).get("failed"):
+        gaps[differential_testing.GAP]["differential_repairs"] = dict(differential_repairs)
+    elif spent and gaps.get(differential_testing.GAP, {}).get("failed") and differential_testing.differential_repair_limit(config) is None:
+        gaps[differential_testing.GAP]["behavior_repairs"] = dict(spent)
     for name, detail in gaps.items():
         detail["closable"] = closable(config, name, detail, sealed=sealed)
     names = [name for name in GAPS if name in gaps]
@@ -1565,8 +1607,10 @@ def bound_artifacts(ctx):
                       baseline_problems=freeze.baseline_problems(ctx.config, baseline, _check_aliases(plan))
                       if baseline is not None else [], sealed=state.checkpoint is not None,
                       baseline_stale=stale, unknowns=held(state),
-                      repairs=repairs_spent(state), preparation=freeze.preparation_failed(state),
+                      repairs=repairs_spent(state), differential_repairs=differential_repairs_spent(state),
+                      preparation=freeze.preparation_failed(state),
                       joins=joins.gap(state),
+                      differential=ledger.current(state, "differential")[1] if differential_testing.available(ctx.config) else None,
                       # Only a job that judges performance says how many of its repairs it spent.
                       **({"performance_repairs": state.progress.get("performance_repair_attempts", 0)}
                          if performance_enabled(ctx.config) else {})), \

@@ -30,6 +30,7 @@ ROLE_TITLES = {
     "examiner": "Examiner: designs the tasks of a task-effort study (nanolize task-effort-measure)",
     "solver": "Solver: completes one task as an independent repository user",
     "judge": "Judge: grades one solver's submission",
+    "test_challenger": "Test challenger: post-author differential test generator finding public-contract divergences against the original",
     "test_designer": "Test designer: writes tests for leaves without a valid one",
     "test_reviewer": "Test reviewer: reviews the designed tests",
     "review_chat": "Review chat: answers on a live review page and may change the selection",
@@ -652,6 +653,32 @@ def _author():
                 "capability-a's check ended in an error raised in src/helper.py, which the edition carries unchanged",
                 _json({**rewrite.safe_feedback(carrying, raised_there, 0, False, {}, errors=True, assertions=True), **policy}),
                 main=False)
+    from . import differential_testing
+    diff_record = {
+        "outcome": "counterexamples_found",
+        "language": "python",
+        "trusted_candidate_sources": {"pkg/rows.py": 80},
+        "open_counterexamples": [{
+            "id": "diff-r1-01",
+            "capability": "capability-a",
+            "target_symbol": "pkg.format_rows",
+            "category": "behavior_divergence",
+            "error_types": ["ReturnMismatchError"],
+            "mismatch_axes": ["return_value_mismatch"],
+            "candidate_locations": ["pkg/rows.py:42-58"],
+        }],
+    }
+    yield _view("author", "feedback.json[post-author differential counterexamples]",
+                "A repair's feedback when post-author differential verification found verified public-contract divergences",
+                ".nanolize-rewrite/feedback.json of a repair call after challenge_candidate recorded open counterexamples "
+                "in the private ratchet ledger",
+                _json({**rewrite.safe_feedback(plan, {**report, "checks": [{**report["checks"][0], "status": "maintained",
+                    "reason": None}]}, 0, True, {}), **policy,
+                    "differential_counterexamples": differential_testing.author_feedback(
+                        diff_record,
+                        plan={"selection": {"kept": ["capability-a"], "retained_files": ["pkg/rows.py"]}},
+                    )}),
+                main=False)
     # A defect of the candidate itself, as a repair is told it: the issue's own sentences under detail and the notes
     # that say what the fields are. And the one defect whose sentences stay with the verifier: the code, the
     # checks by their ids, and one note.
@@ -1089,9 +1116,18 @@ def _test_design():
                 "the runner's standard input in the trial call of that runner: the instructions, a payload line, "
                 "the isolation notice",
                 effort_runner.as_sent(runner_trial.role_prompt()), main=False)
-    for role in ("test_designer", "test_reviewer"):
+    for role in ("test_designer", "test_reviewer", "test_challenger"):
         yield _view(role, "other processes", "What follows the isolation notice in a job of a local pair",
                     _OTHER_PROCESSES, effort_runner.as_sent("", beside=True)[len(effort_runner.as_sent("")):], main=False)
+    from . import differential_testing
+    yield _view("test_challenger", "prompt", "The post-author differential test challenger's prompt",
+                "the runner's standard input for a post-author differential test challenger session: the instructions, "
+                "the payload on one line, the isolation notice",
+                sent(differential_testing.challenger_prompt()))
+    yield _view("test_challenger", "prompt[with differential_fuzzing]",
+                "The post-author differential test challenger's prompt when differential_fuzzing is enabled",
+                "the runner's standard input when check_validation.differential_testing.differential_fuzzing is enabled",
+                sent(differential_testing.challenger_prompt(fuzzing=True)), main=False)
 
 
 def _review_chat():

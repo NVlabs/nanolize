@@ -2295,7 +2295,7 @@ def _say_tree_not_asked(ctx, baseline):
 SCOPE_TOLD = 5  # capability ids an event of the scope baseline names; it counts the rest
 
 
-def _scope_baseline(ctx, plan, captured):
+def _scope_baseline(ctx, plan, captured, *, _after_settle=False):
     """The job's scope baseline for ``plan`` (scope_baseline), made when a capture of the freeze
     returned (``captured``: _capture's result, whose baseline is the oracle), as what the capture's
     result says of it: {"scope_baseline": scope_baseline.counts} with ``run`` (how this call's
@@ -2417,7 +2417,23 @@ def _scope_baseline(ctx, plan, captured):
         if found.status == "unavailable":
             scope.remove(root, tree)
         return keep(found.status, **found.fields())
-    stop = found["new_findings"] > scope.LIMIT and not BY_HAND.get()
+    from .. import build_closure
+    seal_prot = _seal_files(ctx, plan, baseline)
+    bc = build_closure.inspect_build_closure(root, plan, seal_prot)
+    if bc["missing_in_reduced_tree"]:
+        record["missing_build_files"] = bc["missing_in_reduced_tree"]
+    orig_passing = [
+        c["name"]
+        for c in (baseline.get("checks") or ())
+        if isinstance(c, dict) and c.get("status") == "passed" and isinstance(c.get("name"), str)
+    ]
+    loss = build_closure.lost_criteria_summary(
+        plan,
+        record["checks"],
+        passing_on_original=orig_passing if isinstance(baseline.get("checks"), list) else None,
+    )
+    all_lost = bool(not _after_settle and found["new_findings"] > 0 and found["passed"] == 0 and loss["lost_all_checks"])
+    stop = (found["new_findings"] > scope.LIMIT or all_lost) and not BY_HAND.get()
     # A run is a result where a check failed for the scope, or where it left nothing open. One in which checks
     # failed in the tree and none of them was confirmed (each failed on the unchanged original too, or once and
     # not twice), or in which no check gave a verdict, is none: it does not read as a clean run, and it is made
@@ -2432,7 +2448,9 @@ def _scope_baseline(ctx, plan, captured):
         capabilities = _scope_whose(plan, [item for name, item in record["checks"].items() if name not in known])
         raise ex.ScopeFailures(found["new_findings"], found["new_checks"], _some(capabilities) if capabilities else None,
                                files=0 if found["attributed"] else found["blocking"],
-                               unread=0 if found["attributed"] else (record.get("tree") or {}).get("unread", 0))
+                               unread=0 if found["attributed"] else (record.get("tree") or {}).get("unread", 0),
+                               all_criteria_lost=all_lost and found["new_findings"] <= scope.LIMIT,
+                               missing_build_count=len(bc["missing_in_reduced_tree"]))
     return result
 
 
@@ -2479,7 +2497,7 @@ def _scope_after_settle(ctx, plan, captured):
         return _scope_baseline(ctx, plan, captured), []
     stopped = None
     try:
-        said = _scope_baseline(ctx, plan, captured)
+        said = _scope_baseline(ctx, plan, captured, _after_settle=True)
     except ex.ScopeFailures as error:
         stopped, said = error, {}
     found = scope.load(job_dir) or {}

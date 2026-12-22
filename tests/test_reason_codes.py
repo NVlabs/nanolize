@@ -357,7 +357,7 @@ OTHER = {
         # pair that says why a leaf's built module was not knocked out under it, and two of its causes (the
         # check's command starts no Python interpreter that loads a startup file; the check did not reproduce
         # its baseline in the control): states of a pair, under which no file is refused.
-        "extension_knockout", "extension_not_knocked_out", "no_python_command", "control_not_passed",
+        "extension_knockout", "extension_not_knocked_out", "no_python_command", "control_not_passed", "differential_testing", "differential_fuzzing", "differential_early_stop", "differential_codegraph_alignment",
         # What the assessment of a leaf or of an original check says: of a designed file only the codes of
         # test_problems are said (the table has them); role_not_proven is said of an original check alone.
         "baseline_not_passed", "check_case_report_missing", "check_executes_no_cases", "check_not_discriminative",
@@ -397,6 +397,7 @@ OTHER = {
     "rewrite.py": {
         # Fields of the feedback and of a result, roles of a call, and notes on what was left out without a refusal.
         "acceptance_review", "assertion_values", "behavior_repair", "cases_run", "comparison_tokens",
+        "differential_counterexamples",
         "docstring_examples", "docstring_examples_unlendable", "excluded_cannot_run_here", "external_contract",
         "missing_file", "not_configured", "omitted_assertions",
         "output_difference", "symlink_target", "external_contract_note", "node_project",

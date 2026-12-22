@@ -246,7 +246,7 @@ def _call_possible(config, progress):
     return (allowed is None or allowed > 0) and ex._tokens_left(config) and ex._author_time_left(config)
 
 
-def _rewrite_possible(config, progress, mode):
+def _rewrite_possible(config, progress, mode, *, differential_repair=False):
     """Whether an author call can follow that rewrites drafts of a call of ``mode`` which a save sent
     back: one more call (_call_possible) and, for the drafts of a performance repair, one more
     performance repair within the owner's limit. The rewrite is one: the candidate it starts from
@@ -256,6 +256,9 @@ def _rewrite_possible(config, progress, mode):
     (repair_policy.behavior_repair_limit): the candidate the rewrite starts from still fails."""
     if not _call_possible(config, progress):
         return False
+    if differential_repair:
+        from .. import differential_testing
+        return differential_testing.differential_repairs_left(config, progress) != 0
     if mode in {"behavior_repair", "delivery_repair"}:  # the rewrite is one more repair of the owner's limit on those
         return behavior_repairs_left(config, progress) != 0
     return mode != SPEEDING or (progress.get("performance_repair_attempts", 0)
@@ -358,7 +361,7 @@ def scope_capabilities(ctx, scope, capabilities):
     return list(found["capabilities"])
 
 
-def spend(config, progress, roles, modes=None):
+def spend(config, progress, roles, modes=None, *, differential_repairs=0):
     """Charge one author call per role to ``progress``, or refuse them all when the owner's limits
     or the job's time leave no room. The caller seals ``progress`` before any author starts, so
     neither a stop nor a resume hands a call back.
@@ -367,14 +370,17 @@ def spend(config, progress, roles, modes=None):
     A repair whose mode is a performance repair is charged to its own counter, against the owner's
     limit on performance repairs, and is no behavior repair: the three kinds of author work after
     the first implementation (behavior repairs, performance repairs, optimizations) are counted
-    apart. Every other repair (of behavior or of the owner's delivery checks) is charged to
-    repair_attempts, against the owner's limit on behavior repairs
+    apart. Pure post-behavior-ready differential repairs under ``max_differential_repairs`` are
+    likewise counted in ``differential_repair_attempts`` without consuming or relaxing ordinary
+    ``repair_attempts``. Every other repair (of behavior or of the owner's delivery checks) is
+    charged to repair_attempts, against the owner's limit on behavior repairs
     (repair_policy.behavior_repair_limit; None: none). A request for more repairs of a kind than
     its limit leaves is refused whole, and the refusal says what it needs, what is left and what
     was used (_over)."""
     allowed, optimizing = left(config, progress), roles.count("optimize")
     speeding = 0 if modes is None else list(modes).count(SPEEDING)
-    repairing = roles.count("repair") - speeding
+    diff_rep = int(differential_repairs or 0)
+    repairing = roles.count("repair") - speeding - diff_rep
     if allowed is not None and len(roles) > allowed:
         raise Refused("The owner's limit leaves " + str(allowed) + " more author call" + ("" if allowed == 1 else "s"))
     if optimizing > config.get("max_optimization_attempts", 0) - progress["optimization_attempts"]:
@@ -387,6 +393,12 @@ def spend(config, progress, roles, modes=None):
                                 - progress.get("performance_repair_attempts", 0)):
         raise Refused(_over("performance", speeding, progress.get("performance_repair_attempts", 0),
                             performance.settings(config)["max_repairs"]))
+    if diff_rep:
+        from .. import differential_testing
+        diff_lim = differential_testing.differential_repair_limit(config)
+        diff_used = int(progress.get("differential_repair_attempts", 0) or 0)
+        if diff_lim is not None and diff_rep > max(0, diff_lim - diff_used):
+            raise Refused(_over("differential", diff_rep, diff_used, diff_lim))
     remaining = behavior_repairs_left(config, progress)
     if repairing and remaining is not None and repairing > remaining:
         raise Refused(_over("behavior", repairing, progress["repair_attempts"], behavior_repair_limit(config)))
@@ -399,6 +411,8 @@ def spend(config, progress, roles, modes=None):
     progress["optimization_attempts"] += optimizing
     if speeding:  # the key exists from a job's first performance repair on
         progress["performance_repair_attempts"] = progress.get("performance_repair_attempts", 0) + speeding
+    if diff_rep:
+        progress["differential_repair_attempts"] = int(progress.get("differential_repair_attempts", 0) or 0) + diff_rep
 
 
 def _over(kind, needed, used, limit):
@@ -421,14 +435,17 @@ def uncounted(exit_code, changed, rejected=False):
     return isinstance(exit_code, ex.TimeLimited) and changed and not rejected
 
 
-def refund(progress, roles, modes=None):
+def refund(progress, roles, modes=None, *, differential_repairs=0):
     """Take back what spend charged for ``roles`` with ``modes`` (the calls that are uncounted)."""
     speeding = 0 if modes is None else list(modes).count(SPEEDING)
+    diff_rep = int(differential_repairs or 0)
     progress["author_attempts"] -= len(roles)
-    progress["repair_attempts"] -= roles.count("repair") - speeding
+    progress["repair_attempts"] -= roles.count("repair") - speeding - diff_rep
     progress["optimization_attempts"] -= roles.count("optimize")
     if speeding:
         progress["performance_repair_attempts"] -= speeding
+    if diff_rep:
+        progress["differential_repair_attempts"] -= diff_rep
 
 
 def _bound(ctx, base=None):
@@ -446,11 +463,11 @@ def _bound(ctx, base=None):
     if base is None or base == ledger.candidate(ctx.state):
         if not hasattr(ctx, "bound"):
             ctx.bound = {kind: (ledger.compared(ctx.state) if kind == "verification" else ledger.current(ctx.state, kind))[1]
-                         for kind in ("verification", "checks", "installation", "performance")}
+                         for kind in ("verification", "checks", "installation", "performance", "differential")}
         return ctx.bound
     if getattr(ctx, "based", (None, None))[0] != base:
         found = {kind: ledger.of_base(ctx.state, kind, base)[1]
-                 for kind in ("verification", "checks", "installation", "performance")}
+                 for kind in ("verification", "checks", "installation", "performance", "differential")}
         if found["verification"] is None:
             found["verification"] = ledger.latest(ctx.state, "verification", base)[1]
         ctx.based = (base, found)
@@ -465,6 +482,60 @@ def _policy(ctx):
         from ..strategies import advice
         ctx.policy = advice.policy_progress(ctx.state)
     return ctx.policy
+
+
+def require_scope_criteria(ctx, roles, base=None) -> None:
+    """Refuse non-differential repair/reviewer calls when every retained check failed in the frozen scope baseline."""
+    from . import product_steps
+    if product_steps.enabled(ctx.config):
+        return
+    target_cand = base if base is not None else ledger.candidate(ctx.state)
+    if target_cand is None:
+        return
+    repair_like = [r for r in roles if r in ("repair", "reviewer") and not is_pure_differential_repair(ctx, r, base)]
+    if not repair_like:
+        return
+    bound_ev = _bound(ctx, base)
+    bound_rep = (bound_ev.get("verification") or bound_ev.get("report")) if isinstance(bound_ev, dict) else None
+    if not isinstance(bound_rep, dict):
+        return
+    try:
+        plan = ctx.read("plan.json")
+    except (OSError, ValueError):
+        return
+    from ..repair_policy import is_scope_baseline_no_criterion
+    if is_scope_baseline_no_criterion(plan, bound_rep):
+        raise Refused(
+            "All retained behavior checks failed in the frozen scope baseline (scope_baseline_no_criterion): "
+            "no author call can repair frozen build or scope inputs; select and deliver the candidate or fix the scope/carry boundary"
+        )
+
+
+def is_pure_differential_repair(ctx, role, base=None) -> bool:
+    """Whether ``role`` repairs pure post-behavior-ready differential counterexamples under a
+    dedicated ``max_differential_repairs`` limit."""
+    from .. import differential_testing
+    from . import product_steps
+    if product_steps.enabled(ctx.config) or role != "repair" or differential_testing.differential_repair_limit(ctx.config) is None:
+        return False
+    bound = _bound(ctx, base)
+    if (bound.get("differential") or {}).get("outcome") != "counterexamples_found":
+        return False
+    report, checks, installation = bound["verification"], bound["checks"], bound["installation"] or {}
+    if report is None:
+        return False
+    try:
+        plan = ctx.read("plan.json")
+    except (OSError, ValueError):
+        return False
+    classified = classify_verification_failures(plan, report)
+    if classified["repairable"] or classified["unsafe"]:
+        return False
+    if (checks or {}).get("all_passed") is False:
+        return False
+    if installation.get("status", "passed") not in {"passed", "not_configured", "not_run"}:
+        return False
+    return True
 
 
 def role_mode(ctx, role, base=None):
@@ -483,6 +554,8 @@ def role_mode(ctx, role, base=None):
     while the job's current candidate keeps the behavior and ran slower, and it is a performance
     repair only where the failed measurement is of the code it starts from."""
     bound = _bound(ctx, base)
+    if role == "repair" and (bound.get("differential") or {}).get("outcome") == "counterexamples_found":
+        return "behavior_repair"
     report, checks, installation = bound["verification"], bound["checks"], bound["installation"] or {}
     delivery = (checks or {}).get("all_passed") is False or installation.get("status", "passed") not in {
         "passed", "not_configured", "not_run"}
@@ -683,6 +756,35 @@ def request_feedback(ctx, asked, *, authoring=None, previous=None, concurrent=Fa
         feedback.pop("repair_strategy", None)  # a reviewer repairs nothing
     if asked["role"] != "repair":
         feedback = rewrite.without_assertions(feedback)  # what a failed assertion compared is told to a repair alone
+    else:
+        from .. import differential_testing
+        if differential_testing.enabled(ctx.config) and (
+            started is not None or handoff["current"]["draft_matches_candidate"]
+        ):
+            cand_rec_arch, cand_tree = (
+                saved(ctx, started) if started is not None else (None, getattr(ctx, "worktree", None))
+            )
+            try:
+                loaded_plan = ctx.read("plan.json")
+                job_plan = loaded_plan if isinstance(loaded_plan, dict) else None
+            except (OSError, ValueError):
+                job_plan = None
+            if job_plan is not None and isinstance(cand_rec_arch, dict):
+                arch_files = sorted((cand_rec_arch.get("archive") or {}).get("files") or ())
+                if arch_files:
+                    job_plan = {**job_plan, "candidate_files": arch_files}
+            raw_differential = _bound(ctx, base).get("differential")
+            if job_plan is None and isinstance(raw_differential, dict):
+                raw_differential = {k: v for k, v in raw_differential.items() if k != "trusted_candidate_sources"}
+            differential_fb = differential_testing.author_feedback(
+                raw_differential,
+                asked["capabilities"] or None,
+                candidate_root=cand_tree if job_plan is not None else None,
+                plan=job_plan,
+            )
+            if differential_fb:
+                feedback["differential_counterexamples"] = differential_fb
+    if asked["role"] != "repair":
         if asked["role"] == "optimize" and (feedback.get("performance") or {}).get("status") == "failed":
             # An optimization of code whose comparison failed is for the failed benchmarks, as its stage
             # instruction says: it is told them as a performance repair is, and the original files of
@@ -711,6 +813,12 @@ def request_feedback(ctx, asked, *, authoring=None, previous=None, concurrent=Fa
         counted = _count_findings(ctx, base, asked["capabilities"])
         if counted:
             feedback["performance"] = counted
+    if (mode == SPEEDING or asked["role"] == "optimize") and (feedback.get("performance") or {}).get("findings"):
+        from .. import differential_testing
+        leads = differential_testing.measured_repair_leads(
+            _bound(ctx, base).get("differential"), feedback["performance"], asked["capabilities"])
+        if leads:
+            feedback["performance"]["whitebox_leads"] = leads
     refused = ctx.job_dir / "attempts" / str(ctx.checkpoint["attempt"]) / "rejection.json"
     if authoring is None and refused.is_file():  # the job's last attempt: its author is told why, as before
         feedback["rejected_output"] = {key: value for key, value in ex._read(refused).items() if key != "phase"}
@@ -766,6 +874,17 @@ def request_feedback(ctx, asked, *, authoring=None, previous=None, concurrent=Fa
         feedback[key] = views[key]
     feedback["clarifications"] = answered(ctx.job_dir)
     feedback["contract_refinement"] = _refinement(ctx)
+    orig_wt = ex._project_path(ctx.config, ctx.job_dir / "original-worktree")
+    if orig_wt.is_dir():
+        from .. import test_coupling
+        try:
+            compat_req = test_coupling.author_compatibility_requirements(
+                orig_wt, ctx.read("plan.json"), capabilities=asked.get("capabilities")
+            )
+            if compat_req is not None:
+                feedback["test_coupled_internal_surface"] = compat_req
+        except (OSError, ValueError, TypeError):
+            pass
     overlap = _overlap(ctx, authoring)
     if overlap:  # the owner has the drafts compared with the original: what the author starts from repeats it this much
         feedback["original_overlap"] = overlap
@@ -954,6 +1073,139 @@ def reviewed(save, review, report, **call):
     return {"review": review}
 
 
+def _differential_repair_runner_config(ctx, mode, feedback=None):
+    """Return a shallow runner config copy with B2 ``high`` reasoning effort ONLY for pure
+    first-attempt local single-target differential repairs when ordinary baseline verification
+    is confirmed passing and raw differential testing evidence is intact.
+    """
+    from .. import differential_testing
+
+    config = ctx.config
+    if mode != "behavior_repair" or not differential_testing.enabled(config):
+        return config
+    eff_fb = feedback
+    raw_differential = None
+    ver_rep = None
+    cur_cand = None
+    if not pipeline(config):
+        state_obj = getattr(ctx, "state", None)
+        if state_obj is not None and isinstance(getattr(state_obj, "progress", None), dict):
+            try:
+                cur_cand = ledger.candidate(state_obj)
+            except Exception:
+                cur_cand = None
+        bound = _bound(ctx)
+        raw_differential = bound.get("differential")
+        ver_rep = bound.get("verification")
+        chk_rep = bound.get("checks")
+        inst_rep = bound.get("installation") or {}
+        if not isinstance(ver_rep, dict) or ver_rep.get("status") != "checks_passed":
+            return config
+        if isinstance(chk_rep, dict) and chk_rep.get("all_passed") is False:
+            return config
+        if isinstance(inst_rep, dict) and inst_rep.get("status", "passed") not in {
+            "passed",
+            "not_configured",
+            "not_run",
+        }:
+            return config
+    else:
+        if eff_fb is None:
+            fb_path = Path(ctx.job_dir) / "authoring" / rewrite.CONTROL / "feedback.json"
+            if fb_path.is_file():
+                try:
+                    eff_fb = ex._read(fb_path)
+                except (OSError, ValueError):
+                    eff_fb = None
+        cand_num = (getattr(ctx, "checkpoint", None) or {}).get("attempt")
+        if cand_num:
+            cur_cand = f"candidate-{cand_num}"
+            differential_path = Path(ctx.job_dir) / "attempts" / str(cand_num) / "differential.json"
+            if differential_path.is_file():
+                try:
+                    raw_differential = ex._read(differential_path)
+                except (OSError, ValueError):
+                    raw_differential = None
+            ver_path = Path(ctx.job_dir) / "attempts" / str(cand_num) / "verification.json"
+            if ver_path.is_file():
+                try:
+                    ver_rep = ex._read(ver_path)
+                except (OSError, ValueError):
+                    ver_rep = None
+        if not isinstance(ver_rep, dict) or ver_rep.get("status") != "checks_passed":
+            return config
+        if isinstance(eff_fb, dict) and eff_fb.get("candidate_checks_passed") is False:
+            return config
+
+    open_ce_ids: set[str] = set()
+    if isinstance(eff_fb, dict):
+        diff_fb = eff_fb.get("differential_counterexamples")
+        if isinstance(diff_fb, dict):
+            for ce_item in diff_fb.get("open_counterexamples") or ():
+                if isinstance(ce_item, dict) and isinstance(ce_item.get("id"), str) and ce_item["id"]:
+                    open_ce_ids.add(ce_item["id"])
+
+    prior_repair = False
+    crossed_valid_differential = False
+    for entry in reversed(getattr(getattr(ctx, "state", None), "history", None) or ()):
+        if not isinstance(entry, dict):
+            continue
+        kind = entry.get("kind")
+        if kind == "differential":
+            crossed_valid_differential = True
+            if not open_ce_ids and cur_cand is None:
+                break
+            continue
+        if kind == "op" and entry.get("tool") == "challenge_candidate":
+            if entry.get("status") == "ok" and entry.get("outcome") not in ("blocked", "challenger_unavailable"):
+                crossed_valid_differential = True
+                if not open_ce_ids and cur_cand is None:
+                    break
+            continue
+        is_repair_op = (kind == "agent" and entry.get("role") == "repair") or (
+            kind == "op"
+            and entry.get("tool") == "run_agent"
+            and isinstance(entry.get("params"), dict)
+            and entry["params"].get("role") == "repair"
+            and entry.get("status") != "blocked"
+        )
+        if not is_repair_op:
+            continue
+        op_cand = entry.get("candidate")
+        op_params = entry.get("params") if isinstance(entry.get("params"), dict) else {}
+        op_issues = {
+            str(x) for x in (op_params.get("issue_ids") or ()) if isinstance(x, str) and x
+        }
+        if not crossed_valid_differential:
+            if not op_issues or not open_ce_ids or bool(op_issues & open_ce_ids):
+                prior_repair = True
+                break
+        if cur_cand is not None and op_cand == cur_cand:
+            prior_repair = True
+            break
+        if open_ce_ids and bool(op_issues & open_ce_ids):
+            prior_repair = True
+            break
+
+    if prior_repair:
+        return config
+    if not differential_testing.should_use_local_high_effort_repair(
+        config,
+        mode=mode,
+        feedback=eff_fb,
+        raw_differential=raw_differential,
+        prior_repair_after_differential=prior_repair,
+    ):
+        return config
+    downgraded = differential_testing.downgrade_codex_runner_argv_effort(
+        config.get("runner_argv") or (),
+        "high",
+    )
+    if downgraded is None:
+        return config
+    return {**config, "runner_argv": downgraded}
+
+
 @tool("run_agent", "rewrite", "Call the owner's author once in the authoring workspace, where it may read the "
       "original's files of the capabilities the call is for (lent read-only for the length of the call). The call only "
       "writes drafts: nothing is integrated or verified until save_candidate. role is implement, repair, optimize "
@@ -984,18 +1236,28 @@ def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue
     if passages:
         asked["passages"] = passages
     unchanged_worktree(ctx, checkpoint)  # before anything is spent or sealed
+    require_scope_criteria(ctx, [role])
     if stages.unreadable_drafts(authoring):
         # The drafts are copied before the author starts, so that a refusal can put them back (save_drafts).
         raise Refused("The drafts hold files that cannot be read, so no author call can start from them: "
                       "save_candidate with restore_drafts puts back the drafts from before the call that left them")
     progress, mode = ex._progress(config), role_mode(ctx, role)
+    is_diff_rep = is_pure_differential_repair(ctx, role)
     feedback = request_feedback(ctx, asked)
-    spend(config, progress, [role], [mode])
+    spend(config, progress, [role], [mode], differential_repairs=int(is_diff_rep))
+    if is_diff_rep:
+        from .. import differential_testing
+        try:
+            _pl_seal = ctx.read("plan.json")
+        except (OSError, ValueError):
+            _pl_seal = None
+        differential_testing.seal_discovery_after_repair_start(job_dir, config, _pl_seal)
     attempt, earlier = number(ctx), progress.get("author_call")
     # Counted and sealed with its request before the author starts: neither a stop nor a kill hands
     # the call back, and a call that never returns stays on record as unfinished. A reviewer's call
     # is no mode of the drafts: they stay what the call before it made them.
-    progress.update(author_call={"attempt": attempt, "mode": mode, "status": "running", **product_call(config, asked)},
+    progress.update(author_call={"attempt": attempt, "mode": mode, "status": "running", **product_call(config, asked),
+                                 **({"differential_repair": True} if is_diff_rep else {})},
                     **({} if role == "reviewer" else {"phase": mode}))
     if "preparation_failure" in feedback and asked.get("scope"):
         # The call is told where the candidate's build failed: on record with the call, by the candidate it is
@@ -1030,7 +1292,8 @@ def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue
         reviewer_report.clear(authoring)  # a report is this call's: what stands in its place goes first
     log = job_dir / "runner.log"
     log_start, started, used = log.stat().st_size if log.is_file() else 0, time.time(), len(ex.author_usage(job_dir))
-    exit_code = ex._run_runner(config, ex._work_deadline(config), mode=mode)
+    run_cfg = _differential_repair_runner_config(ctx, mode, feedback)
+    exit_code = ex._run_runner(run_cfg, ex._work_deadline(config), mode=mode)
     # A reviewer's report is taken before anything of the call is judged, so that no outcome leaves the
     # file behind; it is about the drafts the call found, which are the ones it leaves.
     review, report = (reviewer_report.take(config, authoring, ctx.read("plan.json")["selection"]["kept"], before or {})
@@ -1064,19 +1327,21 @@ def run_agent(ctx, role="implement", instructions=None, capabilities=None, issue
             "exit_code": exit_code, "seconds": round(time.time() - started, 4), "usage": _usage(config, used),
             # A product job's call is for one unit, whose files alone its drafts may change (save): the call's
             # record keeps what it was for. No other job's record has the keys.
-            **(product_call(config, asked))}
+            **(product_call(config, asked)),
+            **({"differential_repair": True} if is_diff_rep else {})}
     receipt = {"attempt": attempt, "role": role, "mode": mode, "source": "author", "exit_code": exit_code,
                "changes": None if before is None or after is None else changes(before, after),
-               "generated_sha256": _generated(after)}
+               "generated_sha256": _generated(after),
+               **({"differential_repair": True} if is_diff_rep else {})}
     limited = uncounted(exit_code, changed, rejection is not None) and role != "reviewer"
     if limited:  # stopped at nanolize's time limit with drafts: they stay, and the call is given back (sealed below)
-        refund(progress, [role], [mode])
+        refund(progress, [role], [mode], differential_repairs=int(is_diff_rep))
         receipt["time_limited"] = True
     if rejection is not None and rejection["reason"] == "runner_unavailable":
         # A session the model service refused is no call of the owner's limit either: at a job's last
         # allowed call it would otherwise end the job for good, with nothing generated. Its receipt says
         # so, as a workspace call's does, and the advice counts no such call (strategies.advice).
-        refund(progress, [role], [mode])
+        refund(progress, [role], [mode], differential_repairs=int(is_diff_rep))
         receipt["unavailable"] = True
     # The call that made the drafts, which save_candidate files with the candidate they become: this
     # one, or after a reviewer or a rejection (the drafts are back as they were) the call before it.
@@ -1188,7 +1453,8 @@ def _sessions(ctx, mode, attempt):
     plan = ctx.read("plan.json")
     scoped = partition(plan) if mode == "initial" else []
     if len(scoped) < 2:
-        return ex._run_runner(config, ex._work_deadline(config), mode=mode)
+        run_cfg = _differential_repair_runner_config(ctx, mode)
+        return ex._run_runner(run_cfg, ex._work_deadline(config), mode=mode)
     told, code = ctx.job_dir / "authoring" / rewrite.CONTROL / SESSION, 0
     try:
         for number, scope in enumerate(scoped, 1):
@@ -1369,8 +1635,18 @@ def save(ctx, by, reason, progress=None, *, select=None, restore_drafts=False, c
         drafts = ex._draft_files(authoring) if original_overlap.setting(config) is not None else None
         found = original_overlap.measure(config, authoring, drafts) if drafts else None
         if original_overlap.observe(config, progress, found):
-            rejection = original_overlap.gate(config, progress, found, drafts,
-                                              possible=_rewrite_possible(config, progress, mode))
+            rejection = original_overlap.gate(
+                config,
+                progress,
+                found,
+                drafts,
+                possible=_rewrite_possible(
+                    config,
+                    progress,
+                    mode,
+                    differential_repair=bool((call or {}).get("differential_repair")),
+                ),
+            )
     elif by == "merge" and original_overlap.setting(config) is not None:
         # The files a merge copied from saved candidates were judged when they were saved, as a restore
         # or a selection puts a saved candidate back whole. The drafts it leaves in place may be an
@@ -1381,8 +1657,18 @@ def save(ctx, by, reason, progress=None, *, select=None, restore_drafts=False, c
         found = original_overlap.measure(config, authoring, drafts) if drafts else None
         if original_overlap.observe(config, progress, found):
             # A group's merge is of its authors' mode: the rewrite of a performance repair's drafts is one too.
-            rejection = original_overlap.gate(config, progress, found, drafts,
-                                              possible=_rewrite_possible(config, progress, mode))
+            rejection = original_overlap.gate(
+                config,
+                progress,
+                found,
+                drafts,
+                possible=_rewrite_possible(
+                    config,
+                    progress,
+                    mode,
+                    differential_repair=bool((call or {}).get("differential_repair")),
+                ),
+            )
     if problem is None and rejection is None:
         try:
             # The frozen original baseline gives integration the verifiers' own import-shadowing context.

@@ -313,6 +313,7 @@ class ModuleSuffixTests(Trees):
         # es_slowdown: the files of a leaf that a caller names for a slowed arm, as the knockout is given them.
         # es_benchmarks: the files a knockout of a leaf rewrites (leaf_test_validity.knockout_sources, which names
         # files of a plan's inventory), of which a slowed arm is handed the ES modules.
+        # public_entrypoints: a plan's inventory when given, and repository.module_file when walking a tree.
         import re
         asking = re.compile(r"ecosystems\.(is_source|has_source|source_files|of_path)\(|es_knockout\.is_source\(")
         source = Path(verification.__file__).parent
@@ -321,7 +322,7 @@ class ModuleSuffixTests(Trees):
                                  "es_slowdown",
                                  "execution",
                                  "failure_digest", "graph_contract", "keep_rule", "leaf_test_design", "leaf_test_validity",
-                                 "repository",
+                                 "public_entrypoints", "repository",
                                  "static_imports", "test_environment", "untested", "verification"])
 
 
@@ -521,6 +522,149 @@ class SetupFileTests(Trees):
             {"web/jest.setup.js": "test", "web/__mocks__/api.js": "test", "web/setupTests.ts": "test",
              "docs/_static/test-setup.js": "source", "vitest.setup.ts": "source", "pkg/__mocks__/native.c": "source",
              "pkg/__mocks__/responses.json": "other", "pkg/prepare.ts": "source"})
+
+
+class BuildReferencedDocumentTests(Trees):
+    """Documentation files explicitly referenced by verifier-kept or carried build manifests stay frozen
+    in every candidate, count zero tokens, and never freeze agent files or production data/source."""
+
+    def test_cmake_in_unmeasured_build_dir_freezes_cpack_readme_at_zero_token_cost(self):
+        files = {
+            "README.md": "# Codec Library\nFast compression.\n",
+            "LICENSE": "BSD-2-Clause\n",
+            "AGENTS.md": "Never freeze agent instructions.\n",
+            "lib/codec.c": "int codec_version(void) { return 11000; }\n",
+            "lib/codec.h": "int codec_version(void);\n",
+            "lib/table.json": '{"weights": [1, 2, 3]}\n',
+            "build/cmake/CMakeLists.txt": (
+                'cmake_minimum_required(VERSION 3.16)\n'
+                'set(CODEC_TOP_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../..")\n'
+                'project(CODEC C)\n'
+                'set(CPACK_PACKAGE_DESCRIPTION_FILE "${CODEC_TOP_SOURCE_DIR}/README.md")\n'
+                'set(CPACK_RESOURCE_FILE_LICENSE "${CODEC_TOP_SOURCE_DIR}/LICENSE")\n'
+                'set(CPACK_RESOURCE_FILE_WELCOME "${CODEC_TOP_SOURCE_DIR}/AGENTS.md")\n'
+                'configure_file("${CODEC_TOP_SOURCE_DIR}/lib/table.json" "${CMAKE_CURRENT_BINARY_DIR}/table.json" COPYONLY)\n'
+                'include(CPack)\n'
+            ),
+        }
+        root = self.tree("cmake_cpack", files)
+        snapshot = repository.collect_snapshot(root)
+        inv = source_inventory(root)
+        measured_orig = code_size.measure_code_size(root, snapshot=snapshot)
+        protected = rewrite.protected_files(root, None, inv, original={
+            "snapshot": snapshot, "checks": [], "verification_inputs": {}})
+        self.assertIn("README.md", protected)
+        self.assertIn("LICENSE", protected)
+        self.assertNotIn("AGENTS.md", protected)
+        self.assertNotIn("lib/table.json", protected)
+        self.assertNotIn("lib/codec.c", protected)
+
+        # Integrate a rewritten candidate that tries to omit or tamper with README.md.
+        drafts = self.write(self.base / "cmake_drafts", {
+            "lib/codec.c": "int codec_version(void){return 11000;}\n",
+            "lib/codec.h": "int codec_version(void);\n",
+            "README.md": '{"smuggled": [1, 2, 3, 4]}\n',
+        })
+        integrated = rewrite.integrate(drafts, root, set(protected))
+        self.assertIn("README.md", integrated["ignored_generated_files"])
+        self.assertEqual((root / "README.md").read_text(), files["README.md"])
+
+        cand_snapshot = repository.collect_snapshot(root)
+        measured_cand = code_size.measure_code_size(root, snapshot=cand_snapshot, original=measured_orig)
+        self.assertEqual(measured_cand["excluded_files"]["README.md"]["category"], "documentation")
+        self.assertEqual(measured_cand["configuration_tokens"], 0)
+
+    def test_carried_cargo_and_pyproject_and_setup_cfg_and_node_package_json_freeze_referenced_docs(self):
+        # 1. Rust Cargo.toml: frozen only when Cargo.toml is carried/kept.
+        rust_root = self.tree("rust_crate", {
+            "Cargo.toml": '[package]\nname = "http_crate"\nversion = "1.10.1"\nreadme = "README.md"\n',
+            "README.md": "# http_crate\n",
+            "NOTES.md": "# internal notes not in Cargo.toml\n",
+            "src/lib.rs": "pub fn parse() -> usize { 1 }\n",
+        })
+        rust_snap = repository.collect_snapshot(rust_root)
+        rust_inv = source_inventory(rust_root)
+        not_carried = rewrite.protected_files(rust_root, None, rust_inv, original={
+            "snapshot": rust_snap, "checks": [], "verification_inputs": {}})
+        self.assertNotIn("README.md", not_carried)
+        with_carried = rewrite.protected_files(rust_root, None, rust_inv, original={
+            "snapshot": rust_snap, "checks": [], "verification_inputs": {}}, carried=("Cargo.toml",))
+        self.assertIn("README.md", with_carried)
+        self.assertNotIn("NOTES.md", with_carried)
+
+        # 2. Python pyproject.toml & setup.cfg when carried.
+        py_root = self.tree("py_pkg", {
+            "pyproject.toml": '[project]\nname = "demo"\nreadme = {file = "README.rst", content-type = "text/x-rst"}\n',
+            "setup.cfg": "[metadata]\nlong_description = file: CHANGELOG.md\n",
+            "README.rst": "Demo\n====\n",
+            "CHANGELOG.md": "# Changelog\n",
+            "UNREFERENCED.md": "# Unreferenced\n",
+            "demo.py": "X = 1\n",
+        })
+        py_snap = repository.collect_snapshot(py_root)
+        py_inv = source_inventory(py_root)
+        py_prot = rewrite.protected_files(py_root, None, py_inv, original={
+            "snapshot": py_snap, "checks": [], "verification_inputs": {}}, carried=("pyproject.toml", "setup.cfg"))
+        self.assertIn("README.rst", py_prot)
+        self.assertIn("CHANGELOG.md", py_prot)
+        self.assertNotIn("UNREFERENCED.md", py_prot)
+
+        # 3. Node package.json (verifier-owned automatically) with explicit "files": ["README.md"].
+        node_pkg = json.dumps({"name": "tool", "files": ["dist", "README.md"]}) + "\n"
+        node_root = self.tree("node_pkg", {**NODE, "package.json": node_pkg, "EXTRA.md": "# extra\n"})
+        node_snap = repository.collect_snapshot(node_root)
+        node_prot = rewrite.protected_files(node_root, None, source_inventory(node_root), original={
+            "snapshot": node_snap, "checks": [], "verification_inputs": {}})
+        self.assertIn("README.md", node_prot)
+        self.assertNotIn("EXTRA.md", node_prot)
+
+    def test_non_dict_cargo_workspace_package_json_globs_dirs_and_indirect_cmake_project_source_dir(self):
+        # 1. Malformed non-dict Cargo [workspace] package = ["bad"] does not raise AttributeError.
+        bad_cargo_root = self.tree("bad_cargo_ws", {
+            "Cargo.toml": '[workspace]\npackage = ["bad"]\n[package]\nname = "x"\nversion = "0.1.0"\n',
+            "crates/sub/Cargo.toml": '[package]\nname = "sub"\nversion = "0.1.0"\nreadme.workspace = true\n',
+            "README.md": "# root\n",
+            "src/lib.rs": "pub fn f() -> i32 { 1 }\n",
+        })
+        bad_snap = repository.collect_snapshot(bad_cargo_root)
+        bad_prot = rewrite.protected_files(bad_cargo_root, None, source_inventory(bad_cargo_root), original={
+            "snapshot": bad_snap, "checks": [], "verification_inputs": {}},
+            carried=("Cargo.toml", "crates/sub/Cargo.toml"))
+        self.assertNotIn("README.md", bad_prot)
+
+        # 2. package.json "files": ["docs", "README*"] expands directory prefixes and globs against snapshot kinds.
+        glob_pkg = json.dumps({"name": "tool", "files": ["docs", "README*"]}) + "\n"
+        glob_root = self.tree("node_glob_pkg", {
+            **NODE,
+            "package.json": glob_pkg,
+            "README.md": "# main readme\n",
+            "docs/guide.md": "# guide\n",
+            "docs/helper.js": "export const x = 1;\n",
+            "UNLISTED.md": "# unlisted\n",
+        })
+        glob_snap = repository.collect_snapshot(glob_root)
+        glob_prot = rewrite.protected_files(glob_root, None, source_inventory(glob_root), original={
+            "snapshot": glob_snap, "checks": [], "verification_inputs": {}})
+        self.assertIn("README.md", glob_prot)
+        self.assertIn("docs/guide.md", glob_prot)
+        self.assertNotIn("docs/helper.js", glob_prot)
+        self.assertNotIn("UNLISTED.md", glob_prot)
+
+        # 3. Subdirectory CMake indirect set(DOC_ROOT "${PROJECT_SOURCE_DIR}/docs") resolves repo-root docs/README.md.
+        indir_root = self.tree("cmake_indirect_proj_root", {
+            "docs/README.md": "# Root docs readme\n",
+            "lib/a.c": "int f(void) { return 1; }\n",
+            "build/cmake/CMakeLists.txt": (
+                'cmake_minimum_required(VERSION 3.16)\n'
+                'set(DOC_ROOT "${PROJECT_SOURCE_DIR}/docs")\n'
+                'set(CPACK_PACKAGE_DESCRIPTION_FILE "${DOC_ROOT}/README.md")\n'
+            ),
+        })
+        indir_snap = repository.collect_snapshot(indir_root)
+        indir_prot = rewrite.protected_files(indir_root, None, source_inventory(indir_root), original={
+            "snapshot": indir_snap, "checks": [], "verification_inputs": {}})
+        self.assertIn("docs/README.md", indir_prot)
+
 
 if __name__ == "__main__":
     unittest.main()

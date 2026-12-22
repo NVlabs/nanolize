@@ -97,9 +97,9 @@ FILLS = ("import os\nos.makedirs('gen', exist_ok=True)\nfor index in range(%d):\
 RAW = "from pathlib import Path; Path(%r).write_text('raw')" % BUILT
 DONE = "from pathlib import Path; path = Path(%r); path.exists() and path.write_text('done')" % BUILT
 SECOND = "from pathlib import Path; Path(%r).write_text('second')" % LINK  # another recipe's own product
-# The five tools that observe the candidate, as a call by hand names them.
+# The six tools that observe the candidate, as a call by hand names them.
 OBSERVING = (("run_checks", {}), ("compare_behavior", {}), ("check_installation", {}), ("compare_performance", {}),
-             ("run_benchmark", {"check_names": ["check-1"]}))
+             ("challenge_candidate", {}), ("run_benchmark", {"check_names": ["check-1"]}))
 # Those of them a controller's agent is shown in a job without performance acceptance (run_benchmark is hidden from it).
 SHOWN = ("run_checks", "compare_behavior", "check_installation")
 PREPARE = Step("prepare_environment", {"target": "candidate"}, caller=MAINLINE)
@@ -479,7 +479,7 @@ class RefusalTests(Prepared, unittest.TestCase):
             ran = {name: invoke(self.config, name, params)["outcome"] for name, params in OBSERVING}
         self.assertEqual(ran, {"run_checks": "not_run", "compare_behavior": "checks_passed",
                                "check_installation": "not_configured", "compare_performance": "disabled",
-                               "run_benchmark": "passed"})
+                               "challenge_candidate": "disabled", "run_benchmark": "passed"})
 
 
 class OnceTests(Prepared, unittest.TestCase):

@@ -2319,7 +2319,7 @@ class RustTestTests(unittest.TestCase):
         begun = time.monotonic()
         done = run(built["program"], self.tree, report, env={**os.environ, "TOY_LEFT": str(left)}, given="what the program itself is given\n")
         took = time.monotonic() - begun
-        self.addCleanup(lambda: os.path.exists("/proc/%s" % left.read_text()) and os.kill(int(left.read_text()), signal.SIGKILL))
+        self.addCleanup(lambda: left.exists() and left.read_text().strip().isdigit() and int(left.read_text()) > 1 and os.path.exists("/proc/%s" % left.read_text().strip()) and os.kill(int(left.read_text()), signal.SIGKILL))
         edges, statuses = "tests/designed/test_edges.rs", leaf_test_validity.parse_junit(report, root=str(self.tree))["case_status"]
         self.assertEqual(done.returncode, 1)
         self.assertEqual({case.replace(edges + "::test_", ""): status for case, status in statuses.items() if case.startswith(edges)}, {
@@ -2367,7 +2367,7 @@ class RustTestTests(unittest.TestCase):
         done = run(self.built["plain"]["program"], self.tree, report, "--only", "test_leaves,test_beta_shouts",
                    env={**os.environ, "TOY_LEFT": str(left)})
         process = int(left.read_text())
-        self.addCleanup(lambda: alive(process) and os.kill(process, 9))
+        self.addCleanup(lambda: process > 1 and alive(process) and os.kill(process, 9))
         self.assertEqual((done.returncode, failures(report)), (0, {}), done.stderr)
         self.assertLess(time.monotonic() - begun, 30)  # the program did not wait for the minute the process would take
         patience = time.monotonic() + 10

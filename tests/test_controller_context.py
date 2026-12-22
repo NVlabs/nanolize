@@ -118,12 +118,15 @@ class ToolListTests(loop.Loop, unittest.TestCase):
         # its owner did not turn on is not among them.
         specs = controller.visible_tools()
         withheld = [spec.name for spec in job_tools.tools() if not job_tools.offered(spec, None)]
-        self.assertEqual([name for name in withheld if name not in PRODUCT_TOOLS], ["compare_performance"])
+        self.assertEqual([name for name in withheld if name not in PRODUCT_TOOLS],
+                         ["compare_performance", "challenge_candidate"])
         self.assertNotIn("compare_performance", [spec.name for spec in specs])
+        self.assertNotIn("challenge_candidate", [spec.name for spec in specs])
         # A product job's tools are no other job's: every one that is registered is withheld from this job and
         # from its controller, and a tool withheld under another name fails the line above.
         registered = {spec.name for spec in job_tools.tools()}
-        self.assertEqual(sorted(PRODUCT_TOOLS & registered), sorted(set(withheld) - {"compare_performance"}))
+        self.assertEqual(sorted(PRODUCT_TOOLS & registered),
+                         sorted(set(withheld) - {"compare_performance", "challenge_candidate"}))
         self.assertFalse(PRODUCT_TOOLS & {spec.name for spec in specs})
         # What the controller cannot use is left out of its table, and the questions of a job nobody attends
         # (the fixture's owner does not attend it) say that they are only recorded (plan S2).

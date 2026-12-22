@@ -24,7 +24,7 @@ from importlib.resources import files
 from string import Template
 
 FILE = "prompts.json"
-ROLES = ("author", "controller", "examiner", "solver", "judge", "test_designer", "test_reviewer",
+ROLES = ("author", "controller", "examiner", "solver", "judge", "test_challenger", "test_designer", "test_reviewer",
          "review_chat", "host")
 _ID = re.compile(r"[a-z][a-z0-9_]*(?:\.[a-z][a-z0-9_]*)+\Z")
 _FIELDS = {"roles", "title", "slots", "text"}

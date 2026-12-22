@@ -1448,6 +1448,20 @@ def _scope(plan, made, items, there, shown):
         rows.append(row)
     failing = [row["name"] for row in rows if row.get("fails_for_scope")]
     pins = [name for name in plan.get("locked") or [] if isinstance(name, str)]
+    from . import build_closure
+    passing_orig = [row["name"] for row in rows if row.get("on_original") == "passed"]
+    tried_names = [row["name"] for row in rows if row.get("in_reduced_tree") != "not_tried"]
+    loss = build_closure.lost_criteria_summary(plan, failing, passing_orig, tried_checks=tried_names) if failing else {
+        "lost_all_checks": False, "uncovered_authored_capabilities": []
+    }
+    missing_build: list[str] = []
+    root_str = plan.get("root")
+    if failing and isinstance(root_str, str) and root_str and Path(root_str).is_dir():
+        try:
+            bc = build_closure.inspect_build_closure(Path(root_str), plan)
+            missing_build = [m["path"] for m in bc.get("missing_in_reduced_tree") or ()]
+        except (OSError, ValueError, TypeError):
+            missing_build = []
     return {
         "status": "tried" if any(row["in_reduced_tree"] != "not_tried" for row in rows) else "not_tried",
         "sound": report["sound"], "unread": report["unread"][:MAX_LISTED], "unread_count": len(report["unread"]),
@@ -1455,7 +1469,99 @@ def _scope(plan, made, items, there, shown):
                                               "violations_at_import") if key in totals} | {"blocking": len(report["blocking"])},
         "checks": rows, "failing": failing[:MAX_LISTED], "failing_count": len(failing),
         "capabilities": sorted(named), "locked": [*pins, *(name for name in sorted(named) if name not in pins)],
+        **({"all_criteria_lost": True} if loss["lost_all_checks"] else {}),
+        **({"lost_criteria_capabilities": loss["uncovered_authored_capabilities"]}
+           if loss["uncovered_authored_capabilities"] else {}),
+        **({"missing_build_files": missing_build} if missing_build else {}),
     }
+
+
+def scope_blockers(record: dict, plan: dict | None = None, root: str | Path | None = None) -> list[dict]:
+    """Return pre-authoring scope blockers when a trial passes on original yet loses reduced-tree criteria.
+
+    Prevents starting paid Author loops on a reduced tree whose active build description closure
+    is incomplete (e.g. a subdirectory ``CMakeLists.txt`` omitted from ``carry``) or where every
+    retained behavior check covering an authored capability fails in the reduced tree.
+    """
+    from . import build_closure, scope_baseline
+    blockers: list[dict] = []
+    if not isinstance(record, dict):
+        return blockers
+    scope = record.get("scope") if isinstance(record.get("scope"), dict) else {}
+    rows = [r for r in (scope.get("checks") or ()) if isinstance(r, dict)]
+    failing = [str(r["name"]) for r in rows if r.get("fails_for_scope") and isinstance(r.get("name"), str)]
+    if not failing and isinstance(scope.get("failing"), list):
+        failing = [str(n) for n in scope["failing"] if isinstance(n, str)]
+
+    empirically_clean = (
+        scope.get("status") == "tried"
+        and not failing
+        and int(scope.get("failing_count", 0) or 0) == 0
+        and any(r.get("in_reduced_tree") == "passed" for r in rows)
+    )
+    missing_build: list[dict] = []
+    if not empirically_clean:
+        if plan is not None and root is not None and scope_baseline.applies(plan):
+            bc = build_closure.inspect_build_closure(Path(root), plan)
+            missing_build = list(bc.get("missing_in_reduced_tree") or ())
+        elif isinstance(scope.get("missing_build_files"), list) and scope["missing_build_files"]:
+            missing_build = [{"path": str(p)} for p in scope["missing_build_files"]]
+
+    if missing_build:
+        blockers.append({
+            "code": "missing_build_closure_files",
+            "paths": [m["path"] for m in missing_build],
+            "references": missing_build,
+            "detail": "Active build files reference intra-repository build descriptions omitted from the reduced tree.",
+        })
+
+    if failing and plan is not None:
+        passing_orig = [str(r["name"]) for r in rows if r.get("on_original") == "passed" and isinstance(r.get("name"), str)]
+        tried_names = [
+            str(r["name"])
+            for r in rows
+            if r.get("in_reduced_tree") not in (None, "not_tried") and isinstance(r.get("name"), str)
+        ]
+        loss = build_closure.lost_criteria_summary(
+            plan,
+            failing,
+            passing_orig if rows else None,
+            tried_checks=tried_names if rows else None,
+        )
+        if loss["lost_all_checks"]:
+            blockers.append({
+                "code": "scope_lost_all_criteria",
+                "all_checks_lost": True,
+                "uncovered_authored_capabilities": loss["uncovered_authored_capabilities"],
+                "failing_checks": failing,
+                "detail": "Retained checks pass on original but fail in the reduced scope tree, leaving authored capabilities with zero surviving behavior criteria.",
+            })
+    elif scope.get("all_criteria_lost"):
+        blockers.append({
+            "code": "scope_lost_all_criteria",
+            "all_checks_lost": True,
+            "uncovered_authored_capabilities": list(scope.get("lost_criteria_capabilities") or ()),
+            "failing_checks": failing,
+            "detail": "Retained checks pass on original but fail in the reduced scope tree, leaving authored capabilities with zero surviving behavior criteria.",
+        })
+    elif failing and plan is None and not rows:
+        blockers.append({
+            "code": "insufficient_scope_evidence",
+            "failing_checks": failing,
+            "detail": "Reduced-tree scope checks failed, and neither a capability plan nor check-level scope evidence was supplied.",
+        })
+    return blockers
+
+
+def ready_for_rewrite(record: dict, plan: dict | None = None, root: str | Path | None = None) -> tuple[bool, list[dict]]:
+    """Return ``(is_ready, blockers)`` combining original check trial summary and reduced-tree scope readiness."""
+    if not isinstance(record, dict) or record.get("status") != "completed":
+        return False, [{"code": "trial_not_completed", "detail": "Check trial has not completed."}]
+    summary = record.get("summary") if isinstance(record.get("summary"), dict) else {}
+    if summary.get("failed", 0) != 0:
+        return False, [{"code": "original_checks_failed", "failed": summary.get("failed"), "detail": "Checks failed on original repository."}]
+    blockers = scope_blockers(record, plan=plan, root=root)
+    return len(blockers) == 0, blockers
 
 
 def _checked(path, plan, output, found):

@@ -41,7 +41,7 @@
     "Call authors in parallel": "并行调用 author", "Run a parallel group": "运行并行组", "Read the workspaces": "读取工作区状态",
     "Save a workspace's candidate": "保存工作区的候选版本", "Run the checks": "运行检查", "Compare with the original": "与原版比较",
     "Import the draft job's code": "导入草稿作业的代码", "End the draft job": "结束草稿作业", "Check installation": "检查安装",
-    "Compare performance": "与原版比较性能", "Time the checks": "测量检查耗时", "Read the coverage audit": "读取覆盖审计",
+    "Compare performance": "与原版比较性能", "Run differential tests": "运行差分测试", "Time the checks": "测量检查耗时", "Read the coverage audit": "读取覆盖审计",
     "Measure the code": "测量代码规模", "Evaluate acceptance": "评估验收", "Record an open question": "记录未决问题",
     "Ask the owner": "向 owner 提问", "Flag a check": "标记一项检查", "Read the run state": "读取运行状态",
     "Read an operation": "读取一次操作", "Read the operation history": "读取操作历史", "Read the feedback history": "读取反馈历史",

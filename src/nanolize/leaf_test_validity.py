@@ -72,7 +72,8 @@ JOB_KNOCKOUT_SCOPE = "declared"
 # out through what the built module hands out (extension_knockout; where the owner gives none, its DEFAULT: off);
 # without it such a leaf's checks are what they always were.
 OPTIONAL_POLICY = {"test_template", "designer_seconds", "runner_workers", "scenarios", "internal_clock_tests",
-                   "extension_knockout"}
+                   "extension_knockout", "differential_testing", "differential_fuzzing", "differential_early_stop",
+                   "differential_codegraph_alignment"}
 # What is read of one case report: so large a report, so many cases, and identifiers of so many bytes together.
 # They were 8 MiB, 20,000 cases and 2 MiB, and the check of a real project's version tests reports 51,511 cases
 # with 4.5 MB of identifiers in 7 MB (packaging): each of the three refused that report whole. These hold it
@@ -404,9 +405,22 @@ def validate_policy(value):
     else:  # how one designed test file runs, for a job none of whose retained checks is a pytest check
         from .leaf_test_design import _template
         policy["test_template"] = _template(policy["test_template"])
-    for key in ("designer_seconds", "runner_workers", "scenarios", "internal_clock_tests", "extension_knockout"):
+    for key in ("designer_seconds", "runner_workers", "scenarios", "internal_clock_tests", "extension_knockout",
+                "differential_testing", "differential_fuzzing", "differential_early_stop",
+                "differential_codegraph_alignment"):
         if policy.get(key) is None:
             policy.pop(key, None)
+    if any(
+        k in policy
+        for k in (
+            "differential_testing",
+            "differential_fuzzing",
+            "differential_early_stop",
+            "differential_codegraph_alignment",
+        )
+    ):
+        from . import differential_testing
+        differential_testing.diff_test_config(policy)
     if type(policy.get("extension_knockout", True)) is not bool:
         raise ValueError("check_validation.extension_knockout must be true or false")
     if policy.get("internal_clock_tests", "attempt") not in ("attempt", "unverifiable"):

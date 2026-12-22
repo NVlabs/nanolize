@@ -420,7 +420,7 @@ def _observe(root: Path, plan: dict, policy: dict | None, *, _deadline: float | 
 
     checks = _all_checks(plan)
     partition = _partition(plan)
-    scope_evidence = inspect_check_scope(root, plan)
+    scope_evidence = inspect_check_scope(root, plan, include_project_closure=False)
     blocked_scope = {issue["check"] for issue in scope_evidence["issues"]}
     selected_checks = [
         check

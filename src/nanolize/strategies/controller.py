@@ -794,7 +794,7 @@ def _seconds_left(config):
 
 # The calls that change the job and may yet leave it exactly as it was, each with the field of its
 # result that says so (_moved): a round whose only changes are such calls moved nothing.
-SAME = {"save_candidate": "unchanged", "compare_performance": "repeated"}
+SAME = {"save_candidate": "unchanged", "compare_performance": "repeated", "challenge_candidate": "repeated"}
 
 
 def _unusable(state, item):
