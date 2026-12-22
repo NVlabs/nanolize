@@ -230,7 +230,7 @@ def brush(target,strokes,offset=(0,0),scale=(1,1),amount=1):
             x,y,rad=x1,y1,r1
 
 def calligraphy(ink):
-    # 面. Leading pressure, inside hairlines and upturned ends.
+    # The noodle sign has a firm initial stroke, fine inner lines and upturned ends.
     mian=[
         [(-139,107,1),(-120,101,18),(-73,103,15),(15,110,13),(89,116,19),(108,118,28),(134,109,4),(123,107,8),(64,107,7)],
         [(-8,106,12),(2,101,29),(-9,86,25),(-30,65,12),(-54,47,2)],
@@ -452,7 +452,7 @@ def artwork():
         art.update()
         art.pack()
         return art
-    transmission=atlas('面 • wax and soot')
+    transmission=atlas('\u9762 • wax and soot')  # Wax and soot on the noodle sign
     # Interleaved metal coverage, pulp relief, and surface roughness.
     data[:,:,0]=.82*gilt*(1.-patch)
     data[:,:,1]=clip(.36+.12*grit+.08*silk+.13*pulp+.17*gilt+.22*patch-.23*lines)

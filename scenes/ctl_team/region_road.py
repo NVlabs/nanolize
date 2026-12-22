@@ -906,7 +906,7 @@ def access():
                     cast_bar(b,xx,yy,r*.114,r*.034,a+(-1)**(i+t)*.73,Z-.003,Z+.0017,.00138)
                 else:
                     plank(b,'scour',xx,yy,r*.114,r*.034,a+(-1)**(i+t)*.73,Z-.003,Z+.0017)
-        # Foundry mark for water, 水
+        # Cast the water symbol into the metal.
         lines=[[(-.025,.23),(.0,-.207),(-.071,-.165)],[(-.213,.087),(-.088,.087),(-.135,-.056),(-.217,-.128)],[(.182,.128),(.061,.012)],[(.028,.054),(.106,-.068),(.184,-.102)]]
         for line in lines:
             pts=[xyrotate(x,y,(i*r,t*r),a) for i,t in line]

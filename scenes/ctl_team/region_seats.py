@@ -891,7 +891,7 @@ def tumbler(o,x,y,h=.09,r=.034,m='glass',fill=.6,z=0):
             o.lathe((0,0,0),[(.878*r+.00039,h*.24),(.898*r+.00039,h*.33)],'rouge' if m=='glaze' else 'cobalt',20,False)
 
 def label(o,r,z,h,a,m,ink):
-    # yellowed oblong paper with torn strip, seal and a brush-written 茶
+    # Yellowed paper with a torn strip, a seal and the word "tea" in brush lettering.
     with o.frame((0,0,z),a):
         def ribbon(t0,t1,z0,z1,mat,radius=0,n=13):
             vs=[]
@@ -1429,7 +1429,7 @@ def newsprint():
                     a,b=rng.randrange(0,13,4),rng.randrange(1,13,4)
                     c,d=rng.choice([(a,15),(15,b),(0,b),(0,16)])
                     line(X+a,Y+b,X+c,Y+d,1,rng.uniform(.54,1))
-    # 雨 后 街 市
+    # The four characters read "Street market after the rain".
     headline=[
         [(1,1,15,1),(8,1,8,15),(2,5,14,5),(2,5,2,15),(14,5,14,15),(14,15,12,15),(4,7,6,9),(4,11,6,13),(10,7,12,9),(10,11,12,13)],
         [(14,1,4,3),(4,3,3,11),(3,11,1,15),(4,6,15,6),(6,9,14,9),(6,9,6,15),(6,14,14,14),(14,9,14,15)],
@@ -2226,7 +2226,7 @@ def bowl_traces(o,r,h,variant):
                 o.ball(((r-.003)*cos(t),(r-.003)*sin(t),h+.00035),(.0018,.0014,.00074),'stain' if j else 'chili',5,2)
 
 def yesterday_tea(o,h,r):
-    # Freely drawn 福 under a double line round the rim.
+    # A freehand good fortune symbol below the two lines around the rim.
     strokes=[[(1,12),(2,11)],[(0,10),(3.6,10),(2.5,7.5),(-.4,5.1)],[(2.1,8),(2,0)],[(2,7.2),(3.7,5.4)],
              [(4.3,11.4),(12.3,11.6)],[(5.3,7.4),(5.3,9.9),(11.5,10.1),(11.4,7.6),(5.4,7.4)],
              [(4.7,.3),(4.6,6),(12.1,6.2),(12,.5),(4.7,.3)],[(4.8,3.4),(12,3.5)],[(8.4,6),(8.3,.4)]]

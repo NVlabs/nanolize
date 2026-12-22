@@ -1,4 +1,4 @@
-# Reproducing Street Corner After Rain · 雨后街角（多对话版）
+# Reproducing Street Corner After Rain (Multi-Session Team Edition)
 
 All 3 shots rebuilt from this checkout matched their recorded scene summaries.
 The 4K samples below come from the earlier render test of these scenes.

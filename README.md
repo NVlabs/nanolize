@@ -1,4 +1,4 @@
-# Street Corner After Rain · 雨后街角（多对话版）
+# Street Corner After Rain (Multi-Session Team Edition)
 
 ![Light from the noodle stall reflected in a street after the rain](assets/cover.jpg)
 
@@ -41,6 +41,9 @@ This is *The Last Drops*, the multi-session team edition. All three shots use th
 revised takes, `S1fix`, `S2fix` and `S3fix`. The [lens and color module](scenes/ctl_team/filmlook.py)
 lives beside the scene code. The [sound synthesizer](sound/ctl_team/sound.py) layers drips,
 the pot, the fan and movement in the alley.
+
+The shop signs, menus and price tags use the original hand-drawn lettering.
+The scene scripts use Unicode escapes to look up each glyph in the stroke tables.
 
 ## How to reproduce the film
 
