@@ -1,0 +1,43 @@
+{
+  "frames": 384,
+  "fades": false,
+  "aac_kbps": 192,
+  "clips": [
+    {
+      "scene": "elev_a",
+      "shot": "S1",
+      "start": 1,
+      "offset": 0,
+      "from": 1,
+      "to": 88,
+      "frames": 88
+    },
+    {
+      "scene": "elev_a",
+      "shot": "S2",
+      "start": 89,
+      "offset": 88,
+      "from": 1,
+      "to": 68,
+      "frames": 68
+    },
+    {
+      "scene": "elev_a",
+      "shot": "S3",
+      "start": 157,
+      "offset": 156,
+      "from": 1,
+      "to": 88,
+      "frames": 88
+    },
+    {
+      "scene": "elev_a",
+      "shot": "S4",
+      "start": 245,
+      "offset": 244,
+      "from": 1,
+      "to": 140,
+      "frames": 140
+    }
+  ]
+}

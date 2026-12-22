@@ -1,0 +1,173 @@
+{
+ "title": "The first mark",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "hero": "CAR",
+ "shots": [
+  {
+   "id": "S1",
+   "title": "Before the bell",
+   "frames": 88,
+   "intent": "Find the one sunlit fork above a cold, busy harbour. Look over the near arc with open water under bridges, the tug and supply vessel at the foot for scale. Let the ribbon escape the top. Hold through the long white flash, then go inside the low bright hall.",
+   "size": "wide",
+   "moves": [
+    "crossing seas and broken reflections",
+    "Morse U marine whites",
+    "tug turning under the stern",
+    "white crescent boiling astern",
+    "streaming windsock",
+    "banking sooty terns",
+    "spray lifting over the wall"
+   ],
+   "must_see": [
+    "SEA",
+    "RING",
+    "PLANT",
+    "PAD",
+    "PORT",
+    "FLEET",
+    "HALL",
+    "TOWER",
+    "LINE",
+    "LIFE"
+   ],
+   "subject": [
+    0.0,
+    0.0,
+    111.0
+   ],
+   "camera_zone": [
+    [
+     -763.0,
+     -504.6,
+     45.6
+    ],
+    [
+     -760.0,
+     -500.4,
+     47.6
+    ]
+   ],
+   "lens_mm": 54.0,
+   "camera_by": "c1"
+  },
+  {
+   "id": "S2",
+   "title": "First row",
+   "frames": 68,
+   "intent": "Read the timetable against the real freight. Show sealed 07 from its round dark receiver to the line leaving the roof, with the brass floor datum leading in. On the right, a passing shadow under the readable first row. The last platform draws away. Cut closer across the south face.",
+   "size": "medium",
+   "moves": [
+    "dispatcher crossing behind glass",
+    "last ledge withdrawing",
+    "carrier chain bending back",
+    "grip pack closing",
+    "extractor turning in backlight"
+   ],
+   "must_see": [
+    "CAR",
+    "CRADLE",
+    "DESK",
+    "HALL",
+    "LINE"
+   ],
+   "subject": [
+    0.0,
+    -2.9,
+    12.6
+   ],
+   "camera_zone": [
+    [
+     11.3,
+     -20.5,
+     7.7
+    ],
+    [
+     14.5,
+     -17.0,
+     11.0
+    ]
+   ],
+   "lens_mm": 26.0
+  },
+  {
+   "id": "S3",
+   "title": "Taking the weight",
+   "frames": 88,
+   "intent": "Stay with the gouge through the zero, the vermilion slash and the upper arc of dark glass. See the proved windows and west catch beside them. Two knocks eight frames apart. Let the mark rise against stationary steel, then cut ahead on the climb.",
+   "size": "close",
+   "moves": [
+    "twin mint lenses switch on",
+    "west shoes unload and retract",
+    "east shoes follow eight frames later",
+    "07 lifts past the fixed housing",
+    "hydraulic service loops recoil"
+   ],
+   "must_see": [
+    "CAR",
+    "CRADLE"
+   ],
+   "subject": [
+    -1.6,
+    -3.176,
+    15.2
+   ],
+   "camera_zone": [
+    [
+     -8.2,
+     -13.1,
+     13.2
+    ],
+    [
+     -4.2,
+     -10.0,
+     16.9
+    ]
+   ],
+   "lens_mm": 33.0
+  },
+  {
+   "id": "S4",
+   "title": "The first mark",
+   "frames": 140,
+   "intent": "Now the railway goes on forever. Crouched on the south crown gallery, one flaking rail close, look almost straight up past the split guides. Read the belly as it catches gold. Follow four bands into one hairline lost deep inside a gap in cloud. Keep quiet sky above it. End with 07 still rising, ribbon vertical at exactly 50 percent width through mid-frame, minus Y up screen.",
+   "size": "wide",
+   "moves": [
+    "07 clears the guides and climbs away",
+    "crown windsock snaps open",
+    "permit tag trembles on the gallery rail",
+    "high tern banks outside the line",
+    "slack bonding strap lifts in the fork"
+   ],
+   "must_see": [
+    "GALLERY",
+    "TOWER",
+    "CAR",
+    "LINE",
+    "LIFE"
+   ],
+   "subject": [
+    0.0,
+    0.0,
+    226.0
+   ],
+   "camera_zone": [
+    [
+     -1.0,
+     -13.0,
+     175.98
+    ],
+    [
+     1.0,
+     -11.0,
+     177.98
+    ]
+   ],
+   "lens_mm": 20.0,
+   "camera_by": "c3"
+  }
+ ]
+}

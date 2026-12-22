@@ -1,0 +1,133 @@
+{
+ "title": "On the frame",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "hero": "HOOK",
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The other shift",
+   "frames": 84,
+   "intent": "Continue the upward movement on a vertical line centred at 50 percent through mid-frame. The same 07, suddenly in black silence. Find the lit vermilion shoulder first, then the muted 12 already parked left and one warm watch window high right. Keep open sky between assemblies. Let us see the guide clearance shrinking.",
+   "size": "wide",
+   "moves": [
+    "CAR red shoulder climbs and slows",
+    "WATCH side shutter starts folding across glass",
+    "LIFE tool bag coasts out from freight",
+    "LIFE restraint loop straightens",
+    "OPTICS gimbal turns and shifts a pool across the door",
+    "OPTICS braided lead changes bow"
+   ],
+   "must_see": [
+    "CAR",
+    "FRAME",
+    "SIDING",
+    "HAB",
+    "WATCH",
+    "SOLAR",
+    "LIFE",
+    "OPTICS"
+   ],
+   "subject": [
+    -2.96,
+    0.0,
+    -1.1
+   ],
+   "camera_zone": [
+    [
+     -59.0,
+     -2.0,
+     -30.0
+    ],
+    [
+     -53.0,
+     2.0,
+     -25.0
+    ]
+   ],
+   "lens_mm": 32.0
+  },
+  {
+   "id": "S2",
+   "title": "The second dawn",
+   "frames": 156,
+   "intent": "Hold longest on the floodlit west roof number astride the fine curve of Earth. Look steeply down from west, east up, north left. Read Pacific clouds and uneven amber coast through open webs before flare. Lower line converges toward Earth's centre. Drift south just far enough to free a solar bead at the car edge late in the shot, copper through dark cells at right. Keep the number readable.",
+   "size": "medium",
+   "moves": [
+    "CAR numbered cap eases up to the stops",
+    "WATCH heavy shutter decelerates shut",
+    "LIFE bag checks and turns on its tether",
+    "GUIDE carriages slide into place as optics follow the shoe",
+    "EARTH city knots recede in glare as the Sun clears 07 by parallax",
+    "SOLAR copper contacts catch the light"
+   ],
+   "must_see": [
+    "CAR",
+    "EARTH",
+    "FRAME",
+    "SOLAR",
+    "WATCH",
+    "LIFE",
+    "GUIDE"
+   ],
+   "subject": [
+    -1.94,
+    0.42,
+    5.65
+   ],
+   "camera_zone": [
+    [
+     -19.17,
+     -5.35,
+     96.5
+    ],
+    [
+     -16.89,
+     -1.0,
+     102.6
+    ]
+   ],
+   "lens_mm": 135.0,
+   "camera_by": "c2"
+  },
+  {
+   "id": "S3",
+   "title": "Proved",
+   "frames": 96,
+   "intent": "Feel the mass stop. Hold the southwest polished pin, wire and closing hook in one tight plane. An interlock answers the first muted knock. See steel come home on the second, then both mint lenses together. Stay long enough for complete stillness.",
+   "size": "close",
+   "moves": [
+    "CAR last four centimetres of cushion then holds",
+    "HOOK pilot flag registers far catch",
+    "HOOK load hook and ram seat eight frames later",
+    "HOOK twin mint proof windows light"
+   ],
+   "must_see": [
+    "HOOK",
+    "CAR"
+   ],
+   "subject": [
+    -2.0,
+    -4.0,
+    4.4
+   ],
+   "camera_zone": [
+    [
+     -5.42,
+     -6.32,
+     3.3
+    ],
+    [
+     -3.33,
+     -4.27,
+     5.33
+    ]
+   ],
+   "lens_mm": 35.0,
+   "camera_by": "c3"
+  }
+ ]
+}
