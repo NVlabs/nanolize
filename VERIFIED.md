@@ -1,4 +1,4 @@
-# Reproducing Black Hole and Accretion Disk · 黑洞与吸积盘
+# Reproducing Black Hole and Accretion Disk
 
 All 5 shots rebuilt from this checkout matched their recorded scene summaries.
 The 4K samples below come from the earlier render test of these scenes.

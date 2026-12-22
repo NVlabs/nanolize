@@ -1,4 +1,4 @@
-# Black Hole and Accretion Disk · 黑洞与吸积盘
+# Black Hole and Accretion Disk
 
 ![A bright disk bends around the shadow of a black hole](assets/cover.jpg)
 
