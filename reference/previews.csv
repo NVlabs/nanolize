@@ -1,0 +1,4 @@
+scene,shot,file,psnr,ssim
+show_watchmaker,S1,1060.png,61.57208,0.999859
+show_watchmaker,S2,2060.png,64.923089,0.99987
+show_watchmaker,S3,3060.png,60.275052,0.999617
