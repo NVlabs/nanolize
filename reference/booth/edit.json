@@ -1,0 +1,61 @@
+{
+  "frames": 720,
+  "fades": true,
+  "aac_kbps": 192,
+  "clips": [
+    {
+      "scene": "booth",
+      "shot": "S1",
+      "start": 1,
+      "offset": 0,
+      "from": 1,
+      "to": 150,
+      "frames": 150
+    },
+    {
+      "scene": "booth",
+      "shot": "S2",
+      "start": 151,
+      "offset": 150,
+      "from": 1,
+      "to": 110,
+      "frames": 110
+    },
+    {
+      "scene": "booth",
+      "shot": "S3",
+      "start": 261,
+      "offset": 260,
+      "from": 1,
+      "to": 82,
+      "frames": 82
+    },
+    {
+      "scene": "booth",
+      "shot": "S4",
+      "start": 343,
+      "offset": 342,
+      "from": 1,
+      "to": 174,
+      "frames": 174
+    },
+    {
+      "scene": "booth",
+      "shot": "S5",
+      "start": 517,
+      "offset": 516,
+      "from": 1,
+      "to": 92,
+      "frames": 92
+    },
+    {
+      "scene": "booth",
+      "shot": "S6",
+      "start": 609,
+      "offset": 608,
+      "from": 1,
+      "to": 112,
+      "frames": 112
+    }
+  ]
+}

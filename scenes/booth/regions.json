@@ -1,0 +1,210 @@
+[
+ {
+  "id": "ROOM",
+  "title": "Two-tone booth and the light on the stairs",
+  "box": [
+   [
+    -4.85,
+    -3.86,
+    -1.45
+   ],
+   [
+    2.94,
+    0,
+    3.25
+   ]
+  ]
+ },
+ {
+  "id": "PORT",
+  "title": "Fire wall, three ports and operating controls",
+  "box": [
+   [
+    -2.745,
+    -0.155,
+    0
+   ],
+   [
+    2.745,
+    0.19,
+    3.05
+   ]
+  ]
+ },
+ {
+  "id": "POWER",
+  "title": "Can rack, power corner and fire blanket",
+  "box": [
+   [
+    -2.745,
+    -3.66,
+    0
+   ],
+   [
+    1.835,
+    -2.005,
+    2.27
+   ]
+  ]
+ },
+ {
+  "id": "BENCH",
+  "title": "Interrupted rewind and repair",
+  "box": [
+   [
+    -1.48,
+    -3.66,
+    0
+   ],
+   [
+    1.11,
+    -2.99,
+    1.93
+   ]
+  ]
+ },
+ {
+  "id": "BREAK",
+  "title": "The abandoned supper",
+  "box": [
+   [
+    0.26,
+    -3.66,
+    0
+   ],
+   [
+    1.14,
+    -2.22,
+    1.93
+   ]
+  ]
+ },
+ {
+  "id": "STAND",
+  "title": "Cast pedestals, transmission plinths and foot controls",
+  "box": [
+   [
+    -1.19,
+    -1.96,
+    0
+   ],
+   [
+    1.5,
+    -0.6,
+    1.13
+   ]
+  ]
+ },
+ {
+  "id": "ARC",
+  "title": "Twin carbon arcs and joined exhaust",
+  "box": [
+   [
+    -1.19,
+    -1.79,
+    0.94
+   ],
+   [
+    1.19,
+    -0.67,
+    3.06
+   ]
+  ]
+ },
+ {
+  "id": "HEAD",
+  "title": "Projector chassis, motor overhang and glass objectives",
+  "box": [
+   [
+    -1.11,
+    -0.88,
+    0.685
+   ],
+   [
+    1.12,
+    -0.12,
+    1.48
+   ]
+  ]
+ },
+ {
+  "id": "GATE",
+  "title": "The running positive and its movement",
+  "box": [
+   [
+    -0.84,
+    -0.64,
+    0.738
+   ],
+   [
+    0.86,
+    -0.361,
+    1.431
+   ]
+  ]
+ },
+ {
+  "id": "REELS",
+  "title": "Fast feed, heavy take-up and the loose end",
+  "box": [
+   [
+    -1.02,
+    -0.862,
+    0.253
+   ],
+   [
+    1.28,
+    -0.112,
+    1.934
+   ]
+  ]
+ },
+ {
+  "id": "HALL",
+  "title": "The house in darkness",
+  "box": [
+   [
+    -6.37,
+    0,
+    -3.97
+   ],
+   [
+    6.37,
+    24.25,
+    3.6
+   ]
+  ]
+ },
+ {
+  "id": "PRINT",
+  "title": "The last picture on the screen",
+  "box": [
+   [
+    -3.31,
+    23.21,
+    -2.28
+   ],
+   [
+    3.31,
+    23.69,
+    1.32
+   ]
+  ]
+ },
+ {
+  "id": "LIFE",
+  "title": "Air in the projection light",
+  "box": [
+   [
+    -3.4,
+    -0.315,
+    -2.32
+   ],
+   [
+    3.4,
+    23.64,
+    1.56
+   ]
+  ]
+ }
+]

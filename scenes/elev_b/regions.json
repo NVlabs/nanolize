@@ -1,0 +1,194 @@
+[
+ {
+  "id": "CAR",
+  "title": "The through line and the arriving 07",
+  "box": [
+   [
+    -3.5,
+    -4,
+    -50000
+   ],
+   [
+    3.5,
+    4,
+    50000
+   ]
+  ]
+ },
+ {
+  "id": "FRAME",
+  "title": "Open capture yoke and transfer sockets",
+  "box": [
+   [
+    -8,
+    -9,
+    2.8
+   ],
+   [
+    8,
+    9,
+    6
+   ]
+  ]
+ },
+ {
+  "id": "HOOK",
+  "title": "Southwest catch, proof windows and repaired grip",
+  "box": [
+   [
+    -2.72,
+    -6.49,
+    3.54
+   ],
+   [
+    -1.28,
+    -3.48,
+    5.28
+   ]
+  ]
+ },
+ {
+  "id": "GUIDE",
+  "title": "Three companions and the optical guides",
+  "box": [
+   [
+    -2.72,
+    -6.49,
+    3.54
+   ],
+   [
+    2.72,
+    6.49,
+    5.28
+   ]
+  ]
+ },
+ {
+  "id": "SPINE",
+  "title": "Sixty-four metres of open steel and two cooling banks",
+  "box": [
+   [
+    5.45,
+    -32,
+    -0.45
+   ],
+   [
+    31.6,
+    32,
+    7.5
+   ]
+  ]
+ },
+ {
+  "id": "SIDING",
+  "title": "North fork and the sleeping sister",
+  "box": [
+   [
+    -6.3,
+    9,
+    -6
+   ],
+   [
+    6.4,
+    26.6,
+    6.2
+   ]
+  ]
+ },
+ {
+  "id": "HAB",
+  "title": "The watch barrels and Earth link",
+  "box": [
+   [
+    -3.05,
+    -32.3,
+    -2.8
+   ],
+   [
+    5.45,
+    -11.147,
+    5.85
+   ]
+  ]
+ },
+ {
+  "id": "WATCH",
+  "title": "Warm lookout and closing debris shutter",
+  "box": [
+   [
+    -3.25,
+    -11.147,
+    0.15
+   ],
+   [
+    1.88,
+    -8.55,
+    5.86
+   ]
+  ]
+ },
+ {
+  "id": "LIFE",
+  "title": "Restrained freight in free fall",
+  "box": [
+   [
+    -6.35,
+    -15.4,
+    2.12
+   ],
+   [
+    -2.84,
+    -11.2,
+    6.1
+   ]
+  ]
+ },
+ {
+  "id": "SOLAR",
+  "title": "Paired dark wings and backlit copper",
+  "box": [
+   [
+    3.55,
+    -21.3,
+    -8.3
+   ],
+   [
+    38.2,
+    23.3,
+    0.3
+   ]
+  ]
+ },
+ {
+  "id": "OPTICS",
+  "title": "Roof flood, tracking head and flexible services",
+  "box": [
+   [
+    -7.55,
+    -6.95,
+    2.9
+   ],
+   [
+    -4.51,
+    5.25,
+    11.95
+   ]
+  ]
+ },
+ {
+  "id": "EARTH",
+  "title": "Pacific midnight, coast and atmospheric filament",
+  "box": [
+   [
+    -6440000,
+    -6440000,
+    -48604000
+   ],
+   [
+    6440000,
+    6440000,
+    -35724000
+   ]
+  ]
+ }
+]

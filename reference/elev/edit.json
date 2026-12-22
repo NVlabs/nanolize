@@ -1,0 +1,70 @@
+{
+  "frames": 676,
+  "fades": true,
+  "aac_kbps": 256,
+  "clips": [
+    {
+      "scene": "elev_a",
+      "shot": "S1",
+      "start": 1,
+      "offset": 0,
+      "from": 1,
+      "to": 80,
+      "frames": 80
+    },
+    {
+      "scene": "elev_a",
+      "shot": "S2",
+      "start": 81,
+      "offset": 88,
+      "from": 1,
+      "to": 64,
+      "frames": 64
+    },
+    {
+      "scene": "elev_a",
+      "shot": "S3",
+      "start": 145,
+      "offset": 156,
+      "from": 9,
+      "to": 88,
+      "frames": 80
+    },
+    {
+      "scene": "elev_a",
+      "shot": "S4",
+      "start": 225,
+      "offset": 244,
+      "from": 1,
+      "to": 136,
+      "frames": 136
+    },
+    {
+      "scene": "elev_b",
+      "shot": "S1",
+      "start": 361,
+      "offset": 0,
+      "from": 1,
+      "to": 68,
+      "frames": 68
+    },
+    {
+      "scene": "elev_b",
+      "shot": "S2",
+      "start": 429,
+      "offset": 84,
+      "from": 5,
+      "to": 156,
+      "frames": 152
+    },
+    {
+      "scene": "elev_b",
+      "shot": "S3",
+      "start": 581,
+      "offset": 240,
+      "from": 1,
+      "to": 96,
+      "frames": 96
+    }
+  ]
+}

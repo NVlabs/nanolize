@@ -1,0 +1,226 @@
+[
+ {
+  "id": "ROOM",
+  "title": "The threshold, shell and east work wall",
+  "box": [
+   [
+    -2.55,
+    -3.65,
+    -0.16
+   ],
+   [
+    2.4,
+    1.22,
+    3.13
+   ]
+  ]
+ },
+ {
+  "id": "CASES",
+  "title": "West return, parts library and longcase",
+  "box": [
+   [
+    -2.4,
+    -2.22,
+    0
+   ],
+   [
+    -1.41,
+    1.04,
+    2.95
+   ]
+  ]
+ },
+ {
+  "id": "CLOCKS",
+  "title": "The wall of disagreeing clocks",
+  "box": [
+   [
+    -1.41,
+    0.56,
+    0
+   ],
+   [
+    0.73,
+    1.04,
+    2.95
+   ]
+  ]
+ },
+ {
+  "id": "WINDOW",
+  "title": "Rain glass, lace and the radiator",
+  "box": [
+   [
+    0.73,
+    0.54,
+    0
+   ],
+   [
+    2.25,
+    1.22,
+    2.98
+   ]
+  ]
+ },
+ {
+  "id": "STREET",
+  "title": "Wet cobbles and a single gas-style street lantern",
+  "box": [
+   [
+    -3,
+    1.22,
+    -0.82
+   ],
+   [
+    9,
+    12,
+    10
+   ]
+  ]
+ },
+ {
+  "id": "BENCH",
+  "title": "Cabinetmaker\u2019s bench, insert, stool and floor island",
+  "box": [
+   [
+    -1.4,
+    -1.43,
+    0
+   ],
+   [
+    1.43,
+    0.54,
+    0.94
+   ]
+  ]
+ },
+ {
+  "id": "LAMP",
+  "title": "Green opaline counterweighted pendant",
+  "box": [
+   [
+    -0.615,
+    -0.195,
+    1.53
+   ],
+   [
+    -0.047,
+    0.365,
+    2.98
+   ]
+  ]
+ },
+ {
+  "id": "IRON",
+  "title": "Lathe, staking tools and tool bank",
+  "box": [
+   [
+    -1.2,
+    -0.43,
+    0.94
+   ],
+   [
+    0.44,
+    0.51,
+    1.45
+   ]
+  ]
+ },
+ {
+  "id": "DOME",
+  "title": "The two running tests under bell glass",
+  "box": [
+   [
+    -0.44,
+    0.005,
+    0.94
+   ],
+   [
+    0.12,
+    0.24,
+    1.18
+   ]
+  ]
+ },
+ {
+  "id": "PARTS",
+  "title": "Sorting trays, open watches and discarded straps",
+  "box": [
+   [
+    -0.44,
+    -0.43,
+    0.94
+   ],
+   [
+    -0.135,
+    0.005,
+    1.066
+   ]
+  ]
+ },
+ {
+  "id": "TOOLS",
+  "title": "Repair in progress, hand tools and watchmaker\u2019s optics",
+  "box": [
+   [
+    -0.135,
+    -0.43,
+    0.94
+   ],
+   [
+    0.44,
+    0.005,
+    1.065
+   ]
+  ]
+ },
+ {
+  "id": "PAPERS",
+  "title": "Tea, parcels, counter books and personal effects",
+  "box": [
+   [
+    0.12,
+    -0.43,
+    0.94
+   ],
+   [
+    1.2,
+    0.51,
+    1.32
+   ]
+  ]
+ },
+ {
+  "id": "HEART",
+  "title": "Perrin no. 317, the opened silver pocket watch",
+  "box": [
+   [
+    -0.127,
+    -0.208,
+    0.94
+   ],
+   [
+    0.028,
+    -0.078,
+    0.967
+   ]
+  ]
+ },
+ {
+  "id": "LIFE",
+  "title": "The draught, last tea and a bicycle passing",
+  "box": [
+   [
+    -0.62,
+    -0.39,
+    1.016
+   ],
+   [
+    0.52,
+    0.38,
+    1.525
+   ]
+  ]
+ }
+]

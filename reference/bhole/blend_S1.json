@@ -1,0 +1,7479 @@
+{
+ "action_table": {
+  "ARRAY_Azimuth_bearingAction": [
+   1,
+   6,
+   1694.863
+  ],
+  "ARRAY_Elevation_cradleAction": [
+   1,
+   6,
+   1696.313
+  ],
+  "ARRAY_Lead_recovery": [
+   1,
+   7,
+   2119.093
+  ],
+  "ARRAY_Parked_bearingAction": [
+   1,
+   5,
+   1391.744
+  ],
+  "ARRAY_Parked_elevationAction": [
+   1,
+   5,
+   1389.299
+  ],
+  "BH_WORLDAction": [
+   1,
+   2,
+   154.1667
+  ],
+  "BLOCK_flashAction": [
+   1,
+   12,
+   3912.0
+  ],
+  "CAM_S1Action.001": [
+   6,
+   12,
+   22231.36
+  ],
+  "CAM_S2Action.001": [
+   6,
+   12,
+   1619.668
+  ],
+  "CAM_S3Action.001": [
+   6,
+   12,
+   739.9918
+  ],
+  "CAM_S4Action.001": [
+   6,
+   78,
+   3901.756
+  ],
+  "CAM_S5Action.001": [
+   6,
+   12,
+   947.4548
+  ],
+  "DOME_01_soft_eye_flex": [
+   3,
+   24,
+   13690.45
+  ],
+  "DOME_03_plug_drift": [
+   3,
+   24,
+   14392.31
+  ],
+  "DOME_07_index_travel": [
+   1,
+   7,
+   3595.385
+  ],
+  "DOME_07_lid_travel": [
+   1,
+   7,
+   3592.412
+  ],
+  "HAB_approach_hood_1Action": [
+   3,
+   12,
+   1176.164
+  ],
+  "LIFE_Drive_Azimuth": [
+   1,
+   10,
+   1289.515
+  ],
+  "LIFE_Drive_Elevation": [
+   1,
+   9,
+   1188.702
+  ],
+  "LIFE_Guard_wash": [
+   1,
+   25,
+   4761.0
+  ],
+  "LIFE_White_pulses": [
+   1,
+   25,
+   8557.0
+  ],
+  "LOG_210 ml \u2022 coffeeAction": [
+   1,
+   6,
+   3910.6
+  ],
+  "LOG_Amber tapeAction": [
+   1,
+   9,
+   5582.14
+  ],
+  "LOG_BallpointAction": [
+   3,
+   21,
+   13357.1
+  ],
+  "LOG_Eye shackleAction": [
+   4,
+   116,
+   71381.51
+  ],
+  "LOG_Gas lens 1Action": [
+   1,
+   6,
+   3910.6
+  ],
+  "LOG_Gas lens 2Action": [
+   1,
+   6,
+   3910.6
+  ],
+  "LOG_Gas lens 3Action": [
+   1,
+   6,
+   3910.6
+  ],
+  "LOG_LogbookAction": [
+   6,
+   174,
+   107037.1
+  ],
+  "LOG_Next leafAction": [
+   1,
+   7,
+   4337.752
+  ],
+  "LOG_Rail shackleAction": [
+   4,
+   116,
+   71384.59
+  ],
+  "LOG_Squeeze bulbAction": [
+   6,
+   12,
+   7138.247
+  ],
+  "LOG_Three frayed picksAction": [
+   1,
+   7,
+   4348.96
+  ],
+  "LOG_Trace slipAction": [
+   1,
+   9,
+   5582.14
+  ],
+  "LOG_Turned pulpAction": [
+   1,
+   9,
+   5582.14
+  ],
+  "LOG_Watch 047Action": [
+   1,
+   9,
+   5582.14
+  ],
+  "LOG_Woven safetyAction": [
+   1,
+   29,
+   21895.0
+  ],
+  "LOOK_Centroid": [
+   3,
+   63,
+   22837.86
+  ],
+  "LOOK_DiscMeter": [
+   1,
+   21,
+   7581.921
+  ],
+  "MOTION_Cassette shadowAction": [
+   6,
+   48,
+   24750.65
+  ],
+  "MOTION_Inspection glassAction": [
+   1,
+   7,
+   2910.178
+  ],
+  "MOTION_Lip readerAction": [
+   1,
+   7,
+   2971.0
+  ],
+  "MOTION_Rail surveyAction": [
+   1,
+   8,
+   12226.0
+  ],
+  "MOTION_Reading shadowAction": [
+   6,
+   48,
+   29280.04
+  ],
+  "MOTION_RunnerAction": [
+   3,
+   21,
+   7311.552
+  ],
+  "MOTION_Shoe inspectionAction": [
+   3,
+   21,
+   8892.86
+  ],
+  "MOTION_Track lensAction": [
+   1,
+   8,
+   2176.36
+  ],
+  "PANEL_EMIT_diode.001Action": [
+   1,
+   17,
+   10598.83
+  ],
+  "PANEL_EMIT_warmglow.001Action": [
+   1,
+   21,
+   13929.5
+  ],
+  "PANEL_hatch_cross_power_timing": [
+   1,
+   2,
+   417.9999
+  ],
+  "PANEL_port01_00 : 23_timing": [
+   3,
+   21,
+   1312.098
+  ],
+  "PANEL_port01_00 : 24_timing": [
+   3,
+   21,
+   1312.098
+  ],
+  "PANEL_port01_00 : 25_timing": [
+   3,
+   21,
+   1312.098
+  ],
+  "PANEL_port01_00 : 26_timing": [
+   3,
+   21,
+   1312.098
+  ],
+  "PANEL_port01_00 : 27_timing": [
+   3,
+   21,
+   1312.098
+  ],
+  "PANEL_port01_00 : 28_timing": [
+   3,
+   21,
+   1312.098
+  ],
+  "PANEL_port01_00 : 29_timing": [
+   3,
+   21,
+   1312.098
+  ],
+  "PANEL_port01_TX_pulse_timing": [
+   3,
+   39,
+   2746.645
+  ],
+  "PANEL_port01_instant_tension_timing": [
+   3,
+   468,
+   36840.31
+  ],
+  "PANEL_port01_load_cell_timing": [
+   1,
+   2,
+   1707.002
+  ],
+  "PANEL_port02_LOCK_timing": [
+   3,
+   6,
+   310.3473
+  ],
+  "PANEL_port02_SEARCH_timing": [
+   3,
+   6,
+   310.3473
+  ],
+  "PANEL_port02_card_bend_timing": [
+   1,
+   10,
+   912.913
+  ],
+  "PANEL_port02_lock_tally_timing": [
+   3,
+   6,
+   310.5908
+  ],
+  "PANEL_port02_phase_capture_timing": [
+   3,
+   6,
+   310.6074
+  ],
+  "PANEL_port02_phase_cursor_timing": [
+   3,
+   237,
+   18783.66
+  ],
+  "PANEL_port02_phase_sample.001_timing": [
+   3,
+   237,
+   18784.1
+  ],
+  "PANEL_port02_phase_sample.002_timing": [
+   3,
+   237,
+   18784.06
+  ],
+  "PANEL_port02_phase_sample.003_timing": [
+   3,
+   237,
+   18784.01
+  ],
+  "PANEL_port02_phase_sample.004_timing": [
+   3,
+   237,
+   18783.94
+  ],
+  "PANEL_port02_phase_sample.005_timing": [
+   3,
+   237,
+   18783.86
+  ],
+  "PANEL_port02_phase_sample.006_timing": [
+   3,
+   237,
+   18783.79
+  ],
+  "PANEL_port02_phase_sample.007_timing": [
+   3,
+   237,
+   18783.72
+  ],
+  "PANEL_port02_phase_sample_timing": [
+   3,
+   237,
+   18784.12
+  ],
+  "PANEL_port02_phase_timing": [
+   1,
+   2,
+   677.9998
+  ],
+  "PANEL_port02_reference_timing": [
+   1,
+   2,
+   677.9998
+  ],
+  "PANEL_port02_snr_step.001_timing": [
+   3,
+   6,
+   22.60746
+  ],
+  "PANEL_port02_snr_step.002_timing": [
+   3,
+   15,
+   416.5189
+  ],
+  "PANEL_port02_snr_step.003_timing": [
+   3,
+   21,
+   799.1264
+  ],
+  "PANEL_port02_snr_step.004_timing": [
+   3,
+   15,
+   416.5189
+  ],
+  "PANEL_port02_snr_step.005_timing": [
+   3,
+   15,
+   668.5189
+  ],
+  "PANEL_port02_snr_step.006_timing": [
+   3,
+   9,
+   519.9115
+  ],
+  "PANEL_port02_snr_step.007_timing": [
+   3,
+   9,
+   546.9115
+  ],
+  "PANEL_port02_snr_step.008_timing": [
+   3,
+   6,
+   283.6075
+  ],
+  "PANEL_port02_snr_step_timing": [
+   3,
+   3,
+   2.304016
+  ],
+  "PANEL_range_1_0_timing": [
+   3,
+   81,
+   6143.871
+  ],
+  "PANEL_range_1_1_timing": [
+   3,
+   81,
+   6143.868
+  ],
+  "PANEL_range_1_2_timing": [
+   3,
+   81,
+   6143.868
+  ],
+  "PANEL_range_1_3_timing": [
+   3,
+   81,
+   6143.874
+  ],
+  "PANEL_range_3_0_timing": [
+   3,
+   81,
+   6143.541
+  ],
+  "PANEL_range_3_1_timing": [
+   3,
+   81,
+   6143.542
+  ],
+  "PANEL_range_3_2_timing": [
+   3,
+   81,
+   6143.542
+  ],
+  "PANEL_range_3_3_timing": [
+   3,
+   81,
+   6143.542
+  ],
+  "PANEL_range_3_4_timing": [
+   3,
+   81,
+   6143.541
+  ],
+  "PANEL_range_3_5_timing": [
+   3,
+   81,
+   6143.541
+  ],
+  "PANEL_range_3_6_timing": [
+   3,
+   81,
+   6143.541
+  ],
+  "PANEL_range_3_7_timing": [
+   3,
+   81,
+   6143.541
+  ],
+  "PANEL_range_3_8_timing": [
+   3,
+   81,
+   6143.541
+  ],
+  "PANEL_range_3_9_timing": [
+   3,
+   81,
+   6143.541
+  ],
+  "PROBE_Bound jacket 1": [
+   10,
+   3630,
+   1323821.0
+  ],
+  "PROBE_Bound jacket 2": [
+   10,
+   3630,
+   1326724.0
+  ],
+  "PROBE_Bound jacket 3": [
+   10,
+   3630,
+   1326848.0
+  ],
+  "PROBE_Bound jacket 4": [
+   10,
+   3610,
+   1323900.0
+  ],
+  "PROBE_Braid feed": [
+   1,
+   2,
+   734.9833
+  ],
+  "PROBE_Deployment": [
+   3,
+   364,
+   131607.3
+  ],
+  "PROBE_Elastic coast": [
+   1,
+   241,
+   87116.37
+  ],
+  "PROBE_Payout": [
+   3,
+   6,
+   2271.583
+  ],
+  "PROBE_Pilot": [
+   1,
+   315,
+   114605.3
+  ],
+  "PROBE_Torsion": [
+   1,
+   61,
+   22061.26
+  ],
+  "RACK_EMIT_ready.001Action": [
+   1,
+   12,
+   6081.84
+  ],
+  "RACK_EMIT_ready.002Action": [
+   1,
+   12,
+   6417.84
+  ],
+  "RACK_EMIT_ready.003Action": [
+   1,
+   12,
+   6669.84
+  ],
+  "RACK_Retainer_drift": [
+   3,
+   33,
+   20317.03
+  ],
+  "RACK_transfer_busy": [
+   1,
+   40,
+   23101.18
+  ],
+  "RACK_transfer_commit": [
+   1,
+   28,
+   15996.51
+  ],
+  "REEL_Brake_acknowledge": [
+   1,
+   132,
+   48641.6
+  ],
+  "REEL_Bronze_nut_Travel": [
+   1,
+   2,
+   804.0169
+  ],
+  "REEL_Crosshead_Travel": [
+   1,
+   2,
+   804.0169
+  ],
+  "REEL_Damping_triangle_Travel": [
+   6,
+   54,
+   22522.08
+  ],
+  "REEL_Draw_cord_0_Bends_Travel": [
+   1,
+   9,
+   3686.845
+  ],
+  "REEL_Draw_cord_1_Bends_Travel": [
+   1,
+   9,
+   3686.845
+  ],
+  "REEL_Draw_cord_2_Bends_Travel": [
+   1,
+   9,
+   3686.845
+  ],
+  "REEL_Drum_and_index_Travel": [
+   1,
+   2,
+   786.5
+  ],
+  "REEL_Encoder_roller_Travel": [
+   1,
+   2,
+   909.3333
+  ],
+  "REEL_Fairlead_roller_Travel": [
+   1,
+   2,
+   1014.095
+  ],
+  "REEL_Flex_lead_1_Bends_Travel": [
+   1,
+   11,
+   4598.842
+  ],
+  "REEL_Flex_lead_2_Bends_Travel": [
+   1,
+   11,
+   4725.842
+  ],
+  "REEL_Flex_lead_3_Bends_Travel": [
+   1,
+   11,
+   4852.842
+  ],
+  "REEL_Internal_braid_Bends_Travel": [
+   2,
+   11,
+   4414.289
+  ],
+  "REEL_Leadscrew_Travel": [
+   1,
+   2,
+   786.5
+  ],
+  "REEL_Live_outer_layer_Travel": [
+   1,
+   2,
+   804.0169
+  ],
+  "REEL_Reserve_turns_Travel": [
+   1,
+   2,
+   786.5
+  ],
+  "REEL_Roll_seal_Bends_Travel": [
+   1,
+   9,
+   3686.845
+  ],
+  "REEL_Straightener_roller_Travel": [
+   1,
+   2,
+   1104.125
+  ],
+  "REEL_Strain_roller_Travel": [
+   1,
+   2,
+   958.6923
+  ],
+  "REEL_Takeup_1_Travel": [
+   1,
+   9,
+   3686.619
+  ],
+  "REEL_Takeup_2_Travel": [
+   1,
+   9,
+   3715.037
+  ],
+  "REEL_Takeup_3_Travel": [
+   1,
+   9,
+   3734.67
+  ],
+  "REEL_Tensiometer_Travel": [
+   1,
+   9,
+   3684.242
+  ],
+  "REEL_Tracer_yarn_travel": [
+   1,
+   2,
+   740.0
+  ],
+  "REEL_Traverse_roller_Travel": [
+   2,
+   4,
+   1805.017
+  ],
+  "RING_Bank_01_trim": [
+   1,
+   2,
+   603.2758
+  ],
+  "RING_Bank_02_trim": [
+   1,
+   2,
+   593.3491
+  ],
+  "RING_Bank_03_trim": [
+   1,
+   2,
+   531.1536
+  ],
+  "RING_Bank_04_trim": [
+   1,
+   2,
+   641.3142
+  ],
+  "RING_Bank_11_trim": [
+   1,
+   2,
+   581.1518
+  ],
+  "RING_Bank_13_trim": [
+   1,
+   2,
+   502.288
+  ],
+  "RING_Bank_14_trim": [
+   1,
+   2,
+   602.1396
+  ],
+  "RING_Bank_15_trim": [
+   1,
+   2,
+   648.3124
+  ],
+  "RING_Lines_and_drive_01_flexure_trim": [
+   1,
+   2,
+   604.0
+  ],
+  "RING_Lines_and_drive_02_flexure_trim": [
+   1,
+   2,
+   594.0
+  ],
+  "RING_Lines_and_drive_03_flexure_trim": [
+   1,
+   2,
+   532.0
+  ],
+  "RING_Lines_and_drive_04_flexure_trim": [
+   1,
+   2,
+   642.0
+  ],
+  "RING_Lines_and_drive_11_flexure_trim": [
+   1,
+   2,
+   582.0
+  ],
+  "RING_Lines_and_drive_13_flexure_trim": [
+   1,
+   2,
+   503.0
+  ],
+  "RING_Lines_and_drive_14_flexure_trim": [
+   1,
+   2,
+   603.0
+  ],
+  "RING_Lines_and_drive_15_flexure_trim": [
+   1,
+   2,
+   649.0
+  ],
+  "SHIELD_Data_lock": [
+   1,
+   6,
+   2392.52
+  ],
+  "SHIELD_Data_read": [
+   1,
+   6,
+   2331.23
+  ],
+  "SHIELD_Sweep": [
+   2,
+   8,
+   2383.345
+  ],
+  "SPINE_bypass_02": [
+   1,
+   8,
+   2433.36
+  ],
+  "SPINE_bypass_03": [
+   1,
+   8,
+   2585.36
+  ],
+  "SPINE_leaf_trim_0": [
+   1,
+   8,
+   2529.713
+  ],
+  "SPINE_leaf_trim_1": [
+   1,
+   8,
+   2553.8
+  ],
+  "SPINE_leaf_trim_2": [
+   1,
+   8,
+   2577.776
+  ],
+  "SPINE_leaf_trim_3": [
+   1,
+   8,
+   2601.955
+  ],
+  "SPINE_leaf_trim_4": [
+   1,
+   8,
+   2625.873
+  ],
+  "SPINE_sense_drift": [
+   1,
+   7,
+   2353.811
+  ]
+ },
+ "animation": {
+  "actions": 168,
+  "curves": 373,
+  "digest": "5217218de8d40ce7",
+  "keys": 21275
+ },
+ "blender": "4.5.17 LTS",
+ "cameras": {
+  "CAM_S1": {
+   "angle": 0.870706,
+   "angle_x": 0.870706,
+   "angle_y": 0.601353,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1200000.0,
+   "clip_start": 0.5,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 0,
+    "aperture_fstop": 8.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 3360.0,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 38.7,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S1",
+   "name_full": "CAM_S1",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 1337,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S2": {
+   "angle": 0.905557,
+   "angle_x": 0.905557,
+   "angle_y": 0.627241,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1200000.0,
+   "clip_start": 0.5,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 5.6,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 147.0,
+    "focus_subtarget": "",
+    "use_dof": false
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 37.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S2",
+   "name_full": "CAM_S2",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 1338,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S3": {
+   "angle": 0.717541,
+   "angle_x": 0.717541,
+   "angle_y": 0.489957,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1200000.0,
+   "clip_start": 0.01,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 8.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 10.1,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 48.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S3",
+   "name_full": "CAM_S3",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 1339,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S4": {
+   "angle": 0.521205,
+   "angle_x": 0.521205,
+   "angle_y": 0.351879,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1200000.0,
+   "clip_start": 0.01,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 0,
+    "aperture_fstop": 10.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 4.08637,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 67.5,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S4",
+   "name_full": "CAM_S4",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 1340,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S5": {
+   "angle": 1.22933,
+   "angle_x": 1.22933,
+   "angle_y": 0.879685,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1200000.0,
+   "clip_start": 0.01,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 10.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 0.69,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 25.5,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S5",
+   "name_full": "CAM_S5",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 1341,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  }
+ },
+ "evaluated": {
+  "1": {
+   "camera": [
+    [
+     0.998299,
+     0.0567922,
+     0.0131697,
+     1790.0
+    ],
+    [
+     0.0138019,
+     -0.0107552,
+     -0.999847,
+     -8101.0
+    ],
+    [
+     -0.0566419,
+     0.998328,
+     -0.0115207,
+     779.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 3360.0,
+   "fstop": 8.0,
+   "instances": 1313,
+   "lens": 38.7,
+   "objects": 1165,
+   "per_object": "85f664ea76eec179",
+   "polygons_with_instances": 1810967,
+   "sum_xyz": [
+    1162425.0,
+    -6308725.0,
+    620705.0,
+    8092639.0
+   ]
+  },
+  "108": {
+   "camera": [
+    [
+     0.995636,
+     0.0931098,
+     0.00635458,
+     1690.47
+    ],
+    [
+     0.00682831,
+     -0.00477022,
+     -0.999965,
+     -8085.07
+    ],
+    [
+     -0.0930763,
+     0.995644,
+     -0.00538518,
+     688.423
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 3360.0,
+   "fstop": 8.0,
+   "instances": 1313,
+   "lens": 38.7,
+   "objects": 1165,
+   "per_object": "85f664ea76eec179",
+   "polygons_with_instances": 1810967,
+   "sum_xyz": [
+    1162342.0,
+    -6308574.0,
+    620612.8,
+    8092282.0
+   ]
+  },
+  "216": {
+   "camera": [
+    [
+     0.991216,
+     0.132253,
+     -0.000499704,
+     1590.0
+    ],
+    [
+     -0.000653565,
+     0.00111999,
+     -0.999999,
+     -8069.0
+    ],
+    [
+     -0.132252,
+     0.991215,
+     0.00119658,
+     597.0
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 3360.0,
+   "fstop": 8.0,
+   "instances": 1313,
+   "lens": 38.7,
+   "objects": 1165,
+   "per_object": "85f664ea76eec179",
+   "polygons_with_instances": 1810967,
+   "sum_xyz": [
+    1162248.0,
+    -6308422.0,
+    620521.3,
+    8091935.0
+   ]
+  }
+ },
+ "file": "scene_s1.blend",
+ "images": {
+  "BH_table_D": {
+   "packed": true,
+   "pixels": "834927ea49d90a48",
+   "size": [
+    384,
+    192
+   ],
+   "source": "FILE"
+  },
+  "BH_table_G": {
+   "packed": true,
+   "pixels": "c6e4c087664a38ca",
+   "size": [
+    1024,
+    2
+   ],
+   "source": "FILE"
+  },
+  "BH_table_U": {
+   "packed": true,
+   "pixels": "ddd82c6c92d81799",
+   "size": [
+    2048,
+    768
+   ],
+   "source": "FILE"
+  },
+  "LOG_Brew lot": {
+   "packed": true,
+   "pixels": "92e0008a2372d2c2",
+   "size": [
+    876,
+    252
+   ],
+   "source": "FILE"
+  },
+  "LOG_Correlation peak": {
+   "packed": true,
+   "pixels": "c594f6c7c52d367a",
+   "size": [
+    396,
+    240
+   ],
+   "source": "FILE"
+  },
+  "LOG_Flight linen": {
+   "packed": true,
+   "pixels": "bb129ad6b4b6bd60",
+   "size": [
+    760,
+    1015
+   ],
+   "source": "FILE"
+  },
+  "LOG_Heat lot": {
+   "packed": true,
+   "pixels": "55df8535ae359387",
+   "size": [
+    462,
+    98
+   ],
+   "source": "FILE"
+  },
+  "LOG_Nine carrier tracer": {
+   "packed": true,
+   "pixels": "5498e39a4d7f6127",
+   "size": [
+    384,
+    384
+   ],
+   "source": "FILE"
+  },
+  "LOG_Sleeve stamp": {
+   "packed": true,
+   "pixels": "c0523401fa3bf635",
+   "size": [
+    658,
+    182
+   ],
+   "source": "FILE"
+  },
+  "LOG_Watch 047": {
+   "packed": true,
+   "pixels": "40b959998a1009b8",
+   "size": [
+    1460,
+    1970
+   ],
+   "source": "FILE"
+  },
+  "stars_8k.exr": {
+   "packed": true,
+   "pixels": "3681bcfab752ada8",
+   "size": [
+    8192,
+    4096
+   ],
+   "source": "FILE"
+  }
+ },
+ "lights": {
+  "BH_KEY": {
+   "angle": 0.0436332,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 7.3,
+   "exposure": -0.0950929,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "BH_KEY",
+   "name_full": "BH_KEY",
+   "normalize": true,
+   "session_uid": 1342,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_cascade_count": 4,
+   "shadow_cascade_exponent": 0.8,
+   "shadow_cascade_fade": 0.1,
+   "shadow_cascade_max_distance": 200.0,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "SUN",
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": true,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "HAB_LAMP_dock": {
+   "color": [
+    1.0,
+    0.98,
+    0.94
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 7.0,
+   "exposure": 0.477906,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "HAB_LAMP_dock",
+   "name_full": "HAB_LAMP_dock",
+   "normalize": true,
+   "session_uid": 1344,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "DISK",
+   "size": 0.118,
+   "size_y": 0.25,
+   "specular_factor": 1.0,
+   "spread": 2.0944,
+   "tag": false,
+   "temperature": 3251.53,
+   "temperature_color": [
+    1.65773,
+    0.870948,
+    0.339573
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LIFE_LAMP_Guard": {
+   "color": [
+    0.94,
+    0.93,
+    1.0
+   ],
+   "cutoff_distance": 0.65,
+   "diffuse_factor": 1.0,
+   "energy": 0.0,
+   "exposure": -0.31309,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LIFE_LAMP_Guard",
+   "name_full": "LIFE_LAMP_Guard",
+   "normalize": true,
+   "session_uid": 1345,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.068,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 8531.95,
+   "temperature_color": [
+    0.922802,
+    0.993059,
+    1.29596
+   ],
+   "transmission_factor": 1.0,
+   "type": "POINT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": true,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_Correlator": {
+   "color": [
+    0.386,
+    0.655,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 5.25,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Correlator",
+   "name_full": "LOOK_Correlator",
+   "normalize": true,
+   "session_uid": 1346,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.375,
+   "size_y": 0.2,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_Fringes": {
+   "color": [
+    0.276,
+    0.76,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.7,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Fringes",
+   "name_full": "LOOK_Fringes",
+   "normalize": true,
+   "session_uid": 1347,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.35,
+   "size_y": 0.21,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_Payout": {
+   "color": [
+    0.39,
+    0.98,
+    0.77
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.18,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Payout",
+   "name_full": "LOOK_Payout",
+   "normalize": true,
+   "session_uid": 1350,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.34,
+   "size_y": 0.21,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_keys_phase": {
+   "color": [
+    0.21,
+    1.0,
+    0.41
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.012,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_keys_phase",
+   "name_full": "LOOK_keys_phase",
+   "normalize": true,
+   "session_uid": 1348,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.013,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "POINT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_keys_tension": {
+   "color": [
+    0.11,
+    1.0,
+    0.275
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.018,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_keys_tension",
+   "name_full": "LOOK_keys_tension",
+   "normalize": true,
+   "session_uid": 1349,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.013,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "POINT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "MOTION_Lip reader": {
+   "color": [
+    0.56,
+    0.787,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.0,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "MOTION_Lip reader",
+   "name_full": "MOTION_Lip reader",
+   "normalize": true,
+   "session_uid": 1351,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.032,
+   "show_cone": false,
+   "specular_factor": 1.0,
+   "spot_blend": 0.81,
+   "spot_size": 0.558505,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "SPOT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_square": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "MOTION_Rail survey": {
+   "color": [
+    1.0,
+    0.39,
+    0.119
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.0,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "MOTION_Rail survey",
+   "name_full": "MOTION_Rail survey",
+   "normalize": true,
+   "session_uid": 1352,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.2,
+   "show_cone": false,
+   "specular_factor": 1.0,
+   "spot_blend": 0.81,
+   "spot_size": 1.71042,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "SPOT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_square": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "PANEL_LAMP_scope_spill": {
+   "color": [
+    0.6,
+    0.94,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.35,
+   "exposure": 0.193942,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "PANEL_LAMP_scope_spill",
+   "name_full": "PANEL_LAMP_scope_spill",
+   "normalize": true,
+   "session_uid": 1353,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.247,
+   "size_y": 0.074,
+   "specular_factor": 0.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 9880.31,
+   "temperature_color": [
+    0.874845,
+    0.994869,
+    1.42086
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "RACK_LAMP_Reading": {
+   "color": [
+    0.98,
+    0.984,
+    0.97
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 2.0,
+   "exposure": -0.545953,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "RACK_LAMP_Reading",
+   "name_full": "RACK_LAMP_Reading",
+   "normalize": true,
+   "session_uid": 1354,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.122,
+   "size_y": 0.022,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 4359.77,
+   "temperature_color": [
+    1.32965,
+    0.94011,
+    0.620178
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": true,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "RACK_LAMP_Recorder": {
+   "color": [
+    1.0,
+    0.9,
+    0.93
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 2.0,
+   "exposure": 0.535455,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "RACK_LAMP_Recorder",
+   "name_full": "RACK_LAMP_Recorder",
+   "normalize": true,
+   "session_uid": 1356,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.222,
+   "size_y": 0.028,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 3339.22,
+   "temperature_color": [
+    1.62243,
+    0.879785,
+    0.362445
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "REEL_LAMP_P01": {
+   "color": [
+    0.89,
+    0.98,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 1150.0,
+   "exposure": 0.294311,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "REEL_LAMP_P01",
+   "name_full": "REEL_LAMP_P01",
+   "normalize": true,
+   "session_uid": 1357,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.036,
+   "show_cone": false,
+   "specular_factor": 1.0,
+   "spot_blend": 0.86,
+   "spot_size": 0.767945,
+   "tag": false,
+   "temperature": 7686.28,
+   "temperature_color": [
+    0.963724,
+    0.990489,
+    1.19953
+   ],
+   "transmission_factor": 1.0,
+   "type": "SPOT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": true,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_square": false,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "REEL_LAMP_Service": {
+   "color": [
+    1.0,
+    0.98,
+    0.94
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 15.0,
+   "exposure": -0.0773521,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "REEL_LAMP_Service",
+   "name_full": "REEL_LAMP_Service",
+   "normalize": true,
+   "session_uid": 1359,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "DISK",
+   "size": 0.102,
+   "size_y": 0.25,
+   "specular_factor": 1.0,
+   "spread": 2.54818,
+   "tag": false,
+   "temperature": 3661.84,
+   "temperature_color": [
+    1.51047,
+    0.90382,
+    0.448032
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "SHIELD_LAMP_Inspection": {
+   "color": [
+    1.0,
+    0.89,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 910.0,
+   "exposure": 1.07576,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "SHIELD_LAMP_Inspection",
+   "name_full": "SHIELD_LAMP_Inspection",
+   "normalize": true,
+   "session_uid": 1360,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.096,
+   "show_cone": false,
+   "specular_factor": 1.0,
+   "spot_blend": 0.49,
+   "spot_size": 1.0472,
+   "tag": false,
+   "temperature": 2966.58,
+   "temperature_color": [
+    1.78739,
+    0.840274,
+    0.263215
+   ],
+   "transmission_factor": 1.0,
+   "type": "SPOT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_square": false,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  }
+ },
+ "lock": {
+  "samples": 2048,
+  "time_limit": 70.67896270751953
+ },
+ "mesh_table": {
+  "ARRAY_Aux_trunnion": [
+   672,
+   384,
+   "53fd6774831abe8d"
+  ],
+  "ARRAY_Azimuth_drives": [
+   2630,
+   2008,
+   "024a021fd016b1e3"
+  ],
+  "ARRAY_Carbon_lattice": [
+   12384,
+   8072,
+   "5dc664a08e45ac58"
+  ],
+  "ARRAY_Clock_boot_A": [
+   5098,
+   8725,
+   "c81d35b3b226e4c4"
+  ],
+  "ARRAY_Clock_boot_B": [
+   4976,
+   8616,
+   "612f200e52d58693"
+  ],
+  "ARRAY_Folded_bus": [
+   13799,
+   12321,
+   "9ca1cf93bfcf1f3e"
+  ],
+  "ARRAY_Invar_latches": [
+   23188,
+   14909,
+   "f615a961ab80ade5"
+  ],
+  "ARRAY_Launch_canister": [
+   5683,
+   4512,
+   "5d6c6c6f742d2e1c"
+  ],
+  "ARRAY_Moving_trunnion": [
+   672,
+   384,
+   "cc386eb9c0e82248"
+  ],
+  "ARRAY_Range_return": [
+   549,
+   365,
+   "819da6849b80f331"
+  ],
+  "ARRAY_Range_tracker": [
+   340,
+   242,
+   "89c338ee279b9bfc"
+  ],
+  "ARRAY_Reel_insulation": [
+   4908,
+   4423,
+   "f0cbca14e6e6b0a2"
+  ],
+  "ARRAY_Relay_HGA": [
+   14021,
+   12675,
+   "e9d579c0cfb21c74"
+  ],
+  "ARRAY_Relay_fork": [
+   4884,
+   4397,
+   "ced2b3a1df7530d0"
+  ],
+  "ARRAY_Relay_looms": [
+   4144,
+   3736,
+   "c3b1b0efa5acf2d2"
+  ],
+  "ARRAY_Relay_tripod": [
+   3613,
+   2319,
+   "f353d560294c2c61"
+  ],
+  "ARRAY_Science_A": [
+   7547,
+   6464,
+   "6b6c96d8e5175459"
+  ],
+  "ARRAY_Slack_return": [
+   248,
+   242,
+   "ae8c7e729b07c360"
+  ],
+  "ARRAY_Standby_K": [
+   7142,
+   6492,
+   "a4c67b97fe0aed77"
+  ],
+  "ARRAY_Standby_feed": [
+   2141,
+   1307,
+   "350deec191fe9ad4"
+  ],
+  "DOME_01_Beta_laps": [
+   7125,
+   6470,
+   "9f5ea6724cccc6e1"
+  ],
+  "DOME_01_EVA_grip": [
+   3380,
+   2536,
+   "cb7375dbd99e5988"
+  ],
+  "DOME_01_cabin_hardpoint": [
+   452,
+   370,
+   "a2efa56f41332001"
+  ],
+  "DOME_01_hat_section": [
+   1444,
+   1074,
+   "d31f08bd258c056b"
+  ],
+  "DOME_01_lock": [
+   1318,
+   989,
+   "98fabfe80c618f7e"
+  ],
+  "DOME_01_position_pickup": [
+   3256,
+   2528,
+   "3485c2ab2e9a5089"
+  ],
+  "DOME_01_pressure_skirt": [
+   2160,
+   2160,
+   "5a9957573950f15c"
+  ],
+  "DOME_01_retainer_hardware": [
+   4484,
+   3664,
+   "b814b38bce7fc423"
+  ],
+  "DOME_01_shield": [
+   8989,
+   7386,
+   "9ac3eba610e026f7"
+  ],
+  "DOME_01_shoulder_panels": [
+   8556,
+   6384,
+   "806c6b3f4dd4e379"
+  ],
+  "DOME_01_soft_eye": [
+   952,
+   927,
+   "d20592580969cde7"
+  ],
+  "DOME_01_upper_stop": [
+   308,
+   228,
+   "34ab79ba1ce90484"
+  ],
+  "DOME_01_weldment": [
+   16,
+   16,
+   "bac78c2bec3da2d1"
+  ],
+  "DOME_01_window_key": [
+   546,
+   452,
+   "03869e82bc1cb424"
+  ],
+  "DOME_01_window_seat": [
+   1088,
+   1088,
+   "4b73e173fae48fb2"
+  ],
+  "DOME_02_Beta_laps": [
+   7037,
+   6418,
+   "333fcc277bd65134"
+  ],
+  "DOME_02_EVA_grip": [
+   3060,
+   2379,
+   "1b888f93bfb28757"
+  ],
+  "DOME_02_cabin_hardpoint": [
+   452,
+   370,
+   "cddc138973a7155f"
+  ],
+  "DOME_02_hat_section": [
+   1444,
+   1074,
+   "8715153b4ddb33fc"
+  ],
+  "DOME_02_lock": [
+   1054,
+   868,
+   "ca0be2d865a8a9e5"
+  ],
+  "DOME_02_retainer_hardware": [
+   4484,
+   3664,
+   "b70ec268efd88935"
+  ],
+  "DOME_02_shield": [
+   8989,
+   7386,
+   "0fafae9638bf3840"
+  ],
+  "DOME_02_weldment": [
+   16,
+   16,
+   "8503860cee9a89d8"
+  ],
+  "DOME_02_window_key": [
+   546,
+   452,
+   "0f46bb842c2f6638"
+  ],
+  "DOME_02_window_seat": [
+   1088,
+   1088,
+   "0c173f1b96687b75"
+  ],
+  "DOME_03_Beta_laps": [
+   7125,
+   6470,
+   "f094759451f43d50"
+  ],
+  "DOME_03_EVA_grip": [
+   2948,
+   2338,
+   "f34e54e2b2c62176"
+  ],
+  "DOME_03_cabin_hardpoint": [
+   952,
+   822,
+   "a19d0d09d5828884"
+  ],
+  "DOME_03_eye_lanyard": [
+   1141,
+   1050,
+   "b66c616c9ed12c89"
+  ],
+  "DOME_03_hat_section": [
+   1444,
+   1074,
+   "b1e8e063b9650e1d"
+  ],
+  "DOME_03_lock": [
+   1318,
+   989,
+   "f790f0be957689ab"
+  ],
+  "DOME_03_retainer_hardware": [
+   4476,
+   3658,
+   "d8861dd72d969784"
+  ],
+  "DOME_03_shield": [
+   8989,
+   7386,
+   "8b7b8c91913d88df"
+  ],
+  "DOME_03_weldment": [
+   16,
+   16,
+   "582cd185c06b085a"
+  ],
+  "DOME_03_window_key": [
+   562,
+   466,
+   "d461c59b3f478df0"
+  ],
+  "DOME_03_window_seat": [
+   1088,
+   1088,
+   "8bcf4bf424edf843"
+  ],
+  "DOME_04_Beta_laps": [
+   7037,
+   6418,
+   "c4edbfe3720fd477"
+  ],
+  "DOME_04_EVA_grip": [
+   3116,
+   2415,
+   "0048ec9628c85f9e"
+  ],
+  "DOME_04_cabin_hardpoint": [
+   452,
+   370,
+   "0afe98e18fd45956"
+  ],
+  "DOME_04_hat_section": [
+   1444,
+   1074,
+   "86a5558855a8d391"
+  ],
+  "DOME_04_lock": [
+   1054,
+   868,
+   "71ccc0444398fe93"
+  ],
+  "DOME_04_retainer_hardware": [
+   4476,
+   3658,
+   "a0ea2c9598688ee0"
+  ],
+  "DOME_04_shield": [
+   8981,
+   7380,
+   "1d0e60e40a03faad"
+  ],
+  "DOME_04_weldment": [
+   16,
+   16,
+   "05eab36197c25858"
+  ],
+  "DOME_04_window_key": [
+   546,
+   452,
+   "d7421443c1d5494f"
+  ],
+  "DOME_04_window_seat": [
+   1088,
+   1088,
+   "6d2791191cd85f20"
+  ],
+  "DOME_05_Beta_laps": [
+   7037,
+   6418,
+   "4f9feb4181338169"
+  ],
+  "DOME_05_EVA_grip": [
+   3180,
+   2434,
+   "ae6ca8756306abb7"
+  ],
+  "DOME_05_cabin_hardpoint": [
+   452,
+   370,
+   "d7df465e11fb908a"
+  ],
+  "DOME_05_hat_section": [
+   1444,
+   1074,
+   "af98a013acacb8de"
+  ],
+  "DOME_05_lock": [
+   1054,
+   868,
+   "2aed9c895157b8f5"
+  ],
+  "DOME_05_retainer_hardware": [
+   4476,
+   3658,
+   "1539c1f7f8709481"
+  ],
+  "DOME_05_shield": [
+   8997,
+   7392,
+   "88244f5426f628f0"
+  ],
+  "DOME_05_weldment": [
+   16,
+   16,
+   "fc3b3182d9aa84fe"
+  ],
+  "DOME_05_window_key": [
+   546,
+   452,
+   "36e60949b7bc5297"
+  ],
+  "DOME_05_window_seat": [
+   1088,
+   1088,
+   "7760b88685290295"
+  ],
+  "DOME_06_Beta_laps": [
+   7125,
+   6470,
+   "2a232768da06e8c8"
+  ],
+  "DOME_06_EVA_grip": [
+   3204,
+   2445,
+   "38207ed11f134733"
+  ],
+  "DOME_06_cabin_hardpoint": [
+   680,
+   566,
+   "403a4ff25f084bf7"
+  ],
+  "DOME_06_hat_section": [
+   1444,
+   1074,
+   "6f373ee70ba2d681"
+  ],
+  "DOME_06_lock": [
+   1054,
+   868,
+   "6e8e70adaf11669d"
+  ],
+  "DOME_06_retainer_hardware": [
+   4484,
+   3664,
+   "23477bd33457ebea"
+  ],
+  "DOME_06_shield": [
+   9005,
+   7398,
+   "9aab91c2a4404c31"
+  ],
+  "DOME_06_weldment": [
+   16,
+   16,
+   "40f2b8d20d5c0443"
+  ],
+  "DOME_06_window_key": [
+   546,
+   452,
+   "1b0255654add1d10"
+  ],
+  "DOME_06_window_seat": [
+   1088,
+   1088,
+   "de8c54467db029cf"
+  ],
+  "DOME_07_armoured_lid": [
+   14808,
+   12254,
+   "c519f3cb63a2f504"
+  ],
+  "DOME_07_cap": [
+   2304,
+   2304,
+   "212b71daf5ad4a6d"
+  ],
+  "DOME_07_double_seal": [
+   22656,
+   22656,
+   "0389e9c4f325ef7a"
+  ],
+  "DOME_07_index_plate": [
+   960,
+   789,
+   "901a1cedec7f40a1"
+  ],
+  "DOME_07_lock": [
+   1318,
+   989,
+   "45f4b25887ab8824"
+  ],
+  "DOME_07_locking_sets": [
+   2942,
+   2876,
+   "45f010eea8f60954"
+  ],
+  "DOME_07_outer_journal": [
+   2584,
+   1996,
+   "1a9818f1ba4af882"
+  ],
+  "DOME_07_rail_stops": [
+   960,
+   724,
+   "7dca4818997994e6"
+  ],
+  "DOME_07_reseal": [
+   1860,
+   1658,
+   "6a529dadcf9295cf"
+  ],
+  "DOME_07_retainer_hardware": [
+   13504,
+   11024,
+   "939c1141e25fda90"
+  ],
+  "DOME_07_retainer_witness": [
+   2176,
+   2018,
+   "d24d89c2ff2118c3"
+  ],
+  "DOME_07_service_webs": [
+   1392,
+   1110,
+   "7028e6cc3bf88ae6"
+  ],
+  "DOME_07_shutter_index": [
+   362,
+   288,
+   "0a9611c70c459be6"
+  ],
+  "DOME_07_test_port": [
+   1922,
+   1695,
+   "508e7ee8e5ff69ab"
+  ],
+  "DOME_07_torque_and_installation": [
+   5000,
+   3196,
+   "b4d1aac6ac507c84"
+  ],
+  "DOME_07_trim_wear": [
+   1540,
+   693,
+   "5065427c4bda7236"
+  ],
+  "DOME_07_window_key": [
+   546,
+   452,
+   "3406ead7b57493ee"
+  ],
+  "DOME_07_witness_lacquer": [
+   736,
+   496,
+   "5280e47507dc772a"
+  ],
+  "GLASS_01_Heater lands": [
+   288,
+   200,
+   "a585ccb00aeb294e"
+  ],
+  "GLASS_01_Heater return": [
+   648,
+   640,
+   "2700d66caa99992c"
+  ],
+  "GLASS_01_Heater side inner bevel": [
+   484,
+   440,
+   "22606a93538ab7a0"
+  ],
+  "GLASS_01_Optical flat": [
+   4,
+   1,
+   "edbf419ee9645945"
+  ],
+  "GLASS_01_Polished pressure bevel": [
+   484,
+   440,
+   "eacbe79bb3430be2"
+  ],
+  "GLASS_01_Section through four plies": [
+   896,
+   896,
+   "387e2993d0af6524"
+  ],
+  "GLASS_02_Optical flat": [
+   4,
+   1,
+   "25386e1b90bf7896"
+  ],
+  "GLASS_02_Polished pressure bevel": [
+   484,
+   440,
+   "fafc769932b46290"
+  ],
+  "GLASS_02_Section through four plies": [
+   896,
+   896,
+   "5b31132324157bc4"
+  ],
+  "GLASS_03_Optical flat": [
+   4,
+   1,
+   "24d998a38857daae"
+  ],
+  "GLASS_03_Polished pressure bevel": [
+   484,
+   440,
+   "390ef0b0cd279a9d"
+  ],
+  "GLASS_03_Section through four plies": [
+   896,
+   896,
+   "4b40d703dbdce853"
+  ],
+  "GLASS_03_Seven mm impact": [
+   1049,
+   754,
+   "9f76fd05a5a1f3a9"
+  ],
+  "GLASS_04_Optical flat": [
+   4,
+   1,
+   "1fbf49c5d2483e48"
+  ],
+  "GLASS_04_Polished pressure bevel": [
+   484,
+   440,
+   "01cc47c32ee0469f"
+  ],
+  "GLASS_04_Section through four plies": [
+   896,
+   896,
+   "ce31c5f26d1fa841"
+  ],
+  "GLASS_05_Optical flat": [
+   4,
+   1,
+   "1d6573ee1202e5a2"
+  ],
+  "GLASS_05_Polished pressure bevel": [
+   484,
+   440,
+   "ff3ced06dabed87b"
+  ],
+  "GLASS_05_Section through four plies": [
+   896,
+   896,
+   "0d713a50528e76f8"
+  ],
+  "GLASS_06_Optical flat": [
+   4,
+   1,
+   "5b33e6736e5436df"
+  ],
+  "GLASS_06_Polished pressure bevel": [
+   484,
+   440,
+   "541ef451cbfa4459"
+  ],
+  "GLASS_06_Section through four plies": [
+   896,
+   896,
+   "138678f27cc2e1d4"
+  ],
+  "GLASS_07_Dragged grit": [
+   3524,
+   1634,
+   "1860dea730791522"
+  ],
+  "GLASS_07_Faint cleaning pass": [
+   11376,
+   11154,
+   "cd339622248dba53"
+  ],
+  "GLASS_07_Filter margin spalls": [
+   78,
+   36,
+   "5acc26280a9c8ebe"
+  ],
+  "GLASS_07_Filter seal falloff": [
+   7040,
+   6400,
+   "d75aa0adbbac53a8"
+  ],
+  "GLASS_07_Inboard cover chamfer": [
+   4608,
+   4224,
+   "1de4f9ac0efb7c8b"
+  ],
+  "GLASS_07_Pit 1": [
+   137,
+   136,
+   "200d1b82882e9111"
+  ],
+  "GLASS_07_Pit 2": [
+   137,
+   136,
+   "76a9e880a4738f9f"
+  ],
+  "GLASS_07_Pressure crown": [
+   43009,
+   43008,
+   "14bb83c13ee48519"
+  ],
+  "GLASS_07_Registration 1": [
+   16,
+   7,
+   "494ab37abb50778c"
+  ],
+  "GLASS_07_Registration 2": [
+   16,
+   7,
+   "5f06c72c4e4b76dc"
+  ],
+  "GLASS_07_Rolled pressure bevel": [
+   4992,
+   4608,
+   "492c28abd8058a79"
+  ],
+  "GLASS_07_Section through four plies": [
+   12288,
+   12288,
+   "466a68b01795f459"
+  ],
+  "GLASS_07_Sill hairline": [
+   256,
+   120,
+   "9e1080bd382de5ff"
+  ],
+  "GLASS_07_Sputter islands": [
+   2331,
+   1998,
+   "9aee7aac42b35588"
+  ],
+  "GLASS_07_Thumb drag 1": [
+   2156,
+   991,
+   "447ec27ece41a511"
+  ],
+  "GLASS_07_Thumb drag 2": [
+   2156,
+   983,
+   "ac732a3962d60b1b"
+  ],
+  "HAB_approach_hood_0": [
+   408,
+   360,
+   "2866af736ec106f5"
+  ],
+  "HAB_approach_hood_1": [
+   408,
+   360,
+   "40b001f09c575989"
+  ],
+  "HAB_approach_mount_0": [
+   288,
+   244,
+   "f606d8e05d032e9c"
+  ],
+  "HAB_approach_mount_1": [
+   288,
+   244,
+   "fccd8ff4305e542e"
+  ],
+  "HAB_blanket_01": [
+   2896,
+   2670,
+   "7e23d64671d3e9ed"
+  ],
+  "HAB_blanket_02": [
+   807,
+   718,
+   "bb84532db10fdfce"
+  ],
+  "HAB_blanket_03": [
+   2104,
+   1977,
+   "25ccc3cccf791a5c"
+  ],
+  "HAB_blanket_04": [
+   4958,
+   4693,
+   "8970ec3ab2f4a40c"
+  ],
+  "HAB_blanket_05": [
+   807,
+   718,
+   "c54ef32f1e1e7787"
+  ],
+  "HAB_blanket_06": [
+   6040,
+   5847,
+   "7559c5918b296499"
+  ],
+  "HAB_blind_access_cap": [
+   1056,
+   820,
+   "52c2d564f71e31a6"
+  ],
+  "HAB_bow_head": [
+   1488,
+   1324,
+   "eb4f9373479eb77e"
+  ],
+  "HAB_branch_isolator": [
+   4435,
+   3754,
+   "da2b2ab6d9d7e589"
+  ],
+  "HAB_cable_trough": [
+   1704,
+   1686,
+   "b30a5f342137d936"
+  ],
+  "HAB_capture_petals": [
+   1788,
+   1734,
+   "644aec7316d583bf"
+  ],
+  "HAB_closed_pressure_door": [
+   2096,
+   1797,
+   "df4f15a04a28f3a9"
+  ],
+  "HAB_dock_hood": [
+   680,
+   568,
+   "a59c7dadb270104a"
+  ],
+  "HAB_drum_1": [
+   1824,
+   1730,
+   "4af5c751738169e7"
+  ],
+  "HAB_drum_2": [
+   1824,
+   1730,
+   "1943f37c9695dea8"
+  ],
+  "HAB_glove_rail_1": [
+   2449,
+   2189,
+   "640bc7018d30accd"
+  ],
+  "HAB_glove_rail_2": [
+   888,
+   750,
+   "ab0d285e7fbf622c"
+  ],
+  "HAB_glove_rail_3": [
+   640,
+   454,
+   "f63fce939b031bcc"
+  ],
+  "HAB_glove_rail_4": [
+   640,
+   454,
+   "08de0fcfbd207516"
+  ],
+  "HAB_keel_transition": [
+   1832,
+   1724,
+   "ff372a418cfd7ba1"
+  ],
+  "HAB_loom_1": [
+   3292,
+   3104,
+   "67f6d6fd44b080f1"
+  ],
+  "HAB_loom_2": [
+   2722,
+   2582,
+   "adac7ea9e96d6652"
+  ],
+  "HAB_loom_3": [
+   2722,
+   2582,
+   "b8803cbb5d726911"
+  ],
+  "HAB_marker_port": [
+   388,
+   352,
+   "0185199a60d8aaf8"
+  ],
+  "HAB_marker_starboard": [
+   388,
+   352,
+   "f1f6d93e63b51a36"
+  ],
+  "HAB_optical_target": [
+   1616,
+   1014,
+   "64a7225ca3cb46cb"
+  ],
+  "HAB_overpatch_29B": [
+   3425,
+   2533,
+   "905d1120a171411a"
+  ],
+  "HAB_passive_port": [
+   7512,
+   6816,
+   "c9f4484139dbab70"
+  ],
+  "HAB_pressure_saddle": [
+   2560,
+   2432,
+   "a883d3683f8fe578"
+  ],
+  "HAB_quad_1": [
+   1792,
+   1706,
+   "200760df97ee50ad"
+  ],
+  "HAB_quad_2": [
+   1792,
+   1706,
+   "d8282c9521c004ff"
+  ],
+  "HAB_quad_3": [
+   1792,
+   1706,
+   "4c6d93f684a5ccb0"
+  ],
+  "HAB_quad_4": [
+   1792,
+   1706,
+   "63daa9b525dad45a"
+  ],
+  "HAB_seam_ties_0": [
+   3172,
+   2543,
+   "25acda1998f3cd79"
+  ],
+  "HAB_seam_ties_1": [
+   3874,
+   3063,
+   "90e754283fe984ba"
+  ],
+  "HAB_service_umbilicals": [
+   1100,
+   1008,
+   "49840b59c36feaf1"
+  ],
+  "HAB_split_retainer": [
+   5797,
+   5270,
+   "dc062e58bf374a21"
+  ],
+  "HAB_stern_coupling": [
+   256,
+   194,
+   "f3fea004d3fe1516"
+  ],
+  "HAB_waist_services": [
+   7443,
+   6334,
+   "3dbb281867073559"
+  ],
+  "LIFE_Baffle": [
+   2893,
+   2878,
+   "308fc003624e2d35"
+  ],
+  "LIFE_Bolt_bosses": [
+   744,
+   444,
+   "7436bd26c794b390"
+  ],
+  "LIFE_Converter": [
+   2428,
+   1946,
+   "1b0de5c9298715a3"
+  ],
+  "LIFE_Drive_yoke_dorsal": [
+   1024,
+   620,
+   "86808a74e22cfdf0"
+  ],
+  "LIFE_Drive_yoke_ventral": [
+   1312,
+   786,
+   "481d12e381a5c2f7"
+  ],
+  "LIFE_Fresnel": [
+   2192,
+   2024,
+   "bcb612ce1d66c7cb"
+  ],
+  "LIFE_Green_footprint": [
+   162,
+   320,
+   "b05a51db6be4d2c7"
+  ],
+  "LIFE_Impact_guard": [
+   1836,
+   1660,
+   "941723a3120b18ce"
+  ],
+  "LIFE_Index_vane": [
+   892,
+   722,
+   "b84af9dc657f1417"
+  ],
+  "LIFE_Loop_harness": [
+   1198,
+   1014,
+   "d6e4a43e093a3f5d"
+  ],
+  "LIFE_Parabolic_return": [
+   3008,
+   2916,
+   "459e4d3ce5123aac"
+  ],
+  "LIFE_Rotating_cradle": [
+   1264,
+   800,
+   "e8f7a6c97edb168c"
+  ],
+  "LIFE_Saddle": [
+   256,
+   230,
+   "1bf4922e762b2310"
+  ],
+  "LIFE_Shaft": [
+   384,
+   208,
+   "b8c668723bd1c469"
+  ],
+  "LIFE_Skirt_1": [
+   1732,
+   2660,
+   "6cd8414be96400aa"
+  ],
+  "LIFE_Skirt_2": [
+   1732,
+   2660,
+   "c49c5bdf4523d5dc"
+  ],
+  "LIFE_Starboard_fixed": [
+   1168,
+   1146,
+   "3f5751c369049a4c"
+  ],
+  "LIFE_Tracker_barrel": [
+   3330,
+   3164,
+   "2b89763df184ce46"
+  ],
+  "LIFE_White_footprint": [
+   162,
+   320,
+   "109a4ec1f1088b3f"
+  ],
+  "LOG_210 ml \u2022 coffee": [
+   17024,
+   16650,
+   "2f4f6244df09d777"
+  ],
+  "LOG_Adhering drops": [
+   726,
+   484,
+   "ba4f76ffe608da7d"
+  ],
+  "LOG_Adhering gas": [
+   1492,
+   1119,
+   "93734c06814f68df"
+  ],
+  "LOG_Air pocket rims": [
+   695,
+   695,
+   "57e4ac89dc4615ca"
+  ],
+  "LOG_Amber tape": [
+   315,
+   280,
+   "83a764978bf9ed7c"
+  ],
+  "LOG_Back laminate": [
+   14751,
+   14504,
+   "44c96c2c7a8aa102"
+  ],
+  "LOG_Bag plug": [
+   440,
+   402,
+   "5467dbb5c1c65ed4"
+  ],
+  "LOG_Band": [
+   192,
+   162,
+   "f624afaa9cec4f67"
+  ],
+  "LOG_Barb": [
+   168,
+   142,
+   "9e2d4f57ac30ed9f"
+  ],
+  "LOG_Barb.001": [
+   168,
+   142,
+   "9e2d4f57ac30ed9f"
+  ],
+  "LOG_Barb.002": [
+   168,
+   142,
+   "9e2d4f57ac30ed9f"
+  ],
+  "LOG_Barrel wear": [
+   480,
+   432,
+   "51dd182323a28f11"
+  ],
+  "LOG_Bite edge": [
+   8,
+   6,
+   "10c6cecf673d0efd"
+  ],
+  "LOG_Bite edge.001": [
+   8,
+   6,
+   "10c6cecf673d0efd"
+  ],
+  "LOG_Black braid shoe": [
+   144,
+   122,
+   "0ac533d42d0218d7"
+  ],
+  "LOG_Black braid shoe.001": [
+   144,
+   122,
+   "0ac533d42d0218d7"
+  ],
+  "LOG_Braided bungee": [
+   372,
+   362,
+   "a46f321f381243d9"
+  ],
+  "LOG_Braided bungee.001": [
+   372,
+   362,
+   "a46f321f381243d9"
+  ],
+  "LOG_Bungee brass": [
+   8,
+   6,
+   "36ec2488478e29b9"
+  ],
+  "LOG_Bungee brass.001": [
+   8,
+   6,
+   "36ec2488478e29b9"
+  ],
+  "LOG_Bungee tracer": [
+   144,
+   140,
+   "9f0516c41c14d3ea"
+  ],
+  "LOG_Bungee tracer.001": [
+   144,
+   140,
+   "9f0516c41c14d3ea"
+  ],
+  "LOG_Button": [
+   192,
+   162,
+   "ae0707f6ae1674a1"
+  ],
+  "LOG_Button rubber": [
+   192,
+   162,
+   "ac7ba9b4d6e87287"
+  ],
+  "LOG_Canvas doubler": [
+   240,
+   240,
+   "c1fe38e0cda8c531"
+  ],
+  "LOG_Canvas rubs": [
+   1400,
+   1196,
+   "7ce6cef9ea5c9b37"
+  ],
+  "LOG_Cap lip": [
+   192,
+   162,
+   "dac405e5c70b54b5"
+  ],
+  "LOG_Cap shoulder": [
+   192,
+   162,
+   "f8b10ccb0b067f33"
+  ],
+  "LOG_Catch lug": [
+   8,
+   6,
+   "6061c873bb0e8ea6"
+  ],
+  "LOG_Catch lug.001": [
+   8,
+   6,
+   "6061c873bb0e8ea6"
+  ],
+  "LOG_Channel index": [
+   14,
+   9,
+   "80ad5d6e9c03e80d"
+  ],
+  "LOG_Chase": [
+   192,
+   162,
+   "1108391e83616e65"
+  ],
+  "LOG_Clamp incline": [
+   8,
+   6,
+   "fd8ef3546a8e0a62"
+  ],
+  "LOG_Clamp incline.001": [
+   8,
+   6,
+   "fd8ef3546a8e0a62"
+  ],
+  "LOG_Clamp incline.002": [
+   8,
+   6,
+   "fd8ef3546a8e0a62"
+  ],
+  "LOG_Clamp incline.003": [
+   8,
+   6,
+   "fd8ef3546a8e0a62"
+  ],
+  "LOG_Clip abrasion": [
+   255,
+   204,
+   "51b84dcc9c221ba5"
+  ],
+  "LOG_Clip cheek": [
+   8,
+   6,
+   "d5ce26c72750c16c"
+  ],
+  "LOG_Clip cheek.001": [
+   8,
+   6,
+   "d5ce26c72750c16c"
+  ],
+  "LOG_Clip rivet": [
+   108,
+   92,
+   "c919e4f4f0c52827"
+  ],
+  "LOG_Closure rib": [
+   8,
+   6,
+   "35ee92d9215dcacf"
+  ],
+  "LOG_Closure rib.001": [
+   8,
+   6,
+   "35ee92d9215dcacf"
+  ],
+  "LOG_Cloth board 1": [
+   1232,
+   1232,
+   "5db38e52a127f7d4"
+  ],
+  "LOG_Cloth board 2": [
+   1232,
+   1232,
+   "56c50f38570d82ea"
+  ],
+  "LOG_Coffee line seal": [
+   192,
+   162,
+   "fb486511e9d52a8b"
+  ],
+  "LOG_Coffee under collar": [
+   312,
+   304,
+   "f2bc9f13437128c1"
+  ],
+  "LOG_Coffee window": [
+   14751,
+   14504,
+   "ed8b041ae180e6c7"
+  ],
+  "LOG_Cover seam": [
+   2460,
+   1968,
+   "de18165ecd19cc69"
+  ],
+  "LOG_Crema residue": [
+   792,
+   784,
+   "bfcb62f51f38c92f"
+  ],
+  "LOG_Crimped eye": [
+   864,
+   864,
+   "0baa719f613cafa8"
+  ],
+  "LOG_Die-cut slots": [
+   128,
+   80,
+   "2c3f7fb364eb6737"
+  ],
+  "LOG_Draw tube": [
+   1856,
+   1824,
+   "4a7cb0c2ded252e3"
+  ],
+  "LOG_Drawn coffee": [
+   384,
+   370,
+   "ee4ff2806be7f29b"
+  ],
+  "LOG_Dried rims": [
+   665,
+   665,
+   "83bc71511464cd7a"
+  ],
+  "LOG_Drinking lip": [
+   192,
+   192,
+   "cf297ac88c1088aa"
+  ],
+  "LOG_Ejector inset": [
+   108,
+   92,
+   "3f9c95d37a2212ea"
+  ],
+  "LOG_Ejector inset.001": [
+   108,
+   92,
+   "3f9c95d37a2212ea"
+  ],
+  "LOG_Ejector pad": [
+   120,
+   102,
+   "84d6d22d5be722d1"
+  ],
+  "LOG_Ejector pad.001": [
+   120,
+   102,
+   "84d6d22d5be722d1"
+  ],
+  "LOG_Elastic picks": [
+   1024,
+   960,
+   "a3863068911b2eba"
+  ],
+  "LOG_Elastic picks.001": [
+   1024,
+   960,
+   "eb90aece7010bd03"
+  ],
+  "LOG_Eye shackle bow": [
+   792,
+   792,
+   "7a357a810090ed85"
+  ],
+  "LOG_Eye shackle gate": [
+   120,
+   102,
+   "0de982529de3de62"
+  ],
+  "LOG_Eye shackle slide": [
+   120,
+   102,
+   "b2bfaa4ac1a7fc13"
+  ],
+  "LOG_Fold scuffs": [
+   1053,
+   1014,
+   "923c0cec5fedc03e"
+  ],
+  "LOG_Frayed graft": [
+   1295,
+   1233,
+   "a6552964eb33700a"
+  ],
+  "LOG_Fretted spring": [
+   126,
+   104,
+   "f97567e220fb4438"
+  ],
+  "LOG_Gas lens 1": [
+   476,
+   408,
+   "8eb674687332d99f"
+  ],
+  "LOG_Gas lens 2": [
+   340,
+   340,
+   "cf9d3874e8a23b34"
+  ],
+  "LOG_Gas lens 3": [
+   210,
+   204,
+   "fb443b8f481b2039"
+  ],
+  "LOG_Gas satellites 1": [
+   1582,
+   1356,
+   "91beb5752c913225"
+  ],
+  "LOG_Gas satellites 2": [
+   1130,
+   1130,
+   "8a57c898ef295195"
+  ],
+  "LOG_Gas satellites 3": [
+   1260,
+   1152,
+   "4b39ff1e64cb13c9"
+  ],
+  "LOG_Grip": [
+   192,
+   162,
+   "7bab136efec9fe46"
+  ],
+  "LOG_Grip checkering": [
+   2304,
+   2304,
+   "8a6414beb76da99f"
+  ],
+  "LOG_Grip flutes": [
+   308,
+   198,
+   "93572762d89d77b8"
+  ],
+  "LOG_Hand applied label": [
+   1925,
+   1824,
+   "3fb3b74a50b21c58"
+  ],
+  "LOG_Heel span": [
+   8,
+   6,
+   "756f87635879a483"
+  ],
+  "LOG_Heel span.001": [
+   8,
+   6,
+   "756f87635879a483"
+  ],
+  "LOG_Hinge": [
+   144,
+   122,
+   "9cd01d68b60be8bb"
+  ],
+  "LOG_Hinge pin": [
+   108,
+   92,
+   "b510182237ccc607"
+  ],
+  "LOG_Hook pile": [
+   1656,
+   1380,
+   "61d781c2a2ac3c80"
+  ],
+  "LOG_Hook tape edge": [
+   8,
+   6,
+   "9b82756e6c42fde5"
+  ],
+  "LOG_Ink mark": [
+   192,
+   162,
+   "375c3079f889ec35"
+  ],
+  "LOG_Jaw knurling": [
+   360,
+   252,
+   "604294ec7f7820e8"
+  ],
+  "LOG_Keeper rivet": [
+   132,
+   112,
+   "dd11e5a9b67e158c"
+  ],
+  "LOG_Keeper rivet.001": [
+   132,
+   112,
+   "dd11e5a9b67e158c"
+  ],
+  "LOG_Last sip": [
+   336,
+   300,
+   "984f6482978b9531"
+  ],
+  "LOG_Latch spring": [
+   8,
+   6,
+   "d22d35d5110b42b7"
+  ],
+  "LOG_Latch wear": [
+   45,
+   36,
+   "76d3c18705756684"
+  ],
+  "LOG_Lock pin": [
+   96,
+   82,
+   "812cb07df60d6120"
+  ],
+  "LOG_Lock pin.001": [
+   96,
+   82,
+   "812cb07df60d6120"
+  ],
+  "LOG_Machined groove": [
+   96,
+   82,
+   "bc688b01212e2504"
+  ],
+  "LOG_Machined groove.001": [
+   96,
+   82,
+   "bc688b01212e2504"
+  ],
+  "LOG_Machined groove.002": [
+   96,
+   82,
+   "bc688b01212e2504"
+  ],
+  "LOG_Machined groove.003": [
+   96,
+   82,
+   "bc688b01212e2504"
+  ],
+  "LOG_Machined groove.004": [
+   96,
+   82,
+   "bc688b01212e2504"
+  ],
+  "LOG_Machined groove.005": [
+   96,
+   82,
+   "bc688b01212e2504"
+  ],
+  "LOG_Matted loops": [
+   896,
+   784,
+   "fe1860e86133fcaa"
+  ],
+  "LOG_Mould witness": [
+   48,
+   38,
+   "dafde5537a95f032"
+  ],
+  "LOG_Next leaf": [
+   3596,
+   3298,
+   "ca0211382016a762"
+  ],
+  "LOG_Nib ring": [
+   192,
+   162,
+   "84943d25b12f0371"
+  ],
+  "LOG_Old ink": [
+   30,
+   24,
+   "45034ff18d57ccc3"
+  ],
+  "LOG_Patch repair": [
+   120,
+   104,
+   "cd2ba40d4310ef9e"
+  ],
+  "LOG_Patch stitches": [
+   1110,
+   888,
+   "fab4e1a2a6727cf8"
+  ],
+  "LOG_Payout \u2022 bite": [
+   52,
+   28,
+   "94ce89085e333767"
+  ],
+  "LOG_Pile underlay": [
+   8,
+   6,
+   "0354c3b43b4c7531"
+  ],
+  "LOG_Polymer seam": [
+   2244,
+   2244,
+   "cf0219eae5e37e42"
+  ],
+  "LOG_Pressed foil perimeter": [
+   6888,
+   6396,
+   "5774ad971c4b9379"
+  ],
+  "LOG_Pressurised barrel": [
+   480,
+   442,
+   "3607550fb0e4cb93"
+  ],
+  "LOG_Push collar": [
+   192,
+   162,
+   "5f6ccad3896a7a2e"
+  ],
+  "LOG_Rail shackle bow": [
+   792,
+   792,
+   "65ba440138124a2e"
+  ],
+  "LOG_Rail shackle gate": [
+   120,
+   102,
+   "1950b58e5cbd9429"
+  ],
+  "LOG_Rail shackle slide": [
+   120,
+   102,
+   "b2bfaa4ac1a7fc13"
+  ],
+  "LOG_Receiver": [
+   432,
+   398,
+   "e4d0c46fb4789a08"
+  ],
+  "LOG_Release ridges": [
+   8,
+   6,
+   "3ed031b4296e8512"
+  ],
+  "LOG_Release ridges.001": [
+   8,
+   6,
+   "3ed031b4296e8512"
+  ],
+  "LOG_Release ridges.002": [
+   8,
+   6,
+   "3ed031b4296e8512"
+  ],
+  "LOG_Release ridges.003": [
+   8,
+   6,
+   "3ed031b4296e8512"
+  ],
+  "LOG_Retracted point": [
+   224,
+   194,
+   "62eb52c41079d458"
+  ],
+  "LOG_Return bore": [
+   96,
+   82,
+   "8b4e219f9005ed2f"
+  ],
+  "LOG_Reverse drink tag": [
+   912,
+   840,
+   "1ff2c0983acdea53"
+  ],
+  "LOG_Seal": [
+   192,
+   162,
+   "b11650430e3df4d5"
+  ],
+  "LOG_Seal witness": [
+   210,
+   201,
+   "5fb45889c4a7af85"
+  ],
+  "LOG_Sewn stock \u2022 32 edges": [
+   2560,
+   1344,
+   "99d6039536c82598"
+  ],
+  "LOG_Sling ferrule": [
+   240,
+   218,
+   "abfb66182d03b214"
+  ],
+  "LOG_Sling ferrule.001": [
+   240,
+   218,
+   "abfb66182d03b214"
+  ],
+  "LOG_Stowage label": [
+   380,
+   333,
+   "c0ef6436d4ca91ed"
+  ],
+  "LOG_Tab root": [
+   8,
+   6,
+   "bd6c67627aff16f0"
+  ],
+  "LOG_Tab root.001": [
+   8,
+   6,
+   "bd6c67627aff16f0"
+  ],
+  "LOG_Tab tallies": [
+   12,
+   8,
+   "0747462c9cda2c29"
+  ],
+  "LOG_Tab tallies.001": [
+   24,
+   16,
+   "dfb0b62d4cf7b1a1"
+  ],
+  "LOG_Tannin film": [
+   1344,
+   1265,
+   "a479d820726577a8"
+  ],
+  "LOG_Thinned stain": [
+   140,
+   133,
+   "b5a0f460c8f0d7d0"
+  ],
+  "LOG_Three frayed picks": [
+   210,
+   201,
+   "2cd13f63262296ab"
+  ],
+  "LOG_Thumb release": [
+   8,
+   6,
+   "893217c84ad0838a"
+  ],
+  "LOG_Trace slip": [
+   315,
+   280,
+   "a960bfc95b8ba6b3"
+  ],
+  "LOG_Turned pulp": [
+   1536,
+   1344,
+   "a3975e970700003f"
+  ],
+  "LOG_Twin loop wire": [
+   9632,
+   9430,
+   "f0a6f658de784dc3"
+  ],
+  "LOG_Underseal stain": [
+   462,
+   452,
+   "af7e17adadc6e044"
+  ],
+  "LOG_Vermilion binding graft": [
+   1536,
+   1530,
+   "844c69653feb929a"
+  ],
+  "LOG_Watch 047": [
+   8023,
+   7466,
+   "29de303268f4e74f"
+  ],
+  "LOG_Welded ear": [
+   8,
+   6,
+   "d494a0c1cd481521"
+  ],
+  "LOG_Welded ear.001": [
+   8,
+   6,
+   "d494a0c1cd481521"
+  ],
+  "LOG_Wet ring": [
+   150,
+   150,
+   "7dc80c494df11f58"
+  ],
+  "LOG_Whipping": [
+   108,
+   92,
+   "9e150954c6662fc0"
+  ],
+  "LOG_Whipping.001": [
+   108,
+   92,
+   "9e150954c6662fc0"
+  ],
+  "LOG_Whipping.002": [
+   108,
+   92,
+   "9e150954c6662fc0"
+  ],
+  "LOG_Whipping.003": [
+   108,
+   92,
+   "9e150954c6662fc0"
+  ],
+  "LOG_Whipping.004": [
+   108,
+   92,
+   "9e150954c6662fc0"
+  ],
+  "LOG_Whipping.005": [
+   108,
+   92,
+   "9e150954c6662fc0"
+  ],
+  "LOG_Worn plating": [
+   168,
+   160,
+   "d816adb80799e3b5"
+  ],
+  "LOG_Woven safety": [
+   2250,
+   2232,
+   "3539d1d0e12ef34d"
+  ],
+  "MOTION_Cassette shadow": [
+   224,
+   7,
+   "363791d54c4c50a2"
+  ],
+  "MOTION_Collar": [
+   56,
+   42,
+   "7d0df75e70149731"
+  ],
+  "MOTION_Optic pivot": [
+   840,
+   692,
+   "948ff3e3962cea2a"
+  ],
+  "MOTION_Reading shadow": [
+   224,
+   7,
+   "363791d54c4c50a2"
+  ],
+  "MOTION_Runner": [
+   112,
+   84,
+   "9c3e4f88e2999a01"
+  ],
+  "MOTION_Shoe inspection": [
+   96,
+   72,
+   "3f2d9d5d4304e549"
+  ],
+  "PANEL_hatch_correlation_axes": [
+   272,
+   68,
+   "39856c5690c0d230"
+  ],
+  "PANEL_hatch_crash_frame": [
+   3108,
+   2683,
+   "81f1c307ee1dcfe8"
+  ],
+  "PANEL_hatch_cross_power": [
+   742,
+   370,
+   "e096445c0547b590"
+  ],
+  "PANEL_port01_TX_pulse": [
+   20,
+   1,
+   "f2b6108bd11ca368"
+  ],
+  "PANEL_port01_back_casting": [
+   10674,
+   8997,
+   "0052a7202ceb1849"
+  ],
+  "PANEL_port01_bellows": [
+   5192,
+   4422,
+   "1b7819b809e1b163"
+  ],
+  "PANEL_port01_control_housing": [
+   6654,
+   5356,
+   "027c6bdef6cf6562"
+  ],
+  "PANEL_port01_crash_frame": [
+   6968,
+   5188,
+   "5bb3e6a263f8694d"
+  ],
+  "PANEL_port01_drive_monitor": [
+   132,
+   16,
+   "6fbd6b50efab6b2a"
+  ],
+  "PANEL_port01_elbow": [
+   3152,
+   2480,
+   "67a98efecc23bcf4"
+  ],
+  "PANEL_port01_flaked_lacquer": [
+   1112,
+   317,
+   "254754c90bacc6e5"
+  ],
+  "PANEL_port01_instant_tension": [
+   16,
+   1,
+   "76fe8f975e971b8d"
+  ],
+  "PANEL_port01_jumper_bayonet": [
+   1062,
+   782,
+   "9950fdbe00b903cf"
+  ],
+  "PANEL_port01_key_bank": [
+   8774,
+   6972,
+   "71445e02d377d72f"
+  ],
+  "PANEL_port01_load_cell": [
+   1002,
+   500,
+   "ab91d38a494767a9"
+  ],
+  "PANEL_port01_point_harness": [
+   2350,
+   2146,
+   "3e194e1389c241ac"
+  ],
+  "PANEL_port01_port_markers": [
+   602,
+   490,
+   "3c2a0e922cabd319"
+  ],
+  "PANEL_port01_power_data": [
+   3826,
+   3218,
+   "a4a9c9e240dd603c"
+  ],
+  "PANEL_port01_rail_clamp": [
+   1544,
+   1274,
+   "eb6f92a7ab7edf70"
+  ],
+  "PANEL_port01_range_.": [
+   20,
+   1,
+   "d7db64c479df8ba4"
+  ],
+  "PANEL_port01_range_0": [
+   106,
+   52,
+   "abe28d9e53b20a86"
+  ],
+  "PANEL_port01_range_0.001": [
+   106,
+   52,
+   "abe28d9e53b20a86"
+  ],
+  "PANEL_port01_range_1": [
+   12,
+   4,
+   "d4a7935b442a5011"
+  ],
+  "PANEL_port01_range_1.001": [
+   12,
+   4,
+   "d4a7935b442a5011"
+  ],
+  "PANEL_port01_range_1.002": [
+   12,
+   4,
+   "d4a7935b442a5011"
+  ],
+  "PANEL_port01_range_2": [
+   54,
+   26,
+   "fc7c160b00f297b3"
+  ],
+  "PANEL_port01_range_2.001": [
+   54,
+   26,
+   "fc7c160b00f297b3"
+  ],
+  "PANEL_port01_range_3": [
+   56,
+   27,
+   "080ae71d6c6252d1"
+  ],
+  "PANEL_port01_range_3.001": [
+   56,
+   27,
+   "080ae71d6c6252d1"
+  ],
+  "PANEL_port01_range_4": [
+   12,
+   4,
+   "3c368910c41d6fde"
+  ],
+  "PANEL_port01_range_5": [
+   54,
+   26,
+   "3abaa749b7548988"
+  ],
+  "PANEL_port01_range_6": [
+   124,
+   60,
+   "b00116a7fe3cad04"
+  ],
+  "PANEL_port01_range_7": [
+   10,
+   4,
+   "4890927fb2fe5776"
+  ],
+  "PANEL_port01_range_8": [
+   196,
+   96,
+   "7f2ab761f7c1408d"
+  ],
+  "PANEL_port01_range_9": [
+   124,
+   60,
+   "a0377a5a5a67f4ac"
+  ],
+  "PANEL_port01_service_lug": [
+   2738,
+   2314,
+   "54b2f81b8da12795"
+  ],
+  "PANEL_port01_tensile_scale": [
+   423,
+   106,
+   "6be8df01a701d18d"
+  ],
+  "PANEL_port01_thumbprints": [
+   845,
+   720,
+   "890d683c4adbece1"
+  ],
+  "PANEL_port02_back_casting": [
+   10678,
+   8998,
+   "d52b3b8c686333fb"
+  ],
+  "PANEL_port02_crash_frame": [
+   7022,
+   5212,
+   "e41664fec202b905"
+  ],
+  "PANEL_port02_delay_axes": [
+   840,
+   314,
+   "2a4019178c8e83f8"
+  ],
+  "PANEL_port02_elbow": [
+   3152,
+   2480,
+   "5c55586009acaf4e"
+  ],
+  "PANEL_port02_flaked_lacquer": [
+   1102,
+   314,
+   "e0e124c1670eb530"
+  ],
+  "PANEL_port02_key_bank": [
+   8510,
+   6760,
+   "9b6e2d19717b3d7c"
+  ],
+  "PANEL_port02_lock_tally": [
+   40,
+   2,
+   "1b3cc00f96d00a42"
+  ],
+  "PANEL_port02_phase": [
+   572,
+   285,
+   "c1e5b798bb79b273"
+  ],
+  "PANEL_port02_phase_capture": [
+   104,
+   48,
+   "d806f5a6d42c5385"
+  ],
+  "PANEL_port02_phase_cursor": [
+   58,
+   2,
+   "351f8ee95b03db94"
+  ],
+  "PANEL_port02_phase_sample": [
+   16,
+   1,
+   "7dcf285dc3b964cb"
+  ],
+  "PANEL_port02_phase_sample.001": [
+   16,
+   1,
+   "e426945c137ea085"
+  ],
+  "PANEL_port02_phase_sample.002": [
+   16,
+   1,
+   "9d0a6719351b2e93"
+  ],
+  "PANEL_port02_phase_sample.003": [
+   16,
+   1,
+   "b58759b7c8a2c1b1"
+  ],
+  "PANEL_port02_phase_sample.004": [
+   16,
+   1,
+   "541151816d3a5522"
+  ],
+  "PANEL_port02_phase_sample.005": [
+   16,
+   1,
+   "c6114c4deb5c3c17"
+  ],
+  "PANEL_port02_phase_sample.006": [
+   16,
+   1,
+   "26b9fe6c8cb8e13b"
+  ],
+  "PANEL_port02_phase_sample.007": [
+   16,
+   1,
+   "ee6cf97491a8b69e"
+  ],
+  "PANEL_port02_port_markers": [
+   160,
+   132,
+   "c90f22c1bec84571"
+  ],
+  "PANEL_port02_power_data": [
+   3826,
+   3218,
+   "a0fa5d8fc7aecba7"
+  ],
+  "PANEL_port02_rail_clamp": [
+   1544,
+   1274,
+   "cc3003513ccc714b"
+  ],
+  "PANEL_port02_receiver_monitor": [
+   272,
+   42,
+   "fd08fa7384bf5efd"
+  ],
+  "PANEL_port02_reference": [
+   572,
+   285,
+   "2ebb4051554aec9b"
+  ],
+  "PANEL_port02_shutter_reminder": [
+   9699,
+   8786,
+   "0631e17db41e3a35"
+  ],
+  "PANEL_port02_snr_step": [
+   12,
+   3,
+   "527a52093eb9ce7c"
+  ],
+  "PANEL_port02_snr_step.001": [
+   16,
+   4,
+   "76f0c61303524878"
+  ],
+  "PANEL_port02_snr_step.002": [
+   20,
+   5,
+   "3ca659f0aacdf962"
+  ],
+  "PANEL_port02_snr_step.003": [
+   24,
+   6,
+   "86e0917354e9a845"
+  ],
+  "PANEL_port02_snr_step.004": [
+   28,
+   7,
+   "7826ca329174146a"
+  ],
+  "PANEL_port02_snr_step.005": [
+   32,
+   8,
+   "f36463607c6b7214"
+  ],
+  "PANEL_port02_snr_step.006": [
+   36,
+   9,
+   "cfa6abb9d59be43f"
+  ],
+  "PANEL_port02_snr_step.007": [
+   40,
+   10,
+   "dffc395da9870232"
+  ],
+  "PANEL_port02_snr_step.008": [
+   44,
+   11,
+   "497acc941c8c1fbe"
+  ],
+  "PANEL_port02_thumbprints": [
+   845,
+   720,
+   "9b2ba1ce516847e9"
+  ],
+  "PROBE_Amber pilot": [
+   648,
+   498,
+   "ebe5e425e0382d0e"
+  ],
+  "PROBE_Brake lining access 1": [
+   559,
+   404,
+   "394480af1a7b9208"
+  ],
+  "PROBE_Brake lining access 3": [
+   379,
+   260,
+   "dd19baad9d9769c9"
+  ],
+  "PROBE_Extending field pickup": [
+   6596,
+   5374,
+   "2d33478540bea6ec"
+  ],
+  "PROBE_Flux shade": [
+   7040,
+   5362,
+   "eec7299e33f74cc9"
+  ],
+  "PROBE_Handling bail 1": [
+   858,
+   643,
+   "547d3c09d294ad26"
+  ],
+  "PROBE_Handling bail 2": [
+   858,
+   643,
+   "bedfcbb8a044b8cf"
+  ],
+  "PROBE_Impact lips": [
+   3927,
+   2805,
+   "2b3caeafa0f48029"
+  ],
+  "PROBE_Jacket": [
+   3096,
+   3072,
+   "7f4f0de6f07af895"
+  ],
+  "PROBE_Joint": [
+   152,
+   104,
+   "ea6d7fb70be13acd"
+  ],
+  "PROBE_Keyed throat ferrule and strain boot": [
+   3495,
+   2810,
+   "727772f15f0db83a"
+  ],
+  "PROBE_Launch catch 1": [
+   1224,
+   936,
+   "2c27acd9908d003e"
+  ],
+  "PROBE_Launch catch 2": [
+   1144,
+   874,
+   "99e955f33adba44e"
+  ],
+  "PROBE_Launch catch 3": [
+   1144,
+   874,
+   "3e9bf9a1bbe753cb"
+  ],
+  "PROBE_Occultation receiver 01": [
+   1456,
+   1138,
+   "fd34b35a5dead97e"
+  ],
+  "PROBE_Occultation receiver 02": [
+   1593,
+   1240,
+   "ec3b784454fbc350"
+  ],
+  "PROBE_Patch antenna 1": [
+   656,
+   500,
+   "0b220c52402361c0"
+  ],
+  "PROBE_Patch antenna 2": [
+   656,
+   500,
+   "cdd8c4847d2ae89f"
+  ],
+  "PROBE_Receiver jumper and saddles": [
+   3518,
+   2948,
+   "29f8f18fddeb3986"
+  ],
+  "PROBE_Replacement": [
+   324,
+   230,
+   "756172e513925a2a"
+  ],
+  "PROBE_Sampler and stub aerial": [
+   4668,
+   3790,
+   "d042572407317b5f"
+  ],
+  "PROBE_Segmented pressure skin": [
+   33686,
+   29808,
+   "f6587a2a1c65706a"
+  ],
+  "PROBE_Service blanket 01": [
+   4759,
+   4224,
+   "a66db6586c2c26f5"
+  ],
+  "PROBE_Service blanket 02": [
+   3325,
+   2940,
+   "a1d857a96b841213"
+  ],
+  "PROBE_Signal pin and pigtails": [
+   940,
+   806,
+   "9fdef150755e05c7"
+  ],
+  "PROBE_Splice 1": [
+   272,
+   222,
+   "136358fabc93f36d"
+  ],
+  "PROBE_Splice 2": [
+   272,
+   222,
+   "1ef5333329e72b0c"
+  ],
+  "PROBE_Splice 3": [
+   208,
+   174,
+   "b4f787a4c1d22a57"
+  ],
+  "PROBE_Splice 4": [
+   656,
+   524,
+   "554ba6134c2538ee"
+  ],
+  "PROBE_Stencilled P01": [
+   164,
+   58,
+   "191a02ab01a8e47f"
+  ],
+  "PROBE_Termination flange": [
+   6577,
+   4986,
+   "553bbca76c314f89"
+  ],
+  "RACK_Access_hatch": [
+   5512,
+   3992,
+   "78695e683767a34f"
+  ],
+  "RACK_Archive_bridge": [
+   4939,
+   4204,
+   "8e8bbaf15fc53632"
+  ],
+  "RACK_Avionics_-1_-1": [
+   4432,
+   3956,
+   "99420ee214e2ce4d"
+  ],
+  "RACK_Avionics_-1_1": [
+   4420,
+   3948,
+   "67ecd0815aaeec53"
+  ],
+  "RACK_Avionics_1_-1": [
+   4432,
+   3956,
+   "08ff6458d4677b8c"
+  ],
+  "RACK_Avionics_1_1": [
+   4420,
+   3948,
+   "8539c077a441affe"
+  ],
+  "RACK_Controller": [
+   1456,
+   1332,
+   "c3aed4c6b9109b51"
+  ],
+  "RACK_Door_patches_-1": [
+   1995,
+   1718,
+   "a99f4bc2e11eddfb"
+  ],
+  "RACK_Door_patches_1": [
+   568,
+   510,
+   "26a6f5e4c714d58a"
+  ],
+  "RACK_Duct": [
+   5324,
+   4850,
+   "25a208df6e9ae150"
+  ],
+  "RACK_Fabric_trunk_-1": [
+   8221,
+   7394,
+   "634e357925b30f69"
+  ],
+  "RACK_Fabric_trunk_1": [
+   5892,
+   5248,
+   "246976a1d4126538"
+  ],
+  "RACK_Grip_-1_-1": [
+   8340,
+   6910,
+   "0b1fada43ffffb9e"
+  ],
+  "RACK_Grip_-1_1": [
+   9085,
+   7455,
+   "3a41ff7ac79515e7"
+  ],
+  "RACK_Grip_1_-1": [
+   8725,
+   7216,
+   "d18dd83f9284a8e4"
+  ],
+  "RACK_Grip_1_1": [
+   9931,
+   8202,
+   "cca39f40f16f6807"
+  ],
+  "RACK_Observer_blackout_sleeve": [
+   7256,
+   6894,
+   "53f81d7193f0378b"
+  ],
+  "RACK_Pressure_bulkhead": [
+   5760,
+   4538,
+   "7d7cdd4e1b189723"
+  ],
+  "RACK_Rail_free": [
+   8619,
+   6668,
+   "2e1b09bb80f76f22"
+  ],
+  "RACK_Rail_keeper": [
+   19693,
+   16406,
+   "bc5d8989f7507e5c"
+  ],
+  "RACK_Recorder_frame_-1": [
+   8772,
+   6793,
+   "b9a94a065f5b1ed0"
+  ],
+  "RACK_Recorder_frame_1": [
+   8772,
+   6793,
+   "1bfd40f0365f62b8"
+  ],
+  "RACK_Retainer_bight": [
+   4432,
+   3670,
+   "d8889c16ac1c60d0"
+  ],
+  "RACK_Returns_-1": [
+   4399,
+   4080,
+   "d551a5b67a8eb07a"
+  ],
+  "RACK_Returns_1": [
+   4399,
+   4080,
+   "5e665289ce50e2aa"
+  ],
+  "RACK_Run_024": [
+   4928,
+   3805,
+   "44674c6426f35d3b"
+  ],
+  "RACK_Run_026": [
+   4826,
+   3756,
+   "d5d683a9add8b0c5"
+  ],
+  "RACK_Run_029": [
+   4556,
+   3622,
+   "4c2bb571e038a323"
+  ],
+  "RACK_Run_031": [
+   5014,
+   3867,
+   "b73a6f60b031bd32"
+  ],
+  "RACK_Run_034": [
+   4586,
+   3622,
+   "31037e005a06b7cf"
+  ],
+  "RACK_Run_035": [
+   4860,
+   3794,
+   "c9f01537d94f7568"
+  ],
+  "RACK_Service_plate_-1": [
+   5322,
+   4408,
+   "2e4f5a2525b3b2f8"
+  ],
+  "RACK_Service_plate_1": [
+   4923,
+   4042,
+   "07e84e621d129a2f"
+  ],
+  "RACK_Shade_Reading": [
+   1088,
+   1054,
+   "fe4efe44220c1a3e"
+  ],
+  "RACK_Shade_Recorder": [
+   1088,
+   1054,
+   "0a99ece82750d242"
+  ],
+  "RACK_Shoes": [
+   734,
+   608,
+   "59aca1cec3471bf0"
+  ],
+  "RACK_Stowed_observer": [
+   5234,
+   4634,
+   "0884e4e4e72ef594"
+  ],
+  "RACK_Strap_cinch": [
+   3348,
+   2936,
+   "9e600d211c39efe3"
+  ],
+  "RACK_Vacancy": [
+   5656,
+   4882,
+   "0923dafe505311db"
+  ],
+  "REEL_Base_interlock": [
+   2400,
+   2184,
+   "0d341b54cf34179d"
+  ],
+  "REEL_Base_lug": [
+   640,
+   460,
+   "19cc6aeca729caf6"
+  ],
+  "REEL_Bearing_case": [
+   832,
+   832,
+   "2e9ea9af07e6ba54"
+  ],
+  "REEL_Bearing_tree": [
+   776,
+   534,
+   "bf512a92113e3f6c"
+  ],
+  "REEL_Bench_hood": [
+   2152,
+   2038,
+   "8bd072af8f69a3cb"
+  ],
+  "REEL_Brake_monitor": [
+   288,
+   252,
+   "3ca875d5c42b1bf8"
+  ],
+  "REEL_Brake_saddle": [
+   3298,
+   2694,
+   "fb6f3f52d662872c"
+  ],
+  "REEL_Bronze_nut": [
+   368,
+   366,
+   "546a178925aa7da8"
+  ],
+  "REEL_Cable_release": [
+   1644,
+   1482,
+   "75efb35bd7b95bdc"
+  ],
+  "REEL_Capture_lip": [
+   11300,
+   10578,
+   "336938705e825e23"
+  ],
+  "REEL_Carriage_rails": [
+   272,
+   204,
+   "d8e3e061ff534bf6"
+  ],
+  "REEL_Cold_plate_bond": [
+   1371,
+   1206,
+   "fe14158e01828a5e"
+  ],
+  "REEL_Conduit_tails": [
+   1790,
+   1776,
+   "b9b5f2c8d9d1481b"
+  ],
+  "REEL_Cradle": [
+   416,
+   390,
+   "29dc8ae4f7fa5955"
+  ],
+  "REEL_Crimped_MLI": [
+   8306,
+   8024,
+   "2d5ed426b067a818"
+  ],
+  "REEL_Crosshead": [
+   544,
+   508,
+   "48c1be83f38211c6"
+  ],
+  "REEL_Damping_triangle": [
+   4848,
+   4448,
+   "c7289cabf3555f20"
+  ],
+  "REEL_Draw_cord_0": [
+   206,
+   160,
+   "a9ebcdff5596a2da"
+  ],
+  "REEL_Draw_cord_1": [
+   126,
+   96,
+   "328b43ff612b34d5"
+  ],
+  "REEL_Draw_cord_2": [
+   206,
+   160,
+   "e9ed74f55fedc33e"
+  ],
+  "REEL_Drum_and_index": [
+   25540,
+   22056,
+   "2a360d6f65aa769e"
+  ],
+  "REEL_Encoder_roller": [
+   2012,
+   1960,
+   "ce6db2fa71822eab"
+  ],
+  "REEL_Fairlead_roller": [
+   1656,
+   1650,
+   "aa589e93b012d453"
+  ],
+  "REEL_Flex_lead_1": [
+   2235,
+   2040,
+   "eea7e98d69f6d2d8"
+  ],
+  "REEL_Flex_lead_2": [
+   1176,
+   1100,
+   "594fff49d1977e8b"
+  ],
+  "REEL_Flex_lead_3": [
+   2184,
+   1848,
+   "cd12291508ff66b2"
+  ],
+  "REEL_Flex_lead_4": [
+   1044,
+   1000,
+   "98e4faef2e2d2a19"
+  ],
+  "REEL_Generator_blanket": [
+   9572,
+   9126,
+   "b851b3ae03b5e53d"
+  ],
+  "REEL_Guillotine": [
+   400,
+   370,
+   "8a7ab793a2dba480"
+  ],
+  "REEL_Hinge_pins": [
+   6256,
+   3984,
+   "8c446b45b879861d"
+  ],
+  "REEL_Hoop_repairs": [
+   1936,
+   1706,
+   "28c67d83ff24faa1"
+  ],
+  "REEL_Hoop_terminals": [
+   3292,
+   2836,
+   "80ea689b88a07f31"
+  ],
+  "REEL_Internal_braid": [
+   1044,
+   1032,
+   "c6d1127071d2f454"
+  ],
+  "REEL_Isolation_feet": [
+   2718,
+   2010,
+   "c22840c692f9a717"
+  ],
+  "REEL_Latch_1": [
+   536,
+   418,
+   "bd1d56b30524ec6f"
+  ],
+  "REEL_Latch_2": [
+   504,
+   392,
+   "7b6a2ebdd8fc092c"
+  ],
+  "REEL_Latch_3": [
+   656,
+   502,
+   "bfc525dd416d39f0"
+  ],
+  "REEL_Lattice": [
+   5968,
+   3776,
+   "aab66663e2d2a6e3"
+  ],
+  "REEL_Leadscrew": [
+   4126,
+   4100,
+   "4273d5ef49f1074c"
+  ],
+  "REEL_Lip_wear_strip": [
+   1569,
+   1542,
+   "4903ef33df27452a"
+  ],
+  "REEL_Live_outer_layer": [
+   13836,
+   13824,
+   "a0adc529dd24a521"
+  ],
+  "REEL_Load_cell": [
+   876,
+   647,
+   "805701236494b1bb"
+  ],
+  "REEL_Negator_1": [
+   1368,
+   1154,
+   "ec119aa767a6d6c0"
+  ],
+  "REEL_Negator_2": [
+   1216,
+   1024,
+   "c55c4417db0550e5"
+  ],
+  "REEL_Negator_3": [
+   1216,
+   1024,
+   "7d1214a33fda9147"
+  ],
+  "REEL_P01_searchlight": [
+   6144,
+   5642,
+   "e9e642d75d00e45c"
+  ],
+  "REEL_Porcelain_throat": [
+   1544,
+   1544,
+   "29a12b35be32bca1"
+  ],
+  "REEL_Power_conduit": [
+   392,
+   234,
+   "f28496f58c3745a5"
+  ],
+  "REEL_Reserve_turns": [
+   16320,
+   16320,
+   "c8390ea07f662507"
+  ],
+  "REEL_Roll_seal": [
+   672,
+   616,
+   "8b0de20066a8d281"
+  ],
+  "REEL_Screw_journals": [
+   1156,
+   1012,
+   "fc8b55b14be3d456"
+  ],
+  "REEL_Service_loops": [
+   2232,
+   1596,
+   "a78c23d391407c73"
+  ],
+  "REEL_Spider": [
+   2328,
+   2276,
+   "b98c5d57e421c240"
+  ],
+  "REEL_Split_stay_1": [
+   1920,
+   1532,
+   "a2e5bbf4b020ccbe"
+  ],
+  "REEL_Split_stay_2": [
+   680,
+   528,
+   "5e041ed2cc8ae83b"
+  ],
+  "REEL_Split_stay_3": [
+   680,
+   528,
+   "dc79edb4d35233a8"
+  ],
+  "REEL_Straightener_roller": [
+   1480,
+   1478,
+   "1debcb72fe4abbe8"
+  ],
+  "REEL_Strain_roller": [
+   1480,
+   1478,
+   "e077ee166cdb0101"
+  ],
+  "REEL_Takeup_1": [
+   452,
+   324,
+   "fcb0678b2cd5eb55"
+  ],
+  "REEL_Takeup_2": [
+   404,
+   280,
+   "f6170be336469133"
+  ],
+  "REEL_Takeup_3": [
+   404,
+   280,
+   "f6170be336469133"
+  ],
+  "REEL_Tensiometer": [
+   696,
+   514,
+   "48b91c458db7d648"
+  ],
+  "REEL_Traverse_roller": [
+   1820,
+   1816,
+   "9cf285ee7eb2b777"
+  ],
+  "REEL_Zero_pickoff": [
+   378,
+   324,
+   "ff0f9e3507d4630b"
+  ],
+  "RING_Bank_00": [
+   13464,
+   8590,
+   "a5b1d226098d1c99"
+  ],
+  "RING_Bank_01": [
+   13278,
+   8479,
+   "ccdfda2331b286e8"
+  ],
+  "RING_Bank_02": [
+   13632,
+   9074,
+   "9a37747cacc607bb"
+  ],
+  "RING_Bank_03": [
+   13362,
+   8515,
+   "7b17f4845162cb5b"
+  ],
+  "RING_Bank_04": [
+   13018,
+   8353,
+   "59b64200d22b91cd"
+  ],
+  "RING_Bank_05": [
+   13160,
+   8445,
+   "ff7eda6c0a5cc9dc"
+  ],
+  "RING_Bank_06": [
+   12888,
+   8278,
+   "438d5ca407b72beb"
+  ],
+  "RING_Bank_07": [
+   12844,
+   8250,
+   "fee4569fe3d4e78c"
+  ],
+  "RING_Bank_08": [
+   12844,
+   8250,
+   "b12d2e4f2e3469f1"
+  ],
+  "RING_Bank_09": [
+   12844,
+   8250,
+   "7a2591bf2f9f23ac"
+  ],
+  "RING_Bank_10": [
+   12844,
+   8250,
+   "65d4df2976832eed"
+  ],
+  "RING_Bank_11": [
+   12968,
+   8315,
+   "a7eb73b2b753e969"
+  ],
+  "RING_Bank_12": [
+   13100,
+   8393,
+   "dde8a6779c7513ff"
+  ],
+  "RING_Bank_13": [
+   13064,
+   8386,
+   "5078258f24064dea"
+  ],
+  "RING_Bank_14": [
+   13156,
+   8424,
+   "3fe65bb51b353861"
+  ],
+  "RING_Bank_15": [
+   13334,
+   8558,
+   "779172b29644b052"
+  ],
+  "RING_Foil_interface_boxes": [
+   1744,
+   1368,
+   "414319781058ad00"
+  ],
+  "RING_Forks_and_feeds": [
+   3364,
+   2168,
+   "19d2806529e15ee4"
+  ],
+  "RING_Hot_header": [
+   16729,
+   13602,
+   "2dd8ed13b41bd80e"
+  ],
+  "RING_Journal_00": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_01": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_02": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_03": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_04": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_05": [
+   536,
+   324,
+   "8fc783af88631385"
+  ],
+  "RING_Journal_06": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_07": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_08": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_09": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_10": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_11": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_12": [
+   536,
+   324,
+   "638e66a4b4dff595"
+  ],
+  "RING_Journal_13": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_14": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Journal_15": [
+   536,
+   324,
+   "e90522add7f7b07e"
+  ],
+  "RING_Lines_and_drive_00": [
+   1847,
+   1360,
+   "5fd37af4b01d1ba4"
+  ],
+  "RING_Lines_and_drive_01": [
+   1847,
+   1360,
+   "a47129b58829b73e"
+  ],
+  "RING_Lines_and_drive_02": [
+   1847,
+   1360,
+   "1821e2bf11546665"
+  ],
+  "RING_Lines_and_drive_03": [
+   1918,
+   1408,
+   "90bbb8455e008371"
+  ],
+  "RING_Lines_and_drive_04": [
+   1847,
+   1360,
+   "e59b63de619f4ad4"
+  ],
+  "RING_Lines_and_drive_05": [
+   1847,
+   1360,
+   "b7a27558eb61fc15"
+  ],
+  "RING_Lines_and_drive_06": [
+   1847,
+   1360,
+   "dc3fb40a065927a0"
+  ],
+  "RING_Lines_and_drive_07": [
+   1847,
+   1360,
+   "d858feba21474e69"
+  ],
+  "RING_Lines_and_drive_08": [
+   1847,
+   1360,
+   "9060d5b0c26aa004"
+  ],
+  "RING_Lines_and_drive_09": [
+   1847,
+   1360,
+   "e2716947842d98a9"
+  ],
+  "RING_Lines_and_drive_10": [
+   1847,
+   1360,
+   "7ebcf9f0bbc96c9f"
+  ],
+  "RING_Lines_and_drive_11": [
+   1847,
+   1360,
+   "2038c0025ac9d837"
+  ],
+  "RING_Lines_and_drive_12": [
+   1847,
+   1360,
+   "be7cb1a41cc53574"
+  ],
+  "RING_Lines_and_drive_13": [
+   1847,
+   1360,
+   "b2ce94d34e6964f9"
+  ],
+  "RING_Lines_and_drive_14": [
+   1918,
+   1408,
+   "722af00c4dfd1779"
+  ],
+  "RING_Lines_and_drive_15": [
+   1847,
+   1360,
+   "57c4f334037405eb"
+  ],
+  "RING_Return_header": [
+   16336,
+   13268,
+   "741e0934d6ab611f"
+  ],
+  "RING_Split_carrier": [
+   21652,
+   19480,
+   "ea372915fe5ae30d"
+  ],
+  "SHIELD_Band_clips": [
+   2560,
+   1834,
+   "7967f0c84f3d12cb"
+  ],
+  "SHIELD_Bipod_01": [
+   928,
+   770,
+   "ed053a7322a7eb7d"
+  ],
+  "SHIELD_Bipod_02": [
+   928,
+   770,
+   "5f9c9849c2c25bd9"
+  ],
+  "SHIELD_Bipod_03": [
+   1344,
+   1158,
+   "e5ce790c67c2d721"
+  ],
+  "SHIELD_Bipod_04": [
+   1344,
+   1158,
+   "68a76baf70092fdf"
+  ],
+  "SHIELD_Bipod_05": [
+   1344,
+   1158,
+   "5c85f34d2e739772"
+  ],
+  "SHIELD_Bipod_06": [
+   928,
+   770,
+   "87f79bcbc0f9e88d"
+  ],
+  "SHIELD_Blanket_curb": [
+   6360,
+   4822,
+   "f5b923bf296927ab"
+  ],
+  "SHIELD_Central_bond_pin": [
+   156,
+   126,
+   "7ca6671e7f8963c6"
+  ],
+  "SHIELD_Cold_bus_fibres": [
+   2368,
+   2212,
+   "cb4b9549dbf7f903"
+  ],
+  "SHIELD_Cold_frame": [
+   704,
+   572,
+   "bdc1c03f02a5a510"
+  ],
+  "SHIELD_Correlator_01": [
+   5373,
+   4828,
+   "5d407aeb366c9f60"
+  ],
+  "SHIELD_Correlator_02": [
+   4109,
+   3712,
+   "3de57f2b73820ef9"
+  ],
+  "SHIELD_Correlator_03": [
+   5117,
+   4620,
+   "35b96fea180dd39f"
+  ],
+  "SHIELD_Cuff_repair": [
+   288,
+   222,
+   "b4c78568eef2bd3c"
+  ],
+  "SHIELD_Folded_hem_01": [
+   455,
+   414,
+   "2c35e81a9164283a"
+  ],
+  "SHIELD_Folded_hem_02": [
+   455,
+   414,
+   "a29be9968adcf01e"
+  ],
+  "SHIELD_Foot_01": [
+   840,
+   716,
+   "c1a206da68522946"
+  ],
+  "SHIELD_Insulator": [
+   2160,
+   1922,
+   "6155e153a0bae80e"
+  ],
+  "SHIELD_Lamp_hood": [
+   712,
+   526,
+   "1f2a9af65f089dac"
+  ],
+  "SHIELD_Lamp_yoke": [
+   632,
+   484,
+   "2ae230d2e079efea"
+  ],
+  "SHIELD_Lifting_points": [
+   2622,
+   1968,
+   "b347d0146a35b032"
+  ],
+  "SHIELD_Lock_shoes": [
+   896,
+   680,
+   "9afcdcb3a73d5c1e"
+  ],
+  "SHIELD_Oxide_course_01": [
+   1228,
+   1106,
+   "569862778890f38e"
+  ],
+  "SHIELD_Oxide_course_02": [
+   8226,
+   7797,
+   "ab30671b8d87c123"
+  ],
+  "SHIELD_Oxide_course_03": [
+   9272,
+   8730,
+   "4b4cbe8c610556f1"
+  ],
+  "SHIELD_Oxide_course_04": [
+   11347,
+   10665,
+   "5d9cba9748a78a5d"
+  ],
+  "SHIELD_Oxide_course_05": [
+   7781,
+   7132,
+   "c86360b735724e7f"
+  ],
+  "SHIELD_Oxide_course_06": [
+   7947,
+   7204,
+   "9bbaa8d9952895f8"
+  ],
+  "SHIELD_Plate_jumpers": [
+   1432,
+   1314,
+   "d0bc8a75c0963d50"
+  ],
+  "SHIELD_Quilted_reverse": [
+   9480,
+   8354,
+   "f4494dc41c440aac"
+  ],
+  "SHIELD_Rear_coolant_01": [
+   1160,
+   1032,
+   "6f8f4f57b3e19a24"
+  ],
+  "SHIELD_Rear_coolant_02": [
+   1160,
+   1032,
+   "a9390d9278bc9bfa"
+  ],
+  "SHIELD_Receiver_sink": [
+   908,
+   754,
+   "b8119b58cec9c42b"
+  ],
+  "SHIELD_Recoat_keys": [
+   260,
+   200,
+   "667587ae279dc190"
+  ],
+  "SHIELD_Return_ports": [
+   1112,
+   900,
+   "affa3251b3317be8"
+  ],
+  "SHIELD_Sentinel_01": [
+   1076,
+   856,
+   "0f7dd2c9bdb0bc27"
+  ],
+  "SHIELD_Sentinel_02": [
+   1380,
+   1130,
+   "6c2533cd6ec9dc9c"
+  ],
+  "SHIELD_Sentinel_03": [
+   1380,
+   1130,
+   "4c818ad09deafe97"
+  ],
+  "SHIELD_Sentinel_04": [
+   1076,
+   856,
+   "758d704ed3f3d4c7"
+  ],
+  "SHIELD_Tungsten_lip": [
+   1680,
+   1680,
+   "65938826ea523305"
+  ],
+  "SHIELD_Vent_screen": [
+   960,
+   722,
+   "07ce63d421b5ce6e"
+  ],
+  "SPINE_Load_seats": [
+   1456,
+   1404,
+   "ef9bc96338005dc3"
+  ],
+  "SPINE_bell_00": [
+   3008,
+   2660,
+   "38094935faca69a4"
+  ],
+  "SPINE_bell_01": [
+   3008,
+   2660,
+   "99ea9b4a7fec7bb0"
+  ],
+  "SPINE_bell_02": [
+   3008,
+   2660,
+   "6fa5cad509aeba7b"
+  ],
+  "SPINE_bell_03": [
+   3008,
+   2660,
+   "c9b8c06951025c9b"
+  ],
+  "SPINE_blind_flange_02": [
+   197,
+   174,
+   "31c64b565e0fa8f0"
+  ],
+  "SPINE_blind_flange_10": [
+   197,
+   174,
+   "5dd4bbc571af629c"
+  ],
+  "SPINE_cable_apron_00": [
+   552,
+   538,
+   "34c1546aea07153d"
+  ],
+  "SPINE_cable_apron_01": [
+   507,
+   498,
+   "1513056e60cde5c0"
+  ],
+  "SPINE_cable_apron_02": [
+   552,
+   538,
+   "a1861a333d8d63d8"
+  ],
+  "SPINE_cable_apron_03": [
+   588,
+   570,
+   "11e596921540bbdd"
+  ],
+  "SPINE_cable_apron_04": [
+   408,
+   410,
+   "c1d7382004136da3"
+  ],
+  "SPINE_cable_apron_05": [
+   570,
+   554,
+   "38c1e057b2ffd7fe"
+  ],
+  "SPINE_cart_deck": [
+   1040,
+   980,
+   "c13ffca69aca8cca"
+  ],
+  "SPINE_cart_runner": [
+   856,
+   680,
+   "1e18274d8cbdcecf"
+  ],
+  "SPINE_cassette_01": [
+   6760,
+   6330,
+   "65f528174b3295a6"
+  ],
+  "SPINE_cassette_03": [
+   12888,
+   12163,
+   "8c56d88d44d1a821"
+  ],
+  "SPINE_cassette_05": [
+   5219,
+   4861,
+   "a3a0fcd74b05755b"
+  ],
+  "SPINE_cassette_07": [
+   1450,
+   1296,
+   "745634df60eef775"
+  ],
+  "SPINE_cassette_10": [
+   2346,
+   2086,
+   "a4bcaa71fee25371"
+  ],
+  "SPINE_cassette_15": [
+   2176,
+   1931,
+   "c58f965741484d7a"
+  ],
+  "SPINE_cradle_01": [
+   456,
+   478,
+   "48e917a5a534c1b4"
+  ],
+  "SPINE_cradle_03": [
+   456,
+   478,
+   "bc65fbd885da19c3"
+  ],
+  "SPINE_cradle_05": [
+   456,
+   478,
+   "5775c44c2f61c439"
+  ],
+  "SPINE_cradle_07": [
+   456,
+   478,
+   "44b7986414fce8ad"
+  ],
+  "SPINE_cradle_10": [
+   456,
+   478,
+   "60c6c0084d531bf8"
+  ],
+  "SPINE_cradle_15": [
+   456,
+   478,
+   "fabae9395da76618"
+  ],
+  "SPINE_eva_00": [
+   480,
+   448,
+   "4c143bd6552a0c95"
+  ],
+  "SPINE_eva_01": [
+   480,
+   448,
+   "deccfefd9163195c"
+  ],
+  "SPINE_eva_02": [
+   384,
+   356,
+   "caf6a5306009e6b9"
+  ],
+  "SPINE_eva_03": [
+   480,
+   448,
+   "fd25685127bc1686"
+  ],
+  "SPINE_eva_04": [
+   480,
+   448,
+   "832d9538b4a88b87"
+  ],
+  "SPINE_eva_05": [
+   384,
+   356,
+   "6a98f952d61b4b75"
+  ],
+  "SPINE_eva_06": [
+   384,
+   356,
+   "5b89df540e680f8a"
+  ],
+  "SPINE_eva_07": [
+   384,
+   356,
+   "7bbe5499df385e3f"
+  ],
+  "SPINE_eva_10": [
+   384,
+   356,
+   "6d0f293885ffe0c9"
+  ],
+  "SPINE_eva_13": [
+   384,
+   356,
+   "ac7f845e51f736a7"
+  ],
+  "SPINE_eva_14": [
+   480,
+   448,
+   "6938e2aaac8889e8"
+  ],
+  "SPINE_eva_15": [
+   384,
+   356,
+   "08b71bfd5fa4ca96"
+  ],
+  "SPINE_foot_life": [
+   48,
+   52,
+   "c4303e56cfb21a64"
+  ],
+  "SPINE_foot_payout": [
+   72,
+   78,
+   "aac1f71b5fd1c952"
+  ],
+  "SPINE_header_01": [
+   1791,
+   1648,
+   "34200414108ceef3"
+  ],
+  "SPINE_header_03": [
+   1687,
+   1544,
+   "83656aeed0c1ef14"
+  ],
+  "SPINE_header_04": [
+   1288,
+   1172,
+   "bef290a204f75a74"
+  ],
+  "SPINE_header_05": [
+   1040,
+   942,
+   "97ead8d1c2ba93b1"
+  ],
+  "SPINE_header_06": [
+   1679,
+   1548,
+   "19375f92ab9bb496"
+  ],
+  "SPINE_header_07": [
+   1144,
+   1046,
+   "01d6dc0f2fd983f7"
+  ],
+  "SPINE_header_10": [
+   1319,
+   1218,
+   "d3bb472741a07ee8"
+  ],
+  "SPINE_header_14": [
+   1032,
+   946,
+   "bc80f285725ba5c2"
+  ],
+  "SPINE_inspection_stock": [
+   864,
+   744,
+   "cf3838aa8fc5177e"
+  ],
+  "SPINE_isolator_tail_03": [
+   856,
+   746,
+   "f9ee792115d03a36"
+  ],
+  "SPINE_isolator_tail_05": [
+   692,
+   600,
+   "3f00da81fb08082e"
+  ],
+  "SPINE_line_shield_01": [
+   536,
+   495,
+   "aaa8c20741c3577a"
+  ],
+  "SPINE_line_shield_02": [
+   632,
+   585,
+   "8bec9c5c6d0722da"
+  ],
+  "SPINE_line_shield_03": [
+   504,
+   465,
+   "e9b0ccceedddfb49"
+  ],
+  "SPINE_line_shield_04": [
+   408,
+   375,
+   "c3eb0093c16dc1f5"
+  ],
+  "SPINE_line_shield_05": [
+   728,
+   675,
+   "d755cdf3a1a2ca6e"
+  ],
+  "SPINE_line_shield_10": [
+   488,
+   450,
+   "1c80a86e55a9e919"
+  ],
+  "SPINE_lock_00_low": [
+   252,
+   180,
+   "2b39cf7f2c61311f"
+  ],
+  "SPINE_lock_01_low": [
+   232,
+   182,
+   "f266ec02372f2b4c"
+  ],
+  "SPINE_longeron_0": [
+   896,
+   928,
+   "4f8cd69022ac5647"
+  ],
+  "SPINE_longeron_1": [
+   1024,
+   1024,
+   "adc422344bdce576"
+  ],
+  "SPINE_longeron_2": [
+   1024,
+   1024,
+   "284cbb3ba7b72dcd"
+  ],
+  "SPINE_longeron_3": [
+   1152,
+   1120,
+   "a84a0035702f7787"
+  ],
+  "SPINE_loom_01": [
+   524,
+   506,
+   "dee4ccf4b85cac9c"
+  ],
+  "SPINE_loom_02": [
+   650,
+   596,
+   "d53b2857803312d8"
+  ],
+  "SPINE_loom_03": [
+   872,
+   812,
+   "c3365de90782c3e1"
+  ],
+  "SPINE_loom_04": [
+   318,
+   306,
+   "4d72785bc13bc7a7"
+  ],
+  "SPINE_loom_05": [
+   294,
+   280,
+   "bd930f682ae8e09b"
+  ],
+  "SPINE_loom_10": [
+   374,
+   362,
+   "5b53e5204d6b3faa"
+  ],
+  "SPINE_loom_14": [
+   294,
+   280,
+   "55df9853c19085d2"
+  ],
+  "SPINE_node_00": [
+   1000,
+   900,
+   "025731336df06be0"
+  ],
+  "SPINE_node_01": [
+   1224,
+   1112,
+   "c407ddb089ed599a"
+  ],
+  "SPINE_node_02": [
+   1252,
+   1088,
+   "911c4d10d7debcce"
+  ],
+  "SPINE_node_03": [
+   1144,
+   1020,
+   "2510b384f2066298"
+  ],
+  "SPINE_node_04": [
+   1364,
+   1202,
+   "47cfe78863dcdb4f"
+  ],
+  "SPINE_node_05": [
+   1224,
+   1112,
+   "c407ddb089ed599a"
+  ],
+  "SPINE_node_06": [
+   1104,
+   1056,
+   "951cb2ad7fa2314e"
+  ],
+  "SPINE_node_07": [
+   1056,
+   948,
+   "ed1059841ce73c2b"
+  ],
+  "SPINE_node_08": [
+   864,
+   864,
+   "bd0bc818e47d3fe1"
+  ],
+  "SPINE_node_09": [
+   864,
+   864,
+   "bd0bc818e47d3fe1"
+  ],
+  "SPINE_node_10": [
+   1024,
+   924,
+   "5772d211ec3a91fe"
+  ],
+  "SPINE_node_11": [
+   1048,
+   966,
+   "597ea9b54967368a"
+  ],
+  "SPINE_node_12": [
+   1104,
+   1016,
+   "fbab1c72c1e9ee04"
+  ],
+  "SPINE_node_13": [
+   1132,
+   992,
+   "dc3811b4650e9f53"
+  ],
+  "SPINE_node_14": [
+   1048,
+   966,
+   "4fb75b3d7acd1bad"
+  ],
+  "SPINE_node_15": [
+   1104,
+   1016,
+   "d2cd5b3b0a604649"
+  ],
+  "SPINE_node_16": [
+   1024,
+   926,
+   "c69660e25912e1f6"
+  ],
+  "SPINE_plug_01": [
+   240,
+   172,
+   "86d6e74f352d27db"
+  ],
+  "SPINE_plug_02": [
+   176,
+   132,
+   "8057b006633db620"
+  ],
+  "SPINE_plug_03": [
+   240,
+   172,
+   "4ec11473fc535215"
+  ],
+  "SPINE_plug_04": [
+   176,
+   132,
+   "f9ddeab2b464b29a"
+  ],
+  "SPINE_plug_05": [
+   176,
+   132,
+   "b07f34b0d7178741"
+  ],
+  "SPINE_plug_10": [
+   176,
+   132,
+   "037beb8f720aefc6"
+  ],
+  "SPINE_plug_14": [
+   176,
+   132,
+   "eb7b80c5b54ea297"
+  ],
+  "SPINE_power_return": [
+   1632,
+   1286,
+   "f8a17ded60a3fef0"
+  ],
+  "SPINE_power_supply": [
+   1868,
+   1450,
+   "47179a807547127c"
+  ],
+  "SPINE_pump_hood": [
+   1114,
+   1015,
+   "312464aaf7f8060d"
+  ],
+  "SPINE_rail_port": [
+   2200,
+   2090,
+   "33bca4f788c1610f"
+  ],
+  "SPINE_rail_starboard": [
+   2200,
+   2090,
+   "efccc6e163a0390e"
+  ],
+  "SPINE_return_plate": [
+   1462,
+   1320,
+   "0636dce8435a4f4b"
+  ],
+  "SPINE_riser_02": [
+   658,
+   588,
+   "26ca8baf050634d5"
+  ],
+  "SPINE_riser_03": [
+   876,
+   804,
+   "2a0ce64a389db34e"
+  ],
+  "SPINE_riser_04": [
+   698,
+   628,
+   "0bee41ca217986ae"
+  ],
+  "SPINE_riser_05": [
+   726,
+   654,
+   "e07d6f5a44f8a37b"
+  ],
+  "SPINE_riser_06": [
+   618,
+   548,
+   "042dc78dddfd7e5a"
+  ],
+  "SPINE_riser_09": [
+   666,
+   594,
+   "556c525a885137d7"
+  ],
+  "SPINE_riser_11": [
+   698,
+   628,
+   "f1c1d7f726b081ec"
+  ],
+  "SPINE_sense_lead": [
+   481,
+   440,
+   "2747c42f0fc6ce12"
+  ],
+  "SPINE_sense_pivot": [
+   128,
+   102,
+   "e33fbd0af461b686"
+  ],
+  "SPINE_sleeve_00": [
+   542,
+   494,
+   "54ab7cc5670fad23"
+  ],
+  "SPINE_sleeve_01": [
+   382,
+   350,
+   "1d4659fe269a64d9"
+  ],
+  "SPINE_sleeve_02": [
+   402,
+   368,
+   "ceb5b1c4bade705e"
+  ],
+  "SPINE_sleeve_03": [
+   392,
+   359,
+   "0e602ed409e45629"
+  ],
+  "SPINE_sleeve_04": [
+   372,
+   341,
+   "0dddf85c195b0f81"
+  ],
+  "SPINE_sleeve_05": [
+   412,
+   377,
+   "6b41bc03a6a158ff"
+  ],
+  "SPINE_sleeve_06": [
+   642,
+   584,
+   "20c60b5028e53319"
+  ],
+  "SPINE_sleeve_07": [
+   532,
+   485,
+   "e39beb257af8e086"
+  ],
+  "SPINE_sleeve_08": [
+   382,
+   350,
+   "6d9e681f363e8482"
+  ],
+  "SPINE_sleeve_09": [
+   492,
+   449,
+   "afcb075144a0d056"
+  ],
+  "SPINE_span_00": [
+   1176,
+   1166,
+   "ec592c2f24843809"
+  ],
+  "SPINE_span_01": [
+   1795,
+   1756,
+   "ded540434c59a2bc"
+  ],
+  "SPINE_span_02": [
+   2002,
+   1943,
+   "4814b53beec38075"
+  ],
+  "SPINE_span_03": [
+   2114,
+   2046,
+   "5e8aa9477cab7ed8"
+  ],
+  "SPINE_span_04": [
+   1912,
+   1873,
+   "5cf9dd51ad772408"
+  ],
+  "SPINE_span_05": [
+   1833,
+   1774,
+   "baee54a5cc6e26fd"
+  ],
+  "SPINE_span_06": [
+   1176,
+   1166,
+   "ec592c2f24843809"
+  ],
+  "SPINE_span_07": [
+   1885,
+   1826,
+   "53f5dbc396935116"
+  ],
+  "SPINE_span_08": [
+   1176,
+   1166,
+   "b63cb2f7f323684d"
+  ],
+  "SPINE_span_09": [
+   1176,
+   1166,
+   "6a49b23514a08632"
+  ],
+  "SPINE_span_10": [
+   1368,
+   1338,
+   "5568478021e39d97"
+  ],
+  "SPINE_span_11": [
+   1176,
+   1166,
+   "6a49b23514a08632"
+  ],
+  "SPINE_span_12": [
+   1368,
+   1338,
+   "002d3152a72772cd"
+  ],
+  "SPINE_span_13": [
+   1176,
+   1166,
+   "f34e934269588e51"
+  ],
+  "SPINE_span_14": [
+   1368,
+   1338,
+   "21b85030e70d1105"
+  ],
+  "SPINE_span_15": [
+   1176,
+   1166,
+   "a57bc8dae6610732"
+  ],
+  "SPINE_strakes_00": [
+   464,
+   404,
+   "8f9cf7918a30f7cd"
+  ],
+  "SPINE_strakes_01": [
+   384,
+   328,
+   "4f47b2b114fe126b"
+  ],
+  "SPINE_strakes_02": [
+   384,
+   328,
+   "27f4371760567335"
+  ],
+  "SPINE_strakes_03": [
+   464,
+   404,
+   "1df343d16221314a"
+  ],
+  "SPINE_strakes_04": [
+   384,
+   328,
+   "1f282d8aa0f52799"
+  ],
+  "SPINE_strakes_05": [
+   384,
+   328,
+   "fc7944f497141269"
+  ],
+  "SPINE_strakes_07": [
+   384,
+   328,
+   "a2df79c94a28cbe0"
+  ],
+  "SPINE_strakes_09": [
+   464,
+   404,
+   "783665a9351e4e11"
+  ],
+  "SPINE_strakes_10": [
+   384,
+   328,
+   "e302475eb504830f"
+  ],
+  "SPINE_strakes_11": [
+   384,
+   328,
+   "2ab3f3ab15a84650"
+  ],
+  "SPINE_strakes_13": [
+   384,
+   328,
+   "e7f978b10ad5ba5e"
+  ],
+  "SPINE_strakes_14": [
+   384,
+   328,
+   "e8170396238ac569"
+  ],
+  "SPINE_strakes_15": [
+   464,
+   404,
+   "79140996437a4e3d"
+  ],
+  "SPINE_tap_00": [
+   660,
+   600,
+   "b6a55d9de6378494"
+  ],
+  "SPINE_tap_01": [
+   1232,
+   1136,
+   "de1e4eaf17f05f7b"
+  ],
+  "SPINE_tap_02": [
+   1232,
+   1136,
+   "fc316d7f5b47f673"
+  ],
+  "SPINE_tap_03": [
+   660,
+   600,
+   "615ce247fee46004"
+  ],
+  "SPINE_tap_04": [
+   1232,
+   1136,
+   "9017a4bd1e3490fa"
+  ],
+  "SPINE_tap_05": [
+   780,
+   720,
+   "e494f4e0afceff21"
+  ],
+  "SPINE_tap_13": [
+   1112,
+   1016,
+   "969437bcb70ac77e"
+  ],
+  "SPINE_thermal_leaf_0": [
+   136,
+   130,
+   "1d621dcec02bf5e9"
+  ],
+  "SPINE_thermal_leaf_1": [
+   136,
+   130,
+   "1d621dcec02bf5e9"
+  ],
+  "SPINE_thermal_leaf_2": [
+   136,
+   130,
+   "1d621dcec02bf5e9"
+  ],
+  "SPINE_thermal_leaf_3": [
+   136,
+   130,
+   "1d621dcec02bf5e9"
+  ],
+  "SPINE_thermal_leaf_4": [
+   136,
+   130,
+   "1d621dcec02bf5e9"
+  ],
+  "SPINE_thermal_return": [
+   3136,
+   2598,
+   "2bff8c5f3bca3481"
+  ],
+  "SPINE_thermal_supply": [
+   3136,
+   2598,
+   "b02ce646d77e5d70"
+  ],
+  "SPINE_thrust_frame": [
+   2184,
+   2050,
+   "e17b78fd3d293094"
+  ],
+  "SPINE_tray_guard_00": [
+   708,
+   718,
+   "6daaa2b79b06dbf6"
+  ],
+  "SPINE_tray_guard_01": [
+   312,
+   330,
+   "e62e99e13f4c488c"
+  ],
+  "SPINE_tray_guard_02": [
+   708,
+   718,
+   "4a668a61d80d5344"
+  ],
+  "SPINE_tray_guard_03": [
+   312,
+   330,
+   "accf6b49f0ac5c2c"
+  ],
+  "SPINE_tray_guard_04": [
+   312,
+   330,
+   "c3cb2807fc8d72c3"
+  ],
+  "SPINE_tray_guard_05": [
+   708,
+   718,
+   "d8bcb5036884795c"
+  ],
+  "SPINE_tray_guard_06": [
+   708,
+   718,
+   "c6948f2dc7d48b5d"
+  ],
+  "SPINE_tray_guard_07": [
+   312,
+   330,
+   "a8e0514fb701ce65"
+  ],
+  "SPINE_tray_guard_08": [
+   708,
+   718,
+   "55cd74b19a63e99f"
+  ],
+  "SPINE_tray_guard_09": [
+   312,
+   330,
+   "379cfca0da276abb"
+  ],
+  "SPINE_tray_guard_10": [
+   312,
+   330,
+   "c83936f1809f94ad"
+  ],
+  "SPINE_tray_guard_11": [
+   708,
+   718,
+   "a20734ae6f50028e"
+  ],
+  "SPINE_tray_guard_12": [
+   312,
+   330,
+   "444c5f678a033fba"
+  ],
+  "SPINE_trim_pod_port": [
+   1168,
+   1058,
+   "92b4c16d41b8b484"
+  ],
+  "SPINE_trim_pod_starboard": [
+   1168,
+   1058,
+   "5c8076e9910e1845"
+  ],
+  "SPINE_upper_trace_01": [
+   1114,
+   1036,
+   "cc4123ddc3e9d021"
+  ],
+  "SPINE_upper_trace_02": [
+   1018,
+   946,
+   "36b3a279bf42db83"
+  ],
+  "SPINE_upper_trace_03": [
+   1114,
+   1036,
+   "aef283e2e4b26104"
+  ],
+  "SPINE_upper_trace_04": [
+   1114,
+   1036,
+   "2c420f11f8a2aaea"
+  ],
+  "SPINE_upper_trace_05": [
+   1114,
+   1036,
+   "1bd98b9405b25f41"
+  ],
+  "TANKS_Aft_Dorsal_Ox_Lines": [
+   3316,
+   2518,
+   "55fcb88e9b64397d"
+  ],
+  "TANKS_Aft_Dorsal_Ox_Saddle": [
+   3312,
+   2446,
+   "5f4df1b1027defbb"
+  ],
+  "TANKS_Aft_Dorsal_Ox_Service": [
+   3202,
+   2632,
+   "58cef7dc26e66f86"
+  ],
+  "TANKS_Aft_Dorsal_Ox_Vessel": [
+   4144,
+   3986,
+   "3f02a64412abaf0c"
+  ],
+  "TANKS_Aft_HeBay": [
+   5888,
+   4578,
+   "06d7a8f7555eccf3"
+  ],
+  "TANKS_Aft_Port_Fuel_Blanket": [
+   1863,
+   2318,
+   "aa65dfc73d590429"
+  ],
+  "TANKS_Aft_Port_Fuel_DrilledSkirt": [
+   1508,
+   1430,
+   "bc0b7b51c6122bc6"
+  ],
+  "TANKS_Aft_Port_Fuel_Lines": [
+   3316,
+   2518,
+   "93e9af8d0999911c"
+  ],
+  "TANKS_Aft_Port_Fuel_Saddle": [
+   3504,
+   2598,
+   "f6302d9d5f2fb1b2"
+  ],
+  "TANKS_Aft_Port_Fuel_Service": [
+   4083,
+   3398,
+   "008c8934341512cc"
+  ],
+  "TANKS_Aft_Port_Fuel_Vessel": [
+   4736,
+   4542,
+   "b4264f032881fefd"
+  ],
+  "TANKS_Aft_Starboard_Fuel_Lines": [
+   3136,
+   2338,
+   "7072757b4818a5a8"
+  ],
+  "TANKS_Aft_Starboard_Fuel_Saddle": [
+   2720,
+   1996,
+   "c48dabaf12a76749"
+  ],
+  "TANKS_Aft_Starboard_Fuel_Service": [
+   2204,
+   1747,
+   "1b214ceda589c99b"
+  ],
+  "TANKS_Aft_Starboard_Fuel_Vessel": [
+   2128,
+   2018,
+   "3e8e38a35ddaba82"
+  ],
+  "TANKS_Aft_Ventral_Ox_Blanket": [
+   1581,
+   2064,
+   "c7d54b3b8b6cf103"
+  ],
+  "TANKS_Aft_Ventral_Ox_Lines": [
+   3316,
+   2518,
+   "90d885618fe65933"
+  ],
+  "TANKS_Aft_Ventral_Ox_Saddle": [
+   3192,
+   2328,
+   "02ccf75fe223287e"
+  ],
+  "TANKS_Aft_Ventral_Ox_Service": [
+   2844,
+   2317,
+   "d53e37ba6eb59ab0"
+  ],
+  "TANKS_Aft_Ventral_Ox_Vessel": [
+   3016,
+   2862,
+   "79689f0ac15bee66"
+  ],
+  "TANKS_Fore_Dorsal_Ox_Saddle": [
+   3284,
+   2428,
+   "80feb44fd5fe00b5"
+  ],
+  "TANKS_Fore_Dorsal_Ox_Service": [
+   4151,
+   3472,
+   "84ae90b78ff9b1f5"
+  ],
+  "TANKS_Fore_Dorsal_Ox_Vessel": [
+   4736,
+   4542,
+   "05e375c0b7f15dc8"
+  ],
+  "TANKS_Fore_HeBay": [
+   6203,
+   4879,
+   "297164579330c8ce"
+  ],
+  "TANKS_Fore_Port_Fuel_Blanket": [
+   1863,
+   2318,
+   "1c1c93d12bf1e47f"
+  ],
+  "TANKS_Fore_Port_Fuel_Saddle": [
+   3312,
+   2446,
+   "7dddfa07257a3995"
+  ],
+  "TANKS_Fore_Port_Fuel_Service": [
+   3514,
+   2871,
+   "71349e6bd47d60a0"
+  ],
+  "TANKS_Fore_Port_Fuel_Vessel": [
+   4144,
+   3986,
+   "9f5f1bed29222bcc"
+  ],
+  "TANKS_Fore_Starboard_Fuel_Saddle": [
+   2720,
+   1996,
+   "175c8925f3afdeea"
+  ],
+  "TANKS_Fore_Starboard_Fuel_Service": [
+   2204,
+   1747,
+   "557b1e50992686b7"
+  ],
+  "TANKS_Fore_Starboard_Fuel_Vessel": [
+   2128,
+   2018,
+   "3e8e38a35ddaba82"
+  ],
+  "TANKS_Fore_Ventral_Ox_Blanket": [
+   1581,
+   2064,
+   "63c1bd71e4602cae"
+  ],
+  "TANKS_Fore_Ventral_Ox_Saddle": [
+   2944,
+   2140,
+   "9fda1565100ad320"
+  ],
+  "TANKS_Fore_Ventral_Ox_Service": [
+   2084,
+   1657,
+   "19b40b7ca24c612d"
+  ],
+  "TANKS_Fore_Ventral_Ox_Vessel": [
+   2504,
+   2386,
+   "f580bdb625790805"
+  ]
+ },
+ "meshes": {
+  "count": 883,
+  "digest": "437fa7b43e34277d",
+  "polygons": 1742021,
+  "vertices": 2058615
+ },
+ "node_tree_table": {
+  "COMPOSITOR": "db9aa66ce5f4c870",
+  "MAT ARRAY_Alumina": "872e86e081f1b31c",
+  "MAT ARRAY_Bond": "d4cc36ed84501c45",
+  "MAT ARRAY_Bone": "b1d2b72142ac0e87",
+  "MAT ARRAY_Carbon": "5fc8db2157797f4b",
+  "MAT ARRAY_Ceramic": "287032e5bc04bed1",
+  "MAT ARRAY_Clock_MLI": "f0d8a9368179ebe6",
+  "MAT ARRAY_Clock_fold": "7b4d7d0ba4d09cfb",
+  "MAT ARRAY_Clock_return": "9c0925a12ad40677",
+  "MAT ARRAY_Coax": "1dc1ccfc190c9071",
+  "MAT ARRAY_Collar": "9643dd57bcdad825",
+  "MAT ARRAY_Dark_nickel": "348891c22ab97b0e",
+  "MAT ARRAY_EMIT_range": "b137a4b7853c8450",
+  "MAT ARRAY_Edge": "a44569f68cb7010e",
+  "MAT ARRAY_Electropolish": "d3fc92eef55a60ba",
+  "MAT ARRAY_Foot_flange": "304ace6945e17911",
+  "MAT ARRAY_Glass": "64d4eb0f09a7df11",
+  "MAT ARRAY_Graphite": "13967116f9a7b4f9",
+  "MAT ARRAY_Indigo": "e2deca549fa5d870",
+  "MAT ARRAY_Invar": "a13650f968d44d56",
+  "MAT ARRAY_Jacket": "6bcd2c87fd2421f9",
+  "MAT ARRAY_Kapton": "5fff67463ddf913b",
+  "MAT ARRAY_Laminate": "f5aa46af95f2b5fb",
+  "MAT ARRAY_Laminate_inner": "c1aaaec461d89ca7",
+  "MAT ARRAY_MLI": "3894e999fa79da08",
+  "MAT ARRAY_Nickel_weave": "1e68dda8ee9e1fce",
+  "MAT ARRAY_Polyimide": "51f2192326a5e6a7",
+  "MAT ARRAY_Protected_Ag": "c7594c810982b3ee",
+  "MAT ARRAY_Quartz_cloth": "c1b0d4ba511e20e3",
+  "MAT ARRAY_Repair_web": "3f30322093fcd76b",
+  "MAT ARRAY_Shroud": "25a6aaa8fa61645a",
+  "MAT ARRAY_Silicate": "de9d0e3854f2ef7a",
+  "MAT ARRAY_Silicate_cool": "28cc2b3698423625",
+  "MAT ARRAY_Silicate_spare": "5ff404abbcd3b882",
+  "MAT ARRAY_Silicate_warm": "3588439926145d84",
+  "MAT ARRAY_Tape": "04c90feda6c54642",
+  "MAT ARRAY_Ti": "21aab37f96e083ba",
+  "MAT ARRAY_Undercoat": "c597508b1d86f10a",
+  "MAT ARRAY_Vane": "754d849d3a476a02",
+  "MAT DOME_band": "0ee5d1bdf7440f31",
+  "MAT DOME_burnish": "2e97c7751a505f52",
+  "MAT DOME_cab": "b280c3fda3623a5b",
+  "MAT DOME_cab_silver": "1550407f1ebd3053",
+  "MAT DOME_checking_blue": "2c1b7d80a95ce706",
+  "MAT DOME_chromate": "d3647b242011d7de",
+  "MAT DOME_cloth": "07653ed76350da13",
+  "MAT DOME_dark": "0b56ca20b622fc9e",
+  "MAT DOME_deep": "298fec4d2ce488c3",
+  "MAT DOME_denim": "ad66a4456bd8c89c",
+  "MAT DOME_edge": "139e10ea60317b72",
+  "MAT DOME_forging": "03a4dbfcf2591ffb",
+  "MAT DOME_gunmetal": "ce6843039d683ad4",
+  "MAT DOME_head": "b2e136fded1ee7bb",
+  "MAT DOME_jaws": "21df7130c5e91b81",
+  "MAT DOME_label": "f18004d448fa7023",
+  "MAT DOME_lacquer": "e5639a868740bd62",
+  "MAT DOME_liner": "57807b4956e11cba",
+  "MAT DOME_newrail": "ff7654c95da20c8f",
+  "MAT DOME_nickel": "979ca62450bef864",
+  "MAT DOME_oxide": "2c4e57ff0e23e8b5",
+  "MAT DOME_parker": "ef422e3a18cb824f",
+  "MAT DOME_patch": "616b37646345f2c2",
+  "MAT DOME_pearl": "bb1b88346091b6fe",
+  "MAT DOME_primer": "e6c8acf78cfb5d25",
+  "MAT DOME_rail": "0a1683d15352fe2d",
+  "MAT DOME_residue": "c3b22d902a1a9f4d",
+  "MAT DOME_safety": "418ed012ec2ed0a3",
+  "MAT DOME_satin": "5590dc434a4b55b2",
+  "MAT DOME_seal": "ccc9c9133989cc19",
+  "MAT DOME_silver_ink": "9523cabeb498f7ef",
+  "MAT DOME_thread": "b2766d16ceca98d5",
+  "MAT DOME_tired": "8f24c47d89239728",
+  "MAT DOME_turned": "4dab9994fc30a834",
+  "MAT DOME_vinyl": "0822c66d661e92da",
+  "MAT DOME_webbing": "473fd65f92eef50e",
+  "MAT GLASS_03_Cold spare": "040bff648d2ca60f",
+  "MAT GLASS_07_Silver rejection": "20433c555c6b4d44",
+  "MAT GLASS_Anti-spall film edge": "8b0d43ff27ec12ac",
+  "MAT GLASS_Backup ply edge": "c1cba43d8892f4e0",
+  "MAT GLASS_Cover plate chamfer": "88030f9128e03f42",
+  "MAT GLASS_Crown pressure bevel": "e287def6765dabb5",
+  "MAT GLASS_Edge absorber": "9053ad6a4579557d",
+  "MAT GLASS_Filter scatter": "cf8654f3cfa8f6ad",
+  "MAT GLASS_Fired datum frit": "16ae52150260f6d7",
+  "MAT GLASS_Heater glass": "ba92db5185e6cdeb",
+  "MAT GLASS_Polished chamfer": "b8be05adc307d973",
+  "MAT GLASS_Resistive return": "4bdef366b6c740cf",
+  "MAT GLASS_Scored glass": "e1eee32e7da6486d",
+  "MAT GLASS_Scratch pane residue": "5d263ab4104785c3",
+  "MAT GLASS_Shell fracture": "46cc61bce83a0ede",
+  "MAT GLASS_Side solar filter": "d34623c986ec9d8e",
+  "MAT GLASS_Silica edge return": "a5ad27bd81c7c718",
+  "MAT GLASS_Tinned contacts": "9b4ec9e6241cb59f",
+  "MAT HAB_EMIT_amber": "c8500c4897688069",
+  "MAT HAB_EMIT_port": "7feb5a77edb904ad",
+  "MAT HAB_EMIT_starboard": "fcd6513fc69b9281",
+  "MAT HAB_alucloth": "a827b7076e3053b7",
+  "MAT HAB_ash": "87c84b46e089fd09",
+  "MAT HAB_bleached": "d80d57ef5208dcf8",
+  "MAT HAB_braid": "d4736e97ad7f0ba2",
+  "MAT HAB_coat": "a068473c5433958e",
+  "MAT HAB_dustcap": "14afeb420378cd79",
+  "MAT HAB_edge": "bec23d70cff07337",
+  "MAT HAB_flax": "bbd20de0aa1a5f2f",
+  "MAT HAB_gold": "f842e656e5abad77",
+  "MAT HAB_graphite": "1be242f405904d4b",
+  "MAT HAB_ink": "8442479132d2c1c2",
+  "MAT HAB_iron": "004612297d6bf781",
+  "MAT HAB_lens": "59699d3a5056526b",
+  "MAT HAB_monel": "7a0d34dd30e1be5e",
+  "MAT HAB_nickel": "9ea7c94e9f0f3e44",
+  "MAT HAB_oxide": "96a674c9a3d35415",
+  "MAT HAB_patch": "fa46fa3052b969ca",
+  "MAT HAB_potting": "322ce821046c8998",
+  "MAT HAB_rim": "2c20a9ecaabea8a6",
+  "MAT HAB_scrim": "5a9d7881d522e786",
+  "MAT HAB_seal": "14f5a0c0812f639e",
+  "MAT HAB_silverfilm": "17b552de85c64c74",
+  "MAT HAB_sunlit": "189c6491e9cbb401",
+  "MAT HAB_tape": "37e8390716235f49",
+  "MAT HAB_thermal": "78e221eaddffe347",
+  "MAT HAB_tin": "33485cacc6920ba4",
+  "MAT HAB_wax": "d391dfeda05a49b5",
+  "MAT HAB_white": "0a23d2f63f1b29bd",
+  "MAT LIFE_Adhesive": "af3b2a2f27a459a3",
+  "MAT LIFE_Anodised": "a2e595e73311fb47",
+  "MAT LIFE_Baked_lid": "5507dc312282a9d3",
+  "MAT LIFE_Brass": "102bb4affa1af1cc",
+  "MAT LIFE_Cold_blanket": "bf9f27e34d646266",
+  "MAT LIFE_EMIT_Acquisition": "7e9fe7cde1e87777",
+  "MAT LIFE_EMIT_Starboard": "1ac74a0d8107cb2b",
+  "MAT LIFE_Faded_tape": "92abb3cfc18973ae",
+  "MAT LIFE_Fluoropolymer": "e23c005ab945e790",
+  "MAT LIFE_Old_oxide": "8ccc95efa1921bed",
+  "MAT LIFE_Polyimide": "9c910771e99a98ef",
+  "MAT LIFE_Replacement_ceramic": "f6bac09b81d5d635",
+  "MAT LIFE_Silver_pickoff": "daa7a817a5be72fe",
+  "MAT LIFE_Titanium": "c79efacfb5522132",
+  "MAT LIFE_Turned_return": "ac9c165af960d807",
+  "MAT LOG_Adapter": "f7edee318bfa8077",
+  "MAT LOG_Adhesive": "bc450ccf8d11760c",
+  "MAT LOG_Air in brew": "e71f6f25adaa4915",
+  "MAT LOG_Amber lip": "ad5e41ec31ce3caf",
+  "MAT LOG_Baked coffee": "02cd5914ac047e70",
+  "MAT LOG_Black tape": "6a67a21a5d67bd17",
+  "MAT LOG_Board": "b8026ddaa6eb9402",
+  "MAT LOG_Brass": "41533954d03c509e",
+  "MAT LOG_Clamp": "0f5b14b921987de5",
+  "MAT LOG_Cobalt bloom": "566eac75c90c502e",
+  "MAT LOG_Cobalt deep": "22dc09f12364c2e0",
+  "MAT LOG_Cobalt edge": "dbc4b6a54049df97",
+  "MAT LOG_Cobalt polish": "8752e6a1a8598a48",
+  "MAT LOG_Coffee": "30500a465ea33994",
+  "MAT LOG_Contact rim": "d81839172e9d861a",
+  "MAT LOG_Cord": "429bda8a67ca4724",
+  "MAT LOG_Crema": "57945158d4d6b26f",
+  "MAT LOG_Crushed return": "a88627a9ff1f1acb",
+  "MAT LOG_Cut pulp": "38ef3f46f5b375ec",
+  "MAT LOG_Darkened nickel": "f1684fe558c20f5f",
+  "MAT LOG_Drawn brew": "3b915d170be22d17",
+  "MAT LOG_Drink label": "82e6ae159d7b0eeb",
+  "MAT LOG_Drink rear ID": "5a1963ef37609c23",
+  "MAT LOG_Essence": "4210d16db43ee97d",
+  "MAT LOG_Faded cotton": "cb4d1383e1c5de3c",
+  "MAT LOG_Faded cotton underlay": "bf9199c0c814ff03",
+  "MAT LOG_Faded warp": "64167f6974716960",
+  "MAT LOG_Gasket": "e88eb5e55c7c0684",
+  "MAT LOG_Graphite": "bb04349c9f0a652b",
+  "MAT LOG_Heat weld": "9093430db2141f8d",
+  "MAT LOG_Hook nylon": "cbd5d2239de05625",
+  "MAT LOG_Ink": "5ff98721cd45e818",
+  "MAT LOG_Laminate": "2ddf3fc35fba202a",
+  "MAT LOG_Lap silver": "d55f9fc75e9c155f",
+  "MAT LOG_Leaf": "0462007f78d88a48",
+  "MAT LOG_Linen": "da6c491177a22896",
+  "MAT LOG_Loop backing": "bcfaa3ada93847e0",
+  "MAT LOG_Paper": "49a4c22e751e3a53",
+  "MAT LOG_Rubbed grip": "f44f38dc9a8044b8",
+  "MAT LOG_Satin chrome": "1e48d2c0b8633df3",
+  "MAT LOG_Seal roll": "418c550d28948d6b",
+  "MAT LOG_Selvedge": "ed7bd035d4f664a3",
+  "MAT LOG_Silicone": "ec107736baa5ab66",
+  "MAT LOG_Skive": "314c4d1aae6eee26",
+  "MAT LOG_Sky": "f6e2fefd9d24ec27",
+  "MAT LOG_Stain edge": "da5f81fcc31005c9",
+  "MAT LOG_Steel": "2d1b03fe93c940c6",
+  "MAT LOG_Tag": "b5a23c4042447fc1",
+  "MAT LOG_Thermal paper": "5dcc980521eb4515",
+  "MAT LOG_Thread": "a9e48549d92e82d0",
+  "MAT LOG_Transfer": "c9395b8ce5ce6f15",
+  "MAT LOG_Wash": "94b6f24f4a10435e",
+  "MAT LOG_Wet contact": "97dbcb60c51fa5fc",
+  "MAT MOTION_Inspection glass": "52b9ff8696a159e8",
+  "MAT MOTION_Track lens": "6e049e18dfcff748",
+  "MAT MOTION_alloy": "cde0859db51cbfcf",
+  "MAT MOTION_anodized": "25092775e1881ea4",
+  "MAT MOTION_ceramic": "f934c5522dc662e4",
+  "MAT MOTION_graphite": "c087f4cd59c5f88a",
+  "MAT PANEL_EMIT_copper": "0f3fa10710180b68",
+  "MAT PANEL_EMIT_cyan": "9f67d2d37056f5a3",
+  "MAT PANEL_EMIT_dimkey": "f96ff27f8ee5ec37",
+  "MAT PANEL_EMIT_diode": "faa61b168011f775",
+  "MAT PANEL_EMIT_diode.001": "f5c226f458abb8a7",
+  "MAT PANEL_EMIT_field": "ff55808ac84c9289",
+  "MAT PANEL_EMIT_glasskey": "26aeda916a703cd0",
+  "MAT PANEL_EMIT_hatch": "5ae3750a7cf61af5",
+  "MAT PANEL_EMIT_keyedge": "5df584dd5c03c463",
+  "MAT PANEL_EMIT_lamp": "0d9ba242e42f8170",
+  "MAT PANEL_EMIT_lcd": "8c115d9b8b8e7062",
+  "MAT PANEL_EMIT_lit_pad": "afc3af6f66894c63",
+  "MAT PANEL_EMIT_lock": "ec084bb932db1dc2",
+  "MAT PANEL_EMIT_minor": "f99dcb1be729896f",
+  "MAT PANEL_EMIT_ochre": "4d2f0330ef947e41",
+  "MAT PANEL_EMIT_oldbulb": "e5afd3cd80527fce",
+  "MAT PANEL_EMIT_peak": "a53e31b71aae96fc",
+  "MAT PANEL_EMIT_quiet": "309a045288b5786a",
+  "MAT PANEL_EMIT_ruling": "00f6337ed40832e8",
+  "MAT PANEL_EMIT_script": "b6fac0f78086c879",
+  "MAT PANEL_EMIT_silver": "3636fee7ec65713f",
+  "MAT PANEL_EMIT_smoke": "c797c7278a984b9f",
+  "MAT PANEL_EMIT_stuck": "62011904644d2994",
+  "MAT PANEL_EMIT_telemetry": "37c8a22820b82659",
+  "MAT PANEL_EMIT_trace": "6bb2f1c17d7c3b99",
+  "MAT PANEL_EMIT_value": "7493bf4db4bdbe61",
+  "MAT PANEL_EMIT_warmglow": "e403038fcd7ada44",
+  "MAT PANEL_EMIT_warmglow.001": "c0a680b3784e80bf",
+  "MAT PANEL_EMIT_watch": "44174c23da5c8607",
+  "MAT PANEL_aged": "2719fb7c166eaf38",
+  "MAT PANEL_alum": "feea3f94a589cce7",
+  "MAT PANEL_antireflex": "7067c9342b960fa3",
+  "MAT PANEL_bleached": "2ca1d7b5c12321e6",
+  "MAT PANEL_blue": "b12124f4e338cda6",
+  "MAT PANEL_brass": "2468f13752c60bc3",
+  "MAT PANEL_cap": "a7d8b449de66f4de",
+  "MAT PANEL_ceramic": "e68e843b996f35a4",
+  "MAT PANEL_charcoal": "242fc62ca23e92a6",
+  "MAT PANEL_cloth": "ae864da615d81ff8",
+  "MAT PANEL_cover": "a9007a6f09a8ca4c",
+  "MAT PANEL_graphite": "5f826da0a4025d12",
+  "MAT PANEL_grip": "2f9d87cea29761ce",
+  "MAT PANEL_guard": "0753600efce41a4c",
+  "MAT PANEL_gun": "00fdb11ad9d6b8fb",
+  "MAT PANEL_indigo": "428758063c3630c4",
+  "MAT PANEL_ink": "edc24a2050abba97",
+  "MAT PANEL_jacket": "46274b64907888b8",
+  "MAT PANEL_label": "03a0724ce90c8dd9",
+  "MAT PANEL_lint": "787dc2be5cf0a02d",
+  "MAT PANEL_nickel": "ddba853a4324e3f1",
+  "MAT PANEL_oil": "b551f4cec3177b86",
+  "MAT PANEL_pad": "d14960352bbe1e84",
+  "MAT PANEL_paper": "b383fa36559a2fdf",
+  "MAT PANEL_primed": "8cc061455427eb39",
+  "MAT PANEL_print": "cd14486fa370650e",
+  "MAT PANEL_pulp": "a04d2150749d68fd",
+  "MAT PANEL_replace": "91bc28d32d1c3b9e",
+  "MAT PANEL_rubber": "b10bbd182e8e5263",
+  "MAT PANEL_rule": "aa7b786e749f582b",
+  "MAT PANEL_seal": "ef364442f67b9660",
+  "MAT PANEL_sensor": "a1e5ef23e00daa53",
+  "MAT PANEL_stain": "66e99e5d60968bd1",
+  "MAT PANEL_tally_paint": "b1b936322635569a",
+  "MAT PANEL_tape": "9acdbec9be35c78b",
+  "MAT PANEL_thumb": "39adab763778cde2",
+  "MAT PANEL_torque": "4d4bdd210874d7e9",
+  "MAT PANEL_trim": "e100a27a5731b312",
+  "MAT PANEL_worn": "f0dd179ca619be11",
+  "MAT PANEL_zinc": "12e8bbd1cb6d730d",
+  "MAT PROBE_Abraded": "b19990efdf91b2b6",
+  "MAT PROBE_Adhesive": "4baddde89bc08f7d",
+  "MAT PROBE_Aged": "66b0e19acec7c19d",
+  "MAT PROBE_Alloy": "7e104cd8536d83d9",
+  "MAT PROBE_Alumina": "e15928560bc6cd49",
+  "MAT PROBE_Aramid": "455b0b62fa651d26",
+  "MAT PROBE_Binding": "c2972870b1134a4c",
+  "MAT PROBE_Carbon": "4e16956b53935e74",
+  "MAT PROBE_Chrome": "030277ab83e5e0e5",
+  "MAT PROBE_Cinder": "11ab593b5f386643",
+  "MAT PROBE_Contact": "f8f013c062d31859",
+  "MAT PROBE_Cool": "db592e08704f8a10",
+  "MAT PROBE_Dry film": "c4da4e1e58dc31b8",
+  "MAT PROBE_EMIT_Telemetry": "ce0185141b5fa333",
+  "MAT PROBE_Ferrule": "432162a7b2a6e85a",
+  "MAT PROBE_Foil": "f85a15c8e7682188",
+  "MAT PROBE_Fretting": "70b4e6caf387b977",
+  "MAT PROBE_Glass": "934a0d9a6c590d0d",
+  "MAT PROBE_Index": "0a7a600b9233d7fd",
+  "MAT PROBE_Ink": "b73309540c6c5b8a",
+  "MAT PROBE_Lacquer": "64ace6bf1811c561",
+  "MAT PROBE_Mica": "ac7bfec1bca35073",
+  "MAT PROBE_Oxide": "cd695ad7f68c5719",
+  "MAT PROBE_Polyimide": "4a738906e620f9a2",
+  "MAT PROBE_Porcelain": "3f0c06d9c148fc4a",
+  "MAT PROBE_Primer": "c9bd35f144cbd2b5",
+  "MAT PROBE_Seal": "20caa32fe9bc3df7",
+  "MAT PROBE_Tape print": "6c825a2089ed8f97",
+  "MAT PROBE_Titanium": "af870a9405fb1f8c",
+  "MAT RACK_EMIT_busy": "721b111ec605695c",
+  "MAT RACK_EMIT_commit": "def1a4c6d896f46b",
+  "MAT RACK_EMIT_crew": "d63e52db28a40194",
+  "MAT RACK_EMIT_paper": "e6ff2d400ae16fb9",
+  "MAT RACK_EMIT_ready": "e59d03053d7a701f",
+  "MAT RACK_EMIT_ready.001": "4951b9062fa800bb",
+  "MAT RACK_EMIT_ready.002": "bb2c1db564a260b9",
+  "MAT RACK_EMIT_ready.003": "000b8d9f19fc5305",
+  "MAT RACK_adhesive": "79991cd4f956c471",
+  "MAT RACK_binding": "cf84480b6e832886",
+  "MAT RACK_blue": "95bcdbc8927f0628",
+  "MAT RACK_blueInk": "aa8f07af152a5268",
+  "MAT RACK_bone": "60fd6376c595b099",
+  "MAT RACK_bronze": "215e03a227a3596b",
+  "MAT RACK_case": "2ac3678c0021f0cc",
+  "MAT RACK_chromium": "09dcf1c07e8777e5",
+  "MAT RACK_clay": "b380254331c9e527",
+  "MAT RACK_deck": "ca7b52fae195c8a2",
+  "MAT RACK_elastic": "3f8316012c492926",
+  "MAT RACK_fleck": "f8b022ef949c2b88",
+  "MAT RACK_gripCoat": "770e5f60f8f450d2",
+  "MAT RACK_ground": "99d7593d8be6472b",
+  "MAT RACK_gum": "c73520aaaa10a866",
+  "MAT RACK_hem": "0c0086637972a13f",
+  "MAT RACK_hook": "ca62aaf0b679989a",
+  "MAT RACK_ink": "61352727637b050b",
+  "MAT RACK_ivory": "a2f6e18e9b041ac7",
+  "MAT RACK_lacquer": "33f96dbc2204dd6b",
+  "MAT RACK_lathe": "39a7c983538befa2",
+  "MAT RACK_leash": "20b4d791bf0b771b",
+  "MAT RACK_lens": "86922ac03b46c0fa",
+  "MAT RACK_linen": "9f4972c7f07e9118",
+  "MAT RACK_nickel": "566eb463a01edc7c",
+  "MAT RACK_oxide": "7606e260dd71738c",
+  "MAT RACK_pearl": "2e68b4e010e4ce44",
+  "MAT RACK_peened": "fa4a73e329d0f7a5",
+  "MAT RACK_piping": "2db2eb0afa0bc08f",
+  "MAT RACK_reed": "4f08be41c387fa30",
+  "MAT RACK_rub": "0c06c2e5ebb90b38",
+  "MAT RACK_scrim": "a5a889cfcfd1988e",
+  "MAT RACK_seal": "58b0d84f0d10bf0b",
+  "MAT RACK_seat": "10850709e5f00370",
+  "MAT RACK_selvedge": "0942e473a462424c",
+  "MAT RACK_shroud": "2c78e4a909c4a095",
+  "MAT RACK_slate": "a10594f4ba8c7b88",
+  "MAT RACK_smoke": "ac9914f8eec8bb2f",
+  "MAT RACK_tag": "ef68b866aeb7a285",
+  "MAT RACK_tape": "cbf209ac650f44b1",
+  "MAT RACK_transfer": "852534a34e19b216",
+  "MAT RACK_trunk": "12f675c3058cd915",
+  "MAT RACK_web": "1bacdea0ce46adc1",
+  "MAT RACK_wipe": "2f7800cdc6269995",
+  "MAT REEL_EMIT_Bench": "af08841450e2ce67",
+  "MAT REEL_EMIT_Index_OK": "7a620ef9712e6255",
+  "MAT REEL_EMIT_Inspection": "c75be3cf3618cd84",
+  "MAT REEL_basalt": "638c9f63426fcb7c",
+  "MAT REEL_black": "0fa385d7e255fab7",
+  "MAT REEL_brass_tape": "e0a053ad474b26cd",
+  "MAT REEL_burnished": "11a7a909e0fc7ab4",
+  "MAT REEL_bushing": "e8046fadeb58180c",
+  "MAT REEL_cold_plate": "dd99b85f6ad15e24",
+  "MAT REEL_foil": "1cd64b1b371359a7",
+  "MAT REEL_guide": "5f767c515c297ea1",
+  "MAT REEL_invar": "7ebbfe49ec368ad2",
+  "MAT REEL_ivory": "0aa9edf0171710ea",
+  "MAT REEL_jacket": "666275707f221a28",
+  "MAT REEL_jacket_grey": "cb02c0647c4921f9",
+  "MAT REEL_kapton": "dbaf1fd28501d334",
+  "MAT REEL_nickel": "62dbbd56135f1db4",
+  "MAT REEL_old_enamel": "f936d2a7ef200b3b",
+  "MAT REEL_oxide": "bbdbf60bcc7bf6b0",
+  "MAT REEL_primer": "40a1d76006b086e7",
+  "MAT REEL_rim": "9d9b82d9093ae6ac",
+  "MAT REEL_sealant": "2126f109e9cf8a6e",
+  "MAT REEL_sleeve": "b7c4b9ac947085d0",
+  "MAT REEL_strand": "978c46d2b53768ae",
+  "MAT REEL_tin_braid": "1d3db15d16143db5",
+  "MAT REEL_tool_steel": "69691cc0166e1668",
+  "MAT REEL_weave": "4afe32d0b947e848",
+  "MAT REEL_witness": "ac2c523f756c6093",
+  "MAT RING_EMIT_furnace": "786fed167bc9603e",
+  "MAT RING_EMIT_inlet": "9f2f3a3161157f28",
+  "MAT RING_EMIT_refractory": "af9f33c777c79c73",
+  "MAT RING_aged": "df075253e9526852",
+  "MAT RING_amber": "b0420c1eab38e23a",
+  "MAT RING_baked": "df67b0a01740ce41",
+  "MAT RING_bright_alloy": "8c4d93c525f32769",
+  "MAT RING_bronze": "1ae4ed3b1f14f8b4",
+  "MAT RING_china": "67ee3ffc7e7ac8ab",
+  "MAT RING_foil": "d9da97d70470488f",
+  "MAT RING_graphite": "c4715f27ff5833bc",
+  "MAT RING_insulator": "a8dbacc1ab1c17fb",
+  "MAT RING_mica": "c625db2854fa61bc",
+  "MAT RING_nickel": "a27fb0b9e937ab37",
+  "MAT RING_packing": "c351bb390aefa22d",
+  "MAT RING_pitch": "8ab21d4286c1b77c",
+  "MAT RING_seal": "07a7ae7557dd6af0",
+  "MAT RING_silver": "d71c3ecd79e0f890",
+  "MAT RING_spare": "ee74b4e67d1d0745",
+  "MAT RING_steel": "8cba36cd614a3e9e",
+  "MAT RING_temper": "0a2ce799c2e1d77f",
+  "MAT RING_wash": "367174dc3581bf23",
+  "MAT RING_worn_land": "3d6440871af8d195",
+  "MAT RING_zircon": "8bee4f51e446c420",
+  "MAT SHIELD_Aluminised_braid": "adb28ac2821feedc",
+  "MAT SHIELD_Anodized": "7a5891b1509c8cb0",
+  "MAT SHIELD_Bondcoat": "32f2e1871415b2e1",
+  "MAT SHIELD_Carbon_carbon": "01e72477868895fe",
+  "MAT SHIELD_Carbon_felt": "77cae091465d55af",
+  "MAT SHIELD_Ceramic_sleeve": "98be6f8611d6210f",
+  "MAT SHIELD_Darkened_alloy": "09582f91caef1808",
+  "MAT SHIELD_EMIT_Service_lock": "7c355a89d4e56fc2",
+  "MAT SHIELD_EMIT_Service_read": "c937a77f7718753f",
+  "MAT SHIELD_EMIT_Spine_check": "ed645ac6185812e6",
+  "MAT SHIELD_Fired_alumina": "c53c577182ea209a",
+  "MAT SHIELD_Gap_glaze": "f36d7f26b8db64be",
+  "MAT SHIELD_MLI": "e2220bdee417af95",
+  "MAT SHIELD_MLI_weave": "c3ea2dd9b14fb44b",
+  "MAT SHIELD_Nickel": "088a23888b25d33a",
+  "MAT SHIELD_Polyimide": "7350391eab81daac",
+  "MAT SHIELD_Porcelain": "4a6e4d92dbb5d51f",
+  "MAT SHIELD_Pressfoil": "6458bd49dfedeade",
+  "MAT SHIELD_Sentinel_glass": "64f1b60d63b6ccf1",
+  "MAT SHIELD_Silica_fabric": "f80bd8cacb5ee03b",
+  "MAT SHIELD_Silver": "df773378d9caa74a",
+  "MAT SHIELD_Socket": "61a82fc145a56970",
+  "MAT SHIELD_Tempered": "780a6a5d19030b7e",
+  "MAT SHIELD_Titanium": "6ca1548b6677e169",
+  "MAT SHIELD_Untarnished": "da741f419b199e1a",
+  "MAT SPINE_anodise": "762a2a86ac1dbd64",
+  "MAT SPINE_ash": "84ae43ed17ab6af0",
+  "MAT SPINE_blue": "f596e98c2a47c3ba",
+  "MAT SPINE_burnish": "3a75a32d8292829b",
+  "MAT SPINE_carbon": "d44427e973997063",
+  "MAT SPINE_casting": "6af8dab05b3e7828",
+  "MAT SPINE_ceramic": "3965bb58070a16cb",
+  "MAT SPINE_dull": "151c34cb73d90835",
+  "MAT SPINE_flax": "a154f9a0efcbc686",
+  "MAT SPINE_foil": "06deaff681203403",
+  "MAT SPINE_glazed": "49cf3b97ba48270a",
+  "MAT SPINE_gold": "32b12259d6620ca9",
+  "MAT SPINE_graphite": "678a49abe2a240e5",
+  "MAT SPINE_hose": "f1ac7c960d9cf2b8",
+  "MAT SPINE_keel": "8084c7edb77156ae",
+  "MAT SPINE_linen": "254ec1d16dd86e28",
+  "MAT SPINE_new": "4bfc052d9e49e30b",
+  "MAT SPINE_nickel": "3681e53f3d8df81a",
+  "MAT SPINE_old": "3bd7f0da7817daa7",
+  "MAT SPINE_quartz": "416e0462fdf885d9",
+  "MAT SPINE_sateen": "85f1c7dcaeb35c7d",
+  "MAT SPINE_silicon": "d5a290febf680a48",
+  "MAT SPINE_silvercloth": "61de617d5d03ba78",
+  "MAT SPINE_spare": "ee48cc5813a585cd",
+  "MAT SPINE_stainless": "ea54f324d63bed7f",
+  "MAT SPINE_tourniquet": "dba56e4d97d470f9",
+  "MAT SPINE_warm": "9a298197a127e23e",
+  "MAT SPINE_webbing": "073a844524ca93bb",
+  "MAT TANKS_Amber": "456bff8e416d37f3",
+  "MAT TANKS_BiMetal": "e98d7cb74f34b3f5",
+  "MAT TANKS_Braid": "ec3de2a0735cd57e",
+  "MAT TANKS_Brushed": "369f8903e66b9882",
+  "MAT TANKS_Brushed_Cool": "bcb6cf1c44e14e36",
+  "MAT TANKS_Brushed_Recast": "abb03c90b6a351e6",
+  "MAT TANKS_Carbide": "ea039f90c3294638",
+  "MAT TANKS_Clamp": "51ad05ef7dbeb1f5",
+  "MAT TANKS_Enamel": "c92590b1cda8d48e",
+  "MAT TANKS_Faded": "373abf56bcc3e4c7",
+  "MAT TANKS_Filament": "8b9646d7e3e4debd",
+  "MAT TANKS_Frame": "33abd5d544eb6f9b",
+  "MAT TANKS_Fuel": "8f2bbc5f2525562e",
+  "MAT TANKS_Lapped": "733eb18a724504ca",
+  "MAT TANKS_Loom": "0e11fb419198c8f9",
+  "MAT TANKS_MLI": "01716862d9c86019",
+  "MAT TANKS_Mount": "6b88c78d9a22076d",
+  "MAT TANKS_Overwrap": "39e47902cc3fb950",
+  "MAT TANKS_Ox": "017bd047a99b9d71",
+  "MAT TANKS_Oxide": "7a13a19b5777799b",
+  "MAT TANKS_Recast": "d259f887ee26d331",
+  "MAT TANKS_Rework": "61025f5fc061a5a6",
+  "MAT TANKS_Rolled": "f064da5de1e2afd0",
+  "MAT TANKS_Satin": "781052f98cb77d8b",
+  "MAT TANKS_Scuff": "1979f4989f1ca5fc",
+  "MAT TANKS_Seal": "89a27645044dd176",
+  "MAT TANKS_Swaged": "89092d4577971695",
+  "MAT TANKS_Ti": "bd82aa6583a9a349",
+  "MAT TANKS_Wire": "36c276a4796b67d3",
+  "WORLD BH_WORLD": "90ba3df99a6dc50e"
+ },
+ "node_trees": {
+  "count": 483,
+  "digest": "f5429877f3df7bd3",
+  "nodes": 8078
+ },
+ "object_names": "a8d50a5db40eb6c0",
+ "objects": {
+  "by_type": {
+   "CAMERA": 5,
+   "EMPTY": 22,
+   "FONT": 148,
+   "LIGHT": 16,
+   "MESH": 974
+  },
+  "count": 1165,
+  "digest": "ffe7946ed15493fb"
+ },
+ "scene": {
+  "camera": "CAM_S1",
+  "cycles": {
+   "adaptive_min_samples": 16,
+   "adaptive_threshold": 0.032,
+   "ao_bounces": 1,
+   "ao_bounces_render": 1,
+   "auto_scrambling_distance": false,
+   "bake_type": "COMBINED",
+   "blur_glossy": 1.0,
+   "camera_cull_margin": 0.1,
+   "caustics_reflective": false,
+   "caustics_refractive": false,
+   "debug_bvh_layout": "EMBREE",
+   "debug_bvh_time_steps": 0,
+   "debug_bvh_type": "DYNAMIC_BVH",
+   "debug_use_compact_bvh": false,
+   "debug_use_cpu_avx2": true,
+   "debug_use_cpu_sse42": true,
+   "debug_use_cuda_adaptive_compile": false,
+   "debug_use_hair_bvh": true,
+   "debug_use_hip_adaptive_compile": false,
+   "debug_use_metal_adaptive_compile": false,
+   "debug_use_optix_debug": false,
+   "debug_use_spatial_splits": false,
+   "denoiser": "OPENIMAGEDENOISE",
+   "denoising_input_passes": "RGB_ALBEDO_NORMAL",
+   "denoising_prefilter": "ACCURATE",
+   "denoising_quality": "HIGH",
+   "denoising_use_gpu": true,
+   "device": "GPU",
+   "dicing_rate": 1.0,
+   "diffuse_bounces": 2,
+   "direct_light_sampling_type": "MULTIPLE_IMPORTANCE_SAMPLING",
+   "distance_cull_margin": 50.0,
+   "fast_gi_method": "REPLACE",
+   "feature_set": "SUPPORTED",
+   "film_exposure": 1.0,
+   "film_transparent_glass": false,
+   "film_transparent_roughness": 0.1,
+   "filter_width": 1.1,
+   "glossy_bounces": 4,
+   "guiding_directional_sampling_type": "RIS",
+   "guiding_distribution_type": "PARALLAX_AWARE_VMM",
+   "guiding_roughness_threshold": 0.05,
+   "guiding_training_samples": 128,
+   "light_sampling_threshold": 0.01,
+   "max_bounces": 8,
+   "max_subdivisions": 12,
+   "min_light_bounces": 0,
+   "min_transparent_bounces": 0,
+   "name": "",
+   "offscreen_dicing_scale": 4.0,
+   "pixel_filter_type": "BLACKMAN_HARRIS",
+   "preview_adaptive_min_samples": 0,
+   "preview_adaptive_threshold": 0.1,
+   "preview_denoiser": "AUTO",
+   "preview_denoising_input_passes": "RGB_ALBEDO",
+   "preview_denoising_prefilter": "FAST",
+   "preview_denoising_quality": "BALANCED",
+   "preview_denoising_start_sample": 1,
+   "preview_denoising_use_gpu": true,
+   "preview_dicing_rate": 8.0,
+   "preview_pause": false,
+   "preview_samples": 1024,
+   "preview_scrambling_distance": false,
+   "rolling_shutter_duration": 0.1,
+   "rolling_shutter_type": "NONE",
+   "sample_clamp_direct": 390.0,
+   "sample_clamp_indirect": 14.0,
+   "sample_offset": 0,
+   "sample_subset_length": 2048,
+   "samples": 2048,
+   "sampling_pattern": "AUTOMATIC",
+   "scrambling_distance": 1.0,
+   "seed": 0,
+   "shading_system": false,
+   "surface_guiding_probability": 0.5,
+   "texture_limit": "OFF",
+   "texture_limit_render": "OFF",
+   "tile_size": 2048,
+   "time_limit": 70.679,
+   "transmission_bounces": 8,
+   "transparent_max_bounces": 16,
+   "use_adaptive_sampling": true,
+   "use_animated_seed": false,
+   "use_auto_tile": false,
+   "use_camera_cull": false,
+   "use_denoising": true,
+   "use_deterministic_guiding": true,
+   "use_distance_cull": false,
+   "use_fast_gi": false,
+   "use_guiding": false,
+   "use_guiding_direct_light": true,
+   "use_guiding_mis_weights": true,
+   "use_layer_samples": "USE",
+   "use_light_tree": true,
+   "use_preview_adaptive_sampling": true,
+   "use_preview_denoising": false,
+   "use_sample_subset": false,
+   "use_surface_guiding": true,
+   "use_volume_guiding": true,
+   "volume_bounces": 0,
+   "volume_guiding_probability": 0.5,
+   "volume_max_steps": 1024,
+   "volume_preview_step_rate": 1.0,
+   "volume_step_rate": 1.0
+  },
+  "display": {
+   "display_device": "sRGB"
+  },
+  "frames": [
+   1,
+   216
+  ],
+  "image": {
+   "cineon_black": 0,
+   "cineon_gamma": 0.0,
+   "cineon_white": 0,
+   "color_depth": "8",
+   "color_management": "FOLLOW_SCENE",
+   "color_mode": "RGB",
+   "compression": 15,
+   "exr_codec": "ZIP",
+   "file_format": "PNG",
+   "has_linear_colorspace": false,
+   "jpeg2k_codec": "JP2",
+   "quality": 90,
+   "tiff_codec": "DEFLATE",
+   "use_cineon_log": false,
+   "use_jpeg2k_cinema_48": false,
+   "use_jpeg2k_cinema_preset": false,
+   "use_jpeg2k_ycc": false,
+   "use_preview": false,
+   "views_format": "INDIVIDUAL"
+  },
+  "objects": 1165,
+  "render": {
+   "bake_bias": 0.001,
+   "bake_margin": 16,
+   "bake_margin_type": "ADJACENT_FACES",
+   "bake_samples": 256,
+   "bake_type": "NORMALS",
+   "bake_user_scale": 0.0,
+   "border_max_x": 1.0,
+   "border_max_y": 1.0,
+   "border_min_x": 0.0,
+   "border_min_y": 0.0,
+   "compositor_denoise_device": "AUTO",
+   "compositor_denoise_final_quality": "HIGH",
+   "compositor_denoise_preview_quality": "BALANCED",
+   "compositor_device": "CPU",
+   "compositor_precision": "AUTO",
+   "dither_intensity": 1.0,
+   "engine": "CYCLES",
+   "file_extension": ".png",
+   "film_transparent": false,
+   "filter_size": 1.5,
+   "fps": 24,
+   "fps_base": 1.0,
+   "frame_map_new": 100,
+   "frame_map_old": 100,
+   "hair_subdiv": 0,
+   "hair_type": "STRAND",
+   "has_multiple_engines": true,
+   "is_movie_format": false,
+   "line_thickness": 1.0,
+   "line_thickness_mode": "ABSOLUTE",
+   "metadata_input": "SCENE",
+   "motion_blur_position": "CENTER",
+   "motion_blur_shutter": 0.29,
+   "pixel_aspect_x": 1.0,
+   "pixel_aspect_y": 1.0,
+   "ppm_base": 0.0254,
+   "ppm_factor": 72.0,
+   "preview_pixel_size": "AUTO",
+   "resolution_percentage": 100,
+   "resolution_x": 3840,
+   "resolution_y": 2160,
+   "sequencer_gl_preview": "SOLID",
+   "simplify_child_particles": 1.0,
+   "simplify_child_particles_render": 1.0,
+   "simplify_gpencil": false,
+   "simplify_gpencil_antialiasing": true,
+   "simplify_gpencil_modifier": true,
+   "simplify_gpencil_onplay": false,
+   "simplify_gpencil_shader_fx": true,
+   "simplify_gpencil_tint": true,
+   "simplify_gpencil_view_fill": true,
+   "simplify_subdivision": 6,
+   "simplify_subdivision_render": 6,
+   "simplify_volumes": 1.0,
+   "stamp_background": [
+    0.0,
+    0.0,
+    0.0,
+    0.25
+   ],
+   "stamp_font_size": 12,
+   "stamp_foreground": [
+    0.8,
+    0.8,
+    0.8,
+    1.0
+   ],
+   "stamp_note_text": "",
+   "threads": 6,
+   "threads_mode": "FIXED",
+   "use_bake_clear": true,
+   "use_bake_lores_mesh": false,
+   "use_bake_multires": false,
+   "use_bake_selected_to_active": false,
+   "use_bake_user_scale": false,
+   "use_border": false,
+   "use_compositing": true,
+   "use_crop_to_border": false,
+   "use_file_extension": true,
+   "use_freestyle": false,
+   "use_high_quality_normals": false,
+   "use_lock_interface": false,
+   "use_motion_blur": true,
+   "use_multiview": false,
+   "use_overwrite": true,
+   "use_persistent_data": true,
+   "use_placeholder": false,
+   "use_render_cache": false,
+   "use_sequencer": true,
+   "use_sequencer_override_scene_strip": false,
+   "use_simplify": false,
+   "use_simplify_normals": false,
+   "use_single_layer": false,
+   "use_spherical_stereo": true,
+   "use_stamp": false,
+   "use_stamp_camera": true,
+   "use_stamp_date": true,
+   "use_stamp_filename": true,
+   "use_stamp_frame": true,
+   "use_stamp_frame_range": false,
+   "use_stamp_hostname": false,
+   "use_stamp_labels": true,
+   "use_stamp_lens": false,
+   "use_stamp_marker": false,
+   "use_stamp_memory": false,
+   "use_stamp_note": false,
+   "use_stamp_render_time": true,
+   "use_stamp_scene": true,
+   "use_stamp_sequencer_strip": false,
+   "use_stamp_time": true,
+   "views_format": "STEREO_3D"
+  },
+  "view": {
+   "exposure": 0.23,
+   "gamma": 1.0,
+   "look": "AgX - Medium High Contrast",
+   "use_curve_mapping": false,
+   "use_hdr_view": false,
+   "use_white_balance": false,
+   "view_transform": "AgX",
+   "white_balance_temperature": 6500.0,
+   "white_balance_tint": 10.0,
+   "white_balance_whitepoint": [
+    0.99914,
+    1.00037,
+    0.998818
+   ]
+  }
+ }
+}

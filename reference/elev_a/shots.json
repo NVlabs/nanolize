@@ -1,0 +1,43 @@
+{
+  "S1": {
+    "source": "S1fix",
+    "frames": 88,
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "wide"
+    }
+  },
+  "S2": {
+    "source": "S2fix",
+    "frames": 68,
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "medium"
+    }
+  },
+  "S3": {
+    "source": "S3fix",
+    "frames": 88,
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "close"
+    }
+  },
+  "S4": {
+    "source": "S4fix",
+    "frames": 140,
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "dof_stops": 1.0,
+      "size": "wide"
+    }
+  }
+}

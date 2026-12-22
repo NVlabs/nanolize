@@ -1,0 +1,34 @@
+{
+  "frames": 360,
+  "fades": true,
+  "aac_kbps": 192,
+  "clips": [
+    {
+      "scene": "show_watchmaker",
+      "shot": "S1",
+      "start": 1,
+      "offset": 0,
+      "from": 1,
+      "to": 120,
+      "frames": 120
+    },
+    {
+      "scene": "show_watchmaker",
+      "shot": "S2",
+      "start": 121,
+      "offset": 120,
+      "from": 1,
+      "to": 120,
+      "frames": 120
+    },
+    {
+      "scene": "show_watchmaker",
+      "shot": "S3",
+      "start": 241,
+      "offset": 240,
+      "from": 1,
+      "to": 120,
+      "frames": 120
+    }
+  ]
+}

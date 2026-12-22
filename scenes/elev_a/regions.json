@@ -1,0 +1,226 @@
+[
+ {
+  "id": "SEA",
+  "title": "Two seas at the wall",
+  "box": [
+   [
+    -50000,
+    -50000,
+    -200
+   ],
+   [
+    50000,
+    50000,
+    3
+   ]
+  ]
+ },
+ {
+  "id": "RING",
+  "title": "Perforated shelter and open links",
+  "box": [
+   [
+    -600,
+    -600,
+    -22
+   ],
+   [
+    600,
+    600,
+    25
+   ]
+  ]
+ },
+ {
+  "id": "PLANT",
+  "title": "Shift change on the arcs",
+  "box": [
+   [
+    -525,
+    -525,
+    10
+   ],
+   [
+    525,
+    525,
+    61
+   ]
+  ]
+ },
+ {
+  "id": "PAD",
+  "title": "Green islands and the wind",
+  "box": [
+   [
+    -435,
+    -375,
+    10
+   ],
+   [
+    565,
+    125,
+    36
+   ]
+  ]
+ },
+ {
+  "id": "PORT",
+  "title": "Ballast, wet west quay and cargo cranes",
+  "box": [
+   [
+    -119,
+    -65,
+    -24
+   ],
+   [
+    100,
+    65,
+    60
+   ]
+  ]
+ },
+ {
+  "id": "FLEET",
+  "title": "Night delivery and stern tug",
+  "box": [
+   [
+    -198,
+    -88,
+    -7
+   ],
+   [
+    -99,
+    56,
+    31
+   ]
+  ]
+ },
+ {
+  "id": "HALL",
+  "title": "Ribbed shed and the brass latitude",
+  "box": [
+   [
+    -30,
+    -24,
+    5.4
+   ],
+   [
+    30,
+    24,
+    34
+   ]
+  ]
+ },
+ {
+  "id": "DESK",
+  "title": "The night dispatcher",
+  "box": [
+   [
+    7.7,
+    -2.94,
+    6
+   ],
+   [
+    14.3,
+    2.2,
+    11.2
+   ]
+  ]
+ },
+ {
+  "id": "LINE",
+  "title": "The four bands and trim well",
+  "box": [
+   [
+    -5,
+    -4.5,
+    -18
+   ],
+   [
+    5,
+    4.5,
+    29990
+   ]
+  ]
+ },
+ {
+  "id": "CAR",
+  "title": "Sealed freight 07",
+  "box": [
+   [
+    -4,
+    -3.5,
+    6.5
+   ],
+   [
+    4,
+    3.5,
+    307
+   ]
+  ]
+ },
+ {
+  "id": "CRADLE",
+  "title": "Last ledge, catches and proof",
+  "box": [
+   [
+    -8.25,
+    -5.05,
+    6
+   ],
+   [
+    7.6,
+    3.6,
+    18.2
+   ]
+  ]
+ },
+ {
+  "id": "TOWER",
+  "title": "The fork in first light",
+  "box": [
+   [
+    -42,
+    -12,
+    6
+   ],
+   [
+    42,
+    12,
+    203
+   ]
+  ]
+ },
+ {
+  "id": "GALLERY",
+  "title": "The hand at the edge",
+  "box": [
+   [
+    -12.6,
+    -14,
+    175.3
+   ],
+   [
+    12.6,
+    -10.45,
+    178.3
+   ]
+  ]
+ },
+ {
+  "id": "LIFE",
+  "title": "Birds, spray and the permit",
+  "box": [
+   [
+    -805,
+    -615,
+    -1
+   ],
+   [
+    605,
+    605,
+    287
+   ]
+  ]
+ }
+]

@@ -1,0 +1,669 @@
+{
+  "items": [
+    {
+      "id": "acg_fingerprints009",
+      "kind": "pbr",
+      "group": "imperfection",
+      "size_m": 0.15,
+      "files": {
+        "opacity": "pbr/acg_fingerprints009/opacity.jpg"
+      },
+      "source": "https://ambientcg.com/a/Fingerprints009"
+    },
+    {
+      "id": "acg_metal007",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_metal007/color.jpg",
+        "disp": "pbr/acg_metal007/disp.jpg",
+        "metal": "pbr/acg_metal007/metal.jpg",
+        "rough": "pbr/acg_metal007/rough.jpg"
+      },
+      "source": "https://ambientcg.com/a/Metal007"
+    },
+    {
+      "id": "acg_metal009",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal009/rough.jpg"
+      },
+      "source": "https://ambientcg.com/a/Metal009"
+    },
+    {
+      "id": "acg_metal011",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal011/rough.jpg"
+      },
+      "source": "https://ambientcg.com/a/Metal011"
+    },
+    {
+      "id": "acg_paintedmetal004",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_paintedmetal004/color.jpg",
+        "metal": "pbr/acg_paintedmetal004/metal.jpg",
+        "opacity": "pbr/acg_paintedmetal004/opacity.jpg",
+        "rough": "pbr/acg_paintedmetal004/rough.jpg"
+      },
+      "source": "https://ambientcg.com/a/PaintedMetal004"
+    },
+    {
+      "id": "acg_paintedplaster017",
+      "kind": "pbr",
+      "group": "plaster",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_paintedplaster017/color.jpg",
+        "disp": "pbr/acg_paintedplaster017/disp.jpg",
+        "rough": "pbr/acg_paintedplaster017/rough.jpg"
+      },
+      "source": "https://ambientcg.com/a/PaintedPlaster017"
+    },
+    {
+      "id": "acg_rust009",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_rust009/color.jpg",
+        "disp": "pbr/acg_rust009/disp.jpg"
+      },
+      "source": "https://ambientcg.com/a/Rust009"
+    },
+    {
+      "id": "acg_surfaceimperfections003",
+      "kind": "pbr",
+      "group": "imperfection",
+      "size_m": null,
+      "files": {
+        "opacity": "pbr/acg_surfaceimperfections003/opacity.jpg"
+      },
+      "source": "https://ambientcg.com/a/SurfaceImperfections003"
+    },
+    {
+      "id": "belfast_sunset_puresky",
+      "kind": "hdri",
+      "group": "sky golden hour",
+      "files": {
+        "hdri": "hdri/belfast_sunset_puresky.exr"
+      },
+      "source": "https://polyhaven.com/a/belfast_sunset_puresky"
+    },
+    {
+      "id": "blue_metal_plate",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": 2.5,
+      "files": {
+        "color": "pbr/blue_metal_plate/color.jpg",
+        "rough": "pbr/blue_metal_plate/rough.jpg",
+        "disp": "pbr/blue_metal_plate/disp.png",
+        "ao": "pbr/blue_metal_plate/ao.jpg"
+      },
+      "source": "https://polyhaven.com/a/blue_metal_plate"
+    },
+    {
+      "id": "concrete_floor_worn_001",
+      "kind": "pbr",
+      "group": "concrete",
+      "size_m": 3.0,
+      "files": {
+        "color": "pbr/concrete_floor_worn_001/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/concrete_floor_worn_001"
+    },
+    {
+      "id": "cotton_jersey",
+      "kind": "pbr",
+      "group": "fabric",
+      "size_m": 0.264,
+      "files": {
+        "color": "pbr/cotton_jersey/color.jpg",
+        "disp": "pbr/cotton_jersey/disp.png"
+      },
+      "source": "https://polyhaven.com/a/cotton_jersey"
+    },
+    {
+      "id": "dirty_carpet",
+      "kind": "pbr",
+      "group": "fabric",
+      "size_m": 0.6,
+      "files": {
+        "color": "pbr/dirty_carpet/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/dirty_carpet"
+    },
+    {
+      "id": "earth_clouds_8k",
+      "kind": "space",
+      "group": "earth",
+      "files": {
+        "mask": "space/earth_clouds_8k.jpg"
+      },
+      "source": "https://web.archive.org/web/2016id_/http://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_8192.tif"
+    },
+    {
+      "id": "earth_night_8k",
+      "kind": "space",
+      "group": "earth",
+      "files": {
+        "color": "space/earth_night_8k.jpg"
+      },
+      "source": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg"
+    },
+    {
+      "id": "earth_topo_8k",
+      "kind": "space",
+      "group": "earth",
+      "files": {
+        "height": "space/earth_topo_8k.png"
+      },
+      "source": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/topography/gebco_08_rev_elev_21600x10800.tif"
+    },
+    {
+      "id": "earth_water_8k",
+      "kind": "space",
+      "group": "earth",
+      "files": {
+        "mask": "space/earth_water_8k.png"
+      },
+      "source": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bathymetry/gebco_08_rev_bath_21600x10800.jpg"
+    },
+    {
+      "id": "green_metal_rust",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": 1.0,
+      "files": {
+        "color": "pbr/green_metal_rust/color.jpg",
+        "rough": "pbr/green_metal_rust/rough.jpg",
+        "disp": "pbr/green_metal_rust/disp.png",
+        "ao": "pbr/green_metal_rust/ao.jpg"
+      },
+      "source": "https://polyhaven.com/a/green_metal_rust"
+    },
+    {
+      "id": "grey_plaster_02",
+      "kind": "pbr",
+      "group": "plaster",
+      "size_m": 1.0,
+      "files": {
+        "color": "pbr/grey_plaster_02/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/grey_plaster_02"
+    },
+    {
+      "id": "kloofendal_48d_partly_cloudy_puresky",
+      "kind": "hdri",
+      "group": "sky clear day",
+      "files": {
+        "hdri": "hdri/kloofendal_48d_partly_cloudy_puresky.exr"
+      },
+      "source": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky"
+    },
+    {
+      "id": "old_wood_floor",
+      "kind": "pbr",
+      "group": "wood",
+      "size_m": 3.0,
+      "files": {
+        "color": "pbr/old_wood_floor/color.jpg",
+        "rough": "pbr/old_wood_floor/rough.jpg",
+        "disp": "pbr/old_wood_floor/disp.png",
+        "ao": "pbr/old_wood_floor/ao.jpg"
+      },
+      "source": "https://polyhaven.com/a/old_wood_floor"
+    },
+    {
+      "id": "painted_concrete",
+      "kind": "pbr",
+      "group": "concrete",
+      "size_m": 2.0,
+      "files": {
+        "color": "pbr/painted_concrete/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/painted_concrete"
+    },
+    {
+      "id": "rusty_metal_02",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": 1.0,
+      "files": {
+        "color": "pbr/rusty_metal_02/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/rusty_metal_02"
+    },
+    {
+      "id": "stars_8k",
+      "kind": "space",
+      "group": "sky",
+      "files": {
+        "hdri": "space/stars_8k.exr"
+      },
+      "source": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr"
+    },
+    {
+      "id": "wood_table_worn",
+      "kind": "pbr",
+      "group": "wood",
+      "size_m": 0.55,
+      "files": {
+        "color": "pbr/wood_table_worn/color.jpg",
+        "rough": "pbr/wood_table_worn/rough.jpg",
+        "disp": "pbr/wood_table_worn/disp.png",
+        "ao": "pbr/wood_table_worn/ao.jpg"
+      },
+      "source": "https://polyhaven.com/a/wood_table_worn"
+    }
+  ],
+  "files": {
+    "hdri/belfast_sunset_puresky.exr": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 73122844,
+      "sha256": "b1eea7baa4fdacfdde618beb250e7193f5e057e304a8e0d005f5d7201a9bf04f",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/4k/belfast_sunset_puresky_4k.exr"
+    },
+    "hdri/kloofendal_48d_partly_cloudy_puresky.exr": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 75640460,
+      "sha256": "c63773fc7392f0fcac48edc48e1fd72afd79b1e1033c9618c7b0dc3f19313a16",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/4k/kloofendal_48d_partly_cloudy_puresky_4k.exr"
+    },
+    "pbr/acg_fingerprints009/opacity.jpg": {
+      "scenes": [
+        "booth",
+        "elev_b"
+      ],
+      "size": 2259606,
+      "sha256": "9f86a96071e96795b41e855e6ee488fb90345780070f11bf02ef4ee686d97481",
+      "url": "https://ambientcg.com/get?file=Fingerprints009_2K-JPG.zip",
+      "member": "Fingerprints009_2K-JPG_Opacity.jpg"
+    },
+    "pbr/acg_metal007/color.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 5561958,
+      "sha256": "fee001da2d64801f0edc2a09b3ab6a7753bf28eb4aa28c40f06d81a51174fa59",
+      "url": "https://ambientcg.com/get?file=Metal007_2K-JPG.zip",
+      "member": "Metal007_2K-JPG_Color.jpg"
+    },
+    "pbr/acg_metal007/disp.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 943560,
+      "sha256": "0a6e3778b09bea679be8047411b8939fe195dccb957e7e2e624ed92191a692ae",
+      "url": "https://ambientcg.com/get?file=Metal007_2K-JPG.zip",
+      "member": "Metal007_2K-JPG_Displacement.jpg"
+    },
+    "pbr/acg_metal007/metal.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 177812,
+      "sha256": "1019afa4745e66910608d814458820fc5845c5918cad86b8039cff565575c9b8",
+      "url": "https://ambientcg.com/get?file=Metal007_2K-JPG.zip",
+      "member": "Metal007_2K-JPG_Metalness.jpg"
+    },
+    "pbr/acg_metal007/rough.jpg": {
+      "scenes": [
+        "elev_a",
+        "elev_b"
+      ],
+      "size": 2018253,
+      "sha256": "9cbd27a1e988d16e85a0c230c800500f458e4c2f0c667880fbae5cd0c433f64d",
+      "url": "https://ambientcg.com/get?file=Metal007_2K-JPG.zip",
+      "member": "Metal007_2K-JPG_Roughness.jpg"
+    },
+    "pbr/acg_metal009/rough.jpg": {
+      "scenes": [
+        "elev_b"
+      ],
+      "size": 1891607,
+      "sha256": "e802f013b93cb1bd4b55cd91f02a1863233475a7f8bd0e6755cfaa447a729674",
+      "url": "https://ambientcg.com/get?file=Metal009_2K-JPG.zip",
+      "member": "Metal009_2K-JPG_Roughness.jpg"
+    },
+    "pbr/acg_metal011/rough.jpg": {
+      "scenes": [
+        "elev_b"
+      ],
+      "size": 1660194,
+      "sha256": "0e5d6fc143f7b7bc9d9304907fa437409e6d4609e25808d6869180010e4b4082",
+      "url": "https://ambientcg.com/get?file=Metal011_2K-JPG.zip",
+      "member": "Metal011_2K-JPG_Roughness.jpg"
+    },
+    "pbr/acg_paintedmetal004/color.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 5074587,
+      "sha256": "8baf917d2c12f96615543638ed69f44fbfded2c365bcacc2e6f9cfa764de97ce",
+      "url": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+      "member": "PaintedMetal004_2K-JPG_Color.jpg"
+    },
+    "pbr/acg_paintedmetal004/metal.jpg": {
+      "scenes": [
+        "booth",
+        "elev_a"
+      ],
+      "size": 1309330,
+      "sha256": "e64dfb24a9da15dac4d1b52b1f20eec7e659d56a1a1957e92656c7e27a511945",
+      "url": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+      "member": "PaintedMetal004_2K-JPG_Metalness.jpg"
+    },
+    "pbr/acg_paintedmetal004/opacity.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 2071603,
+      "sha256": "55484f5b14e925eea41034ab6b02f6ce192e6044b7befdd6fcc7e6c6e938d206",
+      "url": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+      "member": "PaintedMetal004_2K-JPG_Opacity.jpg"
+    },
+    "pbr/acg_paintedmetal004/rough.jpg": {
+      "scenes": [
+        "booth",
+        "elev_b"
+      ],
+      "size": 1977554,
+      "sha256": "4c02c7319692ca8910e2000bea35f06692d3f6dc931d31faac138ad7d0304fa1",
+      "url": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+      "member": "PaintedMetal004_2K-JPG_Roughness.jpg"
+    },
+    "pbr/acg_paintedplaster017/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 1685200,
+      "sha256": "1690e0a8839a1db6ac7e339929ddfad885b5c34145ea206f2aa03d7669f73f44",
+      "url": "https://ambientcg.com/get?file=PaintedPlaster017_2K-JPG.zip",
+      "member": "PaintedPlaster017_2K-JPG_Color.jpg"
+    },
+    "pbr/acg_paintedplaster017/disp.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 1423010,
+      "sha256": "014fe73a9bda4d3814e3787e0f4a4f79dd3fa67efe7a59a241d9c5ead557db1c",
+      "url": "https://ambientcg.com/get?file=PaintedPlaster017_2K-JPG.zip",
+      "member": "PaintedPlaster017_2K-JPG_Displacement.jpg"
+    },
+    "pbr/acg_paintedplaster017/rough.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 972599,
+      "sha256": "c22b06fa7c7ad48fd1218575899627a68d0340af1133330881bc04587689179e",
+      "url": "https://ambientcg.com/get?file=PaintedPlaster017_2K-JPG.zip",
+      "member": "PaintedPlaster017_2K-JPG_Roughness.jpg"
+    },
+    "pbr/acg_rust009/color.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 5524161,
+      "sha256": "14e0f24ce79a0e70906b5a9cbd5622050221911aa3a3393c1851ded6b9899667",
+      "url": "https://ambientcg.com/get?file=Rust009_2K-JPG.zip",
+      "member": "Rust009_2K-JPG_Color.jpg"
+    },
+    "pbr/acg_rust009/disp.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 2383163,
+      "sha256": "a10b35b526b4f27529c47e046d627814c5f4a9a6f3e8dc6763263ec60cc17071",
+      "url": "https://ambientcg.com/get?file=Rust009_2K-JPG.zip",
+      "member": "Rust009_2K-JPG_Displacement.jpg"
+    },
+    "pbr/acg_surfaceimperfections003/opacity.jpg": {
+      "scenes": [
+        "booth",
+        "elev_a"
+      ],
+      "size": 2096618,
+      "sha256": "981c51835ee79b761cc940faaa380e99a8b48e22c087ce6f87463ad959a3c313",
+      "url": "https://ambientcg.com/get?file=SurfaceImperfections003_2K-JPG.zip",
+      "member": "SurfaceImperfections003_2K-JPG_Color.jpg"
+    },
+    "pbr/blue_metal_plate/ao.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 101861,
+      "sha256": "6e58210d25dadef4b6617a9b03f27a89e5a6013da71ebfc8651afba520e54183",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_metal_plate/blue_metal_plate_ao_2k.jpg"
+    },
+    "pbr/blue_metal_plate/color.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 1518621,
+      "sha256": "82855f6297ad07ea7ea4d1c501e6b56ed4c9c758653ca126bda9fd0ebba63c59",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_metal_plate/blue_metal_plate_diff_2k.jpg"
+    },
+    "pbr/blue_metal_plate/disp.png": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 1605667,
+      "sha256": "877db38ce2a089e2201afa92e08709bcb57abf464d2320525cd3e2d3974c22e1",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/blue_metal_plate/blue_metal_plate_disp_2k.png"
+    },
+    "pbr/blue_metal_plate/rough.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 1588770,
+      "sha256": "dd1726d8217fe4f6c3947cb20700d51774a0773e9abaeb4120769c8f6fce1d69",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/blue_metal_plate/blue_metal_plate_rough_2k.jpg"
+    },
+    "pbr/concrete_floor_worn_001/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 482906,
+      "sha256": "e29b45cdcd6d02fae3c087c456196ffa750779a9b62e7071aa3831dc322a0cc4",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg"
+    },
+    "pbr/cotton_jersey/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3009673,
+      "sha256": "ddaedb1e9d7d903eac532f7f8722fbb397a9efb0da82801b97002bada416d2d0",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cotton_jersey/cotton_jersey_diff_2k.jpg"
+    },
+    "pbr/cotton_jersey/disp.png": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 7856739,
+      "sha256": "817cca5cda0ad26dd7b17c1e204d05ec6486b50bcaac0a11d954b0c19977957b",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/cotton_jersey/cotton_jersey_disp_2k.png"
+    },
+    "pbr/dirty_carpet/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3818108,
+      "sha256": "6337d3ef1a11ca8bea2d31b86da15a65f10ae92c7f3345fae62924bae194f6c0",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirty_carpet/dirty_carpet_diff_2k.jpg"
+    },
+    "pbr/green_metal_rust/ao.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 1488796,
+      "sha256": "3d33ff3a82c9b52080b0ee8667b019f388f2f14d7ecc3d06f4826d1a62103378",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_ao_2k.jpg"
+    },
+    "pbr/green_metal_rust/color.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 787402,
+      "sha256": "727515554ffb6410be82d3625a2837fe46612cb186ec391f77c50bd52c4d7ab2",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_diff_2k.jpg"
+    },
+    "pbr/green_metal_rust/disp.png": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 8077302,
+      "sha256": "13d587a117400fe87d778d6c3e952d3948817ae8293202a47f9024dc5ffaa74b",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/green_metal_rust/green_metal_rust_disp_2k.png"
+    },
+    "pbr/green_metal_rust/rough.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 690649,
+      "sha256": "0a691b35df773ab86dbbc86b787f8efaa81497780820abec0832b1e7aac309a6",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/green_metal_rust/green_metal_rust_rough_2k.jpg"
+    },
+    "pbr/grey_plaster_02/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3305310,
+      "sha256": "2094a17962b352299d8e6b01848acf2496deed0c283f96fdb373128334356d8e",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_diff_2k.jpg"
+    },
+    "pbr/old_wood_floor/ao.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 1898108,
+      "sha256": "349745444c77a021b536469baf883473ca4af4aac8e815389344aef724643e14",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wood_floor/old_wood_floor_ao_2k.jpg"
+    },
+    "pbr/old_wood_floor/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3116403,
+      "sha256": "5f07d01e98599d2cd90355145ef71733afda8f3756c94e0d0de26aa92f826400",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wood_floor/old_wood_floor_diff_2k.jpg"
+    },
+    "pbr/old_wood_floor/disp.png": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 6965140,
+      "sha256": "15466f76904edec5ea93fb99ae9dd935491bec2e347a0a99b0bb0c36eb8c5adc",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/old_wood_floor/old_wood_floor_disp_2k.png"
+    },
+    "pbr/old_wood_floor/rough.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 2370202,
+      "sha256": "74f3301d7788f943af5209164a5bfdf1722f7beaac68a34ee6041e7bd0ffd0db",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wood_floor/old_wood_floor_rough_2k.jpg"
+    },
+    "pbr/painted_concrete/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 4055196,
+      "sha256": "558ae59b4b9d159f24686e4ee0a768ea89cbc02f08ede82b91445d57850748b8",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_concrete/painted_concrete_diff_2k.jpg"
+    },
+    "pbr/rusty_metal_02/color.jpg": {
+      "scenes": [
+        "elev_a"
+      ],
+      "size": 1952454,
+      "sha256": "4c887dd400ed8a5964377c65e20654262307d6888443eae85feb80cc6e72287a",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rusty_metal_02/rusty_metal_02_diff_2k.jpg"
+    },
+    "pbr/wood_table_worn/ao.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 2139016,
+      "sha256": "df58964c1648d12332210f2a94491563b9d051f88cb574e467703db6fe40a3fd",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_ao_2k.jpg"
+    },
+    "pbr/wood_table_worn/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3108339,
+      "sha256": "165cdba449d56ea8e9675116622b95d7af372b7d7c47b8a98a03fcc630f1d51c",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_diff_2k.jpg"
+    },
+    "pbr/wood_table_worn/disp.png": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 7034748,
+      "sha256": "0505da83c03d7cee6656c32134cde9a3ab71b9f38d5f78d88cc85f903bf7f096",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/wood_table_worn/wood_table_worn_disp_2k.png"
+    },
+    "pbr/wood_table_worn/rough.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 2890891,
+      "sha256": "4263780c4b7737b8714eefcbda1b43c28f8e1e0ee2b797c125521cbe6e3889dd",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_rough_2k.jpg"
+    },
+    "space/earth_clouds_8k.jpg": {
+      "scenes": [
+        "elev_b"
+      ],
+      "size": 10170207,
+      "sha256": "1c69d58c7f45b7da6dce2c26f0c04d6d20389bde155b523cd421c3d55bb89d7d",
+      "bundled": true
+    },
+    "space/earth_night_8k.jpg": {
+      "scenes": [
+        "elev_b"
+      ],
+      "size": 2629175,
+      "sha256": "4fe8fc0520533444a9da7f102d20cb291919aae61876d6e0c583324c2af681ec",
+      "bundled": true
+    },
+    "space/earth_topo_8k.png": {
+      "scenes": [
+        "elev_b"
+      ],
+      "size": 3563057,
+      "sha256": "baa40fa8de012f79d10dc36493fe75b64320dfb7eb37aeefc7f51942a054f023",
+      "bundled": true
+    },
+    "space/earth_water_8k.png": {
+      "scenes": [
+        "elev_b"
+      ],
+      "size": 974258,
+      "sha256": "85966cbf78c8ef7ae3c253cf9bb19c931a71191a3f894ef68d3a055742f85322",
+      "bundled": true
+    },
+    "space/stars_8k.exr": {
+      "scenes": [
+        "bhole"
+      ],
+      "size": 130530278,
+      "sha256": "dc6c4f413e85707a29a25a9451148154554ecca2c996f84fa8f47b65ef9ff7c4",
+      "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr"
+    }
+  }
+}

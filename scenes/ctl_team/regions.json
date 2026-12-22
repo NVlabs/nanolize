@@ -1,0 +1,226 @@
+[
+ {
+  "id": "ROAD",
+  "title": "Blacktop, stone walks, drainage and rain debris",
+  "box": [
+   [
+    -26,
+    -22,
+    -0.36
+   ],
+   [
+    26,
+    22,
+    0.135
+   ]
+  ]
+ },
+ {
+  "id": "WEST",
+  "title": "Repair shop, pharmacy and rented rooms to the left",
+  "box": [
+   [
+    -24,
+    -0.9,
+    -0.06
+   ],
+   [
+    -3,
+    12,
+    11.8
+   ]
+  ]
+ },
+ {
+  "id": "HOUSE",
+  "title": "Corner house, green balcony and the television room",
+  "box": [
+   [
+    -3,
+    -0.87,
+    -0.06
+   ],
+   [
+    2.4,
+    9,
+    11.6
+   ]
+  ]
+ },
+ {
+  "id": "EAST",
+  "title": "Right hand shops, tiled tea rooms and flats",
+  "box": [
+   [
+    5.8,
+    -0.9,
+    -0.06
+   ],
+   [
+    24,
+    11,
+    11.9
+   ]
+  ]
+ },
+ {
+  "id": "LANE",
+  "title": "Side walls, service alley and the far turning",
+  "box": [
+   [
+    -3,
+    0,
+    0
+   ],
+   [
+    11,
+    29,
+    12.7
+   ]
+  ]
+ },
+ {
+  "id": "WIRE",
+  "title": "Cable canopy, line of washing and flowering vine",
+  "box": [
+   [
+    -23,
+    -4.12,
+    0.12
+   ],
+   [
+    23,
+    2.99,
+    10.6
+   ]
+  ]
+ },
+ {
+  "id": "CYCLES",
+  "title": "The mender\u2019s pavement and loaded roadsters",
+  "box": [
+   [
+    -10.5,
+    -4.13,
+    0.12
+   ],
+   [
+    -2.48,
+    -0.93,
+    3.0
+   ]
+  ]
+ },
+ {
+  "id": "FRUIT",
+  "title": "Fruit seller\u2019s handcart and patched umbrella",
+  "box": [
+   [
+    5.84,
+    -4.13,
+    0.12
+   ],
+   [
+    12,
+    -0.93,
+    3.0
+   ]
+  ]
+ },
+ {
+  "id": "FRAME",
+  "title": "Patched canvas kitchen, counter and working lights",
+  "box": [
+   [
+    -2.4,
+    -3.84,
+    0.12
+   ],
+   [
+    2.22,
+    -0.28,
+    3.22
+   ]
+  ]
+ },
+ {
+  "id": "FIRE",
+  "title": "Boiler, baskets and the hot end of the counter",
+  "box": [
+   [
+    -2.04,
+    -2.54,
+    1.02
+   ],
+   [
+    -0.28,
+    -1.04,
+    2.26
+   ]
+  ]
+ },
+ {
+  "id": "GOODS",
+  "title": "Cold counter, drying cabinet, pantry and fan",
+  "box": [
+   [
+    -1.94,
+    -2.54,
+    0.43
+   ],
+   [
+    1.84,
+    -0.34,
+    2.52
+   ]
+  ]
+ },
+ {
+  "id": "SEATS",
+  "title": "Customer stools, a table at the lane and the wash stand",
+  "box": [
+   [
+    -2.4,
+    -4.1,
+    0
+   ],
+   [
+    3.68,
+    -0.7,
+    1.6
+   ]
+  ]
+ },
+ {
+  "id": "BASIN",
+  "title": "Hero \u2022 the leak, the enamel fish basin and the floating blossom",
+  "box": [
+   [
+    1.06,
+    -3.87,
+    0.56
+   ],
+   [
+    1.54,
+    -3.39,
+    2.535
+   ]
+  ]
+ },
+ {
+  "id": "LIFE",
+  "title": "Lantern, steam, street water and passing headlight",
+  "box": [
+   [
+    -13,
+    -10,
+    0
+   ],
+   [
+    13,
+    -1.49,
+    2.56
+   ]
+  ]
+ }
+]
