@@ -1,4 +1,4 @@
-# Reproducing The Watchmaker · 钟表匠
+# Reproducing The Watchmaker
 
 All 3 shots rebuilt from this checkout matched their recorded scene summaries.
 The 4K samples below come from the earlier render test of these scenes.

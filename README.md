@@ -1,4 +1,4 @@
-# The Watchmaker · 钟表匠
+# The Watchmaker
 
 ![A blue steel hairspring and a ruby bearing in the open watch](assets/cover.jpg)
 
