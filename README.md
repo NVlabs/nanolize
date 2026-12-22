@@ -1,4 +1,4 @@
-# Space Elevator · 太空电梯（两场戏）
+# Space Elevator (Two Scenes)
 
 ![Car 07 at the orbital station above Earth](assets/cover.jpg)
 

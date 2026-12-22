@@ -1,4 +1,4 @@
-# Reproducing Space Elevator · 太空电梯（两场戏）
+# Reproducing Space Elevator (Two Scenes)
 
 All 7 shots rebuilt from this checkout matched their recorded scene summaries.
 The 4K samples below come from the earlier render test of these scenes.
