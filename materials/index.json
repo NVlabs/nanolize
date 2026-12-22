@@ -1,0 +1,301 @@
+{
+  "items": [
+    {
+      "id": "acg_fingerprints009",
+      "kind": "pbr",
+      "group": "imperfection",
+      "size_m": 0.15,
+      "files": {
+        "opacity": "pbr/acg_fingerprints009/opacity.jpg"
+      },
+      "source": "https://ambientcg.com/a/Fingerprints009"
+    },
+    {
+      "id": "acg_paintedmetal004",
+      "kind": "pbr",
+      "group": "metal",
+      "size_m": null,
+      "files": {
+        "metal": "pbr/acg_paintedmetal004/metal.jpg",
+        "rough": "pbr/acg_paintedmetal004/rough.jpg"
+      },
+      "source": "https://ambientcg.com/a/PaintedMetal004"
+    },
+    {
+      "id": "acg_paintedplaster017",
+      "kind": "pbr",
+      "group": "plaster",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_paintedplaster017/color.jpg",
+        "disp": "pbr/acg_paintedplaster017/disp.jpg",
+        "rough": "pbr/acg_paintedplaster017/rough.jpg"
+      },
+      "source": "https://ambientcg.com/a/PaintedPlaster017"
+    },
+    {
+      "id": "acg_surfaceimperfections003",
+      "kind": "pbr",
+      "group": "imperfection",
+      "size_m": null,
+      "files": {
+        "opacity": "pbr/acg_surfaceimperfections003/opacity.jpg"
+      },
+      "source": "https://ambientcg.com/a/SurfaceImperfections003"
+    },
+    {
+      "id": "concrete_floor_worn_001",
+      "kind": "pbr",
+      "group": "concrete",
+      "size_m": 3.0,
+      "files": {
+        "color": "pbr/concrete_floor_worn_001/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/concrete_floor_worn_001"
+    },
+    {
+      "id": "cotton_jersey",
+      "kind": "pbr",
+      "group": "fabric",
+      "size_m": 0.264,
+      "files": {
+        "color": "pbr/cotton_jersey/color.jpg",
+        "disp": "pbr/cotton_jersey/disp.png"
+      },
+      "source": "https://polyhaven.com/a/cotton_jersey"
+    },
+    {
+      "id": "dirty_carpet",
+      "kind": "pbr",
+      "group": "fabric",
+      "size_m": 0.6,
+      "files": {
+        "color": "pbr/dirty_carpet/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/dirty_carpet"
+    },
+    {
+      "id": "grey_plaster_02",
+      "kind": "pbr",
+      "group": "plaster",
+      "size_m": 1.0,
+      "files": {
+        "color": "pbr/grey_plaster_02/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/grey_plaster_02"
+    },
+    {
+      "id": "old_wood_floor",
+      "kind": "pbr",
+      "group": "wood",
+      "size_m": 3.0,
+      "files": {
+        "color": "pbr/old_wood_floor/color.jpg",
+        "rough": "pbr/old_wood_floor/rough.jpg",
+        "disp": "pbr/old_wood_floor/disp.png",
+        "ao": "pbr/old_wood_floor/ao.jpg"
+      },
+      "source": "https://polyhaven.com/a/old_wood_floor"
+    },
+    {
+      "id": "painted_concrete",
+      "kind": "pbr",
+      "group": "concrete",
+      "size_m": 2.0,
+      "files": {
+        "color": "pbr/painted_concrete/color.jpg"
+      },
+      "source": "https://polyhaven.com/a/painted_concrete"
+    },
+    {
+      "id": "wood_table_worn",
+      "kind": "pbr",
+      "group": "wood",
+      "size_m": 0.55,
+      "files": {
+        "color": "pbr/wood_table_worn/color.jpg",
+        "rough": "pbr/wood_table_worn/rough.jpg",
+        "disp": "pbr/wood_table_worn/disp.png",
+        "ao": "pbr/wood_table_worn/ao.jpg"
+      },
+      "source": "https://polyhaven.com/a/wood_table_worn"
+    }
+  ],
+  "files": {
+    "pbr/acg_fingerprints009/opacity.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 2259606,
+      "sha256": "9f86a96071e96795b41e855e6ee488fb90345780070f11bf02ef4ee686d97481",
+      "url": "https://ambientcg.com/get?file=Fingerprints009_2K-JPG.zip",
+      "member": "Fingerprints009_2K-JPG_Opacity.jpg"
+    },
+    "pbr/acg_paintedmetal004/metal.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 1309330,
+      "sha256": "e64dfb24a9da15dac4d1b52b1f20eec7e659d56a1a1957e92656c7e27a511945",
+      "url": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+      "member": "PaintedMetal004_2K-JPG_Metalness.jpg"
+    },
+    "pbr/acg_paintedmetal004/rough.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 1977554,
+      "sha256": "4c02c7319692ca8910e2000bea35f06692d3f6dc931d31faac138ad7d0304fa1",
+      "url": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+      "member": "PaintedMetal004_2K-JPG_Roughness.jpg"
+    },
+    "pbr/acg_paintedplaster017/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 1685200,
+      "sha256": "1690e0a8839a1db6ac7e339929ddfad885b5c34145ea206f2aa03d7669f73f44",
+      "url": "https://ambientcg.com/get?file=PaintedPlaster017_2K-JPG.zip",
+      "member": "PaintedPlaster017_2K-JPG_Color.jpg"
+    },
+    "pbr/acg_paintedplaster017/disp.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 1423010,
+      "sha256": "014fe73a9bda4d3814e3787e0f4a4f79dd3fa67efe7a59a241d9c5ead557db1c",
+      "url": "https://ambientcg.com/get?file=PaintedPlaster017_2K-JPG.zip",
+      "member": "PaintedPlaster017_2K-JPG_Displacement.jpg"
+    },
+    "pbr/acg_paintedplaster017/rough.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 972599,
+      "sha256": "c22b06fa7c7ad48fd1218575899627a68d0340af1133330881bc04587689179e",
+      "url": "https://ambientcg.com/get?file=PaintedPlaster017_2K-JPG.zip",
+      "member": "PaintedPlaster017_2K-JPG_Roughness.jpg"
+    },
+    "pbr/acg_surfaceimperfections003/opacity.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 2096618,
+      "sha256": "981c51835ee79b761cc940faaa380e99a8b48e22c087ce6f87463ad959a3c313",
+      "url": "https://ambientcg.com/get?file=SurfaceImperfections003_2K-JPG.zip",
+      "member": "SurfaceImperfections003_2K-JPG_Color.jpg"
+    },
+    "pbr/concrete_floor_worn_001/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 482906,
+      "sha256": "e29b45cdcd6d02fae3c087c456196ffa750779a9b62e7071aa3831dc322a0cc4",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_worn_001/concrete_floor_worn_001_diff_2k.jpg"
+    },
+    "pbr/cotton_jersey/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3009673,
+      "sha256": "ddaedb1e9d7d903eac532f7f8722fbb397a9efb0da82801b97002bada416d2d0",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cotton_jersey/cotton_jersey_diff_2k.jpg"
+    },
+    "pbr/cotton_jersey/disp.png": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 7856739,
+      "sha256": "817cca5cda0ad26dd7b17c1e204d05ec6486b50bcaac0a11d954b0c19977957b",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/cotton_jersey/cotton_jersey_disp_2k.png"
+    },
+    "pbr/dirty_carpet/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3818108,
+      "sha256": "6337d3ef1a11ca8bea2d31b86da15a65f10ae92c7f3345fae62924bae194f6c0",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirty_carpet/dirty_carpet_diff_2k.jpg"
+    },
+    "pbr/grey_plaster_02/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3305310,
+      "sha256": "2094a17962b352299d8e6b01848acf2496deed0c283f96fdb373128334356d8e",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grey_plaster_02/grey_plaster_02_diff_2k.jpg"
+    },
+    "pbr/old_wood_floor/ao.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 1898108,
+      "sha256": "349745444c77a021b536469baf883473ca4af4aac8e815389344aef724643e14",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wood_floor/old_wood_floor_ao_2k.jpg"
+    },
+    "pbr/old_wood_floor/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3116403,
+      "sha256": "5f07d01e98599d2cd90355145ef71733afda8f3756c94e0d0de26aa92f826400",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wood_floor/old_wood_floor_diff_2k.jpg"
+    },
+    "pbr/old_wood_floor/disp.png": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 6965140,
+      "sha256": "15466f76904edec5ea93fb99ae9dd935491bec2e347a0a99b0bb0c36eb8c5adc",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/old_wood_floor/old_wood_floor_disp_2k.png"
+    },
+    "pbr/old_wood_floor/rough.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 2370202,
+      "sha256": "74f3301d7788f943af5209164a5bfdf1722f7beaac68a34ee6041e7bd0ffd0db",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/old_wood_floor/old_wood_floor_rough_2k.jpg"
+    },
+    "pbr/painted_concrete/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 4055196,
+      "sha256": "558ae59b4b9d159f24686e4ee0a768ea89cbc02f08ede82b91445d57850748b8",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/painted_concrete/painted_concrete_diff_2k.jpg"
+    },
+    "pbr/wood_table_worn/ao.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 2139016,
+      "sha256": "df58964c1648d12332210f2a94491563b9d051f88cb574e467703db6fe40a3fd",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_ao_2k.jpg"
+    },
+    "pbr/wood_table_worn/color.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 3108339,
+      "sha256": "165cdba449d56ea8e9675116622b95d7af372b7d7c47b8a98a03fcc630f1d51c",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_diff_2k.jpg"
+    },
+    "pbr/wood_table_worn/disp.png": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 7034748,
+      "sha256": "0505da83c03d7cee6656c32134cde9a3ab71b9f38d5f78d88cc85f903bf7f096",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/wood_table_worn/wood_table_worn_disp_2k.png"
+    },
+    "pbr/wood_table_worn/rough.jpg": {
+      "scenes": [
+        "booth"
+      ],
+      "size": 2890891,
+      "sha256": "4263780c4b7737b8714eefcbda1b43c28f8e1e0ee2b797c125521cbe6e3889dd",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/wood_table_worn/wood_table_worn_rough_2k.jpg"
+    }
+  }
+}
