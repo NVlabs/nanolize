@@ -1,0 +1,4 @@
+scene,shot,file,psnr,ssim
+show_fishmarket,S1,1060.png,65.697542,0.999918
+show_fishmarket,S2,2060.png,65.117572,0.999917
+show_fishmarket,S3,3060.png,64.93015,0.99988

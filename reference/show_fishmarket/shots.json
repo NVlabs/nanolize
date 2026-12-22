@@ -1,0 +1,17 @@
+{
+  "S1": {
+    "source": "S1a",
+    "frames": 120,
+    "look": null
+  },
+  "S2": {
+    "source": "S2a",
+    "frames": 120,
+    "look": null
+  },
+  "S3": {
+    "source": "S3fix",
+    "frames": 120,
+    "look": null
+  }
+}
