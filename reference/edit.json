@@ -1,0 +1,44 @@
+[
+  {
+    "scene": "lb_a",
+    "shot": "S1",
+    "title": "The corner",
+    "start": 1,
+    "frames": 120
+  },
+  {
+    "scene": "lb_a",
+    "shot": "S2",
+    "title": "The pass",
+    "start": 121,
+    "frames": 120
+  },
+  {
+    "scene": "lb_a",
+    "shot": "S3",
+    "title": "The last bowl",
+    "start": 241,
+    "frames": 120
+  },
+  {
+    "scene": "lb_b",
+    "shot": "S1",
+    "title": "The other side",
+    "start": 361,
+    "frames": 120
+  },
+  {
+    "scene": "lb_b",
+    "shot": "S2",
+    "title": "Closing time",
+    "start": 481,
+    "frames": 120
+  },
+  {
+    "scene": "lb_b",
+    "shot": "S3",
+    "title": "Six folds",
+    "start": 601,
+    "frames": 120
+  }
+]

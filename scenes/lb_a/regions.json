@@ -1,0 +1,2268 @@
+[
+ {
+  "id": "ROAD",
+  "title": "Wet flagstones and the running gutter",
+  "box": [
+   [
+    -12,
+    -7.68,
+    -0.16
+   ],
+   [
+    12,
+    0,
+    0.065
+   ]
+  ],
+  "brief": "Own the camera side ground in ROAD_RECT. Use shared.street once at ROAD_Z including GUTTER_Y, GRATE_X and the inset channel. North extension is LANE. Make the reflection the first line of the story. Keep continuous wet streaks broken by grain, edge chips, uneven settlement, pooling at joints, grit and a comb of lighter water drawn east in the drain. Vary the coat at scales from wheel tracks to pores. Avoid mirror sheets and tidy circles. Build irregular skins round POOLS with their central half continuous and unobstructed, horizontal at WATER_SKIN_Z for LIFE's rings. LIFE owns falling drops and impacts. Give the gutter water directional motion and carry a couple of trapped leaves partway along it at GUTTER_Z. Concentrate real debris at feet, building edges, drain bars and compressed seams. Leave isolated glints for the blanker foreground and keep the aisle to the counter walkable. No raised clutter under SEATS or BIKE anchors. Use sparse, dull remnants of local colours. No lamps. Budget 135k mesh faces, including shared flags before bevels. The near quarter of the wide is yours. Make the broad flags read beneath the water. Join or feather patch edges wherever they meet and give the gutter a real rim, never a raised disc.",
+  "inventory": [
+   {
+    "thing": "slate flags",
+    "count": 960
+   },
+   {
+    "thing": "main puddles",
+    "count": 8
+   },
+   {
+    "thing": "satellite puddles",
+    "count": 26
+   },
+   {
+    "thing": "runoff channel",
+    "count": 1
+   },
+   {
+    "thing": "grate bars",
+    "count": 11
+   },
+   {
+    "thing": "drain fittings",
+    "count": 14
+   },
+   {
+    "thing": "leaf blades",
+    "count": 36
+   },
+   {
+    "thing": "seed pods",
+    "count": 16
+   },
+   {
+    "thing": "cigarette ends or matchsticks",
+    "count": 39
+   },
+   {
+    "thing": "small paper scraps",
+    "count": 17
+   },
+   {
+    "thing": "bottle caps",
+    "count": 12
+   },
+   {
+    "thing": "fragments of pottery",
+    "count": 21
+   },
+   {
+    "thing": "straw clippings",
+    "count": 32
+   },
+   {
+    "thing": "grit clusters",
+    "count": 380
+   },
+   {
+    "thing": "weeds in joints",
+    "count": 18
+   },
+   {
+    "thing": "tyre traces",
+    "count": 6
+   },
+   {
+    "thing": "muddy sole fragments",
+    "count": 14
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "split flag corners",
+    "count": 14
+   },
+   {
+    "thing": "differently patched joints",
+    "count": 8
+   },
+   {
+    "thing": "collapsed mortar lengths",
+    "count": 23
+   },
+   {
+    "thing": "rust streaks",
+    "count": 11
+   },
+   {
+    "thing": "oil blooms",
+    "count": 6
+   },
+   {
+    "thing": "crushed caps",
+    "count": 9
+   },
+   {
+    "thing": "caught leaves",
+    "count": 15
+   },
+   {
+    "thing": "silt ridges",
+    "count": 9
+   },
+   {
+    "thing": "frayed paper edges",
+    "count": 7
+   },
+   {
+    "thing": "algae streaks",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "gutter current carries leaves",
+   "puddle highlights quiver"
+  ],
+  "seen": {
+   "S1": "near",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "BIKE",
+  "title": "The interrupted bicycle foreground",
+  "box": [
+   [
+    -3.26,
+    -6.12,
+    -0.004
+   ],
+   [
+    -1.03,
+    -4.9,
+    1.33
+   ]
+  ],
+  "brief": "At FRONT_AXLE and REAR_AXLE make a plausible parked long wheelbase roadster, pointed east, leaning on its stand on the opposite side of the street. Follow WHEEL_R and ROAD_Z. S1 moves past its near front end from the street side. Check frame one, middle and last. The front tyre must enter as a big open arc, with silver spokes and bell picking up the stall, then slip off left. Keep a strong see-through weave on the basket, sparse cargo below its rim and the high parts left of the board by mid shot. Put most work into that front wheel, lugged fork and weathered carrying gear. Give rubber circumferential tread, joint seams and grit, metal old black lacquer over nickel and oxidation changing with exposure. Run articulate rods and cables all the way. The parcel has no text. Key a damp hem catching a puff and water slipping off the mudguard. No moving bicycle or person. No lamp power even in headlamp. Budget 110k mesh faces, modest circular curve resolution. Centre the basket about BIKE_BASKET with BIKE_BASKET_SIZE. Stay south of BIKE_LIMIT_Y including grips, cape and loose straps. The S2 camera starts immediately on the other side of that boundary.",
+  "inventory": [
+   {
+    "thing": "black steel roadster",
+    "count": 1
+   },
+   {
+    "thing": "beaded tyres",
+    "count": 2
+   },
+   {
+    "thing": "chrome rim channels",
+    "count": 2
+   },
+   {
+    "thing": "crossed spokes",
+    "count": 72
+   },
+   {
+    "thing": "nipples",
+    "count": 72
+   },
+   {
+    "thing": "hubs",
+    "count": 2
+   },
+   {
+    "thing": "locknuts",
+    "count": 4
+   },
+   {
+    "thing": "valve stems",
+    "count": 2
+   },
+   {
+    "thing": "mudguards",
+    "count": 2
+   },
+   {
+    "thing": "stays",
+    "count": 6
+   },
+   {
+    "thing": "frame tubes",
+    "count": 8
+   },
+   {
+    "thing": "lugs",
+    "count": 5
+   },
+   {
+    "thing": "fork blades",
+    "count": 2
+   },
+   {
+    "thing": "rod brake linkage set",
+    "count": 1
+   },
+   {
+    "thing": "brake shoes",
+    "count": 2
+   },
+   {
+    "thing": "ribbed grips",
+    "count": 2
+   },
+   {
+    "thing": "bell with lever",
+    "count": 1
+   },
+   {
+    "thing": "lamp housing",
+    "count": 1
+   },
+   {
+    "thing": "front wire basket",
+    "count": 1
+   },
+   {
+    "thing": "straps",
+    "count": 2
+   },
+   {
+    "thing": "parcel in waxed paper",
+    "count": 1
+   },
+   {
+    "thing": "rain cape",
+    "count": 1
+   },
+   {
+    "thing": "saddle",
+    "count": 1
+   },
+   {
+    "thing": "springs",
+    "count": 2
+   },
+   {
+    "thing": "pedals",
+    "count": 2
+   },
+   {
+    "thing": "chain guard",
+    "count": 1
+   },
+   {
+    "thing": "rack",
+    "count": 1
+   },
+   {
+    "thing": "kickstand",
+    "count": 1
+   },
+   {
+    "thing": "tyre tread cuts",
+    "count": 120
+   },
+   {
+    "thing": "beads of water",
+    "count": 86
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "bent spokes",
+    "count": 2
+   },
+   {
+    "thing": "rusty nipple patches",
+    "count": 4
+   },
+   {
+    "thing": "dented guard",
+    "count": 1
+   },
+   {
+    "thing": "tape repair on grip",
+    "count": 1
+   },
+   {
+    "thing": "missing strip of lacquer",
+    "count": 1
+   },
+   {
+    "thing": "fraying straps",
+    "count": 2
+   },
+   {
+    "thing": "crushed basket corner",
+    "count": 1
+   },
+   {
+    "thing": "mud clots",
+    "count": 3
+   },
+   {
+    "thing": "split parcel fold",
+    "count": 1
+   },
+   {
+    "thing": "long scuffs",
+    "count": 6
+   },
+   {
+    "thing": "discoloured bolts",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "water slips down front mudguard",
+   "a loose cape corner lifts"
+  ],
+  "seen": {
+   "S1": "near",
+   "S2": "no",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "WEST",
+  "title": "Closed shops to the left",
+  "box": [
+   [
+    -12,
+    -2.32,
+    -0.003
+   ],
+   [
+    -2,
+    5.48,
+    9.55
+   ]
+  ],
+  "brief": "Make WEST_BAYS from ground to skyline. Front at WALL_Y with local recesses and varied raised steps on ROAD_Z. Carry the shop rhythm off the west edge of frame. The last two metres next to SHOP_X deserve the work, including the thin S2 margin. Read a shop just closed, folding timber panels kinked back into accordion bundles against a shut second layer, crossbars and padlocks, a broom wedged among half-empty baskets. Different ages and functions per bay. Avoid any lettering. Keep the structural rhythm of UPPER_Z while varying slab levels, reveals, spindles, props and rail patterns. On the nearest bay throw a crooked valance just out of the drip line, anchored with cords. Animate it in the same eastward puffs as the washing, hems sagging with weight. Mix water-saturated dark timber, faded clay, rain-grey cement, a cool repaired board and a warm dusty transom. Stop at X minus two. No cables across the centre. No lamps, at most two shielded window materials at strength 0.6. Budget 105k mesh faces. S1 spends up to a fifth of its width here, mainly the easternmost shutter, the threshold and the narrow band of room above it.",
+  "inventory": [
+   {
+    "thing": "shop bays",
+    "count": 3
+   },
+   {
+    "thing": "hinged shutter leaves",
+    "count": 30
+   },
+   {
+    "thing": "folded bundles",
+    "count": 12
+   },
+   {
+    "thing": "crossbars",
+    "count": 4
+   },
+   {
+    "thing": "chains",
+    "count": 8
+   },
+   {
+    "thing": "padlocks",
+    "count": 4
+   },
+   {
+    "thing": "hinges",
+    "count": 72
+   },
+   {
+    "thing": "turn buttons",
+    "count": 36
+   },
+   {
+    "thing": "grilles",
+    "count": 2
+   },
+   {
+    "thing": "thresholds",
+    "count": 3
+   },
+   {
+    "thing": "steps",
+    "count": 4
+   },
+   {
+    "thing": "columns",
+    "count": 6
+   },
+   {
+    "thing": "patchwork awnings",
+    "count": 3
+   },
+   {
+    "thing": "outriggers",
+    "count": 18
+   },
+   {
+    "thing": "balcony slabs",
+    "count": 3
+   },
+   {
+    "thing": "patterned rail panels",
+    "count": 42
+   },
+   {
+    "thing": "upper casements",
+    "count": 10
+   },
+   {
+    "thing": "panes",
+    "count": 38
+   },
+   {
+    "thing": "louvres",
+    "count": 5
+   },
+   {
+    "thing": "pipe runs",
+    "count": 6
+   },
+   {
+    "thing": "cable loops",
+    "count": 12
+   },
+   {
+    "thing": "cleats",
+    "count": 42
+   },
+   {
+    "thing": "old meters",
+    "count": 2
+   },
+   {
+    "thing": "produce crates",
+    "count": 5
+   },
+   {
+    "thing": "covered baskets",
+    "count": 4
+   },
+   {
+    "thing": "brooms",
+    "count": 2
+   },
+   {
+    "thing": "ceramic pots",
+    "count": 5
+   },
+   {
+    "thing": "vine sprays",
+    "count": 42
+   },
+   {
+    "thing": "hanging ties",
+    "count": 22
+   },
+   {
+    "thing": "screws",
+    "count": 160
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "replaced shutter leaves",
+    "count": 5
+   },
+   {
+    "thing": "dropped hinges",
+    "count": 3
+   },
+   {
+    "thing": "exposed brick patches",
+    "count": 11
+   },
+   {
+    "thing": "patched slats",
+    "count": 8
+   },
+   {
+    "thing": "nail repairs",
+    "count": 5
+   },
+   {
+    "thing": "spalled step corners",
+    "count": 7
+   },
+   {
+    "thing": "bent grilles",
+    "count": 2
+   },
+   {
+    "thing": "missing rail pieces",
+    "count": 4
+   },
+   {
+    "thing": "soaked paper ghosts",
+    "count": 6
+   },
+   {
+    "thing": "abandoned crates",
+    "count": 2
+   },
+   {
+    "thing": "snapped broom",
+    "count": 1
+   },
+   {
+    "thing": "long roof leaks",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "loose shutter canvas heaves",
+   "vine tips stir"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "UPPER",
+  "title": "Rooms and washing above the hatch",
+  "box": [
+   [
+    -2,
+    -1.42,
+    3.12
+   ],
+   [
+    2,
+    5.48,
+    9.6
+   ]
+  ],
+  "brief": "Own the slab starting at CEILING_Z on SHOP_X and SHOP_Y, and the house above it. Meet WALL_Y and continue the lane return on X two. Work to UPPER_Z and BALCONY_Y. The narrow S1 strip is precious. Put relief, balcony underside, wet spindles, drain patches, window light and real folded laundry down where the camera sees them. Sling WASH_LINE on extensions outside the railing. Include a heavy pale shirt and a pair of indigo trousers with hems around Z 3.35 against a dark return. Offset sleeves, buttons, stitched cuffs and wet translucent edges. Drive several layers of irregular gusts east along the line, pin each to real pegs and keep it clear of the rail. Leave a gap to a lived-in room with a slowly changing cool TV reflection. No human silhouettes. Make the upper floor different in construction and wear. LANE attaches cross wires to side, owns those wires. No new wires below the slab. Budget 115k mesh faces and one soft 5500 K interior TV area up to 9 W, restrained pane emission under 1.1. Expect only a sliver at the top of S2. Keep WIRE_ANCHORS clear for LANE.",
+  "inventory": [
+   {
+    "thing": "upstairs rooms",
+    "count": 2
+   },
+   {
+    "thing": "balcony slabs",
+    "count": 2
+   },
+   {
+    "thing": "rain spouts",
+    "count": 9
+   },
+   {
+    "thing": "rail bays",
+    "count": 14
+   },
+   {
+    "thing": "balusters",
+    "count": 48
+   },
+   {
+    "thing": "supports",
+    "count": 8
+   },
+   {
+    "thing": "projecting casement sets",
+    "count": 4
+   },
+   {
+    "thing": "glazed panes",
+    "count": 36
+   },
+   {
+    "thing": "security bars",
+    "count": 20
+   },
+   {
+    "thing": "louvre panels",
+    "count": 6
+   },
+   {
+    "thing": "drawn curtains",
+    "count": 5
+   },
+   {
+    "thing": "clothes poles",
+    "count": 2
+   },
+   {
+    "thing": "sagging lines",
+    "count": 3
+   },
+   {
+    "thing": "pieces of laundry",
+    "count": 6
+   },
+   {
+    "thing": "wooden pegs",
+    "count": 21
+   },
+   {
+    "thing": "clothes hangers",
+    "count": 6
+   },
+   {
+    "thing": "pipe runs",
+    "count": 4
+   },
+   {
+    "thing": "cable arcs",
+    "count": 8
+   },
+   {
+    "thing": "clips",
+    "count": 30
+   },
+   {
+    "thing": "meter box",
+    "count": 1
+   },
+   {
+    "thing": "bamboo blinds",
+    "count": 3
+   },
+   {
+    "thing": "clay pots",
+    "count": 5
+   },
+   {
+    "thing": "leaves",
+    "count": 96
+   },
+   {
+    "thing": "stored household objects",
+    "count": 7
+   },
+   {
+    "thing": "bamboo drying cage",
+    "count": 1
+   },
+   {
+    "thing": "exposed fixings",
+    "count": 78
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "elbows wrapped in tape",
+    "count": 2
+   },
+   {
+    "thing": "missing slats",
+    "count": 5
+   },
+   {
+    "thing": "substituted panes",
+    "count": 3
+   },
+   {
+    "thing": "patches of old paint",
+    "count": 4
+   },
+   {
+    "thing": "welded rail repairs",
+    "count": 3
+   },
+   {
+    "thing": "leak streaks",
+    "count": 8
+   },
+   {
+    "thing": "spalled concrete pockets",
+    "count": 6
+   },
+   {
+    "thing": "cracked pots",
+    "count": 2
+   },
+   {
+    "thing": "fraying hems",
+    "count": 4
+   },
+   {
+    "thing": "crooked hangers",
+    "count": 3
+   },
+   {
+    "thing": "old bracket scars",
+    "count": 3
+   }
+  ],
+  "moving": [
+   "washing flaps over the hatch",
+   "light varies behind upstairs glass",
+   "leaves and blind edge stir"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "EAST",
+  "title": "Far corner and the facing alley wall",
+  "box": [
+   [
+    4.6,
+    -2.2,
+    -0.06
+   ],
+   [
+    15,
+    22,
+    10.2
+   ]
+  ],
+  "brief": "Build EAST_BAYS from WALL_Y facing street. Turn the corner at LANE_X east and fully dress that side wall to LANE_END. This west-facing side actually fills much of the apparent alley. Cut deep reveals, occasional half-open shutters and staggered returns into your own lot. Give it clear receding light pools, a chipped doorframe, old household clutter in recessed thresholds, trellises, rain pipes, roof silhouettes and dark windows alongside lit ones. Use UPPER_Z to start, then vary heights and the type of parapet. The first five metres down the alley are near enough for individual insulators, slips of paper without lettering, wood pegs and chipped tile, cast shadows of caged windows and a weighted woven screen flexing. Reserve X below 4.6 north of Y zero for LANE, which owns all alley paving, props and overhead spans. Side projections there only at agreed wire contacts. Make room for them at LANE_WIRES. Budget 130k mesh faces. Up to two recessed 10 W practicals, 3200 K then 5500 K, pane emission below 1.5. Let the stall win. Your side and front together cover more than a quarter of S1. Break up both lower and upper walls. Give the window near Y 4.2 a dim warm interior through wet glass. Keep space for LANE_BULB and CART_RECT outside. Complete the small outboard apron on EAST_APRON at ROAD_Z beyond ROAD.",
+  "inventory": [
+   {
+    "thing": "front shop bays",
+    "count": 3
+   },
+   {
+    "thing": "side houses",
+    "count": 5
+   },
+   {
+    "thing": "recessed doorways",
+    "count": 6
+   },
+   {
+    "thing": "timber shutter sets",
+    "count": 8
+   },
+   {
+    "thing": "barred windows",
+    "count": 11
+   },
+   {
+    "thing": "window bars",
+    "count": 68
+   },
+   {
+    "thing": "panes",
+    "count": 40
+   },
+   {
+    "thing": "louvred transoms",
+    "count": 12
+   },
+   {
+    "thing": "narrow balconies",
+    "count": 8
+   },
+   {
+    "thing": "rail sections",
+    "count": 64
+   },
+   {
+    "thing": "corrugated awnings",
+    "count": 9
+   },
+   {
+    "thing": "hanging brackets",
+    "count": 24
+   },
+   {
+    "thing": "downpipes",
+    "count": 8
+   },
+   {
+    "thing": "bundlings of conduit",
+    "count": 7
+   },
+   {
+    "thing": "fuse boxes",
+    "count": 5
+   },
+   {
+    "thing": "ceramic insulators",
+    "count": 24
+   },
+   {
+    "thing": "cable clips",
+    "count": 68
+   },
+   {
+    "thing": "woven blinds",
+    "count": 9
+   },
+   {
+    "thing": "earthen jars",
+    "count": 7
+   },
+   {
+    "thing": "baskets or crates",
+    "count": 12
+   },
+   {
+    "thing": "potted shrubs",
+    "count": 8
+   },
+   {
+    "thing": "leaves",
+    "count": 130
+   },
+   {
+    "thing": "poles",
+    "count": 8
+   },
+   {
+    "thing": "laundry quilts",
+    "count": 5
+   },
+   {
+    "thing": "domestic light fittings",
+    "count": 3
+   },
+   {
+    "thing": "tile faces",
+    "count": 180
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "crumbled corners",
+    "count": 7
+   },
+   {
+    "thing": "wrong panes",
+    "count": 6
+   },
+   {
+    "thing": "missing tiles",
+    "count": 9
+   },
+   {
+    "thing": "repaired battens",
+    "count": 8
+   },
+   {
+    "thing": "split basket rims",
+    "count": 4
+   },
+   {
+    "thing": "crooked covers",
+    "count": 6
+   },
+   {
+    "thing": "dangling cable ends",
+    "count": 3
+   },
+   {
+    "thing": "mineral streaks",
+    "count": 6
+   },
+   {
+    "thing": "brick scars",
+    "count": 12
+   },
+   {
+    "thing": "rusted joints",
+    "count": 3
+   },
+   {
+    "thing": "remnant paper squares",
+    "count": 5
+   },
+   {
+    "thing": "cloth patches",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "blind by the lane lifts",
+   "curtain diffuses a changing window"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "LANE",
+  "title": "Rain alley and vanishing distance",
+  "box": [
+   [
+    -2,
+    0,
+    -0.1
+   ],
+   [
+    15,
+    24,
+    10.5
+   ]
+  ],
+  "brief": "Pave LANE_X from Y zero to LANE_END matching ROAD_Z with shared.wet_stone. Within this slot own street furniture, overhead spans, and freestanding greenery only. Fix cables at WIRE_ANCHORS along LANE_WIRES to opposite lot lines above Z 3.65, with gravity and uneven spacing. Keep Z below 2.7 clear over the central walking strip. Against X two leave a narrow margin of household business spilling out under the side wall, which STALL and UPPER supply. Angle a loaded handcart into depth within CART_RECT. Lean a tall plant at LANE_PLANT west into light, at least a metre of wet leaves catching the gusts around Z 1.3. Put the movement here at the visible mouth because the X two wall hides props on that side. Keep a passage at least 1.4 wide. Emphasise first six metres and light breaking down the right edge, with water catching the reflections from EAST. Also build the west rear row on SHOP_X in LANE_REAR_Y, and an offset, inhabited stop across LANE_STOP_X in LANE_STOP_Y. No edits to either neighbour. One shielded 12 W 5500 K service bulb just inside the lane at LANE_BULB on LANE_POLE, no other lamps. Budget 125k mesh faces.",
+  "inventory": [
+   {
+    "thing": "alley pavers",
+    "count": 165
+   },
+   {
+    "thing": "open drains",
+    "count": 2
+   },
+   {
+    "thing": "grates",
+    "count": 9
+   },
+   {
+    "thing": "wet patches",
+    "count": 14
+   },
+   {
+    "thing": "service steps",
+    "count": 2
+   },
+   {
+    "thing": "rear houses",
+    "count": 4
+   },
+   {
+    "thing": "end court facade",
+    "count": 1
+   },
+   {
+    "thing": "sashes",
+    "count": 10
+   },
+   {
+    "thing": "door sets",
+    "count": 5
+   },
+   {
+    "thing": "roof edges",
+    "count": 18
+   },
+   {
+    "thing": "downpipes",
+    "count": 7
+   },
+   {
+    "thing": "pipe bands",
+    "count": 46
+   },
+   {
+    "thing": "overhead wire runs",
+    "count": 9
+   },
+   {
+    "thing": "ceramic mounts",
+    "count": 18
+   },
+   {
+    "thing": "hanging household objects",
+    "count": 8
+   },
+   {
+    "thing": "bundled tarps",
+    "count": 3
+   },
+   {
+    "thing": "water jars",
+    "count": 5
+   },
+   {
+    "thing": "split cane baskets",
+    "count": 11
+   },
+   {
+    "thing": "stacked shipping crates",
+    "count": 8
+   },
+   {
+    "thing": "handcart wheels",
+    "count": 2
+   },
+   {
+    "thing": "parked handcart",
+    "count": 1
+   },
+   {
+    "thing": "brooms",
+    "count": 3
+   },
+   {
+    "thing": "planters",
+    "count": 10
+   },
+   {
+    "thing": "branches",
+    "count": 24
+   },
+   {
+    "thing": "leaves",
+    "count": 290
+   },
+   {
+    "thing": "loose ground scraps",
+    "count": 72
+   },
+   {
+    "thing": "drain covers",
+    "count": 5
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "broken pavers",
+    "count": 9
+   },
+   {
+    "thing": "split gutter joints",
+    "count": 6
+   },
+   {
+    "thing": "blocked grates",
+    "count": 2
+   },
+   {
+    "thing": "water stains on plaster",
+    "count": 3
+   },
+   {
+    "thing": "warped window frames",
+    "count": 7
+   },
+   {
+    "thing": "patched handles",
+    "count": 4
+   },
+   {
+    "thing": "cracked jars",
+    "count": 5
+   },
+   {
+    "thing": "slumped basket stacks",
+    "count": 4
+   },
+   {
+    "thing": "broken wheel spokes",
+    "count": 2
+   },
+   {
+    "thing": "muddy tracks",
+    "count": 6
+   },
+   {
+    "thing": "trailing roots",
+    "count": 5
+   }
+  ],
+  "moving": [
+   "lane foliage sways",
+   "alley runoff flows"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "STALL",
+  "title": "Shop shell, worn pass, rain hood and lamps",
+  "box": [
+   [
+    -2,
+    -1.25,
+    -0.04
+   ],
+   [
+    2,
+    5.48,
+    3.12
+   ]
+  ],
+  "brief": "You own the enclosing masonry in SHOP_X and SHOP_Y up to CEILING_Z, slab top at FLOOR_Z. Keep ROOM_X and ROOM_Y clear. UPPER supplies ceiling slab. Use shared.plaster inside and out, smoke over the stove, low bottle dado at rear, rubbed cement floor. Front wall on WALL_Y thickness WALL_T with HATCH_X and HATCH_Z void. Use shared.hatch including SILL_POS, full apron and hood. Give the continuous sill special S3 attention, grain following X, wetted scars, tool chatter, bruised fibres, subtle broken reflections. Preserve SILL_Z for all props. No loose goods or fresh drops. LIFE owns drips at LIP_Y and LIP_Z. Keep STRAINER_HOOK free. Use shared.lamp twice at WEST_BULB and EAST_BULB with built-in steady 42 and 36 W only. Use shared.sign at SIGN_POS, animate pivot child X ±1.4 degrees over 3.8 seconds. Bring out the brass fixings, weather side, repairs and age. Dress exterior piers, edges, closed door detail on lane side, no projecting steps there. Leave interior loose items, all shelving and fan to FIRE and KITCHEN. Budget 170k mesh faces, two lamps. The sill fills nearly half of S3. Preserve a darker sweep of aged wood behind the bowl around WISP_BACK so LIFE can pick out the curl. PASS supplies the cool RAG_POS accent beyond.",
+  "inventory": [
+   {
+    "thing": "front wall cut for hatch",
+    "count": 1
+   },
+   {
+    "thing": "return walls",
+    "count": 2
+   },
+   {
+    "thing": "back wall",
+    "count": 1
+   },
+   {
+    "thing": "cement floor",
+    "count": 1
+   },
+   {
+    "thing": "shared hatch with apron",
+    "count": 1
+   },
+   {
+    "thing": "scarred sill",
+    "count": 1
+   },
+   {
+    "thing": "ribbed hood",
+    "count": 1
+   },
+   {
+    "thing": "double sided 云吞 board",
+    "count": 1
+   },
+   {
+    "thing": "enamel pendants",
+    "count": 2
+   },
+   {
+    "thing": "electrical junction boxes",
+    "count": 2
+   },
+   {
+    "thing": "switch or fuse plates",
+    "count": 4
+   },
+   {
+    "thing": "lengths of wiring",
+    "count": 7
+   },
+   {
+    "thing": "cable clips",
+    "count": 34
+   },
+   {
+    "thing": "drain or supply pipes",
+    "count": 3
+   },
+   {
+    "thing": "pipe bands",
+    "count": 12
+   },
+   {
+    "thing": "narrow lane service door",
+    "count": 1
+   },
+   {
+    "thing": "hinge leaves",
+    "count": 8
+   },
+   {
+    "thing": "wall ties",
+    "count": 26
+   },
+   {
+    "thing": "shutter dogs or latches",
+    "count": 12
+   },
+   {
+    "thing": "tile patches or facing bricks",
+    "count": 76
+   },
+   {
+    "thing": "nail and screw heads",
+    "count": 42
+   },
+   {
+    "thing": "exposed timber scars",
+    "count": 38
+   },
+   {
+    "thing": "old spills or contact arcs",
+    "count": 29
+   },
+   {
+    "thing": "fine knife lines",
+    "count": 110
+   },
+   {
+    "thing": "tin repair plates and seam laps",
+    "count": 15
+   },
+   {
+    "thing": "loose rivets or fasteners",
+    "count": 48
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "missing tiles",
+    "count": 2
+   },
+   {
+    "thing": "pocked plaster breaks",
+    "count": 12
+   },
+   {
+    "thing": "tide or soot runs",
+    "count": 8
+   },
+   {
+    "thing": "exposed brick groups",
+    "count": 5
+   },
+   {
+    "thing": "replaced fasteners",
+    "count": 5
+   },
+   {
+    "thing": "taped splice",
+    "count": 1
+   },
+   {
+    "thing": "rusted repairs on tin",
+    "count": 3
+   },
+   {
+    "thing": "worn-through paint strips",
+    "count": 9
+   },
+   {
+    "thing": "deep edge nicks",
+    "count": 16
+   },
+   {
+    "thing": "cup stains",
+    "count": 8
+   },
+   {
+    "thing": "dented ribs",
+    "count": 3
+   },
+   {
+    "thing": "old screw holes",
+    "count": 4
+   }
+  ],
+  "moving": [
+   "red board rocks on hooks"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "near",
+   "S3": "near"
+  }
+ },
+ {
+  "id": "FIRE",
+  "title": "West hearth and hot working rail",
+  "box": [
+   [
+    -1.8,
+    0.2,
+    0.12
+   ],
+   [
+    -0.35,
+    3.78,
+    3.12
+   ]
+  ],
+  "brief": "Build exclusively within FIRE_RECT up from FLOOR_Z, tied to west ROOM_X wall. Use shared.stove at RANGE_POS and shared.pot at POT_POS on RANGE_Z, both default. Add shared.stock with craft.liquid to STOCK_Z, bubbles, oily scum and a broken line of wet metal gleam. Expose the mouth to LIFE steam starting at POT_RIM. No steam of your own. Animate shared ember material at 1500 K and a slow simmer. Use shared.rack at RACK_POS with shared.steamer at STEAMER_POS on RACK_Z. Layer things behind the big pot rising to the left and back, a rank of different handmade lids and tools catching the edge of the tube. Hang some above eye level drifting in and out of view as the camera travels. Check the street camera before concentrating effort. Keep a darker area behind the vapour, no opaque stuff over the pot mouth, no hood sticking out into the aisle. Soot caked on metal, cloth ties, wet stains with a cause. Leave everything on SILL_RECT to PASS and BOWL. Budget 130k mesh faces and at most one 3 W coal point inside grate. At most a soft peripheral fragment in S3. S2 sees most clearly at the end of the move.",
+  "inventory": [
+   {
+    "thing": "shared coal range",
+    "count": 1
+   },
+   {
+    "thing": "large open stockpot with broth",
+    "count": 1
+   },
+   {
+    "thing": "rack",
+    "count": 1
+   },
+   {
+    "thing": "stacked bamboo steamer tiers and lid",
+    "count": 3
+   },
+   {
+    "thing": "shelf levels",
+    "count": 2
+   },
+   {
+    "thing": "shelf jars and tins",
+    "count": 23
+   },
+   {
+    "thing": "sauce flasks",
+    "count": 4
+   },
+   {
+    "thing": "woven food baskets",
+    "count": 6
+   },
+   {
+    "thing": "plates or saucers",
+    "count": 8
+   },
+   {
+    "thing": "basins",
+    "count": 2
+   },
+   {
+    "thing": "spare lids",
+    "count": 5
+   },
+   {
+    "thing": "kettles",
+    "count": 2
+   },
+   {
+    "thing": "glazed jugs",
+    "count": 3
+   },
+   {
+    "thing": "long handled tools",
+    "count": 7
+   },
+   {
+    "thing": "tongs",
+    "count": 2
+   },
+   {
+    "thing": "coal scuttle",
+    "count": 1
+   },
+   {
+    "thing": "coal pieces",
+    "count": 19
+   },
+   {
+    "thing": "bundles of kindling",
+    "count": 2
+   },
+   {
+    "thing": "patched stovepipe run",
+    "count": 1
+   },
+   {
+    "thing": "pipe clamps and brackets",
+    "count": 16
+   },
+   {
+    "thing": "hook fittings",
+    "count": 21
+   },
+   {
+    "thing": "string ties",
+    "count": 8
+   },
+   {
+    "thing": "cloths",
+    "count": 3
+   },
+   {
+    "thing": "broth bubbles",
+    "count": 32
+   },
+   {
+    "thing": "wall splatters",
+    "count": 19
+   },
+   {
+    "thing": "ash or food crumbs",
+    "count": 80
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "cracked tiles or patches",
+    "count": 5
+   },
+   {
+    "thing": "scorched handles",
+    "count": 2
+   },
+   {
+    "thing": "tilted lids",
+    "count": 6
+   },
+   {
+    "thing": "mismatched containers",
+    "count": 9
+   },
+   {
+    "thing": "peppered rust scars",
+    "count": 11
+   },
+   {
+    "thing": "broken loops",
+    "count": 3
+   },
+   {
+    "thing": "charred edges",
+    "count": 4
+   },
+   {
+    "thing": "tied rag repair",
+    "count": 1
+   },
+   {
+    "thing": "greasy stock trails",
+    "count": 7
+   },
+   {
+    "thing": "leaning piles",
+    "count": 3
+   },
+   {
+    "thing": "abandoned spoons",
+    "count": 2
+   }
+  ],
+  "moving": [
+   "simmer bubbles swell and pop",
+   "coal throbs",
+   "a loose ladle oscillates"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "mid"
+  }
+ },
+ {
+  "id": "KITCHEN",
+  "title": "Prep bench, receiver and back of kitchen",
+  "box": [
+   [
+    -1.8,
+    0.2,
+    0.12
+   ],
+   [
+    1.8,
+    5.3,
+    3.12
+   ]
+  ],
+  "brief": "Own PREP_RECT and REAR_RECT only, sitting on FLOOR_Z against ROOM_X and ROOM_Y. Keep centre aisle open to rear. Use shared.bench at BENCH_POS extending into rear, shared.cupboard, shared.radio, shared.calendar at CUPBOARD_POS, RADIO_POS and CALENDAR_POS. Animate flap child local X from zero to minus 18 degrees and back in gusts. Build both STACKS using shared.bowl with shared.STACK_RISE above BENCH_Z. Leave later scene chopping board and raw food out. Use shared.task_light at TUBE_POS with built-in 76 W only. Keep the receiver's south face readable and dated page clear. Through the hatch the back plane and upper side wall are the eye's whole impression of a busy kitchen. Put a dark, surface mounted extract fan at FAN_POS, diameter FAN_D, readable blades rotating behind a fine grille. No wall cutting. Layer shelves, heavy jars, strings, tied greens, hanging tools and sink hardware against the rear and bare glowing east wall, especially around the bright lime between Y 0.4 and 1.9. Keep relief and gaps to catch slivers of light. Budget 330k mesh faces including china, one lamp. The top of S3 includes a defocused sliver of bench legs, floor and rear storage. Keep the area near the floor subdued and cool.",
+  "inventory": [
+   {
+    "thing": "long bench",
+    "count": 1
+   },
+   {
+    "thing": "cupboard",
+    "count": 1
+   },
+   {
+    "thing": "portable radio",
+    "count": 1
+   },
+   {
+    "thing": "calendar block",
+    "count": 1
+   },
+   {
+    "thing": "shared bowls in two stacks",
+    "count": 10
+   },
+   {
+    "thing": "fluorescent fitting",
+    "count": 1
+   },
+   {
+    "thing": "working fan with cage",
+    "count": 1
+   },
+   {
+    "thing": "rear worktop",
+    "count": 1
+   },
+   {
+    "thing": "enamel wash basin",
+    "count": 1
+   },
+   {
+    "thing": "old tap assembly",
+    "count": 1
+   },
+   {
+    "thing": "shelf runs",
+    "count": 4
+   },
+   {
+    "thing": "shelf tins jars or crockery",
+    "count": 48
+   },
+   {
+    "thing": "sauce bottles",
+    "count": 13
+   },
+   {
+    "thing": "storage crocks",
+    "count": 3
+   },
+   {
+    "thing": "metal or bamboo tools",
+    "count": 9
+   },
+   {
+    "thing": "lids",
+    "count": 7
+   },
+   {
+    "thing": "folded and hanging towels",
+    "count": 6
+   },
+   {
+    "thing": "split cane baskets",
+    "count": 6
+   },
+   {
+    "thing": "supply sacks",
+    "count": 5
+   },
+   {
+    "thing": "tin trays",
+    "count": 3
+   },
+   {
+    "thing": "battered pails",
+    "count": 2
+   },
+   {
+    "thing": "pipes",
+    "count": 4
+   },
+   {
+    "thing": "lengths of exposed wire",
+    "count": 8
+   },
+   {
+    "thing": "insulators",
+    "count": 14
+   },
+   {
+    "thing": "switches",
+    "count": 3
+   },
+   {
+    "thing": "hooks",
+    "count": 23
+   },
+   {
+    "thing": "brackets",
+    "count": 32
+   },
+   {
+    "thing": "loose scraps and ingredients",
+    "count": 90
+   },
+   {
+    "thing": "bundles of dried greens",
+    "count": 4
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "stained tea cloths",
+    "count": 3
+   },
+   {
+    "thing": "chipped rims",
+    "count": 6
+   },
+   {
+    "thing": "odd caps",
+    "count": 4
+   },
+   {
+    "thing": "uneven crockery stacks",
+    "count": 7
+   },
+   {
+    "thing": "oil leaks on tins",
+    "count": 2
+   },
+   {
+    "thing": "jars on their sides",
+    "count": 2
+   },
+   {
+    "thing": "warped shelves or rails",
+    "count": 5
+   },
+   {
+    "thing": "lidless containers",
+    "count": 5
+   },
+   {
+    "thing": "leaking seals",
+    "count": 2
+   },
+   {
+    "thing": "scorch or damp tracks",
+    "count": 6
+   },
+   {
+    "thing": "torn paper remnants",
+    "count": 10
+   }
+  ],
+  "moving": [
+   "rear exhaust fan turns",
+   "calendar flap lifts and drops",
+   "loose ends of dried greens move"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "near"
+  }
+ },
+ {
+  "id": "PASS",
+  "title": "Tools, condiments and the little blanching pot",
+  "box": [
+   [
+    -1.55,
+    -0.52,
+    0.91
+   ],
+   [
+    1.55,
+    0.2,
+    2.36
+   ]
+  ],
+  "brief": "All loose gear on SILL_RECT at SILL_Z except the protected BOWL_RECT. STALL owns the wood, fixed wall and beams. Cluster tools at the ends and work side, leaving X minus 0.30 to plus 0.50 open to the kitchen and S3 except for one low folded cloth. No objects or surface marks inside BOWL_RECT. Avoid posts at X ±1.265 and Y near zero. Use shared.pot small=True at SMALL_POS, shared.stock blanch=True and craft.liquid up to WATER_Z. Trembling hot water and condensation on outer metal. LIFE owns steam at SMALL_RIM. Hang an unmistakable shallow, round wire strainer diameter STRAINER_D at STRAINER_POS with rolled rim facing street, on a long wooden handle from STRAINER_HOOK fixed under lintel. Real mesh and bindings, let steam pass, hang several drops at the low point. Animate the handle about its hook, short arcs against dark. Leave a clear view to the big pot, especially keep items low below Z 1.025 between X minus 1.05 and minus 0.56. Avoid blocking the lamps and the board. Tea stains, tarnish and water edges matter more than spotless reflections. Budget 160k mesh faces, zero lamps. The second rag is an important S3 background. Use RAG_POS, RAG_SIZE and RAG_YAW for a damp folded, faded indigo cotton wiping cloth at rear left of bowl. Soften its silhouette with rumpled layers, broken pale woven stripes, curling hem and loose threads. Keep its front edge north of Y 0.02, its top below Z 0.96 and the wood around WISP_BACK clear for the last wisp.",
+  "inventory": [
+   {
+    "thing": "shared open little pot and water",
+    "count": 1
+   },
+   {
+    "thing": "woven wire skimmer",
+    "count": 1
+   },
+   {
+    "thing": "handle ferrule and hanging loop",
+    "count": 1
+   },
+   {
+    "thing": "hook assemblies",
+    "count": 2
+   },
+   {
+    "thing": "fine strainer wires",
+    "count": 42
+   },
+   {
+    "thing": "wire bindings",
+    "count": 9
+   },
+   {
+    "thing": "ladles",
+    "count": 2
+   },
+   {
+    "thing": "low sauce jars",
+    "count": 3
+   },
+   {
+    "thing": "old cruets",
+    "count": 2
+   },
+   {
+    "thing": "ceramic condiment dishes",
+    "count": 3
+   },
+   {
+    "thing": "trays",
+    "count": 2
+   },
+   {
+    "thing": "folded rags",
+    "count": 2
+   },
+   {
+    "thing": "bamboo tool pot",
+    "count": 1
+   },
+   {
+    "thing": "bamboo utensils",
+    "count": 15
+   },
+   {
+    "thing": "jar spoons",
+    "count": 3
+   },
+   {
+    "thing": "enamel saucers",
+    "count": 4
+   },
+   {
+    "thing": "tin lids",
+    "count": 5
+   },
+   {
+    "thing": "coins",
+    "count": 7
+   },
+   {
+    "thing": "crumpled paper slips",
+    "count": 2
+   },
+   {
+    "thing": "vegetable scraps",
+    "count": 23
+   },
+   {
+    "thing": "loose grains",
+    "count": 17
+   },
+   {
+    "thing": "simmer bubbles",
+    "count": 18
+   },
+   {
+    "thing": "fresh droplets",
+    "count": 45
+   },
+   {
+    "thing": "damp marks",
+    "count": 27
+   },
+   {
+    "thing": "fasteners and seams",
+    "count": 36
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "mended strainer handle",
+    "count": 1
+   },
+   {
+    "thing": "warped wire runs",
+    "count": 7
+   },
+   {
+    "thing": "odd lid",
+    "count": 1
+   },
+   {
+    "thing": "wet spoon imprints",
+    "count": 3
+   },
+   {
+    "thing": "scorched handle tips",
+    "count": 3
+   },
+   {
+    "thing": "rag slipping over edge",
+    "count": 1
+   },
+   {
+    "thing": "chipped glaze spots",
+    "count": 5
+   },
+   {
+    "thing": "dribbles under cruets",
+    "count": 8
+   },
+   {
+    "thing": "water trails",
+    "count": 4
+   },
+   {
+    "thing": "worn coin faces",
+    "count": 2
+   },
+   {
+    "thing": "loose threads",
+    "count": 6
+   }
+  ],
+  "moving": [
+   "little pot surface trembles",
+   "strainer sways and catches light",
+   "water beads fall from mesh"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "near"
+  }
+ },
+ {
+  "id": "SEATS",
+  "title": "The last table on the street",
+  "box": [
+   [
+    -1.99,
+    -2.4,
+    -0.004
+   ],
+   [
+    1.99,
+    -0.56,
+    1.045
+   ]
+  ],
+  "brief": "Stay inside SEATS_RECT at ROAD_Z. Use TABLE_W and TABLE_W_SIZE for the plank table top with slight yaw. Put the used bamboo fan of chopsticks at CHOP_CUP, splaying ends to Z 1.01. It should brush past the bowl sightline at the opening of S2 and fall away to the left. Other tableware lower. TABLE_E takes a round top of TABLE_E_D, three legs or a trestle. Low assorted stools, displaced in little groups, some askew, faded ink-blue repair among old timber. Keep X around 0.4 free to walk up to the hatch and open one long reflection track. No one eating now. Rings of tea, splinters caught in bindings, dirty enamel, a bitten stem, mismatched sticks lying in crossed pairs. Cool sky on a thin film of rain, wiped dry patches, wet feet. Keep the centres of nearby POOLS clear of feet, especially under both DRIP_X at LIP_Y and by GRATE_X. Do not touch STALL or add new paving. No readable print, lights or steam. Budget 170k mesh faces and zero lamps.",
+  "inventory": [
+   {
+    "thing": "low tables",
+    "count": 2
+   },
+   {
+    "thing": "small stools",
+    "count": 7
+   },
+   {
+    "thing": "chopstick cup",
+    "count": 1
+   },
+   {
+    "thing": "used chopsticks",
+    "count": 31
+   },
+   {
+    "thing": "stained teapot",
+    "count": 1
+   },
+   {
+    "thing": "teacups",
+    "count": 5
+   },
+   {
+    "thing": "spent dishes",
+    "count": 3
+   },
+   {
+    "thing": "ceramic soup spoons",
+    "count": 2
+   },
+   {
+    "thing": "condiment jars",
+    "count": 4
+   },
+   {
+    "thing": "vinegar bottles",
+    "count": 2
+   },
+   {
+    "thing": "enamel ashtray",
+    "count": 1
+   },
+   {
+    "thing": "folded newspaper without readable type",
+    "count": 1
+   },
+   {
+    "thing": "rags",
+    "count": 2
+   },
+   {
+    "thing": "coins",
+    "count": 4
+   },
+   {
+    "thing": "torn receipts",
+    "count": 2
+   },
+   {
+    "thing": "folded umbrella",
+    "count": 1
+   },
+   {
+    "thing": "market basket",
+    "count": 1
+   },
+   {
+    "thing": "bundled greens",
+    "count": 6
+   },
+   {
+    "thing": "food scraps",
+    "count": 36
+   },
+   {
+    "thing": "cigarette ends",
+    "count": 13
+   },
+   {
+    "thing": "liquid marks",
+    "count": 20
+   },
+   {
+    "thing": "beads of water",
+    "count": 55
+   },
+   {
+    "thing": "nail or bolt heads",
+    "count": 65
+   },
+   {
+    "thing": "furniture braces",
+    "count": 14
+   },
+   {
+    "thing": "patches of binding",
+    "count": 9
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "stool on its side",
+    "count": 1
+   },
+   {
+    "thing": "mismatched blue stool",
+    "count": 1
+   },
+   {
+    "thing": "stool tucked halfway in",
+    "count": 1
+   },
+   {
+    "thing": "splayed stool legs",
+    "count": 2
+   },
+   {
+    "thing": "propped table foot",
+    "count": 1
+   },
+   {
+    "thing": "splintered edges",
+    "count": 4
+   },
+   {
+    "thing": "spilled sauce tracks",
+    "count": 6
+   },
+   {
+    "thing": "cracked ashtray",
+    "count": 1
+   },
+   {
+    "thing": "crossed pairs left out",
+    "count": 3
+   },
+   {
+    "thing": "chipped vessels",
+    "count": 4
+   },
+   {
+    "thing": "tied repairs",
+    "count": 2
+   },
+   {
+    "thing": "stub stains",
+    "count": 7
+   }
+  ],
+  "moving": [
+   "umbrella tip drips",
+   "damp receipt edge lifts"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "near",
+   "S3": "no"
+  }
+ },
+ {
+  "id": "BOWL",
+  "title": "Six cooked wontons and the wet spoon",
+  "box": [
+   [
+    0.086,
+    -0.417,
+    0.909
+   ],
+   [
+    0.358,
+    -0.155,
+    1.023
+   ]
+  ],
+  "brief": "The hero. Own BOWL_RECT on STALL's SILL_Z including all fresh tabletop traces there. Use shared.bowl at BOWL_POS, exactly six shared.wonton with different seeds and tilts, craft.tuck then craft.liquid with shared.stock at SOUP_Z. See shared header. Check at 100 percent. Make every fold read as a separate soaked thin skin transmitting the warm irregular filling. Lift one wet crimp above the rest, flatten another. Vary pleats, colour depth, meniscus and broken reflections. Delicate sparse garnish and drifting pin oil, with a few larger eyes parting by millimetres. Animate a conspicuous pale scallion rocking along a fold, a bead descending the front right curve with a wet wake and the light on the liquid. Preserve the blue decoration. Sculpt a rice glaze Chinese soup spoon with deep wet scoop at SPOON_HEAD rising to SPOON_TIP, believable contact, subtle wear and an echo of cobalt. Keep all props on the surface, no extra place setting. LIFE owns the last wisp near WISP_POS over left third. No steam or lamps here. Budget 380k mesh faces, favour geometry on the crimp and liquid intersections. Check saved motion without Python. The steam passes WISP_CUT above the rim. Keep the outline clean there. SPOON_LENGTH and SPOON_HEADING fit craft.spoon as a base, raised 2.2 mm at SPOON_HEAD to seat its underside. Round and close both tips.",
+  "inventory": [
+   {
+    "thing": "double stripe porcelain bowl with six sprays",
+    "count": 1
+   },
+   {
+    "thing": "pale gold broth volume and meniscus",
+    "count": 1
+   },
+   {
+    "thing": "cooked wonton skins",
+    "count": 6
+   },
+   {
+    "thing": "pink pork hearts",
+    "count": 6
+   },
+   {
+    "thing": "fine trailing corners",
+    "count": 12
+   },
+   {
+    "thing": "pinched necks",
+    "count": 6
+   },
+   {
+    "thing": "wet deep porcelain spoon",
+    "count": 1
+   },
+   {
+    "thing": "small pool in spoon",
+    "count": 1
+   },
+   {
+    "thing": "scallion cross cuts",
+    "count": 9
+   },
+   {
+    "thing": "fine green leaf slivers",
+    "count": 7
+   },
+   {
+    "thing": "separate oil eyes in size groups",
+    "count": 46
+   },
+   {
+    "thing": "pepper flecks",
+    "count": 29
+   },
+   {
+    "thing": "pin bubbles near folds",
+    "count": 36
+   },
+   {
+    "thing": "exterior bowl beads",
+    "count": 16
+   },
+   {
+    "thing": "spoon beads",
+    "count": 15
+   },
+   {
+    "thing": "broken contact marks on sill",
+    "count": 8
+   },
+   {
+    "thing": "glaze pinpricks",
+    "count": 18
+   },
+   {
+    "thing": "stray crumbs or flecks",
+    "count": 14
+   },
+   {
+    "thing": "tiny starch traces",
+    "count": 6
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "slipped low corner",
+    "count": 1
+   },
+   {
+    "thing": "translucent sticking folds",
+    "count": 2
+   },
+   {
+    "thing": "high crimp catching rim light",
+    "count": 1
+   },
+   {
+    "thing": "torn scallion crescents",
+    "count": 3
+   },
+   {
+    "thing": "rings of oil breaking up",
+    "count": 4
+   },
+   {
+    "thing": "milky starch streaks",
+    "count": 2
+   },
+   {
+    "thing": "dull rubbed spoon ridge",
+    "count": 1
+   },
+   {
+    "thing": "glaze freckles",
+    "count": 5
+   },
+   {
+    "thing": "incomplete water trail",
+    "count": 1
+   },
+   {
+    "thing": "clustered pepper patches",
+    "count": 3
+   },
+   {
+    "thing": "compressed wrapper pleats",
+    "count": 2
+   }
+  ],
+  "moving": [
+   "oil eyes drift apart",
+   "a cut scallion rocks against a fold",
+   "a bead creeps down the porcelain",
+   "soup glints travel",
+   "a loose tail undulates"
+  ],
+  "seen": {
+   "S1": "mid",
+   "S2": "mid",
+   "S3": "near"
+  }
+ },
+ {
+  "id": "LIFE",
+  "title": "Air, hot breath, roof water and impacts",
+  "box": [
+   [
+    -8,
+    -7.55,
+    -0.015
+   ],
+   [
+    9,
+    12,
+    9.8
+   ]
+  ],
+  "brief": "Own air and weather effects only. Use BIBLE velocities and wind. Form a recognizable broken plume over POT_RIM curling forward through STRAINER_POS and out into backlight. Steam from SMALL_RIM gets a different rhythm. Above WISP_POS keep soup clear, finishing S3 with a thin white curl at screen fraction 0.33 across and 0.42 down over last twelve frames for the cut. Test visibility against food. No steam elsewhere. Catch tiny moths orbiting WEST_BULB and EAST_BULB. Thin oblique drizzle against dark facades outside only, shelter beneath hood, balconies and indoors. Separate 4 mm runoff in strings along LIP_Y at LIP_Z, strongest at DRIP_X. Match detachments with splashes on first two POOLS at WATER_SKIN_Z. ROAD provides water there and six further patches. Layer broad expanding fading rings changing reflected light across them, with broken arcs and small crowns. Animate at different phases through all frames. Keep it cheap with instancing, moving surfaces, soft transparent edges or tightly bounded local volumes. Avoid opaque streaks near any camera. No scene haze, no lights, no solid props. Budget 95k mesh faces and at most three small local volume domains. At frame 120 WISP_CUT in base.py projects precisely to the match. Start near WISP_POS and curl through it as a distinct broken seam still rising. Moth bodies need some backlight and fast, irregular, small changes of direction. Use bursts of glints along the eave.",
+  "inventory": [
+   {
+    "thing": "broken stockpot plume",
+    "count": 1
+   },
+   {
+    "thing": "blanching pot plume",
+    "count": 1
+   },
+   {
+    "thing": "final bowl wisp",
+    "count": 1
+   },
+   {
+    "thing": "layered steam curls",
+    "count": 12
+   },
+   {
+    "thing": "main streams of roof runoff",
+    "count": 2
+   },
+   {
+    "thing": "secondary drip sites",
+    "count": 9
+   },
+   {
+    "thing": "suspended edge beads",
+    "count": 48
+   },
+   {
+    "thing": "detaching drops",
+    "count": 72
+   },
+   {
+    "thing": "fine streaks of drizzle",
+    "count": 550
+   },
+   {
+    "thing": "puddle impact fields",
+    "count": 8
+   },
+   {
+    "thing": "expanding ring events",
+    "count": 48
+   },
+   {
+    "thing": "crown impacts",
+    "count": 40
+   },
+   {
+    "thing": "airborne splash beads",
+    "count": 114
+   },
+   {
+    "thing": "tiny moths",
+    "count": 8
+   },
+   {
+    "thing": "fluttering wings",
+    "count": 16
+   }
+  ],
+  "disorder": [
+   {
+    "thing": "interrupted drip strings",
+    "count": 4
+   },
+   {
+    "thing": "off-centre impacts",
+    "count": 8
+   },
+   {
+    "thing": "torn vapour edges",
+    "count": 6
+   },
+   {
+    "thing": "curling wisps peeling away",
+    "count": 4
+   },
+   {
+    "thing": "partial rings",
+    "count": 18
+   },
+   {
+    "thing": "stuttering beads",
+    "count": 7
+   },
+   {
+    "thing": "clustered rain bursts",
+    "count": 9
+   },
+   {
+    "thing": "moths peeling away",
+    "count": 3
+   },
+   {
+    "thing": "asymmetric splash fans",
+    "count": 8
+   },
+   {
+    "thing": "broken capillary bridges",
+    "count": 5
+   }
+  ],
+  "moving": [
+   "drizzle streaks against upstairs",
+   "expanding rings under runoff and across road",
+   "steam from the stockpot escapes the hatch",
+   "stock steam rolls through the strainer",
+   "little pot steams",
+   "strings of drops detach from tin lip",
+   "moths flit under the shades",
+   "a last wisp rises over the left third"
+  ],
+  "seen": {
+   "S1": "near",
+   "S2": "near",
+   "S3": "near"
+  }
+ }
+]

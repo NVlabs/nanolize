@@ -1,0 +1,135 @@
+{
+ "title": "Still open",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "hero": "BOWL",
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The corner",
+   "frames": 120,
+   "intent": "Creep east beyond a wet bicycle. The trail of reflections ends at a still serving hatch just left of centre. Read folded shutters on the left, the blue slot of lane on the right and the occupied rooms overhead.",
+   "size": "wide",
+   "moves": [
+    "drizzle streaks against upstairs",
+    "expanding rings under runoff and across road",
+    "washing flaps over the hatch",
+    "steam from the stockpot escapes the hatch",
+    "lane foliage sways",
+    "gutter current carries leaves",
+    "light varies behind upstairs glass"
+   ],
+   "must_see": [
+    "BIKE",
+    "ROAD",
+    "WEST",
+    "UPPER",
+    "STALL",
+    "SEATS",
+    "EAST",
+    "LANE",
+    "LIFE"
+   ],
+   "lens_mm": 22.0,
+   "subject": [
+    0.0,
+    -0.2,
+    1.56
+   ],
+   "camera_zone": [
+    [
+     -2.1,
+     -7.47,
+     0.65
+    ],
+    [
+     0.65,
+     -6.21,
+     1.65
+    ]
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "The pass",
+   "frames": 120,
+   "intent": "Slide right past a recently used table, lifting over chopsticks. Hold the red board, two enamel lamps and scarred pass together. Follow the steam down to the small pot on the right and the waiting china clear of clutter.",
+   "size": "medium",
+   "moves": [
+    "stock steam rolls through the strainer",
+    "little pot steams",
+    "strings of drops detach from tin lip",
+    "red board rocks on hooks",
+    "rear exhaust fan turns",
+    "moths flit under the shades"
+   ],
+   "must_see": [
+    "STALL",
+    "PASS",
+    "SEATS",
+    "FIRE",
+    "KITCHEN",
+    "BOWL",
+    "LIFE"
+   ],
+   "lens_mm": 29.0,
+   "subject": [
+    0.18,
+    -0.29,
+    0.9565
+   ],
+   "camera_zone": [
+    [
+     -1.78,
+     -4.86,
+     0.84
+    ],
+    [
+     0.38,
+     -3.33,
+     1.86
+    ]
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "The last bowl",
+   "frames": 120,
+   "intent": "Come almost to rest above the outside lip. Read six thin skins, one lifted crimp, double blue stripe and wet spoon at right. Hold the last 12 frames for the match to scene B on rising steam at screen (0.33,0.42).",
+   "size": "close",
+   "moves": [
+    "oil eyes drift apart",
+    "a cut scallion rocks against a fold",
+    "a bead creeps down the porcelain",
+    "soup glints travel",
+    "a last wisp rises over the left third"
+   ],
+   "must_see": [
+    "BOWL",
+    "STALL",
+    "LIFE"
+   ],
+   "lens_mm": 57.0,
+   "subject": [
+    0.18,
+    -0.29,
+    0.9565
+   ],
+   "camera_zone": [
+    [
+     0.02,
+     -0.94,
+     1.025
+    ],
+    [
+     0.49,
+     -0.53,
+     1.46
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "title": "One more portion",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "hero": "FOLDS",
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The other side",
+   "frames": 120,
+   "intent": "Match preceding bowl steam at 33% across, 42% down. Track south past the elm on screen left and glowing range on right to reveal the missing portion, green pendants, reverse red sign and silver seam of road.",
+   "size": "wide",
+   "moves": [
+    "white curl from little pot",
+    "stock plume rolls across light",
+    "grate brightens and subsides",
+    "red sign rocks on wires",
+    "rings break the reflected shop windows",
+    "tin lip spits drops",
+    "towel edge billows on elm bench",
+    "opposite awning breathes"
+   ],
+   "must_see": [
+    "HATCH",
+    "PASS",
+    "FIRE",
+    "BAMBOO",
+    "ELM",
+    "STREET",
+    "SHOPS",
+    "LIFE"
+   ],
+   "lens_mm": 25.0,
+   "subject": [
+    1.165,
+    -0.22,
+    1.438
+   ],
+   "camera_zone": [
+    [
+     -0.1,
+     2.64,
+     1.58
+    ],
+    [
+     0.98,
+     4.69,
+     2.25
+    ]
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Closing time",
+   "frames": 120,
+   "intent": "Start on the damp footprint below the pot. Pass through the drifting steam and the dripping ladle, settling on the voice of the room, the grille, red date and nested bowls. Keep the mark in the lower left as the eye goes deep.",
+   "size": "medium",
+   "moves": [
+    "stock swells and bubbles at edge",
+    "vapour escapes bamboo seam",
+    "water falls from ladle lip",
+    "loose calendar page flaps",
+    "rear reed curtain stirs",
+    "white curl from little pot"
+   ],
+   "must_see": [
+    "PASS",
+    "FIRE",
+    "BAMBOO",
+    "DIAL",
+    "CHINA",
+    "LIFE",
+    "REAR"
+   ],
+   "lens_mm": 35.0,
+   "subject": [
+    0.18,
+    -0.29,
+    0.91
+   ],
+   "camera_zone": [
+    [
+     -0.24,
+     -2.05,
+     1.1
+    ],
+    [
+     0.99,
+     -0.82,
+     1.76
+    ]
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Six folds",
+   "frames": 120,
+   "intent": "Look from southwest obliquely along the six pinches. Let the nearest flour clumps and the pink in the skin lead to the last fold. Hold part of the empty bowl at right and the falling bead in profile.",
+   "size": "close",
+   "moves": [
+    "wrapper tip lifts and sinks",
+    "drop runs down blue stripe bowl",
+    "flour motes turn in side light"
+   ],
+   "must_see": [
+    "FOLDS",
+    "RINSE",
+    "LIFE"
+   ],
+   "lens_mm": 58.0,
+   "subject": [
+    1.269,
+    2.324,
+    0.986
+   ],
+   "camera_zone": [
+    [
+     0.35,
+     1.68,
+     0.965
+    ],
+    [
+     1.153,
+     2.69,
+     1.57
+    ]
+   ]
+  }
+ ]
+}
