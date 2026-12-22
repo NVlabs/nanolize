@@ -480,7 +480,7 @@ def sign(position=SIGN_POS, rotation=ZERO, prefix='Sign_', collection=None):
         _wire(p+'keyline',pivot,gold,[(x,s*.014,z) for x,z in
               [(-.14,-.067),(-.12,-.022),(.12,-.022),(.14,-.067),(.14,-.693),
                (.12,-.738),(-.12,-.738),(-.14,-.693)]],.0023,True)
-    # 云 / 吞. Tapered brush polygons, units in hundredths of a character cell.
+    # The two characters for "wonton" use tapered strokes in hundredths of a character cell.
     cloud=[[(19,16),(23,19),(77,14),(84,20),(79,24),(22,28)],
            [(5,42),(10,44),(86,38),(95,44),(91,48),(9,53)],
            [(43,47),(55,48),(29,80),(76,72),(79,79),(26,91),(15,82),(23,77)],
@@ -837,8 +837,8 @@ def radio(position=RADIO_POS, rotation=ZERO, prefix='Radio_', collection=None):
     return root
 
 def calendar(position=CALENDAR_POS, rotation=ZERO, prefix='Day_', collection=None):
-    """Paper day block, 1986, 9月18. Turn the loose bottom leaf via the 'flap' child's local X,
-    negative angles lift the paper towards -Y. All marks are geometry."""
+    """Tear-off calendar for 18 September 1986. Rotate the 'flap' child about its local X axis.
+    Negative angles lift the paper towards -Y. All marks are geometry."""
     p=prefix
     root=_obj(p+'day block',None,position,rotation,None,collection)
     col=root.users_collection[0]
@@ -849,7 +849,7 @@ def calendar(position=CALENDAR_POS, rotation=ZERO, prefix='Day_', collection=Non
     _box(p+'block',root,edge,ZERO,CALENDAR_SIZE,.0015)
     _box(p+'binding',root,red,(0,-.008,.172),(.286,.031,.038),.0015)
     _box(p+'sheet',root,page,(0,-.0166,-.001),(.279,.0008,.325),.00024)
-    # Stencil numerals and a brush 月, built in the XZ plane.
+    # Build the stencilled digits and the brush lettering for "month" in the XZ plane.
     def bar(x,z,w,h,mat,angle=0):
         # Offset crossing strokes to keep their front faces distinct at grazing angles.
         depth=.01722+(.00007 if w>h else 0)+(.00004 if angle else 0)

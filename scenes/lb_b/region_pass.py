@@ -1209,8 +1209,8 @@ def paper_chits():
         nt.links.new(att.outputs['Fac'],mix.inputs[0])
         nt.links.new(mix.outputs[0],src)
         if i!=1: animate_corner(chit,i)
-        # Rubbed rules and interrupted pencil tally in 正 groups. Follow the folds
-        # with geometric strokes so the shadow and the printed side move together.
+        # Draw worn rules and pencil tallies in groups of five, leaving the last group unfinished.
+        # Follow the folds so the strokes and their shadows move with the paper.
         v=[];f=[];slots=[]
         def line(x,y,x2,y2,w,idx=0):
             n=max(3,int(hypot(x-x2,y-y2)*24))

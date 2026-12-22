@@ -18,7 +18,7 @@ Object counts include empties, fixtures and animated parts. Face counts are sour
   S1 right of hatch, the bright grille carries the alley. Cart wheel and path vanish together below it. The lane narrows quickly behind the pole.
 
 ## S2 hatch and kitchen
-- **STALL** (457 objects, 125k faces) Shop shell, hood, sill, two shared pendants at 42 and 36 W. 云吞 board rocks on a 3.8 s cycle.
+- **STALL** (457 objects, 125k faces) Shop shell, hood, sill, two shared pendants at 42 and 36 W. The wonton sign rocks on a 3.8 s cycle.
   S2 upper edge nearly loses the corrugations. Lamp shades read as thin black rims around bright undersides. Very little apron detail survives below the sill.
 - **FIRE** (1,085 objects, 118k faces) Range, stockpot, rack, three tiers and six spare lids. Coal point pulses around 2 W. Ladle, lids, cloth and bubbles move.
   S2 left third, the plume reads but the pot wall is flat in shade. The skimmer and plume obscure part of the fan at entry. Stock surface is below the sightline.

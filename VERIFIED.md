@@ -1,6 +1,6 @@
 # What was checked, and what came out
 
-The reference is the original 30-second cut of *The Last Bowl* (最后一碗). It has three five-second shots
+The reference is the original 30-second cut of *The Last Bowl*. It has three five-second shots
 on the street, followed by three in the kitchen. Each shot has 120 frames. The [edit](reference/edit.json)
 lists them in order. [verification.json](reference/verification.json) contains the measurements and hashes.
 

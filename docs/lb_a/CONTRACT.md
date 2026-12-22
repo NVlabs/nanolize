@@ -1,6 +1,6 @@
 # Still open • department handoff
 
-Read BIBLE.md and SYNOPSIS.md. This is scene A, Guangdong, 18 September 1986 at 18:42. No people, human shadows, brand names or modern fittings. Only 云吞 on the shop, the shared dated calendar and the tiny station markings inside. The room is still working. The street is closing up. Every new thing should help tell those two stories.
+Read BIBLE.md and SYNOPSIS.md. This is scene A, Guangdong, 18 September 1986 at 18:42. No people, human shadows, brand names or modern fittings. Limit lettering to the two characters for “wonton” on the shop sign, the date on the shared calendar and the tiny station markings inside. The room is still working. The street is closing up. Every new thing should help tell those two stories.
 
 ## Build and names
 

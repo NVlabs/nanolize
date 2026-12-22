@@ -1,6 +1,6 @@
 Still open | Guangdong, Thursday 18 September 1986, 18:42. The rain is easing. Someone has just set supper out.
 No one appears. The shop is the last bright opening in a row closing for the night. A receiver is trying to find a station.
-S1 The corner. Ease east at basket height past wet spokes. Follow the broken reflection to 云吞 and on to the slit of lane at right.
+S1 The corner. Ease east at basket height past wet spokes. Follow the broken reflection to the wonton sign, then to the narrow strip of lane on the right.
 Fine rain against the upstairs rooms, shirts breathing over the rail, runoff in rings, leaves blowing and stock steam slipping out.
 S2 The pass. Slide right, rising from stools and a cup of used chopsticks to clear the waiting bowl. Keep both lamps and both pots.
 Strings of water break at the tin lip. The board tips on its hooks. Steam threads the wire skimmer. A tired fan turns in the back.
