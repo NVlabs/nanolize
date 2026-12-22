@@ -136,6 +136,27 @@ class _Collector:
             self.test[requirement].append(source)
 
 
+# How pip reads a requirements file: a comment starts at a "#" after any white space, and options of
+# one requirement (``--hash``, which pip-compile writes) follow it on the same logical line.
+_COMMENT = re.compile(r"(^|\s+)#.*$")
+_INCLUDE = re.compile(r"(?:-r ?|--requirement[ =])(.+)")
+
+
+def _logical_lines(text):
+    """The lines of a requirements file without comments, a line that ends in a backslash joined with
+    the next, and runs of white space as one space. A comment line ends a continuation."""
+    joined = ""
+    for raw in text.splitlines():
+        comment = raw.lstrip().startswith("#")
+        if raw.endswith("\\") and not comment:
+            joined += raw[:-1]
+            continue
+        yield " ".join(_COMMENT.sub("", joined + (" " if comment else "") + raw).split())
+        joined = ""
+    if joined:
+        yield " ".join(_COMMENT.sub("", joined).split())
+
+
 def _requirement_lines(collector, path, seen, depth=0):
     """Read a requirements file; options and local paths are reported, not followed blindly."""
     text = _read_text(path)
@@ -144,18 +165,21 @@ def _requirement_lines(collector, path, seen, depth=0):
     seen.add(path)
     source = collector.source(path)
     values = []
-    for raw in text.splitlines():
-        line = raw.split(" #", 1)[0].strip()
-        if not line or line.startswith("#"):
+    for line in _logical_lines(text):
+        if not line:
             continue
-        if line.startswith(("-r ", "--requirement ", "-r\t")):
-            target = (path.parent / line.split(None, 1)[1].strip()).resolve()
+        include = _INCLUDE.fullmatch(line)
+        if include:
+            target = (path.parent / include.group(1)).resolve()
             if _inside(collector.root, target):
                 values.extend(_requirement_lines(collector, target, seen, depth + 1))
             continue
         if line.startswith("-"):
             collector.notes.append(f"{source}: option line not used: {line[:80]}")
             continue
+        line, *options = re.split(r" (?=--[a-z])", line, maxsplit=1)
+        if options:
+            collector.notes.append(f"{source}: options of {line[:80]} not used: {options[0][:80]}")
         values.append((line, source))
     return values
 
