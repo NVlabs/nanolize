@@ -1,4 +1,4 @@
-# The Projection Booth · 放映室
+# The Projection Booth
 
 ![A backlit strip of film winding through the gate](assets/cover.jpg)
 

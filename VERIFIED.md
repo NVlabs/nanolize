@@ -1,4 +1,4 @@
-# Reproducing The Projection Booth · 放映室
+# Reproducing The Projection Booth
 
 All 6 shots rebuilt from this checkout matched their recorded scene summaries.
 The 4K samples below come from the earlier render test of these scenes.
