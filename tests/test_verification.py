@@ -1507,5 +1507,51 @@ class InterpreterProbeTests(unittest.TestCase):
         self.assertGreater(calls[0][1]["output_limit"], verification.MAX_OUTPUT_BYTES)
 
 
+@unittest.skipUnless(sys.version_info >= (3, 12), "PEP 695 type aliases require Python 3.12+")
+class TypeAliasContractTests(unittest.TestCase):
+    def test_exported_type_alias_target_and_param_changes_reported(self):
+        from nanolize.python_analysis import analyze_python
+
+        before = (
+            '__all__ = ["Batch", "Stable", "identity", "Container"]\n'
+            "type Batch[T] = list[T]\n"
+            "type Stable[T] = set[T]\n"
+            "type Hidden[T] = list[T]\n"
+            "def identity[T: int](value: T) -> T:\n"
+            "    return value\n"
+            "class Container[T]:\n"
+            "    pass\n"
+        )
+        after = (
+            '__all__ = ["Batch", "Stable", "identity", "Container"]\n'
+            "type Batch[T] = tuple[T, ...]\n"
+            "type Stable[T] = set[T]\n"
+            "type Hidden[T] = set[T]\n"
+            "def identity[T: int](value: T) -> T:\n"
+            "    return value\n"
+            "class Container[T]:\n"
+            "    pass\n"
+        )
+        old_contracts = analyze_python(before, "app.py")["contracts"]
+        new_contracts = analyze_python(after, "app.py")["contracts"]
+
+        self.assertIn("Batch", old_contracts)
+        self.assertIn("Stable", old_contracts)
+        self.assertNotIn("Hidden", old_contracts)
+        self.assertNotIn("Hidden", new_contracts)
+
+        changed = [
+            f"app.py:{name}"
+            for name, sig in old_contracts.items()
+            if new_contracts.get(name) != sig
+        ]
+        self.assertEqual(changed, ["app.py:Batch"])
+
+        # Changing type parameter bounds on an exported alias must also be detected.
+        bounded = before.replace("type Batch[T] = list[T]", "type Batch[T: int] = list[T]")
+        bounded_contracts = analyze_python(bounded, "app.py")["contracts"]
+        self.assertNotEqual(old_contracts["Batch"], bounded_contracts["Batch"])
+
+
 if __name__ == "__main__":
     unittest.main()

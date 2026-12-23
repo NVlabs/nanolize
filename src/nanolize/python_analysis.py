@@ -8,6 +8,8 @@ from __future__ import annotations
 import ast
 import hashlib
 
+_TYPE_ALIAS = getattr(ast, "TypeAlias", None)
+
 
 class _BodyFacts(ast.NodeVisitor):
     def __init__(self):
@@ -165,6 +167,18 @@ def analyze_python(text: str, filename: str) -> dict:
                                 statement, include_attributes=False
                             )
                 visit_scope(node.body, name + ".", is_public)
+            elif _TYPE_ALIAS is not None and isinstance(node, _TYPE_ALIAS):
+                alias_name = node.name.id
+                name = prefix + alias_name
+                is_public = public_parent and (
+                    exposed(alias_name) if not prefix else not alias_name.startswith("_")
+                )
+                if is_public:
+                    type_params = ",".join(
+                        ast.dump(p, include_attributes=False) for p in node.type_params
+                    )
+                    value = ast.dump(node.value, include_attributes=False)
+                    contracts[name] = f"type_alias|{type_params}|{value}"
             else:
                 # Definitions under conditional imports/feature switches matter.
                 children = list(statement_children(node))
