@@ -8,10 +8,13 @@ import ast
 import json
 import os
 import shutil
+import socket
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -202,6 +205,279 @@ class AgyLoginTests(unittest.TestCase):
         inside = {"token": {"access_token": "a", "refresh_token": "r", "expiry": now + 290}}
         self.assertFalse(login.due(above, now=now))
         self.assertTrue(login.due(inside, now=now))
+
+    @staticmethod
+    def _start_fake_secret_service(sock_path, store):
+        """Run a minimal AF_UNIX D-Bus Secret Service server backed by ``store[(svc, user)] -> bytes``."""
+        server = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        server.bind(str(sock_path))
+        server.listen(8)
+        server.settimeout(0.2)
+        stop = threading.Event()
+
+        def reply(conn, serial, reply_serial, body=b"", sig=""):
+            fields = login._DBusEncoder()
+            fields.pad(8)
+            fields.u8(5)  # REPLY_SERIAL
+            fields.sig("u")
+            fields.u32(reply_serial)
+            if sig:
+                fields.pad(8)
+                fields.u8(8)  # SIGNATURE
+                fields.variant_sig(sig)
+            hdr = login._DBusEncoder()
+            hdr.buf.extend(struct.pack("<BBBBII", ord("l"), 2, 0, 1, len(body), serial))
+            hdr.u32(len(fields.buf))
+            hdr.buf.extend(fields.buf)
+            hdr.pad(8)
+            conn.sendall(bytes(hdr.buf) + body)
+
+        def recv_exact(conn, length):
+            buf = bytearray()
+            while len(buf) < length:
+                chunk = conn.recv(length - len(buf))
+                if not chunk:
+                    return None
+                buf.extend(chunk)
+            return bytes(buf)
+
+        def handle(conn):
+            try:
+                conn.settimeout(2.0)
+                line = bytearray()
+                while not line.endswith(b"\r\n"):
+                    ch = conn.recv(1)
+                    if not ch:
+                        return
+                    line.extend(ch)
+                conn.sendall(b"OK 0123456789abcdef\r\n")
+                begin = bytearray()
+                while not begin.endswith(b"\r\n"):
+                    ch = conn.recv(1)
+                    if not ch:
+                        return
+                    begin.extend(ch)
+                out_serial = 0
+                item_map = {}
+                while True:
+                    fixed = recv_exact(conn, 16)
+                    if fixed is None:
+                        return
+                    endian = "<" if fixed[0] == ord("l") else ">"
+                    body_len, msg_serial, fields_len = struct.unpack_from(endian + "III", fixed, 4)
+                    fields_raw = recv_exact(conn, login._align(fields_len, 8))
+                    body_raw = recv_exact(conn, body_len)
+                    if fields_raw is None or body_raw is None:
+                        return
+                    dec = login._DBusDecoder(fields_raw[:fields_len], endian)
+                    path = member = ""
+                    while dec.pos < fields_len:
+                        dec.pad(8)
+                        code = dec.u8()
+                        if code == 1:
+                            dec.sig()
+                            path = dec.string()
+                        elif code == 3:
+                            dec.sig()
+                            member = dec.string()
+                        else:
+                            dec.skip_variant()
+                    out_serial += 1
+                    if member == "Hello":
+                        enc = login._DBusEncoder()
+                        enc.string(":1.1")
+                        reply(conn, out_serial, msg_serial, bytes(enc.buf), "s")
+                    elif member == "OpenSession":
+                        enc = login._DBusEncoder()
+                        enc.variant_string("")
+                        enc.string("/org/freedesktop/secrets/session/s1")
+                        reply(conn, out_serial, msg_serial, bytes(enc.buf), "vo")
+                    elif member == "SearchItems":
+                        bdec = login._DBusDecoder(body_raw, endian)
+                        arr_len = bdec.u32()
+                        bdec.pad(8)
+                        end = bdec.pos + arr_len
+                        attrs = {}
+                        while bdec.pos < end:
+                            bdec.pad(8)
+                            k = bdec.string()
+                            v = bdec.string()
+                            attrs[k] = v
+                        key = (attrs.get("service", ""), attrs.get("username", ""))
+                        unlocked = []
+                        if key in store:
+                            ipath = f"/org/freedesktop/secrets/collection/login/{len(item_map) + 1}"
+                            item_map[ipath] = store[key]
+                            unlocked.append(ipath)
+                        enc = login._DBusEncoder()
+                        arr = login._DBusEncoder()
+                        for ipath in unlocked:
+                            arr.string(ipath)
+                        enc.u32(len(arr.buf))
+                        enc.buf.extend(arr.buf)
+                        enc.u32(0)  # locked
+                        reply(conn, out_serial, msg_serial, bytes(enc.buf), "aoao")
+                    elif member == "GetSecret":
+                        secret = item_map.get(path, b"")
+                        enc = login._DBusEncoder()
+                        enc.pad(8)
+                        enc.string("/org/freedesktop/secrets/session/s1")
+                        enc.u32(0)  # params
+                        enc.u32(len(secret))
+                        enc.buf.extend(secret)
+                        enc.string("text/plain")
+                        reply(conn, out_serial, msg_serial, bytes(enc.buf), "(oayays)")
+                    elif member == "Close":
+                        reply(conn, out_serial, msg_serial)
+            except OSError:
+                pass
+            finally:
+                conn.close()
+
+        def serve():
+            while not stop.is_set():
+                try:
+                    conn, _ = server.accept()
+                except TimeoutError:
+                    continue
+                except OSError:
+                    break
+                threading.Thread(target=handle, args=(conn,), daemon=True).start()
+
+        thread = threading.Thread(target=serve, daemon=True)
+        thread.start()
+
+        def shutdown():
+            stop.set()
+            server.close()
+            thread.join(2)
+
+        return shutdown
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux Secret Service D-Bus backend")
+    def test_linux_keyring_read_keeper_rotation_and_freshest_selection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            home = root / "home"
+            session_home = root / "session-home"
+            renewal_dir = root / "renewal"
+            for d in (home, session_home, renewal_dir):
+                d.mkdir()
+            account = home / login.CONFIG_TOP / login.CONFIG_SUB / login.LOGIN
+            sock_path = root / "bus"
+            fresh = {
+                "token": {"access_token": "kr-acc-1", "refresh_token": "kr-ref-1",
+                          "expiry": "2099-06-01T00:00:00.123456789Z"},
+                "auth_method": "oauth",
+            }
+            stale_unified = {
+                "token": {"access_token": "kr-old", "refresh_token": "kr-old-ref",
+                          "expiry": "2020-01-01T00:00:00Z"},
+                "auth_method": "oauth",
+            }
+            store = {
+                ("gemini", "antigravity"): json.dumps(fresh).encode("utf-8"),
+                ("gemini", "antigravity-unified"): json.dumps(stale_unified).encode("utf-8"),
+            }
+            stop_server = self._start_fake_secret_service(sock_path, store)
+            self.addCleanup(stop_server)
+
+            env = {"HOME": str(home), "DBUS_SESSION_BUS_ADDRESS": f"unix:path={sock_path}"}
+            with mock.patch.dict(os.environ, env, clear=False):
+                # 1. No flat file on disk: reads fresh keyring item, ignores stale unified item.
+                self.assertEqual(login.read(account)["token"]["access_token"], "kr-acc-1")
+                first_stamp = login.stamp(account)
+                self.assertIsNotNone(first_stamp)
+                self.assertEqual(first_stamp[0], "keyring")
+
+                # Non-default paths never consult the OS keyring.
+                self.assertIsNone(login.read(root / "unrelated-token"))
+
+                # 2. Keeper stages stripped copy into isolated session home and tracks rotation.
+                keeper = login.Keeper(account, session_home, "/bin/false", renewal_dir, env)
+                with mock.patch.object(login, "_load", wraps=login._load) as spy_load:
+                    self.assertTrue(keeper.hand())
+                self.assertEqual(spy_load.call_count, 1)
+                staged = json.loads(
+                    (session_home / login.CONFIG_TOP / login.CONFIG_SUB / login.LOGIN).read_text()
+                )
+                self.assertEqual(staged["token"]["access_token"], "kr-acc-1")
+                self.assertNotIn("refresh_token", staged["token"])
+
+                rotated = {
+                    "token": {"access_token": "kr-acc-2", "refresh_token": "kr-ref-2",
+                              "expiry": "2099-07-01T00:00:00Z"},
+                    "auth_method": "oauth",
+                }
+                store[("gemini", "antigravity")] = json.dumps(rotated).encode("utf-8")
+                self.assertNotEqual(login.stamp(account), first_stamp)
+                keeper._copy()
+                staged2 = json.loads(
+                    (session_home / login.CONFIG_TOP / login.CONFIG_SUB / login.LOGIN).read_text()
+                )
+                self.assertEqual(staged2["token"]["access_token"], "kr-acc-2")
+                self.assertNotIn("refresh_token", staged2["token"])
+
+                # 3. Stale flat file loses to fresher keyring; fresher flat file wins over keyring.
+                account.parent.mkdir(parents=True, exist_ok=True)
+                account.write_text(json.dumps({
+                    "token": {"access_token": "file-stale", "refresh_token": "f-ref",
+                              "expiry": "2021-01-01T00:00:00Z"},
+                }))
+                self.assertEqual(login.read(account)["token"]["access_token"], "kr-acc-2")
+
+                account.write_text(json.dumps({
+                    "token": {"access_token": "file-newer", "refresh_token": "f-ref",
+                              "expiry": "2099-12-31T00:00:00Z"},
+                }))
+                self.assertEqual(login.read(account)["token"]["access_token"], "file-newer")
+                self.assertEqual(login.stamp(account)[0], "file")
+
+            # Unreachable socket returns [] cleanly without raising.
+            self.assertEqual(
+                login._read_linux_keyring("gemini", ("antigravity",), f"unix:path={root / 'missing-bus'}"),
+                [],
+            )
+
+            # Malformed Hello reply (IndexError / struct.error) falls back cleanly to flat file.
+            for err in (IndexError("truncated"), struct.error("unpack")):
+                with mock.patch.object(login, "_DBusSession", side_effect=err):
+                    self.assertEqual(login._read_linux_keyring("gemini", ("antigravity",), f"unix:path={sock_path}"), [])
+                    with mock.patch.dict(os.environ, env, clear=False):
+                        self.assertEqual(login.read(account)["token"]["access_token"], "file-newer")
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux Secret Service D-Bus backend")
+    def test_keyring_allowed_handles_symlinked_gemini_and_inherited_desktop_bus(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            real_home = root / "real-home"
+            redirected = root / "redirected-home"
+            dotfiles = root / "dotfiles-gemini"
+            for d in (real_home, redirected, dotfiles):
+                d.mkdir()
+            (real_home / login.CONFIG_TOP).symlink_to(dotfiles)
+            sym_account = real_home / login.CONFIG_TOP / login.CONFIG_SUB / login.LOGIN
+            redir_account = redirected / login.CONFIG_TOP / login.CONFIG_SUB / login.LOGIN
+            host_bus = Path(confinement.SOCKETS % os.getuid()) / "bus"
+
+            with mock.patch.object(login, "_real_user_home", return_value=real_home):
+                self.assertTrue(login._keyring_allowed(sym_account, {"HOME": str(real_home)}))
+                self.assertFalse(login._keyring_allowed(
+                    redir_account,
+                    {"HOME": str(redirected), "DBUS_SESSION_BUS_ADDRESS": f"unix:path={host_bus}"},
+                ))
+                self.assertFalse(login._keyring_allowed(
+                    redir_account,
+                    {"HOME": str(redirected), "DBUS_SESSION_BUS_ADDRESS": f"unix:path={host_bus},guid=abc"},
+                ))
+                self.assertTrue(login._keyring_allowed(
+                    redir_account,
+                    {"HOME": str(redirected), "DBUS_SESSION_BUS_ADDRESS": f"unix:path={root / 'test-bus'}"},
+                ))
+
+    def test_darwin_keyring_slot_returns_empty_without_subprocess(self):
+        with mock.patch.object(login.sys, "platform", "darwin"):
+            self.assertEqual(login._read_keyring(), [])
 
 
 class AgySettingsAndParserTests(unittest.TestCase):
@@ -669,6 +945,28 @@ class AgyAdapterEndToEndTests(unittest.TestCase):
         self.assertIn("inheritMcp: false", call["agent_md"])
         self.assertIn("inheritCustomizations: false", call["agent_md"])
         self.assertEqual(call["token_copy"]["token"]["access_token"], "tok-1")
+        self.assertNotIn("refresh_token", call["token_copy"]["token"])
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux Secret Service D-Bus backend")
+    def test_author_adapter_stages_stripped_token_from_keyring_without_flat_file(self):
+        (self.home / ".gemini" / "antigravity-cli" / "antigravity-oauth-token").unlink()
+        sock_path = self.top / "secret-bus"
+        store = {
+            ("gemini", "antigravity"): json.dumps({
+                "token": {"access_token": "keyring-tok-1", "refresh_token": "keyring-secret",
+                          "expiry": "2099-01-01T00:00:00Z"},
+                "auth_method": "oauth",
+            }).encode("utf-8"),
+        }
+        stop_server = AgyLoginTests._start_fake_secret_service(sock_path, store)
+        self.addCleanup(stop_server)
+        self.env["DBUS_SESSION_BUS_ADDRESS"] = f"unix:path={sock_path}"
+        self._plan({"events": TRANSCRIPT})
+        code, events, _ = self._call("agy_author")
+        self.assertEqual(code, 0)
+        self.assertEqual([e["type"] for e in events], ["result", "nanolize.usage"])
+        call = json.loads((self.bin / "calls.jsonl").read_text().splitlines()[0])
+        self.assertEqual(call["token_copy"]["token"]["access_token"], "keyring-tok-1")
         self.assertNotIn("refresh_token", call["token_copy"]["token"])
 
     def test_controller_adapter_extracts_json_and_reports_usage(self):
