@@ -73,11 +73,14 @@ PART = re.compile(r"(?:[a-z0-9]+_)+\Z|(?:_[a-z0-9]+)+\Z|_?(?:[a-z0-9]+_)*(?:%s|\
 READ = {
     "design_static.py": [("all", "keys")],
     "design_static_es.py": [("all", "keys")],
+    "design_static_php.py": [("all", "keys")],
     "graph_contract.py": [("all",)],
     "es_contract.py": [("all",)],
-    "leaf_test_design.py": [("all",), ("returned", "_KNOCKOUT_NOTES"), ("returned", "_ES_KNOCKOUT_NOTES")],
+    "leaf_test_design.py": [("all",), ("returned", "_KNOCKOUT_NOTES"), ("returned", "_ES_KNOCKOUT_NOTES"),
+                            ("returned", "_PHP_KNOCKOUT_NOTES")],
     "leaf_test_validity.py": [("all",)],
     "es_knockout.py": [("all",)],
+    "php_knockout.py": [("all",)],
     # The gates of a designed file of a compiled language (check_file: what is refused before any build, in
     # sentences). None holds a code today: the design puts its one code, refused_before_build, on what they
     # say. Each is read whole, so that a code written into one of them needs its row.
@@ -97,6 +100,8 @@ READ = {
     # It holds no code today: the design puts invalid_benchmark_function on what it says. Read whole, so
     # that a code written into it needs its row.
     "es_bench.py": [("all",)],
+    "php_benchmarks.py": [("all",)],
+    "php_bench.py": [("all",)],
     "rewrite.py": [("all",), ("table", "REJECTIONS")],
     # What a product job alone refuses of an author's drafts (problems), for integration and for the save of an
     # implementation workspace's drafts: read whole, so that a fourth such refusal needs its row.
@@ -131,9 +136,9 @@ READ = {
 # by function.)
 DESIGNER, AUTHOR = "test_designer", "author"
 WHOSE = {
-    **dict.fromkeys(("design_static.py", "design_static_es.py", "graph_contract.py", "es_contract.py",
-                     "leaf_test_design.py", "leaf_test_validity.py", "es_knockout.py", "benchmark_generators.py",
-                     "es_benchmarks.py", "es_bench.py"), DESIGNER),
+    **dict.fromkeys(("design_static.py", "design_static_es.py", "design_static_php.py", "graph_contract.py", "es_contract.py",
+                     "leaf_test_design.py", "leaf_test_validity.py", "es_knockout.py", "php_knockout.py", "benchmark_generators.py",
+                     "es_benchmarks.py", "es_bench.py", "php_benchmarks.py", "php_bench.py"), DESIGNER),
     **dict.fromkeys(("rewrite.py", "product_drafts.py", "original_overlap.py", "verification.py", "capability_verification.py",
                      "repair_policy.py", "own_releases.py", "own_release_watch.py", "job_tools/authoring.py",
                      "job_tools/workspaces.py", "standalone_repair.py"), AUTHOR),
@@ -150,6 +155,7 @@ ONLY = {
                         "leaf_test_design.py:_borrowed", "leaf_test_design.py:_cut_note"),
     ecosystems.NODE: ("design_static_es.py", "es_contract.py", "es_knockout.py", "leaf_test_design.py:_es_contract_reasons",
                       "es_benchmarks.py", "es_bench.py"),
+    ecosystems.PHP: ("design_static_php.py", "php_knockout.py", "php_benchmarks.py", "php_bench.py"),
     # The designed files of a leaf of a compiled language (a row names the language where it names an
     # ecosystem: languages.compiled): the language's own gate, and the three functions of the design that
     # judge such a file before a build, name it rightly and say why it did not build.
@@ -165,21 +171,21 @@ SEVERAL = {
     # name among the project's test files and the command that starts a benchmark file; the generator of
     # another language has a gate of its own for those (its row's gate), and what follows the two holds for
     # the benchmarks of every generator.
-    "leaf_test_design.py:_performance_reasons": ((ecosystems.PYTHON, ecosystems.NODE, *languages.compiled()), {
+    "leaf_test_design.py:_performance_reasons": ((ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP, *languages.compiled()), {
         "invalid_or_taken_path": (ecosystems.PYTHON,), "symlinked_path": (ecosystems.PYTHON,),
         "benchmarks_not_offered": (ecosystems.PYTHON,), "collected_as_test_file": (ecosystems.PYTHON,),
         # A compiled language's toolkit refuses a file without a registration before this gate reads it, and
         # says nothing of a registration's form that this gate could name.
-        "no_benchmark_function": (ecosystems.PYTHON, ecosystems.NODE),
-        "invalid_benchmark_function": (ecosystems.PYTHON, ecosystems.NODE)}),
+        "no_benchmark_function": (ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP),
+        "invalid_benchmark_function": (ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP)}),
     # The cap of timed functions in a job that measures what the project declares: held to a benchmark file
     # whatever generator wrote it.
-    "leaf_test_design.py:_beyond": ((ecosystems.PYTHON, ecosystems.NODE, *languages.compiled()), {}),
+    "leaf_test_design.py:_beyond": ((ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP, *languages.compiled()), {}),
     # The names and the sentences of a performance file's measured functions, as their generator read them.
     # Two functions of one name are found only in a Python file (a count file's tests in two classes): the
     # reader of an ES module lists a name once, and a compiled language's toolkit refuses a name that is
     # registered twice before this reader is asked.
-    "design_static.py:description_reasons": ((ecosystems.PYTHON, ecosystems.NODE, *languages.compiled()),
+    "design_static.py:description_reasons": ((ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP, *languages.compiled()),
                                              {"repeated_test_name": (ecosystems.PYTHON,)}),
 }
 
@@ -194,12 +200,12 @@ EVERY = {
     "leaf_test_design.py:design_tests": {
         # Why a leaf is given no designer. The one command runs the tests of another ecosystem than the leaf's
         # source: a leaf of a compiled language is asked in its own language whatever that command runs.
-        "other_ecosystem": (ecosystems.PYTHON, ecosystems.NODE),
+        "other_ecosystem": (ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP),
         # A graph contract fixes no export that a designed file could take up: asked of vitest and Jest files.
         "no_export_in_contract": (ecosystems.NODE,),
         # The file with one passing test, run before the sessions, is not collected or does not pass: pytest
         # runs the file it is given, so no design of pytest files asks.
-        "not_collected": (ecosystems.NODE, *languages.compiled()),
+        "not_collected": (ecosystems.NODE, ecosystems.PHP, *languages.compiled()),
         # The original does not build with the leaf's own source slowed: only the arms of a compiled
         # language's benchmark file are builds.
         "slowed_build_failed": languages.compiled()},
@@ -253,6 +259,15 @@ OTHER = {
         "max_functions", "max_description",  # fields of what the designer's program is told of the project
     },
     "design_static_es.py": {"child_process", "worker_threads"},  # modules of Node that a vitest file may not import
+    "design_static_php.py": {
+        # Internal token-scan record keys and PHP runtime/extension function names that the gate looks for.
+        "body_end_tok", "body_start_tok", "has_skip", "qualified_class",
+        "create_function", "curl_exec", "curl_init", "curl_multi_exec", "curl_multi_init", "dns_get_record",
+        "file_get_contents", "pcntl_exec", "pcntl_fork", "proc_open", "runkit7_function_redefine",
+        "runkit7_method_redefine", "runkit_function_redefine", "runkit_method_redefine", "shell_exec",
+        "socket_bind", "socket_connect", "socket_create", "stream_socket_client", "stream_socket_server",
+        "uopz_del_function", "uopz_redefine", "uopz_set_property", "uopz_set_return", "uopz_set_static",
+    },
     # Why a leaf gets no benchmark file (reasons of the plan, which refuse no file: no_exclusive_python_source for a
     # Python leaf, no_own_compile_unit for a compiled one), and the name of the original's second arm in a record.
     "benchmark_generators.py": {"no_exclusive_python_source", "no_own_compile_unit", "original_again"},
@@ -271,6 +286,13 @@ OTHER = {
         "original_again",  # the name of the original's second arm in a trial
     },
     "es_bench.py": set(),
+    "php_benchmarks.py": {
+        "slowdown_not_detected", "fails_on_original", "no_function_bodies", "no_exclusive_source", "not_reported",
+        "fails_when_slowed", "too_slow_marked",
+        "no_test_function", "no_assertion",
+        "original_again",
+    },
+    "php_bench.py": set(),
     "graph_contract.py": {
         # The conversion of a manifest: its fields, its events, and why a file is kept or an entry is as it is.
         "carry_reasons", "data_table", "graph_contract_proposal", "interface_proposed", "kept_by_rule", "knowledge_ids",
@@ -281,6 +303,7 @@ OTHER = {
     },
     "es_contract.py": {"entry_points_not_found", "private_names", "side_effect"},  # fields and notes of a conversion
     "es_knockout.py": {"no_cases"},  # what a killed pair's report showed: evidence of a kill, no refusal
+    "php_knockout.py": {"no_cases"},  # what a killed pair's report showed: evidence of a kill, no refusal
     "compiled/cpp.py": {
         "add_at", "failed_at",  # names of the verifier's header that a unit writes down (the seal of its words)
         "cxx_std",  # a field of a build shell
@@ -315,7 +338,7 @@ OTHER = {
         # capability that only groups others, or one that its own source file does not enter through.
         # no_build_shell is also what a trial before a job says of a language the job has no build shell for.
         "no_exclusive_source", "language_without_designed_benchmark", "no_build_shell", "no_own_compile_unit",
-        "no_node_test_runner", "kept_as_original", "capability_groups_others", "capability_questioned",
+        "no_node_test_runner", "no_php_test_runner", "kept_as_original", "capability_groups_others", "capability_questioned",
         # A trial's reason for one function of a benchmark file: the file is refused as no_performance_criterion.
         "trial_unavailable", "not_reported",
         # Codes that another module gives and this one reads: the trial's judgment (leaf_test_validity) and the
@@ -400,7 +423,7 @@ OTHER = {
         "differential_counterexamples",
         "docstring_examples", "docstring_examples_unlendable", "excluded_cannot_run_here", "external_contract",
         "missing_file", "not_configured", "omitted_assertions",
-        "output_difference", "symlink_target", "external_contract_note", "node_project",
+        "output_difference", "symlink_target", "external_contract_note", "node_project", "php_project",
         "dependency_directories",  # the manifest's field of what an install lends, read for the releases it holds
         # Kinds of an entry a repair is told under a failed obligation's assertions or on an installation
         # obligation (a module a check could not find, a file the project's transform refused): what a check
@@ -590,7 +613,9 @@ RUN_ONLY = {
 # The programs a producer is handed that report codes on its own work, by producer and ecosystem: the file
 # whose text the program is. A row may name the local check only where its producer has one.
 PROGRAMS = {("test_designer", ecosystems.PYTHON): "design_static.py", ("test_designer", ecosystems.NODE): "design_static_es.py",
-            ("author", ecosystems.PYTHON): "author_selfcheck.py", ("author", ecosystems.NODE): "author_selfcheck.py"}
+            ("test_designer", ecosystems.PHP): "design_static_php.py",
+            ("author", ecosystems.PYTHON): "author_selfcheck.py", ("author", ecosystems.NODE): "author_selfcheck.py",
+            ("author", ecosystems.PHP): "author_selfcheck.py"}
 # The same for an author's code: a draft at a place that breaks the rule, in a workspace the self-check is run in.
 DRAFTS = {"unmeasured": "vendor/lib.py"}
 # What a program prints for a code where that is not the code itself.
@@ -647,6 +672,16 @@ BROKEN = {
                                   {"pattern": ecosystems.get(ecosystems.NODE).designed_test["pattern"]}),
         "no_content": ("one.test.ts", _VITEST + 'test("one", () => { expect(1).toBe(1); });\n// ' + "x" * 70000 + "\n", {}),
     },
+    ecosystems.PHP: {
+        "does_not_parse": ("oneTest.php", "<?php\nfinal class oneTest extends TestCase {\n    public function testOne(): void { $x = 'unclosed;\n", {}),
+        "no_test_function": ("oneTest.php", "<?php\n$x = 1;\n", {}),
+        "no_assertion": ("oneTest.php", "<?php\nuse PHPUnit\\Framework\\TestCase;\nfinal class oneTest extends TestCase {\n    public function testOne(): void { $x = 1; }\n}\n", {}),
+        "forbidden_import": ("oneTest.php", "<?php\nuse PHPUnit\\Framework\\TestCase;\nuse ReflectionClass;\nfinal class oneTest extends TestCase {\n    public function testOne(): void { self::assertTrue(true); }\n}\n", {}),
+        "forbidden_call": ("oneTest.php", "<?php\nuse PHPUnit\\Framework\\TestCase;\nfinal class oneTest extends TestCase {\n    public function testOne(): void { eval('1;'); self::assertTrue(true); }\n}\n", {}),
+        "invalid_or_taken_path": ("OneTest.php", "<?php\nuse PHPUnit\\Framework\\TestCase;\nfinal class OneTest extends TestCase {\n    public function testOne(): void { self::assertTrue(true); }\n}\n",
+                                  {"pattern": ecosystems.get(ecosystems.PHP).designed_test["pattern"]}),
+        "no_content": ("oneTest.php", "<?php\nuse PHPUnit\\Framework\\TestCase;\nfinal class oneTest extends TestCase {\n    public function testOne(): void { self::assertTrue(true); }\n}\n// " + "x" * 70000 + "\n", {}),
+    },
 }
 # What decides which entries a session reads before it writes, as the facts of its job and of its call.
 # A designer's: the parameters of its prompt's builder, and what its payload names of the job's edition
@@ -661,6 +696,7 @@ DESIGNER_FACTS = {ecosystems.PYTHON: ("graph", "scenarios", "migration", "perfor
                                       "left_out", "kept", "benchmark"),
                   ecosystems.NODE: ("graph", "performance", "declared", "earlier", "revision", "left_out", "kept",
                                     "benchmark", "jest"),
+                  ecosystems.PHP: ("performance", "declared", "earlier", "revision", "left_out", "kept", "benchmark"),
                   # A design of a compiled language's files: its builder takes the language as the kind of
                   # its files and reads nothing of a graph contract or of migration. Nor has it ``benchmark``:
                   # design_tests joins the paragraph on benchmark files for no leaf of a compiled language, whose
@@ -753,6 +789,7 @@ WHEN = {
 # The same where the facts are other ones for the files of one ecosystem. A leaf of another language than
 # Python is measured by benchmark files alone, so a count file of its session is refused whatever the job measures.
 WHEN_FOR = {("count_files_not_offered", ecosystems.NODE): TIMED,
+            ("count_files_not_offered", ecosystems.PHP): TIMED,
             **{("count_files_not_offered", language): TIMED for language in languages.compiled()}}
 # The entries a producer reads when or after its work is refused, by the start of their ids: the words of a
 # rejection, what a note or a field of feedback means, the instructions for a correction and for a session
@@ -775,6 +812,7 @@ FEEDBACK_NOTES = {
                                                       "every case its knockout made fail in its accepted files expects an error",
     "test_designer.feedback.answer.error_cases_only.pytest": "a part of that note: how a pytest file expects an error",
     "test_designer.feedback.answer.error_cases_only.vitest": "the same part for a vitest or Jest file",
+    "test_designer.feedback.answer.error_cases_only.phpunit": "the same part for a PHPUnit file",
     "test_designer.feedback.answer.gpu_fewer": "the sentence said with gpu_not_offered where GPUs can be had and the "
                                                "file asks for more of them than that",
     "test_designer.feedback.answer.no_file": "a note of a leaf's next request, without a path and no refusal: no answer "
@@ -1028,16 +1066,18 @@ def designer_reads(kind, facts):
     taken, prompt = _taken(lambda: leaf_test_design._designer_prompt(
         60, performance=performance.normalize(True) if facts.get("performance") else None, kind=kind,
         runner="jest" if facts.get("jest") else None,
-        benchmarks=languages.NODE if kind == ecosystems.NODE and facts.get("performance") else None, **named)
+        benchmarks=(languages.NODE if kind == ecosystems.NODE else languages.PHP if kind == ecosystems.PHP else None)
+        if facts.get("performance") else None, **named)
         + leaf_test_design._edition_told(payload)
-        # A leaf whose benchmark files are ES modules is held to the rule in every session, whatever the round
-        # asks of it or holds (design_tests gives the paragraph ``leaf in es_timed`` as its last argument). It is
+        # A leaf whose benchmark files are ES modules or PHP is held to the rule in every session, whatever the round
+        # asks of it or holds (design_tests gives the paragraph ``leaf in es_timed, leaf in php_timed``). It is
         # rendered so, with no leaf asked and no file accepted: what such a session reads rests on that argument.
         # And as design_tests joins it: not for a leaf of a compiled language, whatever its round holds.
         + ("" if kind in languages.compiled() else leaf_test_design._benchmark_files_told(
             facts.get("performance", False), "leaf",
-            {"leaf"} if facts.get("benchmark") and kind != ecosystems.NODE else set(),
-            [], kind == ecosystems.NODE and bool(facts.get("benchmark")))))
+            {"leaf"} if facts.get("benchmark") and kind not in (ecosystems.NODE, ecosystems.PHP) else set(),
+            [], kind == ecosystems.NODE and bool(facts.get("benchmark")),
+            kind == ecosystems.PHP and bool(facts.get("benchmark")))))
     return {key for key, text in taken.items() if text in prompt}
 
 
@@ -1077,7 +1117,7 @@ def author_reads(ecosystem, facts):
             rewrite.own_releases_rule()
         # The notice names the directories of placed designed tests, with their note, where the seal recorded
         # them (rewrite.designed_directories): not in a notice written before notices named them.
-        rewrite.verifier_notice(["LICENSE"], node=ecosystem == ecosystems.NODE,
+        rewrite.verifier_notice(["LICENSE"], node=ecosystem == ecosystems.NODE, php=ecosystem == ecosystems.PHP,
                                 designed=["src/nanolize_contracts/"] if facts["placed"] and not facts["sealed_before"] else ())
     # The contract's note on carried files is there only for a manifest that carries files (contract_wording).
     return set(_taken(read)[0]) - (set() if facts["carried"] else {"author.contract.carried_files"})
@@ -1172,7 +1212,7 @@ class TheTableAndTheCode(unittest.TestCase):
         # them, but for those the place is said to give the code to the files of others alone. So for a place
         # that judges the files of every design, whose ecosystems are all that a design writes files in.
         designing = (*(entry.name for entry in ecosystems.ECOSYSTEMS.values() if entry.designs), *languages.compiled())
-        self.assertEqual(set(designing), {ecosystems.PYTHON, ecosystems.NODE, *languages.compiled()})
+        self.assertEqual(set(designing), {ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP, *languages.compiled()})
         self.assertFalse(set(SEVERAL) & set(EVERY))
         for place, (given, some) in {**SEVERAL, **{place: (designing, some) for place, some in EVERY.items()}}.items():
             name, _, function = place.partition(":")
@@ -1223,8 +1263,8 @@ class TheTableAndTheCode(unittest.TestCase):
         from nanolize import benchmark_generators, es_bench
         gate = SEVERAL["leaf_test_design.py:_performance_reasons"][1]
         names = SEVERAL["design_static.py:description_reasons"][1]
-        self.assertEqual(set(gate["no_benchmark_function"]), {ecosystems.PYTHON, ecosystems.NODE})
-        self.assertEqual(set(gate["invalid_benchmark_function"]), {ecosystems.PYTHON, ecosystems.NODE})
+        self.assertEqual(set(gate["no_benchmark_function"]), {ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP})
+        self.assertEqual(set(gate["invalid_benchmark_function"]), {ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP})
         self.assertEqual(set(names["repeated_test_name"]), {ecosystems.PYTHON})
         said = "// Sorts ten thousand numbers.\n"
         # For each compiled language: a benchmark file with these workloads, each under a comment of one
@@ -1362,7 +1402,7 @@ class TheTableAndTheCode(unittest.TestCase):
             (root / draft).parent.mkdir(parents=True)
             (root / draft).write_text("VALUE = 1\n")
             # The script of a workspace whose selected capabilities own source of that ecosystem alone.
-            source = "src/a.ts" if ecosystem == ecosystems.NODE else "pkg/a.py"
+            source = "src/a.ts" if ecosystem == ecosystems.NODE else "src/a.php" if ecosystem == ecosystems.PHP else "pkg/a.py"
             author_selfcheck.install(root, {"checks": []}, {"selection": {"kept": ["app"]}, "checks": {"retained": []},
                                                             "capabilities": [{"id": "app", "files": [source]}]})
             done = subprocess.run([sys.executable, "-B", str(root / ".nanolize-rewrite" / "selfcheck.py"), "--static"],
@@ -1371,11 +1411,13 @@ class TheTableAndTheCode(unittest.TestCase):
 
     def reported(self, ecosystem, name, text, told):
         """What the program a designer of ``ecosystem`` files is handed says of the file ``name`` with ``text``."""
-        from nanolize import design_static, design_static_es
+        from nanolize import design_static, design_static_es, design_static_php
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / name
             path.write_text(text, encoding="utf-8")
-            report = design_static.report if ecosystem == ecosystems.PYTHON else design_static_es.report
+            report = (design_static.report if ecosystem == ecosystems.PYTHON
+                      else design_static_php.report if ecosystem == ecosystems.PHP
+                      else design_static_es.report)
             passes, lines = report(str(path), **told)
         self.assertTrue(lines, name)
         return lines
@@ -1438,7 +1480,7 @@ class TheTableAndTheCode(unittest.TestCase):
         # (Not for a leaf of a compiled language: no gate holds its files against a benchmark file.)
         # And for a leaf whose benchmark files are ES modules in every session: its gate knows one by its name.
         self.assertEqual(ast.unparse(prompt.right),
-                         "'' if leaf in compiled else _benchmark_files_told(timed, leaf, asks, accepted, leaf in es_timed)")
+                         "'' if leaf in compiled else _benchmark_files_told(timed, leaf, asks, accepted, leaf in es_timed, leaf in php_timed)")
         prompt = prompt.left
         self.assertEqual((ast.unparse(prompt.left.func), ast.unparse(prompt.right)), ("_designer_prompt", "_edition_told(payload)"))
         given = [ast.unparse(node.args[2]) for node in ast.walk(design) if isinstance(node, ast.Call)
@@ -1621,21 +1663,25 @@ class TheTableAndTheCode(unittest.TestCase):
         self.assertEqual(len(UNTOLD), 1)  # the owner's decision: one code is kept from its producer
 
     def test_the_static_gates_codes_are_told_in_both_ecosystems(self):
-        # The two gates before a run give the same codes; each ecosystem has its row, with its own telling.
+        # The static gates before a run give the same codes; each ecosystem has its row, with its own telling.
         by_code = {}
         for row in self.rows:
             by_code.setdefault(row["code"], set()).update(row["ecosystems"])
         python = read(_tree("design_static.py"), READ["design_static.py"])[0] & self.codes
         node = read(_tree("design_static_es.py"), READ["design_static_es.py"])[0] & self.codes
+        php = read(_tree("design_static_php.py"), READ["design_static_php.py"])[0] & self.codes
         self.assertLessEqual(node, python)
+        self.assertLessEqual(php, python)
         # A file of a compiled language can be given some of them as well, by the places that judge such a
         # file: only a code that one of those places holds may have a row for a compiled language.
         compiled = set().union(*(read(_tree(place.partition(":")[0]), [("function", place.partition(":")[2])]
                                       if ":" in place else READ[place])[0]
                                  for language in languages.compiled() for place in ONLY[language]))
         for code in node:
-            allowed = set(languages.compiled()) if code in compiled else set()
+            allowed = (set(languages.compiled()) if code in compiled else set()) | ({ecosystems.PHP} if code in php else set())
             self.assertEqual(by_code[code] - allowed, {ecosystems.PYTHON, ecosystems.NODE}, code)
+        for code in php:
+            self.assertIn(ecosystems.PHP, by_code[code], code)
         for code in python:
             self.assertIn(ecosystems.PYTHON, by_code[code], code)
 

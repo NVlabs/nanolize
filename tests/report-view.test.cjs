@@ -565,7 +565,7 @@ test("a report says the language of the benchmark files that are not Python's",(
   // A claim that has no benchmark names no language, whatever its row holds.
   assert.equal(said({id:"claim-1",status:"not_measured",reason:"no_node_test_runner",language:"node"}),
     "not measured: the job has no vitest or Jest command to run a benchmark of its capability");
-  assert.deepEqual(Object.keys(report.benchmarkLanguages),["python","node","cpp","rust","go"]);
+  assert.deepEqual(Object.keys(report.benchmarkLanguages),["python","node","cpp","rust","go","php"]);
 });
 
 test("every way a claim of the project can end has its words",()=>{

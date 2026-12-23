@@ -220,7 +220,7 @@ NOT_APPLICABLE = ("capability_not_selected", "kept_as_original")
 # (performance_evidence.unsettled). The last code is what every such leaf was called before a leaf was
 # asked for its language: a trial and a contract frozen then still say it.
 CANNOT_MEASURE = ("language_without_designed_benchmark", "no_exclusive_source", "no_build_shell",
-                  "no_own_compile_unit", "no_node_test_runner", "no_exclusive_python_source",
+                  "no_own_compile_unit", "no_node_test_runner", "no_php_test_runner", "no_exclusive_python_source",
                   # A trial's finding: the original with the leaf slowed gives no program (a leaf that links only
                   # as the project builds it), so no workload can be shown to measure the leaf.
                   "slowed_build_failed")

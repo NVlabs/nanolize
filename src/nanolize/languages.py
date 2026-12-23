@@ -31,9 +31,9 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 
-PYTHON, NODE, CPP, RUST, GO = "python", "node", "cpp", "rust", "go"
+PYTHON, NODE, CPP, RUST, GO, PHP = "python", "node", "cpp", "rust", "go", "php"
 KINDS = ("test", "scenario", "benchmark")
-GENERATORS = ("native", "compiled", "node")
+GENERATORS = ("native", "compiled", "node", "php")
 UNITS = ("function", "file", "crate", "package")
 # A leaf is Python's where so much of its own source is Python (by size, or by files where no size is known):
 # below it the leaf's Python files are scripts beside code of another language, and that language is asked.

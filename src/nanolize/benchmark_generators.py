@@ -106,7 +106,7 @@ from __future__ import annotations
 
 from . import languages
 
-NATIVE, COMPILED, NODE = "native", "compiled", "node"
+NATIVE, COMPILED, NODE, PHP = "native", "compiled", "node", "php"
 
 
 class Generator:
@@ -509,6 +509,6 @@ def for_file(item):
     return for_check(item.get("check"))
 
 
-# The row of ES modules (JavaScript, TypeScript) is written in a module of its own, which puts it into ROWS
-# when it is loaded: here, after everything that module takes from this one, or before this one by its own import.
+# The rows of ES modules and PHP are written in modules of their own, which put them into ROWS when loaded.
 from . import es_benchmarks  # noqa: E402,F401
+from . import php_benchmarks  # noqa: E402,F401

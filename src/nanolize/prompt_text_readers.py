@@ -44,6 +44,9 @@ READERS = {
         "inspect_repository": "host note",
         "inspect_repository:reasons": "status",  # why a candidate is listed: what was measured of it
     },
+    "assertion_feedback.py": {
+        "_PHPUNIT_VALUE": "code",  # regex matching PHPUnit scalar values in assertion messages
+    },
     "assets/workflow.json": {
         # the Completion condition column of the workflow table generated into the simplify-code skill, which a host
         # reads; cli_workflow.py prints the file
@@ -58,6 +61,9 @@ READERS = {
         # author_selfcheck.py install writes it as .nanolize-rewrite/selfcheck.py of a Node selection, which an
         # author runs
         "SCRIPT_NODE": "author program",
+        # author_selfcheck.py install writes it as .nanolize-rewrite/selfcheck.py of a PHP selection, which an
+        # author runs
+        "SCRIPT_PHP": "author program",
         # a part of both programs that author_selfcheck.py install writes as .nanolize-rewrite/selfcheck.py
         "UNDELIVERED": "author program",
     },
@@ -126,6 +132,7 @@ READERS = {
         # status returns to a host
         "GUARDS": "host note",
         "NODE_GUARDS": "host note",
+        "PHP_GUARDS": "host note",
         # job_tools/joins.py delivered puts it into a delivery's result (compile_options.note), which execution.py
         # status returns to a host
         "OPTIONS_NOTE": "host note",
@@ -459,6 +466,7 @@ READERS = {
         "NODE_NOTE": "host note",
         "NOTE": "host note",
         "OTHER_NOTE": "host note",
+        "PHP_NOTE": "host note",
         # delivery_lacks.py not_computed: the note of lacks in a delivery's result (job_tools/deliver.py _lacks);
         # also in the event
         "REASONS": "host note",
@@ -674,6 +682,18 @@ READERS = {
     "es_imports.py": {
         "_BUILTINS": "code",  # the names of Node's own modules
     },
+    "design_static_php.py": {
+        # leaf_test_design.py design_tests writes design_static_php.script() at SCRIPT into the workspace of a
+        # designer of PHPUnit files
+        "<source>": "test_designer program",
+        # design_static_php.py script puts it in the place of the module's head in the program a designer of
+        # PHPUnit files is handed
+        "PROGRAM_HEAD": "test_designer note",
+        # what design_static_php.py main prints when a designer runs .nanolize/check_php.py on drafts
+        "main": "test_designer note",
+        # what design_static_php.py report prints for a draft file that fails pre-run checks
+        "report": "test_designer refusal",
+    },
     "es_knockout.py": {
         "_CALL": "code",  # JavaScript the knockout adds to a file
         "_LOAD": "code",  # JavaScript the knockout adds to a file
@@ -693,6 +713,18 @@ READERS = {
     "es_slowdown.py": {
         # JavaScript the slowdown adds at the end of a module it slows or marks (_written), in an arm of a trial
         "_END": "code",
+    },
+    "php_bench.py": {
+        # temporary PHPUnit TestCase wrapper written beside a PHP benchmark file for one run and removed after
+        "_PHPUNIT_WRAPPER": "code",
+        # static check sentences mirroring es_bench.py
+        "check_file": "code",
+        # what is wrong with a bench_ function of a PHP benchmark file: returned via Php.benchmarks to designer feedback
+        "functions": "test_designer refusal",
+    },
+    "php_slowdown.py": {
+        # inline PHP try/finally hrtime guard inserted into concrete PHP function bodies during slowdown trials
+        "_inline_guard": "code",
     },
     "evidence_store.py": {
         # the summary's unknown and a test record's coverage; evidence_store.py discover_evidence and
@@ -1496,6 +1528,8 @@ READERS = {
         "TRIAL_UNKNOWN": "host next step",
         # the text of the probe test file the harness writes and runs before a design of Jest files
         "PROBE_JEST": "code",
+        # the text of the probe test file the harness writes and runs before a design of PHPUnit files
+        "_probe_php": "code",
         # the end of the detail that unreached_entry and compiled_untooled give a leaf: what becomes of the
         # capability. A host reads it where it reads UNREACHED_SAID; execution_readiness.py _unreached cuts it off
         # its note by its length
@@ -1593,6 +1627,8 @@ READERS = {
         "COMPILED_UNITS": "host note",
         "ES_BY_LEAF": "host note",
         "ES_MODULES": "host note",
+        "PHP_BY_LEAF": "host note",
+        "PHP_FILES": "host note",
         "assess:limitations": "host note",
         # kept as a knockout pair's why in the validity record: why an export was not made in time
         "ConversionExhausted": "status",
@@ -1924,6 +1960,11 @@ READERS = {
         # why a figure is measured and not held, by the code a sealed limit and a row's figure carry: the words
         # of the code, for whoever reads the record (no tool's answer and no event says them today)
         "UNHELD": "status",
+    },
+    "php_knockout.py": {
+        "_GUARDED_STMT": "code",  # PHP snippet injected into knocked-out bodies
+        "_MARK_OPEN": "code",  # PHP snippet injected around top-level executable statements
+        "index_places": "code",  # SQL query on the code index
     },
     "prompt_cli.py": {
         "*": "people",  # what nanolize prompts prints, and its command-line help
@@ -2413,6 +2454,7 @@ READERS = {
         # test_environment.py propose_test_environment: problems of an entry of other_ecosystems in what its tool
         # returns (mcp_server.py)
         "_node_project": "host note",
+        "_php_project": "host note",
         # test_environment.py _prepare: limitations of the receipt, which _answer returns from the
         # prepare_test_environment tool
         "_prepare": "host note",

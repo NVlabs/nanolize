@@ -404,7 +404,7 @@ class NextStepTests(unittest.TestCase):
         self.assertEqual([leaf_test_design.asked(["web/view.ts", "scripts/gen.py"], kind) for kind in (python, node)],
                          [True, False])
         self.assertEqual(sorted(entry.name for entry in ecosystems.ECOSYSTEMS.values() if entry.designs),
-                         sorted([python, node]))
+                         sorted([python, node, ecosystems.PHP]))
         # "Where a command runs them": under a pytest command a TypeScript capability is asked where a retained
         # check starts its runner (the command is then that check's), and by nobody where none does.
         checks = [{"name": "suite", "argv": ["python", "-m", "pytest", "tests"], "capabilities": ["py"]},

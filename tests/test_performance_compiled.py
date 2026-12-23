@@ -179,7 +179,7 @@ class TableTests(unittest.TestCase):
 
     def test_a_language_has_the_row_of_its_benchmark_generator(self):
         of = benchmark_generators.of
-        self.assertEqual(sorted(benchmark_generators.ROWS), ["compiled", "native", "node"])
+        self.assertEqual(sorted(benchmark_generators.ROWS), ["compiled", "native", "node", "php"])
         self.assertEqual((NATIVE.name, NATIVE.native, COMPILED.name, COMPILED.native), ("native", True, "compiled", False))
         for language in (None, "python"):
             self.assertIs(of(language), NATIVE)
@@ -196,7 +196,7 @@ class TableTests(unittest.TestCase):
     def test_the_generators_a_leaf_can_be_a_benchmark_target_of_are_the_rows_of_the_table(self):
         # One list: a generator that gets a row is one a leaf's benchmark files can be designed for, and no other.
         self.assertEqual(leaf_test_design.BENCHMARK_GENERATORS, tuple(benchmark_generators.ROWS))
-        self.assertEqual(leaf_test_design.BENCHMARK_GENERATORS, ("native", "compiled", "node"))
+        self.assertEqual(leaf_test_design.BENCHMARK_GENERATORS, ("native", "compiled", "node", "php"))
 
     def test_a_built_file_has_a_longer_sample_and_processors_of_its_own(self):
         # A file the one command starts: the sample it always had, and no processor is held for it.

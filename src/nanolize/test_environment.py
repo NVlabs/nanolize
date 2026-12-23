@@ -229,8 +229,8 @@ def _top_level_modules(root, project_name):
 
 # What declares a project of another ecosystem, by the name of the file. It is read as data, like the
 # Python files a proposal reads, and looked for at the root and up to MANIFEST_DEPTH directories below it.
-_MANIFESTS = {"package.json": "node", "Cargo.toml": "rust", "go.mod": "go", "pom.xml": "java",
-              "Package.swift": "swift", "project.pbxproj": "xcode",
+_MANIFESTS = {"package.json": "node", "Cargo.toml": "rust", "go.mod": "go", "composer.json": "php",
+              "pom.xml": "java", "Package.swift": "swift", "project.pbxproj": "xcode",
               "build.gradle": "java", "build.gradle.kts": "java", "CMakeLists.txt": "cmake"}
 _NODE_LOCKS = (("pnpm", "pnpm-lock.yaml"), ("yarn", "yarn.lock"), ("npm", "package-lock.json"),
                ("npm", "npm-shrinkwrap.json"), ("bun", "bun.lockb"), ("bun", "bun.lock"))
@@ -351,10 +351,65 @@ def _node_project(root, manifest, workspace=None):
     return entry
 
 
+def _php_project(root, manifest):
+    """What the composer.json at ``manifest`` (a path from ``root``) and files beside it say about how
+    a PHP project is installed and tested. Read-only: nothing is executed."""
+    root_real = Path(root).resolve()
+    directory = (root / manifest).parent
+
+    def _contained_file(path):
+        try:
+            return not path.is_symlink() and path.is_file() and path.resolve().is_relative_to(root_real)
+        except OSError:
+            return False
+
+    entry, problems = {}, []
+    try:
+        text = _read_text(root / manifest)
+        data = json.loads(text) if text is not None else {}
+    except ValueError as error:
+        data = {}
+        problems.append(manifest + " was not read: " + (str(error)[:120] if "limit" in str(error)
+                                                         else "it does not parse as JSON"))
+    data = data if isinstance(data, dict) else {}
+    require = data.get("require") if isinstance(data.get("require"), dict) else {}
+    require_dev = data.get("require-dev") if isinstance(data.get("require-dev"), dict) else {}
+    scripts = data.get("scripts") if isinstance(data.get("scripts"), dict) else {}
+    lock_files = ["composer.lock"] if _contained_file(directory / "composer.lock") else []
+    phpunit_config = next(
+        (name for name in ("phpunit.xml", "phpunit.xml.dist", "phpunit.dist.xml")
+         if _contained_file(directory / name)),
+        None,
+    )
+    raw_test = scripts.get("test")
+    if isinstance(raw_test, str):
+        test = raw_test
+    elif isinstance(raw_test, list):
+        parts = [item for item in raw_test if isinstance(item, str) and item.strip()]
+        test = " && ".join(parts) if parts else None
+    else:
+        test = None
+    php_req = require.get("php") if isinstance(require.get("php"), str) else None
+    has_phpunit = (phpunit_config is not None or "phpunit/phpunit" in require_dev or "phpunit/phpunit" in require
+                   or _contained_file(directory / "vendor" / "bin" / "phpunit"))
+    entry.update(
+        package_manager="composer",
+        lock_files=lock_files,
+        install="composer install",
+        php_version={"require": php_req} if php_req else {},
+        test_script=test[:MAX_SCRIPT] if test else None,
+        phpunit_config=phpunit_config,
+        phpunit_detected=has_phpunit,
+    )
+    if problems:
+        entry["problems"] = problems
+    return entry
+
+
 def _other_ecosystems(root, names):
     """The projects of other ecosystems that the files ``names`` declare: one entry for each manifest at
     the root or up to MANIFEST_DEPTH directories below it, the root's first, with the path of the file
-    that says so (``manifest``). A Node project also says how it is installed and tested (_node_project)."""
+    that says so (``manifest``). Node and PHP projects also report how they are installed and tested."""
     from .repository import in_test_directory
 
     manifests = sorted((name for name in names
@@ -368,6 +423,8 @@ def _other_ecosystems(root, names):
             above = next((other for other in found if other["name"] == "node" and other.get("workspaces")
                           and Path(manifest).parent.is_relative_to(Path(other["manifest"]).parent)), None)
             entry.update(_node_project(root, manifest, above))
+        elif entry["name"] == "php":
+            entry.update(_php_project(root, manifest))
         found.append(entry)
     return found
 

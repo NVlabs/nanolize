@@ -10,7 +10,7 @@ import re
 import tomllib
 from pathlib import Path
 
-from . import design_static_es, ecosystems, es_modules, languages
+from . import design_static_es, design_static_php, ecosystems, es_modules, languages, php_modules
 from . import verification as legacy
 
 LIMITATIONS = [
@@ -25,6 +25,11 @@ MAX_SOURCE_BYTES = 2 * 1024 * 1024
 def _es(source: str) -> bool:
     """Whether a test source is a file of an ES-module project (a declaration file runs nothing)."""
     return ecosystems.is_source(source, ecosystems.NODE)
+
+
+def _php(source: str) -> bool:
+    """Whether a test source is a PHP file."""
+    return ecosystems.is_source(source, ecosystems.PHP)
 
 
 def designed(source: str):
@@ -47,9 +52,9 @@ def node_source(node: str) -> str:
     source = node.split("::", 1)[0]
     path = Path(source)
     if path.is_absolute() or ".." in path.parts or ":" in source \
-            or not (path.suffix == ".py" or _es(source) or designed(source) is not None):
-        raise ValueError("test_nodes must remain inside the repository and name Python files, or TypeScript or "
-                         "JavaScript files")
+            or not (path.suffix == ".py" or _es(source) or _php(source) or designed(source) is not None):
+        raise ValueError("test_nodes must remain inside the repository and name Python files, or TypeScript, "
+                         "JavaScript or PHP files")
     if any(not part for part in node.split("::")):
         raise ValueError("test_nodes cannot have empty node selectors")
     return path.as_posix()
@@ -116,6 +121,15 @@ def _aliases(root: Path) -> dict[str, str]:
     }
 
 
+def _php_symbols(root: Path, plan: dict) -> dict[str, set[str]]:
+    """Map lower-cased PHP FQCN/function names declared in ``plan['inventory']`` to their paths."""
+    php_files = [source for source in plan["inventory"] if _php(source)]
+    if not php_files:
+        return {}
+    index, _ = php_modules.symbol_index(root, php_files, max_bytes=MAX_SOURCE_BYTES)
+    return {key: {entry["path"] for entry in entries} for key, entries in index.items()}
+
+
 def _modules(root: Path, plan: dict) -> dict[str, set[str]]:
     result = {}
     aliases = {"": "src", **_aliases(root)}
@@ -146,8 +160,9 @@ def _nodes(check: dict, root: Path) -> list[str]:
     else:
         argv = check["argv"]
         program = legacy.pytest_program(argv)
-        # A command that is no pytest's and names test files of an ES-module project: those files.
-        nodes = [arg for arg in argv if program is None and ecosystems.is_test_name(arg, ecosystems.NODE)
+        # A command that is no pytest's and names test files of an ES-module or PHP project: those files.
+        nodes = [arg for arg in argv if program is None
+                 and (ecosystems.is_test_name(arg, ecosystems.NODE) or ecosystems.is_test_name(arg, ecosystems.PHP))
                  and not Path(arg).is_absolute() and ".." not in Path(arg).parts and (root / arg).is_file()]
         if legacy.is_compiled(argv):
             # A command of the compiled toolkit: the designed files it builds, as the toolkit reads its words.
@@ -182,11 +197,13 @@ def _nodes(check: dict, root: Path) -> list[str]:
 
 def parsed(text: str, source: str):
     """What _imports reads of a test source: Python's syntax tree, for a file of an ES-module project its
-    record (es_modules.read) and the tests it holds, or for a designed file of a compiled language the
-    names of its cases where its toolkit reads them from the text (None where it does not)."""
-    found = None if source.endswith(".py") or _es(source) else designed(source)
+    record (es_modules.read) and the tests it holds, for a PHP file its parsed PHPUnit test names, or for
+    a designed file of a compiled language the names of its cases where its toolkit reads them from the text."""
+    found = None if source.endswith(".py") or _es(source) or _php(source) else designed(source)
     if found is not None:
         return {"compiled": found[0], "cases": _compiled_cases(found[0], found[1], text)}
+    if _php(source):
+        return {"php": True, "record": php_modules.read(text, source), "tests": design_static_php.test_names(text, source)}
     if not _es(source):
         return ast.parse(text)
     return {"record": es_modules.read(text, source), "tests": design_static_es.test_names(text, source)}
@@ -220,6 +237,17 @@ def _es_imports(source: dict, node_id: str) -> list[dict]:
 
 
 def _imports(tree: ast.Module, node_id: str) -> list[dict]:
+    if isinstance(tree, dict) and "php" in tree:
+        record = tree.get("record") or {}
+        if tree["tests"] is None or not record.get("complete", True):
+            raise ValueError("Test source does not parse as PHP: " + node_id.split("::", 1)[0])
+        selector = node_id.split("::", 1)[1] if "::" in node_id else None
+        if selector is not None and not any(
+                name == selector or name.endswith("::" + selector) or name.startswith(selector + "::")
+                for name in tree["tests"]):
+            raise ValueError("Declared test node is not statically defined in its source: " + node_id)
+        return [{"module": item["name"], "lineno": item["line"], "conditional": bool(item.get("conditional"))}
+                for item in record.get("imports", [])]
     if isinstance(tree, dict) and "compiled" in tree:
         # A designed file of a compiled language has no imports to report (designed). A selector names one of
         # its cases, where the toolkit reads them from the text.
@@ -383,6 +411,7 @@ def inspect_check_scope(path: str | Path, plan: dict, *, include_project_closure
         for filename in cap["files"]:
             owners.setdefault(filename, set()).add(cap["id"])
     modules = _modules(root, plan)
+    php_syms = None
     by_name = {c["name"]: c for c in plan["manifest"]["checks"]}
     results, issues, sources, source_bytes = [], [], {}, 0
     for check in by_name.values():
@@ -418,7 +447,11 @@ def inspect_check_scope(path: str | Path, plan: dict, *, include_project_closure
                     sources[source] = parsed(text, source)
                 tree = sources[source]
                 for item in _imports(tree, node):
-                    if isinstance(tree, dict):  # the file a relative specifier names among the plan's source
+                    if isinstance(tree, dict) and "php" in tree:
+                        if php_syms is None:
+                            php_syms = _php_symbols(root, plan)
+                        paths = sorted(php_syms.get(item["module"].lower(), set()))
+                    elif isinstance(tree, dict):  # the file a relative specifier names among the plan's source
                         named = es_modules.resolve(item["module"], source, plan["inventory"])
                         paths = [named] if named else []
                     else:

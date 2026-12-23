@@ -279,7 +279,7 @@ class VitestRuleTests(unittest.TestCase):
         self.assertRegex(note(jest, policy={"test_template": {"argv": ["npx", "mocha", "{test_file}", "{junit_path}"]}}),
                          "^No test is designed for this selection as it stands: none of its 1 capabilities with source "
                          "\\(core\\) is asked. The command for one designed test file is taken for a pytest command "
-                         "\\(it does not start vitest or jest\\), and their source is of another ecosystem")
+                         "\\(it does not start vitest, jest or phpunit\\), and their source is of another ecosystem")
         self.assertIsNone(note(jest, policy={"test_template": vitest}))
         # A selection with Python source is refused for what it lacks, as it was: no note.
         self.assertIsNone(note(jest, ["pkg/core.py", "src/core.ts"]))
@@ -331,9 +331,9 @@ class VitestRuleTests(unittest.TestCase):
         self.assertTrue(detail.startswith(
             "No test is designed for this selection in the language of its source, whatever the leaf test policy says: "
             "none of its 1 capabilities with source (core) holds source of an ecosystem a job designs tests for. Those "
-            "of them without Python, TypeScript or JavaScript source are asked for pytest files where the job's command "
+            "of them without Python, TypeScript, JavaScript or PHP source are asked for pytest files where the job's command "
             "for one designed test file is taken for a pytest command (check_validation test_template, unless it starts "
-            "vitest or jest; with no test_template, the command of a retained pytest check), and for nothing where the "
+            "vitest, jest or phpunit; with no test_template, the command of a retained pytest check), and for nothing where the "
             "job has no such command. A capability counts by the checks the manifest maps to it."), detail)
         self.assertNotIn("No test is designed for this selection, whatever", detail)
 
@@ -427,7 +427,7 @@ class VitestRuleTests(unittest.TestCase):
         self.assertEqual((asked, named), (["py"], [("design_not_available", ["ts", "web"])]))
         self.assertRegex(detail, "^No test is designed for 2 \\(ts, web\\) of the 3 capabilities with source of this selection. "
                                  "The command for one designed test file is taken for a pytest command \\(it does not start "
-                                 "vitest or jest\\), and their source is of another ecosystem: a capability is asked for tests of its "
+                                 "vitest, jest or phpunit\\), and their source is of another ecosystem: a capability is asked for tests of its "
                                  "own ecosystem alone, and nothing gives these capabilities a command of their own. A capability "
                                  "counts by the checks.*"
                                  "by default it is kept as the original's \\(untested=keep\\); untested=drop leaves "

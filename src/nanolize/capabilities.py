@@ -257,17 +257,22 @@ def _es_table(snapshot, inventory):
     return es_imports.table(snapshot["root"], snapshot["files"], paths) if paths else {"rows": [], "undecided": {}}
 
 
+def _php_table(snapshot, inventory):
+    """The static PHP ``use`` import table for PHP files of ``inventory`` (php_modules.table)."""
+    from . import php_modules
+    paths = [path for path in inventory if php_modules.reads(path)]
+    return php_modules.table(snapshot["root"], snapshot["files"], paths) if paths else {"rows": [], "undecided": {}}
+
+
 def _evidence(snapshot, inventory, entrypoints):
-    """_static_evidence as a discovery gives it, with the TypeScript and JavaScript files of the
-    inventory read too (_es_table): their rows stand among ``imports`` after Python's, in their
-    own terms (es_imports), and ``import_risks`` names each import of theirs that asks for
-    something of the project and finds no file of it, and each file that may import more than
-    its rows say. For an inventory without such a file it is _static_evidence itself."""
+    """_static_evidence as a discovery gives it, with the TypeScript, JavaScript and PHP files of the
+    inventory read too (_es_table, _php_table)."""
     found = _static_evidence(snapshot, inventory, entrypoints)
     table = _es_table(snapshot, inventory)
-    if not table["rows"] and not table["undecided"]:
+    php_table = _php_table(snapshot, inventory)
+    if not table["rows"] and not table["undecided"] and not php_table["rows"] and not php_table["undecided"]:
         return found
-    found["static_evidence"]["imports"] += table["rows"]
+    found["static_evidence"]["imports"] += table["rows"] + php_table["rows"]
     found["import_risks"] += [
         {**row, "kind": "unresolved_local_import", "unresolved_names": [], "review_required": True,
          "reason": "No file of the repository is at this specifier. It may be a file a build makes, or a name "
@@ -278,21 +283,17 @@ def _evidence(snapshot, inventory, entrypoints):
          "reason": "The file may import more than its rows say: it could not be read (unread), was not read to "
                    "its end (incomplete), names a module by an expression (computed), or names something of the "
                    "project by a name that leads to no file here (alias)."}
-        for name, why in sorted(table["undecided"].items())]
+        for name, why in sorted({**table["undecided"], **php_table["undecided"]}.items())]
     return found
 
 
 def _file_imports(snapshot, inventory):
     """Which files of ``inventory`` each of its files imports: {path: [paths]}, both in sorted order,
-    without a file that imports none of them. It is the import table above (static, filesystem-visible
-    Python imports; nothing is imported) as a plan carries it (``file_imports``), with the rows of the
-    TypeScript and JavaScript files beside Python's (_es_table: an import of types and an
-    ``import()`` are rows as an import under ``if TYPE_CHECKING:`` and one in a function are): the
-    scopes of a job are cut from the plan alone, and a group too large for one scope is cut in this
-    order (scopes.partition)."""
+    without a file that imports none of them."""
     found = {}
     for row in [*_static_evidence(snapshot, inventory, None)["static_evidence"]["imports"],
-                *_es_table(snapshot, inventory)["rows"]]:
+                *_es_table(snapshot, inventory)["rows"],
+                *_php_table(snapshot, inventory)["rows"]]:
         targets = {target for target in row["local_targets"] if target in inventory and target != row["path"]}
         if targets:
             found.setdefault(row["path"], set()).update(targets)

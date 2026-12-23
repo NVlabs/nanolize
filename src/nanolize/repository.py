@@ -79,6 +79,7 @@ SOURCE_SUFFIXES = {
     ".kt",
     ".swift",
     ".rb",
+    ".php",
     ".sh",
     ".metal",
 }
@@ -104,6 +105,8 @@ DEPENDENCY_FILES = {
     "Package.swift",
     "Package.resolved",
     "project.pbxproj",
+    "composer.json",
+    "composer.lock",
     "pytest.ini",
     "tox.ini",
     "conftest.py",
@@ -873,7 +876,7 @@ def designed_benchmark(path: str) -> bool:
             or parts[-2] != parts[-2].lower():
         return False
     from . import languages
-    return languages.designed(parts[-1]) == (languages.NODE, "benchmark")
+    return languages.designed(parts[-1]) in ((languages.NODE, "benchmark"), (languages.PHP, "benchmark"))
 
 
 def classify(path: str) -> str:
@@ -885,7 +888,7 @@ def classify(path: str) -> str:
         or ".test." in p.name
         or ".spec." in p.name
         or p.name.endswith(("_test.py", "_test.go", "_spec.rb", "Test.java", "Tests.java", "Test.kt",
-                            "_test.cc", "_test.cpp", "_unittest.cc"))
+                            "Test.php", "Tests.php", "_test.cc", "_test.cpp", "_unittest.cc"))
         or p.name == "conftest.py"
         or DESIGNED_DIRECTORY in path and designed_benchmark(path)
     ):

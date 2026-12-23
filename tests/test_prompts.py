@@ -339,6 +339,7 @@ class PromptTests(unittest.TestCase):
         shared = {key: prompts.text(key) for key in prompts.entries() if key.startswith("shared.test_")}
         self.assertEqual(set(shared), {"shared.test_grounds", "shared.test_grounds.pytest", "shared.test_grounds.node",
                                        "shared.test_grounds.vitest", "shared.test_grounds.jest",
+                                       "shared.test_grounds.phpunit",
                                        # of a compiled language's files, which are no design of the two below
                                        "shared.test_grounds.compiled", "shared.test_refusals.cpp", "shared.test_refusals.rust",
                                        "shared.test_refusals.go",
@@ -352,16 +353,19 @@ class PromptTests(unittest.TestCase):
                                        "shared.test_contract.node", "shared.test_contract.jest"})
         self.assertTrue(all(prompts.entries()[key]["roles"] == ["test_designer", "test_reviewer"] for key in shared))
         designing = [kind for kind in ecosystems.names() if ecosystems.get(kind).designs]
-        self.assertEqual(sorted(designing), ["node", "python"])
+        self.assertEqual(sorted(designing), ["node", "php", "python"])
         # What the grounds name in the files of a design, in the order both sides read it: for a Node project
         # what holds for the files of either runner, then what only the files of the design's runner have.
         language = {("python", None): ["shared.test_grounds.pytest"],
                     ("node", None): ["shared.test_grounds.node", "shared.test_grounds.vitest"],  # the default's
                     ("node", "vitest"): ["shared.test_grounds.node", "shared.test_grounds.vitest"],
-                    ("node", "jest"): ["shared.test_grounds.node", "shared.test_grounds.jest"]}
+                    ("node", "jest"): ["shared.test_grounds.node", "shared.test_grounds.jest"],
+                    ("php", None): ["shared.test_grounds.phpunit"],
+                    ("php", "phpunit"): ["shared.test_grounds.phpunit"]}
         contract = {("python", None): set(), ("node", None): {"shared.test_contract.node"},
                     ("node", "vitest"): {"shared.test_contract.node"},
-                    ("node", "jest"): {"shared.test_contract.node", "shared.test_contract.jest"}}
+                    ("node", "jest"): {"shared.test_contract.node", "shared.test_contract.jest"},
+                    ("php", None): set(), ("php", "phpunit"): set()}
         self.assertEqual({kind for kind, _ in language}, set(designing))
         for (kind, runner), own in language.items():
             for graph in (False, True):

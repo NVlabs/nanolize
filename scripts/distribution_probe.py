@@ -48,6 +48,7 @@ EXPECTED_ASSETS = {"viewer.html", "viewer.css", "viewer.js", "planner.js", "exec
                    "run-graph.js", "run-flow.js", "run-flow.css",
                    "run-overview.html", "run-overview.css", "run-overview.js", "run-progress.js", "run-sky.js",
                    "trajectory.html", "trajectory.css", "trajectory.js", "es_benchmark_runner.js",
+                   "php_benchmark_runner.php",
                    "theme.css", "theme-assets.css", "theme-fonts-LICENSE.txt", "wordmark.js"}
 EXPECTED_RUNNERS = ("claude_author", "claude_controller", "claude_role",
                     "agy_author", "agy_controller", "agy_role",

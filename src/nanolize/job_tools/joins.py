@@ -289,16 +289,17 @@ def delivered(config, job_dir, plan, result):
 
 
 def _mixed_words(report, said):
-    """The event's sentence of a record that read kept TypeScript or JavaScript files (by_ecosystem)."""
+    """The event's sentence of a record that read kept TypeScript, JavaScript or PHP files (by_ecosystem)."""
     parts = report["by_ecosystem"]
     count, open_ones = said["missing_total"], report["undecided"]
     read = [str(part["checked_files"]) + " kept " + label + (" file" if part["checked_files"] == 1 else " files")
-            for name, label in (("python", "Python"), ("node", "TypeScript or JavaScript")) if name in parts
-            for part in [parts[name]]]
-    node, outside = parts["node"], sum(1 for item in report["missing"] if item.get("left_out"))
+            for name, label in (("python", "Python"), ("node", "TypeScript or JavaScript"), ("php", "PHP"))
+            if name in parts for part in [parts[name]]]
+    node, php = parts.get("node"), parts.get("php")
+    outside = sum(1 for item in report["missing"] if item.get("left_out"))
     return ("The names that " + " and ".join(read) + " import from rewritten files were read in the delivered "
-            "candidate's source (nothing was imported or run). Of the " + str(report["imports"]) + " that could be decided ("
-            + str(node["type_only"]) + " of them type-only imports of TypeScript), "
+            "candidate's source (nothing was imported or run). Of the " + str(report["imports"]) + " that could be decided"
+            + (" (" + str(node["type_only"]) + " of them type-only imports of TypeScript)" if node is not None else "") + ", "
             + ("none is missing" if not count else str(count) + (" is" if count == 1 else " are") + " missing, so the "
                "kept code that imports " + ("it" if count == 1 else "them") + " fails where it is imported, and the "
                "delivery says so as a gap")
@@ -310,6 +311,9 @@ def _mixed_words(report, said):
                "found." if open_ones else "")
             + (" " + str(node["incomplete"]) + " kept TypeScript or JavaScript file" + (" was" if node["incomplete"] == 1
                else "s were") + " not read to the end or has an import of a form the reader does not know: it may import "
-               "more than was compared." if node["incomplete"] else "")
+               "more than was compared." if node and node.get("incomplete") else "")
+            + (" " + str(php["incomplete"]) + " kept PHP file" + (" was" if php["incomplete"] == 1
+               else "s were") + " not read to the end or has an import of a form the reader does not know: it may import "
+               "more than was compared." if php and php.get("incomplete") else "")
             + (" " + str(report["not_read"]) + " kept file" + (" was" if report["not_read"] == 1 else "s were")
                + " not read at all." if report["not_read"] else ""))

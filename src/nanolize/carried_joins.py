@@ -514,13 +514,14 @@ def check(plan, tree, original=None, recipes=False):
     key for key; None only where the manifest keeps none of these files."""
     carried = kept(plan)
     names = sorted(name for name in carried if name.endswith(".py"))
-    node, other = _node_files(carried, tree), _other_files(carried)
-    if not names and not node and not other:
+    node, php_names, other = _node_files(carried, tree), _php_files(carried), _other_files(carried)
+    if not names and not node and not php_names and not other:
         return None
     found = _python(plan, tree, original, recipes, carried, names) if names else None
-    if not node and not other:
+    if not node and not php_names and not other:
         return found
-    return _joined(found, _node(plan, tree, original, carried, node) if node else None, other)
+    return _joined(found, _node(plan, tree, original, carried, node) if node else None, other,
+                   _php(plan, tree, original, carried, php_names) if php_names else None)
 
 
 def _python(plan, tree, original, recipes, carried, names):
@@ -584,33 +585,49 @@ def _node_files(carried, tree=None):
                   and (tree is None or Path(name).suffix.lower() not in MODULE_SUFFIXES or module_file(tree, name)))
 
 
+def _php_files(carried):
+    """The kept PHP source files."""
+    from . import ecosystems
+    return sorted(name for name in carried if ecosystems.of_path(name) == ecosystems.PHP)
+
+
 # The source of a language that imports code and that neither reader knows: what a source a compiler reads
 # (COMPILED) and these hold may take names from the rewritten code. Styles, shell scripts and data are no such
 # source: they are not "not compared", they have nothing of this kind to compare.
-IMPORTING = COMPILED + (".go", ".java", ".kt", ".kts", ".scala", ".rb", ".swift", ".cs", ".php", ".dart",
+IMPORTING = COMPILED + (".go", ".java", ".kt", ".kts", ".scala", ".rb", ".swift", ".cs", ".dart",
                         ".vue", ".svelte", ".astro")
 
 
 def _other_files(carried):
-    """The kept files of a language neither reader knows and that imports code (IMPORTING), of no
+    """The kept files of a language no reader knows and that imports code (IMPORTING), of no
     ecosystem of the table."""
     from . import ecosystems
-    return sorted(name for name in carried if ecosystems.of_path(name) not in (ecosystems.PYTHON, ecosystems.NODE)
+    return sorted(name for name in carried
+                  if ecosystems.of_path(name) not in (ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP)
                   and name.lower().endswith(IMPORTING))
 
 
 def python_project(plan):
-    """Whether the plan's original files hold Python source and no source of the node ecosystem: such
-    a project's records and sentences are what they were before kept TypeScript was read."""
+    """Whether the plan's original files hold Python source and no Node or PHP source: such
+    a project's records and sentences stay unchanged."""
     from . import ecosystems
     files = _original_files(plan)
-    return ecosystems.has_python(files) and not ecosystems.has_source(files, ecosystems.NODE)
+    return (ecosystems.has_python(files) and not ecosystems.has_source(files, ecosystems.NODE)
+            and not ecosystems.has_source(files, ecosystems.PHP))
 
 
 def reads(carried):
-    """Whether check has anything to say of the kept files ``carried``: a Python or a node file to
+    """Whether check has anything to say of the kept files ``carried``: a Python, Node or PHP file to
     read, or a source of another language to name as not compared."""
-    return any(name.endswith(".py") for name in carried) or bool(_node_files(carried) or _other_files(carried))
+    return any(name.endswith(".py") for name in carried) or bool(_node_files(carried) or _php_files(carried) or _other_files(carried))
+
+
+PHP_GUARDS = ("Kept PHP files were checked by static namespace and use-import declarations: every fully-qualified "
+              "class, interface, trait, enum or function a kept PHP file imports from a rewritten PHP file was "
+              "looked for in the candidate's declared PHP symbols. undecided counts files the tokenizer did not "
+              "finish reading and candidates that declare classes dynamically with class_alias or eval. Not "
+              "checked: autoloader-only same-namespace references without a use statement, vendor packages, and "
+              "method signatures or behaviour")
 
 
 NODE_GUARDS = ("Kept TypeScript and JavaScript files were read by the ES-module reader, without a parser: every name "
@@ -934,22 +951,79 @@ def _node(plan, tree, original, carried, names):
             "missing": missing, "not_read": len(names) - read, "absent": absent}
 
 
-def _joined(python, node, other):
+def _php(plan, tree, original, carried, names):
+    """check for kept PHP files ``names``: verifies that every ``use`` import targeting a rewritten
+    PHP file's declared symbol is still declared in the candidate tree."""
+    from . import ecosystems, php_modules
+    from .repository import classify
+    tree = Path(tree)
+
+    def _is_php_prod(path):
+        return php_modules.reads(path) and classify(path) != "test" and not ecosystems.is_test_name(path, ecosystems.PHP)
+
+    cand_files = [path for path in _listed(tree) if _is_php_prod(path)]
+    cand_idx, cand_dyn = php_modules.symbol_index(tree, cand_files, max_bytes=MAX_SOURCE_BYTES)
+    before_idx = None
+    if original is not None:
+        orig_root = Path(original)
+        orig_files = [path for path in _listed(orig_root) if _is_php_prod(path)]
+        before_idx, _ = php_modules.symbol_index(orig_root, orig_files, max_bytes=MAX_SOURCE_BYTES)
+    selected, owners = set((plan.get("selection") or {}).get("kept") or ()), {}
+    for node in plan.get("capabilities") or []:
+        for name in node.get("files") or [] if isinstance(node, dict) else []:
+            owners.setdefault(name, set()).add(node.get("id"))
+    missing, read_count, decided, undecided, incomplete = [], 0, 0, 0, 0
+    for carried_file in names:
+        path = tree / carried_file
+        try:
+            if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_SOURCE_BYTES:
+                continue
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        rec = php_modules.read(text, carried_file)
+        read_count += 1
+        if not rec["complete"]:
+            incomplete += 1
+            continue
+        for entry in rec["imports"]:
+            fqcn = entry["name"]
+            key = fqcn.lower()
+            if before_idx is not None:
+                written = sorted({item["path"] for item in before_idx.get(key, ()) if item["path"] not in carried})
+                if not written:
+                    continue
+                if key in cand_idx:
+                    decided += 1
+                elif cand_dyn:
+                    undecided += 1
+                else:
+                    decided += 1
+                    owned = owners.get(written[0], set())
+                    missing.append({"carried_file": carried_file, "imports_from": written[0], "module": fqcn, "name": None,
+                                    **({"left_out": True} if owned and not owned & selected else {})})
+            else:
+                if key in cand_idx:
+                    if any(item["path"] not in carried for item in cand_idx[key]):
+                        decided += 1
+                else:
+                    # Without original symbol index we cannot tell whether an absent FQCN belonged to
+                    # rewritten project code or external vendor/PHP classes: record undecided, never passed.
+                    undecided += 1
+    return {"checked_files": read_count, "imports": decided, "undecided": undecided, "incomplete": incomplete,
+            "missing": missing, "not_read": len(names) - read_count}
+
+
+def _joined(python, node, other, php=None):
     """One record of check for a job that keeps more than Python files: ``python`` (_python's or
-    None), ``node`` (_node's or None) and the kept files of another language ``other``. The counts
-    are the sums; ``by_ecosystem`` holds each one's where a node file was kept; ``not_compared``
-    counts and names (at most MAX_NOT_COMPARED) the files of another language. ``status``: failed
-    with a missing name; else not_checked where no kept file was read; else undecided where a name
-    or a kept file's imports could not be decided; else passed. The files of another language do
-    not move it: ``not_compared`` says them, and a job that keeps only such files is not_checked.
-    ``type_only_absent`` ({files, imports, listed}) counts the type-only imports of files that the
-    selection leaves out and no candidate holds: no gap, since nothing needs them at run time, but
-    the edition does not type-check as a whole."""
-    missing = [*((python or {}).get("missing") or []), *((node or {}).get("missing") or [])]
+    None), ``node`` (_node's or None), ``php`` (_php's or None) and the kept files of another
+    language ``other``."""
+    parts = (python, node, php)
+    missing = [item for part in parts for item in ((part or {}).get("missing") or [])]
     omitted = (python or {}).get("omitted", 0)
     keys = ("checked_files", "imports", "undecided", "not_read")
-    total = {key: sum((part or {}).get(key, 0) for part in (python, node)) for key in keys}
-    if python is not None and node is None:
+    total = {key: sum((part or {}).get(key, 0) for part in parts) for key in keys}
+    if python is not None and node is None and php is None:
         found = dict(python)  # Python's record as it is, and what was not compared beside it
     else:
         unique = {}
@@ -958,17 +1032,21 @@ def _joined(python, node, other):
             if key not in unique or unique[key].get("type_only") and not item.get("type_only"):
                 unique[key] = item
         missing = sorted(unique.values(), key=lambda item: (item["carried_file"], item["module"], item["name"] or ""))
-        open_ones = total["undecided"] + (node or {}).get("incomplete", 0)
+        open_ones = total["undecided"] + (node or {}).get("incomplete", 0) + (php or {}).get("incomplete", 0)
+        guards = GUARDS + (". " + NODE_GUARDS if node is not None else "") + (". " + PHP_GUARDS if php is not None else "")
         found = {**{key: total[key] for key in ("checked_files", "imports", "undecided")}, "missing": missing[:MAX_MISSING],
                  "omitted": omitted + max(0, len(missing) - MAX_MISSING), "not_read": total["not_read"],
                  "status": "failed" if missing else "not_checked" if not total["checked_files"]
                  else "undecided" if open_ones else "passed",
-                 "guards": GUARDS + (". " + NODE_GUARDS if node is not None else "")}
-    if node is not None:
+                 "guards": guards}
+    if node is not None or php is not None:
         found["by_ecosystem"] = {
             **({"python": {key: python[key] for key in keys} | {"missing": len(python["missing"]) + python["omitted"]}}
                if python is not None else {}),
-            "node": {key: node[key] for key in (*keys, "type_only", "incomplete")} | {"missing": len(node["missing"])}}
+            **({"node": {key: node[key] for key in (*keys, "type_only", "incomplete")} | {"missing": len(node["missing"])}}
+               if node is not None else {}),
+            **({"php": {key: php[key] for key in (*keys, "incomplete")} | {"missing": len(php["missing"])}}
+               if php is not None else {})}
     absent = (node or {}).get("absent") or []
     if absent:
         found["type_only_absent"] = {

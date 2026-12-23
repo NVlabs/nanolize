@@ -989,6 +989,214 @@ if __name__ == "__main__":
 '''
 
 
+# The self-check of a workspace whose selected capabilities are all PHP source (rewrite.selected_ecosystem):
+# lints every PHP file with ``php -l``, checks declared PHP symbols against required-imports.json (counting
+# carried PHP files from kept-modules.json as provided), and reports unmeasured_files / not_delivered.
+SCRIPT_PHP = r'''"""Check these PHP drafts without running a test: python .nanolize-rewrite/selfcheck.py
+
+1. Runs ``php -l`` on every PHP file in this workspace (when ``php`` is on PATH) and reports any
+   syntax error with its file, line and message.
+2. Checks the PHP classes, interfaces, traits, enums and functions imported by frozen PHPUnit
+   checks (required-imports.json beside this file) against the symbols declared in these drafts
+   and kept-modules.json (carried PHP files stay in every candidate).
+3. Lists files that lie where no candidate takes a file from (unmeasured_files, which the save
+   refuses, and not_delivered top-level build output directories).
+
+Exit status 1 when a PHP file has a syntax error, a required PHP symbol is missing, or a file lies
+in an unmeasured directory; 0 otherwise. Runs no test and reads nothing outside this workspace.
+"""
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+ROOT_REAL = os.path.realpath(ROOT)
+LENT = os.path.join(HERE, "reference", "composer.json")
+SKIP = {".git", ".nanolize-rewrite", "__pycache__", ".venv", "venv", "env", "node_modules",
+        "vendor", "build", "dist", "target", ".next", ".tox"}
+LISTED = 100
+LINT_SECONDS = 30
+PARSE_LINE = re.compile(r"in\s+.+?\s+on\s+line\s+(\d+)")
+STRIP_RE = re.compile(r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|/\*.*?\*/|//[^\n]*|#(?!\[)[^\n]*", re.S)
+TOKEN_RE = re.compile(r"[A-Za-z_\\][A-Za-z0-9_\\]*|[{}();]|->|\?->|::")
+MODIFIERS = {"public", "protected", "private", "static", "final", "abstract", "readonly"}
+TYPES = {"class", "interface", "trait", "enum"}
+
+
+def _contained(path):
+    try:
+        real = os.path.realpath(path)
+    except OSError:
+        return False
+    return real == ROOT_REAL or real.startswith(ROOT_REAL + os.sep)
+
+
+def php_files():
+    for base, dirs, names in os.walk(ROOT):
+        dirs[:] = sorted(name for name in dirs if name not in SKIP and not name.startswith(".")
+                         and not os.path.islink(os.path.join(base, name)))
+        for name in sorted(names):
+            if not name.endswith(".php"):
+                continue
+            full = os.path.join(base, name)
+            if os.path.islink(full) or not os.path.isfile(full) or not _contained(full):
+                continue
+            yield os.path.relpath(full, ROOT).replace(os.sep, "/")
+
+
+def php_lint(files):
+    php = shutil.which("php")
+    if not php:
+        return {"run": False, "reason": "no php on PATH: syntax is checked by the project's own checks after the save"}
+    errors = []
+    for rel in files:
+        target = os.path.join(ROOT, rel)
+        try:
+            done = subprocess.run([php, "-l", target], cwd=ROOT, stdin=subprocess.DEVNULL,
+                                  capture_output=True, text=True, timeout=LINT_SECONDS)
+        except (OSError, subprocess.SubprocessError) as error:
+            return {"run": False, "reason": "php -l did not answer (" + type(error).__name__ + ")"}
+        if done.returncode != 0:
+            raw = (done.stderr or done.stdout or "").strip().splitlines()
+            msg = next((line.strip() for line in raw if line.strip()), "syntax error")
+            found = PARSE_LINE.search(msg)
+            errors.append({"file": rel, "line": int(found.group(1)) if found else 1, "message": msg[:240]})
+    return {"run": True, "checked": len(files), "errors": len(errors), "first": errors[:LISTED]}
+
+
+def declared_symbols(files):
+    symbols = set()
+    dynamic = False
+    for rel in files:
+        path = os.path.join(ROOT, rel)
+        try:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        code = STRIP_RE.sub(" ", text)
+        toks = TOKEN_RE.findall(code)
+        ns = ""
+        depth = 0
+        ns_stack = []
+        container_depths = []
+        i, n = 0, len(toks)
+        while i < n:
+            tok = toks[i]
+            low = tok.lower()
+            prev = toks[i - 1] if i > 0 else ""
+            if tok == "{":
+                depth += 1
+                i += 1
+                continue
+            if tok == "}":
+                depth = max(0, depth - 1)
+                while container_depths and depth < container_depths[-1]:
+                    container_depths.pop()
+                while ns_stack and depth < ns_stack[-1][0]:
+                    ns = ns_stack.pop()[1]
+                i += 1
+                continue
+            if low in ("class_alias", "eval") and i + 1 < n and toks[i + 1] == "(":
+                dynamic = True
+            if low == "namespace" and prev not in ("->", "?->", "::"):
+                nxt = toks[i + 1] if i + 1 < n else ""
+                if nxt == "{":
+                    ns_stack.append((depth + 1, ns))
+                    ns = ""
+                    depth += 1
+                    i += 2
+                    continue
+                if nxt not in ("", ";", "{", "}", "(", ")"):
+                    after = toks[i + 2] if i + 2 < n else ""
+                    if after == ";":
+                        ns = nxt.strip("\\")
+                        i += 3
+                        continue
+                    if after == "{":
+                        ns_stack.append((depth + 1, ns))
+                        ns = nxt.strip("\\")
+                        depth += 1
+                        i += 3
+                        continue
+            if low in TYPES and not container_depths and prev not in ("->", "?->", "::"):
+                p = i - 1
+                while p >= 0 and toks[p].lower() in MODIFIERS:
+                    p -= 1
+                is_anon = low == "class" and p >= 0 and toks[p].lower() == "new"
+                if not is_anon and i + 1 < n and (toks[i + 1][0].isalpha() or toks[i + 1][0] == "_"):
+                    if toks[i + 1].lower() not in ("extends", "implements"):
+                        prefix = (ns + "\\") if ns else ""
+                        symbols.add((prefix + toks[i + 1]).lower())
+                k = i + 1
+                while k < n and toks[k] not in ("{", ";"):
+                    k += 1
+                if k < n and toks[k] == "{":
+                    depth += 1
+                    container_depths.append(depth)
+                    i = k + 1
+                    continue
+            if low == "function" and not container_depths and prev not in ("->", "?->", "::") and prev.lower() not in ("use", "const"):
+                nxt = toks[i + 1] if i + 1 < n else ""
+                if nxt and (nxt[0].isalpha() or nxt[0] == "_") and i + 2 < n and toks[i + 2] == "(":
+                    prefix = (ns + "\\") if ns else ""
+                    symbols.add((prefix + nxt).lower())
+            i += 1
+    return symbols, dynamic
+
+
+def missing_symbols(files):
+    req_path = os.path.join(HERE, "required-imports.json")
+    if not os.path.isfile(req_path):
+        return []
+    try:
+        required = json.load(open(req_path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if not isinstance(required, list) or not required:
+        return []
+    kept_path = os.path.join(HERE, "kept-modules.json")
+    kept = set()
+    if os.path.isfile(kept_path):
+        try:
+            raw_kept = json.load(open(kept_path, encoding="utf-8"))
+            if isinstance(raw_kept, list):
+                kept = {str(item).lstrip("\\").lower() for item in raw_kept if isinstance(item, str)}
+        except (OSError, ValueError):
+            kept = set()
+    symbols, dynamic = declared_symbols(files)
+    if dynamic:
+        return []
+    provided = symbols | kept
+    return [item["module"] for item in required
+            if isinstance(item, dict) and isinstance(item.get("module"), str)
+            and item["module"].lstrip("\\").lower() not in provided][:LISTED]
+''' + UNDELIVERED + r'''
+
+def main():
+    files = list(php_files())
+    syntax = php_lint(files)
+    missing = missing_symbols(files)
+    report = {"php_syntax": syntax}
+    if missing:
+        report["missing_symbols"] = missing
+    if os.path.isfile(LENT):
+        report["reference_composer"] = os.path.relpath(LENT, ROOT).replace(os.sep, "/")
+    nowhere = undelivered()
+    report.update(nowhere)
+    print(json.dumps(report, indent=2))
+    failed = bool(syntax.get("errors")) or bool(missing) or ("unmeasured_files" in nowhere)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+'''
+
+
 def install(authoring, scope_evidence, plan=None):
     """Put the self-check and what it checks against into ``authoring``'s control directory; returns
     how many modules the frozen checks import from the project. With ``plan``, only the checks that
@@ -1004,20 +1212,32 @@ def install(authoring, scope_evidence, plan=None):
     retained = None if plan is None else {check["name"] for check in plan["checks"]["retained"]} - unsettled
     required = required_imports(scope_evidence, retained)
     records.write_bytes(control / REQUIRED, (json.dumps(required, indent=1) + "\n").encode("utf-8"))
-    node = False
+    node, php = False, False
     if plan is not None:
-        from .rewrite import _node_selection
+        from .rewrite import _node_selection, _php_selection
         node = _node_selection(plan)  # a plan that does not say what it selects gets the script every workspace got
-    records.write_bytes(control / SCRIPT_NAME, (SCRIPT_NODE if node else SCRIPT).encode("utf-8"))
-    # Every Python file the job keeps as the original's, from the plan: what the script takes as provided.
+        php = _php_selection(plan)
+    chosen = SCRIPT_PHP if php else SCRIPT_NODE if node else SCRIPT
+    records.write_bytes(control / SCRIPT_NAME, chosen.encode("utf-8"))
+    # Every Python (or PHP) file the job keeps as the original's, from the plan: what the script takes as provided.
     # Without a plan nothing says which they are, and a list an earlier installation left would be another
     # plan's: it goes, and the script reads what the contract names.
     kept = None
     if plan is not None:
         from .capabilities import carried_paths
         try:
-            kept = [path for path in carried_paths(plan) if path.endswith(".py")]
-        except (KeyError, TypeError, AttributeError):
+            if php:
+                from . import php_modules
+                kept_php = [path for path in carried_paths(plan) if path.endswith(".php")]
+                plan_root = Path(plan["root"]) if isinstance(plan.get("root"), str) else None
+                if kept_php and plan_root is not None and plan_root.is_dir():
+                    idx, _ = php_modules.symbol_index(plan_root, kept_php)
+                    kept = sorted(idx)
+                else:
+                    kept = []
+            else:
+                kept = [path for path in carried_paths(plan) if path.endswith(".py")]
+        except (KeyError, TypeError, AttributeError, OSError):
             kept = None
     if kept is None:
         (control / KEPT).unlink(missing_ok=True)

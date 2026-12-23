@@ -365,10 +365,54 @@ def _node_missing(checks, root):
              "checks": sorted(found["checks"])} for module, found in sorted(lacking.items())]
 
 
+def _php_files(root):
+    """The candidate's PHP production source files, skipping tests, environments, installed packages and private state."""
+    from . import ecosystems
+    from .repository import classify
+    found = []
+    for directory, dirs, names in os.walk(root):
+        dirs[:] = sorted(name for name in dirs if not is_skipped_dir(name) and not is_private_state(name)
+                         and not Path(directory, name).is_symlink())
+        for name in sorted(names):
+            full = Path(directory, name)
+            if full.is_symlink():
+                continue
+            relative = full.relative_to(root).as_posix()
+            if (ecosystems.is_source(relative, ecosystems.PHP)
+                    and classify(relative) != "test"
+                    and not ecosystems.is_test_name(relative, ecosystems.PHP)):
+                found.append(relative)
+                if len(found) > MAX_FILES:
+                    return found
+    return found
+
+
+def _php_missing(checks, root):
+    """missing_imports' items for PHPUnit test files: each unconditional PHP ``use`` import of a symbol
+    declared in an original PHP file (the scope evidence's ``paths``) that no PHP file of the candidate
+    declares. Skips reporting when any candidate PHP file is incomplete or defines classes dynamically
+    (``class_alias`` / ``eval``)."""
+    from . import ecosystems, php_modules
+    wanted = {}
+    for item in checks:
+        for entry in item.get("imports", []):
+            source, module = entry.get("source"), entry.get("module")
+            if (not entry.get("conditional") and entry.get("paths") and isinstance(source, str)
+                    and isinstance(module, str) and ecosystems.of_path(source) == ecosystems.PHP):
+                wanted.setdefault(module, set()).add(item["name"])
+    if not wanted:
+        return []
+    index, dynamic_any = php_modules.symbol_index(root, _php_files(root), max_bytes=MAX_SOURCE_BYTES)
+    if dynamic_any:
+        return []
+    return [{"module": module, "names": [], "checks": sorted(names)}
+            for module, names in sorted(wanted.items()) if module.lower() not in index]
+
+
 def missing_imports(scope_evidence, root):
     """``(items, omitted)``: each item is a module some checks import that the tree at ``root`` cannot
     provide (``names`` empty: no such module; otherwise the names it lacks) with those ``checks``.
-    Python's modules first, then the files an ES-module project's tests import (_node_missing)."""
+    Python's modules first, then ES-module files (_node_missing) and PHP symbols (_php_missing)."""
     root = Path(root)
     checks = [item for item in (scope_evidence or {}).get("checks", [])
               if isinstance(item, dict) and item.get("status") == "inspected"]
@@ -377,12 +421,14 @@ def missing_imports(scope_evidence, root):
     if not project:
         return [], 0
     node = _node_missing(checks, root)
+    php = _php_missing(checks, root)
     places = []  # of the built extension modules: laid out as the Python files are, by the tree's packaging
     try:
         modules = _modules(root, {"inventory": _python_files(root, places) + places})
     except (OSError, UnicodeError, SyntaxError, ValueError):
         # A tree whose packaging cannot be read is reported by the checks themselves.
-        return node[:MAX_REPORTED], max(0, len(node) - MAX_REPORTED)
+        other = node + php
+        return other[:MAX_REPORTED], max(0, len(other) - MAX_REPORTED)
     cache, lacking, declared, built = {}, {}, [], set(places)
 
     def provided(parent, leaf):
@@ -405,7 +451,9 @@ def missing_imports(scope_evidence, root):
     for item in checks:
         for entry in item.get("imports", []):
             name = entry.get("module")
-            if entry.get("conditional") or not isinstance(name, str) or not name or name.startswith("."):
+            source = entry.get("source")
+            if (entry.get("conditional") or not isinstance(name, str) or not name or name.startswith(".")
+                    or "\\" in name or (isinstance(source, str) and not source.endswith(".py"))):
                 continue
             parent, _, leaf = name.rpartition(".")
             if name in project:
@@ -419,7 +467,7 @@ def missing_imports(scope_evidence, root):
                 found["checks"].add(item["name"])
     # A module that is missing altogether lists no names: every name of it is missing with it.
     listed = [{"module": module, "names": [] if module not in modules else sorted(found["names"])[:MAX_NAMES],
-               "checks": sorted(found["checks"])} for module, found in sorted(lacking.items())] + node
+               "checks": sorted(found["checks"])} for module, found in sorted(lacking.items())] + node + php
     return listed[:MAX_REPORTED], max(0, len(listed) - MAX_REPORTED)
 
 

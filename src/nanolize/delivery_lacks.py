@@ -102,6 +102,14 @@ NODE_NOTE = ("A static comparison of the original's selected files (without the 
              "that only the original's own kept code used are restructuring and are counted under not_listed, not "
              "listed. A record for the owner: no status, check or author depends on it.")
 NODE_SHARE = 0.5  # of the time left after Python's part, what the TypeScript and JavaScript part may take
+PHP_NOTE = ("A static comparison of the original's selected files (without the carried ones) with the delivered commit: "
+            "files with no file at the same path, removed PHP module paths, public PHP classes, interfaces, traits, enums, "
+            "functions and public methods that are defined nowhere in the delivery and that nothing kept uses, and hardware "
+            "marker decisions (Python files only). Nothing was imported or executed. PHP files are read statically from "
+            "namespaces, declarations and use-imports; classes or functions defined dynamically via class_alias or eval "
+            "suppress missing-symbol findings and are counted under compared.by_ecosystem.php. Public symbols used only by "
+            "the original's own kept code are counted under not_listed. A record for the owner: no status, check or author "
+            "depends on it.")
 HARDWARE_NOTE = ("Each row is marked look_at_it and is no finding. Decisions are counted function by function: the "
                  "tests and comparisons on device strings, the framework's device API and platform names, and the guarded "
                  "imports of vendor SDKs. A branch that was moved into another function, or merged with another "
@@ -188,22 +196,41 @@ def _not_compared(compared):
     parts = (compared or {}).get("by_ecosystem") if isinstance(compared, dict) else None
     if not isinstance(parts, dict):
         return ""
-    python, node, other = parts.get("python") or {}, parts.get("node") or {}, (compared.get("not_compared") or {})
+    python, node, php, other = parts.get("python") or {}, parts.get("node") or {}, parts.get("php") or {}, (compared.get("not_compared") or {})
 
     def some(count, one, many):
         return str(count) + " " + (one if count == 1 else many)
-    if node.get("status") == "not_computed":
-        words = (" Public names were compared in " + some(python.get("files", 0), "Python file", "Python files")
-                 + "; those of the TypeScript and JavaScript files were not computed: "
-                 + ("its files of one commit are more than the comparison reads at once" if node.get("reason") == "too_large"
-                    else REASONS.get(node.get("reason"), REASONS["failed"])) + ".")
+    if node and not php:
+        if node.get("status") == "not_computed":
+            words = (" Public names were compared in " + some(python.get("files", 0), "Python file", "Python files")
+                     + "; those of the TypeScript and JavaScript files were not computed: "
+                     + ("its files of one commit are more than the comparison reads at once" if node.get("reason") == "too_large"
+                        else REASONS.get(node.get("reason"), REASONS["failed"])) + ".")
+        else:
+            words = (" Public names were compared in " + some(python.get("files", 0), "Python file", "Python files") + " and "
+                     + some(node.get("files", 0), "TypeScript or JavaScript file", "TypeScript or JavaScript files") + ".")
     else:
-        words = (" Public names were compared in " + some(python.get("files", 0), "Python file", "Python files") + " and "
-                 + some(node.get("files", 0), "TypeScript or JavaScript file", "TypeScript or JavaScript files") + ".")
+        pieces = [some(python.get("files", 0), "Python file", "Python files")]
+        if node and node.get("status") != "not_computed":
+            pieces.append(some(node.get("files", 0), "TypeScript or JavaScript file", "TypeScript or JavaScript files"))
+        if php and php.get("status") != "not_computed":
+            pieces.append(some(php.get("files", 0), "PHP file", "PHP files"))
+        words = " Public names were compared in " + " and ".join(pieces) + "."
+        if node and node.get("status") == "not_computed":
+            words += (" Public names of the TypeScript and JavaScript files were not computed: "
+                      + ("its files of one commit are more than the comparison reads at once" if node.get("reason") == "too_large"
+                         else REASONS.get(node.get("reason"), REASONS["failed"])) + ".")
+        if php and php.get("status") == "not_computed":
+            words += (" PHP public names were not computed: "
+                      + REASONS.get(php.get("reason"), REASONS["failed"]) + ".")
     if node.get("incomplete_files") or node.get("delivered_incomplete_files"):
         words += (" The reader did not read " + some(node.get("incomplete_files", 0), "of the original's files", "of the "
                   "original's files") + " and " + some(node.get("delivered_incomplete_files", 0), "delivered file",
                   "delivered files") + " to the end: a name there may be gone or there without its being said.")
+    if php.get("incomplete_files") or php.get("delivered_incomplete_files"):
+        words += (" The PHP reader left " + some(php.get("incomplete_files", 0), "original PHP file", "original PHP files")
+                  + " and " + some(php.get("delivered_incomplete_files", 0), "delivered PHP file", "delivered PHP files")
+                  + " incomplete or dynamic.")
     if node.get("contract_undecided"):
         words += (" Of the names of the contract counted above, " + str(node["contract_undecided"]) + (" is" if node[
                   "contract_undecided"] == 1 else " are") + " undecided and may be there: the delivered file exports in a "
@@ -787,14 +814,21 @@ def _compared(plan, repository, delivered, ignore, deadline):
     # The exports of ES modules the contract fixes (path:export), held against the delivered files below.
     fixed = graph_contract.es_names(plan.get("manifest"), kept or None)
     node = _node_part(plan, sides, files_gone, fixed) if _node_selected(sides) else None
+    php = _php_part(plan, sides, files_gone) if _php_selected(sides) else None
     other = _other_languages(sides.selected)
-    if node is not None:
-        node["compared"]["by_ecosystem"]["python"] = {"files": len(sides.old), "public_names": public}
-        names_gone += node["rows"]
-        contract_gone = contract_gone + node["contract"]
-        module_paths = sorted(module_paths + node["module_paths"], key=lambda row: row["path"])
-        by_check, by_source = by_check + node["by_check"], by_source + node["by_source"]
-        moved = {**moved, **node["moved"]}
+    extra_compared = {}
+    if node is not None or php is not None:
+        by_eco = {"python": {"files": len(sides.old), "public_names": public}}
+        for part in (node, php):
+            if part is None:
+                continue
+            by_eco.update(part["compared"].get("by_ecosystem", {}))
+            names_gone += part["rows"]
+            contract_gone = contract_gone + part["contract"]
+            module_paths = sorted(module_paths + part["module_paths"], key=lambda row: row["path"])
+            by_check, by_source = by_check + part["by_check"], by_source + part["by_source"]
+            moved = {**moved, **part["moved"]}
+        extra_compared["by_ecosystem"] = by_eco
     gone = set(files_gone)
     other_gone, other_changed = _other_files(plan, sides, ignore)
     lists = {"files_gone": files_gone, "module_paths_gone": module_paths,
@@ -812,9 +846,28 @@ def _compared(plan, repository, delivered, ignore, deadline):
                            "defined_in_another_module": sum(len(names) for path, names in moved.items() if path not in gone)},
             "compared": {"selected_files": len(sides.selected), "python_files": len(sides.old), "public_names": public,
                          "unread_files": sides.unread, "unparsed_files": sides.unparsed,
-                         "delivered_unread_or_unparsed": sides.blind, **(node["compared"] if node is not None else {}),
+                         "delivered_unread_or_unparsed": sides.blind, **extra_compared,
                          **({"not_compared": {"files": len(other), "listed": other[:NAMES]}} if other else {})},
-            "note": NOTE if node is None else NODE_NOTE, "hardware_note": HARDWARE_NOTE, "other_note": OTHER_NOTE}
+            "note": (NODE_NOTE + " " + PHP_NOTE if node is not None and php is not None
+                     else NODE_NOTE if node is not None else PHP_NOTE if php is not None else NOTE),
+            "hardware_note": HARDWARE_NOTE, "other_note": OTHER_NOTE}
+
+
+def _php_selected(sides):
+    from . import ecosystems
+    return any(ecosystems.of_path(name) == ecosystems.PHP for name in sides.selected)
+
+
+def _php_part(plan, sides, files_gone):
+    """_Php's comparison within NODE_SHARE of the remaining time."""
+    deadline = time.monotonic() + max(0.0, sides.deadline - time.monotonic()) * NODE_SHARE
+    try:
+        return _Php(plan, sides, deadline).compared(files_gone)
+    except _Stop as stop:
+        if stop.reason == "unreadable":
+            raise
+        return {"rows": [], "contract": [], "module_paths": [], "by_check": 0, "by_source": 0, "moved": {},
+                "compared": {"by_ecosystem": {"php": {"status": "not_computed", "reason": stop.reason}}}}
 
 
 def _node_part(plan, sides, files_gone, fixed=()):
@@ -1101,3 +1154,127 @@ class _Node:
                              "incomplete_files": incomplete, "delivered_incomplete_files": blind,
                              # Only where there are some: a record without them has the keys it had.
                              **({"contract_undecided": undecided} if undecided else {})}}}}
+
+
+class _Php:
+    """Static comparison of the original's selected PHP files with the delivery's PHP source files
+    using ``php_modules.read``."""
+
+    def __init__(self, plan, sides, deadline):
+        from . import ecosystems
+        self.plan, self.sides, self.deadline = plan, sides, deadline
+        self.selected = [name for name in sides.selected if ecosystems.of_path(name) == ecosystems.PHP]
+        self.before = {name for name in sides.before if ecosystems.of_path(name) == ecosystems.PHP}
+        self.after = {name for name in sides.after if ecosystems.of_path(name) == ecosystems.PHP
+                      and classify(name) != "test" and not ecosystems.is_test_name(name, ecosystems.PHP)}
+
+    def _read_map(self, listed, paths):
+        from . import php_modules
+        texts = _texts(self.sides.repository, listed, sorted(paths), self.deadline)
+        records = {}
+        for path, text in texts.items():
+            _check(self.deadline)
+            records[path] = php_modules.read(text, path)
+        return texts, records
+
+    def check_files(self):
+        found = set()
+        for check in (self.plan.get("checks") or {}).get("retained") or []:
+            if not isinstance(check, dict):
+                continue
+            for value in [*(check.get("inputs") or []), *(check.get("test_nodes") or []), *(check.get("argv") or [])]:
+                path = value.split("::")[0].rstrip("/") if isinstance(value, str) else ""
+                if path and not path.startswith(("-", "/")):
+                    found.update(name for name in self.before if name == path or name.startswith(path + "/"))
+        return found
+
+    def compared(self, files_gone):
+        sides, selected = self.sides, set(self.selected)
+        old_texts, old_recs = self._read_map(sides.before, self.selected)
+        _, new_recs = self._read_map(sides.after, self.after)
+
+        delivered_by_fqcn, delivered_methods, delivered_incomplete = {}, {}, 0
+        dynamic_any = False
+        for path, rec in sorted(new_recs.items()):
+            if not rec["complete"] or rec["dynamic"]:
+                delivered_incomplete += 1
+                dynamic_any = True
+            for decl in rec["declarations"]:
+                key = decl["qualified"].lower()
+                delivered_by_fqcn.setdefault(key, []).append(path)
+                methods = delivered_methods.setdefault(key, set())
+                methods.update(m.lower() for m in decl["methods"])
+
+        rows, moved, public, incomplete = [], {}, {}, 0
+        for path in self.selected:
+            rec = old_recs.get(path)
+            if rec is None:
+                continue
+            if not rec["complete"]:
+                incomplete += 1
+                continue
+            decls = rec["declarations"]
+            names = {decl["qualified"]: decl["kind"] for decl in decls}
+            public[path] = names
+            same_rec = new_recs.get(path)
+            same_keys = {d["qualified"].lower() for d in same_rec["declarations"]} if same_rec and same_rec["complete"] else set()
+            for decl in decls:
+                fqcn = decl["qualified"]
+                key = fqcn.lower()
+                short = decl["name"]
+                if key not in same_keys:
+                    if delivered_by_fqcn.get(key):
+                        moved.setdefault(path, {})[fqcn] = delivered_by_fqcn[key]
+                    elif not dynamic_any:
+                        rows.append({"path": path, "name": fqcn, "kind": decl["kind"], "word": short, "fqcn": key})
+                        continue
+                if not dynamic_any and key in delivered_methods:
+                    for method in decl["methods"]:
+                        if method.lower() not in delivered_methods[key]:
+                            rows.append({"path": path, "name": fqcn + "::" + method, "kind": "method", "word": method, "fqcn": key})
+
+        by_check, by_source, gone = 0, 0, []
+        if rows:
+            checks = self.check_files()
+            all_old_texts = _texts(sides.repository, sides.before, sorted(self.before), self.deadline)
+            for row in rows:
+                word_pat = re.compile(r"(?<![A-Za-z0-9_])" + re.escape(row["word"]) + r"(?![A-Za-z0-9_])")
+                users = {p for p, text in all_old_texts.items() if p != row["path"] and word_pat.search(text)}
+                if users & selected:
+                    by_source += 1
+                elif users & checks:
+                    by_check += 1
+                else:
+                    listed = sorted(users, key=lambda name: (name not in sides.carried, name))
+                    gone.append({"path": row["path"], "name": row["name"], "kind": row["kind"],
+                                 "used_by": "carried_files" if listed and listed[0] in sides.carried
+                                 else "outside_selection" if listed else "nothing",
+                                 **({"users": listed[:USERS]} if listed else {})})
+
+        module_paths = []
+        for path in files_gone:
+            if path not in selected:
+                continue
+            names = public.get(path, {})
+            places, nowhere = {}, []
+            for name in sorted(names)[:NAMES]:
+                there = moved.get(path, {}).get(name)
+                if there is None:
+                    if not dynamic_any:
+                        nowhere.append(name)
+                else:
+                    places.setdefault(there[0], []).append(name)
+            module_name = next(iter(names), path[:-4] if path.lower().endswith(".php") else path)
+            module_paths.append({"path": path, "module": module_name, "public_names": len(names),
+                                 "moved_to": dict(sorted(places.items())), "defined_nowhere": nowhere,
+                                 **({"names_omitted": len(names) - NAMES} if len(names) > NAMES else {}),
+                                 "contract_names": 0})
+
+        total_public = sum(len(d["methods"]) + 1 for p in self.selected if p in old_recs and old_recs[p]["complete"]
+                           for d in old_recs[p]["declarations"])
+        return {"rows": gone, "contract": [], "module_paths": module_paths, "by_check": by_check, "by_source": by_source,
+                "moved": moved,
+                "compared": {"by_ecosystem": {
+                    "php": {"files": len(public), "public_names": total_public,
+                            "unread_files": len(self.selected) - len(old_texts),
+                            "incomplete_files": incomplete, "delivered_incomplete_files": delivered_incomplete}}}}

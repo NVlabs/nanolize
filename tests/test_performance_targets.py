@@ -60,7 +60,7 @@ class TodayTests(unittest.TestCase):
     """The generators a job has: Python's, the compiled toolkit's and the one of ES modules."""
 
     def test_a_compiled_leaf_is_a_target_since_the_job_designs_for_its_language(self):
-        self.assertEqual(leaf_test_design.BENCHMARK_GENERATORS, ("native", "compiled", "node"))
+        self.assertEqual(leaf_test_design.BENCHMARK_GENERATORS, ("native", "compiled", "node", "php"))
         # A Python package with a Rust extension and a C one, each with what builds it: every leaf gets a
         # session of its own language's designer.
         nodes = [node("api", ["pkg/api.py"]), node("core", ["rust/src/lib.rs"]), node("speedups", ["pkg/_speedups.c"])]
@@ -568,8 +568,9 @@ class ReasonClassTests(unittest.TestCase):
         self.assertEqual({performance.reason_class(code) for code in performance.NOT_MEASURED}, set(performance.REASON_CLASSES))
         self.assertEqual([performance.reason_class(code) for code in (
             "capability_not_selected", "kept_as_original", "language_without_designed_benchmark", "no_exclusive_source",
-            "no_build_shell", "no_own_compile_unit", "no_node_test_runner", "no_exclusive_python_source")],
-            ["not_applicable"] * 2 + ["cannot_measure"] * 6)
+            "no_build_shell", "no_own_compile_unit", "no_node_test_runner", "no_php_test_runner",
+            "no_exclusive_python_source")],
+            ["not_applicable"] * 2 + ["cannot_measure"] * 7)
         # What says that a claim should have been measured: the design's and a trial's codes, the owner's and the
         # manifest's own, a build that failed, and anything this version does not know.
         for code in ("internal_capability", "exempted", "capability_groups_others", "no_gpu_available", "designer_declined",

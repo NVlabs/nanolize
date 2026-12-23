@@ -28,7 +28,7 @@ where = ["src"]
 include = ["nanolize*"]
 
 [tool.setuptools.package-data]
-nanolize = ["assets/*.html", "assets/*.css", "assets/*.js", "assets/*.json", "assets/*.txt",
+nanolize = ["assets/*.html", "assets/*.css", "assets/*.js", "assets/*.json", "assets/*.txt", "assets/*.php",
             "tokenizer/cl100k_base.tiktoken", "tokenizer/README.md", "keep_rule.json", "ecosystems.json", "languages.json",
             "own_release_watch.cjs", "benchmark_idioms.json",
             "compiled/assets/*/*", "compiled/assets/*/*/*"]

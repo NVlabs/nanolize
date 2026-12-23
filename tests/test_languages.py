@@ -56,7 +56,8 @@ class LanguagesTests(unittest.TestCase):
             "node": {"test": "native", "scenario": None, "benchmark": "node"},
             "cpp": {"test": "compiled", "scenario": "compiled", "benchmark": "compiled"},
             "rust": {"test": "compiled", "scenario": "compiled", "benchmark": "compiled"},
-            "go": {"test": "compiled", "scenario": "compiled", "benchmark": "compiled"}})
+            "go": {"test": "compiled", "scenario": "compiled", "benchmark": "compiled"},
+            "php": {"test": "native", "scenario": None, "benchmark": "php"}})
         self.assertEqual(languages.generator("cpp", "benchmark"), "compiled")
         # The languages whose designed test files the compiled toolkit builds, in the table's order: what a row
         # of the catalog's table of reason codes names where it names an ecosystem.
@@ -64,7 +65,8 @@ class LanguagesTests(unittest.TestCase):
         self.assertIsNone(languages.generator("java", "test"))
         self.assertIsNone(languages.generator(None, "test"))
         self.assertEqual([(entry.slow_unit, entry.knock_unit) for entry in languages.LANGUAGES.values()],
-                         [("function", "function"), ("function", "function"), ("file", "file"), ("file", "file"), ("file", "file")])
+                         [("function", "function"), ("function", "function"), ("file", "file"), ("file", "file"),
+                          ("file", "file"), ("function", "function")])
         self.assertEqual(languages.get("go").designed_name("test", "parse"), "parse_test.go")
         self.assertEqual(languages.get("cpp").designed_name("benchmark", "samplers"), "bench_samplers.cpp")
         self.assertIsNone(languages.get("node").designed_name("scenario", "x"))
@@ -85,7 +87,7 @@ class LanguagesTests(unittest.TestCase):
         # A name that ``vitest bench`` collects by itself (``*.bench.*``) is none of a designed file: with such a
         # file in the tree, the project's own ``vitest bench`` ended with an error.
         self.assertEqual([languages.designed(name) for name in ("t/bench_parse.bench.ts", "t/bench_parse.bench.js")], [(None, None)] * 2)
-        self.assertEqual([dict(entry.other_files) for name, entry in languages.LANGUAGES.items() if name != "node"], [{}] * 4)
+        self.assertEqual([dict(entry.other_files) for name, entry in languages.LANGUAGES.items() if name != "node"], [{}] * 5)
 
     def test_a_table_that_is_no_table_is_refused_with_what_is_wrong(self):
         table = json.loads(Path(languages.__file__).with_name("languages.json").read_text(encoding="utf-8"))

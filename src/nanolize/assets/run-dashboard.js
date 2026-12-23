@@ -93,7 +93,7 @@
   // performance contract may give (performance.NOT_MEASURED; tests/test_run_dashboard.py holds the two together).
   // The language a benchmark file is written in, where it is another than Python (a name of the verifier's table
   // of languages: performance_evidence shows no other), as a reader says it.
-  const BENCHMARK_LANGUAGES = {python: "Python", node: "JavaScript or TypeScript", cpp: "C or C++", rust: "Rust", go: "Go"};
+  const BENCHMARK_LANGUAGES = {python: "Python", node: "JavaScript or TypeScript", cpp: "C or C++", rust: "Rust", go: "Go", php: "PHP"};
   const CLAIM_REASONS = {
     capability_not_selected: "its capability is not a selected leaf of this job",
     internal_capability: "its capability is internal and reached only through others",
@@ -108,6 +108,7 @@
     no_own_compile_unit: "its capability owns nothing that is compiled alone",
     slowed_build_failed: "the project does not build with the source of its capability slowed",
     no_node_test_runner: "the job has no vitest or Jest command to run a benchmark of its capability",
+    no_php_test_runner: "the job has no PHPUnit command to run a benchmark of its capability",
     build_failed_on_original: "the original could not be built to measure it",
     over_limit: "its benchmark passed a limit of processes or of memory on the original",
     no_gpu_available: "it runs on a GPU and none could be had",
@@ -893,7 +894,7 @@
     "a tree could not be exported to measure it": "有一棵代码树无法导出，没能测量",
     "GPU measurements on {models}": "GPU 上的测量使用 {models}",
     "benchmarks written in {languages}": "基准所用语言：{languages}", "benchmark in {language}": "基准用 {language} 编写",
-    "Python": "Python", "JavaScript or TypeScript": "JavaScript 或 TypeScript", "C or C++": "C 或 C++", "Rust": "Rust", "Go": "Go",
+    "Python": "Python", "JavaScript or TypeScript": "JavaScript 或 TypeScript", "C or C++": "C 或 C++", "Rust": "Rust", "Go": "Go", "PHP": "PHP",
     "measured on {device} with {gpus}": "在 {device} 上测量，用了 {gpus}", " (the project names {n})": "（项目自己说的是 {n} 个）",
     "within the allowed difference": "在允许的差距之内", "slower than allowed": "比允许的更慢", "raised an error": "运行出错",
     "timed out": "超时", "decides nothing": "不作判定", "decides nothing: {reason}": "不作判定：{reason}",
@@ -925,6 +926,7 @@
     "the project does not build with the source of its capability slowed": "把它的能力自己的源文件放慢以后，项目构建不出来",
     "its benchmark passed a limit of processes or of memory on the original": "它的基准在原版上运行时超出了进程数或内存的限制",
     "the job has no vitest or Jest command to run a benchmark of its capability": "任务没有可用来运行它的能力的基准的 vitest 或 Jest 命令",
+    "the job has no PHPUnit command to run a benchmark of its capability": "任务没有可用来运行它的能力的基准的 PHPUnit 命令",
     "the original could not be built to measure it": "原版构建不出来，无法测量它",
     "it runs on a GPU and none could be had": "它要在 GPU 上运行，而当时没有可用的 GPU",
     "the designer wrote no benchmark for it": "测试设计者没有为它写基准",

@@ -230,7 +230,7 @@
   // may give (performance.NOT_MEASURED; tests/test_report_site.py holds the two together), in a few
   // plain words. A code without words here is shown as it is, with spaces for its underscores.
   // The language a benchmark file is written in, where it is another than Python (the verifier's names), as a reader says it.
-  const benchmarkLanguages = {python:"Python",node:"JavaScript or TypeScript",cpp:"C or C++",rust:"Rust",go:"Go"};
+  const benchmarkLanguages = {python:"Python",node:"JavaScript or TypeScript",cpp:"C or C++",rust:"Rust",go:"Go",php:"PHP"};
   const claimReasons = {
     capability_not_selected:"its capability is not a selected leaf of this job",
     internal_capability:"its capability is internal and reached only through others",
@@ -245,6 +245,7 @@
     no_own_compile_unit:"its capability owns nothing that is compiled alone",
     slowed_build_failed:"the project does not build with the source of its capability slowed",
     no_node_test_runner:"the job has no vitest or Jest command to run a benchmark of its capability",
+    no_php_test_runner:"the job has no PHPUnit command to run a benchmark of its capability",
     build_failed_on_original:"the original could not be built to measure it",
     over_limit:"its benchmark passed a limit of processes or of memory on the original",
     no_gpu_available:"it runs on a GPU and none could be had",

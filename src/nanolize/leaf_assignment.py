@@ -15,6 +15,7 @@ import os
 import re
 from pathlib import Path
 
+from . import ecosystems
 from .check_scope import _imports, _modules, _nodes, _read, node_source
 from .repository import DESIGNED_DIRECTORY, is_skipped_dir, run_git  # (the directory's name: see below)
 
@@ -189,12 +190,14 @@ def static_evidence(root, plan, checks, policy, leaves):
             shared = {source: ast.parse(_read(root, source)) for source in above if (root / source).is_file()}
         except (OSError, UnicodeError, SyntaxError, ValueError, RecursionError):
             trees, imported, shared = {}, [], {}
-        # The test files of a check that are TypeScript or JavaScript import by specifier: the import table
-        # reads them (es_imports), as the scope audit of a check does. Before, only Python files were read, and
-        # every check of a Node test runner was told that no test source imports its leaves' modules.
-        from . import es_imports
+        # The test files of a check that are TypeScript, JavaScript, or PHP import by specifier or
+        # namespace ``use``: their import tables read them (es_imports, php_modules), as the scope
+        # audit of a check does. Before, only Python files were read, and every check of a Node or
+        # PHP test runner was told that no test source imports its leaves' modules.
+        from . import es_imports, php_modules
         imported = imported + [set().union(*(owners.get(path, set()) for path in named)) & kept
-                               for named in es_imports.imported_files(root, plan["inventory"], files)]
+                               for named in (*es_imports.imported_files(root, plan["inventory"], files),
+                                             *php_modules.imported_files(root, plan["inventory"], files))]
         static = set().union(*imported) & leafset
         from .graph_contract import DEFINITE
         found = coupled(trees)
@@ -454,11 +457,23 @@ def _blob(path, ref):
 
 
 def _inline(check):
-    """A program given as text (python -c, node -e, stdin) is not an upstream test file."""
+    """A program given as text (python -c, node -e, php -r, stdin) is not an upstream test file."""
     if "stdin" in check:
         return True
     argv, values = check["argv"], False
-    if Path(argv[0]).name in {"pytest", "py.test"}:
+    prog = Path(argv[0]).name
+    if prog in {"pytest", "py.test", "phpunit", "phpunit.phar"}:
+        return False
+    if ecosystems.interpreter_of(argv[0]) == ecosystems.PHP:
+        for argument in argv[1:]:
+            if values:
+                values = False
+            elif argument in {"-c", "-d", "-z", "--php-ini", "--define"}:
+                values = True
+            elif argument in {"-r", "-B", "-R", "-F", "-E", "--run"} or argument.startswith("--run="):
+                return True
+            elif not argument.startswith("-"):
+                return False
         return False
     for argument in argv[1:]:
         if values:

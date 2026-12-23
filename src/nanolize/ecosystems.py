@@ -55,7 +55,7 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from types import MappingProxyType
 
-PYTHON, NODE = "python", "node"
+PYTHON, NODE, PHP = "python", "node", "php"
 OTHER, MIXED = "other", "mixed"  # of a set of files: source of no ecosystem here, and of more than one
 _LISTS = ("source_suffixes", "declaration_suffixes", "test_names", "manifests", "lock_files", "version_files",
           "dependency_directories", "verifier_files", "lent_files", "interpreters", "launchers")

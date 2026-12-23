@@ -192,6 +192,37 @@ _PYTHON_FRAME = re.compile(r'^\s*File "([^"\n]+)", line (\d{1,7}), in (\S+)', re
 _NODE_FRAME = re.compile(r"^[ \t]*at (?:async )?(?:([^\n()]{1,200}?) \()?((?:file://)?[^\s()]{1,%d}?):(\d{1,7}):\d{1,7}\)?[ \t]*$"
                          % (2 * 200), re.M)
 _VITEST_FRAME = re.compile(r"^[ \t]*❯ (?:([^\n]{1,200}?) )?([^\s:][^\s:]{0,%d}\.[cm]?[jt]sx?):(\d{1,7}):\d{1,7}[ \t]*$" % (2 * 200), re.M)
+# PHP / PHPUnit stack frames (innermost frame first): ``/path/file.php:42`` or ``#0 /path/file.php(42): Foo->bar()``.
+_PHP_FRAME = re.compile(
+    r"^[ \t]*(?:#\d+[ \t]+)?([^\s():\n][^\s():\n]{0,%d}\.php)(?::(\d{1,7})|\((\d{1,7})\)(?::[ \t]*([^\n]{1,200}))?)[ \t]*$"
+    % (2 * 200),
+    re.M,
+)
+_PHP_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,79}\Z")
+_PHP_CALL = re.compile(r"(?:[A-Za-z_\\][A-Za-z0-9_\\]*(?:->|::))?([A-Za-z_][A-Za-z0-9_]*)\s*\(")
+_PHP_DECLARED_SYMBOL = re.compile(r"\b(?:function|class|interface|trait|enum)\s+&?\s*([A-Za-z_][A-Za-z0-9_]*)\b")
+_PHP_ASSERTION_TYPES = frozenset({
+    "PHPUnit\\Framework\\ExpectationFailedException",
+    "PHPUnit\\Framework\\AssertionFailedError",
+    "ExpectationFailedException",
+    "AssertionFailedError",
+    "AssertionError",
+})
+_PHP_TYPE_MAP = {
+    "TypeError": "TypeError",
+    "ValueError": "ValueError",
+    "AssertionError": "AssertionError",
+    "ArithmeticError": "ArithmeticError",
+    "DivisionByZeroError": "ZeroDivisionError",
+    "ParseError": "SyntaxError",
+    "RuntimeException": "RuntimeError",
+    "InvalidArgumentException": "ValueError",
+    "OutOfRangeException": "IndexError",
+    "OutOfBoundsException": "IndexError",
+    "OverflowException": "OverflowError",
+    "UnderflowException": "ArithmeticError",
+}
+_PHP_RAISED = re.compile(r"^[ \t]*((?:\\?[A-Za-z_][A-Za-z0-9_]{0,79})(?:\\[A-Za-z_][A-Za-z0-9_]{0,79}){0,12})(?::|$)", re.M)
 _JS_NAME = re.compile(r"[A-Za-z_$][A-Za-z0-9_$]{0,79}\Z")
 # JavaScript's built-in errors that are no Python built-in of the same name; the others (TypeError,
 # SyntaxError, ReferenceError, AssertionError) are told by that name already.
@@ -414,6 +445,10 @@ def _facts(root, relative, cache):
         found["names"] = _declared_names(data, relative)
         cache[relative] = found
         return found
+    if _php_source(relative):
+        found["names"] = _php_declared_names(data)
+        cache[relative] = found
+        return found
     try:
         tree = ast.parse(data.decode("utf-8"))
     except (UnicodeError, SyntaxError, ValueError, RecursionError):
@@ -431,6 +466,21 @@ def _node_source(relative):
     and no declaration file (types alone: nothing of it runs)."""
     from . import ecosystems
     return ecosystems.of_path(relative) == "node" and not ecosystems.is_declaration(relative)
+
+
+def _php_source(relative):
+    """Whether ``relative`` is a PHP source file by its name."""
+    from . import ecosystems
+    return ecosystems.of_path(relative) == "php" and not ecosystems.is_declaration(relative)
+
+
+def _php_declared_names(data):
+    """Names of functions, methods and types declared in a PHP source file, or None if unreadable."""
+    try:
+        text = data.decode("utf-8")
+    except UnicodeError:
+        return None
+    return set(_PHP_DECLARED_SYMBOL.findall(text))
 
 
 def _declared_names(data, relative):
@@ -580,11 +630,12 @@ def _owner(raw, root, roots=None, started=None, cache=None, installed=()):
     if _is_test(root, relative, cache):
         return "verifier", relative
     node = _node_source(relative)
-    if node:
+    php = _php_source(relative)
+    if node or php:
         from . import ecosystems
         if ecosystems.verifier_owner(relative) is not None or ecosystems.is_test_name(relative):
             return "verifier", relative  # a test runner's configuration, a test by its name
-    if not (relative.endswith(".py") or node) or not all(_SEGMENT.match(part) for part in path.parts):
+    if not (relative.endswith(".py") or node or php) or not all(_SEGMENT.match(part) for part in path.parts):
         return "other", None
     facts = _facts(root, relative, cache)
     if facts is None or (started is not None and facts["changed"] >= started):
@@ -648,8 +699,70 @@ def _frames(text, root, started=None, installed=(), tracked=None):
                     named = None
             found.append((match.start(), owner, relative, line, function if named else None))
     if not found:
-        return _node_frames(text, root, roots, started, cache, installed)
+        node_found = _node_frames(text, root, roots, started, cache, installed)
+        return node_found if node_found else _php_frames(text, root, roots, started, cache, installed)
     return [frame[1:] for frame in sorted(found, key=lambda frame: frame[0])]
+
+
+def _php_frames(text, root, roots, started, cache, installed):
+    """Frames of a PHP / PHPUnit stack trace (_PHP_FRAME), outermost first."""
+    found = []
+    for match in _PHP_FRAME.finditer(text or ""):
+        raw = match.group(1)
+        line = int(match.group(2) or match.group(3))
+        owner, relative = _owner(raw, root, roots, started, cache, installed)
+        call = match.group(4) or ""
+        call_match = _PHP_CALL.search(call)
+        function = call_match.group(1) if call_match else ""
+        named = bool(function) and bool(_PHP_NAME.match(function))
+        if owner == "candidate":
+            facts = cache[relative]
+            if not 1 <= line <= facts["lines"]:
+                owner, relative = "other", None
+            elif named and (facts["names"] is None or function not in facts["names"]):
+                named = False
+        found.append((match.start(), owner, relative, line, function if named else None))
+    return [frame[1:] for frame in sorted(found, key=lambda frame: -frame[0])]
+
+
+_PHP_DECLARED_NS = re.compile(r"^\\?[A-Za-z_][A-Za-z0-9_]*(?:\\[A-Za-z_][A-Za-z0-9_]*)+$")
+
+
+def _php_text(text, declared_type=None):
+    """Whether a failure belongs to PHP / PHPUnit (PHP stack frame or PHPUnit declared type, and no Python/Node frame)."""
+    text = text or ""
+    if (_PYTEST_FRAME.search(text) or _PYTHON_FRAME.search(text)
+            or _NODE_FRAME.search(text) or _VITEST_FRAME.search(text)):
+        return False
+    declared = str(declared_type or "").strip()
+    return bool(_PHP_FRAME.search(text)) or declared in _PHP_ASSERTION_TYPES or bool(_PHP_DECLARED_NS.match(declared))
+
+
+def _php_type(message, text, declared):
+    """Map PHP / PHPUnit exception names into nanolize's closed error vocabulary."""
+    stated = [str(declared or "").strip(), *str(message or "").strip().splitlines()[:1]]
+    for line in str(text or "").splitlines()[:40]:
+        if _PHP_RAISED.match(line):
+            stated.append(line.strip())
+    for line in stated:
+        if not line:
+            continue
+        match = _PHP_RAISED.match(line)
+        if not match:
+            continue
+        full = match.group(1).lstrip("\\")
+        short = full.rsplit("\\", 1)[-1]
+        if full in _PHP_ASSERTION_TYPES or short in _PHP_ASSERTION_TYPES:
+            return "AssertionError"
+        if short in _PHP_TYPE_MAP:
+            return _PHP_TYPE_MAP[short]
+        if short in _BUILTIN_ERRORS and short.endswith(("Error", "Exception")):
+            return short
+    for line in stated:
+        match = _PHP_RAISED.match(line) if line else None
+        if match and re.search(r"(Error|Exception|Failure)$", match.group(1)):
+            return "Exception"
+    return None
 
 
 def _node_frames(text, root, roots, started, cache, installed):
@@ -759,6 +872,9 @@ def describe(message, text, root=None, declared_type=None, *, messages=False, st
     node = phase is None and _node_text(text)
     if node and kind in (None, "Exception"):
         kind = _node_type(message, text, declared_type) or kind
+    php = phase is None and not node and _php_text(text, declared_type)
+    if php and kind in (None, "Exception"):
+        kind = _php_type(message, text, declared_type) or kind
     if kind is None:
         return None
     frames = _frames(text, root, started, installed, tracked)
@@ -766,8 +882,8 @@ def describe(message, text, root=None, declared_type=None, *, messages=False, st
     inner = next((frame for frame in reversed(frames) if frame[0] == "candidate"), None)
     origin = raised if raised != "other" or inner is None else "library"
     error = {"type": kind, "origin": origin}
-    if node:
-        # Python's sentences are not read out of a Node failure: the type, whose it is and where.
+    if node or php:
+        # Python's sentences are not read out of a Node or PHP failure: the type, whose it is and where.
         if inner is not None:
             _, path, line, function = inner
             error["where"] = f"{path}:{line}" + (f" in {function}" if function else "")

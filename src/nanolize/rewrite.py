@@ -451,8 +451,8 @@ def contract(plan):
     released = own_releases_told(plan)
     return {
         "schema_version": 1, "mode": "rewrite",
-        # Only for a selection whose source is all Node's: by it an author's prompt is worded (runner_prompt).
-        **({"ecosystem": "node"} if ecosystem == "node" else {}),
+        # Only for a selection whose source is all Node's or PHP's: by it an author's prompt is worded (runner_prompt).
+        **({"ecosystem": ecosystem} if ecosystem in ("node", "php") else {}),
         "name": _semantic_text(plan["manifest"]["name"], plan),
         "goal": wording["goal"] if removed else _semantic_text(plan["manifest"]["goal"], plan),
         "capabilities": nodes,
@@ -1096,11 +1096,13 @@ def verifier_files_text(protected, baseline, frozen=(), counted=None, designed=(
     paths = verifier_paths(protected, original["snapshot"]["files"], verifier_directories(original))
     # Whether the original declares a Node project, as the verifier itself decides whose its package.json is
     # (protected_files): by that, and not by what is selected, an author is told of a Node project's files.
-    node = "node" in verification.declared_ecosystems(original["snapshot"]["files"])
-    return json.dumps(verifier_notice(paths, frozen, counted, node, designed), indent=1, ensure_ascii=False) + "\n", len(paths)
+    declared = verification.declared_ecosystems(original["snapshot"]["files"])
+    node = "node" in declared
+    php = "php" in declared
+    return json.dumps(verifier_notice(paths, frozen, counted, node, designed, php=php), indent=1, ensure_ascii=False) + "\n", len(paths)
 
 
-def verifier_notice(paths, frozen=(), counted=None, node=False, designed=()):
+def verifier_notice(paths, frozen=(), counted=None, node=False, designed=(), php=False):
     """verifier-files.json for the verifier's ``paths`` (verifier_paths); ``frozen``: see
     install_verifier_files. ``counted`` (verifier_tokens), when it is more than nothing, is named
     with what it means for the author's size target (``size``): the count command reads it there
@@ -1122,6 +1124,7 @@ def verifier_notice(paths, frozen=(), counted=None, node=False, designed=()):
     placed = sorted({PurePosixPath(place).as_posix() + "/" for place in designed})
     return {"schema_version": 1, "note": prompts.text("author.verifier_files"),
             **({"node_project": prompts.text("author.verifier_files.node")} if node else {}),
+            **({"php_project": prompts.text("author.verifier_files.php")} if php else {}),
             **({"designed_tests": {"note": prompts.text("author.verifier_files.designed"), "directories": placed}}
                if placed else {}),
             "paths": paths[:MAX_VERIFIER_PATHS],
@@ -1324,9 +1327,10 @@ def _graph_workspace(contract_path):
 
 
 def _workspace_ecosystem(contract_path):
-    """The ecosystem the contract at ``contract_path`` names for its selection ("node"), else None."""
+    """The ecosystem the contract at ``contract_path`` names for its selection ("node" or "php"), else None."""
     body = read_object(contract_path, None)
-    return "node" if isinstance(body, dict) and body.get("ecosystem") == "node" else None
+    ecosystem = body.get("ecosystem") if isinstance(body, dict) else None
+    return ecosystem if ecosystem in ("node", "php") else None
 
 
 def count_command(python=None):
@@ -1457,7 +1461,7 @@ def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, 
             feedback=("\n" + prompts.render("author.prompt.feedback_line", feedback_path=feedback_path)
                       if feedback_path else ""))
         return text + "\n" + (prompts.text("shared.other_processes") + "\n" if beside else "")
-    node = ecosystem == "node"
+    node, php = ecosystem == "node", ecosystem == "php"
     text = prompts.render(
         "author.prompt", policy_instructions="\n".join(policy_instructions(graph=graph)),
         token_count=prompts.render("author.prompt.token_count", command=count_command(python)),
@@ -1465,10 +1469,13 @@ def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, 
         external_contract=" " + prompts.text("author.contract.external_contract") if graph else "",
         checks="the job's frozen checks" if graph else "unchanged original checks",
         sources=prompts.text("author.prompt.sources"), conduct=prompts.text("author.prompt.conduct"),
-        selfcheck=prompts.text("author.prompt.selfcheck.node") if node else prompts.text("author.prompt.selfcheck"),
-        failed_obligations=(prompts.text("author.prompt.failed_obligations.node") if node
-                            else prompts.text("author.prompt.failed_obligations")),
-        source_file="relative/source.ts" if node else "relative/source.py",
+        selfcheck=(prompts.text("author.prompt.selfcheck.php") if php else
+                   prompts.text("author.prompt.selfcheck.node") if node else
+                   prompts.text("author.prompt.selfcheck")),
+        failed_obligations=(prompts.text("author.prompt.failed_obligations.php") if php else
+                            prompts.text("author.prompt.failed_obligations.node") if node else
+                            prompts.text("author.prompt.failed_obligations")),
+        source_file="relative/source.php" if php else "relative/source.ts" if node else "relative/source.py",
         worktree=worktree, plan_path=plan_path,
         feedback="\n" + prompts.render("author.prompt.feedback_line", feedback_path=feedback_path) if feedback_path else "",
     )
@@ -1653,6 +1660,15 @@ def _node_selection(plan):
         return False
 
 
+def _php_selection(plan):
+    """Whether the plan's selected capabilities own source of the PHP ecosystem alone (selected_ecosystem);
+    not for a plan that does not say what it selects."""
+    try:
+        return selected_ecosystem(plan) == "php"
+    except (KeyError, TypeError, AttributeError):
+        return False
+
+
 def safe_feedback(plan, report, exit_code, candidate_passed, installation, *, errors=True, assertions=False,
                   ruled=False):
     """Return classifications only: raw expected output and tracebacks are a verifier's test, and
@@ -1774,7 +1790,8 @@ def safe_feedback(plan, report, exit_code, candidate_passed, installation, *, er
                            # The errors themselves carry no message; where an entry beside them does, say where.
                            + ([prompts.text("author.feedback.field.errors.apart")]
                               if errors and (messages or modules or refused) else [])
-                           + ([prompts.text("author.feedback.field.origin.node") if _node_selection(plan)
+                           + ([prompts.text("author.feedback.field.origin.php") if _php_selection(plan)
+                               else prompts.text("author.feedback.field.origin.node") if _node_selection(plan)
                                else _sentence("ORIGIN")] if listed else [])
                            + ([_sentence("CARRIED")] if any(error.get("origin") == "carried" for error in listed) else [])
                            + ([_sentence("SHAPE")] if any(key in error for error in listed for key in shape_fields) else [])

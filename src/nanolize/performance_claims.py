@@ -464,7 +464,7 @@ def labels(plan):
 
 
 # What a language of the table (languages.py) is called in a sentence.
-_LANGUAGES = {"python": "Python", "node": "JavaScript or TypeScript", "cpp": "C or C++", "rust": "Rust", "go": "Go"}
+_LANGUAGES = {"python": "Python", "node": "JavaScript or TypeScript", "cpp": "C or C++", "rust": "Rust", "go": "Go", "php": "PHP"}
 # Why a claim is not measured, as the plan alone shows it before a job is submitted: the reasons
 # leaf_test_design.claim_targets gives, each in one sentence for the owner and the host agent.
 _WHY = {
@@ -481,6 +481,8 @@ _WHY = {
     "no_node_test_runner": "its capability's source is JavaScript or TypeScript, whose benchmark runs under vitest or "
                            "Jest, and this job's designed tests of it run under neither (no retained check and no "
                            "test_template starts one of the two)",
+    "no_php_test_runner": "its capability's source is PHP, whose benchmark runs under PHPUnit, and this job's designed "
+                          "tests of it do not run under PHPUnit (no retained check and no test_template starts PHPUnit)",
     "capability_groups_others": "its capability only groups other capabilities: name the leaf whose code does the "
                                 "timed work",
     "capability_questioned": "the capability it names is not one its own source file belongs to or imports, and "

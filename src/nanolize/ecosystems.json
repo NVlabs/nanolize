@@ -110,6 +110,33 @@
       "designs": false,
       "designed_test": null,
       "failure_reader": "generic"
+    },
+    "php": {
+      "source_suffixes": [".php"],
+      "declaration_suffixes": [],
+      "test_names": ["*Test.php", "*Tests.php"],
+      "manifests": ["composer.json"],
+      "lock_files": ["composer.lock"],
+      "version_files": [],
+      "dependency_directories": [],
+      "verifier_files": ["composer.json", "composer.lock", "phpunit.xml", "phpunit.xml.dist", "phpunit.dist.xml",
+                         ".phpcs.xml", ".phpcs.xml.dist", "phpcs.xml", "phpcs.xml.dist",
+                         "phpstan.neon", "phpstan.neon.dist"],
+      "lent_files": ["composer.json"],
+      "verifier_sections": {},
+      "interpreters": ["php(?:\\d+(?:\\.\\d+)*)?"],
+      "launchers": ["composer", "phpunit", "phpunit.phar"],
+      "knockouts": true,
+      "designs": true,
+      "designed_test": {
+        "runner": "phpunit",
+        "directory": "tests/nanolize_contracts/{leaf}",
+        "name": "{stem}Test.php",
+        "pattern": "[a-z0-9_]+Test\\.php",
+        "argv": ["php", "vendor/bin/phpunit", "{test_file}", "--log-junit", "{junit_path}"],
+        "report": "junit"
+      },
+      "failure_reader": "php"
     }
   }
 }

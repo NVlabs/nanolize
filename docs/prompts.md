@@ -640,6 +640,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `author/prompt[fixed job, first call]` | 15334 | `34d559f174c0` |
 | `author/prompt[fixed job, first call, one scope]` | 15794 | `ce6a8432bebc` |
 | `author/prompt for Node source[controller job, feedback]` | 19755 | `9aabef5094ea` |
+| `author/prompt for PHP source[controller job, feedback]` | 18818 | `5990a72b63e3` |
 | `author/prompt[controller job, feedback, graph-contract manifest]` | 23865 | `448dafaab33e` |
 | `author/prompt[controller job, feedback, original_overlap]` | 21826 | `885f43d4156a` |
 | `author/prompt[controller job, feedback, original_overlap, drafts sent back]` | 21704 | `8a486f35d397` |
@@ -658,6 +659,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `author/feedback.json[performance]` | 5689 | `94f992a4a2e5` |
 | `author/feedback.json[performance, a benchmark program that did not build]` | 7886 | `fd71b235b7c9` |
 | `author/verifier-files.json of a Node project` | 2339 | `b2a57158cad6` |
+| `author/verifier-files.json of a PHP project` | 1674 | `9bc971897408` |
 | `author/feedback.json[a build that failed in the TypeScript compiler]` | 1498 | `0c9a41292bd5` |
 | `author/feedback.json[a repair after a check that Jest ran]` | 10492 | `bf223608c7c3` |
 | `author/feedback.json[a repair after a check that vitest ran]` | 11189 | `19224963ab2a` |
@@ -669,10 +671,11 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `author/feedback.json[a candidate that was not built]` | 8821 | `69d5e4da2f0f` |
 | `author/selfcheck.py` | 43963 | `4c42b283b7d7` |
 | `author/selfcheck.py for Node source` | 8326 | `c4a9b726060b` |
+| `author/selfcheck.py for PHP source` | 11691 | `84e387c75fe8` |
 
 ### Entries of the catalog no view shows
 
-66 entries this role reads in a case the sample above does not reach (the reason of one refusal, a note on one field). `nanolize prompts show ID` prints one.
+67 entries this role reads in a case the sample above does not reach (the reason of one refusal, a note on one field). `nanolize prompts show ID` prints one.
 
 ````text
 author.product.feedback.difference (1666 characters, ab6bc0e6c38a): feedback.product_difference.note: what a repair of a product job is told of the comparison that did not hold. ${compared} For a status not_built: build, with the places in the candidate's files (file, line) that the build's output names. …
@@ -741,11 +744,12 @@ author.feedback.scenario.masked_difference (108 characters, 418c42281c78): In a 
 author.feedback.differential_grouped (178 characters, b306cd8eb91d): Repair related issues together. Group failures by file and shared cause, checking sibling implementations before editing. …
 author.feedback.differential_performance (315 characters, c51035824dce): Source leads for a measured slowdown. These are hypotheses for a capability with a measured slowdown. …
 author.feedback.test_coupled_internal_surface (252 characters, 87645e432bea): Compatibility forwarders for retained whitebox tests. Retained original whitebox tests compile directly against these original internal symbols. …
+author.feedback.field.origin.php (207 characters, 65a9c209e387): feedback.json limitations for a PHP selection: what an error origin means. origin identifies which PHP layer threw the error: verifier (a PHPUnit test or bootstrap), candidate (your rewritten PHP file), library (vendor or PHP runtime), carried (an unchanged carried file), o…
 ````
 
 ### Texts in code
 
-244 texts the code itself gives this role. `nanolize prompts show author` names each one's line.
+245 texts the code itself gives this role. `nanolize prompts show author` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -1013,12 +1017,13 @@ knowledge.py build_knowledge[description] (69 characters, f83fdb4605ef, also rea
 knowledge.py build_knowledge (20 characters, b277408898df, also read by controller, host): knowledge enrichment
 ````
 
-**program** (3): a program handed over as a file.
+**program** (4): a program handed over as a file.
 
 ````text
 author_selfcheck.py UNDELIVERED (3280 characters, f30cc9c834fa): # The directories from which the save takes no file, by the names and the rule it reads them with. …
 author_selfcheck.py SCRIPT (40696 characters, 6429687a48de): """Check these drafts without running a test: python .nanolize-rewrite/selfcheck.py [--static] 1. …
 author_selfcheck.py SCRIPT_NODE (5059 characters, 16be8f43e9be): """Check these drafts' types without running a test: python .nanolize-rewrite/selfcheck.py Where this workspace holds a tsconfig.json at its top, an installed TypeScript (node_modules/typescript) and…
+author_selfcheck.py SCRIPT_PHP (8424 characters, a9812c651e76): """Check these PHP drafts without running a test: python .nanolize-rewrite/selfcheck.py 1. …
 ````
 
 <a id="controller"></a>
@@ -2611,6 +2616,8 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `test_designer/prompt[vitest files, benchmark files of ES modules]` | 23496 | `c25e3548feba` |
 | `test_designer/prompt[jest files]` | 23820 | `cdc4d7450da7` |
 | `test_designer/prompt[jest files, graph-contract manifest]` | 29769 | `87dbaf9f893d` |
+| `test_designer/prompt[phpunit files]` | 17180 | `6848ca9bdc77` |
+| `test_designer/prompt[phpunit files, benchmark files of PHP]` | 17513 | `82fefc44ce73` |
 | `test_designer/prompt[C and C++ files]` | 32992 | `efc493be246b` |
 | `test_designer/prompt[Rust files]` | 33385 | `6e93ded83017` |
 | `test_designer/prompt[Go files]` | 30692 | `09133f84d4fb` |
@@ -2625,13 +2632,16 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `test_designer/prompt[vitest files, performance]` | 33041 | `a9c4124c7a77` |
 | `test_designer/prompt[vitest files, performance, declared claims]` | 35292 | `9e4e511364b7` |
 | `test_designer/prompt[jest files, performance]` | 33905 | `16600214fbd4` |
+| `test_designer/prompt[phpunit files, performance]` | 22223 | `659719fde09f` |
+| `test_designer/prompt[phpunit files, performance, declared claims]` | 22335 | `0b6ce7a9f1e6` |
 | `test_designer/feedback after a knockout[vitest or Jest files]` | 1791 | `1a8525cfc231` |
+| `test_designer/feedback after a knockout[PHPUnit files]` | 606 | `dd659ae42fe5` |
 | `test_designer/trial` | 872 | `fd737683abe1` |
 | `test_designer/other processes` | 472 | `c44c7b0bdc57` |
 
 ### Entries of the catalog no view shows
 
-163 entries this role reads in a case the sample above does not reach (the reason of one refusal, a note on one field). `nanolize prompts show ID` prints one.
+176 entries this role reads in a case the sample above does not reach (the reason of one refusal, a note on one field). `nanolize prompts show ID` prints one.
 
 ````text
 test_designer.feedback.static.cpp.no_case (85 characters, 389540e99c98): A designer of C and C++ files is told: the file registers no case of its kind. it registers no case: a ${kind} file registers its cases with NANOLIZE_${macro}(name)
@@ -2797,11 +2807,24 @@ test_designer.feedback.scope.consequence (59 characters, 8ac45302da4e): What fol
 test_designer.feedback.scope.unnamed (401 characters, 8969d9990ca2): After the sentence above, where the file's output names nothing the job leaves out. What it printed there names no file or module of a removed capability, so nothing here says what it needs of them: a removed module may set something up when it is imported, or a file may be read by…
 test_designer.feedback.scope.named (164 characters, 359a278a6073): After the sentence above, where the file's output names what it needs of a removed capability. It reaches for ${thing}${owner}. …
 test_designer.feedback.scope.fails_without_removed_capabilities.compiled (159 characters, 3620ad3d163b): A designer is told: the file of a compiled language does not build on the original without the capabilities the job leaves out; one of the two entries above follows. This file builds and passes on the original and does not build on the original without the capabilities this job leaves out, which builds without it: ${build}.
+test_designer.feedback.answer.error_cases_only.phpunit (61 characters, a8129b413052): How a PHPUnit file expects an exception, for error_cases_only feedback. expectException, expectExceptionMessage, try/catch assertions
+test_designer.feedback.trial.leaves_files.phpunit (87 characters, 804da81b233b): How a PHPUnit test file creates a temporary directory, for leaves_files feedback. created under sys_get_temp_dir() with a unique prefix and cleaned up when the test ends
+test_designer.feedback.trial.varied.phpunit (296 characters, 2dd37fc3316d): PHPUnit designer feedback when repeated runs on the original produced different outcomes. A repeated PHPUnit run of this file on the original did not match the first run. …
+test_designer.performance.php.rules (1209 characters, 00c2a8ff97e7): Shared numeric and behavioural rules for PHP benchmark files. Rewritten PHP candidates are held within ${tolerance_percent}% of the original speed; target roughly ${min_seconds} to ${max_seconds} seconds per bench_<name> call on the original. …
+test_designer.performance.phpunit (698 characters, 6c4f44e0d740): PHP benchmark file layout and naming under PHPUnit. Write each PHP benchmark as ${file} directly inside the payload directory using lowercase letters, digits and underscores in <name>. …
+test_designer.feedback.benchmark.php.slowdown_not_detected (158 characters, 6f069d15e951): PHP benchmark feedback: slowdown_not_detected. ${measured} Spend the timed call inside this leaf's own PHP functions or methods: PHP generators using yield and top-level file bootstrap code are not slowed.
+test_designer.feedback.benchmark.php.fails_on_original (96 characters, 4befbcf42a0c): PHP benchmark feedback: fails_on_original. the PHP benchmark threw${error} on the original code or failed to require cleanly under PHPUnit.
+test_designer.feedback.benchmark.php.no_function_bodies (125 characters, 6e145dda6bb7): PHP benchmark feedback: no_function_bodies. this PHP leaf contains no concrete non-generator function or method bodies that can be slowed, so no benchmark can verify it.
+test_designer.feedback.benchmark.php.no_exclusive_source (94 characters, 259dbf4564e2): PHP benchmark feedback: no_exclusive_source. this leaf owns no exclusive PHP source file, so its PHP bodies cannot be slowed independently.
+test_designer.feedback.benchmark.php.not_reported (112 characters, bc297ec1021d): PHP benchmark feedback: not_reported. the PHPUnit benchmark wrapper did not record this bench_ function (missing top-level definition or aborted run).
+test_designer.feedback.benchmark.php.fails_when_slowed (101 characters, 0a752d569c30): PHP benchmark feedback: fails_when_slowed. the PHP benchmark threw${error} once the leaf's PHP bodies were slowed, while passing uninstrumented.
+test_designer.feedback.benchmark.php.too_slow_marked (306 characters, 3dd6be1d5b1e): PHP benchmark feedback: too_slow_marked. To measure leaf sensitivity, the harness instruments every concrete PHP body in this leaf with hrtime guards. …
+test_designer.feedback.benchmark.php.claim.slowdown_not_detected (152 characters, f6601ec9d7f0): PHP declared-claim benchmark feedback: slowdown_not_detected. ${measured} Ensure the claimed PHP operation runs primarily inside this capability's concrete PHP bodies and move input preparation into setup_<name>().
 ````
 
 ### Texts in code
 
-155 texts the code itself gives this role. `nanolize prompts show test_designer` names each one's line.
+169 texts the code itself gives this role. `nanolize prompts show test_designer` names each one's line.
 
 **prompt part** (12): words the code adds to a prompt or a payload.
 
@@ -2839,7 +2862,7 @@ leaf_test_design.py _knockout_notes (29 characters, d89a0b649ae8): no knockout o
 leaf_test_design.py _knockout_notes (29 characters, d89a0b649ae8): no knockout of it was planned
 ````
 
-**refusal** (88): why a file, a draft, a call or an action was refused.
+**refusal** (97): why a file, a draft, a call or an action was refused.
 
 ````text
 compiled/__init__.py _parsed (55 characters, 9e0cd1b831b8, also read by host): a case is named by letters, digits and underscores: {…}
@@ -2910,6 +2933,9 @@ design_static_es.py report (115 characters, cb2c5e2f18ac): invalid_path: a bench
 design_static_es.py report (105 characters, 958aa074a731): invalid_path: a designed file is named <name>%s, with lowercase letters, digits and underscores before %s
 design_static_es.py report (52 characters, 7185294f770c): invalid_path: write the file directly in {directory}
 design_static_es.py report (40 characters, a006deaaafa2): too_large: a file holds at most %d bytes
+design_static_php.py report (105 characters, 958aa074a731): invalid_path: a designed file is named <name>%s, with lowercase letters, digits and underscores before %s
+design_static_php.py report (52 characters, 7185294f770c): invalid_path: write the file directly in {directory}
+design_static_php.py report (40 characters, a006deaaafa2): too_large: a file holds at most %d bytes
 es_bench.py functions.form (35 characters, ec1bc29c2be3): has parameters[ other than data | ]
 es_bench.py functions (38 characters, 32c42e52988f): is no function the file itself defines
 es_bench.py functions (37 characters, 87a99cec4c3a): has a name of more than %d characters
@@ -2930,9 +2956,15 @@ leaf_test_design.py _build_note (55 characters, 0792c3cfe22a, also read by host)
 leaf_test_design.py _build_note (40 characters, a5c8e6f86535, also read by host): the compiler named no place[: {said} | ]
 leaf_test_design.py _build_note (51 characters, 59edfca2201e, also read by host): {said}[; and %d more places[ in other files | ] | ]
 leaf_test_design.py _sentence_reasons (25 characters, 7b60938140d6): the sentence names a test
+php_bench.py functions.check_form (24 characters, ce3e557a6f3f): has malformed parameters
+php_bench.py functions.check_form (36 characters, 81b16c75b060): has parameters[ other than $data | ]
+php_bench.py functions (37 characters, 87a99cec4c3a): has a name of more than %d characters
+php_bench.py functions (40 characters, 6bc6841428f2): has a setup_ function that {setup_wrong}
+php_bench.py functions (64 characters, eb990c166340): takes $data, and the file defines no setup_ function of its name
+php_bench.py functions (45 characters, de7a6f8fb9b6): has a setup_ function and does not take $data
 ````
 
-**note** (29): a remark given with a payload or a result: how to read it, what to mind.
+**note** (33): a remark given with a payload or a result: how to read it, what to mind.
 
 ````text
 design_static.py PERFORMANCE_UNCHECKED (283 characters, e119a41071d6): (not checked here, of a performance file: what a docstring says, which claim the answer names for each bench_ function, whether this job takes a count file at all, whether the project's own patterns…
@@ -2942,6 +2974,10 @@ design_static_es.py PROGRAM_HEAD (439 characters, d24ea1a1f6ee): """The rules a 
 design_static_es.py report (355 characters, d3199c153eb0): (not decided here: {…} is no path. …
 design_static_es.py report (313 characters, eaa45550ff5a): (not checked here, of a benchmark file: that it exports a bench_ function and how many it may hold, the form of its bench_ and setup_ functions, the comment above each bench_ function, the claim each…
 design_static_es.py main (92 characters, 9301ceb284fb): usage: python3 %s FILE ... (the designed files to check, by their paths in this workspace)
+design_static_php.py PROGRAM_HEAD (432 characters, 49ef733572fc): """The rules a designed PHPUnit file obeys before it runs, as a program for its designer. …
+design_static_php.py main (66 characters, 1e1877289c85): usage: python3 %s FILE ... (the designed PHPUnit files to check)
+design_static_php.py main (69 characters, ea8c464b7dd4): {path}: [passes the rules before a run | REFUSED before it would run]
+design_static_php.py main (232 characters, 53360c72cb5d): These are the rules the harness applies to a file before it runs it; it applies them itself to what you answer with. …
 recovered_tests.py _FORMS[import] (31 characters, f4b84878c068): imports the private name {name}
 recovered_tests.py _FORMS[attribute] (57 characters, d870be37385e): reads the private attribute {name} off a name it imported
 recovered_tests.py _FORMS[instance] (58 characters, 18c90d7feeb0): reads the private attribute {name} off an instance it made
@@ -2979,11 +3015,12 @@ graph_contract.py STATED_NAME (68 characters, 5858b65ed411, also read by author,
 graph_contract.py STATED_ATTRIBUTE (83 characters, fde9d70a419a, also read by author, controller, test_reviewer, host): (an attribute of its instances: a kept check of the original reads or replaces it)
 ````
 
-**program** (4): a program handed over as a file.
+**program** (5): a program handed over as a file.
 
 ````text
 design_static.py <source> (117187 characters, f26df6bc2537): the file's whole source
 design_static_es.py <source> (83679 characters, d6d312e6041b): the file's whole source
+design_static_php.py <source> (35060 characters, e12170c94a89): the file's whole source
 es_modules.py <source> (85758 characters, 68e17fff31a1): the file's whole source
 leaf_test_design.py _draft_script (866 characters, 994a2d35dbb2): #!/bin/sh # Builds one designed file of this leaf against this copy of the project and runs it, as the harness does. …
 ````
@@ -3026,6 +3063,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `test_reviewer/prompt[performance, declared claims]` | 13325 | `3176ca11ad82` |
 | `test_reviewer/prompt[files of a compiled language, performance, declared claims]` | 26083 | `b84836098470` |
 | `test_reviewer/prompt[performance, a benchmark file of vitest or Jest]` | 15409 | `89c8db4aaf69` |
+| `test_reviewer/prompt[performance, a benchmark file of PHPUnit]` | 14666 | `b6e63f40fc1a` |
 | `test_reviewer/prompt[after a veto]` | 10931 | `f018c95cea41` |
 | `test_reviewer/prompt[vitest files]` | 12530 | `7c945764dbb5` |
 | `test_reviewer/prompt[vitest files, graph-contract manifest]` | 15154 | `4597d7576c87` |
@@ -3033,6 +3071,8 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `test_reviewer/prompt[jest files]` | 12434 | `fbb5882926f4` |
 | `test_reviewer/prompt[jest files, graph-contract manifest]` | 16425 | `96d26b574b8d` |
 | `test_reviewer/prompt[jest files, after a veto]` | 14225 | `52b4dfb84092` |
+| `test_reviewer/prompt[phpunit files]` | 9859 | `8c8c9315c0a3` |
+| `test_reviewer/prompt[phpunit files, after a veto]` | 11263 | `91eb30345355` |
 | `test_reviewer/prompt[files of a compiled language]` | 19583 | `734ba60211ef` |
 | `test_reviewer/prompt[Rust files]` | 20187 | `9da31ec4af20` |
 | `test_reviewer/prompt[Go files]` | 17943 | `be55918f8142` |
@@ -3147,7 +3187,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 
 ### Texts in code
 
-75 texts the code itself gives this role. `nanolize prompts show review_chat` names each one's line.
+76 texts the code itself gives this role. `nanolize prompts show review_chat` names each one's line.
 
 **prompt part** (13): words the code adds to a prompt or a payload.
 
@@ -3167,7 +3207,7 @@ runners/pi_controller.py _call (56 characters, c65e141e9498, also read by contro
 runners/pi_controller.py _call (127 characters, a48f6062b70e, also read by controller): Your previous final message was not one JSON object[ with {keys} | ]. Answer again with exactly that object and nothing else.
 ````
 
-**note** (56): a remark given with a payload or a result: how to read it, what to mind.
+**note** (57): a remark given with a payload or a result: how to read it, what to mind.
 
 ````text
 execution.py budget_note (32 characters, ab630841e590): the job {…}, one author call {…}
@@ -3202,6 +3242,7 @@ performance_claims.py _WHY[language_without_designed_benchmark] (72 characters, 
 performance_claims.py _WHY[no_build_shell] (113 characters, 8758b6b90e39, also read by host): its capability's source has to be built and the manifest names nothing to build that language with (build_shells)
 performance_claims.py _WHY[no_own_compile_unit] (79 characters, a4eb0624b8f1, also read by host): of its own source its capability has only headers, which nothing compiles alone
 performance_claims.py _WHY[no_node_test_runner] (212 characters, 666fec844f41, also read by host): its capability's source is JavaScript or TypeScript, whose benchmark runs under vitest or Jest, and this job's designed tests of it run under neither (no retained check and no test_template starts on…
+performance_claims.py _WHY[no_php_test_runner] (184 characters, fd17c1534d62, also read by host): its capability's source is PHP, whose benchmark runs under PHPUnit, and this job's designed tests of it do not run under PHPUnit (no retained check and no test_template starts PHPUnit)
 performance_claims.py _WHY[exempted] (95 characters, 462f631988cd, also read by host): the owner exempted its capability from having a test, and a benchmark is validated as a test is
 performance_claims.py _THEN[not_applicable] (73 characters, 8665bfb2c0c4, also read by host): Not applicable: the result lists it with this reason, and that is no gap.
 performance_claims.py _SHOWN[imports] (23 characters, dc5440847773, also read by host): the plan's import table
@@ -3349,7 +3390,7 @@ shared.candidate_defect.checks_added_files (310 characters, 63111f06c0df): the d
 
 ### Texts in code
 
-1405 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
+1413 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -3782,7 +3823,7 @@ understanding.py _prepared (27 characters, 2c4b4eef04cd): The manifest has no ch
 understanding.py bind_understanding (53 characters, 31387ff94cfe): The index relates more than %d pairs of capabilities.
 ````
 
-**note** (543): a remark given with a payload or a result: how to read it, what to mind.
+**note** (550): a remark given with a payload or a result: how to read it, what to mind.
 
 ````text
 analysis.py coverage_limitations (205 characters, 0b25e79228b5): TypeScript and JavaScript source of a Node package (a package.json above it) is read for its imports alone (static_evidence.imports, import_risks); no symbol, registration or entrypoint of it is foun…
@@ -3845,6 +3886,7 @@ capability_verification.py verify_capability_scope[limitations] (161 characters,
 capability_verification.py verify_capability_scope[limitations] (227 characters, 01ff96362b3e): Rewritten dependency and build manifests remain visible as review records. …
 carried_joins.py GUARDS (1020 characters, 30847aa731cb): byte-identical; names checked: every name a kept file imports unconditionally, at its module's top level, from a rewritten module was looked for in the candidate's source. …
 carried_joins.py OPTIONS_NOTE (378 characters, 0a2c63c6aa1f): A hint and no gap. A comparison of words in the text of the build definitions that both trees hold at the same path, nothing is built: it does not see a build file one tree alone has, the list of sou…
+carried_joins.py PHP_GUARDS (512 characters, f543b4208ac9): Kept PHP files were checked by static namespace and use-import declarations: every fully-qualified class, interface, trait, enum or function a kept PHP file imports from a rewritten PHP file was look…
 carried_joins.py NODE_GUARDS (1742 characters, 9ed02f733087): Kept TypeScript and JavaScript files were read by the ES-module reader, without a parser: every name a kept file imports by a relative specifier (static imports, type-only ones marked, side-effect im…
 check_executor.py interpreter_notes[detail] (624 characters, b30b8b673a00): The interpreter of [1 check | %d checks] of this review ({listed}), {…}[, | , resolves through its links to {…}, which] is on this machine's own disk, not on a filesystem a compute node can be expect…
 check_scope.py LIMITATIONS (122 characters, e1d899982f27): Static imports are review evidence, not proof of executed coverage; dynamic imports and transitive helpers may be missing.
@@ -3901,6 +3943,7 @@ compiled/rust.py _REACH_BUILD (38 characters, 7e540b3587fa, also read by author)
 delivery_lacks.py NOTE (777 characters, 29d6638a96cf): A static comparison of the original's selected files (without the carried ones) with the delivered commit: files with no file at the same path, module paths that no longer exist, public names that ar…
 delivery_lacks.py OTHER_NOTE (558 characters, 7a4789ca8e8a): other_files_gone lists the files the original tracks that are neither source of this job (the plan's source inventory: what a capability owns, selected or not, and the source every selection keeps) n…
 delivery_lacks.py NODE_NOTE (2182 characters, 7a18a7415e82): A static comparison of the original's selected files (without the carried ones) with the delivered commit: files with no file at the same path, module paths that no longer exist, public names that ar…
+delivery_lacks.py PHP_NOTE (776 characters, bb9b56300800): A static comparison of the original's selected files (without the carried ones) with the delivered commit: files with no file at the same path, removed PHP module paths, public PHP classes, interface…
 delivery_lacks.py HARDWARE_NOTE (446 characters, 17045a4b57d0): Each row is marked look_at_it and is no finding. …
 delivery_lacks.py REASONS[time_limit] (48 characters, 96a9bedaec02): the comparison did not end within its time limit
 delivery_lacks.py REASONS[too_large] (73 characters, 00ff5cf75513): the Python files of one commit are more than the comparison reads at once
@@ -3934,9 +3977,9 @@ execution_readiness.py LIMITATIONS (77 characters, 0fe962ac1c2a, also read by co
 execution_readiness.py _notes[detail] (430 characters, 8fe4fa3fe4b0): Check {name} names files that other tools run or obey ({…}). …
 execution_readiness.py _undesigned (34 characters, 5ba15b951da2): {…} capabilities with source ({…})
 execution_readiness.py _undesigned (169 characters, 10159e58b44b): No test is designed for this selection as it stands: {…}. Its {counted} get no designer. Where the project has such a command, give it as check_validation test_template.
-execution_readiness.py _undesigned (53 characters, 733bff177eeb): is taken for a pytest command (it does not start {…})
+execution_readiness.py _undesigned (63 characters, b52935af003c): is taken for a pytest command (it does not start {runner_list})
 execution_readiness.py _undesigned (387 characters, 35b7c8a4e984): [No test is designed for this selection as it stands: none of its {counted} is asked. …
-execution_readiness.py _undesigned (526 characters, ff083766ef3d): No test is designed for this selection in the language of its source, whatever the leaf test policy says: none of its {counted} holds source of an ecosystem a job designs tests for. …
+execution_readiness.py _undesigned (531 characters, 5b56887e2643): No test is designed for this selection in the language of its source, whatever the leaf test policy says: none of its {counted} holds source of an ecosystem a job designs tests for. …
 execution_readiness.py _undesigned[detail] (1042 characters, 90703c94e0b2): {opening}[ (The selection's %d leaves that have a command of their own language are not meant: each is asked for test files of that language.) | ][ Of these capabilities, {…}[ is | are] of C, C++, Ru…
 execution_readiness.py _BUILD_SHELLS[cpp] (135 characters, 1826c24e7693): For C and C++ the manifest has to name one, as build_shells.cpp: src/skills/nanolize-run/references/build-shells.md says what to write.
 execution_readiness.py _BUILD_SHELLS[rust] (242 characters, 5694aa46a715): For Rust it is read from the Cargo.toml at the project's top; where the crate is elsewhere, or that file is a workspace without a package of its own, the manifest names it as build_shells.rust (crate…
@@ -4049,6 +4092,8 @@ leaf_test_validity.py BY_CONTRACT (358 characters, 9d3e49022483): Knockouts repl
 leaf_test_validity.py ES_MODULES (1910 characters, 08bc8679edbc): In a selection without Python source, the JavaScript and TypeScript files that one selected leaf owns alone are knocked out against every check: every function of them throws, unless a module of the…
 leaf_test_validity.py _ES_SHARED (221 characters, f939d79610fb): In such a file that selected capabilities share, the functions of the exports the graph contract assigns to the leaf are replaced: a check that fails there shows that this group of functions is watch…
 leaf_test_validity.py ES_BY_LEAF (182 characters, 12ef5f4ea54c): In a selection with Python source, the JavaScript and TypeScript files that a selected leaf of those languages owns alone (a leaf less than a tenth of whose own source is Python) {…}
+leaf_test_validity.py PHP_FILES (497 characters, 0aa889d04e34): In a selection without Python source, the PHP files that one selected leaf owns alone are knocked out against every check: every concrete function, method, closure and arrow function of them throws E…
+leaf_test_validity.py PHP_BY_LEAF (329 characters, 0f68d217eb3e): In a selection with Python source, the PHP files that a selected leaf of PHP source owns alone (a leaf less than a tenth of whose own source is Python) are knocked out against every check, throwing E…
 leaf_test_validity.py SHARED_SURVIVAL (307 characters, b1eb91b560ab): In the files this leaf shares with other capabilities the knockout replaces only the functions the contract assigns to the leaf (the pair's replaced): a check that reaches the leaf there through some…
 leaf_test_validity.py _COMPILED (1074 characters, 1bed2f24adde): the source files of such a language (C and C++, Rust, Go) that one selected leaf owns alone are knocked out against the checks of designed test and scenario files that the verifier builds for that la…
 leaf_test_validity.py COMPILED (76 characters, 1884a2d0195b): Except for the compiled languages the job has a build shell for: {_COMPILED}
@@ -4153,6 +4198,7 @@ performance_claims.py _WHY[language_without_designed_benchmark] (72 characters, 
 performance_claims.py _WHY[no_build_shell] (113 characters, 8758b6b90e39, also read by review_chat): its capability's source has to be built and the manifest names nothing to build that language with (build_shells)
 performance_claims.py _WHY[no_own_compile_unit] (79 characters, a4eb0624b8f1, also read by review_chat): of its own source its capability has only headers, which nothing compiles alone
 performance_claims.py _WHY[no_node_test_runner] (212 characters, 666fec844f41, also read by review_chat): its capability's source is JavaScript or TypeScript, whose benchmark runs under vitest or Jest, and this job's designed tests of it run under neither (no retained check and no test_template starts on…
+performance_claims.py _WHY[no_php_test_runner] (184 characters, fd17c1534d62, also read by review_chat): its capability's source is PHP, whose benchmark runs under PHPUnit, and this job's designed tests of it do not run under PHPUnit (no retained check and no test_template starts PHPUnit)
 performance_claims.py _WHY[exempted] (95 characters, 462f631988cd, also read by review_chat): the owner exempted its capability from having a test, and a benchmark is validated as a test is
 performance_claims.py _THEN[not_applicable] (73 characters, 8665bfb2c0c4, also read by review_chat): Not applicable: the result lists it with this reason, and that is no gap.
 performance_claims.py _SHOWN[imports] (23 characters, dc5440847773, also read by review_chat): the plan's import table
@@ -4266,6 +4312,8 @@ test_environment.py _node_project[pnpm] (30 characters, f733afb2da73): pnpm inst
 test_environment.py _node_project[yarn] (24 characters, ca2ef14cd350): yarn install --immutable
 test_environment.py _node_project[yarn] (30 characters, 97d8c59ec08a): yarn install --frozen-lockfile
 test_environment.py _node_project[bun] (29 characters, ed6ae2ba1976): bun install --frozen-lockfile
+test_environment.py _php_project (58 characters, cf0f20d4fc6a): {manifest} was not read: [{…} | it does not parse as JSON]
+test_environment.py _php_project (16 characters, ce45d235f987): composer install
 test_environment.py propose_test_environment (48 characters, 7741163ab002): {source} [project.optional-dependencies] {group}
 test_environment.py propose_test_environment (36 characters, 8d4702097a7e): {source} [dependency-groups] {group}
 test_environment.py propose_test_environment (34 characters, a1b4566aeabd): {source} [tool.tox] legacy_tox_ini
@@ -4330,7 +4378,7 @@ workflow.py _render_run_report[limitations] (58 characters, ebe457a42be7): Saved
 workflow.py _render_run_report[limitations] (80 characters, b3c35e72fa2b): Passing selected checks does not establish full upstream behavioral equivalence.
 ````
 
-**next step** (308): what to do next.
+**next step** (309): what to do next.
 
 ````text
 benchmark_idioms.json idioms[reason] (114 characters, 351c0a7f5429): a mode or an option of the program that is named for measuring (this line alone says so: read the program's usage)
@@ -4537,6 +4585,7 @@ leaf_test_design.py _unplaced (1474 characters, 05b13cef6b25): No test is design
 leaf_test_design.py _probed (143 characters, 7c3681cf0663): {shown}: the project's configuration of the runner collects test files by patterns that leave {DESIGNED_TESTS} out, or the runner did not start
 leaf_test_design.py _probed (129 characters, 8e2dd5bfb66c): the runner found the file and {shown}: what the project's configuration loads before a test did not load with the command's roots
 leaf_test_design.py _probed (292 characters, 8b4e7a61bd67): Jest takes the directory and the pattern of its test files from the command, after the file: --roots {…} with --testMatch or --testRegex for the files below it, and beside it a --roots for each root…
+leaf_test_design.py _probed (114 characters, e4bb8f016ea1): pass the project's phpunit configuration with -c and ensure PHPUnit runs {test_file} with --log-junit {junit_path}
 leaf_test_design.py _probed (137 characters, 83959bc9ce3e): the runner takes its patterns from a configuration alone, so the command has to name one whose include holds the directory, with --config
 leaf_test_design.py _probed (286 characters, 8c8eee11f6e0): No test is designed: a file with one passing test at {probe_path}, run with the command for one designed test file, did not pass; {said}. …
 leaf_test_design.py UNREACHED_SAID[knockout_units_missing] (448 characters, c7d1ddc9ee3b): No file of its own language is designed for this capability: it owns source of %s (%s), and the job's build shell builds none of those files by itself, so no knockout can be applied to its code and n…
@@ -4831,7 +4880,7 @@ help, an event of a job's record, a job tool's summary or refusal) and otherwise
 in `src/nanolize/prompt_text_readers.py`: the file, the function or constant, where needed the dictionary key or
 the first words.
 
-Listed above are the 1785 texts a model is given to act on. Not listed, because no reader was traced for them
+Listed above are the 1808 texts a model is given to act on. Not listed, because no reader was traced for them
 one by one (and not counted here, so that this page changes only when a listed text does): texts that only report
 a state or an outcome (events, messages of results and records), messages of exceptions, what only a person reads
 (command-line help, pages, reports) and what is no reader's text (patterns, embedded programs, names). Models do

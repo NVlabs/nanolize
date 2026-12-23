@@ -458,7 +458,7 @@ def compared(message, text=""):
     found = of_unittest(lines)
     if found is None:
         marked = _marked(text)
-        return compared(marked) if marked else of_vitest(lines, text)
+        return compared(marked) if marked else of_vitest(lines, text) or of_phpunit(lines, text)
     return found
 
 
@@ -467,6 +467,77 @@ _VITEST_FRAME = re.compile(r"[ \t]*❯ ")  # where its report names the place of
 _VITEST_SIDE = re.compile(r"(Expected|Received): ")  # its two values, where it prints them one on a line each
 _VITEST_HEADINGS = frozenset({"- Expected", "+ Received"})
 _VITEST_NOTE = re.compile(r" // [A-Za-z][A-Za-z. ]{0,40}\Z")
+
+_PHPUNIT_PREFIX = "Failed asserting that "
+_PHPUNIT_FRAME = re.compile(r"^[ \t]*(?:#\d+[ \t]+)?[^\s():\n]+\.php(?::\d{1,7}|\(\d{1,7}\))", re.M)
+_PHPUNIT_QUOTED = r"(?:'(?:[^'\\\n]|\\.)*'|\"(?:[^\"\\\n]|\\.)*\")"
+_PHPUNIT_STR_TAG = r"(?: \[[A-Za-z0-9_-]{1,24}\]\(length: \d+\))?"
+_PHPUNIT_CLASS = r"[A-Za-z_\\][A-Za-z0-9_\\]{0,120}"
+_PHPUNIT_VALUE = (
+    r"(?:[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?|INF|-INF|NAN|true|false|null"
+    r"|%s"
+    r"|an array|a string|an object|a boolean|an integer|a float"
+    r"|an instance of (?:class|interface) %s"
+    r"|Array &\d+ \([^\n]{0,120}\)|[A-Za-z_\\][A-Za-z0-9_\\]{0,80} Object &\w+ \([^\n]{0,120}\))"
+    % (_PHPUNIT_QUOTED, _PHPUNIT_CLASS)
+)
+_PHPUNIT_SENTENCE = re.compile(
+    r"^Failed asserting that (?:"
+    r"two (?:strings|arrays|objects) are (?:equal|identical)"
+    r"|actual size \d+ matches expected size \d+"
+    r"|%s (?:is (?:not )?(?:identical to|equal to|greater than(?: or equal to)?|less than(?: or equal to)?)"
+    r"|matches expected) %s"
+    r"|%s is (?:true|false|null|not null|empty|not empty"
+    r"|of type \"?[A-Za-z_\\][A-Za-z0-9_\\]*\"?"
+    r"|(?:not )?an instance of (?:class|interface) %s)"
+    r"|%s%s (?:contains|does not contain|starts with|ends with) %s%s"
+    r"|an array (?:has the key|does not have the key|contains|does not contain) %s"
+    r"|an array is (?:empty|not empty)"
+    r")\.\Z" % (
+        _PHPUNIT_VALUE, _PHPUNIT_VALUE,
+        _PHPUNIT_VALUE, _PHPUNIT_CLASS,
+        _PHPUNIT_QUOTED, _PHPUNIT_STR_TAG, _PHPUNIT_QUOTED, _PHPUNIT_STR_TAG,
+        _PHPUNIT_VALUE,
+    )
+)
+_PHPUNIT_DIFF_HEADINGS = frozenset({"--- Expected", "+++ Actual", "@@ @@"})
+
+
+def of_phpunit(lines, text):
+    """What a failed PHPUnit assertion compared, from the failure's ``text`` (or ``lines``).
+
+    PHPUnit writes any custom assertion message written by the test author ABOVE its own
+    ``Failed asserting that ...`` sentence. Only lines starting from the last closed-form
+    PHPUnit comparison sentence before the PHP stack trace are read, so custom test hints
+    and regex patterns are never leaked. Optional unified diff lines (``-``/``+`` under
+    ``--- Expected`` / ``+++ Actual``) are returned up to MAX_DETAIL lines."""
+    body_text = str(text or "")
+    if not _PHPUNIT_FRAME.search(body_text):
+        return None
+    body = body_text.splitlines()
+    frame_at = next((index for index, line in enumerate(body) if _PHPUNIT_FRAME.match(line)), len(body))
+    head_lines = body[:frame_at]
+    start = next(
+        (index for index in range(len(head_lines) - 1, -1, -1)
+         if head_lines[index].startswith(_PHPUNIT_PREFIX) and _PHPUNIT_SENTENCE.match(head_lines[index])),
+        None,
+    )
+    if start is None:
+        return None
+    detail = []
+    in_diff = False
+    for line in head_lines[start + 1:]:
+        if not line.strip():
+            if in_diff:
+                break
+            continue
+        if line in _PHPUNIT_DIFF_HEADINGS or line.startswith("@@ "):
+            in_diff = True
+            continue
+        if in_diff and line.startswith(("-", "+")) and not line.startswith(("---", "+++")):
+            if len(detail) < MAX_DETAIL:
+                detail.append(_clean(line, MAX_DETAIL_LINE))
+    return [_clean(head_lines[start], MAX_LINE), *detail]
 
 
 # The comparisons whose sentence vitest builds from two values and a matcher, and nothing else: the forms

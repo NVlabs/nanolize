@@ -392,6 +392,27 @@ def _es_references(snapshot, inventory):
                                             for name, items in places.items()}
 
 
+def _php_references(snapshot, inventory):
+    """Static PHP ``use`` references between files of ``inventory`` (capabilities._php_table),
+    as _es_references gives ES modules'."""
+    from . import php_modules
+    from .capabilities import _php_table
+
+    table = _php_table(snapshot, inventory)
+    found, places = [], {name: [] for name in inventory if php_modules.reads(name)}
+    for row in table["rows"]:
+        places.setdefault(row["path"], []).append((row["line"], row["end_line"], None, False))
+        said = ("use " + row["module"])[:MAX_TEXT]
+        names = row.get("names") or []
+        for target in row["local_targets"]:
+            if target in inventory and target != row["path"]:
+                found.append((row["path"], target, {"line": row["line"], "kind": "imports", "name": said,
+                                                    "by": "import_table", "form": "names",
+                                                    **({"names": names} if names else {}), "guard": None}))
+    return found, len(table["undecided"]), {name: {"main": [], "imports": sorted(items, key=lambda item: item[:2])}
+                                            for name, items in places.items()}
+
+
 # The test runners whose configuration the check reads, each with the names its configuration file has in a
 # directory, the first that is there being the one the runner reads (vitest reads vite.config.* only where
 # there is no vitest.config.*). What another file configures (postcss, babel) loads plugins, not the project.
@@ -427,13 +448,16 @@ def _runner_of(argv, scripts=None):
 # no program (``python -m unittest``); a launcher of several environments (tox, nox) runs a Python project's.
 _PYTHON_RUNNERS = ("pytest", "py.test", "nose2", "nosetests", "tox", "nox")
 _PYTHON_MODULES = ("pytest", "unittest", "nose2", "nose", "tox", "nox")
-_OTHER_RUNNERS = ("vitest", "jest", "mocha", "ava", "tap", "uvu", "jasmine", "playwright", "cypress", "karma")
+_OTHER_RUNNERS = ("vitest", "jest", "mocha", "ava", "tap", "uvu", "jasmine", "playwright", "cypress", "karma",
+                  "phpunit", "pest")
 _PACKAGE_MANAGERS = ("npm", "pnpm", "yarn", "bun")
 _INLINE_PROGRAM = ("-e", "--eval", "-p", "--print")  # of node and its like: the next word is the program itself
 _NODE_LIKE = ("node", "nodejs", "bun", "deno", "tsx", "ts-node")
+_PHP_VALUE_OPTIONS = ("-c", "-d", "-z")
+_PHP_INLINE_OPTIONS = ("-r", "-B", "-R", "-F", "-E", "--run")
 # Options of node and of python that take the next word for their value: that word is no script.
 _VALUE_OPTIONS = ("--import", "--require", "-r", "--loader", "--experimental-loader", "--conditions", "-C", "-W", "-X")
-_PROGRAM_ENDINGS = (".exe", ".cmd", ".js", ".mjs", ".cjs")
+_PROGRAM_ENDINGS = (".exe", ".cmd", ".js", ".mjs", ".cjs", ".phar")
 MAX_SCRIPT_DEPTH = 3  # a script of the package.json that starts another one is followed so far
 
 
@@ -469,8 +493,18 @@ def _collects(argv, scripts=None, depth=0):
         line = words[words.index("-c") + 1:][:1]
         return _collects(_SCRIPT_WORD.findall(line[0]), scripts, depth + 1) if line else None
     python = first.startswith(("python", "pypy"))
-    interpreter, index = python or first in _NODE_LIKE, 1
-    if interpreter:
+    php = first == "php" or (first.startswith("php") and first[3:4].isdigit())
+    interpreter, index = python or php or first in _NODE_LIKE, 1
+    if php:
+        while index < len(words) and words[index].startswith("-"):
+            word = words[index]
+            if word in _PHP_INLINE_OPTIONS or word.startswith("--run="):
+                return None
+            if word in ("-f", "--file"):
+                index += 1
+                break
+            index += 2 if word in _PHP_VALUE_OPTIONS else 1
+    elif interpreter:
         # The interpreter's own words, up to the script it runs: a program given in the command is no test
         # runner, ``-m`` names the module python runs, ``--test`` is node's own runner.
         while index < len(words) and words[index].startswith("-"):
@@ -491,7 +525,7 @@ def _collects(argv, scripts=None, depth=0):
     if _runner_of(own, scripts):
         return "other"
     head = [word for word in own[:6] if not word.startswith("-")]
-    if first in ("bun", "deno", "cargo", "go") and head[1:2] == ["test"]:
+    if first in ("bun", "deno", "cargo", "go", "composer") and head[1:2] == ["test"]:
         return "other"
     if first in _PACKAGE_MANAGERS:
         rest = [word for word in words[1:] if not word.startswith("-") and word not in ("run", "run-script")]
@@ -1826,8 +1860,11 @@ def check_scope(path, plan, index_path=None, *, state_root=None, read=None, snap
     # their rows say (a computed ``import()``, a file not read to its end): no file and no key for a tree
     # without such a file.
     es_table, undecided, es_places = _es_references(snapshot, scope["inventory"])
-    table += es_table
+    php_table, php_undecided, php_places = _php_references(snapshot, scope["inventory"])
+    table += es_table + php_table
+    undecided += php_undecided
     scope["where"].files.update(es_places)  # the guard of an import is the one its row has
+    scope["where"].files.update(php_places)
     scope["node"] = set(es_places)
     state, graph, stored = "none", None, None
     if index_path is None and state_root is not None:

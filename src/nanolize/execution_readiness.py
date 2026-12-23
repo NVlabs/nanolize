@@ -753,7 +753,8 @@ def _undesigned(plan, policy=None, root=None):
             runners = [runner for entry in ecosystems.ECOSYSTEMS.values()
                        if entry.designs and entry.name != ecosystems.PYTHON for runner in designed_runners(entry.name)]
             written = designed_for(template)
-            runs = ("is taken for a pytest command (it does not start " + " or ".join(runners) + ")"
+            runner_list = ", ".join(runners[:-1]) + " or " + runners[-1] if len(runners) > 2 else " or ".join(runners)
+            runs = ("is taken for a pytest command (it does not start " + runner_list + ")"
                     if written == ecosystems.PYTHON else
                     "runs " + form_of(template)["runner"] + " files")
             listed = str(len(names)) + " (" + _listed(names) + ")"
@@ -771,11 +772,12 @@ def _undesigned(plan, policy=None, root=None):
         # owner's command or a retained pytest check's (execution._test_template). The sentence said that no
         # test is designed whatever the policy says, which is so only of a job without such a command.
         from .leaf_test_design import designed_runners
-        others = " or ".join(runner for entry in ecosystems.ECOSYSTEMS.values()
-                             if entry.designs and entry.name != ecosystems.PYTHON for runner in designed_runners(entry.name))
+        runners = [runner for entry in ecosystems.ECOSYSTEMS.values()
+                   if entry.designs and entry.name != ecosystems.PYTHON for runner in designed_runners(entry.name)]
+        others = ", ".join(runners[:-1]) + " or " + runners[-1] if len(runners) > 2 else " or ".join(runners)
         opening = ("No test is designed for this selection in the language of its source, whatever the leaf test "
                    "policy says: none of its " + counted + " holds source of an ecosystem a job designs tests for. "
-                   "Those of them without Python, TypeScript or JavaScript source are asked for pytest files where the "
+                   "Those of them without Python, TypeScript, JavaScript or PHP source are asked for pytest files where the "
                    "job's command for one designed test file is taken for a pytest command (check_validation "
                    "test_template, unless it starts " + others + "; with no test_template, the command of a retained "
                    "pytest check), and for nothing where the job has no such command.")

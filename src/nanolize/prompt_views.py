@@ -236,6 +236,12 @@ def _author():
                 "of the Node ecosystem alone",
                 rewrite.author_prompt(WORKSPACE, CONTRACT, feedback_path=FEEDBACK, controller=True, python=PYTHON,
                                       ecosystem="node"), main=False)
+    yield _view("author", "prompt for PHP source[controller job, feedback]",
+                "The author's prompt where the selected capabilities are PHP source",
+                "the runner's standard input, on every author call of a job whose selected capabilities own source "
+                "of the PHP ecosystem alone",
+                rewrite.author_prompt(WORKSPACE, CONTRACT, feedback_path=FEEDBACK, controller=True, python=PYTHON,
+                                      ecosystem="php"), main=False)
     text = rewrite.author_prompt(WORKSPACE, CONTRACT, feedback_path=FEEDBACK, controller=True, graph=True, python=PYTHON)
     wording, policy = rewrite.contract_wording(True), rewrite_policy(graph=True)
     yield _view("author", "prompt[controller job, feedback, graph-contract manifest]",
@@ -614,6 +620,12 @@ def _author():
                 _json(rewrite.verifier_notice(rewrite.verifier_paths(
                     ["package.json", "tsconfig.json"], ["package.json", "src/shapes.ts", "tsconfig.json"]),
                     node=True, designed=["src/nanolize_contracts/"])), main=False)
+    yield _view("author", "verifier-files.json of a PHP project", "What the list of the verifier's paths adds where "
+                "the original declares a PHP project", ".nanolize-rewrite/verifier-files.json: php_project, for every "
+                "author of a tree that holds a composer.json with PHP source, whatever source its own capabilities own",
+                _json(rewrite.verifier_notice(rewrite.verifier_paths(
+                    ["composer.json", "phpunit.xml"], ["composer.json", "src/Router.php", "phpunit.xml"]),
+                    php=True, designed=["tests/nanolize_contracts/"])), main=False)
     from . import ts_diagnostics
     yield _view("author", "feedback.json[a build that failed in the TypeScript compiler]",
                 "What feedback tells the author of a failed build of a Node project",
@@ -737,6 +749,9 @@ def _author():
     yield _view("author", "selfcheck.py for Node source", "The self-check script of a workspace whose selected "
                 "capabilities are Node source", ".nanolize-rewrite/selfcheck.py, written as is, in place of the one "
                 "above", author_selfcheck.SCRIPT_NODE, main=False)
+    yield _view("author", "selfcheck.py for PHP source", "The self-check script of a workspace whose selected "
+                "capabilities are PHP source", ".nanolize-rewrite/selfcheck.py, written as is, in place of the one "
+                "above", author_selfcheck.SCRIPT_PHP, main=False)
     from . import runner_trial
     yield _view("author", "trial", "The author's trial prompt",
                 "the runner's standard input in the trial call of the author's runner (nanolize runner-trial, "
@@ -932,6 +947,16 @@ def _test_design():
                 "The test designer's prompt in a design of Jest files on a graph-contract manifest",
                 where + "; the payload then also holds leaf_external_names, external_names and external_names_file",
                 sent(design._designer_prompt(DEFAULT_POLICY["light_seconds"], True, kind="node", runner="jest")), main=False)
+    yield _view("test_designer", "prompt[phpunit files]",
+                "The test designer's prompt in a design whose command for one test file starts PHPUnit: its files are PHPUnit files",
+                where + "; the workspace then holds .nanolize/check_php.py and no check_design.py",
+                sent(design._designer_prompt(DEFAULT_POLICY["light_seconds"], kind="php")), main=False)
+    yield _view("test_designer", "prompt[phpunit files, benchmark files of PHP]",
+                "The test designer's prompt in a design of PHPUnit files for a session that is not asked for performance "
+                "files of a leaf whose benchmark files are PHP",
+                where + "; the workspace then holds .nanolize/check_php.py and no check_design.py",
+                sent(design._designer_prompt(DEFAULT_POLICY["light_seconds"], kind="php")
+                     + design._benchmark_files_told(False, "leaf", set(), [], php_named=True)), main=False)
     # The designer of a leaf of a compiled language, whatever the one command of the design runs: the instructions,
     # how a file of its language is written, what differs for every compiled language, what a scenario file is.
     for language, said in (("cpp", "C and C++"), ("rust", "Rust"), ("go", "Go")):
@@ -990,6 +1015,18 @@ def _test_design():
                 where + "; the payload's performance then also holds language, file and runner",
                 sent(design._designer_prompt(DEFAULT_POLICY["light_seconds"], kind="node", runner="jest", benchmarks="node",
                                              performance=performance.normalize(True))), main=False)
+    yield _view("test_designer", "prompt[phpunit files, performance]",
+                "The test designer's prompt in a design of PHPUnit files, in a job that measures every selected leaf, for a "
+                "session asked for performance files",
+                where + "; the payload's performance then also holds language, file and runner",
+                sent(design._designer_prompt(DEFAULT_POLICY["light_seconds"], kind="php", benchmarks="php",
+                                             performance=performance.normalize(True))), main=False)
+    yield _view("test_designer", "prompt[phpunit files, performance, declared claims]",
+                "The test designer's prompt in a design of PHPUnit files, in a job that measures what the project itself "
+                "declares, for a session asked for performance files",
+                where + "; the payload's performance then also holds language, file and runner beside the capability's claims",
+                sent(design._designer_prompt(DEFAULT_POLICY["light_seconds"], kind="php", benchmarks="php",
+                                             performance=performance.normalize(True), declared=True)), main=False)
     for program, texts in program_copies().items():
         for entry, (said, copy) in texts.items():
             if said != copy:
@@ -1022,6 +1059,10 @@ def _test_design():
                 "The test reviewer's prompt when a benchmark file of a design of vitest or Jest files is among the files",
                 where + "; the payload's entry of such a file then also holds language",
                 sent(design._reviewer_prompt(performance=True, benchmarks="node")), main=False)
+    yield _view("test_reviewer", "prompt[performance, a benchmark file of PHPUnit]",
+                "The test reviewer's prompt when a benchmark file of a design of PHPUnit files is among the files",
+                where + "; the payload's entry of such a file then also holds language",
+                sent(design._reviewer_prompt(performance=True, benchmarks="php")), main=False)
     yield _view("test_reviewer", "prompt[after a veto]",
                 "The test reviewer's prompt in the review after a veto went back to a designer",
                 where + "; the payload's entry of a file that answers a veto of the first review then also holds "
@@ -1048,6 +1089,13 @@ def _test_design():
                 "The test reviewer's prompt in the review of Jest files after a veto went back to a designer",
                 where + "; the payload's entry of a file that answers a veto of the first review then also holds "
                 "earlier_vetoes", sent(design._reviewer_prompt(earlier=True, kind="node", runner="jest")), main=False)
+    yield _view("test_reviewer", "prompt[phpunit files]",
+                "The test reviewer's prompt in a design whose command for one test file starts PHPUnit: its files are PHPUnit files",
+                where, sent(design._reviewer_prompt(kind="php")), main=False)
+    yield _view("test_reviewer", "prompt[phpunit files, after a veto]",
+                "The test reviewer's prompt in the review of PHPUnit files after a veto went back to a designer",
+                where + "; the payload's entry of a file that answers a veto of the first review then also holds "
+                "earlier_vetoes", sent(design._reviewer_prompt(earlier=True, kind="php")), main=False)
     yield _view("test_reviewer", "prompt[files of a compiled language]",
                 "The test reviewer's prompt when the files are of a compiled language (C/C++, Rust, Go)",
                 where + "; such files have a review of their own, each entry of the payload then also holds language, "
@@ -1093,6 +1141,13 @@ def _test_design():
                        for code, loaded, late in (("import_only_knockout_failure", (), ["double()"]),
                                                   ("knockout_breaks_import", (), ()),
                                                   ("no_behavioral_knockout_failure", ["double()"], ()))}), main=False)
+    yield _view("test_designer", "feedback after a knockout[PHPUnit files]",
+                "What a designer of PHPUnit files is told after the knockout of its leaf",
+                "the reasons of a refused file in the feedback of its leaf's next request (designed-tests.json "
+                "rejected[].reasons), after the code: for a file that lost its cases during PHPUnit loading and for a "
+                "leaf whose files all failed before any PHPUnit test method ran",
+                _json({code: list(design._knockout_notes(code, {}, (), (), ecosystems.PHP))
+                       for code in ("import_only_knockout_failure", "knockout_breaks_import")}), main=False)
     yield _view("test_designer", "feedback after a trial", "What a designer is told of a file that its trial refused",
                 "the reasons of a refused file in the feedback of its leaf's next request (designed-tests.json "
                 "rejected[].reasons): after not_passing_on_original what the run on the original reported, and after "

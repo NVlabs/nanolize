@@ -36,6 +36,7 @@ from . import dependencies
 from . import design_sessions
 from . import design_static
 from . import design_static_es
+from . import design_static_php
 from . import ecosystems
 from . import effort_runner
 from . import es_bench
@@ -45,6 +46,8 @@ from . import extension_knockout
 from . import graph_contract
 from . import languages
 from . import performance as kernel
+from . import php_bench
+from . import php_benchmarks
 from . import verification as core
 from .capabilities import CHECK_DIRECTORIES, plan_capabilities
 # The rules a designed file obeys before it runs are a module of their own, which is also the program a
@@ -300,6 +303,14 @@ def _ES_KNOCKOUT_NOTES():
         "knockout_breaks_import": (prompts.text("test_designer.feedback.knockout.vitest.knockout_breaks_import"),)}
 
 
+@_told
+def _PHP_KNOCKOUT_NOTES():
+    return {
+        "import_only_knockout_failure": (
+            prompts.text("test_designer.feedback.knockout.phpunit.import_only_knockout_failure"),),
+        "knockout_breaks_import": (prompts.text("test_designer.feedback.knockout.phpunit.knockout_breaks_import"),)}
+
+
 # Before the first of them, for a file whose text shows calls of the project in the places where, under the
 # design's runner, a knocked-out function throws before a test ran (_es_calls_while_loaded with the places of
 # COSTS_CASES; %s: the calls).
@@ -402,6 +413,11 @@ def _ES_LEFT_NOTE():
     return prompts.render("test_designer.feedback.trial.leaves_files", directory=prompts.text("test_designer.feedback.trial.leaves_files.vitest"))
 
 
+@_told
+def _PHP_LEFT_NOTE():
+    return prompts.render("test_designer.feedback.trial.leaves_files", directory=prompts.text("test_designer.feedback.trial.leaves_files.phpunit"))
+
+
 NOT_A_FILE = "(something that is not a file)"  # what _leaving names for a tree that holds what no seal binds
 
 
@@ -438,6 +454,12 @@ ERROR_READERS = frozenset({"str", "repr", "isinstance", "issubclass", "type", "l
 def _ES_ERROR_CASES():
     return ("error_cases_only", prompts.render("test_designer.feedback.answer.error_cases_only", forms=
         prompts.text("test_designer.feedback.answer.error_cases_only.vitest")))
+
+
+@_told
+def _PHP_ERROR_CASES():
+    return ("error_cases_only", prompts.render("test_designer.feedback.answer.error_cases_only", forms=
+        prompts.text("test_designer.feedback.answer.error_cases_only.phpunit")))
 
 
 # What the designer of a vitest file that passed the knockout is told of the cases in it that only expect some
@@ -1172,21 +1194,20 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
     es_records = {leaf: es_benchmarks.record(command(leaf))
                   for leaf, language in (leaf_languages(plan) if performance is not None and measure else {}).items()
                   if language == languages.NODE and leaf in measure and leaf not in compiled}
-    es_timed = frozenset(es_records)
+    es_timed = frozenset(leaf for leaf, rec in es_records.items() if rec is not None)
+    php_records = {leaf: php_benchmarks.record(command(leaf))
+                   for leaf, language in (leaf_languages(plan) if performance is not None and measure else {}).items()
+                   if language == languages.PHP and leaf in measure and leaf not in compiled}
+    php_timed = frozenset(leaf for leaf, rec in php_records.items() if rec is not None)
 
     def timed_in(leaf):
         """The language of the benchmark files of ``leaf`` where its benchmark generator is not the native
-        one (a leaf of a compiled language: that language; a leaf of ES modules whose designed tests run
-        under vitest or Jest: Node), else None. The one place, with timed_record, that knows which leaf's benchmark
-        files are of which generator: every site of the performance thread asks these two and generator,
-        never whether a leaf is a compiled one."""
-        return spoken(leaf) or (languages.NODE if leaf in es_timed else None)
+        one (a leaf of a compiled language: that language; Node: Node; PHP: PHP), else None."""
+        return spoken(leaf) or (languages.NODE if leaf in es_timed else languages.PHP if leaf in php_timed else None)
 
     def timed_record(leaf):
-        """What the design knows of ``leaf`` for its benchmark generator (benchmark_generators' ``record``):
-        a compiled leaf's entry of ``compiled``, a leaf of ES modules' entry of ``es_records``; None for a
-        leaf of the native generator."""
-        return compiled[leaf] if leaf in compiled else es_records.get(leaf)
+        """What the design knows of ``leaf`` for its benchmark generator (benchmark_generators' ``record``)."""
+        return compiled[leaf] if leaf in compiled else es_records.get(leaf) if leaf in es_timed else php_records.get(leaf)
 
     def generator(leaf):
         """The benchmark generator of ``leaf`` (benchmark_generators): its benchmark language's, the native
@@ -1279,10 +1300,13 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
     try:
         checker = design_static.script() if written == ecosystems.PYTHON else None
         # A vitest file is read by a reader of nanolize's own, so that program comes with the reader's text.
-        es_checker = None if written in (None, ecosystems.PYTHON) and not own else {
-            design_static_es.SCRIPT: design_static_es.script(), design_static_es.READER: design_static_es.reader()}
+        has_node = written == ecosystems.NODE or any(asked_as(leaf)[0] == ecosystems.NODE for leaf in own)
+        es_checker = ({design_static_es.SCRIPT: design_static_es.script(),
+                       design_static_es.READER: design_static_es.reader()} if has_node else None)
+        has_php = written == ecosystems.PHP or any(asked_as(leaf)[0] == ecosystems.PHP for leaf in own)
+        php_checker = ({design_static_php.SCRIPT: design_static_php.script()} if has_php else None)
     except OSError:  # an installation without its source: the designers go without the program, as before it existed
-        checker = es_checker = None
+        checker = es_checker = php_checker = None
 
     def tell(stage, number=None, **counts):
         """Say where the design is (``progress``)."""
@@ -1478,16 +1502,16 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
     roots = frozenset(project if graph else graph_contract.roots(set(plan["inventory"])))  # the project's names in a file
     shown = graph_contract.overview(external, MAX_EXTERNAL_NAMES) if graph else None
     listing = {EXTERNAL_NAMES_FILE: "".join(name + "\n" for name in external)} if graph else None
-    # For a design of another ecosystem's files the contract is what the project's files export (path:export).
+    # For a design of Node files the contract is what the project's files export (path:export).
     exports = graph_contract.es_names(manifest, set(plan["selection"]["kept"])) \
-        if graph and written not in (None, ecosystems.PYTHON) else None
+        if graph and written == ecosystems.NODE else None
     if exports is not None:
         shown = graph_contract.es_overview(exports, MAX_EXTERNAL_NAMES)
         listing = {EXTERNAL_NAMES_FILE: "".join(name + "\n" for name in exports)}
-    # The same for the leaves with a command of their own, whose files are of another ecosystem than the one
-    # command's: what the contract fixes of the project's exports, as their overview and as their list.
+    # The same for the leaves with a command of their own, whose files are Node files.
+    own_node = any(asked_as(leaf)[0] == ecosystems.NODE for leaf in own)
     own_exports = (exports if exports is not None else graph_contract.es_names(manifest, set(plan["selection"]["kept"]))) \
-        if graph and own else None
+        if graph and own_node else None
     own_shown = graph_contract.es_overview(own_exports, MAX_EXTERNAL_NAMES) if own_exports is not None else None
     own_listing = {EXTERNAL_NAMES_FILE: "".join(name + "\n" for name in own_exports)} if own_exports is not None else None
     # What the contract fixes, in the form of the design's files: a name on that list is no private name to
@@ -1809,7 +1833,7 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
                                       runner=asked_as(leaf)[1]["runner"] if asked_as(leaf)[1] and leaf not in compiled else None,
                                       benchmarks=timed_in(leaf)) \
                 + _edition_told(payload) + ("" if leaf in compiled else _benchmark_files_told(
-                    timed, leaf, asks, accepted, leaf in es_timed))
+                    timed, leaf, asks, accepted, leaf in es_timed, leaf in php_timed))
             return payload, prompt
 
         def design(unit):
@@ -1865,7 +1889,13 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
                                         # are ES modules: the program holds a file so named to what a benchmark file
                                         # shares with a test file (it said of a valid one that it was misnamed).
                                         es_bench.pattern(es_records[leaf]["form"]) if leaf in es_timed else None)}
-                                   if es_checker and leaf not in compiled and asked_as(leaf)[0] != ecosystems.PYTHON else {}),
+                                   if es_checker and leaf not in compiled and asked_as(leaf)[0] == ecosystems.NODE else {}),
+                                **({**php_checker,
+                                    design_static_php.SETTINGS: design_static_php.settings(
+                                        _directory(leaf, located.get(leaf)), _test_file(*asked_as(leaf)),
+                                        (asked_as(leaf)[1] or {}).get("name", "").replace("{stem}", ""),
+                                        php_bench.pattern() if leaf in php_timed else None)}
+                                   if php_checker and leaf not in compiled and asked_as(leaf)[0] == ecosystems.PHP else {}),
                                 # A compiled leaf's: the command that builds and runs a draft, and no list of names.
                                 **({COMPILED_SCRIPT: _draft_script(compiled[leaf])} if leaf in compiled
                                    else (own_listing if leaf in own else listing) or {}),
@@ -2002,6 +2032,8 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
                             # A leaf that is asked for benchmark files of ES modules: its test files take nothing
                             # from one, as a pytest file takes nothing from a Python benchmark file.
                             reasons += es_benchmarks.borrowed(test["content"], test["path"])
+                        if leaf in php_timed:
+                            reasons += php_benchmarks.borrowed(test["content"], test["path"])
                         reasons += _gpu_reasons(test, devices, gpu_limit)
                         if graph:
                             reasons += _contract_reasons(test["content"], project, external, known, runnable)
@@ -2023,9 +2055,11 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
                         # says of each, and when, is _knockout_notes'.
                         if asked_as(leaf)[0] == ecosystems.PYTHON:
                             loaded, late = _calls_while_loaded(test["content"], roots), []
-                        else:
+                        elif asked_as(leaf)[0] == ecosystems.NODE:
                             loaded, late = (_es_calls_while_loaded(test["content"], test["path"], plan["inventory"], tree, places)
                                             for places in (None, COSTS_CASES.get(asked_as(leaf)[1]["runner"], ("top", "describe"))))
+                        else:
+                            loaded, late = [], []
                         candidates.append({**test, "capability": leaf, **({"loaded": loaded} if loaded else {}),
                                            **({"late": late} if late else {}),
                                            # A file of a leaf with a command of its own: reviewed among files of its kind.
@@ -2419,8 +2453,10 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
             for leaf in noting:
                 noted_errors.add(leaf)
                 reminded.add(leaf)
+                leaf_kind = asked_as(leaf)[0]
                 feedback.setdefault(leaf, []).append(
-                    {"reasons": list(TOLD.ERROR_CASES if asked_as(leaf)[0] == ecosystems.PYTHON else TOLD.ES_ERROR_CASES)})
+                    {"reasons": list(TOLD.ERROR_CASES if leaf_kind == ecosystems.PYTHON
+                                     else TOLD.PHP_ERROR_CASES if leaf_kind == ecosystems.PHP else TOLD.ES_ERROR_CASES)})
 
         # The sessions of the round, all at once, and what follows them. Without ``waves`` as it always was: what
         # follows comes when the last session has ended and the pool is closed. Where a session raises, or the
@@ -3564,6 +3600,8 @@ def _content_tests(content, path=None):
     (_compiled_cases)"""
     if path is not None and design_static_es.is_es(path):
         return design_static_es.test_names(content, path)
+    if path is not None and design_static_php.is_php(path):
+        return design_static_php.test_names(content, path)
     language, kind = languages.designed(path) if path is not None else (None, None)
     if kind == "test" and languages.generator(language, kind) == "compiled":
         return _compiled_cases(language, kind, content)
@@ -3804,7 +3842,7 @@ def _trial(tree, plan, tests, policy, output, label, deadline, oracles=None, pre
     # The leaves of vitest or Jest files of which a file of this trial calls the project where a knocked-out
     # function throws before a test ran (``late``: _es_calls_while_loaded, COSTS_CASES): see below.
     calling = {test["capability"] for test in tests
-               if test.get("late") and (test.get("apart") or kind) != ecosystems.PYTHON}
+               if test.get("late") and (test.get("apart") or kind) == ecosystems.NODE}
     for test in tests:
         item = validity["checks"][test["check"]["name"]]
         pair = validity["matrix"][test["check"]["name"]].get(test["capability"], {})
@@ -3852,7 +3890,7 @@ def _trial(tree, plan, tests, policy, output, label, deadline, oracles=None, pre
                                                           carried.get(test["capability"], ()), sort, test.get("late", ()),
                                                           language=language),
                                    # (No file of a compiled language is a vitest or Jest file, whatever ``kind`` is.)
-                                   *(_some_error_note(test) if sort != ecosystems.PYTHON and not language
+                                   *(_some_error_note(test) if sort == ecosystems.NODE and not language
                                      and code == "no_behavioral_knockout_failure" else ()),
                                    *_unstable_note(code, test, result, sort, ran_by, item.get("stability") == "unstable"),
                                    *((TOLD.NO_GPU_NOTE,) if code == NO_GPU else ()),
@@ -4153,7 +4191,8 @@ def _left_note(paths, kind=ecosystems.PYTHON, language=None):
     more = len(paths) - len(named)
     return [LEAVES_FILES, prompts.render("test_designer.feedback.trial.leaves_files.left", files=", ".join(named) + (
         " and %d more" % more if more else "")) + " " + (
-            TOLD.COMPILED_LEFT_NOTE if language else TOLD.LEFT_NOTE if kind == ecosystems.PYTHON else TOLD.ES_LEFT_NOTE)]
+            TOLD.COMPILED_LEFT_NOTE if language else TOLD.LEFT_NOTE if kind == ecosystems.PYTHON
+            else TOLD.PHP_LEFT_NOTE if kind == ecosystems.PHP else TOLD.ES_LEFT_NOTE)]
 
 
 def _failed_cases_note(result):
@@ -4479,6 +4518,8 @@ def _killed_by_errors(test, pair, kind=ecosystems.PYTHON):
     if kind == ecosystems.PYTHON:
         errors = _expects_errors_only(test["content"])
         return all(kernel._function(str(case)) in errors for case in cases)
+    if kind == ecosystems.PHP:
+        return False
     known = _es_cases(test["content"], test["path"])
     return all(known.get(str(case).split("::", 1)[-1]) in ("error", "some_error") for case in cases)
 
@@ -4670,7 +4711,9 @@ def _knockout_notes(code, pair, loaded=(), carried=(), kind=ecosystems.PYTHON, l
     if code == NOT_RUN:
         return (TOLD.NOT_RUN_NOTE.format(cause=pair.get("reason") or "no knockout of it was planned"),)
     if code != "no_behavioral_knockout_failure":
-        if kind != ecosystems.PYTHON and code in TOLD.ES_KNOCKOUT_NOTES:
+        if kind == ecosystems.PHP and code in TOLD.PHP_KNOCKOUT_NOTES:
+            return TOLD.PHP_KNOCKOUT_NOTES[code]
+        if kind == ecosystems.NODE and code in TOLD.ES_KNOCKOUT_NOTES:
             return (*((TOLD.ES_LATE_NOTE % ", ".join(late),) if late and code == "import_only_knockout_failure" else ()),
                     *TOLD.ES_KNOCKOUT_NOTES[code])
         return TOLD.KNOCKOUT_NOTES.get(code, ())
@@ -4689,8 +4732,10 @@ def _knockout_notes(code, pair, loaded=(), carried=(), kind=ecosystems.PYTHON, l
     left = [item[:MAX_NAME] for item in pair.get("unreplaced") or () if not item.endswith(("(overload)", "(declaration)"))]
     if left:
         shared += (TOLD.UNREPLACED_NOTE % (", ".join(left) + (" and more" if pair.get("unreplaced_more") else "")),)
-    if kind != ecosystems.PYTHON:
+    if kind == ecosystems.NODE:
         return (*((TOLD.ES_LOADED_NOTE % ", ".join(loaded),) if loaded else ()), *shared)
+    if kind == ecosystems.PHP:
+        return shared or TOLD.KNOCKOUT_NOTES.get(code, ())
     if loaded:
         return (prompts.render("test_designer.feedback.knockout.loaded", calls=", ".join(loaded)), *shared)
     if pair.get("kept"):
@@ -4717,6 +4762,8 @@ def _unchanged(before, after, path=""):
     design_static_es.is_es), whose tests are calls and no functions, its cases (_unchanged_cases)."""
     if design_static_es.is_es(path):
         return _unchanged_cases(before, after, path)
+    if design_static_php.is_php(path):
+        return []
 
     def parts(text):
         try:
@@ -4870,7 +4917,7 @@ def _nothing_to_knock_out(tree, plan, leaves, compiled=None):
     (leaf_test_validity.knockout_sources with ``compiled``, the lists the matrix knocks out by): it is
     none of these where its toolkit finds a file of the leaf's own that a knockout changes. One whose
     code is all in headers has no such file, and is among these where it is by what is said above."""
-    from . import es_knockout
+    from . import es_knockout, php_knockout
     from .leaf_test_validity import knockout_sources
 
     def bare(name, placed):
@@ -4882,6 +4929,13 @@ def _nothing_to_knock_out(tree, plan, leaves, compiled=None):
                 text = None
             return (text is not None and es_modules.read(text, name)["complete"]
                     and not es_knockout.knock(text, name, (placed or {}).get(name))["bodies"])
+        if php_knockout.is_source(name):
+            try:
+                text = None if target.is_symlink() else target.read_bytes().decode("utf-8")
+            except (OSError, ValueError):
+                text = None
+            return (text is not None and php_knockout.scan_functions(text)["complete"]
+                    and not php_knockout.knock(text, name, (placed or {}).get(name))["bodies"])
         try:
             module = None if target.is_symlink() else ast.parse(target.read_bytes())
         except (OSError, SyntaxError, ValueError, RecursionError, MemoryError):
@@ -5367,6 +5421,19 @@ def _designer_prompt(light_seconds, graph=False, owned=frozenset(), scenarios=Fa
             if performance is not None else "") + (
             "\n\n" + prompts.text("test_designer.earlier") if earlier else "") + (
             "\n\n" + prompts.text("test_designer.revision") if revision else "")
+    if kind == ecosystems.PHP:
+        return prompts.render("test_designer.prompt", light_seconds=light_seconds,
+                              forbidden_imports=", ".join(design_static_php.FORBIDDEN_IMPORTS),
+                              forbidden_calls=prompts.text("test_designer.phpunit.forbidden_calls"), external_contract="",
+                              max_gpus=str(MAX_DESIGNED_GPUS)) + (
+            _grounds(kind, runner)) + (
+            "\n\n" + prompts.text("test_designer.phpunit")) + (
+            "\n\n" + prompts.text("test_designer.php")) + (
+            "\n\n" + benchmark_generators.of(benchmarks).designer(benchmarks, light_seconds, performance, declared, runner)
+            + _benchmark_rules(benchmarks)
+            if performance is not None and benchmarks == languages.PHP else "") + (
+            "\n\n" + prompts.text("test_designer.earlier") if earlier else "") + (
+            "\n\n" + prompts.text("test_designer.revision") if revision else "")
     if kind != ecosystems.PYTHON:
         # The first paragraph of what differs, by the runner. What the harness refuses of Jest's own calls and
         # marks is said with the rest of what it refuses, to both runners' designers (test_designer.node and
@@ -5464,43 +5531,15 @@ def _extension_told(told):
     return "\n\n" + prompts.text("shared.knockout.extension") if told else ""
 
 
-def _benchmark_files_told(timed, leaf, asks, accepted, named=False):
+def _benchmark_files_told(timed, leaf, asks, accepted, named=False, php_named=False):
     """What a designer that is not asked for performance files reads after its instructions where its
-    ``leaf`` has a benchmark file or may get one in this round (test_designer.benchmark_files; for a leaf
-    whose benchmark files are ES modules test_designer.benchmark_files.node): that no
-    file of its answer may import from one. ``timed``: the session is asked for performance files, and
-    reads the rule in those instructions; ``asks``: the leaves whose first session of this round is asked
-    for them; ``accepted``: the files accepted so far; ``named``: the leaf's benchmark files are ES modules
-    (design_tests' es_timed). "" for every other session, so that a job without such files reads no word
-    of them.
-
-    The gate holds the test and scenario files of EVERY session of a leaf against the leaf's benchmark
-    files, the accepted ones and those its answer of the round offers (_borrowed). The rule was told
-    only where performance files are asked for: a further batch of the leaf's original tests, and a
-    session of a later round once the leaf is asked for none, wrote beside a benchmark file without
-    it, and a file that took a helper from that file was refused for a rule its designer never read.
-
-    A leaf whose benchmark files are ES modules (``named``) is held otherwise, and told as it is held: the
-    gate knows such a file by its name alone (es_benchmarks.borrowed: bench_<name>.timed.ts or .js, with
-    or without the suffix an import may leave out) and holds every test file of every session of the leaf
-    to the rule, in every round, whether a benchmark file is there or not. So every session of such a leaf
-    that is not asked for performance files reads the rule. Told as a pytest leaf is, such a session read
-    nothing of it in a round after its leaf's designer had declined to measure the leaf, and in a round
-    that asks the leaf for no performance file before one of it is accepted, while its files were held to it.
-    It reads the rule in a paragraph of its own (test_designer.benchmark_files.node), which says what that
-    gate takes for a benchmark file: any file of the name, wherever it stands and whether or not it is
-    there. The paragraph of a pytest leaf says the reverse of that (a file of the payload's directory whose
-    name begins with bench_), gives as its reason a file that may lie in the workspace or be written in the
-    round, which a session of a leaf that declined cannot meet, and names scenario files, which such a
-    leaf is never offered.
-
-    Not for a leaf of a compiled language, which design_tests does not ask this of: no gate holds a test
-    or scenario file of such a leaf against its benchmark files (_compiled_reasons gives no such code), so
-    the entry's "is refused before it runs" would be said of a refusal that nothing makes."""
-    holds = named or leaf in asks or any(
+    ``leaf`` has a benchmark file or may get one in this round."""
+    holds = named or php_named or leaf in asks or any(
         test.get("performance") == "time" and test["capability"] == leaf for test in accepted)
     if timed or not holds:
         return ""
+    if php_named:
+        return "\n\n" + prompts.text("test_designer.benchmark_files.php")
     return "\n\n" + (prompts.text("test_designer.benchmark_files.node") if named
                      else prompts.text("test_designer.benchmark_files"))
 
@@ -5555,6 +5594,8 @@ def _grounds(kind, runner=None):
         return "\n\n" + prompts.text("shared.test_grounds") + "\n\n" + prompts.text("shared.test_grounds.compiled")
     if kind == ecosystems.PYTHON:
         return "\n\n" + prompts.text("shared.test_grounds") + "\n\n" + prompts.text("shared.test_grounds.pytest")
+    if kind == ecosystems.PHP:
+        return "\n\n" + prompts.text("shared.test_grounds") + "\n\n" + prompts.text("shared.test_grounds.phpunit")
     files = {"vitest": lambda: prompts.text("shared.test_grounds.vitest"),
              "jest": lambda: prompts.text("shared.test_grounds.jest")}
     return "\n\n" + prompts.text("shared.test_grounds") + "\n\n" + prompts.text("shared.test_grounds.node") + (
@@ -5583,7 +5624,7 @@ def _contract_form(kind, runner=None):
     shared.test_contract.node), and for the files of the design's ``runner`` what only they have (Jest
     files: how a file that loads with require takes a listed export, shared.test_contract.jest).
     Read by the designer, by the reviewer of its files and by the reviewer of the tests it left out."""
-    if kind == ecosystems.PYTHON:
+    if kind != ecosystems.NODE:
         return ""
     return "\n\n" + prompts.text("shared.test_contract.node") + (
         "\n\n" + prompts.text("shared.test_contract.jest") if _design_runner(kind, runner) == "jest" else "")
@@ -5705,6 +5746,7 @@ def _reviewer_prompt(scenarios=False, migration=False, graph=False, performance=
         "\n\n" + prompts.text("test_reviewer.compiled") + "\n\n" + _language_refuses(language) if language else "") + (
         "\n\n" + prompts.text("test_reviewer.earlier") if earlier else "") + (
         "\n\n" + prompts.text("test_reviewer.compiled.earlier") if earlier and language
+        else "\n\n" + prompts.text("test_reviewer.php.earlier") if earlier and kind == ecosystems.PHP
         else "\n\n" + prompts.text("test_reviewer.node.earlier") if earlier and kind != ecosystems.PYTHON else "")
 
 
@@ -6095,23 +6137,55 @@ def _own_place(tree, place, sealed):
     return True
 
 
-# After a launcher, its own words for "run an installed program": ``pnpm exec vitest``, ``bun x vitest``.
-_LAUNCHES = ("exec", "x")
+# After a launcher, its own words for "run an installed program": ``pnpm exec vitest``, ``bun x vitest``, ``composer exec -- phpunit``.
+_LAUNCHES = ("exec", "x", "--")
 
 
 # The options of an interpreter that take their value as the next word: that word is no file it starts.
 _VALUED = ("-r", "--require", "--import", "--loader", "--experimental-loader", "-C", "--conditions", "--env-file")
+_PHP_VALUED = ("-d", "-c", "-z", "--define", "--php-ini")
+_PHPUNIT_RUN_VALUES = ("-c", "--configuration", "--bootstrap", "-d", "--include-path", "--cache-directory")
+_PHPUNIT_RUN_FLAGS = ("--no-configuration", "--do-not-cache-result", "--disallow-test-output",
+                      "--strict-coverage", "--fail-on-warning", "--fail-on-risky")
+_PHPUNIT_SKIP_VALUES = ("--log-junit", "--filter", "--testsuite", "--group", "--exclude-group",
+                        "--testdox-html", "--testdox-text", "--testdox-xml", "--coverage-clover",
+                        "--coverage-cobertura", "--coverage-crap4j", "--coverage-html", "--coverage-php",
+                        "--coverage-text", "--coverage-xml", "--teamcity", "--log-events-text",
+                        "--log-events-verbose-text", "--columns", "--order-by", "--random-order-seed", "--colors")
 
 
-def _started(argv):
+def _phpunit_run_options(arguments):
+    """Preserve PHPUnit configuration/bootstrap/ini options from a retained check while stripping
+    test targets, filters, testsuites and report options."""
+    kept, position = [], 0
+    while position < len(arguments) and arguments[position] != "--":
+        arg = arguments[position]
+        position += 1
+        if arg in _PHPUNIT_RUN_VALUES:
+            if position < len(arguments) and not arguments[position].startswith("-"):
+                kept += [arg, arguments[position]]
+                position += 1
+            continue
+        if arg in _PHPUNIT_SKIP_VALUES:
+            if position < len(arguments) and not arguments[position].startswith("-"):
+                position += 1
+            continue
+        option = arg.split("=", 1)[0] if arg.startswith("--") else arg[:2]
+        if arg in _PHPUNIT_RUN_FLAGS or (option != arg and option in _PHPUNIT_RUN_VALUES):
+            kept.append(arg)
+    return kept
+
+
+def _started(argv, kind=None):
     """Where the command ``argv`` names the file its interpreter starts: the first word after the program
-    that is no option and no value of an option that takes one (_VALUED); None where there is none."""
+    that is no option and no value of an option that takes one (_VALUED / _PHP_VALUED); None where there is none."""
+    valued = _PHP_VALUED if kind == ecosystems.PHP else _VALUED
     index = 1
     while index < len(argv):
         word = argv[index]
         if not word.startswith("-"):
             return index
-        index += 2 if word in _VALUED else 1
+        index += 2 if word in valued else 1
     return None
 
 
@@ -6120,22 +6194,28 @@ def _runner(argv, kind, designed=None):
     ``designed_test``, or another form of a designed test of it, ``designed``), as ``(position, form)``,
     or None where it starts none. What it starts, not what one of its arguments names.
 
-    ``file``: after the ecosystem's interpreter, the word that is the runner's entry file, known by its
-    package's directory under an installed dependency directory (``.../vitest/...``) or by the entry file's
-    own name (``vitest.mjs``). ``name``: after one of its launchers, the runner's bare name as the first
-    word that is neither an option nor the launcher's word for running an installed program (``npx vitest``,
-    ``pnpm exec vitest``, ``yarn vitest``). A script of the project (``npm run test``), another runner
-    (``npx jest``) and the interpreter's own (``node --test``) are none."""
+    ``direct``: ``argv[0]`` itself is the runner executable (e.g. ``phpunit``, ``vendor/bin/phpunit``,
+    ``phpunit.phar``). ``file``: after the ecosystem's interpreter, the word that is the runner's entry
+    file, known by its package's directory under an installed dependency directory or by the entry file's
+    own name. ``name``: after one of its launchers, the runner's bare name as the first word that is
+    neither an option nor the launcher's word for running an installed program."""
     designed = ecosystems.get(kind).designed_test if designed is None else designed
     entry = next(word for word in designed["argv"][1:] if not word.startswith("-"))
     package, own = "/" + designed["runner"] + "/", Path(entry).name
     if argv and ecosystems.interpreter_of(argv[0]) == kind:
         # The file the interpreter starts, and no word after it: an argument of another program that names a
         # directory of the runner's name (mocha --require test/jest/setup.js) starts no such runner.
-        index = _started(argv)
-        return (index, "file") if index is not None and (
-            package in "/" + argv[index] or Path(argv[index]).name == own) else None
+        index = _started(argv, kind)
+        if index is None:
+            return None
+        base = Path(argv[index]).name.lower()
+        return (index, "file") if (
+            package in "/" + argv[index] or Path(argv[index]).name == own
+            or (kind == ecosystems.PHP and base in (designed["runner"], designed["runner"] + ".phar"))) else None
     if argv and ecosystems.launcher_of(argv[0]) == kind:
+        base0 = re.sub(r"(?i)\.exe$", "", Path(str(argv[0])).name).lower()
+        if base0 in (designed["runner"], designed["runner"] + ".phar"):
+            return (0, "direct")
         first = next(((index, word) for index, word in enumerate(argv[1:], 1)
                       if not word.startswith("-") and word not in _LAUNCHES), None)
         return (first[0], "name") if first is not None and first[1] == designed["runner"] else None
@@ -6167,7 +6247,7 @@ FORM_NOT_DESIGNED = "designed_form_not_available"
 # The test runners whose files a design writes: the ones that have their instructions for a designer
 # (_designer_prompt) and whose file names the gate knows. A form of the table for another runner ends a
 # design with FORM_NOT_DESIGNED.
-DESIGNED_RUNNERS = ("pytest", "vitest", "jest")
+DESIGNED_RUNNERS = ("pytest", "vitest", "jest", "phpunit")
 
 
 def designed_runners(kind):
@@ -6333,10 +6413,16 @@ def designed_template(check, lent=()):
     if found is None:
         return None
     entry = designed["argv"].index(next(word for word in designed["argv"][1:] if not word.startswith("-")))
-    start = argv[:found[0] + 1] if found[1] == "file" else _installed_runner(argv[0], designed, entry, lent)
+    if found[1] == "direct":
+        start = [argv[0]]
+    elif found[1] == "file":
+        start = list(argv[:found[0] + 1])
+    else:
+        start = _installed_runner(argv[0], designed, entry, lent)
     if start is None:
         return None
-    return {"argv": [*start, *designed["argv"][entry + 1:]],
+    extra = _phpunit_run_options(argv[found[0] + 1:]) if kind == ecosystems.PHP else []
+    return {"argv": [*start, *extra, *designed["argv"][entry + 1:]],
             **{key: copy.deepcopy(check[key]) for key in ("env", "timeout") if key in check}}
 
 
@@ -6431,6 +6517,30 @@ PROBE_NAME = "nanolize_probe/collected.test.ts"  # below the place of the design
 # The same for a design of Jest files: Jest gives a file its test and expect, so it imports nothing.
 PROBE_JEST = 'test("a designed file is collected", () => { expect(1 + 1).toBe(2); });\n'
 PROBE_JEST_PATH = DESIGNED_TESTS + "nanolize_probe/collected.test.js"
+PROBE_PHP_NAME = "nanolize_probe/collectedTest.php"
+
+
+def _probe_php(class_name="collectedTest"):
+    return ("<?php\ndeclare(strict_types=1);\n\nuse PHPUnit\\Framework\\TestCase;\n\n"
+            f"final class {class_name} extends TestCase\n{{\n"
+            "    public function testDesignedFileIsCollected(): void\n    {\n"
+            "        self::assertSame(2, 1 + 1);\n    }\n}\n")
+
+
+def _probe_spec(place, runner, number=None):
+    """Return ``(probe_text, probe_path)`` for ``runner`` under ``place``."""
+    if runner == "phpunit":
+        stem = "collectedTest" if number is None else "collected" + "_" + str(number) + "Test"
+        return _probe_php(stem), place + "nanolize_probe/" + stem + ".php"
+    if runner == "jest":
+        if number is None:
+            return PROBE_JEST, PROBE_JEST_PATH
+        name, suffix = PROBE_JEST_PATH[len(DESIGNED_TESTS):].split(".", 1)
+        return PROBE_JEST, place + name + "_" + str(number) + "." + suffix
+    if number is None:
+        return PROBE, place + PROBE_NAME
+    name, suffix = PROBE_NAME.split(".", 1)
+    return PROBE, place + name + "_" + str(number) + "." + suffix
 # Jest takes the pattern of its test files in one of two words, and refuses a command that gives the one where
 # the project's configuration gives the other ("testMatch and testRegex cannot be used together"). The form's
 # command gives testMatch; this is the same pattern in the other word.
@@ -6550,12 +6660,11 @@ def _ran(tree, template, lent=(), place=DESIGNED_TESTS, jest=False, until=None):
     """(Whether a file with one passing test, written under ``place`` where a designed file stands, is
     collected and passes when it is run in ``tree`` with the command for one designed file; what the
     run showed where it is not, as a clause; whether the run reported a case of the file at all; the
-    file's path; whether the run was cut short). The file is PROBE, or PROBE_JEST for a design of Jest
-    files (``jest``); it is run as a check with the dependency directories the manifest lends (``lent``)
-    and removed again, with the directories made for it. ``until`` (epoch seconds): the run's time
-    limit is what is left until then, where that is less than the command's own, and a run that ended
-    at such a limit was cut short: it says nothing of the place."""
-    probe, probe_path = (PROBE_JEST, PROBE_JEST_PATH) if jest else (PROBE, place + PROBE_NAME)
+    file's path; whether the run was cut short). The file matches the template's runner (vitest, jest or
+    phpunit; ``jest=True`` selects jest for callers that pass it); it is run as a check with the
+    dependency directories the manifest lends (``lent``) and removed again, with the directories made for it."""
+    effective = "jest" if jest else ((form_of(template) or {}).get("runner") or "vitest")
+    probe, probe_path = _probe_spec(place, effective)
     at = Path(tree, *PurePosixPath(probe_path).parts)
     made = [directory for directory in reversed(at.parents) if not directory.exists()]
     at.parent.mkdir(parents=True, exist_ok=True)
@@ -6624,7 +6733,8 @@ def _probed(tree, template, lent=(), until=None):
     designed tests out: the runner is given the file's path and runs nothing. Without this, every designer
     of the design was asked, every file was refused for a run that reported no test, and nothing said that
     no file could have passed. The file is removed again, with the directories made for it."""
-    jest = (form_of(template) or {}).get("runner") == "jest"
+    runner = (form_of(template) or {}).get("runner")
+    jest = runner == "jest"
     passed, shown, cases, probe_path, cut = _ran(tree, template, lent, jest=jest, until=until)
     if passed:
         return None, True, None, False
@@ -6641,6 +6751,8 @@ def _probed(tree, template, lent=(), until=None):
     how = ("Jest takes the directory and the pattern of its test files from the command, after the file: --roots " + DESIGNED_TESTS.rstrip("/")
            + " with --testMatch or --testRegex for the files below it, and beside it a --roots for each root of the "
            "project's own configuration where its setup finds the project's modules by their names" if jest else
+           "pass the project's phpunit configuration with -c and ensure PHPUnit runs {test_file} with --log-junit {junit_path}"
+           if runner == "phpunit" else
            "the runner takes its patterns from a configuration alone, so the "
            "command has to name one whose include holds the directory, with --config")
     return ("No test is designed: a file with one passing test at " + probe_path + ", run with the command for one "
@@ -7978,12 +8090,12 @@ def _runner_probes(plan, tree):
     jest = runner == "jest"
 
     def probe(number, place, command):
-        path = _trial_file(place, number, jest)
+        text, path = _probe_spec(place, runner, number)
         check, = core._checks([{**copy.deepcopy(command), "name": TRIAL_PROBE + ("-%d" % number if number > 1 else ""),
                                 "compare": "exit", "argv": [word.replace("{test_file}", path) for word in command["argv"]],
                                 "inputs": sorted({*command.get("inputs", []), path}),
                                 **({dependencies.ON_CHECK: list(lent)} if lent else {})}])
-        return {"place": place, "path": path, "text": PROBE_JEST if jest else PROBE,
+        return {"place": place, "path": path, "text": text,
                 "check": {**check, **({"_unless": TRIAL_PROBE} if number > 1 else {})}}
     probes = [probe(1, DESIGNED_TESTS, template)]
     other = _other_pattern(template) if jest and _file_misplaced(template["argv"]) is None else None
@@ -8370,6 +8482,8 @@ def _proposal_reasons(test, leaf, tree, taken, owned=frozenset(), kind=ecosystem
         reasons.append("symlinked_path")  # the repository links the directory elsewhere
     if kind == ecosystems.PYTHON:
         return reasons + _static_reasons(test["content"], owned, listed)
+    if kind == ecosystems.PHP:
+        return reasons + design_static_php.static_reasons(test["content"], test["path"])
     return reasons + design_static_es.static_reasons(test["content"], _own_packages(tree), test["path"], listed, files, tree)
 
 
@@ -8457,6 +8571,11 @@ def _ES_VARIED_NOTE():
 @_told
 def _JEST_VARIED_NOTE():
     return prompts.render("test_designer.feedback.trial.varied.vitest", runner="Jest")
+
+
+@_told
+def _PHP_VARIED_NOTE():
+    return prompts.text("test_designer.feedback.trial.varied.phpunit")
 
 
 # Why a scenario file is refused whose run recorded a case that is no scenario function its text defines at its
@@ -8767,7 +8886,7 @@ def _claim_lines(test):
         line = line.strip()
         if line.startswith("//"):
             said = re.sub(r"^//[/!]*", "", line) if test["language"] == languages.RUST else line[2:]
-        elif test["language"] == languages.NODE and (inside or line.startswith("/*")):
+        elif test["language"] in (languages.NODE, languages.PHP) and (inside or line.startswith("/*")):
             inside = not line.endswith("*/")
             said = re.sub(r"^/\*+|\*+/$", "", line).strip().lstrip("*")
         else:
@@ -8806,6 +8925,20 @@ BENCHMARK_GENERATORS = tuple(benchmark_generators.ROWS)  # the generators that h
 
 
 NO_NODE_TEST_RUNNER = "no_node_test_runner"  # why a leaf of ES modules gets no benchmark file (es_measured)
+NO_PHP_TEST_RUNNER = "no_php_test_runner"    # why a PHP leaf gets no benchmark file (php_measured)
+
+
+def php_commands(plan, policy):
+    """What the job of ``plan`` runs designed PHPUnit files with: (php_knocked, own_templates, template)."""
+    from . import leaf_test_validity as validity
+    from .execution import _own_templates, _test_template
+    return bool(validity.php_knocked(plan)), _own_templates(plan, policy), _test_template(plan, policy)
+
+
+def php_measured(plan, policy, leaf, commands=None):
+    """Whether PHP benchmark files for ``leaf`` can be designed and measured in the job of ``plan``."""
+    knocked, own, template = php_commands(plan, policy) if commands is None else commands
+    return knocked and php_benchmarks.record(own.get(leaf, template)) is not None
 
 
 def es_commands(plan, policy):
@@ -8836,20 +8969,9 @@ def es_measured(plan, policy, leaf, commands=None):
     return knocked and es_benchmarks.record(own.get(leaf, template)) is not None
 
 
-def _undesigned(files, language, shells, es=None):
+def _undesigned(files, language, shells, es=None, php=None):
     """Why a leaf that alone owns ``files`` and is of ``language`` gets no benchmark file, or None for one
-    that gets them: it owns no file alone, or none of a language of the table (a stub, a script
-    of a shell, a data file: ``language`` is None), so no source of its own
-    (``no_exclusive_source``); its language has no generator of benchmark files in this job
-    (``language_without_designed_benchmark``); the generator builds what it measures and the job has no
-    build shell for the language (``no_build_shell``), or the leaf's files of the language are all
-    headers, which no compiler call builds alone, so that nothing could show a benchmark measures
-    this leaf (``no_own_compile_unit``); the leaf's files of JavaScript or TypeScript are all
-    declaration files, of which nothing runs and nothing can be slowed (``no_exclusive_source``); the
-    generator runs a benchmark file under vitest or Jest, and neither the leaf's own command for a
-    designed test file nor the job's one command starts one of the two (``no_node_test_runner``;
-    ``es``: a function that says whether one does, es_measured for the leaf, asked only of a leaf with
-    an ES module of its own)."""
+    that gets them."""
     if not files or language is None:
         return "no_exclusive_source"
     generator = languages.generator(language, "benchmark")
@@ -8860,6 +8982,11 @@ def _undesigned(files, language, shells, es=None):
             return "no_exclusive_source"
         if not (es is None or es()):
             return NO_NODE_TEST_RUNNER
+    if generator == "php":
+        if not any(ecosystems.is_source(name, ecosystems.PHP) for name in files):
+            return "no_exclusive_source"
+        if not (php is None or php()):
+            return NO_PHP_TEST_RUNNER
     if generator == "compiled":
         if language not in shells:
             return "no_build_shell"
@@ -8953,6 +9080,9 @@ def kept_reach(plan):
 
     def shown(leaf):
         sources = [name for name in nodes[leaf].get("files") or () if languages.of_path(name) is not None]
+        # PHP is intentionally omitted from ``by_table``: same-namespace class/function calls in PHP do not
+        # require ``use`` imports, so ``file_imports`` alone cannot prove a kept PHP capability reaches no
+        # rewritten code (a bound codegraph index can, via ``leaf in indexed`` below).
         by_table = table is not None and bool(sources) and all(
             languages.of_path(name) in (languages.PYTHON, languages.NODE) for name in sources)
         return [*([REACH_SOURCES[1]] if by_table else []), *([REACH_SOURCES[2]] if leaf in indexed else [])]
@@ -9112,16 +9242,22 @@ def performance_targets(plan, policy):
     internal = set(graph_contract.internal(plan.get("manifest")))
     kept, shells, said = _kept_apart(plan), build_shells(plan), leaf_languages(plan)
     asked = []  # what the job runs the designed files of ES modules with: asked once, and only where such a leaf is met
+    asked_php = []
 
     def es(leaf):
         if not asked:
             asked.append(es_commands(plan, policy))
         return es_measured(plan, policy, leaf, asked[0])
+
+    def php(leaf):
+        if not asked_php:
+            asked_php.append(php_commands(plan, policy))
+        return php_measured(plan, policy, leaf, asked_php[0])
     targets, without, spoken = [], {}, {}
     for leaf, files in own_sources(plan).items():
         language = said[leaf]
         reason = ("kept_as_original" if leaf in kept else "internal_capability" if leaf in internal
-                  else "exempted" if leaf in exempted else _undesigned(files, language, shells, lambda: es(leaf)))
+                  else "exempted" if leaf in exempted else _undesigned(files, language, shells, lambda: es(leaf), lambda: php(leaf)))
         if reason is None:
             targets.append(leaf)
             spoken[leaf] = language
@@ -9177,6 +9313,8 @@ def _unstable_note(code, test, result, kind=ecosystems.PYTHON, runner=None, diff
     if code != "not_repeated_identically":
         return ()
     if kind != ecosystems.PYTHON and not test.get("language"):
+        if kind == ecosystems.PHP:
+            return (TOLD.PHP_VARIED_NOTE,) if differed else ()
         return (TOLD.JEST_VARIED_NOTE if runner == "jest" else TOLD.ES_VARIED_NOTE,) if differed else ()
     stability = (result or {}).get("stability") or {}
     cases = stability.get("unstable_cases") if test.get("scenario") else None

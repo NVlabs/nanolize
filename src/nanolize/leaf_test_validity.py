@@ -34,7 +34,7 @@ import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import ecosystems, es_knockout, extension_knockout, languages
+from . import ecosystems, es_knockout, extension_knockout, languages, php_knockout
 from . import verification as core
 from .records import file_sha256
 from .repository import classify, commit_plain_tree, fingerprint, is_skipped_dir, run_git, write_commit_tree
@@ -184,6 +184,17 @@ _ES_SELECTION = "In a selection without Python source, the JavaScript and TypeSc
 ES_BY_LEAF = ("In a selection with Python source, the JavaScript and TypeScript files that a selected leaf of those "
               "languages owns alone (a leaf less than a tenth of whose own source is Python) " + ES_MODULES[len(_ES_SELECTION):])
 ES_BY_LEAF_BY_CONTRACT = ES_BY_LEAF.rsplit(" Such files", 1)[0] + _ES_SHARED
+# What a validity record says where a selected leaf alone owns PHP files (php_knockout).
+PHP_FILES = ("In a selection without Python source, the PHP files that one selected leaf owns alone "
+             "are knocked out against every check: every concrete function, method, closure and arrow function "
+             "of them throws Error('nanolize knockout') unless top-level loading of a marked project or test "
+             "PHP file is running. A check that reports its cases is a valid test where a case that passed "
+             "fails then; one whose cases are gone lost its bootstrap or file load, which is no evidence. "
+             "Shared PHP files are not assessed.")
+PHP_BY_LEAF = ("In a selection with Python source, the PHP files that a selected leaf of PHP source "
+               "owns alone (a leaf less than a tenth of whose own source is Python) are knocked out "
+               "against every check, throwing Error('nanolize knockout') in concrete functions, methods, "
+               "closures and arrow functions unless marked top-level loading is running.")
 # What the issue of a check that survived says more where the knockout replaced functions of a file the
 # leaf shares (the pair's ``replaced``): the check is not shown to be weak where it reaches the leaf another way.
 SHARED_SURVIVAL = (" In the files this leaf shares with other capabilities the knockout replaces only the functions "
@@ -1004,13 +1015,32 @@ def es_knocked(plan, leaf=None):
     return bool(ecosystems.get(ecosystems.NODE).knockouts and (not python_plan(plan) or es_leaves(plan)))
 
 
+def php_leaves(plan):
+    """The selected leaves whose PHP files the knockouts of ``plan`` rewrite, where the table of
+    ecosystems lets a knockout replace their functions: every leaf in a selection without Python
+    source, and PHP leaves in a selection with Python source."""
+    if not ecosystems.get(ecosystems.PHP).knockouts:
+        return frozenset()
+    if not python_plan(plan):
+        return frozenset(selected_leaves(plan))
+    return frozenset(leaf for leaf, language in foreign_leaves(plan).items() if language == languages.PHP)
+
+
+def php_knocked(plan, leaf=None):
+    """Whether the knockouts of ``plan`` rewrite PHP files: those of ``leaf``, or any leaf at all."""
+    if leaf is not None:
+        return leaf in php_leaves(plan)
+    return bool(ecosystems.get(ecosystems.PHP).knockouts and (not python_plan(plan) or php_leaves(plan)))
+
+
 def _no_source(plan, leaf):
     """Why a leaf with no file to knock out is not assessable: NO_EXCLUSIVE for a leaf of ES modules
-    without a Python file in a plan whose knockouts rewrite ES modules (its files are all shared),
-    else the reason every such leaf had."""
+    or PHP files without a Python file in a plan whose knockouts rewrite them (its files are all
+    shared), else the reason every such leaf had."""
     files = next((node.get("files") or () for node in plan["capabilities"] if node["id"] == leaf), ())
-    return NO_EXCLUSIVE if es_knocked(plan, leaf) and es_knockout.among(files) and not ecosystems.has_python(files) \
-        else "no_exclusive_python_source"
+    return NO_EXCLUSIVE if (es_knocked(plan, leaf) and es_knockout.among(files)
+                            or php_knocked(plan, leaf) and php_knockout.among(files)) \
+        and not ecosystems.has_python(files) else "no_exclusive_python_source"
 
 
 def exclusive_sources(plan, ecosystem=ecosystems.PYTHON):
@@ -1242,11 +1272,12 @@ class _Knocked(list):
 
 
 def named_tests(plan):
-    """The test files of JavaScript and TypeScript that the retained checks of ``plan`` name, sorted: by a
-    test node, a word of a command or an input, or a directory above the file (scope_check._runner_files:
-    one rule for what a check names). A check that names none adds none."""
+    """The test files of JavaScript, TypeScript and PHP that the retained checks of ``plan`` name,
+    sorted: by a test node, a word of a command or an input, or a directory above the file
+    (scope_check._runner_files: one rule for what a check names). A check that names none adds none."""
     from . import scope_check
-    return sorted(name for name in scope_check._runner_files(plan, (), None)[1] if es_knockout.is_source(name))
+    return sorted(name for name in scope_check._runner_files(plan, (), None)[1]
+                  if es_knockout.is_source(name) or php_knockout.is_source(name))
 
 
 def compiled_sources(plan, root):
@@ -1318,7 +1349,7 @@ def compiled_language(argv):
         return None
 
 
-def knockout_sources(plan, root, node=False, compiled=False):
+def knockout_sources(plan, root, node=False, compiled=False, php=None):
     """leaf -> the files a knockout of it rewrites (_Knocked), for every selected leaf: the Python
     files it alone owns (exclusive_sources) and, for a graph-contract manifest, the files it shares
     in which the contract assigns functions to it (contract_functions), with those functions.
@@ -1342,6 +1373,10 @@ def knockout_sources(plan, root, node=False, compiled=False):
     (named_tests), which its knockout marks and does not knock out (``beside``).
     What slows a leaf and what designs its tests ask without it, and get the Python files alone.
 
+    ``php``: whether to include exclusive PHP source files of selected PHP leaves (defaults to ``node``
+    when omitted, so callers passing ``node=True`` include both ES and PHP knockouts, while callers such
+    as PHP benchmarks can pass ``php=True`` directly).
+
     ``compiled``: with the files of a compiled leaf that its language's toolkit knocks out
     (compiled_sources), named in the list's ``compiled``: what a validity step knocks out against the
     checks that toolkit builds, and against no other (_knockouts_here). A leaf with such a file can be
@@ -1353,22 +1388,31 @@ def knockout_sources(plan, root, node=False, compiled=False):
     knocked = es_leaves(plan) if node else frozenset()
     modules = {leaf: files for leaf, files in exclusive_sources(plan, ecosystems.NODE).items() if leaf in knocked} \
         if knocked else {}
+    php_on = php_leaves(plan) if (node if php is None else php) else frozenset()
+    php_mods = {leaf: files for leaf, files in exclusive_sources(plan, ecosystems.PHP).items() if leaf in php_on} \
+        if php_on else {}
     exports = contract_exports(plan) if node else {}
     for leaf, files in exports.items():  # with the files the leaf shares in which exports are its own
         modules[leaf] = sorted({*modules.get(leaf, ()), *files})
     others = sorted(name for name in plan.get("inventory") or () if es_knockout.is_source(name)) if any(modules.values()) else []
-    named = named_tests(plan) if any(modules.values()) else []
+    php_others = sorted(name for name in plan.get("inventory") or () if php_knockout.is_source(name)) if any(php_mods.values()) else []
+    named = named_tests(plan) if (any(modules.values()) or any(php_mods.values())) else []
+    named_es = [name for name in named if es_knockout.is_source(name)]
+    named_php = [name for name in named if php_knockout.is_source(name)]
     placed = plan.get(PLACES) or {}  # what the structure index says of these files, where the matrix was given it
     sources = {}
     for leaf, files in exclusive_sources(plan).items():
         files, functions = (files, partial.get(leaf, {})) if leaf in taken else ([], {})
-        sources[leaf] = _Knocked(sorted({*files, *functions, *modules.get(leaf, ()),
+        leaf_es = modules.get(leaf, ())
+        leaf_php = php_mods.get(leaf, ())
+        sources[leaf] = _Knocked(sorted({*files, *functions, *leaf_es, *leaf_php,
                                          *(served[leaf]["files"] if leaf in served else ())}))
         sources[leaf].compiled = served.get(leaf)
         sources[leaf].only = functions or None
-        sources[leaf].placed = {name: placed[name] for name in modules.get(leaf, ()) if name in placed} or None
+        sources[leaf].placed = {name: placed[name] for name in (*leaf_es, *leaf_php) if name in placed} or None
         sources[leaf].exports = exports.get(leaf) or None
-        if modules.get(leaf):
+        beside = []
+        if leaf_es:
             # With the test files the retained checks name: what a test file's top level runs of the leaf
             # while the file is collected runs as written, as for a module of the project, and what its cases
             # run throws. Before, a file that builds a table of its cases with a function of the leaf did not
@@ -1376,13 +1420,17 @@ def knockout_sources(plan, root, node=False, compiled=False):
             # blocks run while the file loads and are covered; vitest runs them after the file has loaded, so a
             # table built inside one still ends the file there. A helper the test file imports is covered
             # where a check names it too, and a check that names no test file marks none.)
-            sources[leaf].beside = [name for name in others if name not in modules[leaf]] + named
+            beside.extend([name for name in others if name not in leaf_es] + named_es)
+        if leaf_php:
+            beside.extend([name for name in php_others if name not in leaf_php] + named_php)
+        if leaf_es or leaf_php:
+            sources[leaf].beside = beside
     return sources
 
 
 def structure_places(plan, state_roots):
     """{file: where the structure index places its functions and methods, [(line, column, name)]} for
-    the JavaScript and TypeScript files that the selected leaves of ``plan`` alone own, from the index
+    the JavaScript, TypeScript and PHP files that the selected leaves of ``plan`` alone own, from the index
     the plan is bound to (its ``understanding`` block: job_structure.bound), looked for in the stores
     of ``state_roots``. {} for a plan without a binding or without such a file, and where no store holds
     an index of the bound source that can be read.
@@ -1396,19 +1444,29 @@ def structure_places(plan, state_roots):
     from . import codegraph_tool, job_structure
     block = job_structure.bound(plan)
     knocked = es_leaves(plan) if block is not None else frozenset()
+    php_on = php_leaves(plan) if block is not None else frozenset()
     files = sorted({*(name for leaf, names in exclusive_sources(plan, ecosystems.NODE).items() if leaf in knocked for name in names),
-                    *(name for names in contract_exports(plan).values() for name in names)}) if knocked else []
+                    *(name for names in contract_exports(plan).values() for name in names),
+                    *(name for leaf, names in exclusive_sources(plan, ecosystems.PHP).items() if leaf in php_on for name in names)}) \
+        if (knocked or php_on) else []
     source = block.get("source") if block is not None else None
     if not files or not isinstance(source, dict) or not isinstance(source.get("files"), dict):
         return {}
     inventory = plan.get("inventory") or {}
     same = [name for name in files if isinstance(inventory.get(name), dict)
             and inventory[name].get("sha256") == source["files"].get(name)]
+    es_same = [name for name in same if es_knockout.is_source(name)]
+    php_same = [name for name in same if php_knockout.is_source(name)]
     for state_root in state_roots or ():
         try:
             entry = codegraph_tool.stored_index(state_root, source)
             if entry is not None:
-                return es_knockout.index_places(entry["db_path"], same)
+                found = {}
+                if es_same:
+                    found.update(es_knockout.index_places(entry["db_path"], es_same))
+                if php_same:
+                    found.update(php_knockout.index_places(entry["db_path"], php_same))
+                return found
         except (OSError, sqlite3.Error, ValueError, KeyError, TypeError):
             continue  # a store or an index that cannot be read is none
     return {}
@@ -1541,7 +1599,11 @@ def assess(root, plan, checks, observed, snapshot, policy, *, _deadline=None, pr
     knocked = es_leaves(plan)
     es_modules_knocked = bool(knocked) and bool(any(files for leaf, files in exclusive_sources(plan, ecosystems.NODE).items()
                                                     if leaf in knocked) or contract_exports(plan))
+    php_on = php_leaves(plan)
+    php_files_knocked = bool(php_on) and bool(any(files for leaf, files in exclusive_sources(plan, ecosystems.PHP).items()
+                                                  if leaf in php_on))
     by_leaf = es_modules_knocked and python_plan(plan)  # beside Python leaves: the record says both
+    php_by_leaf = php_files_knocked and (python_plan(plan) or es_modules_knocked)
     unbuilt = any(pair.get("withheld") or pair.get("withheld_inconclusive") for row in matrix.values() for pair in row.values())
     # The compiled languages of which a leaf was knocked out against a check its toolkit builds.
     served = compiled_sources(plan, root)
@@ -1563,16 +1625,16 @@ def assess(root, plan, checks, observed, snapshot, policy, *, _deadline=None, pr
                               if leaf in served and served[leaf]["files"]
                               and compiled_language(executable[check["name"]].get("argv")) == served[leaf]["language"]})
     # What the knockouts of this plan were, in the record's first sentence: of compiled code alone where the
-    # selection holds no Python source, no ES module was knocked out and a compiled leaf was (K1 of the whole
-    # job on a C project: the first sentence spoke of Python files there). Every other record starts as it did.
-    compiled_first = bool(through_toolkit) and not es_modules_knocked and not python_plan(plan)
+    # selection holds no Python source, no ES module or PHP file was knocked out and a compiled leaf was.
+    compiled_first = bool(through_toolkit) and not es_modules_knocked and not php_files_knocked and not python_plan(plan)
     units = [COMPILED_UNITS[language] for language in through_toolkit]
     return {"policy": policy, "checks": info, "matrix": matrix, "assignment": assignment,
             "issues": issues + dependencies,
             # What was knocked out in this plan: Python's sentence for a plan with Python source and for one
-            # in which no leaf owns an ES module, as it always read; else the sentence of the ES modules.
+            # in which no leaf owns an ES module or PHP file, as it always read; else that language's sentence.
             "limitations": [" ".join([COMPILED_FIRST, *units, COMPILED_REST]) if compiled_first else
                             (ES_BY_CONTRACT if contract_exports(plan) else ES_MODULES) if es_modules_knocked and not by_leaf else
+                            PHP_FILES if php_files_knocked and not php_by_leaf else
                             BY_CONTRACT if by_contract else
                             "Knockouts replace function bodies of Python files owned by one selected leaf; "
                             "shared files and other languages are not assessed.",
@@ -1590,6 +1652,8 @@ def assess(root, plan, checks, observed, snapshot, policy, *, _deadline=None, pr
                                                          for pair in row.values()) else []),
                             # Only where a leaf of ES modules was knocked out beside Python leaves.
                             *([ES_BY_LEAF_BY_CONTRACT if contract_exports(plan) else ES_BY_LEAF] if by_leaf else []),
+                            # Only where a PHP leaf was knocked out beside Python or ES leaves.
+                            *([PHP_BY_LEAF] if php_by_leaf else []),
                             # And only where a compiled leaf was knocked out through its toolkit, beside the others.
                             *([" ".join([COMPILED, *units])] if through_toolkit and not compiled_first else [])]}
 
@@ -2450,10 +2514,10 @@ def _tree_runs(root, commit, snapshot, tree, knocked, names, checks, results, in
     if deadline <= time.monotonic():
         return every("not_assessed", EXHAUSTED)  # before exporting: queued leaves stop at once
     kept, replaced, unreplaced, startup = [], [], [], None
-    # Where the functions of the leaf's ES modules are taken from: the structure index, the reader, or one
-    # for some files and the other for the rest. None for a knockout of Python files alone.
+    # Where the functions of the leaf's ES modules or PHP files are taken from: the structure index, the reader,
+    # or one for some files and the other for the rest. None for a knockout of Python files alone.
     # Known once the files are rewritten (``mixed``: the files of the index in which the reader placed more).
-    modules, mixed = [name for name in knocked if es_knockout.is_source(name)], []
+    modules, mixed = [name for name in knocked if es_knockout.is_source(name) or php_knockout.is_source(name)], []
     indexed = getattr(knocked, "placed", None) or {}
 
     def taken():
@@ -2482,12 +2546,18 @@ def _tree_runs(root, commit, snapshot, tree, knocked, names, checks, results, in
             if id(node) in chosen[name] and id(node) not in (knockout.kept or ())))
         for name, module in modules.items():
             (tree / name).write_text(written(knockout.knock(module, chosen[name])), encoding="utf-8")
-        # The leaf's ES modules: every function of them throws unless a module of the project is being loaded,
-        # either way, and the project's other ES modules are marked as such (es_knockout).
-        bodies = knockout.bodies + es_knockout.knock_out(
-            tree, [name for name in knocked if name not in modules and es_knockout.is_source(name)],
-            getattr(knocked, "beside", None) or (),
-            getattr(knocked, "placed", None), unreplaced, getattr(knocked, "exports", None), replaced, mixed)
+        # The leaf's ES modules and PHP files: every concrete function/method throws unless marked top-level
+        # loading is running (es_knockout, php_knockout).
+        beside_all = getattr(knocked, "beside", None) or ()
+        bodies = (knockout.bodies
+                  + es_knockout.knock_out(
+                      tree, [name for name in knocked if name not in modules and es_knockout.is_source(name)],
+                      [name for name in beside_all if es_knockout.is_source(name)],
+                      getattr(knocked, "placed", None), unreplaced, getattr(knocked, "exports", None), replaced, mixed)
+                  + php_knockout.knock_out(
+                      tree, [name for name in knocked if name not in modules and php_knockout.is_source(name)],
+                      [name for name in beside_all if php_knockout.is_source(name)],
+                      getattr(knocked, "placed", None), unreplaced, mixed, guarded=guarded))
         return "no_function_bodies" if knocked and not bodies else None  # nothing that can be knocked out
 
     try:
@@ -3224,7 +3294,8 @@ def _outcome(status, observed, previous, knocked, source=(), unbuilt=False, argv
         # Which originally passing cases this leaf broke: per-case assignment evidence.
         killed["failed_cases"] = [case for case, value in previous["case_status"].items() if value == "passed"
                                   and observed["case_status"].get(case) != "passed"][:MAX_FAILED_CASES]
-    if es_knockout.among(knocked) and isinstance(previous.get("case_status"), dict) and not observed.get("case_status"):
+    if (es_knockout.among(knocked) or php_knockout.among(knocked)) and isinstance(previous.get("case_status"), dict) \
+            and not observed.get("case_status"):
         # Said as that: the original's report held cases and this run's holds none, so no test was reached.
         killed["report"] = es_knockout.NO_CASES
     return killed
@@ -3289,8 +3360,11 @@ def _kill_kind(observed, previous, knocked, source=(), argv=None):
         return "import" if KNOCKED in runner else "framework"
     if _PYTHON_FRAME.search(text) or _PYTEST_FRAME.search(text):
         return "behavior"
-    return es_knockout.kill_kind(text, isinstance(before, dict), es_knockout.plain_program(argv)) \
-        if es_knockout.among(knocked) else "unknown"
+    if es_knockout.among(knocked):
+        return es_knockout.kill_kind(text, isinstance(before, dict), es_knockout.plain_program(argv))
+    if php_knockout.among(knocked):
+        return php_knockout.kill_kind(text, isinstance(before, dict), php_knockout.plain_program(argv))
+    return "unknown"
 
 
 def _project_import_failed(observed, source, own=()):

@@ -346,8 +346,8 @@ class WaysTests(unittest.TestCase):
         # Every reason a plan alone can give has a sentence of its own, and every class what follows it.
         self.assertEqual(set(claims._WHY), {"capability_not_selected", "kept_as_original", "no_exclusive_source",
                                             "language_without_designed_benchmark", "no_build_shell", "no_own_compile_unit",
-                                            "no_node_test_runner", "capability_groups_others", "capability_questioned",
-                                            "internal_capability", "exempted", "no_gpu_available"})
+                                            "no_node_test_runner", "no_php_test_runner", "capability_groups_others",
+                                            "capability_questioned", "internal_capability", "exempted", "no_gpu_available"})
         self.assertEqual(set(claims._THEN), set(performance.REASON_CLASSES))
         self.assertLessEqual(set(claims._WHY), set(performance.NOT_MEASURED))
 

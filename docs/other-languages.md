@@ -543,3 +543,30 @@ names Go's `PATH` and variables there as the checks do.
 - **Names are not compared.** The delivery's comparison with the original compares a Go file by its path
   alone, and the conversion reads no Go source: what a user relies on is the checks' and the knowledge
   library's to hold.
+
+## PHP
+
+A PHP project with `composer.json` and PHPUnit checks has native ecosystem support alongside Python and Node
+(`ecosystems.json`, `languages.json`).
+
+- **Inventory, verifier files and self-check.** `.php` files are classified as source or tests (`*Test.php`,
+  `tests/`), Composer and PHP QA/test-runner files (`composer.json`, `composer.lock`, `phpunit.xml`,
+  `phpunit.xml.dist`, `phpunit.dist.xml`, `phpcs.xml*`, `phpstan.neon*`) are verifier-owned, and `propose_test_environment`
+  reports Composer metadata, PHP version constraints and PHPUnit configuration under `other_ecosystems`.
+  In an authoring workspace whose selected capabilities are PHP source, `.nanolize-rewrite/selfcheck.py` runs
+  `php -l` (when `php` is on `PATH`) and checks required PHP symbols against the drafts and carried files.
+- **Designed PHPUnit tests and knockouts.** Where a retained check or `test_template` runs PHPUnit with
+  `--log-junit {junit_path}`, a job designs PHPUnit test files (`<name>Test.php`) for PHP leaves, checks them
+  before running with `.nanolize/check_php.py` (`design_static_php`), and validates them with native PHP
+  function and method knockouts (`php_knockout`: concrete functions, methods, closures and arrow functions
+  throw `\Error('nanolize knockout')` during test cases while marked top-level loading runs as written).
+- **Repair feedback, carried joins and test machinery.** PHPUnit JUnit failures are digested with PHP stack
+  frames, canonical error types and assertion diffs (`failure_digest`), kept PHP files are checked for missing
+  symbols imported from rewritten PHP code (`carried_joins`, `php_modules`), and PHP production source is
+  checked for `PHPUnit` / JUnit runner references (`test_machinery`).
+- **Performance benchmarks and slowdown.** With `--performance on`, PHP leaves with a PHPUnit runner support
+  designed `bench_<name>.timed.php` files (`php_benchmarks`, `php_bench`, `php_slowdown`), timed inside
+  PHPUnit with `\hrtime(true)` and `\getrusage()` and validated by slowing the leaf's concrete non-generator
+  PHP function and method bodies.
+- **No environment is prepared** by nanolize: `php`, Composer dependencies (`vendor/`) and PHPUnit come from
+  the machine or from a preparation recipe declared by the host.

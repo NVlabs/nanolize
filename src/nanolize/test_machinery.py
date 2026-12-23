@@ -62,6 +62,39 @@ MEANING = prompts.Table({
     "names_test_report": lambda: prompts.text("shared.candidate_defect.test_machinery_referenced.kind.names_test_report"),
 })
 _WORDS = re.compile(r"\b(?:" + "|".join(sorted(map(re.escape, RUNNERS | REPORTERS | set(MARKS)))) + r")\b")
+# PHPUnit test-runner / JUnit-report references in PHP production source (outside comments/docblocks).
+_PHP_COMMENT_OR_STRING = re.compile(
+    r"'(?:\\.|[^'\\])*'|\"(?:\\.|[^\"\\])*\"|/\*.*?\*/|//[^\n]*|#(?!\[)[^\n]*",
+    re.S,
+)
+_PHP_IMPORTS_RUNNER = re.compile(r"\buse\s+(?:function\s+|const\s+)?\\?PHPUnit\\", re.I)
+_PHP_NAMES_RUNNER = re.compile(
+    r"(?:\\{0,2}PHPUnit\\{1,2}(?:Framework|Runner|Event|TextUI|Util)\\{1,2}|\bPHPUNIT_COMPOSER_INSTALL\b)"
+)
+_PHP_NAMES_REPORT = re.compile(
+    r"(?:--log-junit\b|\\{0,2}PHPUnit\\{1,2}Logging\\{1,2}JUnit\b|\bJUnitXml\b)"
+)
+
+
+def _strip_php_comments(source):
+    """Strip PHP comments/docblocks while preserving string literals and code."""
+    return _PHP_COMMENT_OR_STRING.sub(
+        lambda match: match.group(0) if match.group(0)[:1] in ("'", '"') else " ",
+        source,
+    )
+
+
+def php_kinds(source):
+    """Kinds of test-machinery reach (KINDS) in one PHP production file's ``source``."""
+    code = _strip_php_comments(source)
+    found = set()
+    if _PHP_IMPORTS_RUNNER.search(code):
+        found.add("imports_test_runner")
+    if _PHP_NAMES_RUNNER.search(code):
+        found.add("names_test_runner")
+    if _PHP_NAMES_REPORT.search(code):
+        found.add("names_test_report")
+    return [kind for kind in KINDS if kind in found]
 
 
 def _runner(name):
@@ -120,13 +153,16 @@ def beyond(kinds, own):
 
 
 def reach(root, files):
-    """{path: kinds} for the production Python files of the tree at ``root`` that reach for the test
+    """{path: kinds} for the production Python and PHP files of the tree at ``root`` that reach for the test
     machinery; ``files`` is a snapshot's file table (repository.collect_snapshot), whose ``kind``
     says which files are production source. A file that cannot be read has no reach to report:
     the snapshot that listed it is compared elsewhere."""
     found = {}
     for name, entry in sorted(files.items()):
-        if entry.get("kind") != "source" or not name.endswith((".py", ".pyi")):
+        lower = name.lower()
+        is_py = name.endswith((".py", ".pyi"))
+        is_php = lower.endswith(".php")
+        if entry.get("kind") != "source" or not (is_py or is_php):
             continue
         path = Path(root) / name
         try:
@@ -135,7 +171,7 @@ def reach(root, files):
             source = path.read_bytes().decode("utf-8", errors="replace")
         except OSError:
             continue
-        seen = kinds(source)
+        seen = kinds(source) if is_py else php_kinds(source)
         if seen:
             found[name] = seen
     return found

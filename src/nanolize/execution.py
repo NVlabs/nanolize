@@ -8958,7 +8958,7 @@ def _own_templates(plan, policy=None):
     if not ecosystems.has_python([name for node in plan["capabilities"] if node["id"] in kept
                                   for name in node.get("files") or ()]):
         return {}  # a selection without Python source has one command, its owner's or its runner's, as it always had
-    leaves = [leaf for leaf, language in leaf_languages(plan).items() if language == languages.NODE]
+    leaves = [leaf for leaf, language in leaf_languages(plan).items() if language in (languages.NODE, languages.PHP)]
     if not leaves:
         return {}
     template = _test_template(plan, policy)
@@ -8967,9 +8967,12 @@ def _own_templates(plan, policy=None):
         return {leaf: copy.deepcopy(template) for leaf in leaves if not asked(files.get(leaf, ()), designed_for(template))}
     retained = {check["name"] for check in plan["checks"]["retained"]}
     lent = plan["manifest"].get("dependency_directories") or ()
-    found = next((made for check in plan["manifest"]["checks"]
-                  if check["name"] in retained and (made := designed_template(check, lent)) is not None), None)
-    return {leaf: copy.deepcopy(found) for leaf in leaves} if found is not None else {}
+    by_lang = {}
+    for check in plan["manifest"]["checks"]:
+        if check["name"] in retained and (made := designed_template(check, lent)) is not None:
+            by_lang.setdefault(designed_for(made), made)
+    return {leaf: copy.deepcopy(by_lang[language]) for leaf, language in leaf_languages(plan).items()
+            if language in (languages.NODE, languages.PHP) and language in by_lang}
 
 
 def _apart(plan, policy=None, tree=None):

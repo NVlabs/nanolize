@@ -125,8 +125,8 @@ def designer(kind, graph, own, runner=None):
     shared entries, with a graph contract or without, for one choice of its own conditions ({name: bool})."""
     told = dict(own)
     told["performance"] = performance.normalize(True) if own["performance"] else None
-    # As a design gives it: a compiled leaf's own language, and Node's for a leaf of ES modules.
-    told["benchmarks"] = (kind if kind in compiled() else languages.NODE) if own["benchmarks"] else None
+    # As a design gives it: a compiled leaf's own language, PHP's for a PHP leaf, and Node's for a leaf of ES modules.
+    told["benchmarks"] = (kind if kind in compiled() else languages.PHP if kind == ecosystems.PHP else languages.NODE) if own["benchmarks"] else None
     return held(lambda: leaf_test_design._designer_prompt(60, graph, kind=kind, runner=runner, **told))
 
 
@@ -161,9 +161,9 @@ def reviewer(kind, graph, own, runner=None, language=None, apart=None):
     its own that the file's leaf is asked with: the file carries that ecosystem and a check made of that
     runner's command, as the design's entry of such a file does, and the review is given the list for
     the files of such a command under that ecosystem (``listings``)."""
-    # The language a file names: its compiled language, or Node's for a benchmark file of ES modules. A
-    # performance file that names one is a benchmark file, with what its trial found; any other counts.
-    spoken = language or (languages.NODE if own.get("benchmarks") else None)
+    # The language a file names: its compiled language, or PHP's/Node's for a benchmark file of PHP or ES modules.
+    bench_lang = languages.PHP if (apart[0] if apart else kind) == ecosystems.PHP else languages.NODE
+    spoken = language or (bench_lang if own.get("benchmarks") else None)
     measured = ({"performance": "time", "trial": {"cases": [{"function": "bench_work", "measures": "How long it takes.",
                                                                "criterion": True}]}} if spoken else
                 {"performance": "count", "functions": [{"name": "test_count", "measures": "How often it writes."}]})
@@ -183,7 +183,7 @@ def reviewer(kind, graph, own, runner=None, language=None, apart=None):
     return started(lambda directory: leaf_test_design._review(
         directory, {LEAF: {"label": "A leaf"}}, [file], directory / "review", {"run_timeout": 60.0}, math.inf, 1,
         listing, None, notes, kind=kind, runner=runner,
-        **({"listings": {apart[0]: {leaf_test_design.EXTERNAL_NAMES_FILE: "src/a.ts:name\n"}}} if apart and graph else {})))
+        **({"listings": {apart[0]: {leaf_test_design.EXTERNAL_NAMES_FILE: "src/a.ts:name\n"}}} if apart and graph and apart[0] == ecosystems.NODE else {})))
 
 
 def exclusions(kind, graph, runner=None):
@@ -218,10 +218,13 @@ def of_one_command():
                    # designer is a Node design's), and else a Python one where a performance file is among its files.
                    {"designer": lambda own, kind=kind: (
                         held_for() if kind == ecosystems.PYTHON and own["performance"] else
-                        held_for(languages.NODE) if kind != ecosystems.PYTHON and own["performance"] and own["benchmarks"]
+                        held_for(languages.PHP if kind == ecosystems.PHP else languages.NODE)
+                        if kind != ecosystems.PYTHON and own["performance"] and own["benchmarks"]
                         else set()),
-                    "reviewer": lambda own: (held_for(languages.NODE) if own["performance"] and own["benchmarks"]
-                                             else held_for() if own["performance"] else set())})
+                    "reviewer": lambda own, kind=kind: (
+                        held_for(languages.PHP if kind == ecosystems.PHP else languages.NODE)
+                        if own["performance"] and own["benchmarks"]
+                        else held_for() if own["performance"] else set())})
 
 
 def of_compiled_leaves():
@@ -262,9 +265,13 @@ def of_own_commands():
                    # The benchmark file at stake is one of ES modules: for a session that is asked for them, and
                    # for a review that holds one. A review whose performance file names no such language reads
                    # what holds for a Python one, as every review does.
-                   {"designer": lambda own: held_for(languages.NODE) if own["performance"] and own["benchmarks"] else set(),
-                    "reviewer": lambda own: (held_for(languages.NODE) if own["performance"] and own["benchmarks"]
-                                             else held_for() if own["performance"] else set())})
+                   {"designer": lambda own, kind=kind: (
+                        held_for(languages.PHP if kind == ecosystems.PHP else languages.NODE)
+                        if own["performance"] and own["benchmarks"] else set()),
+                    "reviewer": lambda own, kind=kind: (
+                        held_for(languages.PHP if kind == ecosystems.PHP else languages.NODE)
+                        if own["performance"] and own["benchmarks"]
+                        else held_for() if own["performance"] else set())})
 
 
 def one_sided(pairs=of_one_command, paired=None):
@@ -403,7 +410,7 @@ class SharedEntries(unittest.TestCase):
                 self.assertEqual(leaf_test_design._exclusion_reviewer_prompt(graph, kind=kind),
                                  leaf_test_design._exclusion_reviewer_prompt(graph, kind=kind, runner=default))
         # And every runner whose files a design writes has its words: none reads another runner's.
-        self.assertEqual({runner for _, runner in designs() if runner}, {"vitest", "jest"})
+        self.assertEqual({runner for _, runner in designs() if runner}, {"vitest", "jest", "phpunit"})
         with self.assertRaises(KeyError):
             leaf_test_design._reviewer_prompt(kind=ecosystems.NODE, runner="mocha")
 
@@ -467,7 +474,8 @@ class SharedEntries(unittest.TestCase):
         # benchmark files, which is the compiled language of a leaf that has one.
         self.assertEqual(returned("command"),
                          ["compiled[leaf]['test'] if leaf in compiled else own[leaf] if leaf in own else template"])
-        self.assertEqual(returned("timed_in"), ["spoken(leaf) or (languages.NODE if leaf in es_timed else None)"])
+        self.assertEqual(returned("timed_in"),
+                         ["spoken(leaf) or (languages.NODE if leaf in es_timed else languages.PHP if leaf in php_timed else None)"])
         runner = "form['runner'] if form else None"  # the runner of the one command's form, None for pytest files
         self.assertTrue(reviews and left_out)
         # A review is given the list of the contract's names and the one command's two (Python's where the design
@@ -484,7 +492,7 @@ class SharedEntries(unittest.TestCase):
         self.assertEqual(assigned("own_listing"), ["{EXTERNAL_NAMES_FILE: ''.join((name + '\\n' for name in own_exports))} "
                                                    "if own_exports is not None else None"])
         (own_exports,) = assigned("own_exports")
-        self.assertTrue(own_exports.endswith(" if graph and own else None"), own_exports)
+        self.assertTrue(own_exports.endswith(" if graph and own_node else None"), own_exports)
         # Both are read from the one command for a test file, once.
         for name, source in (("written", "designed_for(template) if template is not None else None"),
                              ("form", "form_of(template) if template is not None else None")):
@@ -503,7 +511,7 @@ class SharedEntries(unittest.TestCase):
                 self.assertEqual(ast.unparse(above.test), "exports is not None")
         exports = assigned("exports")
         self.assertEqual(len(exports), 1)
-        self.assertTrue(exports[0].endswith(" if graph and written not in (None, ecosystems.PYTHON) else None"), exports[0])
+        self.assertTrue(exports[0].endswith(" if graph and written == ecosystems.NODE else None"), exports[0])
         # And each review hands its builder those three as it got them. The review of a design's files does so
         # for the files of the one command; a file of a compiled language names that language, and a file of a
         # leaf with a command of its own carries that command's ecosystem (``apart``) and, in its check, the
@@ -567,14 +575,15 @@ class SharedEntries(unittest.TestCase):
         self.assertEqual(set(inspect.signature(leaf_test_design._reviewer_prompt).parameters),
                          {*COMMON, LANGUAGE, *REVIEWER_OWN})
         self.assertEqual(set(inspect.signature(leaf_test_design._exclusion_reviewer_prompt).parameters), set(COMMON))
-        self.assertEqual(set(kinds()), {ecosystems.PYTHON, ecosystems.NODE})
-        self.assertEqual(designs(), [(ecosystems.PYTHON, None), (ecosystems.NODE, "vitest"), (ecosystems.NODE, "jest")])
+        self.assertEqual(set(kinds()), {ecosystems.PYTHON, ecosystems.NODE, ecosystems.PHP})
+        self.assertEqual(designs(), [(ecosystems.PYTHON, None), (ecosystems.NODE, "vitest"), (ecosystems.NODE, "jest"),
+                                     (ecosystems.PHP, "phpunit")])
         self.assertEqual(compiled(), [languages.CPP, languages.RUST, languages.GO])
         self.assertEqual((len(list(choices(DESIGNER_OWN))), len(list(choices(REVIEWER_OWN, REVIEWER_NEEDS)))), (96, 40))
         # The lock looks at every design of a one command, at a leaf of every compiled language beside each, and
         # at a leaf with a command of its own of each designed runner that is not pytest.
         self.assertEqual((len(list(of_one_command())), len(list(of_compiled_leaves())), len(list(of_own_commands()))),
-                         (6, 18, 4))
+                         (8, 24, 6))
 
 
 class TheLockItself(unittest.TestCase):
@@ -625,7 +634,7 @@ class TheLockItself(unittest.TestCase):
 
     def test_an_entry_one_side_drops_is_found(self):
         found, _ = self.differences(designer=self.read)
-        self.assertEqual(len(found), 6)  # each design (pytest, vitest and Jest files), with a contract and without
+        self.assertEqual(len(found), 8)  # each design (pytest, vitest, Jest and PHPUnit files), with a contract and without
         self.assertIn("python without a contract: only the designer reads " + self.ENTRY, found)
         found, _ = self.differences(reviewer=self.read)
         self.assertIn("node (vitest) with a contract: only the reviewer reads " + self.ENTRY, found)
@@ -660,7 +669,7 @@ class TheLockItself(unittest.TestCase):
         def reviewing(arguments):
             return prompts.text(self.ENTRY) if arguments.get("language") else None
         found, _ = self.differences(designer=designing, pairs=of_compiled_leaves)
-        self.assertEqual(len(found), 18)  # a leaf of each language beside each design, with a contract and without
+        self.assertEqual(len(found), 24)  # a leaf of each language beside each design, with a contract and without
         self.assertIn("cpp beside node (jest) with a contract: only the designer reads " + self.ENTRY, found)
         found, shared = self.differences(designing, reviewing, pairs=of_compiled_leaves)
         self.assertEqual(found, [])

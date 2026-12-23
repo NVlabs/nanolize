@@ -111,7 +111,9 @@ class TestRunnerParagraphTests(unittest.TestCase):
                "an environment variable by which a runner marks a running test or is steered":
                    {"PYTEST_CURRENT_TEST", "PYTEST_ADDOPTS", "PYTEST_PLUGINS"}}
     # The judge's reading as the samples above were held against it: the source of the functions that make it.
-    READING = "5af622c0a3b29f4a"
+    # (Updated when test_machinery.reach added PHP production files beside Python; PHP authors are told in
+    # author.verifier_files.php.)
+    READING = "72e8d4fb3a89d349"
 
     def test_the_paragraph_stands_beside_the_paragraph_on_shadowing_under_either_manifest(self):
         instructions = rewrite.contract_wording()["instructions"]
@@ -1932,10 +1934,11 @@ class BareCodeTests(unittest.TestCase):
         # first telling, so it carries no gap), and says it where it says why.
         rows = {tuple(row["ecosystems"]): row for row in prompts.reason_codes()
                 if row["code"] == "test_machinery_referenced"}
-        self.assertEqual(sorted(rows), [("node", "go"), ("python",)])
+        self.assertEqual(sorted(rows), [("node", "go"), ("php",), ("python",)])
         self.assertIn("A job whose contract was sealed before contracts had this paragraph keeps its contract when it "
                       "is resumed", rows[("node", "go")]["gap"])
         self.assertNotIn("gap", rows[("python",)])
+        self.assertNotIn("gap", rows[("php",)])
         self.assertIn("a contract that was sealed before contracts had the second is kept when its job is resumed, and "
                       "its authors are held to that rule without having read it", rows[("python",)]["why"])
         # A defect of such files alone has no kinds, and is not said to have them; where the rule stands is said

@@ -18,7 +18,7 @@ from nanolize import ecosystems, execution, repository, runtime_guard, verificat
 
 class TableTests(unittest.TestCase):
     def test_every_ecosystem_has_every_field(self):
-        self.assertEqual(ecosystems.names(), ("python", "node", "go", "swift"))
+        self.assertEqual(ecosystems.names(), ("python", "node", "go", "swift", "php"))
         for name in ecosystems.names():
             entry = ecosystems.get(name)
             self.assertEqual(entry.name, name)
