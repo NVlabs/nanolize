@@ -1,0 +1,3489 @@
+{
+ "action_table": {
+  "BASE_LAMP_SunAction": [
+   4,
+   356,
+   13476.07
+  ],
+  "CAM_S1Action.001": [
+   6,
+   12,
+   430.2226
+  ],
+  "CAM_S2Action.001": [
+   6,
+   12,
+   856.9371
+  ],
+  "CAM_S3Action.001": [
+   6,
+   12,
+   429.842
+  ],
+  "CAM_S4Action.002": [
+   6,
+   12,
+   526.0562
+  ],
+  "CORONA_M13.AxisAction": [
+   9,
+   39,
+   1924178000.0
+  ],
+  "CORONA_M13.LightAction": [
+   2,
+   4,
+   78.0
+  ],
+  "CORONA_M13.Occultation": [
+   6,
+   234,
+   12471.49
+  ],
+  "CORONA_M88.AxisAction": [
+   9,
+   32,
+   1515224000.0
+  ],
+  "CORONA_M88.LightAction": [
+   2,
+   4,
+   78.0
+  ],
+  "CORONA_M88.Occultation": [
+   6,
+   234,
+   4293.49
+  ],
+  "EARTH_E23.AirAction": [
+   6,
+   20,
+   1163.66
+  ],
+  "EARTH_E23.Cloud veilAction": [
+   3,
+   9,
+   166.4963
+  ],
+  "EARTH_E23.EarthAction": [
+   9,
+   32,
+   158363000.0
+  ],
+  "EARTH_E23.GeographyAction": [
+   3,
+   9,
+   166.4963
+  ],
+  "EARTH_E23.SurfaceAction": [
+   6,
+   20,
+   1163.66
+  ],
+  "EARTH_E23.WeatherAction": [
+   6,
+   20,
+   1163.509
+  ],
+  "EARTH_E24.AirAction": [
+   6,
+   20,
+   1801.88
+  ],
+  "EARTH_E24.Cloud veilAction": [
+   3,
+   9,
+   643.7442
+  ],
+  "EARTH_E24.EarthAction": [
+   9,
+   32,
+   1355310000.0
+  ],
+  "EARTH_E24.GeographyAction": [
+   3,
+   9,
+   643.7442
+  ],
+  "EARTH_E24.SurfaceAction": [
+   6,
+   20,
+   1801.88
+  ],
+  "EARTH_E24.WeatherAction": [
+   6,
+   20,
+   1801.759
+  ],
+  "EARTH_E8.AirAction": [
+   6,
+   24,
+   1590.789
+  ],
+  "EARTH_E8.Cloud veilAction": [
+   3,
+   9,
+   481.5012
+  ],
+  "EARTH_E8.EarthAction": [
+   9,
+   39,
+   547968700.0
+  ],
+  "EARTH_E8.GeographyAction": [
+   3,
+   9,
+   481.5012
+  ],
+  "EARTH_E8.SurfaceAction": [
+   6,
+   24,
+   1590.789
+  ],
+  "EARTH_E8.WeatherAction": [
+   6,
+   24,
+   1590.706
+  ],
+  "EARTH_EMIT_E23_AtmosphereAction": [
+   6,
+   18,
+   332.9926
+  ],
+  "EARTH_EMIT_E24_AtmosphereAction": [
+   6,
+   18,
+   1287.488
+  ],
+  "EARTH_EMIT_E8_AtmosphereAction": [
+   6,
+   18,
+   963.0024
+  ],
+  "ECHO_Housing.Deep lip.E23Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Deep lip.M45Action": [
+   2,
+   4,
+   74.0
+  ],
+  "ECHO_Housing.Deep lip.M88Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Deep lipAction": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Enamel roll.E23Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Enamel roll.M45Action": [
+   2,
+   4,
+   74.0
+  ],
+  "ECHO_Housing.Enamel roll.M88Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Enamel rollAction": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Retaining spring.E23Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Retaining spring.M45Action": [
+   2,
+   4,
+   74.0
+  ],
+  "ECHO_Housing.Retaining spring.M88Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Retaining springAction": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Rolled tongue.E23Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Rolled tongue.M45Action": [
+   2,
+   4,
+   74.0
+  ],
+  "ECHO_Housing.Rolled tongue.M88Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Rolled tongueAction": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Screened slit.E23Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Screened slit.M45Action": [
+   2,
+   4,
+   74.0
+  ],
+  "ECHO_Housing.Screened slit.M88Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Screened slitAction": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Short lip.E23Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Short lip.M45Action": [
+   2,
+   4,
+   74.0
+  ],
+  "ECHO_Housing.Short lip.M88Action": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Housing.Short lipAction": [
+   2,
+   4,
+   78.0
+  ],
+  "ECHO_Roll.Screw": [
+   1,
+   7,
+   759.1169
+  ],
+  "ECHO_Roll.Slit": [
+   2,
+   12,
+   968.2221
+  ],
+  "HATCH_Ventilation at the keeper": [
+   2,
+   28,
+   3103.87
+  ],
+  "LEAF_Air between leaves": [
+   1,
+   23,
+   2202.352
+  ],
+  "LEAF_Air through cabin": [
+   5,
+   115,
+   10475.24
+  ],
+  "LIFE_Caught fibres.DarkAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Caught fibres.HomeAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Caught fibres.OutAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_End.DarkAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_End.HomeAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_End.OutAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Lock stitches.DarkAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Lock stitches.HomeAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Lock stitches.OutAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Selvedge wear.DarkAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Selvedge wear.HomeAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Selvedge wear.OutAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Tape.DarkAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Tape.HomeAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "LIFE_Tape.OutAction": [
+   1,
+   2,
+   591.9998
+  ],
+  "MO1_Liner.S1Action": [
+   6,
+   308,
+   32948.31
+  ],
+  "MO1_Liner.S2Action": [
+   6,
+   308,
+   32950.09
+  ],
+  "MO1_Liner.S3Action": [
+   6,
+   308,
+   32949.34
+  ],
+  "MO1_Liner.S4Action": [
+   6,
+   308,
+   32943.34
+  ],
+  "MO1_Spill.S1Action": [
+   6,
+   308,
+   32954.5
+  ],
+  "MO1_Spill.S2Action": [
+   6,
+   308,
+   32952.55
+  ],
+  "MO1_Spill.S3Action": [
+   6,
+   308,
+   32952.89
+  ],
+  "MO1_Spill.S4Action": [
+   6,
+   308,
+   32949.39
+  ],
+  "MOON_M13.MoonAction": [
+   9,
+   39,
+   84378480.0
+  ],
+  "MOON_M13.ReliefAction": [
+   2,
+   4,
+   78.0
+  ],
+  "MOON_M45.Highlands and seasAction": [
+   3,
+   159,
+   3150.253
+  ],
+  "MOON_M45.MoonAction": [
+   9,
+   382,
+   370309300.0
+  ],
+  "MOON_M45.ReliefAction": [
+   2,
+   4,
+   76.0
+  ],
+  "MOON_M88.MoonAction": [
+   9,
+   32,
+   98042340.0
+  ],
+  "MOON_M88.ReliefAction": [
+   2,
+   4,
+   78.0
+  ],
+  "MOON_M98.Highlands and seasAction": [
+   3,
+   159,
+   8500.949
+  ],
+  "MOON_M98.MoonAction": [
+   9,
+   389,
+   209740900.0
+  ],
+  "MOON_M98.ReliefAction": [
+   2,
+   4,
+   76.0
+  ],
+  "RIM_Cabin draft": [
+   2,
+   32,
+   3039.63
+  ],
+  "S4_LAMP_Liner returnAction": [
+   1,
+   3,
+   122.905
+  ]
+ },
+ "animation": {
+  "actions": 96,
+  "curves": 354,
+  "digest": "3469f6026131955b",
+  "keys": 5340
+ },
+ "blender": "4.5.17 LTS",
+ "cameras": {
+  "CAM_S1": {
+   "angle": 0.884748,
+   "angle_x": 0.884748,
+   "angle_y": 0.611758,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 0.004,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 8,
+    "aperture_fstop": 30.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 0.304,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 38.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S1",
+   "name_full": "CAM_S1",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 603,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S2": {
+   "angle": 0.884748,
+   "angle_x": 0.884748,
+   "angle_y": 0.611758,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 0.004,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 8,
+    "aperture_fstop": 32.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 12.0,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 38.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S2",
+   "name_full": "CAM_S2",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 604,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S3": {
+   "angle": 0.884748,
+   "angle_x": 0.884748,
+   "angle_y": 0.611758,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 0.004,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 8,
+    "aperture_fstop": 29.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 16.0,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 38.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S3",
+   "name_full": "CAM_S3",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 605,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S4": {
+   "angle": 0.884748,
+   "angle_x": 0.884748,
+   "angle_y": 0.611758,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 0.004,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 8,
+    "aperture_fstop": 76.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 0.162286,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 38.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S4",
+   "name_full": "CAM_S4",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 606,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  }
+ },
+ "evaluated": {
+  "1": {
+   "camera": [
+    [
+     0.990391,
+     -0.0046247,
+     0.138221,
+     0.073
+    ],
+    [
+     0.138298,
+     0.0331188,
+     -0.989837,
+     -0.222
+    ],
+    [
+     7.72296e-10,
+     0.999441,
+     0.0334402,
+     -0.057
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 0.162286,
+   "fstop": 76.0,
+   "instances": 409,
+   "lens": 38.0,
+   "objects": 374,
+   "per_object": "65032306e3b06587",
+   "polygons_with_instances": 1017994,
+   "sum_xyz": [
+    -2483167.0,
+    8062937.0,
+    -3357141.0,
+    13903390.0
+   ]
+  },
+  "35": {
+   "camera": [
+    [
+     0.990391,
+     -0.0046247,
+     0.138221,
+     0.073
+    ],
+    [
+     0.138298,
+     0.0331188,
+     -0.989837,
+     -0.222
+    ],
+    [
+     7.72296e-10,
+     0.999441,
+     0.0334402,
+     -0.057
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 21.0,
+   "fstop": 76.0,
+   "instances": 409,
+   "lens": 38.0,
+   "objects": 374,
+   "per_object": "65032306e3b06587",
+   "polygons_with_instances": 1017994,
+   "sum_xyz": [
+    -2243792.0,
+    8259447.0,
+    -3032225.0,
+    13535610.0
+   ]
+  },
+  "70": {
+   "camera": [
+    [
+     0.990391,
+     -0.0046247,
+     0.138221,
+     0.073
+    ],
+    [
+     0.138298,
+     0.0331188,
+     -0.989837,
+     -0.222
+    ],
+    [
+     7.72296e-10,
+     0.999441,
+     0.0334402,
+     -0.057
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 21.0,
+   "fstop": 76.0,
+   "instances": 409,
+   "lens": 38.0,
+   "objects": 374,
+   "per_object": "1e83a10ee8c1b92b",
+   "polygons_with_instances": 1643154,
+   "sum_xyz": [
+    -1512079.0,
+    3081357.0,
+    -3068695.0,
+    7662280.0
+   ]
+  }
+ },
+ "file": "scene_s4.blend",
+ "images": {
+  "EARTH_earth_clouds_8k.jpg": {
+   "packed": true,
+   "pixels": "29edd90aa25e5fcc",
+   "size": [
+    8192,
+    4096
+   ],
+   "source": "FILE"
+  },
+  "EARTH_earth_day_8k.jpg": {
+   "packed": true,
+   "pixels": "3b861f37cdd28e55",
+   "size": [
+    8192,
+    4096
+   ],
+   "source": "FILE"
+  },
+  "EARTH_earth_topo_8k.png": {
+   "packed": true,
+   "pixels": "a735e4bda8abe36b",
+   "size": [
+    8192,
+    4096
+   ],
+   "source": "FILE"
+  },
+  "EARTH_earth_water_8k.png": {
+   "packed": true,
+   "pixels": "15be2ed17467f4cd",
+   "size": [
+    8192,
+    4096
+   ],
+   "source": "FILE"
+  },
+  "GLASS_acg_fingerprints009": {
+   "packed": true,
+   "pixels": "c1ad6331f187ae9f",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "GLASS_acg_surfaceimperfections003": {
+   "packed": true,
+   "pixels": "46a7db41bdb89926",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "HATCH_Cloth residue": {
+   "packed": true,
+   "pixels": "46a7db41bdb89926",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "HATCH_Contact masks": {
+   "packed": true,
+   "pixels": "dee163607545bc1c",
+   "size": [
+    3200,
+    1920
+   ],
+   "source": "FILE"
+  },
+  "HATCH_Thumb residue": {
+   "packed": true,
+   "pixels": "24fd7ea0165398d9",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "LEAF_Fibre": {
+   "packed": true,
+   "pixels": "2c94d88d60719b6b",
+   "size": [
+    2048,
+    1201
+   ],
+   "source": "FILE"
+  },
+  "LEAF_Impression": {
+   "packed": true,
+   "pixels": "b99dee3c87970784",
+   "size": [
+    1632,
+    2196
+   ],
+   "source": "FILE"
+  },
+  "LEAF_Index CABIN": {
+   "packed": true,
+   "pixels": "4a6bc5270477e824",
+   "size": [
+    288,
+    264
+   ],
+   "source": "FILE"
+  },
+  "LEAF_Index NAV": {
+   "packed": true,
+   "pixels": "53409fe61b524e29",
+   "size": [
+    288,
+    264
+   ],
+   "source": "FILE"
+  },
+  "LIFE_Warp and fill": {
+   "packed": true,
+   "pixels": "a7df69ead52d2ea2",
+   "size": [
+    192,
+    7168
+   ],
+   "source": "FILE"
+  },
+  "MOON_M45.Fine slopes": {
+   "packed": true,
+   "pixels": "6575b9c01b524e37",
+   "size": [
+    5120,
+    1792
+   ],
+   "source": "FILE"
+  },
+  "MOON_M98.Fine slopes": {
+   "packed": true,
+   "pixels": "9b971fef610f606a",
+   "size": [
+    5120,
+    4864
+   ],
+   "source": "FILE"
+  },
+  "MOON_moon_color_8k.jpg": {
+   "packed": true,
+   "pixels": "07657e4bfc2d4fae",
+   "size": [
+    8192,
+    4096
+   ],
+   "source": "FILE"
+  },
+  "MOON_moon_disp_4k.tif": {
+   "packed": true,
+   "pixels": "2eaef23718fd0f82",
+   "size": [
+    4096,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "RIM_Map.Brush": {
+   "packed": true,
+   "pixels": "b17ae7c674883f2c",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "RIM_Map.Fingertip": {
+   "packed": true,
+   "pixels": "c1ad6331f187ae9f",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "RIM_Map.Tooling": {
+   "packed": true,
+   "pixels": "2cda7a25381922f1",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "RIM_Map.Wipe": {
+   "packed": true,
+   "pixels": "46a7db41bdb89926",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "TURN_Thumb transfer": {
+   "packed": true,
+   "pixels": "c1ad6331f187ae9f",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  }
+ },
+ "lights": {
+  "BASE_LAMP_Sun": {
+   "angle": 0.00916298,
+   "color": [
+    1.0,
+    0.958,
+    0.9
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 3.72,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "BASE_LAMP_Sun",
+   "name_full": "BASE_LAMP_Sun",
+   "normalize": true,
+   "session_uid": 607,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_cascade_count": 4,
+   "shadow_cascade_exponent": 0.8,
+   "shadow_cascade_fade": 0.1,
+   "shadow_cascade_max_distance": 200.0,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "SUN",
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_Backwall": {
+   "color": [
+    0.718,
+    0.968,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.257,
+   "exposure": 0.695994,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Backwall",
+   "name_full": "LOOK_Backwall",
+   "normalize": true,
+   "session_uid": 608,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.274,
+   "size_y": 0.094,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_Couch": {
+   "color": [
+    0.539,
+    0.67,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.141,
+   "exposure": 0.704872,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Couch",
+   "name_full": "LOOK_Couch",
+   "normalize": true,
+   "session_uid": 609,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.206,
+   "size_y": 0.066,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_Enamel": {
+   "color": [
+    1.0,
+    0.863,
+    0.63
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.319,
+   "exposure": 0.321928,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Enamel",
+   "name_full": "LOOK_Enamel",
+   "normalize": true,
+   "session_uid": 610,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.156,
+   "size_y": 0.09,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": true,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_Liner": {
+   "color": [
+    0.643,
+    0.785,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.445,
+   "exposure": 0.214125,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Liner",
+   "name_full": "LOOK_Liner",
+   "normalize": true,
+   "session_uid": 612,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.031,
+   "size_y": 0.042,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": true,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_Spill": {
+   "color": [
+    1.0,
+    0.492,
+    0.212
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.737,
+   "exposure": 0.201634,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Spill",
+   "name_full": "LOOK_Spill",
+   "normalize": true,
+   "session_uid": 614,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.036,
+   "size_y": 0.011,
+   "specular_factor": 1.0,
+   "spread": 2.11185,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": true,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "S4_LAMP_Enamel return": {
+   "color": [
+    0.67,
+    0.79,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.0087,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "S4_LAMP_Enamel return",
+   "name_full": "S4_LAMP_Enamel return",
+   "normalize": true,
+   "session_uid": 616,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.132,
+   "size_y": 0.043,
+   "specular_factor": 1.0,
+   "spread": 0.575959,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "S4_LAMP_Liner return": {
+   "color": [
+    0.75,
+    0.88,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 0.00137,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "S4_LAMP_Liner return",
+   "name_full": "S4_LAMP_Liner return",
+   "normalize": true,
+   "session_uid": 617,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "RECTANGLE",
+   "size": 0.114,
+   "size_y": 0.024,
+   "specular_factor": 1.0,
+   "spread": 0.296706,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  }
+ },
+ "lock": {
+  "samples": 2048,
+  "time_limit": 144.23757934570312
+ },
+ "mesh_table": {
+  "CORONA_M13.Light": [
+   16351,
+   16072,
+   "8eb962fb5fa2fdd6"
+  ],
+  "CORONA_M88.Light": [
+   16351,
+   16072,
+   "149a51ed7376b084"
+  ],
+  "EARTH_E23.Air": [
+   184226,
+   184832,
+   "5020fbc7c4617af5"
+  ],
+  "EARTH_E23.Surface": [
+   184226,
+   184832,
+   "f878ce6912d61033"
+  ],
+  "EARTH_E23.Weather": [
+   184226,
+   184832,
+   "ba653b09906c7119"
+  ],
+  "EARTH_E24.Air": [
+   26682,
+   26912,
+   "13f61665e17b304e"
+  ],
+  "EARTH_E24.Surface": [
+   26682,
+   26912,
+   "3927336e7666f8eb"
+  ],
+  "EARTH_E24.Weather": [
+   26682,
+   26912,
+   "08a7b030ff46be36"
+  ],
+  "EARTH_E8.Air": [
+   53466,
+   53792,
+   "56558bd2a83aa438"
+  ],
+  "EARTH_E8.Surface": [
+   53466,
+   53792,
+   "dad9e73529f1716e"
+  ],
+  "EARTH_E8.Weather": [
+   53466,
+   53792,
+   "f35d7d6f98c797ae"
+  ],
+  "ECHO_Housing.Counterbored mount": [
+   9828,
+   9828,
+   "79195075c6cde9a8"
+  ],
+  "ECHO_Housing.Cowl": [
+   8,
+   6,
+   "527d03453574f401"
+  ],
+  "ECHO_Housing.Deep lip": [
+   945,
+   938,
+   "0804dd433b7f0b84"
+  ],
+  "ECHO_Housing.Deep well": [
+   8,
+   6,
+   "851ed7bd8a257f3a"
+  ],
+  "ECHO_Housing.Enamel roll": [
+   840,
+   834,
+   "ac2dae2a3efff09f"
+  ],
+  "ECHO_Housing.Lower shade": [
+   8,
+   6,
+   "ed194a00bd772c87"
+  ],
+  "ECHO_Housing.Retaining spring": [
+   364,
+   353,
+   "29af4d9a64391c03"
+  ],
+  "ECHO_Housing.Return fold": [
+   8,
+   6,
+   "124af2e0ce65a90f"
+  ],
+  "ECHO_Housing.Rolled tongue": [
+   290,
+   282,
+   "d8aedef8763fb6db"
+  ],
+  "ECHO_Housing.Screened slit": [
+   2205,
+   2186,
+   "3665755f3d03edea"
+  ],
+  "ECHO_Housing.Short lip": [
+   945,
+   938,
+   "4839049e6b38f3d3"
+  ],
+  "ECHO_Housing.Upper shade": [
+   8,
+   6,
+   "53137f974d5d1b6f"
+  ],
+  "ECHO_Screw.Flat": [
+   2202,
+   2109,
+   "f6bd4c5aa214d71a"
+  ],
+  "ECHO_Screw.Flat.001": [
+   2202,
+   2109,
+   "64ff4940dfa66589"
+  ],
+  "ECHO_Screw.Shank": [
+   64,
+   34,
+   "773a8feb1a546ccf"
+  ],
+  "ECHO_Screw.Slot floor": [
+   176,
+   90,
+   "31f6bb8f92876548"
+  ],
+  "GLASS_Port.Pane 1": [
+   23261,
+   44785,
+   "ed691872f9dd0126"
+  ],
+  "GLASS_Port.Pane 1.001": [
+   760,
+   1315,
+   "aa07db8a480ae505"
+  ],
+  "GLASS_Port.Pane 2": [
+   2674,
+   3698,
+   "c1c31c8923adff5b"
+  ],
+  "GLASS_Port.Pane 2.001": [
+   317,
+   518,
+   "5e7343580015f6ea"
+  ],
+  "GLASS_Port.Pane 3": [
+   2671,
+   3693,
+   "236741d43d78aa02"
+  ],
+  "GLASS_Port.Pane 3.001": [
+   319,
+   523,
+   "27840267b78e316b"
+  ],
+  "HATCH_Detail.Back ring": [
+   336,
+   336,
+   "2ee87ebb72ea393a"
+  ],
+  "HATCH_Detail.Cap bedding": [
+   2856,
+   2846,
+   "78434551d35e04ac"
+  ],
+  "HATCH_Detail.Clamp": [
+   1456,
+   1402,
+   "5ba596796843ca14"
+  ],
+  "HATCH_Detail.Clamp bedding": [
+   392,
+   338,
+   "9a62aa4e6448d478"
+  ],
+  "HATCH_Detail.Clamp bedding.001": [
+   392,
+   338,
+   "6fbe6771ed486da9"
+  ],
+  "HATCH_Detail.Clamp bush": [
+   2112,
+   2112,
+   "1561b6875093998f"
+  ],
+  "HATCH_Detail.Clamp.001": [
+   1456,
+   1402,
+   "78ef15e2c41adfb7"
+  ],
+  "HATCH_Detail.Door": [
+   17168,
+   17168,
+   "49ffac69bb3a1f86"
+  ],
+  "HATCH_Detail.Ferrule": [
+   504,
+   504,
+   "287246ef5fe2fefb"
+  ],
+  "HATCH_Detail.Hex clamp": [
+   960,
+   902,
+   "207fa15fe6112e90"
+  ],
+  "HATCH_Detail.Hex clip": [
+   960,
+   902,
+   "fd230165f885197f"
+  ],
+  "HATCH_Detail.Keeper bridge": [
+   120,
+   110,
+   "93045b14e5ff3440"
+  ],
+  "HATCH_Detail.Keeper fold": [
+   1584,
+   1562,
+   "1494301415386943"
+  ],
+  "HATCH_Detail.Keeper rivet": [
+   224,
+   198,
+   "c5313db34cdb8547"
+  ],
+  "HATCH_Detail.Load washer": [
+   384,
+   384,
+   "dd575ed01eefb855"
+  ],
+  "HATCH_Detail.Load washer dull": [
+   384,
+   384,
+   "dd575ed01eefb855"
+  ],
+  "HATCH_Detail.Long bedding": [
+   1650,
+   1502,
+   "b7ecb9f5a9ee0f11"
+  ],
+  "HATCH_Detail.Long bedding.001": [
+   1650,
+   1502,
+   "6c1a01e317193c08"
+  ],
+  "HATCH_Detail.Rib": [
+   4640,
+   4602,
+   "b4d3d66aada49f24"
+  ],
+  "HATCH_Detail.Rib.001": [
+   4200,
+   4162,
+   "bb024364121b4f13"
+  ],
+  "HATCH_Detail.Snagged picks": [
+   350,
+   329,
+   "e090653d94da2d03"
+  ],
+  "HATCH_Detail.Socket head 00": [
+   1500,
+   1442,
+   "e3e1cf4c858492e3"
+  ],
+  "HATCH_Detail.Socket head 01": [
+   1500,
+   1442,
+   "0f86496704f657c4"
+  ],
+  "HATCH_Detail.Socket head 02": [
+   1740,
+   1682,
+   "82a3d73cde162734"
+  ],
+  "HATCH_Detail.Socket head 03": [
+   1500,
+   1442,
+   "a30335135db4d8d9"
+  ],
+  "HATCH_Detail.Socket head 04": [
+   1680,
+   1622,
+   "f0fdb5eedbc6cfb2"
+  ],
+  "HATCH_Detail.Squeezed seal": [
+   4242,
+   4230,
+   "4a022652f3eb787e"
+  ],
+  "HATCH_Detail.Squeezed seal.001": [
+   4242,
+   4230,
+   "1a7941d563d74ed4"
+  ],
+  "HATCH_Detail.Stiffener": [
+   3480,
+   3442,
+   "911bb4a674853019"
+  ],
+  "HATCH_Detail.Stiffener.001": [
+   4360,
+   4322,
+   "197be4983d8761fb"
+  ],
+  "HATCH_Detail.Tool pickup 00": [
+   240,
+   236,
+   "0a495e3187fd90ba"
+  ],
+  "HATCH_Detail.Tool pickup 01": [
+   90,
+   86,
+   "42efba2cf0786371"
+  ],
+  "HATCH_Detail.Tool pickup 02": [
+   162,
+   158,
+   "0ce8be7da90b5d99"
+  ],
+  "HATCH_Detail.Tool pickup 03": [
+   66,
+   62,
+   "beefcac2911e1c8c"
+  ],
+  "HATCH_Detail.Tool pickup 04": [
+   186,
+   182,
+   "3b343cd5e9384f86"
+  ],
+  "HATCH_Detail.Tool pickup 05": [
+   90,
+   86,
+   "dfff6173773a0974"
+  ],
+  "HATCH_Detail.Tool pickup 06": [
+   162,
+   158,
+   "d8fb97ebf50e9f75"
+  ],
+  "HATCH_Detail.Tool pickup 07": [
+   72,
+   68,
+   "2e53894bf3c86e6a"
+  ],
+  "HATCH_Detail.Tool pickup 08": [
+   120,
+   116,
+   "b79fb014c98387c5"
+  ],
+  "HATCH_Detail.Torque check": [
+   243,
+   236,
+   "f6b8731cf26a32cf"
+  ],
+  "HATCH_Detail.Torque check.001": [
+   243,
+   236,
+   "789f9439284242e9"
+  ],
+  "HATCH_Detail.Torque check.002": [
+   243,
+   236,
+   "2dfddbdf0c388136"
+  ],
+  "HATCH_Detail.Washer mastic": [
+   420,
+   420,
+   "01d01292582b7dd1"
+  ],
+  "HATCH_Detail.Washer mastic.001": [
+   420,
+   420,
+   "660b43b37242962a"
+  ],
+  "HATCH_Detail.Welded return": [
+   5610,
+   5238,
+   "b1f62028043525fa"
+  ],
+  "HATCH_Detail.Welded return.001": [
+   5610,
+   5238,
+   "d4a163f86dc1c92a"
+  ],
+  "LEAF_Band": [
+   4347,
+   4158,
+   "60853e8c09efdd77"
+  ],
+  "LEAF_Band splice": [
+   667,
+   616,
+   "2304891a7d8b8282"
+  ],
+  "LEAF_Fibre board": [
+   1290,
+   1218,
+   "54d30ebed8c7764e"
+  ],
+  "LEAF_Finger grip": [
+   8,
+   6,
+   "7e7941f4d1d8a7d2"
+  ],
+  "LEAF_Folded spring": [
+   2025,
+   1908,
+   "df4dfbf5e2310be5"
+  ],
+  "LEAF_Grip rib": [
+   32,
+   18,
+   "1bae2c958c3134db"
+  ],
+  "LEAF_Jaw return": [
+   2340,
+   2306,
+   "a4c6c4345e88e631"
+  ],
+  "LEAF_Leaf 1": [
+   3950,
+   3822,
+   "2b2f388347273471"
+  ],
+  "LEAF_Leaf 2": [
+   2501,
+   2400,
+   "82d79bbc5c03ec94"
+  ],
+  "LEAF_Leaf 3": [
+   2501,
+   2400,
+   "91983c8ae1d535cc"
+  ],
+  "LEAF_Leaf 4": [
+   2501,
+   2400,
+   "c5615ac9b1d37c06"
+  ],
+  "LEAF_Page": [
+   18550,
+   18270,
+   "21392be856924c73"
+  ],
+  "LEAF_Pressure shoe": [
+   8,
+   6,
+   "2e628772f009b19d"
+  ],
+  "LEAF_Rear jaw pad": [
+   8,
+   6,
+   "da6b52dc6072160c"
+  ],
+  "LEAF_Rolled end": [
+   64,
+   34,
+   "505ce15467882ce6"
+  ],
+  "LEAF_Seat": [
+   80,
+   42,
+   "ba2ec1856b8c3d27"
+  ],
+  "LEAF_Shoulder": [
+   80,
+   42,
+   "b4f4c3fd72e6813c"
+  ],
+  "LEAF_Stop": [
+   64,
+   34,
+   "cc54d76cb5c4f779"
+  ],
+  "LEAF_Tab Brick": [
+   1232,
+   1161,
+   "95b8c40bc9cd8fde"
+  ],
+  "LEAF_Tab Linen": [
+   1232,
+   1161,
+   "4bbfad36c6bea563"
+  ],
+  "LIFE_Caught fibres.Dark": [
+   1020,
+   978,
+   "b8fe9dc19be52832"
+  ],
+  "LIFE_Caught fibres.Home": [
+   1020,
+   978,
+   "b683a3132dd87391"
+  ],
+  "LIFE_Caught fibres.Out": [
+   1020,
+   978,
+   "acdf0242d8f50644"
+  ],
+  "LIFE_End.Dark": [
+   8008,
+   7982,
+   "e6b47542801540a1"
+  ],
+  "LIFE_End.Home": [
+   8008,
+   7982,
+   "d9dcba651e250f3d"
+  ],
+  "LIFE_End.Out": [
+   8008,
+   7982,
+   "b10d2e56f387dc11"
+  ],
+  "LIFE_Eye bail": [
+   1296,
+   1250,
+   "3b25e7727f442a77"
+  ],
+  "LIFE_Eye.Button": [
+   96,
+   50,
+   "ab559445be5ffc8b"
+  ],
+  "LIFE_Eye.Foot": [
+   112,
+   58,
+   "0d85c501e62dd4a4"
+  ],
+  "LIFE_Eye.Lip": [
+   96,
+   50,
+   "2baa829c7d9adb85"
+  ],
+  "LIFE_Ferrule": [
+   1628,
+   1584,
+   "50c54ad609ea39d5"
+  ],
+  "LIFE_Lock stitches.Dark": [
+   4220,
+   3830,
+   "6f9d6e12d873a9ec"
+  ],
+  "LIFE_Lock stitches.Home": [
+   4220,
+   3830,
+   "f408960b762711cc"
+  ],
+  "LIFE_Lock stitches.Out": [
+   4220,
+   3830,
+   "c07ae809eb23fac5"
+  ],
+  "LIFE_Loop": [
+   3276,
+   3226,
+   "1bff1e90801d8ecc"
+  ],
+  "LIFE_Selvedge wear.Dark": [
+   2034,
+   1998,
+   "319fba9edb835ed4"
+  ],
+  "LIFE_Selvedge wear.Home": [
+   2034,
+   1998,
+   "4b28cfe3b4198545"
+  ],
+  "LIFE_Selvedge wear.Out": [
+   2034,
+   1998,
+   "612e24f3597061cf"
+  ],
+  "LIFE_Tape.Dark": [
+   13988,
+   13936,
+   "6ab3697458383e1f"
+  ],
+  "LIFE_Tape.Home": [
+   13988,
+   13936,
+   "c6c44191e99de5f9"
+  ],
+  "LIFE_Tape.Out": [
+   13988,
+   13936,
+   "38289bc1d286abda"
+  ],
+  "MO1_Liner.Web": [
+   50,
+   24,
+   "b4b861bd837dc319"
+  ],
+  "MO1_Spill.Web": [
+   50,
+   24,
+   "d78075616a7663b6"
+  ],
+  "MOON_M13.Relief": [
+   34562,
+   35328,
+   "58d2b28320823fe8"
+  ],
+  "MOON_M45.Relief": [
+   325922,
+   327040,
+   "ebea0959561c1ca9"
+  ],
+  "MOON_M88.Relief": [
+   26210,
+   26880,
+   "5d863c3a385a2f1f"
+  ],
+  "MOON_M98.Relief": [
+   950822,
+   952200,
+   "f84e24305b2c58ef"
+  ],
+  "RIM_Port.Bare lip.Cut": [
+   17025,
+   17025,
+   "09a25dab3d19db5f"
+  ],
+  "RIM_Port.Bolt.001.Cut": [
+   1501,
+   1501,
+   "25c40837508a705a"
+  ],
+  "RIM_Port.Bolt.002.Cut": [
+   1501,
+   1501,
+   "ffcab43cd8c5d453"
+  ],
+  "RIM_Port.Bolt.003.Cut": [
+   1501,
+   1501,
+   "aa65d4551b95e1a9"
+  ],
+  "RIM_Port.Bolt.004.Cut": [
+   1501,
+   1501,
+   "88741a057762631f"
+  ],
+  "RIM_Port.Bolt.005.Cut": [
+   1501,
+   1501,
+   "6b530a9518bc326c"
+  ],
+  "RIM_Port.Bolt.006.Cut": [
+   1501,
+   1501,
+   "71efe927c19f589b"
+  ],
+  "RIM_Port.Bolt.007.Cut": [
+   1501,
+   1501,
+   "5276e5c88ad32ab1"
+  ],
+  "RIM_Port.Bolt.008.Cut": [
+   1501,
+   1501,
+   "e01f4f8341fe04a3"
+  ],
+  "RIM_Port.Bolt.009.Cut": [
+   1501,
+   1501,
+   "b8bfe27c155e1b9d"
+  ],
+  "RIM_Port.Bolt.010.Cut": [
+   1501,
+   1501,
+   "0aa2ac6cb5817797"
+  ],
+  "RIM_Port.Bolt.011.Cut": [
+   1501,
+   1501,
+   "05e494dd22d7c8c8"
+  ],
+  "RIM_Port.Bolt.012.Cut": [
+   1501,
+   1501,
+   "b43048103b456056"
+  ],
+  "RIM_Port.Bolt.013.Cut": [
+   1501,
+   1501,
+   "ca1e3848d496b174"
+  ],
+  "RIM_Port.Bolt.014.Cut": [
+   1501,
+   1501,
+   "1ae069e8365c888a"
+  ],
+  "RIM_Port.Bolt.015.Cut": [
+   1501,
+   1501,
+   "91d70d3d40a7ccf1"
+  ],
+  "RIM_Port.Bolt.016.Cut": [
+   1501,
+   1501,
+   "66de552806988e32"
+  ],
+  "RIM_Port.Bolt.017.Cut": [
+   1501,
+   1501,
+   "4b33473894a5d1b2"
+  ],
+  "RIM_Port.Bolt.018.Cut": [
+   1501,
+   1501,
+   "aa1353066161bab9"
+  ],
+  "RIM_Port.Bolt.019.Cut": [
+   1501,
+   1501,
+   "2a55d08b4a053a55"
+  ],
+  "RIM_Port.Bolt.020.Cut": [
+   3601,
+   3601,
+   "03d51db3d15bb970"
+  ],
+  "RIM_Port.Bolt.021.Cut": [
+   3601,
+   3601,
+   "b2877154b18c25ec"
+  ],
+  "RIM_Port.Bolt.022.Cut": [
+   3601,
+   3601,
+   "9a409c7147ddfeb3"
+  ],
+  "RIM_Port.Bolt.023.Cut": [
+   1501,
+   1501,
+   "d242f0450da8e8fe"
+  ],
+  "RIM_Port.Bolt.Cut": [
+   1501,
+   1501,
+   "64b564c5038cf78e"
+  ],
+  "RIM_Port.Broken brush.001.Cut": [
+   296,
+   292,
+   "078dc0be2fa2299b"
+  ],
+  "RIM_Port.Broken brush.002.Cut": [
+   592,
+   584,
+   "bb552539999290b5"
+  ],
+  "RIM_Port.Broken brush.003.Cut": [
+   592,
+   584,
+   "2a900438c1c0b54e"
+  ],
+  "RIM_Port.Broken brush.004.Cut": [
+   592,
+   584,
+   "7a078210f2accc76"
+  ],
+  "RIM_Port.Broken brush.Cut": [
+   296,
+   292,
+   "95dcd86a00c3b5b4"
+  ],
+  "RIM_Port.Burnish.001.Cut": [
+   104,
+   102,
+   "2103b5bf3f68f1c5"
+  ],
+  "RIM_Port.Burnish.002.Cut": [
+   156,
+   154,
+   "444e4a1fc9c0ca09"
+  ],
+  "RIM_Port.Burnish.003.Cut": [
+   96,
+   94,
+   "bb6478b6b5f26326"
+  ],
+  "RIM_Port.Burnish.004.Cut": [
+   148,
+   146,
+   "e830a9d1fa83c1da"
+  ],
+  "RIM_Port.Burnish.005.Cut": [
+   68,
+   66,
+   "ec6cbe18b683c3f1"
+  ],
+  "RIM_Port.Burnish.006.Cut": [
+   72,
+   70,
+   "4a85516219dbb68d"
+  ],
+  "RIM_Port.Burnish.007.Cut": [
+   100,
+   98,
+   "b5badc59188ec3f2"
+  ],
+  "RIM_Port.Burnish.008.Cut": [
+   112,
+   110,
+   "79555c6d0a086ee2"
+  ],
+  "RIM_Port.Burnish.009.Cut": [
+   108,
+   106,
+   "0f0b1b1cad56beee"
+  ],
+  "RIM_Port.Burnish.010.Cut": [
+   180,
+   178,
+   "e5c774e3e1530ef8"
+  ],
+  "RIM_Port.Burnish.011.Cut": [
+   172,
+   170,
+   "1d3637f109e08f91"
+  ],
+  "RIM_Port.Burnish.012.Cut": [
+   156,
+   154,
+   "0dab272ed58b1972"
+  ],
+  "RIM_Port.Burnish.013.Cut": [
+   172,
+   170,
+   "95ac4eaf10009931"
+  ],
+  "RIM_Port.Burnish.014.Cut": [
+   56,
+   54,
+   "c15dc6a7801ecbcf"
+  ],
+  "RIM_Port.Burnish.015.Cut": [
+   68,
+   66,
+   "520e3fed1910aae0"
+  ],
+  "RIM_Port.Burnish.016.Cut": [
+   56,
+   54,
+   "365cb44d80d68320"
+  ],
+  "RIM_Port.Burnish.017.Cut": [
+   68,
+   66,
+   "97455ccbeb8180c1"
+  ],
+  "RIM_Port.Burnish.018.Cut": [
+   72,
+   70,
+   "faa1e01ca8148abc"
+  ],
+  "RIM_Port.Burnish.019.Cut": [
+   88,
+   86,
+   "83f0b82bf0a41878"
+  ],
+  "RIM_Port.Burnish.020.Cut": [
+   96,
+   94,
+   "1fe76d0f00267442"
+  ],
+  "RIM_Port.Burnish.021.Cut": [
+   88,
+   86,
+   "894ed8bbae7933a7"
+  ],
+  "RIM_Port.Burnish.022.Cut": [
+   80,
+   78,
+   "4926bbaea8352104"
+  ],
+  "RIM_Port.Burnish.023.Cut": [
+   156,
+   154,
+   "c5a196944d4e9dc0"
+  ],
+  "RIM_Port.Burnish.024.Cut": [
+   128,
+   126,
+   "fd9579cf99e44301"
+  ],
+  "RIM_Port.Burnish.025.Cut": [
+   144,
+   142,
+   "14951b85eb3a9ce8"
+  ],
+  "RIM_Port.Burnish.026.Cut": [
+   156,
+   154,
+   "1cc209007e380136"
+  ],
+  "RIM_Port.Burnish.Cut": [
+   124,
+   122,
+   "955c23e600b33693"
+  ],
+  "RIM_Port.Caught fibre.Cut": [
+   315,
+   310,
+   "5c98afedbd194db8"
+  ],
+  "RIM_Port.Deep reveal.Cut": [
+   3840,
+   3840,
+   "d90c2dcc0f78eee9"
+  ],
+  "RIM_Port.Edge transfer.001.Cut": [
+   68,
+   66,
+   "f2021b3adbd47d6a"
+  ],
+  "RIM_Port.Edge transfer.002.Cut": [
+   68,
+   66,
+   "f7983a28fc34fe28"
+  ],
+  "RIM_Port.Edge transfer.003.Cut": [
+   68,
+   66,
+   "c0a3e5da46f854ff"
+  ],
+  "RIM_Port.Edge transfer.004.Cut": [
+   68,
+   66,
+   "7eba98e8b09d6fa6"
+  ],
+  "RIM_Port.Edge transfer.005.Cut": [
+   68,
+   66,
+   "df300bb16135247d"
+  ],
+  "RIM_Port.Edge transfer.006.Cut": [
+   68,
+   66,
+   "a7492d2cb091e5c3"
+  ],
+  "RIM_Port.Edge transfer.Cut": [
+   68,
+   66,
+   "f3e61b4006d334be"
+  ],
+  "RIM_Port.Extrusion.Cut": [
+   11616,
+   11616,
+   "bc0bacea625fd2c4"
+  ],
+  "RIM_Port.Finger rub.Cut": [
+   5808,
+   5808,
+   "6450d45bb0b00780"
+  ],
+  "RIM_Port.Heel.001.Cut": [
+   768,
+   722,
+   "6693d12a6bc44d33"
+  ],
+  "RIM_Port.Heel.002.Cut": [
+   768,
+   722,
+   "7bd92666e9498151"
+  ],
+  "RIM_Port.Heel.003.Cut": [
+   768,
+   722,
+   "6d503bea398f691e"
+  ],
+  "RIM_Port.Heel.004.Cut": [
+   768,
+   722,
+   "a7763f01c6f40dd1"
+  ],
+  "RIM_Port.Heel.005.Cut": [
+   768,
+   722,
+   "4970b49d21805950"
+  ],
+  "RIM_Port.Heel.006.Cut": [
+   768,
+   722,
+   "c11ec8264998885b"
+  ],
+  "RIM_Port.Heel.007.Cut": [
+   768,
+   722,
+   "483c22e305910e7e"
+  ],
+  "RIM_Port.Heel.008.Cut": [
+   768,
+   722,
+   "19138c9721561748"
+  ],
+  "RIM_Port.Heel.009.Cut": [
+   768,
+   722,
+   "2888b172e5ff87ab"
+  ],
+  "RIM_Port.Heel.010.Cut": [
+   768,
+   722,
+   "0adf8b4a59db5522"
+  ],
+  "RIM_Port.Heel.011.Cut": [
+   768,
+   722,
+   "d66b33765b911107"
+  ],
+  "RIM_Port.Heel.Cut": [
+   768,
+   722,
+   "7b9441bac88a037e"
+  ],
+  "RIM_Port.Inner baffle.Cut": [
+   23328,
+   23328,
+   "5c83df99e1fc9a62"
+  ],
+  "RIM_Port.Inspection paint.001.Cut": [
+   348,
+   340,
+   "4221182aeed67149"
+  ],
+  "RIM_Port.Inspection paint.002.Cut": [
+   444,
+   432,
+   "b3661f01b4b97e0e"
+  ],
+  "RIM_Port.Inspection paint.003.Cut": [
+   348,
+   340,
+   "df109c5c837785fa"
+  ],
+  "RIM_Port.Inspection paint.004.Cut": [
+   444,
+   432,
+   "7761bae535d9e684"
+  ],
+  "RIM_Port.Inspection paint.005.Cut": [
+   444,
+   432,
+   "a3a9f2d2ab1bf2ea"
+  ],
+  "RIM_Port.Inspection paint.006.Cut": [
+   348,
+   340,
+   "25d16cd4a70d1e34"
+  ],
+  "RIM_Port.Inspection paint.Cut": [
+   348,
+   340,
+   "499e35adaa068e2a"
+  ],
+  "RIM_Port.Lacquer fleck.001.Cut": [
+   522,
+   510,
+   "26cf24caacc77506"
+  ],
+  "RIM_Port.Lacquer fleck.Cut": [
+   522,
+   510,
+   "3febcb3a84dcfb45"
+  ],
+  "RIM_Port.Lip nick.001.Cut": [
+   112,
+   110,
+   "3f237bd562eea7ff"
+  ],
+  "RIM_Port.Lip nick.Cut": [
+   112,
+   110,
+   "6e2efb8fe301eac8"
+  ],
+  "RIM_Port.Pressure seal.Cut": [
+   33740,
+   33740,
+   "47719b2b5971afb9"
+  ],
+  "RIM_Port.Recess.001.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.002.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.003.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.004.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.005.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.006.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.007.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.008.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.009.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.010.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.011.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.012.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.013.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.014.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.015.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.016.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.017.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.018.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.019.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.020.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.021.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.022.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.023.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Recess.Cut": [
+   294,
+   294,
+   "7d18b81ae2bba627"
+  ],
+  "RIM_Port.Retainer.Cut": [
+   44904,
+   43800,
+   "5ea3f62d56dff972"
+  ],
+  "RIM_Port.Rubber land.001.Cut": [
+   8640,
+   8640,
+   "fb7ad364f64ee1b6"
+  ],
+  "RIM_Port.Rubber land.002.Cut": [
+   9216,
+   9216,
+   "8547e84b0e6e9314"
+  ],
+  "RIM_Port.Rubber land.Cut": [
+   8640,
+   8640,
+   "17e9a62ea287cbdb"
+  ],
+  "RIM_Port.Squeezed fillet.001.Cut": [
+   3312,
+   3302,
+   "8477c7f7f592f565"
+  ],
+  "RIM_Port.Squeezed fillet.002.Cut": [
+   1296,
+   1286,
+   "084707319adc55d6"
+  ],
+  "RIM_Port.Squeezed fillet.Cut": [
+   4236,
+   4226,
+   "a392d23926812b95"
+  ],
+  "RIM_Port.Staked eye.Cut": [
+   720,
+   674,
+   "6e02db094f742915"
+  ],
+  "RIM_Port.Tool sweep.001.Cut": [
+   536,
+   528,
+   "c4f0657d22137d08"
+  ],
+  "RIM_Port.Tool sweep.002.Cut": [
+   96,
+   92,
+   "77542141dd3befbb"
+  ],
+  "RIM_Port.Tool sweep.003.Cut": [
+   124,
+   120,
+   "1c7f2bc2c8e20f99"
+  ],
+  "RIM_Port.Tool sweep.004.Cut": [
+   108,
+   104,
+   "981439c482cbeff8"
+  ],
+  "RIM_Port.Tool sweep.005.Cut": [
+   208,
+   202,
+   "790de653e89dcb08"
+  ],
+  "RIM_Port.Tool sweep.006.Cut": [
+   304,
+   298,
+   "0b9b62050d608575"
+  ],
+  "RIM_Port.Tool sweep.007.Cut": [
+   88,
+   86,
+   "d37c8f89a84b8ffc"
+  ],
+  "RIM_Port.Tool sweep.008.Cut": [
+   160,
+   156,
+   "e9019d7f39605593"
+  ],
+  "RIM_Port.Tool sweep.009.Cut": [
+   180,
+   176,
+   "c4a5746ad0eb3f12"
+  ],
+  "RIM_Port.Tool sweep.Cut": [
+   192,
+   186,
+   "e5f02a7474b29db5"
+  ],
+  "RIM_Port.Trace cover.Cut": [
+   1404,
+   1367,
+   "342b432c3330aa6d"
+  ],
+  "RIM_Port.Trace.001.Cut": [
+   4608,
+   4608,
+   "33893843374a09d8"
+  ],
+  "RIM_Port.Trace.002.Cut": [
+   6336,
+   6336,
+   "5dea64c4f6eb6260"
+  ],
+  "RIM_Port.Trace.Cut": [
+   4608,
+   4608,
+   "4d0020aaf4daef78"
+  ],
+  "RIM_Port.Trapped fibres.Cut": [
+   858,
+   1144,
+   "e4c7788679f7390f"
+  ],
+  "TURN_Port.Closed stop": [
+   1539,
+   1522,
+   "3eff6a5ae8b50db3"
+  ],
+  "TURN_Port.Fine wear 01": [
+   504,
+   498,
+   "6bd4d5ddf9e379e2"
+  ],
+  "TURN_Port.Fine wear 02": [
+   584,
+   578,
+   "033787914b9a4db5"
+  ],
+  "TURN_Port.Fine wear 03": [
+   920,
+   914,
+   "57c642e9a73762d0"
+  ],
+  "TURN_Port.Fine wear 04": [
+   480,
+   474,
+   "65e85f3dfe65294b"
+  ],
+  "TURN_Port.Fine wear 05": [
+   1104,
+   1098,
+   "2e78e0c2fa6447b2"
+  ],
+  "TURN_Port.Fine wear 06": [
+   552,
+   546,
+   "a9d4c469293da11b"
+  ],
+  "TURN_Port.Fine wear 07": [
+   432,
+   426,
+   "6ae61e5a47aac460"
+  ],
+  "TURN_Port.Fine wear 08": [
+   200,
+   194,
+   "339be3eef493bb50"
+  ],
+  "TURN_Port.Fine wear 09": [
+   464,
+   458,
+   "a2321e9a56fa9587"
+  ],
+  "TURN_Port.Fine wear 10": [
+   456,
+   450,
+   "9a459c7ee56054d7"
+  ],
+  "TURN_Port.Fine wear 11": [
+   928,
+   922,
+   "0c53209974fe4c8b"
+  ],
+  "TURN_Port.Fine wear 12": [
+   456,
+   450,
+   "a82fc52463c71243"
+  ],
+  "TURN_Port.Fine wear 13": [
+   576,
+   570,
+   "dec07e4d75009792"
+  ],
+  "TURN_Port.Fine wear 14": [
+   656,
+   650,
+   "10eed0dd46040a5a"
+  ],
+  "TURN_Port.Fine wear 15": [
+   448,
+   442,
+   "df480ec22a3d6231"
+  ],
+  "TURN_Port.Fine wear 16": [
+   264,
+   258,
+   "41ec1603e26dfe8b"
+  ],
+  "TURN_Port.Fine wear 17": [
+   488,
+   482,
+   "d1eeb09f6b90ceb8"
+  ],
+  "TURN_Port.Fine wear 18": [
+   184,
+   178,
+   "734365acfe73a602"
+  ],
+  "TURN_Port.Fine wear 19": [
+   200,
+   194,
+   "9652cd630e1c8caa"
+  ],
+  "TURN_Port.Fine wear 20": [
+   344,
+   338,
+   "f2d6263f73d7e25a"
+  ],
+  "TURN_Port.Keeper profile": [
+   38232,
+   37762,
+   "be8a76a1b66c742e"
+  ],
+  "TURN_Port.Peened pin": [
+   6048,
+   5882,
+   "cd00447221110b85"
+  ],
+  "TURN_Port.Pin cup": [
+   2688,
+   2522,
+   "444aeec6ca13a869"
+  ],
+  "TURN_Port.Pivot.01 foot": [
+   4800,
+   4562,
+   "037478fc11192232"
+  ],
+  "TURN_Port.Pivot.02 collar": [
+   27456,
+   26754,
+   "c5b38b00a5e1a363"
+  ],
+  "TURN_Port.Pivot.03 washer": [
+   6480,
+   6242,
+   "709bb8e75c8c6d4e"
+  ],
+  "TURN_Port.Pivot.04 hub": [
+   4800,
+   4562,
+   "85caab45054b13ca"
+  ],
+  "TURN_Port.Seat print 01": [
+   357,
+   352,
+   "b8ae7e21f69f01fe"
+  ],
+  "TURN_Port.Seat print 02": [
+   441,
+   436,
+   "8cc00ac153fe69e8"
+  ],
+  "TURN_Port.Shoulder hairline 01": [
+   512,
+   506,
+   "4f12d045a7cf1c4b"
+  ],
+  "TURN_Port.Shoulder hairline 02": [
+   328,
+   322,
+   "0e512e97c7c24ed8"
+  ],
+  "TURN_Port.Shoulder hairline 03": [
+   288,
+   282,
+   "b30458b95d468c86"
+  ],
+  "TURN_Port.Split lock washer": [
+   3374,
+   3362,
+   "ab127d7c643827b1"
+  ],
+  "TURN_Port.Witness profile": [
+   8874,
+   8872,
+   "86b2cba29bba986b"
+  ],
+  "TURN_Port.Witness residue profile": [
+   8874,
+   8872,
+   "94461876913f3a40"
+  ]
+ },
+ "meshes": {
+  "count": 302,
+  "digest": "63a68ac6c042642e",
+  "polygons": 2845026,
+  "vertices": 2823569
+ },
+ "node_tree_table": {
+  "COMPOSITOR": "4ad6487aa9b21f5b",
+  "MAT CORONA_EMIT_M13": "e00274eee3561bc8",
+  "MAT CORONA_EMIT_M88": "f5c7f03bc7936aca",
+  "MAT EARTH_E23.Cloud veil": "22f318979bb58c44",
+  "MAT EARTH_E23.Geography": "9d89cedc4d5da662",
+  "MAT EARTH_E24.Cloud veil": "82c4d667ebc45886",
+  "MAT EARTH_E24.Geography": "7287805d078ec446",
+  "MAT EARTH_E8.Cloud veil": "cd2275bcfeddf003",
+  "MAT EARTH_E8.Geography": "7607df63c1399e9c",
+  "MAT EARTH_EMIT_E23_Atmosphere": "9b7128eb492bd954",
+  "MAT EARTH_EMIT_E24_Atmosphere": "868d09ecf1d52919",
+  "MAT EARTH_EMIT_E8_Atmosphere": "19187198d0ce683b",
+  "MAT ECHO_EMIT_Screw": "dcfc23612ecbdf75",
+  "MAT ECHO_EMIT_Slit": "ce5780b7522a9c28",
+  "MAT ECHO_Housing.Baked carbon": "3ac427210d56d2e1",
+  "MAT ECHO_Housing.Blackened recess": "bbbc4318ea5498c6",
+  "MAT GLASS_Port.Fused silica 1": "09442ff5b7c5ac70",
+  "MAT GLASS_Port.Fused silica 1.Handled": "d69e39c92826ae9e",
+  "MAT GLASS_Port.Fused silica 2": "40d9b4164d2150f8",
+  "MAT GLASS_Port.Fused silica 2.Lapped": "cd36a263ab7e6d65",
+  "MAT GLASS_Port.Fused silica 3": "bbd11c3917a89677",
+  "MAT GLASS_Port.Fused silica 3.Lapped": "ba9324284ba0f65f",
+  "MAT GLASS_Port.Ground bevel": "468f3a03215a3b93",
+  "MAT HATCH_Detail.Aluminium die casting": "a3786e389ee920f4",
+  "MAT HATCH_Detail.Bedding compound": "bda1dadfeff2d99a",
+  "MAT HATCH_Detail.Carbon loaded shim": "ba5724e38364090c",
+  "MAT HATCH_Detail.Cover enamel": "20f13b8d2649507f",
+  "MAT HATCH_Detail.Dull nickel": "a3903eca3795d40e",
+  "MAT HATCH_Detail.Faced-off end": "236db0f6f300c9e3",
+  "MAT HATCH_Detail.Grey green enamel": "05ae51c77677f5b7",
+  "MAT HATCH_Detail.Hardened socket": "2eb7bbe7e3be188a",
+  "MAT HATCH_Detail.Keeper web": "f3bab9effdc9cd57",
+  "MAT HATCH_Detail.Locking lacquer": "5f71f27fd79c57d0",
+  "MAT HATCH_Detail.Ochre inspection dab": "392c981d322aaada",
+  "MAT HATCH_Detail.Parkerised seat": "26089fc37c14e3f7",
+  "MAT HATCH_Detail.Passivated head": "122c0d77291963dd",
+  "MAT HATCH_Detail.Plated steel": "583f64a66d01a895",
+  "MAT HATCH_Detail.Pressed hat": "768534d31dc6e6fd",
+  "MAT HATCH_Detail.Primer under enamel": "8111371a7df21f01",
+  "MAT HATCH_Detail.Satin load face": "4bac61ae3a00806b",
+  "MAT HATCH_Detail.Selvedge yarn": "558441800aa9278a",
+  "MAT HATCH_Detail.Service enamel": "283b6508858ea6f6",
+  "MAT HATCH_Detail.Tool edge": "90041e1bce21af75",
+  "MAT HATCH_Detail.Trapped mastic": "878c7c0089982893",
+  "MAT HATCH_Detail.Turned flats": "a7788cf9c1e893c3",
+  "MAT HATCH_Detail.Vulcanised boss": "65e5d7eeb726547f",
+  "MAT LEAF_Binding": "1d9e28e572a09839",
+  "MAT LEAF_Board": "b913bac24d6ab423",
+  "MAT LEAF_Board edge": "4c9a06570e115d13",
+  "MAT LEAF_Bone": "469de9dcf2a6fd37",
+  "MAT LEAF_Brick": "6003409fc1458b23",
+  "MAT LEAF_Buff": "87d5810645aaf7e1",
+  "MAT LEAF_Clip": "3190f4537df62e0b",
+  "MAT LEAF_Cut end": "5b0c7daf5a043fa1",
+  "MAT LEAF_Edge": "5bbe1c444c195ebb",
+  "MAT LEAF_Elastic": "090b1b4c244a70a6",
+  "MAT LEAF_Grip": "8a8a871657eb719b",
+  "MAT LEAF_Ivory": "09c40a18994e5f37",
+  "MAT LEAF_Linen": "311438d880d1ee61",
+  "MAT LEAF_Pearl": "e4ec398dcd0b8b9e",
+  "MAT LEAF_Reverse": "7ffae6b1388f54ec",
+  "MAT LEAF_Rolled steel": "0fb12b6d1d4fafa9",
+  "MAT LEAF_Splice": "88eee798d34b429f",
+  "MAT LEAF_Steel": "85c20faf5f50a9ec",
+  "MAT LEAF_Thread": "41b22bfc1e2f7d93",
+  "MAT LEAF_Working": "92567d432b14067c",
+  "MAT LIFE_Finish.Eye": "1a243f0ac014a756",
+  "MAT LIFE_Finish.Eye polish": "e0c32d74f8e9d6aa",
+  "MAT LIFE_Finish.Ferrule": "33daf31e7183883f",
+  "MAT LIFE_Finish.Rolled edge": "3e49dc480fddfbaf",
+  "MAT LIFE_Finish.crease": "f217abdc1deb6e5f",
+  "MAT LIFE_Finish.cut": "06c2e2a860ff1b33",
+  "MAT LIFE_Finish.edge": "379aa2537391e30a",
+  "MAT LIFE_Finish.flax": "e5f480a53dfabaf0",
+  "MAT LIFE_Finish.hem": "a0c2edc3df399bd5",
+  "MAT LIFE_Finish.rub": "91775b860869aa3c",
+  "MAT LIFE_Finish.seal": "c4f67ebf97966a79",
+  "MAT LIFE_Finish.thread": "71797e6f6f5817ad",
+  "MAT LIFE_Finish.warp": "4cbb24a8c0860876",
+  "MAT MOON_EMIT_M13_Earthshine": "c8a5c9c84345ace2",
+  "MAT MOON_EMIT_M45.Night": "40384c83ff32918a",
+  "MAT MOON_EMIT_M88_Earthshine": "601252c28c823a38",
+  "MAT MOON_EMIT_M98.Night": "c07301c5fb5cefd4",
+  "MAT MOON_M45.Highlands and seas": "57375577f2110a79",
+  "MAT MOON_M98.Highlands and seas": "294d0b878d77f4e1",
+  "MAT RIM_Port.Blackened baffle edge": "4f337675a59518d1",
+  "MAT RIM_Port.Blackened spring shield": "2d209724f0f37b6a",
+  "MAT RIM_Port.Blued collar": "f8536b99a2174fa8",
+  "MAT RIM_Port.Caught thread": "975afc8621875d07",
+  "MAT RIM_Port.Compressed pane edge": "716fee8a593723fc",
+  "MAT RIM_Port.Cut edge": "5a15bee1fb091d55",
+  "MAT RIM_Port.Cut end": "52177b9411fa1e41",
+  "MAT RIM_Port.Door backing": "e2f1d176e72b5bf9",
+  "MAT RIM_Port.Dull steel": "3ded0ec8a011fce0",
+  "MAT RIM_Port.Edge of spring shield": "4d2166f985de8a5f",
+  "MAT RIM_Port.Exposed undercoat": "fb907625203e7d2b",
+  "MAT RIM_Port.Fibre tips": "56507b2a98821158",
+  "MAT RIM_Port.Friction": "89557499e1a54702",
+  "MAT RIM_Port.Hatch enamel": "052c737e86d7d74d",
+  "MAT RIM_Port.Heater trace": "1b70586d4ab49759",
+  "MAT RIM_Port.Inspection ochre": "748e99e7a3b6c35d",
+  "MAT RIM_Port.Inspection red": "f86d075196b1730b",
+  "MAT RIM_Port.Joint compound": "9802f7f5242cdfa5",
+  "MAT RIM_Port.Lacquer": "fe4587172ac1dc96",
+  "MAT RIM_Port.Light trap": "2d7d369abbf98d17",
+  "MAT RIM_Port.Neoprene": "946d609e6af40c53",
+  "MAT RIM_Port.Oxidised seat": "17641cdf41aaf328",
+  "MAT RIM_Port.Rolled bronze contact": "c874d45152124d97",
+  "MAT RIM_Port.Satin aluminium": "d924a48efab3e282",
+  "MAT RIM_Port.Socket steel": "9fa98a0a57d510e1",
+  "MAT RIM_Port.Socket well": "816d8f05ad67adac",
+  "MAT RIM_Port.Tool polish": "a790cdd43ec9dc53",
+  "MAT RIM_Port.Turned sockets": "b7b02e40161e5995",
+  "MAT RIM_Port.Worked socket flats": "3472a5893e7f8bb5",
+  "MAT RIM_Port.Worn lip": "830b497281e93610",
+  "MAT TURN_Port.Backing": "866429db2d3fed4d",
+  "MAT TURN_Port.Bared substrate": "efbe43e019a00497",
+  "MAT TURN_Port.Blued steel": "e1637506b20864e3",
+  "MAT TURN_Port.Bright edge": "312686352acf780f",
+  "MAT TURN_Port.Friction washer": "964a0d8b9d5465e9",
+  "MAT TURN_Port.Grip enamel": "e7e88939af6bacf7",
+  "MAT TURN_Port.Old gum": "015e97004e1f1541",
+  "MAT TURN_Port.Polished enamel": "c41340db3255e039",
+  "MAT TURN_Port.Rubber on collar": "de050dd8840eaec7",
+  "MAT TURN_Port.Satin collar": "79080a83ed80752b",
+  "MAT TURN_Port.Satin contact": "8eb5b27d00b31bc5",
+  "MAT TURN_Port.Sheared ends": "009c8e8aeb43ce19",
+  "MAT TURN_Port.Swept enamel": "0fac10e3cb5c1b87",
+  "MAT TURN_Port.Upset head": "c0131be8076ba487",
+  "MAT TURN_Port.Witness white": "e8dc3007a7220ab6",
+  "WORLD LOOK_Vacuum": "ff8bf660f7dd7297"
+ },
+ "node_trees": {
+  "count": 131,
+  "digest": "ac472b385dcd7980",
+  "nodes": 2465
+ },
+ "object_names": "282870e09cc38990",
+ "objects": {
+  "by_type": {
+   "CAMERA": 4,
+   "CURVE": 35,
+   "EMPTY": 16,
+   "LIGHT": 8,
+   "MESH": 367
+  },
+  "count": 430,
+  "digest": "4cc796e17b60a389"
+ },
+ "scene": {
+  "camera": "CAM_S4",
+  "cycles": {
+   "adaptive_min_samples": 32,
+   "adaptive_threshold": 0.019,
+   "ao_bounces": 1,
+   "ao_bounces_render": 1,
+   "auto_scrambling_distance": false,
+   "bake_type": "COMBINED",
+   "blur_glossy": 1.0,
+   "camera_cull_margin": 0.1,
+   "caustics_reflective": false,
+   "caustics_refractive": false,
+   "debug_bvh_layout": "EMBREE",
+   "debug_bvh_time_steps": 0,
+   "debug_bvh_type": "DYNAMIC_BVH",
+   "debug_use_compact_bvh": false,
+   "debug_use_cpu_avx2": true,
+   "debug_use_cpu_sse42": true,
+   "debug_use_cuda_adaptive_compile": false,
+   "debug_use_hair_bvh": true,
+   "debug_use_hip_adaptive_compile": false,
+   "debug_use_metal_adaptive_compile": false,
+   "debug_use_optix_debug": false,
+   "debug_use_spatial_splits": false,
+   "denoiser": "OPENIMAGEDENOISE",
+   "denoising_input_passes": "RGB_ALBEDO_NORMAL",
+   "denoising_prefilter": "ACCURATE",
+   "denoising_quality": "HIGH",
+   "denoising_use_gpu": true,
+   "device": "GPU",
+   "dicing_rate": 1.0,
+   "diffuse_bounces": 1,
+   "direct_light_sampling_type": "MULTIPLE_IMPORTANCE_SAMPLING",
+   "distance_cull_margin": 50.0,
+   "fast_gi_method": "REPLACE",
+   "feature_set": "SUPPORTED",
+   "film_exposure": 1.0,
+   "film_transparent_glass": false,
+   "film_transparent_roughness": 0.1,
+   "filter_width": 1.5,
+   "glossy_bounces": 4,
+   "guiding_directional_sampling_type": "RIS",
+   "guiding_distribution_type": "PARALLAX_AWARE_VMM",
+   "guiding_roughness_threshold": 0.05,
+   "guiding_training_samples": 128,
+   "light_sampling_threshold": 0.01,
+   "max_bounces": 8,
+   "max_subdivisions": 12,
+   "min_light_bounces": 0,
+   "min_transparent_bounces": 0,
+   "name": "",
+   "offscreen_dicing_scale": 4.0,
+   "pixel_filter_type": "BLACKMAN_HARRIS",
+   "preview_adaptive_min_samples": 0,
+   "preview_adaptive_threshold": 0.1,
+   "preview_denoiser": "AUTO",
+   "preview_denoising_input_passes": "RGB_ALBEDO",
+   "preview_denoising_prefilter": "FAST",
+   "preview_denoising_quality": "BALANCED",
+   "preview_denoising_start_sample": 1,
+   "preview_denoising_use_gpu": true,
+   "preview_dicing_rate": 8.0,
+   "preview_pause": false,
+   "preview_samples": 1024,
+   "preview_scrambling_distance": false,
+   "rolling_shutter_duration": 0.1,
+   "rolling_shutter_type": "NONE",
+   "sample_clamp_direct": 28.0,
+   "sample_clamp_indirect": 4.0,
+   "sample_offset": 0,
+   "sample_subset_length": 2048,
+   "samples": 2048,
+   "sampling_pattern": "AUTOMATIC",
+   "scrambling_distance": 1.0,
+   "seed": 0,
+   "shading_system": false,
+   "surface_guiding_probability": 0.5,
+   "texture_limit": "OFF",
+   "texture_limit_render": "OFF",
+   "tile_size": 2048,
+   "time_limit": 144.238,
+   "transmission_bounces": 8,
+   "transparent_max_bounces": 16,
+   "use_adaptive_sampling": true,
+   "use_animated_seed": false,
+   "use_auto_tile": false,
+   "use_camera_cull": false,
+   "use_denoising": true,
+   "use_deterministic_guiding": true,
+   "use_distance_cull": false,
+   "use_fast_gi": false,
+   "use_guiding": false,
+   "use_guiding_direct_light": true,
+   "use_guiding_mis_weights": true,
+   "use_layer_samples": "USE",
+   "use_light_tree": true,
+   "use_preview_adaptive_sampling": true,
+   "use_preview_denoising": false,
+   "use_sample_subset": false,
+   "use_surface_guiding": true,
+   "use_volume_guiding": true,
+   "volume_bounces": 0,
+   "volume_guiding_probability": 0.5,
+   "volume_max_steps": 1024,
+   "volume_preview_step_rate": 1.0,
+   "volume_step_rate": 1.0
+  },
+  "display": {
+   "display_device": "sRGB"
+  },
+  "frames": [
+   1,
+   70
+  ],
+  "image": {
+   "cineon_black": 0,
+   "cineon_gamma": 0.0,
+   "cineon_white": 0,
+   "color_depth": "8",
+   "color_management": "FOLLOW_SCENE",
+   "color_mode": "RGB",
+   "compression": 15,
+   "exr_codec": "ZIP",
+   "file_format": "PNG",
+   "has_linear_colorspace": false,
+   "jpeg2k_codec": "JP2",
+   "quality": 90,
+   "tiff_codec": "DEFLATE",
+   "use_cineon_log": false,
+   "use_jpeg2k_cinema_48": false,
+   "use_jpeg2k_cinema_preset": false,
+   "use_jpeg2k_ycc": false,
+   "use_preview": false,
+   "views_format": "INDIVIDUAL"
+  },
+  "objects": 430,
+  "render": {
+   "bake_bias": 0.001,
+   "bake_margin": 16,
+   "bake_margin_type": "ADJACENT_FACES",
+   "bake_samples": 256,
+   "bake_type": "NORMALS",
+   "bake_user_scale": 0.0,
+   "border_max_x": 1.0,
+   "border_max_y": 1.0,
+   "border_min_x": 0.0,
+   "border_min_y": 0.0,
+   "compositor_denoise_device": "AUTO",
+   "compositor_denoise_final_quality": "HIGH",
+   "compositor_denoise_preview_quality": "BALANCED",
+   "compositor_device": "CPU",
+   "compositor_precision": "AUTO",
+   "dither_intensity": 1.0,
+   "engine": "CYCLES",
+   "file_extension": ".png",
+   "film_transparent": false,
+   "filter_size": 1.5,
+   "fps": 24,
+   "fps_base": 1.0,
+   "frame_map_new": 100,
+   "frame_map_old": 100,
+   "hair_subdiv": 0,
+   "hair_type": "STRAND",
+   "has_multiple_engines": true,
+   "is_movie_format": false,
+   "line_thickness": 1.0,
+   "line_thickness_mode": "ABSOLUTE",
+   "metadata_input": "SCENE",
+   "motion_blur_position": "CENTER",
+   "motion_blur_shutter": 0.5,
+   "pixel_aspect_x": 1.0,
+   "pixel_aspect_y": 1.0,
+   "ppm_base": 0.0254,
+   "ppm_factor": 72.0,
+   "preview_pixel_size": "AUTO",
+   "resolution_percentage": 100,
+   "resolution_x": 3840,
+   "resolution_y": 2160,
+   "sequencer_gl_preview": "SOLID",
+   "simplify_child_particles": 1.0,
+   "simplify_child_particles_render": 1.0,
+   "simplify_gpencil": false,
+   "simplify_gpencil_antialiasing": true,
+   "simplify_gpencil_modifier": true,
+   "simplify_gpencil_onplay": false,
+   "simplify_gpencil_shader_fx": true,
+   "simplify_gpencil_tint": true,
+   "simplify_gpencil_view_fill": true,
+   "simplify_subdivision": 6,
+   "simplify_subdivision_render": 6,
+   "simplify_volumes": 1.0,
+   "stamp_background": [
+    0.0,
+    0.0,
+    0.0,
+    0.25
+   ],
+   "stamp_font_size": 12,
+   "stamp_foreground": [
+    0.8,
+    0.8,
+    0.8,
+    1.0
+   ],
+   "stamp_note_text": "",
+   "threads": 8,
+   "threads_mode": "FIXED",
+   "use_bake_clear": true,
+   "use_bake_lores_mesh": false,
+   "use_bake_multires": false,
+   "use_bake_selected_to_active": false,
+   "use_bake_user_scale": false,
+   "use_border": false,
+   "use_compositing": true,
+   "use_crop_to_border": false,
+   "use_file_extension": true,
+   "use_freestyle": false,
+   "use_high_quality_normals": false,
+   "use_lock_interface": false,
+   "use_motion_blur": true,
+   "use_multiview": false,
+   "use_overwrite": true,
+   "use_persistent_data": true,
+   "use_placeholder": false,
+   "use_render_cache": false,
+   "use_sequencer": true,
+   "use_sequencer_override_scene_strip": false,
+   "use_simplify": false,
+   "use_simplify_normals": false,
+   "use_single_layer": false,
+   "use_spherical_stereo": true,
+   "use_stamp": false,
+   "use_stamp_camera": true,
+   "use_stamp_date": true,
+   "use_stamp_filename": true,
+   "use_stamp_frame": true,
+   "use_stamp_frame_range": false,
+   "use_stamp_hostname": false,
+   "use_stamp_labels": true,
+   "use_stamp_lens": false,
+   "use_stamp_marker": false,
+   "use_stamp_memory": false,
+   "use_stamp_note": false,
+   "use_stamp_render_time": true,
+   "use_stamp_scene": true,
+   "use_stamp_sequencer_strip": false,
+   "use_stamp_time": true,
+   "views_format": "STEREO_3D"
+  },
+  "view": {
+   "exposure": 1.5,
+   "gamma": 1.0,
+   "look": "AgX - Medium High Contrast",
+   "use_curve_mapping": false,
+   "use_hdr_view": false,
+   "use_white_balance": false,
+   "view_transform": "AgX",
+   "white_balance_temperature": 6500.0,
+   "white_balance_tint": 10.0,
+   "white_balance_whitepoint": [
+    0.99914,
+    1.00037,
+    0.998818
+   ]
+  }
+ }
+}

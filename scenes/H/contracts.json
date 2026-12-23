@@ -1,0 +1,1044 @@
+{
+ "title": "The answer",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "people": {
+  "seed": 38,
+  "ground": 0.0,
+  "collection": "CREW",
+  "outfits": [
+   {
+    "shirt": [
+     0.43,
+     0.425,
+     0.385
+    ],
+    "trousers": [
+     0.036,
+     0.038,
+     0.045
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.4,
+     0.428,
+     0.432
+    ],
+    "trousers": [
+     0.064,
+     0.052,
+     0.04
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.47,
+     0.455,
+     0.402
+    ],
+    "trousers": [
+     0.061,
+     0.067,
+     0.071
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.34,
+     0.377,
+     0.39
+    ],
+    "trousers": [
+     0.036,
+     0.038,
+     0.045
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.385,
+     0.39,
+     0.365
+    ],
+    "trousers": [
+     0.064,
+     0.052,
+     0.04
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.44,
+     0.43,
+     0.42
+    ],
+    "trousers": [
+     0.061,
+     0.067,
+     0.071
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.437,
+     0.464,
+     0.46
+    ],
+    "trousers": [
+     0.036,
+     0.038,
+     0.045
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.43,
+     0.425,
+     0.385
+    ],
+    "trousers": [
+     0.064,
+     0.052,
+     0.04
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.4,
+     0.428,
+     0.432
+    ],
+    "trousers": [
+     0.061,
+     0.067,
+     0.071
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.47,
+     0.455,
+     0.402
+    ],
+    "trousers": [
+     0.036,
+     0.038,
+     0.045
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.34,
+     0.377,
+     0.39
+    ],
+    "trousers": [
+     0.064,
+     0.052,
+     0.04
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.385,
+     0.39,
+     0.365
+    ],
+    "trousers": [
+     0.061,
+     0.067,
+     0.071
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.44,
+     0.43,
+     0.42
+    ],
+    "trousers": [
+     0.036,
+     0.038,
+     0.045
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.375,
+     0.403,
+     0.416
+    ],
+    "trousers": [
+     0.064,
+     0.052,
+     0.04
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.475,
+     0.465,
+     0.438
+    ],
+    "trousers": [
+     0.061,
+     0.067,
+     0.071
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.4,
+     0.428,
+     0.432
+    ],
+    "trousers": [
+     0.036,
+     0.038,
+     0.045
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.47,
+     0.455,
+     0.402
+    ],
+    "trousers": [
+     0.064,
+     0.052,
+     0.04
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.34,
+     0.377,
+     0.39
+    ],
+    "trousers": [
+     0.061,
+     0.067,
+     0.071
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.385,
+     0.39,
+     0.365
+    ],
+    "trousers": [
+     0.036,
+     0.038,
+     0.045
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.44,
+     0.43,
+     0.42
+    ],
+    "trousers": [
+     0.064,
+     0.052,
+     0.04
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.375,
+     0.403,
+     0.416
+    ],
+    "trousers": [
+     0.061,
+     0.067,
+     0.071
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   },
+   {
+    "shirt": [
+     0.345,
+     0.067,
+     0.033
+    ],
+    "trousers": [
+     0.036,
+     0.038,
+     0.045
+    ],
+    "long": false,
+    "belt": true,
+    "cap": null
+   }
+  ],
+  "library": "assets/mocap",
+  "roles": [
+   {
+    "id": "RETRO",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -1.853,
+      -3.756,
+      -1.434312,
+      4.233036
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.0,
+    "start": 1,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "FIDO",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      0.657,
+      -3.765,
+      1.215052,
+      4.215512
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.0,
+    "start": 1,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "GUIDO",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      3.085,
+      -3.726,
+      2.248772,
+      4.230175
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.0,
+    "start": 1,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "SURGEON",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -7.578,
+      -7.582,
+      -8.552955,
+      0.358369
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": -9,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "CAP_L",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -4.82,
+      -7.565,
+      -3.568524,
+      0.336507
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": -9,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "CAP_M",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -3.66,
+      -7.515,
+      -3.241312,
+      0.474036
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": -9,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "CAPCOM",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -2.602,
+      -7.518,
+      -3.020688,
+      0.471036
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": -19,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "pale pinstripe short sleeve",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "EECOM",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      1.272,
+      -7.556,
+      1.690688,
+      0.433036
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": -19,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "GNC",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      2.532,
+      -7.565,
+      3.090052,
+      0.415512
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": -19,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "TELMU",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      4.975,
+      -7.513,
+      4.556312,
+      0.476036
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": -29,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "CONTROL",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      7.422,
+      -7.582,
+      6.447045,
+      0.358369
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": -29,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "INCO",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -7.432,
+      -10.922,
+      -6.734754,
+      -2.952442
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.27,
+    "start": -29,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "PROCED",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -4.992,
+      -10.855,
+      -4.992,
+      -2.855
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.27,
+    "start": -39,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "AFLIGHT",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -1.291,
+      -10.872,
+      -2.127228,
+      -2.915825
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.27,
+    "start": -39,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "FLIGHT",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      1.175,
+      -10.926,
+      0.616948,
+      -2.945488
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.27,
+    "start": -39,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "white and silver vest",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "FAO",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      5.032,
+      -10.915,
+      5.590052,
+      -2.934488
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.27,
+    "start": -49,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "NETWORK",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      7.475,
+      -10.863,
+      7.056312,
+      -2.873964
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.27,
+    "start": -49,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "PAO",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -6.953,
+      -14.282,
+      -7.927955,
+      -6.341631
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.405,
+    "start": -49,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "OPS",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      -1.807,
+      -14.272,
+      -1.109754,
+      -6.302442
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.405,
+    "start": -59,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "MGR",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      0.633,
+      -14.205,
+      0.633,
+      -6.205
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.405,
+    "start": -59,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "DIR",
+    "count": 1,
+    "tags": [
+     "desk"
+    ],
+    "spots": [
+     [
+      5.584,
+      -14.222,
+      4.747772,
+      -6.265825
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.405,
+    "start": -59,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.68,
+     1.789
+    ],
+    "clothing": "off-white short sleeves",
+    "posture": "seated, back to gallery"
+   },
+   {
+    "id": "RUST",
+    "count": 1,
+    "tags": [
+     "stand"
+    ],
+    "spots": [
+     [
+      -1.973,
+      -7.895,
+      -2.811457,
+      0.060941
+     ]
+    ],
+    "shots": [
+     "S2"
+    ],
+    "floor": 0.135,
+    "start": 1,
+    "speed": [
+     0.58,
+     0.71
+    ],
+    "height": [
+     1.71,
+     1.755
+    ],
+    "clothing": "rust knit polo",
+    "posture": "leaning over the right end of CAPCOM"
+   }
+  ]
+ },
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The question keeps falling",
+   "frames": 61,
+   "size": "medium",
+   "subject": [
+    -2.056667,
+    -0.018,
+    4.745
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "The room listens",
+   "frames": 62,
+   "size": "wide",
+   "subject": [
+    -2.61,
+    -7.48,
+    1.257
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "The first answer through CAPCOM, if not heard on cleared sync",
+   "frames": 87,
+   "size": "close",
+   "subject": [
+    -2.278,
+    -7.105,
+    0.9248
+   ]
+  }
+ ]
+}

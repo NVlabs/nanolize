@@ -1,0 +1,41 @@
+[
+ {
+  "id": "RANGE"
+ },
+ {
+  "id": "PRESS"
+ },
+ {
+  "id": "STONE"
+ },
+ {
+  "id": "GRIT"
+ },
+ {
+  "id": "FOOT"
+ },
+ {
+  "id": "GEAR"
+ },
+ {
+  "id": "DESCENT"
+ },
+ {
+  "id": "ASCENT"
+ },
+ {
+  "id": "PORT"
+ },
+ {
+  "id": "BLUE"
+ },
+ {
+  "id": "CHECK"
+ },
+ {
+  "id": "HAND"
+ },
+ {
+  "id": "LIFE"
+ }
+]

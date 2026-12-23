@@ -1,0 +1,79 @@
+[
+ {
+  "id": "call",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 89,
+  "text": "THE EAGLE HAS LANDED"
+ },
+ {
+  "id": "flight",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 58,
+  "text": "APOLLO"
+ },
+ {
+  "id": "number",
+  "shot": "S1",
+  "font": "JetBrainsMono",
+  "px": 58,
+  "text": "11"
+ },
+ {
+  "id": "dot",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 58,
+  "text": "·"
+ },
+ {
+  "id": "date",
+  "shot": "S1",
+  "font": "JetBrainsMono",
+  "px": 58,
+  "text": "20 JULY 1969"
+ },
+ {
+  "id": "film",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 58,
+  "text": "A film made from code"
+ },
+ {
+  "id": "authors",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 58,
+  "text": "Written, designed, built, lit, animated and cut by AI agents: Codex and Claude"
+ },
+ {
+  "id": "render",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 58,
+  "text": "Every picture computed in Blender Cycles"
+ },
+ {
+  "id": "flightRecords",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 58,
+  "text": "Flight records, transcripts and reference photographs: NASA"
+ },
+ {
+  "id": "motion",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 58,
+  "text": "Motion capture data: mocap.cs.cmu.edu, created with funding from NSF EIA-0196217"
+ },
+ {
+  "id": "harness",
+  "shot": "S1",
+  "font": "Inter",
+  "px": 58,
+  "text": "Made with the code2video swarm harness"
+ }
+]

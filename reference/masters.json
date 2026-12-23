@@ -1,0 +1,103 @@
+{
+ "ambience.wav": {
+  "sha256": "78428cc4d2e2af88a5daf94509c04577a61eccb221023bc11d878e0405f45cc7",
+  "bytes": 44624044,
+  "rate": 48000,
+  "channels": 2,
+  "pairs": 11156000,
+  "encoding": "s16le"
+ },
+ "film_4k.mp4": {
+  "sha256": "13d13610305e4c42b26114a41f6f770df6bcbad098f6fc0e64640e8339ddf0b3",
+  "bytes": 2366554866,
+  "frames": 5578,
+  "fps": 24,
+  "size": [
+   3840,
+   2160
+  ],
+  "video": "H.264 / yuv420p / BT.709",
+  "crf": 16,
+  "x264_threads": 24,
+  "audio": "AAC stereo / 48000 Hz / 256 kbit/s",
+  "music": true
+ },
+ "mix.wav": {
+  "sha256": "a2c316cd8aa7a78d9bf0ff9525a4be77761500ca429720fd4e7e2e1ed53af23f",
+  "bytes": 44624044,
+  "rate": 48000,
+  "channels": 2,
+  "pairs": 11156000,
+  "encoding": "s16le"
+ },
+ "film_1080_no_music.mp4": {
+  "sha256": "934d408e1699e3d59b0b3f11af25fd23271059bd525a0167c910e8a76b6edcc8",
+  "bytes": 161888332,
+  "frames": 5578,
+  "fps": 24,
+  "size": [
+   1920,
+   1080
+  ],
+  "video": "H.264 / yuv420p / BT.709",
+  "crf": 20,
+  "x264_threads": 24,
+  "audio": "AAC stereo / 48000 Hz / 256 kbit/s",
+  "music": false
+ },
+ "film_1080.mp4": {
+  "sha256": "6451a7ff604caf27a4ee92bb59b2bbdb06ce3891f81a49a557385192a7f2b13f",
+  "bytes": 161935864,
+  "frames": 5578,
+  "fps": 24,
+  "size": [
+   1920,
+   1080
+  ],
+  "video": "H.264 / yuv420p / BT.709",
+  "crf": 20,
+  "x264_threads": 24,
+  "audio": "AAC stereo / 48000 Hz / 256 kbit/s",
+  "music": true
+ },
+ "launch-ambience.wav": {
+  "sha256": "cd863eeae75806c2b8587b360b33ef2847cd24f9912b5b5b36719ac49ab29e2c",
+  "bytes": 14616044,
+  "rate": 48000,
+  "channels": 2,
+  "pairs": 3654000,
+  "encoding": "s16le"
+ },
+ "original-ambience.wav": {
+  "sha256": "fbd7a0f2608604903934e6113b0c7b1b46ca3f192ea45d6d9421c8ff5e9a00f7",
+  "bytes": 40008044,
+  "rate": 48000,
+  "channels": 2,
+  "pairs": 10002000,
+  "encoding": "s16le"
+ },
+ "original-mix.wav": {
+  "sha256": "8494d29a18822d33167555afdecd5e9b0a74cbd341d42b7f4315bc8fed439ac1",
+  "bytes": 40008044,
+  "rate": 48000,
+  "channels": 2,
+  "pairs": 10002000,
+  "encoding": "s16le"
+ },
+ "revision-ambience.wav": {
+  "sha256": "0a2997cedfbf028cefa49d81b5e74b3f3ff90cfc1b2de1f728151b123cc77021",
+  "bytes": 40296044,
+  "rate": 48000,
+  "channels": 2,
+  "pairs": 10074000,
+  "encoding": "s16le"
+ },
+ "music_edit.f32le": {
+  "sha256": "ed769894b50d84f7c4dae240435ec94acc723d78b9aeefc5f50cdd82a8615a28",
+  "bytes": 86857984,
+  "rate": 48000,
+  "channels": 2,
+  "pairs": 10857248,
+  "encoding": "f32le"
+ }
+}

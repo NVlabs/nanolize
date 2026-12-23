@@ -1,0 +1,66 @@
+{
+ "title": "Through the sound barrier",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The pad falls away",
+   "frames": 71,
+   "size": "medium",
+   "subject": [
+    1.6516,
+    0.2302,
+    53.9742
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Three and a half lengths",
+   "frames": 70,
+   "size": "wide",
+   "subject": [
+    -10.1169,
+    -3.2758,
+    -143.6068
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Mach one",
+   "frames": 70,
+   "size": "close",
+   "subject": [
+    21.1916,
+    6.8618,
+    45.8785
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "The opening jet",
+   "frames": 70,
+   "size": "medium",
+   "subject": [
+    -39.5995,
+    -12.8224,
+    -45.9507
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "Blue between the lanes",
+   "frames": 70,
+   "size": "wide",
+   "subject": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  }
+ ]
+}

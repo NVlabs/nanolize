@@ -1,0 +1,67 @@
+{
+ "title": "The yellow square",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "Against the motion",
+   "frames": 71,
+   "size": "wide",
+   "subject": [
+    0.0,
+    0.0,
+    2.42
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Take up the slack",
+   "frames": 70,
+   "size": "medium",
+   "subject": [
+    0.12,
+    -1.91,
+    5.037
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Straight out in front",
+   "frames": 70,
+   "size": "close",
+   "subject": [
+    -0.565,
+    -1.835,
+    5.055
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S4",
+   "title": "The yellow square",
+   "frames": 123,
+   "size": "close",
+   "subject": [
+    -0.0,
+    -1.7946906,
+    4.5494366
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "No answer yet",
+   "frames": 88,
+   "size": "close",
+   "subject": [
+    -0.0403,
+    -1.8084472,
+    4.5688682
+   ]
+  }
+ ]
+}

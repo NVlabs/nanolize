@@ -1,0 +1,55 @@
+{
+ "title": "The empty ring",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "Five become four",
+   "frames": 106,
+   "size": "medium",
+   "subject": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "White at the joint",
+   "frames": 87,
+   "size": "wide",
+   "subject": [
+    37.6,
+    12.17492,
+    16.04822
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "A strip of blue",
+   "frames": 70,
+   "size": "medium",
+   "subject": [
+    37.6,
+    12.17492,
+    16.04822
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "The empty ring",
+   "frames": 159,
+   "size": "close",
+   "subject": [
+    -6.57524,
+    -2.12907,
+    -2.80641
+   ]
+  }
+ ]
+}

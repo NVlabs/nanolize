@@ -1,0 +1,55 @@
+{
+ "title": "The size of home",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The window takes the sky",
+   "frames": 70,
+   "size": "medium",
+   "subject": [
+    -0.028,
+    0.0,
+    -0.041
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "An ocean smaller than the latch",
+   "frames": 141,
+   "size": "wide",
+   "subject": [
+    0.008,
+    0.0,
+    0.006
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "Where the blue was",
+   "frames": 70,
+   "size": "medium",
+   "subject": [
+    0.003,
+    0.0,
+    0.011
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "Behind the curve",
+   "frames": 70,
+   "size": "close",
+   "subject": [
+    0.029,
+    0.0,
+    -0.046
+   ]
+  }
+ ]
+}

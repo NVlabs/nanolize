@@ -1,0 +1,44 @@
+[
+ {
+  "id": "ROOM"
+ },
+ {
+  "id": "GALLERY"
+ },
+ {
+  "id": "BOARD"
+ },
+ {
+  "id": "PLOT"
+ },
+ {
+  "id": "WINGS"
+ },
+ {
+  "id": "RACKS"
+ },
+ {
+  "id": "SCOPES"
+ },
+ {
+  "id": "KEYSETS"
+ },
+ {
+  "id": "DESKS"
+ },
+ {
+  "id": "SEATS"
+ },
+ {
+  "id": "TALK"
+ },
+ {
+  "id": "NOTES"
+ },
+ {
+  "id": "LIFE"
+ },
+ {
+  "id": "CREW"
+ }
+]

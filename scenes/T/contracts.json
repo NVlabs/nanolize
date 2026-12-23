@@ -1,0 +1,23 @@
+{
+ "title": "The Eagle Has Landed · End title and credits",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The Eagle Has Landed",
+   "frames": 140,
+   "size": "close",
+   "subject": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shutter": 0.0
+  }
+ ]
+}

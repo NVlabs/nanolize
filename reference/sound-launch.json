@@ -1,0 +1,170 @@
+[
+ {
+  "clip": "LA.S1",
+  "from": 1,
+  "to": 109,
+  "frames": 109,
+  "audio_start": 0
+ },
+ {
+  "clip": "LA.S2",
+  "from": 1,
+  "to": 103,
+  "frames": 103,
+  "audio_start": 218000
+ },
+ {
+  "clip": "LB.S1",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 0
+ },
+ {
+  "clip": "LB.S2",
+  "from": 1,
+  "to": 52,
+  "frames": 52,
+  "audio_start": 140000
+ },
+ {
+  "clip": "LB.S3",
+  "from": 1,
+  "to": 18,
+  "frames": 18,
+  "audio_start": 316000
+ },
+ {
+  "clip": "LB.S2",
+  "from": 53,
+  "to": 88,
+  "frames": 36,
+  "audio_start": 244000
+ },
+ {
+  "clip": "LB.S3",
+  "from": 19,
+  "to": 105,
+  "frames": 87,
+  "audio_start": 352000
+ },
+ {
+  "clip": "LB.S4",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 526000
+ },
+ {
+  "clip": "LB.S5",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 666000
+ },
+ {
+  "clip": "LB.S6",
+  "from": 1,
+  "to": 88,
+  "frames": 88,
+  "audio_start": 806000
+ },
+ {
+  "clip": "LC.S1",
+  "from": 1,
+  "to": 61,
+  "frames": 61,
+  "audio_start": 0
+ },
+ {
+  "clip": "LC.S2",
+  "from": 1,
+  "to": 62,
+  "frames": 62,
+  "audio_start": 122000
+ },
+ {
+  "clip": "LC.S3",
+  "from": 1,
+  "to": 62,
+  "frames": 62,
+  "audio_start": 246000
+ },
+ {
+  "clip": "LC.S4",
+  "from": 1,
+  "to": 61,
+  "frames": 61,
+  "audio_start": 370000
+ },
+ {
+  "clip": "LC.S5",
+  "from": 1,
+  "to": 105,
+  "frames": 105,
+  "audio_start": 492000
+ },
+ {
+  "clip": "LD.S1",
+  "from": 1,
+  "to": 71,
+  "frames": 71,
+  "audio_start": 0
+ },
+ {
+  "clip": "LD.S2",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 142000
+ },
+ {
+  "clip": "LD.S3",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 282000
+ },
+ {
+  "clip": "LD.S4",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 422000
+ },
+ {
+  "clip": "LD.S5",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 562000
+ },
+ {
+  "clip": "LE.S1",
+  "from": 1,
+  "to": 106,
+  "frames": 106,
+  "audio_start": 0
+ },
+ {
+  "clip": "LE.S2",
+  "from": 1,
+  "to": 87,
+  "frames": 87,
+  "audio_start": 212000
+ },
+ {
+  "clip": "LE.S3",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 386000
+ },
+ {
+  "clip": "LE.S4",
+  "from": 1,
+  "to": 159,
+  "frames": 159,
+  "audio_start": 526000
+ }
+]

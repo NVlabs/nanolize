@@ -1,0 +1,83 @@
+{
+ "title": "Held at full thrust",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "Inside the lip",
+   "frames": 70,
+   "size": "close",
+   "subject": [
+    3.27,
+    3.27,
+    0.0
+   ],
+   "shutter": 0.32
+  },
+  {
+   "id": "S2",
+   "title": "The light below",
+   "frames": 88,
+   "size": "medium",
+   "subject": [
+    0.0,
+    0.0,
+    -4.82
+   ],
+   "shutter": 0.45
+  },
+  {
+   "id": "S3",
+   "title": "Fire comes up",
+   "frames": 105,
+   "size": "medium",
+   "subject": [
+    0.0,
+    0.0,
+    7.8
+   ],
+   "shutter": 0.5
+  },
+  {
+   "id": "S4",
+   "title": "Take the measure",
+   "frames": 70,
+   "size": "wide",
+   "subject": [
+    0.0,
+    0.0,
+    46.0
+   ],
+   "shutter": 0.5
+  },
+  {
+   "id": "S5",
+   "title": "Held",
+   "frames": 70,
+   "size": "medium",
+   "subject": [
+    3.27,
+    3.27,
+    -1.4
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S6",
+   "title": "First light under the shoe",
+   "frames": 88,
+   "size": "close",
+   "subject": [
+    5.218,
+    -0.154,
+    5.81
+   ],
+   "shutter": 0.25
+  }
+ ]
+}

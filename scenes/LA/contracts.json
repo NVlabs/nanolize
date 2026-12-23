@@ -1,0 +1,35 @@
+{
+ "title": "The last connections",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "Across the lagoon",
+   "frames": 109,
+   "size": "wide",
+   "subject": [
+    0.0,
+    0.0,
+    40.25
+   ],
+   "shutter": 0.5
+  },
+  {
+   "id": "S2",
+   "title": "The second arm",
+   "frames": 103,
+   "size": "close",
+   "subject": [
+    -7.78,
+    14.1,
+    41.1
+   ],
+   "shutter": 0.5
+  }
+ ]
+}

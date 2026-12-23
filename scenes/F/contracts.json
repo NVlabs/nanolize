@@ -1,0 +1,55 @@
+{
+ "title": "One man in Columbia",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "As the gap first opens over the lunar limb",
+   "frames": 88,
+   "size": "close",
+   "subject": [
+    0.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "Two ships, one orbit",
+   "frames": 70,
+   "size": "wide",
+   "subject": [
+    -0.88,
+    0.0,
+    -0.09
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "The fourth foot",
+   "frames": 88,
+   "size": "medium",
+   "subject": [
+    -9.0,
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "id": "S4",
+   "title": "Columbia alone across the gap",
+   "frames": 105,
+   "size": "wide",
+   "subject": [
+    7.572,
+    0.179,
+    -5.571
+   ]
+  }
+ ]
+}

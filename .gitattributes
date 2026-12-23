@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.npz binary
+*.jpg binary
+*.png binary
+*.ttf binary
+*.mp3 binary
+# Keep upstream license texts verbatim.
+scenes/T/design/fonts/*.txt -text whitespace=-blank-at-eol

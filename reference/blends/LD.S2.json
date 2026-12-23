@@ -1,0 +1,7388 @@
+{
+ "action_table": {
+  "BAND_EMIT_S2.closeAction": [
+   1,
+   74,
+   6310.0
+  ],
+  "BAND_Exits_S2_0001Action": [
+   2,
+   6,
+   8.0
+  ],
+  "BAND_Exits_S2_0002Action": [
+   2,
+   6,
+   16.0
+  ],
+  "BAND_Exits_S2_0003Action": [
+   2,
+   6,
+   22.0
+  ],
+  "BAND_Exits_S2_0004Action": [
+   2,
+   6,
+   28.0
+  ],
+  "BAND_Exits_S2_0005Action": [
+   2,
+   6,
+   34.0
+  ],
+  "BAND_Exits_S2_0006Action": [
+   2,
+   6,
+   40.0
+  ],
+  "BAND_Exits_S2_0007Action": [
+   2,
+   6,
+   46.0
+  ],
+  "BAND_Exits_S2_0008Action": [
+   2,
+   6,
+   52.0
+  ],
+  "BAND_Exits_S2_0009Action": [
+   2,
+   6,
+   58.0
+  ],
+  "BAND_Exits_S2_0010Action": [
+   2,
+   6,
+   64.0
+  ],
+  "BAND_Exits_S2_0011Action": [
+   2,
+   6,
+   70.0
+  ],
+  "BAND_Exits_S2_0012Action": [
+   2,
+   6,
+   76.0
+  ],
+  "BAND_Exits_S2_0013Action": [
+   2,
+   6,
+   82.0
+  ],
+  "BAND_Exits_S2_0014Action": [
+   2,
+   6,
+   88.0
+  ],
+  "BAND_Exits_S2_0015Action": [
+   2,
+   6,
+   94.0
+  ],
+  "BAND_Exits_S2_0016Action": [
+   2,
+   6,
+   100.0
+  ],
+  "BAND_Exits_S2_0017Action": [
+   2,
+   6,
+   106.0
+  ],
+  "BAND_Exits_S2_0018Action": [
+   2,
+   6,
+   112.0
+  ],
+  "BAND_Exits_S2_0019Action": [
+   2,
+   6,
+   118.0
+  ],
+  "BAND_Exits_S2_0020Action": [
+   2,
+   6,
+   124.0
+  ],
+  "BAND_Exits_S2_0021Action": [
+   2,
+   6,
+   130.0
+  ],
+  "BAND_Exits_S2_0022Action": [
+   2,
+   6,
+   136.0
+  ],
+  "BAND_Exits_S2_0023Action": [
+   2,
+   6,
+   142.0
+  ],
+  "BAND_Exits_S2_0024Action": [
+   2,
+   6,
+   148.0
+  ],
+  "BAND_Exits_S2_0025Action": [
+   2,
+   6,
+   154.0
+  ],
+  "BAND_Exits_S2_0026Action": [
+   2,
+   6,
+   160.0
+  ],
+  "BAND_Exits_S2_0027Action": [
+   2,
+   6,
+   166.0
+  ],
+  "BAND_Exits_S2_0028Action": [
+   2,
+   6,
+   172.0
+  ],
+  "BAND_Exits_S2_0029Action": [
+   2,
+   6,
+   178.0
+  ],
+  "BAND_Exits_S2_0030Action": [
+   2,
+   6,
+   184.0
+  ],
+  "BAND_Exits_S2_0031Action": [
+   2,
+   6,
+   190.0
+  ],
+  "BAND_Exits_S2_0032Action": [
+   2,
+   6,
+   196.0
+  ],
+  "BAND_Exits_S2_0033Action": [
+   2,
+   6,
+   202.0
+  ],
+  "BAND_Exits_S2_0034Action": [
+   2,
+   6,
+   208.0
+  ],
+  "BAND_Exits_S2_0035Action": [
+   2,
+   6,
+   214.0
+  ],
+  "BAND_Exits_S2_0036Action": [
+   2,
+   6,
+   220.0
+  ],
+  "BAND_Exits_S2_0037Action": [
+   2,
+   6,
+   226.0
+  ],
+  "BAND_Exits_S2_0038Action": [
+   2,
+   6,
+   232.0
+  ],
+  "BAND_Exits_S2_0039Action": [
+   2,
+   6,
+   238.0
+  ],
+  "BAND_Exits_S2_0040Action": [
+   2,
+   6,
+   244.0
+  ],
+  "BAND_Exits_S2_0041Action": [
+   2,
+   6,
+   250.0
+  ],
+  "BAND_Exits_S2_0042Action": [
+   2,
+   6,
+   256.0
+  ],
+  "BAND_Exits_S2_0043Action": [
+   2,
+   6,
+   262.0
+  ],
+  "BAND_Exits_S2_0044Action": [
+   2,
+   6,
+   268.0
+  ],
+  "BAND_Exits_S2_0045Action": [
+   2,
+   6,
+   274.0
+  ],
+  "BAND_Exits_S2_0046Action": [
+   2,
+   6,
+   280.0
+  ],
+  "BAND_Exits_S2_0047Action": [
+   2,
+   6,
+   286.0
+  ],
+  "BAND_Exits_S2_0048Action": [
+   2,
+   6,
+   292.0
+  ],
+  "BAND_Exits_S2_0049Action": [
+   2,
+   6,
+   298.0
+  ],
+  "BAND_Exits_S2_0050Action": [
+   2,
+   6,
+   304.0
+  ],
+  "BAND_Exits_S2_0051Action": [
+   2,
+   6,
+   310.0
+  ],
+  "BAND_Exits_S2_0052Action": [
+   2,
+   6,
+   316.0
+  ],
+  "BAND_Exits_S2_0053Action": [
+   2,
+   6,
+   322.0
+  ],
+  "BAND_Exits_S2_0054Action": [
+   2,
+   6,
+   328.0
+  ],
+  "BAND_Exits_S2_0055Action": [
+   2,
+   6,
+   334.0
+  ],
+  "BAND_Exits_S2_0056Action": [
+   2,
+   6,
+   340.0
+  ],
+  "BAND_Exits_S2_0057Action": [
+   2,
+   6,
+   346.0
+  ],
+  "BAND_Exits_S2_0058Action": [
+   2,
+   6,
+   352.0
+  ],
+  "BAND_Exits_S2_0059Action": [
+   2,
+   6,
+   358.0
+  ],
+  "BAND_Exits_S2_0060Action": [
+   2,
+   6,
+   364.0
+  ],
+  "BAND_Exits_S2_0061Action": [
+   2,
+   6,
+   370.0
+  ],
+  "BAND_Exits_S2_0062Action": [
+   2,
+   6,
+   376.0
+  ],
+  "BAND_Exits_S2_0063Action": [
+   2,
+   6,
+   382.0
+  ],
+  "BAND_Exits_S2_0064Action": [
+   2,
+   6,
+   388.0
+  ],
+  "BAND_Exits_S2_0065Action": [
+   2,
+   6,
+   394.0
+  ],
+  "BAND_Exits_S2_0066Action": [
+   2,
+   6,
+   400.0
+  ],
+  "BAND_Exits_S2_0067Action": [
+   2,
+   6,
+   406.0
+  ],
+  "BAND_Exits_S2_0068Action": [
+   2,
+   6,
+   412.0
+  ],
+  "BAND_Exits_S2_0069Action": [
+   2,
+   6,
+   418.0
+  ],
+  "BAND_Exits_S2_0070Action": [
+   2,
+   6,
+   422.0
+  ],
+  "CAM_S1Action.001": [
+   1,
+   73,
+   244321.4
+  ],
+  "CAM_S2Action.002": [
+   7,
+   630,
+   578285.2
+  ],
+  "CAM_S3Action.001": [
+   7,
+   504,
+   1380840.0
+  ],
+  "CAM_S4Action.001": [
+   1,
+   72,
+   1989534.0
+  ],
+  "CAM_S5Action.001": [
+   7,
+   504,
+   2633957.0
+  ],
+  "CORE_EMIT_S2_LanceAction": [
+   219,
+   19656,
+   729591.1
+  ],
+  "CORE_EMIT_S2_Lip1Action": [
+   29,
+   2106,
+   75821.42
+  ],
+  "CORE_EMIT_S2_Lip2Action": [
+   29,
+   2106,
+   75712.86
+  ],
+  "CORE_EMIT_S2_Lip3Action": [
+   29,
+   2106,
+   75773.22
+  ],
+  "CORE_EMIT_S2_Lip4Action": [
+   29,
+   2106,
+   75727.35
+  ],
+  "CORE_EMIT_S2_Lip5Action": [
+   29,
+   2106,
+   75787.0
+  ],
+  "CORE_EMIT_S2_PadAction": [
+   2,
+   180,
+   6596.1
+  ],
+  "CORE_S2.LanceAction": [
+   3,
+   270,
+   10126.33
+  ],
+  "CORE_S2.PadAction": [
+   3,
+   270,
+   10125.0
+  ],
+  "D_Air_S1Action": [
+   3,
+   582,
+   52073.82
+  ],
+  "D_Air_S2Action": [
+   3,
+   600,
+   71355.36
+  ],
+  "D_Air_S3Action": [
+   3,
+   579,
+   201577.4
+  ],
+  "D_Air_S4Action": [
+   3,
+   579,
+   425116.8
+  ],
+  "D_Air_S5Action": [
+   3,
+   579,
+   605907.5
+  ],
+  "D_Body_S1Action": [
+   3,
+   582,
+   29765.4
+  ],
+  "D_Body_S2Action": [
+   3,
+   600,
+   31209.77
+  ],
+  "D_Body_S3Action": [
+   3,
+   579,
+   29665.08
+  ],
+  "D_Body_S4Action": [
+   3,
+   579,
+   29719.79
+  ],
+  "D_Body_S5Action": [
+   3,
+   579,
+   29751.48
+  ],
+  "D_Daylight.CirrostratusAction": [
+   3,
+   270,
+   9899.576
+  ],
+  "D_Daylight.SunAction": [
+   4,
+   360,
+   13310.6
+  ],
+  "D_Flight_S1Action": [
+   3,
+   582,
+   52073.82
+  ],
+  "D_Flight_S2Action": [
+   3,
+   600,
+   71355.36
+  ],
+  "D_Flight_S3Action": [
+   3,
+   579,
+   201577.4
+  ],
+  "D_Flight_S4Action": [
+   3,
+   579,
+   425116.8
+  ],
+  "D_Flight_S5Action": [
+   3,
+   579,
+   605907.5
+  ],
+  "LIFE_S2_Sunlit_breakAction": [
+   3,
+   12,
+   62424.19
+  ],
+  "LIFE_S2_Sunlit_break_WaterAction": [
+   2,
+   4,
+   148.0
+  ],
+  "LOOK_F1Action": [
+   4,
+   288,
+   69558.41
+  ],
+  "LOW_EMIT_S2_CrestAction": [
+   1,
+   2,
+   73.0
+  ],
+  "LOW_EMIT_S2_ShredAction": [
+   3,
+   10,
+   419.46
+  ],
+  "LOW_S2_CrestAction": [
+   3,
+   228,
+   128779.1
+  ],
+  "LOW_S2_ShredAction": [
+   3,
+   228,
+   201767.0
+  ],
+  "RIM_EMIT_S2.VDB_0001Action": [
+   6,
+   46,
+   332.3546
+  ],
+  "RIM_EMIT_S2.VDB_0002Action": [
+   2,
+   6,
+   16.0
+  ],
+  "RIM_EMIT_S2.VDB_0003Action": [
+   2,
+   6,
+   22.0
+  ],
+  "RIM_EMIT_S2.VDB_0004Action": [
+   2,
+   6,
+   28.0
+  ],
+  "RIM_EMIT_S2.VDB_0005Action": [
+   2,
+   6,
+   34.0
+  ],
+  "RIM_EMIT_S2.VDB_0006Action": [
+   2,
+   6,
+   40.0
+  ],
+  "RIM_EMIT_S2.VDB_0007Action": [
+   2,
+   6,
+   46.0
+  ],
+  "RIM_EMIT_S2.VDB_0008Action": [
+   2,
+   6,
+   52.0
+  ],
+  "RIM_EMIT_S2.VDB_0009Action": [
+   2,
+   6,
+   58.0
+  ],
+  "RIM_EMIT_S2.VDB_0010Action": [
+   2,
+   6,
+   64.0
+  ],
+  "RIM_EMIT_S2.VDB_0011Action": [
+   2,
+   6,
+   70.0
+  ],
+  "RIM_EMIT_S2.VDB_0012Action": [
+   2,
+   6,
+   76.0
+  ],
+  "RIM_EMIT_S2.VDB_0013Action": [
+   2,
+   6,
+   82.0
+  ],
+  "RIM_EMIT_S2.VDB_0014Action": [
+   2,
+   6,
+   88.0
+  ],
+  "RIM_EMIT_S2.VDB_0015Action": [
+   2,
+   6,
+   94.0
+  ],
+  "RIM_EMIT_S2.VDB_0016Action": [
+   2,
+   6,
+   100.0
+  ],
+  "RIM_EMIT_S2.VDB_0017Action": [
+   2,
+   6,
+   106.0
+  ],
+  "RIM_EMIT_S2.VDB_0018Action": [
+   2,
+   6,
+   112.0
+  ],
+  "RIM_EMIT_S2.VDB_0019Action": [
+   2,
+   6,
+   118.0
+  ],
+  "RIM_EMIT_S2.VDB_0020Action": [
+   2,
+   6,
+   124.0
+  ],
+  "RIM_EMIT_S2.VDB_0021Action": [
+   2,
+   6,
+   130.0
+  ],
+  "RIM_EMIT_S2.VDB_0022Action": [
+   2,
+   6,
+   136.0
+  ],
+  "RIM_EMIT_S2.VDB_0023Action": [
+   2,
+   6,
+   142.0
+  ],
+  "RIM_EMIT_S2.VDB_0024Action": [
+   2,
+   6,
+   148.0
+  ],
+  "RIM_EMIT_S2.VDB_0025Action": [
+   2,
+   6,
+   154.0
+  ],
+  "RIM_EMIT_S2.VDB_0026Action": [
+   2,
+   6,
+   160.0
+  ],
+  "RIM_EMIT_S2.VDB_0027Action": [
+   2,
+   6,
+   166.0
+  ],
+  "RIM_EMIT_S2.VDB_0028Action": [
+   2,
+   6,
+   172.0
+  ],
+  "RIM_EMIT_S2.VDB_0029Action": [
+   2,
+   6,
+   178.0
+  ],
+  "RIM_EMIT_S2.VDB_0030Action": [
+   2,
+   6,
+   184.0
+  ],
+  "RIM_EMIT_S2.VDB_0031Action": [
+   2,
+   6,
+   190.0
+  ],
+  "RIM_EMIT_S2.VDB_0032Action": [
+   2,
+   6,
+   196.0
+  ],
+  "RIM_EMIT_S2.VDB_0033Action": [
+   2,
+   6,
+   202.0
+  ],
+  "RIM_EMIT_S2.VDB_0034Action": [
+   2,
+   6,
+   208.0
+  ],
+  "RIM_EMIT_S2.VDB_0035Action": [
+   2,
+   6,
+   214.0
+  ],
+  "RIM_EMIT_S2.VDB_0036Action": [
+   2,
+   6,
+   220.0
+  ],
+  "RIM_EMIT_S2.VDB_0037Action": [
+   2,
+   6,
+   226.0
+  ],
+  "RIM_EMIT_S2.VDB_0038Action": [
+   2,
+   6,
+   232.0
+  ],
+  "RIM_EMIT_S2.VDB_0039Action": [
+   2,
+   6,
+   238.0
+  ],
+  "RIM_EMIT_S2.VDB_0040Action": [
+   2,
+   6,
+   244.0
+  ],
+  "RIM_EMIT_S2.VDB_0041Action": [
+   2,
+   6,
+   250.0
+  ],
+  "RIM_EMIT_S2.VDB_0042Action": [
+   2,
+   6,
+   256.0
+  ],
+  "RIM_EMIT_S2.VDB_0043Action": [
+   2,
+   6,
+   262.0
+  ],
+  "RIM_EMIT_S2.VDB_0044Action": [
+   2,
+   6,
+   268.0
+  ],
+  "RIM_EMIT_S2.VDB_0045Action": [
+   2,
+   6,
+   274.0
+  ],
+  "RIM_EMIT_S2.VDB_0046Action": [
+   2,
+   6,
+   280.0
+  ],
+  "RIM_EMIT_S2.VDB_0047Action": [
+   2,
+   6,
+   286.0
+  ],
+  "RIM_EMIT_S2.VDB_0048Action": [
+   2,
+   6,
+   292.0
+  ],
+  "RIM_EMIT_S2.VDB_0049Action": [
+   2,
+   6,
+   298.0
+  ],
+  "RIM_EMIT_S2.VDB_0050Action": [
+   2,
+   6,
+   304.0
+  ],
+  "RIM_EMIT_S2.VDB_0051Action": [
+   2,
+   6,
+   310.0
+  ],
+  "RIM_EMIT_S2.VDB_0052Action": [
+   2,
+   6,
+   316.0
+  ],
+  "RIM_EMIT_S2.VDB_0053Action": [
+   2,
+   6,
+   322.0
+  ],
+  "RIM_EMIT_S2.VDB_0054Action": [
+   2,
+   6,
+   328.0
+  ],
+  "RIM_EMIT_S2.VDB_0055Action": [
+   2,
+   6,
+   334.0
+  ],
+  "RIM_EMIT_S2.VDB_0056Action": [
+   2,
+   6,
+   340.0
+  ],
+  "RIM_EMIT_S2.VDB_0057Action": [
+   2,
+   6,
+   346.0
+  ],
+  "RIM_EMIT_S2.VDB_0058Action": [
+   2,
+   6,
+   352.0
+  ],
+  "RIM_EMIT_S2.VDB_0059Action": [
+   2,
+   6,
+   358.0
+  ],
+  "RIM_EMIT_S2.VDB_0060Action": [
+   2,
+   6,
+   364.0
+  ],
+  "RIM_EMIT_S2.VDB_0061Action": [
+   2,
+   6,
+   370.0
+  ],
+  "RIM_EMIT_S2.VDB_0062Action": [
+   2,
+   6,
+   376.0
+  ],
+  "RIM_EMIT_S2.VDB_0063Action": [
+   2,
+   6,
+   382.0
+  ],
+  "RIM_EMIT_S2.VDB_0064Action": [
+   2,
+   6,
+   388.0
+  ],
+  "RIM_EMIT_S2.VDB_0065Action": [
+   2,
+   6,
+   394.0
+  ],
+  "RIM_EMIT_S2.VDB_0066Action": [
+   2,
+   6,
+   400.0
+  ],
+  "RIM_EMIT_S2.VDB_0067Action": [
+   2,
+   6,
+   406.0
+  ],
+  "RIM_EMIT_S2.VDB_0068Action": [
+   2,
+   6,
+   412.0
+  ],
+  "RIM_EMIT_S2.VDB_0069Action": [
+   2,
+   6,
+   418.0
+  ],
+  "RIM_EMIT_S2.VDB_0070Action": [
+   6,
+   46,
+   3579.047
+  ],
+  "RIM_EMIT_S2.rimAction": [
+   1,
+   5,
+   5978.165
+  ],
+  "S2_ScudAction": [
+   3,
+   6,
+   3648.13
+  ],
+  "SHIP_V.EnamelAction": [
+   1,
+   75,
+   2681.523
+  ],
+  "SHIP_V.Heat tilesAction": [
+   1,
+   75,
+   2681.523
+  ],
+  "SHIP_V.RingAction": [
+   6,
+   1056,
+   54745.52
+  ],
+  "SHIP_V.SIC.IceAction": [
+   1,
+   176,
+   7857.203
+  ],
+  "SHIP_V.SICAction": [
+   3,
+   528,
+   27153.73
+  ],
+  "SHIP_V.SII.IceAction": [
+   1,
+   176,
+   7857.203
+  ],
+  "SHIP_V.SIVB.IceAction": [
+   1,
+   176,
+   7857.203
+  ],
+  "SHIP_V.StackAction": [
+   6,
+   1056,
+   46863.14
+  ],
+  "SHIP_V.Thermal clothAction": [
+   1,
+   75,
+   2681.523
+  ],
+  "SHIP_V.Thrust chamber wrapAction": [
+   1,
+   75,
+   2681.523
+  ],
+  "SHIP_V.Ti claddingAction": [
+   1,
+   75,
+   2681.523
+  ],
+  "SceneAction": [
+   3,
+   222,
+   10525.67
+  ],
+  "VEIL_EMIT_S2_BankAction": [
+   3,
+   12,
+   495.1444
+  ],
+  "VEIL_EMIT_S2_FallstreaksAction": [
+   3,
+   12,
+   495.1444
+  ],
+  "VEIL_EMIT_S2_ShearAction": [
+   3,
+   12,
+   495.1444
+  ],
+  "VEIL_S2_BankAction": [
+   3,
+   12,
+   204406.8
+  ],
+  "VEIL_S2_FallstreaksAction": [
+   3,
+   12,
+   204406.8
+  ],
+  "VEIL_S2_ShearAction": [
+   3,
+   12,
+   195493.1
+  ],
+  "WAKE_S2.AfterburnAction": [
+   6,
+   960,
+   108764.0
+  ],
+  "WAKE_S2.VDB_0001Action": [
+   6,
+   46,
+   494.6254
+  ],
+  "WAKE_S2.VDB_0002Action": [
+   2,
+   6,
+   16.0
+  ],
+  "WAKE_S2.VDB_0003Action": [
+   2,
+   6,
+   22.0
+  ],
+  "WAKE_S2.VDB_0004Action": [
+   2,
+   6,
+   28.0
+  ],
+  "WAKE_S2.VDB_0005Action": [
+   2,
+   6,
+   34.0
+  ],
+  "WAKE_S2.VDB_0006Action": [
+   2,
+   6,
+   40.0
+  ],
+  "WAKE_S2.VDB_0007Action": [
+   2,
+   6,
+   46.0
+  ],
+  "WAKE_S2.VDB_0008Action": [
+   2,
+   6,
+   52.0
+  ],
+  "WAKE_S2.VDB_0009Action": [
+   2,
+   6,
+   58.0
+  ],
+  "WAKE_S2.VDB_0010Action": [
+   2,
+   6,
+   64.0
+  ],
+  "WAKE_S2.VDB_0011Action": [
+   2,
+   6,
+   70.0
+  ],
+  "WAKE_S2.VDB_0012Action": [
+   2,
+   6,
+   76.0
+  ],
+  "WAKE_S2.VDB_0013Action": [
+   2,
+   6,
+   82.0
+  ],
+  "WAKE_S2.VDB_0014Action": [
+   2,
+   6,
+   88.0
+  ],
+  "WAKE_S2.VDB_0015Action": [
+   2,
+   6,
+   94.0
+  ],
+  "WAKE_S2.VDB_0016Action": [
+   2,
+   6,
+   100.0
+  ],
+  "WAKE_S2.VDB_0017Action": [
+   2,
+   6,
+   106.0
+  ],
+  "WAKE_S2.VDB_0018Action": [
+   2,
+   6,
+   112.0
+  ],
+  "WAKE_S2.VDB_0019Action": [
+   2,
+   6,
+   118.0
+  ],
+  "WAKE_S2.VDB_0020Action": [
+   2,
+   6,
+   124.0
+  ],
+  "WAKE_S2.VDB_0021Action": [
+   2,
+   6,
+   130.0
+  ],
+  "WAKE_S2.VDB_0022Action": [
+   2,
+   6,
+   136.0
+  ],
+  "WAKE_S2.VDB_0023Action": [
+   2,
+   6,
+   142.0
+  ],
+  "WAKE_S2.VDB_0024Action": [
+   2,
+   6,
+   148.0
+  ],
+  "WAKE_S2.VDB_0025Action": [
+   2,
+   6,
+   154.0
+  ],
+  "WAKE_S2.VDB_0026Action": [
+   2,
+   6,
+   160.0
+  ],
+  "WAKE_S2.VDB_0027Action": [
+   2,
+   6,
+   166.0
+  ],
+  "WAKE_S2.VDB_0028Action": [
+   2,
+   6,
+   172.0
+  ],
+  "WAKE_S2.VDB_0029Action": [
+   2,
+   6,
+   178.0
+  ],
+  "WAKE_S2.VDB_0030Action": [
+   2,
+   6,
+   184.0
+  ],
+  "WAKE_S2.VDB_0031Action": [
+   2,
+   6,
+   190.0
+  ],
+  "WAKE_S2.VDB_0032Action": [
+   2,
+   6,
+   196.0
+  ],
+  "WAKE_S2.VDB_0033Action": [
+   2,
+   6,
+   202.0
+  ],
+  "WAKE_S2.VDB_0034Action": [
+   2,
+   6,
+   208.0
+  ],
+  "WAKE_S2.VDB_0035Action": [
+   2,
+   6,
+   214.0
+  ],
+  "WAKE_S2.VDB_0036Action": [
+   2,
+   6,
+   220.0
+  ],
+  "WAKE_S2.VDB_0037Action": [
+   2,
+   6,
+   226.0
+  ],
+  "WAKE_S2.VDB_0038Action": [
+   2,
+   6,
+   232.0
+  ],
+  "WAKE_S2.VDB_0039Action": [
+   2,
+   6,
+   238.0
+  ],
+  "WAKE_S2.VDB_0040Action": [
+   2,
+   6,
+   244.0
+  ],
+  "WAKE_S2.VDB_0041Action": [
+   2,
+   6,
+   250.0
+  ],
+  "WAKE_S2.VDB_0042Action": [
+   2,
+   6,
+   256.0
+  ],
+  "WAKE_S2.VDB_0043Action": [
+   2,
+   6,
+   262.0
+  ],
+  "WAKE_S2.VDB_0044Action": [
+   2,
+   6,
+   268.0
+  ],
+  "WAKE_S2.VDB_0045Action": [
+   2,
+   6,
+   274.0
+  ],
+  "WAKE_S2.VDB_0046Action": [
+   2,
+   6,
+   280.0
+  ],
+  "WAKE_S2.VDB_0047Action": [
+   2,
+   6,
+   286.0
+  ],
+  "WAKE_S2.VDB_0048Action": [
+   2,
+   6,
+   292.0
+  ],
+  "WAKE_S2.VDB_0049Action": [
+   2,
+   6,
+   298.0
+  ],
+  "WAKE_S2.VDB_0050Action": [
+   2,
+   6,
+   304.0
+  ],
+  "WAKE_S2.VDB_0051Action": [
+   2,
+   6,
+   310.0
+  ],
+  "WAKE_S2.VDB_0052Action": [
+   2,
+   6,
+   316.0
+  ],
+  "WAKE_S2.VDB_0053Action": [
+   2,
+   6,
+   322.0
+  ],
+  "WAKE_S2.VDB_0054Action": [
+   2,
+   6,
+   328.0
+  ],
+  "WAKE_S2.VDB_0055Action": [
+   2,
+   6,
+   334.0
+  ],
+  "WAKE_S2.VDB_0056Action": [
+   2,
+   6,
+   340.0
+  ],
+  "WAKE_S2.VDB_0057Action": [
+   2,
+   6,
+   346.0
+  ],
+  "WAKE_S2.VDB_0058Action": [
+   2,
+   6,
+   352.0
+  ],
+  "WAKE_S2.VDB_0059Action": [
+   2,
+   6,
+   358.0
+  ],
+  "WAKE_S2.VDB_0060Action": [
+   2,
+   6,
+   364.0
+  ],
+  "WAKE_S2.VDB_0061Action": [
+   2,
+   6,
+   370.0
+  ],
+  "WAKE_S2.VDB_0062Action": [
+   2,
+   6,
+   376.0
+  ],
+  "WAKE_S2.VDB_0063Action": [
+   2,
+   6,
+   382.0
+  ],
+  "WAKE_S2.VDB_0064Action": [
+   2,
+   6,
+   388.0
+  ],
+  "WAKE_S2.VDB_0065Action": [
+   2,
+   6,
+   394.0
+  ],
+  "WAKE_S2.VDB_0066Action": [
+   2,
+   6,
+   400.0
+  ],
+  "WAKE_S2.VDB_0067Action": [
+   2,
+   6,
+   406.0
+  ],
+  "WAKE_S2.VDB_0068Action": [
+   2,
+   6,
+   412.0
+  ],
+  "WAKE_S2.VDB_0069Action": [
+   2,
+   6,
+   418.0
+  ],
+  "WAKE_S2.VDB_0070Action": [
+   6,
+   46,
+   4120.833
+  ]
+ },
+ "animation": {
+  "actions": 270,
+  "curves": 957,
+  "digest": "1ba70842607b338c",
+  "keys": 49150
+ },
+ "blender": "4.5.17 LTS",
+ "cameras": {
+  "CAM_S1": {
+   "angle": 0.126148,
+   "angle_x": 0.126148,
+   "angle_y": 0.0841608,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 1.0,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 8.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 3294.7,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 285.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S1",
+   "name_full": "CAM_S1",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 3031,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S2": {
+   "angle": 0.245337,
+   "angle_x": 0.245337,
+   "angle_y": 0.138477,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 1.0,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 5.6,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 4600.01,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 146.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S2",
+   "name_full": "CAM_S2",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 20.25,
+   "sensor_width": 36.0,
+   "session_uid": 3032,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S3": {
+   "angle": 0.265103,
+   "angle_x": 0.265103,
+   "angle_y": 0.177312,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 1.0,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 8.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 12549.7,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 0.1745,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": 0.0,
+   "fisheye_polynomial_k1": -0.000377929,
+   "fisheye_polynomial_k2": 0.0,
+   "fisheye_polynomial_k3": 6.91228e-09,
+   "fisheye_polynomial_k4": 0.0,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 135.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S3",
+   "name_full": "CAM_S3",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_LENS_POLYNOMIAL",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 3033,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PANO",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S4": {
+   "angle": 0.0171424,
+   "angle_x": 0.0171424,
+   "angle_y": 0.0114284,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 1.0,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 11.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 27008.8,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 2100.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S4",
+   "name_full": "CAM_S4",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 3034,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S5": {
+   "angle": 0.265103,
+   "angle_x": 0.265103,
+   "angle_y": 0.177312,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 1.0,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 5.6,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 21970.8,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 0.1745,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": 0.0,
+   "fisheye_polynomial_k1": -0.0013468,
+   "fisheye_polynomial_k2": 0.0,
+   "fisheye_polynomial_k3": 2.46329e-08,
+   "fisheye_polynomial_k4": 0.0,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 135.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S5",
+   "name_full": "CAM_S5",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_LENS_POLYNOMIAL",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 3035,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PANO",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  }
+ },
+ "evaluated": {
+  "1": {
+   "camera": [
+    [
+     0.994624,
+     0.0243143,
+     0.100653,
+     422.162
+    ],
+    [
+     0.103548,
+     -0.233549,
+     -0.966816,
+     -4409.61
+    ],
+    [
+     -1.38661e-09,
+     0.972041,
+     -0.234811,
+     -1208.96
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 4600.01,
+   "fstop": 5.6,
+   "instances": 2965,
+   "lens": 146.0,
+   "objects": 2650,
+   "per_object": "e23e599409eaaa3f",
+   "polygons_with_instances": 784718,
+   "sum_xyz": [
+    -13993.95,
+    59396.59,
+    128284.2,
+    433821.0
+   ]
+  },
+  "35": {
+   "camera": [
+    [
+     0.994696,
+     0.0266966,
+     0.0993384,
+     413.969
+    ],
+    [
+     0.102863,
+     -0.258158,
+     -0.960611,
+     -4412.26
+    ],
+    [
+     2.7807e-09,
+     0.965734,
+     -0.259535,
+     -1338.33
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 4638.45,
+   "fstop": 5.6,
+   "instances": 2965,
+   "lens": 146.0,
+   "objects": 2650,
+   "per_object": "ab02658806e20831",
+   "polygons_with_instances": 784050,
+   "sum_xyz": [
+    -15469.28,
+    59010.35,
+    123019.7,
+    443452.0
+   ]
+  },
+  "70": {
+   "camera": [
+    [
+     0.994691,
+     0.0294172,
+     0.0986108,
+     403.06
+    ],
+    [
+     0.102905,
+     -0.28435,
+     -0.953182,
+     -4415.79
+    ],
+    [
+     3.37538e-10,
+     0.958269,
+     -0.285868,
+     -1480.3
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 4684.7,
+   "fstop": 5.6,
+   "instances": 2965,
+   "lens": 146.0,
+   "objects": 2650,
+   "per_object": "92bc0ca4728b403a",
+   "polygons_with_instances": 783158,
+   "sum_xyz": [
+    -16838.1,
+    58606.71,
+    117453.9,
+    453978.9
+   ]
+  }
+ },
+ "file": "scene_s2.blend",
+ "images": {
+  "BAND_TurbineSupply": {
+   "packed": true,
+   "pixels": "2db4e268a5f1ddc0",
+   "size": [
+    192,
+    2080
+   ],
+   "source": "FILE"
+  },
+  "D_Daylight.High veil": {
+   "packed": true,
+   "pixels": "3d2e32876594b530",
+   "size": [
+    4096,
+    2048
+   ],
+   "source": "FILE"
+  }
+ },
+ "lights": {
+  "D_Daylight.East": {
+   "angle": 0.00916298,
+   "color": [
+    1.0,
+    0.877,
+    0.735
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 2.75,
+   "exposure": 0.9,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "D_Daylight.East",
+   "name_full": "D_Daylight.East",
+   "normalize": true,
+   "session_uid": 3036,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_cascade_count": 4,
+   "shadow_cascade_exponent": 0.8,
+   "shadow_cascade_fade": 0.1,
+   "shadow_cascade_max_distance": 200.0,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "SUN",
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "LOOK_F1": {
+   "color": [
+    1.0,
+    0.472,
+    0.117
+   ],
+   "cutoff_distance": 48.0,
+   "diffuse_factor": 1.0,
+   "energy": 822.5,
+   "exposure": 0.22,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_F1",
+   "name_full": "LOOK_F1",
+   "normalize": true,
+   "session_uid": 3037,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "shape": "DISK",
+   "size": 13.2,
+   "size_y": 0.25,
+   "specular_factor": 1.0,
+   "spread": 3.14159,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "AREA",
+   "use_absolute_resolution": false,
+   "use_custom_distance": true,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 0.0
+  }
+ },
+ "lock": {
+  "samples": 2048,
+  "time_limit": 59.88376998901367
+ },
+ "mesh_table": {
+  "CORE_S2.Lance": [
+   56,
+   30,
+   "ba3812656c69b76e"
+  ],
+  "CORE_S2.Lip1": [
+   56,
+   30,
+   "18ed76bed06841b1"
+  ],
+  "CORE_S2.Lip2": [
+   56,
+   30,
+   "18ed76bed06841b1"
+  ],
+  "CORE_S2.Lip3": [
+   56,
+   30,
+   "18ed76bed06841b1"
+  ],
+  "CORE_S2.Lip4": [
+   56,
+   30,
+   "18ed76bed06841b1"
+  ],
+  "CORE_S2.Lip5": [
+   56,
+   30,
+   "18ed76bed06841b1"
+  ],
+  "CORE_S2.Pad": [
+   56,
+   30,
+   "b06110c7866f20a2"
+  ],
+  "SHIP_V.APS cover latch": [
+   8,
+   6,
+   "494664c6e7db832d"
+  ],
+  "SHIP_V.APS inset": [
+   8,
+   6,
+   "2f0522fe5c0e1849"
+  ],
+  "SHIP_V.APS seat": [
+   8,
+   6,
+   "4162d1ebba9015b4"
+  ],
+  "SHIP_V.APS shroud": [
+   8,
+   6,
+   "f2cfb3acecc926e3"
+  ],
+  "SHIP_V.Access face": [
+   8,
+   6,
+   "04ef8cf2dffb3d23"
+  ],
+  "SHIP_V.Adapter joint seal": [
+   16,
+   9,
+   "44590a8fc6951ad8"
+  ],
+  "SHIP_V.Aerial": [
+   8,
+   6,
+   "84459b1c61fb4fc4"
+  ],
+  "SHIP_V.Aft insulation": [
+   192,
+   98,
+   "76c0199d115dc51b"
+  ],
+  "SHIP_V.Aft skirt": [
+   1792,
+   896,
+   "e19db7b7fffe8bb7"
+  ],
+  "SHIP_V.Aft skirt.001": [
+   1216,
+   608,
+   "c599b5da9912f097"
+  ],
+  "SHIP_V.Ball cone": [
+   128,
+   66,
+   "8bbf82f0de9dfb5e"
+  ],
+  "SHIP_V.Blanking plug": [
+   24,
+   14,
+   "4dd438b3aa307481"
+  ],
+  "SHIP_V.Boot bead": [
+   672,
+   560,
+   "ce2e59f25392ef05"
+  ],
+  "SHIP_V.Bore": [
+   48,
+   26,
+   "d7524d88de8fb091"
+  ],
+  "SHIP_V.Burn face": [
+   384,
+   192,
+   "3c9793cf32ab2a84"
+  ],
+  "SHIP_V.CSM.Access door": [
+   48,
+   23,
+   "e9640a39c6263afe"
+  ],
+  "SHIP_V.CSM.Access door.001": [
+   48,
+   23,
+   "579f57ebf5c4c031"
+  ],
+  "SHIP_V.CSM.Access door.002": [
+   48,
+   23,
+   "d20ed274425a256a"
+  ],
+  "SHIP_V.CSM.Access door.003": [
+   48,
+   23,
+   "4e08a46f4e46b32b"
+  ],
+  "SHIP_V.CSM.Access door.004": [
+   48,
+   23,
+   "f499a0ab5be57440"
+  ],
+  "SHIP_V.CSM.Access door.005": [
+   48,
+   23,
+   "50f78326a0f1d140"
+  ],
+  "SHIP_V.CSM.Access door.006": [
+   48,
+   23,
+   "ead0441e8a68e6bd"
+  ],
+  "SHIP_V.CSM.Access door.007": [
+   48,
+   23,
+   "6a152d4663dd53c2"
+  ],
+  "SHIP_V.CSM.Aft dome": [
+   482,
+   512,
+   "a93505f3b5f32873"
+  ],
+  "SHIP_V.CSM.Aft shield": [
+   256,
+   130,
+   "a99caf82a28c2199"
+  ],
+  "SHIP_V.CSM.Aft splice": [
+   66,
+   32,
+   "c2bc5988ce71763b"
+  ],
+  "SHIP_V.CSM.Aft splice.001": [
+   66,
+   32,
+   "a87c62039b016e0a"
+  ],
+  "SHIP_V.CSM.Aft splice.002": [
+   66,
+   32,
+   "edaae6540c6a005c"
+  ],
+  "SHIP_V.CSM.Aft splice.003": [
+   66,
+   32,
+   "dc49c146e6ac4559"
+  ],
+  "SHIP_V.CSM.Aft splice.004": [
+   66,
+   32,
+   "b498464e5845520b"
+  ],
+  "SHIP_V.CSM.Aft splice.005": [
+   66,
+   32,
+   "a0832807658fbeda"
+  ],
+  "SHIP_V.CSM.Aft splice.006": [
+   66,
+   32,
+   "9d226ca15c9baaf9"
+  ],
+  "SHIP_V.CSM.Aft splice.007": [
+   66,
+   32,
+   "becf38442932033a"
+  ],
+  "SHIP_V.CSM.Axial seam": [
+   18,
+   8,
+   "7addb5fb651a7305"
+  ],
+  "SHIP_V.CSM.Axial seam.001": [
+   18,
+   8,
+   "cfffaddb241dd6bd"
+  ],
+  "SHIP_V.CSM.Axial seam.002": [
+   18,
+   8,
+   "501aa311d49646ae"
+  ],
+  "SHIP_V.CSM.Axial seam.003": [
+   18,
+   8,
+   "be96486b8a248580"
+  ],
+  "SHIP_V.CSM.Axial seam.004": [
+   18,
+   8,
+   "950ce4b21396e848"
+  ],
+  "SHIP_V.CSM.Axial seam.005": [
+   18,
+   8,
+   "56ecb9f5796d6bfc"
+  ],
+  "SHIP_V.CSM.Axial seam.006": [
+   18,
+   8,
+   "4317b786ad8a838d"
+  ],
+  "SHIP_V.CSM.Axial seam.007": [
+   18,
+   8,
+   "59b80993d38ab592"
+  ],
+  "SHIP_V.CSM.Boom": [
+   8,
+   6,
+   "4a7d5d8208c73528"
+  ],
+  "SHIP_V.CSM.Boom band": [
+   8,
+   6,
+   "e71ba0abbf907795"
+  ],
+  "SHIP_V.CSM.Boost protection": [
+   576,
+   384,
+   "892976f8e47d4ef5"
+  ],
+  "SHIP_V.CSM.Bore": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.001": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.002": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.003": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.004": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.005": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.006": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.007": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.008": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.009": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.010": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.011": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.012": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.013": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.014": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Bore.015": [
+   128,
+   96,
+   "74e8f1467fdad337"
+  ],
+  "SHIP_V.CSM.Cabin radiator": [
+   498,
+   248,
+   "304b6c102ea08480"
+  ],
+  "SHIP_V.CSM.Cabin radiator.001": [
+   498,
+   248,
+   "6bd069105ccf7194"
+  ],
+  "SHIP_V.CSM.Cell shadow": [
+   132,
+   65,
+   "37240c6e560cc36f"
+  ],
+  "SHIP_V.CSM.Cell shadow.001": [
+   132,
+   65,
+   "10322fcce8c2670d"
+  ],
+  "SHIP_V.CSM.Cell shadow.002": [
+   132,
+   65,
+   "22e110f127b1e779"
+  ],
+  "SHIP_V.CSM.Cell shadow.003": [
+   132,
+   65,
+   "6df504c147f5fc34"
+  ],
+  "SHIP_V.CSM.Cell shadow.004": [
+   132,
+   65,
+   "ead29e22faacb527"
+  ],
+  "SHIP_V.CSM.Cell shadow.005": [
+   132,
+   65,
+   "53219b491a3ecec6"
+  ],
+  "SHIP_V.CSM.Cell shadow.006": [
+   132,
+   65,
+   "17a552ab2e7f112f"
+  ],
+  "SHIP_V.CSM.Cell shadow.007": [
+   132,
+   65,
+   "36f1bb78d21182c6"
+  ],
+  "SHIP_V.CSM.Cell shadow.008": [
+   132,
+   65,
+   "67ef747485d817ac"
+  ],
+  "SHIP_V.CSM.Cell shadow.009": [
+   132,
+   65,
+   "ad9f1fa45bb17511"
+  ],
+  "SHIP_V.CSM.Cell shadow.010": [
+   132,
+   65,
+   "4c75ddb09af29741"
+  ],
+  "SHIP_V.CSM.Cell shadow.011": [
+   132,
+   65,
+   "d27b6172ad9abc33"
+  ],
+  "SHIP_V.CSM.Cell shadow.012": [
+   132,
+   65,
+   "514fb17cc9bc3293"
+  ],
+  "SHIP_V.CSM.Cell shadow.013": [
+   132,
+   65,
+   "ac7aadcd6269170d"
+  ],
+  "SHIP_V.CSM.Cell shadow.014": [
+   132,
+   65,
+   "4a3fb842ddaac616"
+  ],
+  "SHIP_V.CSM.Cell shadow.015": [
+   132,
+   65,
+   "1d5429d7592bf146"
+  ],
+  "SHIP_V.CSM.Cell shadow.016": [
+   132,
+   65,
+   "9a193736f5a5b760"
+  ],
+  "SHIP_V.CSM.Cell shadow.017": [
+   132,
+   65,
+   "5e4b910dcd238ffc"
+  ],
+  "SHIP_V.CSM.Cell shadow.018": [
+   132,
+   65,
+   "3df912066e7ffa76"
+  ],
+  "SHIP_V.CSM.Cell shadow.019": [
+   132,
+   65,
+   "1117fee49660ffef"
+  ],
+  "SHIP_V.CSM.Cell shadow.020": [
+   132,
+   65,
+   "b13ee1abea7607e8"
+  ],
+  "SHIP_V.CSM.Cell shadow.021": [
+   132,
+   65,
+   "e14d60a6e91a1723"
+  ],
+  "SHIP_V.CSM.Cell shadow.022": [
+   132,
+   65,
+   "eed0cc5bf2ec9d68"
+  ],
+  "SHIP_V.CSM.Cell shadow.023": [
+   132,
+   65,
+   "9a44d536adb50e41"
+  ],
+  "SHIP_V.CSM.Cell shadow.024": [
+   132,
+   65,
+   "d8a99ee93abd6890"
+  ],
+  "SHIP_V.CSM.Cell shadow.025": [
+   132,
+   65,
+   "37a2427a5fdb7639"
+  ],
+  "SHIP_V.CSM.Cell shadow.026": [
+   132,
+   65,
+   "e8837b5a248c772b"
+  ],
+  "SHIP_V.CSM.Cell shadow.027": [
+   132,
+   65,
+   "f2cf3105f24e1ad5"
+  ],
+  "SHIP_V.CSM.Cell shadow.028": [
+   132,
+   65,
+   "d9c965952eeffadb"
+  ],
+  "SHIP_V.CSM.Cell shadow.029": [
+   132,
+   65,
+   "43e5e82d5ef093fc"
+  ],
+  "SHIP_V.CSM.Cell shadow.030": [
+   132,
+   65,
+   "6f6db8151dd1d84f"
+  ],
+  "SHIP_V.CSM.Cell shadow.031": [
+   132,
+   65,
+   "d60956aaee26d5a8"
+  ],
+  "SHIP_V.CSM.Cell shadow.032": [
+   132,
+   65,
+   "07ac3b794a63c668"
+  ],
+  "SHIP_V.CSM.Cell shadow.033": [
+   132,
+   65,
+   "05f3804ac665ac79"
+  ],
+  "SHIP_V.CSM.Cell shadow.034": [
+   132,
+   65,
+   "d5bf0dd66d32baf7"
+  ],
+  "SHIP_V.CSM.Cell shadow.035": [
+   132,
+   65,
+   "ddded28131ebd142"
+  ],
+  "SHIP_V.CSM.Cell shadow.036": [
+   132,
+   65,
+   "623d5c0220be3fde"
+  ],
+  "SHIP_V.CSM.Cell shadow.037": [
+   132,
+   65,
+   "669347806c143425"
+  ],
+  "SHIP_V.CSM.Cell shadow.038": [
+   132,
+   65,
+   "7686367744ebeb64"
+  ],
+  "SHIP_V.CSM.Cell shadow.039": [
+   132,
+   65,
+   "4709450f0b15e112"
+  ],
+  "SHIP_V.CSM.Central feed": [
+   8,
+   6,
+   "7d738c80773ef7e7"
+  ],
+  "SHIP_V.CSM.Chamber": [
+   64,
+   34,
+   "de901771736a4b13"
+  ],
+  "SHIP_V.CSM.Circumferential splice": [
+   2082,
+   1040,
+   "13eff6569a2d0cb0"
+  ],
+  "SHIP_V.CSM.Circumferential splice.001": [
+   2082,
+   1040,
+   "f5d50b7f139b3a19"
+  ],
+  "SHIP_V.CSM.Circumferential splice.002": [
+   2082,
+   1040,
+   "1ceae1e148c39865"
+  ],
+  "SHIP_V.CSM.Circumferential splice.003": [
+   2082,
+   1040,
+   "f17b0217b70e6eee"
+  ],
+  "SHIP_V.CSM.Circumferential splice.004": [
+   2082,
+   1040,
+   "7b94c7d6d02be49d"
+  ],
+  "SHIP_V.CSM.Circumferential splice.005": [
+   2082,
+   1040,
+   "0635eec44c6cefe1"
+  ],
+  "SHIP_V.CSM.Circumferential splice.006": [
+   2082,
+   1040,
+   "3b9043617ba3b707"
+  ],
+  "SHIP_V.CSM.Circumferential splice.007": [
+   2082,
+   1040,
+   "70719f5aa2d36b02"
+  ],
+  "SHIP_V.CSM.Connector": [
+   8,
+   6,
+   "acb569afd2520164"
+  ],
+  "SHIP_V.CSM.Cover pad": [
+   8,
+   6,
+   "cac4bb0b04cbed26"
+  ],
+  "SHIP_V.CSM.Dark divergent": [
+   1296,
+   1152,
+   "177c00a1a8c1d1fd"
+  ],
+  "SHIP_V.CSM.Dish yoke": [
+   24,
+   14,
+   "bbfc8c8c008dd965"
+  ],
+  "SHIP_V.CSM.Door face": [
+   42,
+   20,
+   "41e64136a1e1e745"
+  ],
+  "SHIP_V.CSM.Door face.001": [
+   42,
+   20,
+   "34eae65dfa0efc43"
+  ],
+  "SHIP_V.CSM.Door face.002": [
+   42,
+   20,
+   "2e490e5ef7a38f9c"
+  ],
+  "SHIP_V.CSM.Door face.003": [
+   42,
+   20,
+   "d529de58bb77047f"
+  ],
+  "SHIP_V.CSM.Door face.004": [
+   42,
+   20,
+   "cf19bc262b3ff6b9"
+  ],
+  "SHIP_V.CSM.Door face.005": [
+   42,
+   20,
+   "b8682a1b06104fbd"
+  ],
+  "SHIP_V.CSM.Door face.006": [
+   42,
+   20,
+   "6f1535c13bd12541"
+  ],
+  "SHIP_V.CSM.Door face.007": [
+   42,
+   20,
+   "c839d85c891ea78b"
+  ],
+  "SHIP_V.CSM.Face plate": [
+   96,
+   50,
+   "284e06ad081d65bb"
+  ],
+  "SHIP_V.CSM.Fairing core": [
+   384,
+   194,
+   "e1bb0ffbce0d72a8"
+  ],
+  "SHIP_V.CSM.Fairing sheet": [
+   138,
+   68,
+   "4fdfebb7a4f9bbd4"
+  ],
+  "SHIP_V.CSM.Fairing sheet.001": [
+   138,
+   68,
+   "5843a4eb80dac841"
+  ],
+  "SHIP_V.CSM.Fairing sheet.002": [
+   138,
+   68,
+   "cdf60fb37bc44f45"
+  ],
+  "SHIP_V.CSM.Fairing sheet.003": [
+   138,
+   68,
+   "18a138c5878ab711"
+  ],
+  "SHIP_V.CSM.Fairing sheet.004": [
+   138,
+   68,
+   "ad6c68d6b46d054b"
+  ],
+  "SHIP_V.CSM.Fairing sheet.005": [
+   138,
+   68,
+   "ccd6208921d3cd2a"
+  ],
+  "SHIP_V.CSM.Fairing sheet.006": [
+   138,
+   68,
+   "de241a55ad5c955f"
+  ],
+  "SHIP_V.CSM.Fairing sheet.007": [
+   138,
+   68,
+   "57839b70b4c54885"
+  ],
+  "SHIP_V.CSM.Feed block": [
+   8,
+   6,
+   "e15254d8e4f3b566"
+  ],
+  "SHIP_V.CSM.Feed cable": [
+   24,
+   14,
+   "a53868cd19f91ada"
+  ],
+  "SHIP_V.CSM.Feed face": [
+   8,
+   6,
+   "b3a41db930a4e82c"
+  ],
+  "SHIP_V.CSM.Feed horn": [
+   64,
+   34,
+   "fffd55f7ec187bb6"
+  ],
+  "SHIP_V.CSM.Flush cover": [
+   54,
+   26,
+   "52671d2b7fe8bd64"
+  ],
+  "SHIP_V.CSM.Flush cover.001": [
+   54,
+   26,
+   "cbe758df8aa0adca"
+  ],
+  "SHIP_V.CSM.Flush cover.002": [
+   54,
+   26,
+   "399a5610a761cece"
+  ],
+  "SHIP_V.CSM.Flush cover.003": [
+   54,
+   26,
+   "ef6d6ba90d5b2196"
+  ],
+  "SHIP_V.CSM.Flush cover.004": [
+   54,
+   26,
+   "4a38b6fbac37eb3d"
+  ],
+  "SHIP_V.CSM.Flush cover.005": [
+   54,
+   26,
+   "a8a1618c59bff39b"
+  ],
+  "SHIP_V.CSM.Flush cover.006": [
+   54,
+   26,
+   "d300611be726d434"
+  ],
+  "SHIP_V.CSM.Flush cover.007": [
+   54,
+   26,
+   "47de7c197432cf69"
+  ],
+  "SHIP_V.CSM.Flush socket": [
+   96,
+   50,
+   "13bd8c568e643c4b"
+  ],
+  "SHIP_V.CSM.Foil border": [
+   18,
+   8,
+   "fdc4e748340c8f9c"
+  ],
+  "SHIP_V.CSM.Foil border.001": [
+   18,
+   8,
+   "066e636d8810b084"
+  ],
+  "SHIP_V.CSM.Foil border.002": [
+   18,
+   8,
+   "447ba17ff60b5fca"
+  ],
+  "SHIP_V.CSM.Foil border.003": [
+   18,
+   8,
+   "8cf47c6b549b8cd8"
+  ],
+  "SHIP_V.CSM.Foil border.004": [
+   18,
+   8,
+   "fa6fa48cb33a9909"
+  ],
+  "SHIP_V.CSM.Foil border.005": [
+   18,
+   8,
+   "1738dba90b1dd291"
+  ],
+  "SHIP_V.CSM.Foil border.006": [
+   18,
+   8,
+   "faaf9734dc243ad4"
+  ],
+  "SHIP_V.CSM.Foil border.007": [
+   18,
+   8,
+   "7a6f724eaf80e473"
+  ],
+  "SHIP_V.CSM.Foil border.008": [
+   18,
+   8,
+   "a8294a86401553c7"
+  ],
+  "SHIP_V.CSM.Foil border.009": [
+   18,
+   8,
+   "8d5eeb5d5c3d1ea7"
+  ],
+  "SHIP_V.CSM.Foil border.010": [
+   18,
+   8,
+   "e05375a27462feca"
+  ],
+  "SHIP_V.CSM.Foil border.011": [
+   18,
+   8,
+   "6d4a2d8c464de0d6"
+  ],
+  "SHIP_V.CSM.Foil border.012": [
+   18,
+   8,
+   "2b6f7ede574b3e9e"
+  ],
+  "SHIP_V.CSM.Foil border.013": [
+   18,
+   8,
+   "873e0ce2c2d527ec"
+  ],
+  "SHIP_V.CSM.Foil border.014": [
+   18,
+   8,
+   "6937b6e6055f3514"
+  ],
+  "SHIP_V.CSM.Foil border.015": [
+   18,
+   8,
+   "9bbe72dc7889ca01"
+  ],
+  "SHIP_V.CSM.Forward cell": [
+   132,
+   65,
+   "0cdff44aee534306"
+  ],
+  "SHIP_V.CSM.Forward cell.001": [
+   132,
+   65,
+   "6f47d33c971adf47"
+  ],
+  "SHIP_V.CSM.Forward cell.002": [
+   132,
+   65,
+   "9b545c9af26d6c64"
+  ],
+  "SHIP_V.CSM.Forward cell.003": [
+   132,
+   65,
+   "4c197e4446d0802f"
+  ],
+  "SHIP_V.CSM.Forward cell.004": [
+   132,
+   65,
+   "ad51b775a5df040c"
+  ],
+  "SHIP_V.CSM.Forward cell.005": [
+   132,
+   65,
+   "5fb2a65c09dd6f11"
+  ],
+  "SHIP_V.CSM.Forward cell.006": [
+   132,
+   65,
+   "f520ba9f2d3825fc"
+  ],
+  "SHIP_V.CSM.Forward cell.007": [
+   132,
+   65,
+   "cfb76eab57b837c7"
+  ],
+  "SHIP_V.CSM.Forward cell.008": [
+   132,
+   65,
+   "18db77e9b1ae69e5"
+  ],
+  "SHIP_V.CSM.Forward cell.009": [
+   132,
+   65,
+   "46ee38f4be5bfc45"
+  ],
+  "SHIP_V.CSM.Forward cell.010": [
+   132,
+   65,
+   "ff52f49df8ed4d50"
+  ],
+  "SHIP_V.CSM.Forward cell.011": [
+   132,
+   65,
+   "feac24d8e220a91e"
+  ],
+  "SHIP_V.CSM.Forward cell.012": [
+   132,
+   65,
+   "dd1378dbd6395551"
+  ],
+  "SHIP_V.CSM.Forward cell.013": [
+   132,
+   65,
+   "0e325762c30f9104"
+  ],
+  "SHIP_V.CSM.Forward cell.014": [
+   132,
+   65,
+   "53c07ce23c09a7a8"
+  ],
+  "SHIP_V.CSM.Forward cell.015": [
+   132,
+   65,
+   "9993a82f238bc614"
+  ],
+  "SHIP_V.CSM.Forward cell.016": [
+   132,
+   65,
+   "f8d0527c3ff3f4ce"
+  ],
+  "SHIP_V.CSM.Forward cell.017": [
+   132,
+   65,
+   "a1ed16ebc265e87b"
+  ],
+  "SHIP_V.CSM.Forward cell.018": [
+   132,
+   65,
+   "db90edeb4c5ffeba"
+  ],
+  "SHIP_V.CSM.Forward cell.019": [
+   132,
+   65,
+   "3035bfe7468f9ce7"
+  ],
+  "SHIP_V.CSM.Forward cell.020": [
+   132,
+   65,
+   "d2b4661c68e94d3f"
+  ],
+  "SHIP_V.CSM.Forward cell.021": [
+   132,
+   65,
+   "8c93852b0ac056ad"
+  ],
+  "SHIP_V.CSM.Forward cell.022": [
+   132,
+   65,
+   "5cb1141735511131"
+  ],
+  "SHIP_V.CSM.Forward cell.023": [
+   132,
+   65,
+   "b38a8ae265bd5724"
+  ],
+  "SHIP_V.CSM.Forward cell.024": [
+   132,
+   65,
+   "8ea62618267b885d"
+  ],
+  "SHIP_V.CSM.Forward cell.025": [
+   132,
+   65,
+   "0b9f4e11d2cfbc8a"
+  ],
+  "SHIP_V.CSM.Forward cell.026": [
+   132,
+   65,
+   "dee9e0b5a1559a27"
+  ],
+  "SHIP_V.CSM.Forward cell.027": [
+   132,
+   65,
+   "b41747e7f31f87f2"
+  ],
+  "SHIP_V.CSM.Forward cell.028": [
+   132,
+   65,
+   "7a1f6c5eb501fd7f"
+  ],
+  "SHIP_V.CSM.Forward cell.029": [
+   132,
+   65,
+   "843d5ec0119dfacf"
+  ],
+  "SHIP_V.CSM.Forward cell.030": [
+   132,
+   65,
+   "a7db6b3b756f83ec"
+  ],
+  "SHIP_V.CSM.Forward cell.031": [
+   132,
+   65,
+   "a6fc357f1f0b622a"
+  ],
+  "SHIP_V.CSM.Forward cell.032": [
+   132,
+   65,
+   "158e0c5cb5a58fd5"
+  ],
+  "SHIP_V.CSM.Forward cell.033": [
+   132,
+   65,
+   "1016e162e2e1089d"
+  ],
+  "SHIP_V.CSM.Forward cell.034": [
+   132,
+   65,
+   "35b783be5c76085d"
+  ],
+  "SHIP_V.CSM.Forward cell.035": [
+   132,
+   65,
+   "ef72b56534fb5801"
+  ],
+  "SHIP_V.CSM.Forward cell.036": [
+   132,
+   65,
+   "c7d57fcdab25b371"
+  ],
+  "SHIP_V.CSM.Forward cell.037": [
+   132,
+   65,
+   "9b998cff3cff8c68"
+  ],
+  "SHIP_V.CSM.Forward cell.038": [
+   132,
+   65,
+   "997eda8f4cb98d1f"
+  ],
+  "SHIP_V.CSM.Forward cell.039": [
+   132,
+   65,
+   "b0ce97aa8101a448"
+  ],
+  "SHIP_V.CSM.HGA hinge bed": [
+   8,
+   6,
+   "e3ddfa981b082196"
+  ],
+  "SHIP_V.CSM.Hardpoint": [
+   8,
+   6,
+   "21107e1632e70d14"
+  ],
+  "SHIP_V.CSM.Hatch glass": [
+   64,
+   34,
+   "4118e1f55076a276"
+  ],
+  "SHIP_V.CSM.Hatch seal": [
+   64,
+   34,
+   "0b18cccff910af45"
+  ],
+  "SHIP_V.CSM.Heat tube": [
+   498,
+   248,
+   "f5ac46a703752fff"
+  ],
+  "SHIP_V.CSM.Heat tube.001": [
+   498,
+   248,
+   "fe7dab6ec7559f32"
+  ],
+  "SHIP_V.CSM.Heat tube.002": [
+   498,
+   248,
+   "1aec556e5d07d68b"
+  ],
+  "SHIP_V.CSM.Heat tube.003": [
+   498,
+   248,
+   "ef39fc4d4c934804"
+  ],
+  "SHIP_V.CSM.Heat tube.004": [
+   498,
+   248,
+   "b6de85b659b9098f"
+  ],
+  "SHIP_V.CSM.Heat tube.005": [
+   498,
+   248,
+   "efa3672cf2be6c70"
+  ],
+  "SHIP_V.CSM.Heat tube.006": [
+   498,
+   248,
+   "a2892740a63c24ef"
+  ],
+  "SHIP_V.CSM.Heat tube.007": [
+   498,
+   248,
+   "146d784af387b088"
+  ],
+  "SHIP_V.CSM.Heat tube.008": [
+   498,
+   248,
+   "cd4fded9ab5a4ac5"
+  ],
+  "SHIP_V.CSM.Heat tube.009": [
+   498,
+   248,
+   "38c6fad9a0e97b84"
+  ],
+  "SHIP_V.CSM.Heat tube.010": [
+   498,
+   248,
+   "8f7c70393b6c7867"
+  ],
+  "SHIP_V.CSM.Heat tube.011": [
+   498,
+   248,
+   "4cc19686b2871dec"
+  ],
+  "SHIP_V.CSM.Heat tube.012": [
+   498,
+   248,
+   "5c33af0d7766fc0b"
+  ],
+  "SHIP_V.CSM.Heat tube.013": [
+   498,
+   248,
+   "92b7d68dd24982d0"
+  ],
+  "SHIP_V.CSM.Hinge": [
+   64,
+   34,
+   "a47522e30f077904"
+  ],
+  "SHIP_V.CSM.Horn cap": [
+   64,
+   34,
+   "b62c6d52c091dfbc"
+  ],
+  "SHIP_V.CSM.Jet bell": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.001": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.002": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.003": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.004": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.005": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.006": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.007": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.008": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.009": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.010": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.011": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.012": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.013": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.014": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Jet bell.015": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SHIP_V.CSM.Kapton strips": [
+   720,
+   360,
+   "09cb7cad4437ddba"
+  ],
+  "SHIP_V.CSM.Kapton strips.001": [
+   416,
+   208,
+   "fb1891a49942dd58"
+  ],
+  "SHIP_V.CSM.Latch": [
+   18,
+   8,
+   "4ea020500f3563e6"
+  ],
+  "SHIP_V.CSM.Latch.001": [
+   18,
+   8,
+   "3d6856afa414962c"
+  ],
+  "SHIP_V.CSM.Latch.002": [
+   18,
+   8,
+   "24ff412c8e79a512"
+  ],
+  "SHIP_V.CSM.Latch.003": [
+   18,
+   8,
+   "70cbc70f5ea0a175"
+  ],
+  "SHIP_V.CSM.Latch.004": [
+   18,
+   8,
+   "359e31b74d4f2c00"
+  ],
+  "SHIP_V.CSM.Latch.005": [
+   18,
+   8,
+   "df1230b7cf1bd47c"
+  ],
+  "SHIP_V.CSM.Latch.006": [
+   18,
+   8,
+   "96941b7c9cfdeedd"
+  ],
+  "SHIP_V.CSM.Latch.007": [
+   18,
+   8,
+   "095ab30b6b757bf8"
+  ],
+  "SHIP_V.CSM.Latch.008": [
+   18,
+   8,
+   "f2c0ec73c72dfe57"
+  ],
+  "SHIP_V.CSM.Latch.009": [
+   18,
+   8,
+   "33775b9c5ef660ef"
+  ],
+  "SHIP_V.CSM.Latch.010": [
+   18,
+   8,
+   "93057db2bec86e81"
+  ],
+  "SHIP_V.CSM.Latch.011": [
+   18,
+   8,
+   "a6f855d15b79c4da"
+  ],
+  "SHIP_V.CSM.Latch.012": [
+   18,
+   8,
+   "c2e41386e6bfee51"
+  ],
+  "SHIP_V.CSM.Latch.013": [
+   18,
+   8,
+   "006f6f75ca7498c6"
+  ],
+  "SHIP_V.CSM.Latch.014": [
+   18,
+   8,
+   "a5c42769946fed44"
+  ],
+  "SHIP_V.CSM.Latch.015": [
+   18,
+   8,
+   "0ef156d72960c939"
+  ],
+  "SHIP_V.CSM.Manifold": [
+   8,
+   6,
+   "5dc7210883540f3a"
+  ],
+  "SHIP_V.CSM.National colors": [
+   556,
+   64,
+   "c2369cd1f7801fb7"
+  ],
+  "SHIP_V.CSM.Niobium extension": [
+   720,
+   576,
+   "05750a418379093e"
+  ],
+  "SHIP_V.CSM.Nose plug": [
+   192,
+   98,
+   "c21f7a06ee747e49"
+  ],
+  "SHIP_V.CSM.Pane": [
+   8,
+   6,
+   "e4d6549270825a1f"
+  ],
+  "SHIP_V.CSM.Pane.001": [
+   8,
+   6,
+   "e4d6549270825a1f"
+  ],
+  "SHIP_V.CSM.Panel fasteners": [
+   6432,
+   3752,
+   "8d07799940ed986d"
+  ],
+  "SHIP_V.CSM.Panel joint": [
+   120,
+   59,
+   "4fd129b2a2ea40dd"
+  ],
+  "SHIP_V.CSM.Panel joint.001": [
+   120,
+   59,
+   "eda0cda04f71fe36"
+  ],
+  "SHIP_V.CSM.Panel joint.002": [
+   120,
+   59,
+   "f8dc797653dda57f"
+  ],
+  "SHIP_V.CSM.Panel joint.003": [
+   120,
+   59,
+   "cc33321f55795135"
+  ],
+  "SHIP_V.CSM.Panel joint.004": [
+   120,
+   59,
+   "110c678f8055480b"
+  ],
+  "SHIP_V.CSM.Panel joint.005": [
+   120,
+   59,
+   "007dc406767e9351"
+  ],
+  "SHIP_V.CSM.Panel joint.006": [
+   120,
+   59,
+   "4285814187e5b66d"
+  ],
+  "SHIP_V.CSM.Panel joint.007": [
+   120,
+   59,
+   "74e8f8bf3948e1f6"
+  ],
+  "SHIP_V.CSM.Panel rivets": [
+   16272,
+   9492,
+   "3c17beb812c93fc3"
+  ],
+  "SHIP_V.CSM.Panel seam": [
+   24,
+   14,
+   "ca2cbc1da94529e1"
+  ],
+  "SHIP_V.CSM.Pin": [
+   16,
+   10,
+   "f8e3aad99af3db38"
+  ],
+  "SHIP_V.CSM.Plug": [
+   64,
+   34,
+   "ebc414c9122f40d5"
+  ],
+  "SHIP_V.CSM.Power radiator": [
+   138,
+   68,
+   "a9393035e7d7780e"
+  ],
+  "SHIP_V.CSM.Power radiator.001": [
+   138,
+   68,
+   "840120785b107eb6"
+  ],
+  "SHIP_V.CSM.Power radiator.002": [
+   138,
+   68,
+   "c093095bd220e045"
+  ],
+  "SHIP_V.CSM.Power radiator.003": [
+   138,
+   68,
+   "03d2e229fb218392"
+  ],
+  "SHIP_V.CSM.Power radiator.004": [
+   138,
+   68,
+   "93e8277894339484"
+  ],
+  "SHIP_V.CSM.Power radiator.005": [
+   138,
+   68,
+   "fab7db4f3ebb69f9"
+  ],
+  "SHIP_V.CSM.Power radiator.006": [
+   138,
+   68,
+   "5ca555964128f0f0"
+  ],
+  "SHIP_V.CSM.Power radiator.007": [
+   138,
+   68,
+   "ab7b9cc19dead96e"
+  ],
+  "SHIP_V.CSM.Pressure bay": [
+   384,
+   194,
+   "dbc2e62197e425cf"
+  ],
+  "SHIP_V.CSM.Quilt": [
+   8,
+   6,
+   "c4d96967e8b90209"
+  ],
+  "SHIP_V.CSM.Rear stiffener": [
+   18,
+   8,
+   "7c28c86724e6ea70"
+  ],
+  "SHIP_V.CSM.Rear stiffener.001": [
+   18,
+   8,
+   "002e198187bc2954"
+  ],
+  "SHIP_V.CSM.Rear stiffener.002": [
+   18,
+   8,
+   "b6a5cf5e2a326bcd"
+  ],
+  "SHIP_V.CSM.Rear stiffener.003": [
+   18,
+   8,
+   "e8d8f2127d08a7af"
+  ],
+  "SHIP_V.CSM.Rear stiffener.004": [
+   18,
+   8,
+   "fb938cc5a4201c23"
+  ],
+  "SHIP_V.CSM.Rear stiffener.005": [
+   18,
+   8,
+   "13699d3640a33c46"
+  ],
+  "SHIP_V.CSM.Rear stiffener.006": [
+   18,
+   8,
+   "78119ba988f03cd9"
+  ],
+  "SHIP_V.CSM.Rear stiffener.007": [
+   18,
+   8,
+   "2cf9f28d2e956ce5"
+  ],
+  "SHIP_V.CSM.Rear stiffener.008": [
+   18,
+   8,
+   "ad05fe3c233777ec"
+  ],
+  "SHIP_V.CSM.Rear stiffener.009": [
+   18,
+   8,
+   "78a8938c91c218a6"
+  ],
+  "SHIP_V.CSM.Rear stiffener.010": [
+   18,
+   8,
+   "bfd3a715e7f1fe4c"
+  ],
+  "SHIP_V.CSM.Rear stiffener.011": [
+   18,
+   8,
+   "9c3ce4feb359f71e"
+  ],
+  "SHIP_V.CSM.Rear stiffener.012": [
+   18,
+   8,
+   "c5ddd4aa259f9d6c"
+  ],
+  "SHIP_V.CSM.Rear stiffener.013": [
+   18,
+   8,
+   "80270e6f3f1ab6ea"
+  ],
+  "SHIP_V.CSM.Rear stiffener.014": [
+   18,
+   8,
+   "53bf588aa685a99f"
+  ],
+  "SHIP_V.CSM.Rear stiffener.015": [
+   18,
+   8,
+   "453337eeb14035ec"
+  ],
+  "SHIP_V.CSM.Rear stiffener.016": [
+   18,
+   8,
+   "da4308705e6e9d70"
+  ],
+  "SHIP_V.CSM.Rear stiffener.017": [
+   18,
+   8,
+   "66a7d1bcaa51d947"
+  ],
+  "SHIP_V.CSM.Rear stiffener.018": [
+   18,
+   8,
+   "988d84c553570ec2"
+  ],
+  "SHIP_V.CSM.Rear stiffener.019": [
+   18,
+   8,
+   "6e32d70ccbdc9340"
+  ],
+  "SHIP_V.CSM.Rear stiffener.020": [
+   18,
+   8,
+   "30e8cceef595f78d"
+  ],
+  "SHIP_V.CSM.Rear stiffener.021": [
+   18,
+   8,
+   "a016f6017faa78b1"
+  ],
+  "SHIP_V.CSM.Rear stiffener.022": [
+   18,
+   8,
+   "c2f9b90732995a6a"
+  ],
+  "SHIP_V.CSM.Rear stiffener.023": [
+   18,
+   8,
+   "8108868225f877c2"
+  ],
+  "SHIP_V.CSM.Rear stiffener.024": [
+   18,
+   8,
+   "efffa66d32dc9ae6"
+  ],
+  "SHIP_V.CSM.Rear stiffener.025": [
+   18,
+   8,
+   "45d66abe5c80cd76"
+  ],
+  "SHIP_V.CSM.Rear stiffener.026": [
+   18,
+   8,
+   "5ecc7ea095221206"
+  ],
+  "SHIP_V.CSM.Rear stiffener.027": [
+   18,
+   8,
+   "dacdc45c4bbe0999"
+  ],
+  "SHIP_V.CSM.Receiver": [
+   64,
+   34,
+   "bdabe5c1e353d21d"
+  ],
+  "SHIP_V.CSM.Reflector": [
+   480,
+   432,
+   "722a9c339a2cab85"
+  ],
+  "SHIP_V.CSM.Reflector.001": [
+   480,
+   432,
+   "722a9c339a2cab85"
+  ],
+  "SHIP_V.CSM.Reflector.002": [
+   480,
+   432,
+   "722a9c339a2cab85"
+  ],
+  "SHIP_V.CSM.Reflector.003": [
+   480,
+   432,
+   "722a9c339a2cab85"
+  ],
+  "SHIP_V.CSM.Retainer": [
+   12,
+   8,
+   "2d8b85e3e8f63585"
+  ],
+  "SHIP_V.CSM.Rib ties": [
+   252,
+   147,
+   "126705ee9e699b85"
+  ],
+  "SHIP_V.CSM.Rib ties.001": [
+   252,
+   147,
+   "0546ed7186657bba"
+  ],
+  "SHIP_V.CSM.Rounded shoulder": [
+   960,
+   768,
+   "56776a49cab088dc"
+  ],
+  "SHIP_V.CSM.SPS boot": [
+   192,
+   98,
+   "9a8678cc8d247f5a"
+  ],
+  "SHIP_V.CSM.SPS throat": [
+   192,
+   98,
+   "c8abc7b0c74a268f"
+  ],
+  "SHIP_V.CSM.Scimitar": [
+   22,
+   13,
+   "df5bc02fc262b2b3"
+  ],
+  "SHIP_V.CSM.Scimitar.001": [
+   22,
+   13,
+   "df5bc02fc262b2b3"
+  ],
+  "SHIP_V.CSM.Sector 1": [
+   102,
+   50,
+   "23f84ad8fcef472b"
+  ],
+  "SHIP_V.CSM.Sector 1.001": [
+   102,
+   50,
+   "f41355634908ee4d"
+  ],
+  "SHIP_V.CSM.Sector 1.002": [
+   102,
+   50,
+   "a50a14bcb354981c"
+  ],
+  "SHIP_V.CSM.Sector 2": [
+   144,
+   71,
+   "ae22cbdb099a8a1c"
+  ],
+  "SHIP_V.CSM.Sector 2.001": [
+   144,
+   71,
+   "f7ddd8d4affc2bf7"
+  ],
+  "SHIP_V.CSM.Sector 2.002": [
+   144,
+   71,
+   "3d8909b972c18ad5"
+  ],
+  "SHIP_V.CSM.Sector 3": [
+   126,
+   62,
+   "c76a498800f35222"
+  ],
+  "SHIP_V.CSM.Sector 3.001": [
+   126,
+   62,
+   "ad2658c7eccb74f7"
+  ],
+  "SHIP_V.CSM.Sector 3.002": [
+   126,
+   62,
+   "c70df806cf3286b7"
+  ],
+  "SHIP_V.CSM.Sector 4": [
+   102,
+   50,
+   "f83b152e2aaba0a6"
+  ],
+  "SHIP_V.CSM.Sector 4.001": [
+   102,
+   50,
+   "cd4915ca105c028e"
+  ],
+  "SHIP_V.CSM.Sector 4.002": [
+   102,
+   50,
+   "8436b4e81df6a479"
+  ],
+  "SHIP_V.CSM.Sector 5": [
+   144,
+   71,
+   "e0e75589b1845122"
+  ],
+  "SHIP_V.CSM.Sector 5.001": [
+   144,
+   71,
+   "ea67beb2d138f6db"
+  ],
+  "SHIP_V.CSM.Sector 5.002": [
+   144,
+   71,
+   "cfe32d451ab6cf8d"
+  ],
+  "SHIP_V.CSM.Sector 6": [
+   126,
+   62,
+   "94c09f4aa0bca312"
+  ],
+  "SHIP_V.CSM.Sector 6.001": [
+   126,
+   62,
+   "5ce617b2b5bbd286"
+  ],
+  "SHIP_V.CSM.Sector 6.002": [
+   126,
+   62,
+   "6eb4a3805e8e02c4"
+  ],
+  "SHIP_V.CSM.Service hatch": [
+   60,
+   29,
+   "25812b7448bbf988"
+  ],
+  "SHIP_V.CSM.Service hatch.001": [
+   60,
+   29,
+   "8138cc8f8a822a8c"
+  ],
+  "SHIP_V.CSM.Service hatch.002": [
+   60,
+   29,
+   "f0eb9ff8fb1e221a"
+  ],
+  "SHIP_V.CSM.Service hatch.003": [
+   60,
+   29,
+   "11a911368a9225c0"
+  ],
+  "SHIP_V.CSM.Service hatch.004": [
+   60,
+   29,
+   "74b5159f8f195d3e"
+  ],
+  "SHIP_V.CSM.Service hatch.005": [
+   60,
+   29,
+   "81aaf2eb5df3e939"
+  ],
+  "SHIP_V.CSM.Service hatch.006": [
+   60,
+   29,
+   "3835b53f9a9692ee"
+  ],
+  "SHIP_V.CSM.Service hatch.007": [
+   60,
+   29,
+   "4655f1b184a6250b"
+  ],
+  "SHIP_V.CSM.Socket": [
+   64,
+   34,
+   "6a008140847467ae"
+  ],
+  "SHIP_V.CSM.Splice": [
+   18,
+   8,
+   "18154114acdb01ff"
+  ],
+  "SHIP_V.CSM.Splice.001": [
+   18,
+   8,
+   "f59673dee333b6de"
+  ],
+  "SHIP_V.CSM.Splice.002": [
+   18,
+   8,
+   "373c6407ddd2389e"
+  ],
+  "SHIP_V.CSM.Splice.003": [
+   18,
+   8,
+   "adb43b5ef2b0f833"
+  ],
+  "SHIP_V.CSM.Splice.004": [
+   18,
+   8,
+   "6a9a023b5ca661cf"
+  ],
+  "SHIP_V.CSM.Splice.005": [
+   18,
+   8,
+   "d988bf5d12801d26"
+  ],
+  "SHIP_V.CSM.Throat": [
+   64,
+   34,
+   "f4e7499f533de6d9"
+  ],
+  "SHIP_V.CSM.Titanium extension": [
+   720,
+   576,
+   "dd46327677b6b501"
+  ],
+  "SHIP_V.CSM.Tube edge": [
+   498,
+   248,
+   "aec2f89e8ee10bca"
+  ],
+  "SHIP_V.CSM.Tube edge.001": [
+   498,
+   248,
+   "0c1fdc6ff819ed2d"
+  ],
+  "SHIP_V.CSM.Tube edge.002": [
+   498,
+   248,
+   "8820511c46d80664"
+  ],
+  "SHIP_V.CSM.Tube edge.003": [
+   498,
+   248,
+   "4663e1969be12451"
+  ],
+  "SHIP_V.CSM.Tube edge.004": [
+   498,
+   248,
+   "681e6592a5882bc3"
+  ],
+  "SHIP_V.CSM.Tube edge.005": [
+   498,
+   248,
+   "3a6b9910c3ab40b0"
+  ],
+  "SHIP_V.CSM.Tube edge.006": [
+   498,
+   248,
+   "16b543e8e4160b3f"
+  ],
+  "SHIP_V.CSM.Tube edge.007": [
+   498,
+   248,
+   "ebad7520fe018dc6"
+  ],
+  "SHIP_V.CSM.Tube edge.008": [
+   498,
+   248,
+   "87f9fae031966b10"
+  ],
+  "SHIP_V.CSM.Tube edge.009": [
+   498,
+   248,
+   "6a2e82ee2321a976"
+  ],
+  "SHIP_V.CSM.Tube edge.010": [
+   498,
+   248,
+   "d2c2b257cbdc05ff"
+  ],
+  "SHIP_V.CSM.Tube edge.011": [
+   498,
+   248,
+   "0038d99bef34c00e"
+  ],
+  "SHIP_V.CSM.Tube edge.012": [
+   498,
+   248,
+   "abb0d6c887a5432c"
+  ],
+  "SHIP_V.CSM.Tube edge.013": [
+   498,
+   248,
+   "a87c40bcd7c29f06"
+  ],
+  "SHIP_V.CSM.Umbilical fairing": [
+   16,
+   10,
+   "2d552634ed42bf61"
+  ],
+  "SHIP_V.CSM.White cover": [
+   8,
+   6,
+   "369fd451b8f4580c"
+  ],
+  "SHIP_V.CSM.White field": [
+   144,
+   71,
+   "59b915edebd6a13a"
+  ],
+  "SHIP_V.CSM.White field.001": [
+   144,
+   71,
+   "59b915edebd6a13a"
+  ],
+  "SHIP_V.Cap": [
+   64,
+   34,
+   "ef90688bddcf3d38"
+  ],
+  "SHIP_V.Carbon": [
+   1792,
+   1680,
+   "7c83d6b38978df10"
+  ],
+  "SHIP_V.Carbon.001": [
+   1792,
+   1680,
+   "7c83d6b38978df10"
+  ],
+  "SHIP_V.Carbon.002": [
+   1792,
+   1680,
+   "7c83d6b38978df10"
+  ],
+  "SHIP_V.Carbon.003": [
+   1792,
+   1680,
+   "7c83d6b38978df10"
+  ],
+  "SHIP_V.Carbon.004": [
+   1792,
+   1680,
+   "7c83d6b38978df10"
+  ],
+  "SHIP_V.Carbon.005": [
+   864,
+   792,
+   "ac04b5b38eac81ca"
+  ],
+  "SHIP_V.Carbon.006": [
+   864,
+   792,
+   "ac04b5b38eac81ca"
+  ],
+  "SHIP_V.Carbon.007": [
+   864,
+   792,
+   "ac04b5b38eac81ca"
+  ],
+  "SHIP_V.Carbon.008": [
+   864,
+   792,
+   "ac04b5b38eac81ca"
+  ],
+  "SHIP_V.Carbon.009": [
+   864,
+   792,
+   "ac04b5b38eac81ca"
+  ],
+  "SHIP_V.Carbon.010": [
+   864,
+   792,
+   "ac04b5b38eac81ca"
+  ],
+  "SHIP_V.Catch seat": [
+   8,
+   6,
+   "87317d312dd54ef5"
+  ],
+  "SHIP_V.Chamber": [
+   1792,
+   1680,
+   "f5a110a4e2b65bf2"
+  ],
+  "SHIP_V.Chamber.001": [
+   1792,
+   1680,
+   "f5a110a4e2b65bf2"
+  ],
+  "SHIP_V.Chamber.002": [
+   1792,
+   1680,
+   "f5a110a4e2b65bf2"
+  ],
+  "SHIP_V.Chamber.003": [
+   1792,
+   1680,
+   "f5a110a4e2b65bf2"
+  ],
+  "SHIP_V.Chamber.004": [
+   1792,
+   1680,
+   "f5a110a4e2b65bf2"
+  ],
+  "SHIP_V.Chamber.005": [
+   864,
+   792,
+   "448239430637e7e1"
+  ],
+  "SHIP_V.Chamber.006": [
+   864,
+   792,
+   "448239430637e7e1"
+  ],
+  "SHIP_V.Chamber.007": [
+   864,
+   792,
+   "448239430637e7e1"
+  ],
+  "SHIP_V.Chamber.008": [
+   864,
+   792,
+   "448239430637e7e1"
+  ],
+  "SHIP_V.Chamber.009": [
+   864,
+   792,
+   "448239430637e7e1"
+  ],
+  "SHIP_V.Chamber.010": [
+   864,
+   792,
+   "448239430637e7e1"
+  ],
+  "SHIP_V.Channel": [
+   960,
+   768,
+   "4645d316a5975c34"
+  ],
+  "SHIP_V.Channel.001": [
+   960,
+   768,
+   "b3a42614df29ed4e"
+  ],
+  "SHIP_V.Channel.002": [
+   480,
+   384,
+   "ef30bdb5134405a3"
+  ],
+  "SHIP_V.Channel.003": [
+   480,
+   384,
+   "02bfa4312ea37a08"
+  ],
+  "SHIP_V.Channel.004": [
+   480,
+   384,
+   "ef30bdb5134405a3"
+  ],
+  "SHIP_V.Channel.005": [
+   480,
+   384,
+   "02bfa4312ea37a08"
+  ],
+  "SHIP_V.Channel.006": [
+   480,
+   384,
+   "ef30bdb5134405a3"
+  ],
+  "SHIP_V.Channel.007": [
+   480,
+   384,
+   "02bfa4312ea37a08"
+  ],
+  "SHIP_V.Channel.008": [
+   480,
+   384,
+   "ef30bdb5134405a3"
+  ],
+  "SHIP_V.Channel.009": [
+   480,
+   384,
+   "02bfa4312ea37a08"
+  ],
+  "SHIP_V.Channel.010": [
+   560,
+   448,
+   "d739abf3b6b3746b"
+  ],
+  "SHIP_V.Channel.011": [
+   560,
+   448,
+   "d739abf3b6b3746b"
+  ],
+  "SHIP_V.Channel.012": [
+   560,
+   448,
+   "d739abf3b6b3746b"
+  ],
+  "SHIP_V.Channel.013": [
+   560,
+   448,
+   "d739abf3b6b3746b"
+  ],
+  "SHIP_V.Channel.014": [
+   560,
+   448,
+   "d739abf3b6b3746b"
+  ],
+  "SHIP_V.Channel.015": [
+   960,
+   768,
+   "b990e8c8dccffbde"
+  ],
+  "SHIP_V.Channel.016": [
+   960,
+   768,
+   "a316e728940c6f8c"
+  ],
+  "SHIP_V.Channel.017": [
+   960,
+   768,
+   "a4b2d4ed9394aa0f"
+  ],
+  "SHIP_V.Channel.018": [
+   960,
+   768,
+   "ceea4d98072ab90a"
+  ],
+  "SHIP_V.Channel.019": [
+   960,
+   768,
+   "b2cd597549af9545"
+  ],
+  "SHIP_V.Channel.020": [
+   960,
+   768,
+   "57fad870d7f791b4"
+  ],
+  "SHIP_V.Channel.021": [
+   960,
+   768,
+   "1929b6a7d5a52281"
+  ],
+  "SHIP_V.Channel.022": [
+   960,
+   768,
+   "bfe3a0ec36106a2c"
+  ],
+  "SHIP_V.Channel.023": [
+   960,
+   768,
+   "3189024aa5c828fb"
+  ],
+  "SHIP_V.Channel.024": [
+   960,
+   768,
+   "3894008e751054af"
+  ],
+  "SHIP_V.Channel.025": [
+   960,
+   768,
+   "413d852eefd20c94"
+  ],
+  "SHIP_V.Channel.026": [
+   960,
+   768,
+   "99696d277ef7b2c6"
+  ],
+  "SHIP_V.Channel.027": [
+   360,
+   288,
+   "72163d3546b4cc3b"
+  ],
+  "SHIP_V.Channel.028": [
+   360,
+   288,
+   "72163d3546b4cc3b"
+  ],
+  "SHIP_V.Channel.029": [
+   360,
+   288,
+   "72163d3546b4cc3b"
+  ],
+  "SHIP_V.Channel.030": [
+   360,
+   288,
+   "72163d3546b4cc3b"
+  ],
+  "SHIP_V.Channel.031": [
+   360,
+   288,
+   "72163d3546b4cc3b"
+  ],
+  "SHIP_V.Channel.032": [
+   960,
+   768,
+   "ae58b1b28ff673bb"
+  ],
+  "SHIP_V.Channel.033": [
+   360,
+   288,
+   "72163d3546b4cc3b"
+  ],
+  "SHIP_V.Channel.034": [
+   960,
+   768,
+   "9af25cf90134c4f0"
+  ],
+  "SHIP_V.Channel.035": [
+   960,
+   768,
+   "188cce615cc4c40c"
+  ],
+  "SHIP_V.Channel.036": [
+   960,
+   768,
+   "51b98d7b5411207f"
+  ],
+  "SHIP_V.Channel.037": [
+   960,
+   768,
+   "490b9c68eee090fd"
+  ],
+  "SHIP_V.Check insert": [
+   8,
+   6,
+   "6f01f0a7e6dcaed0"
+  ],
+  "SHIP_V.Clamp": [
+   64,
+   34,
+   "9603404fa0b5695a"
+  ],
+  "SHIP_V.Clamp.001": [
+   8,
+   6,
+   "61fc4fff26fc3322"
+  ],
+  "SHIP_V.Clip": [
+   8,
+   6,
+   "7418dd961a4d8c31"
+  ],
+  "SHIP_V.Collar": [
+   384,
+   192,
+   "5c9afddfd8b3863a"
+  ],
+  "SHIP_V.Connection 4": [
+   8,
+   6,
+   "3d587b2bd23a52be"
+  ],
+  "SHIP_V.Contact face": [
+   8,
+   6,
+   "6321cf0f6e22a079"
+  ],
+  "SHIP_V.Coupling": [
+   24,
+   14,
+   "3145a0364e82ad46"
+  ],
+  "SHIP_V.Coupling.001": [
+   24,
+   14,
+   "3145a0364e82ad46"
+  ],
+  "SHIP_V.Cover blister": [
+   8,
+   6,
+   "e2ce7de69b78ae13"
+  ],
+  "SHIP_V.Cover plate": [
+   8,
+   6,
+   "db81c739cab862ec"
+  ],
+  "SHIP_V.Cowl apron": [
+   384,
+   280,
+   "f442e5c11d33de43"
+  ],
+  "SHIP_V.Crossbelt": [
+   1792,
+   896,
+   "de46203adc02b51f"
+  ],
+  "SHIP_V.Crown channels": [
+   4320,
+   2880,
+   "eea88c16a2e336c9"
+  ],
+  "SHIP_V.Crown channels.001": [
+   3648,
+   2280,
+   "ef0cb592a7ec1112"
+  ],
+  "SHIP_V.Dark liner": [
+   384,
+   192,
+   "7ec9d6e194546564"
+  ],
+  "SHIP_V.Drain": [
+   24,
+   14,
+   "cd91c47726bf1949"
+  ],
+  "SHIP_V.Drain.001": [
+   24,
+   14,
+   "cd91c47726bf1949"
+  ],
+  "SHIP_V.Drain.002": [
+   24,
+   14,
+   "cd91c47726bf1949"
+  ],
+  "SHIP_V.Drain.003": [
+   24,
+   14,
+   "cd91c47726bf1949"
+  ],
+  "SHIP_V.Drain.004": [
+   24,
+   14,
+   "cd91c47726bf1949"
+  ],
+  "SHIP_V.Drain.005": [
+   24,
+   14,
+   "cd91c47726bf1949"
+  ],
+  "SHIP_V.Dressed weld": [
+   30,
+   20,
+   "57baaecb2ca15b37"
+  ],
+  "SHIP_V.Dressed weld.001": [
+   30,
+   20,
+   "a43c264ce7c728f8"
+  ],
+  "SHIP_V.Dressed weld.002": [
+   30,
+   20,
+   "4f4525d616c89989"
+  ],
+  "SHIP_V.Dressed weld.003": [
+   30,
+   20,
+   "cdec4e6c89cf0686"
+  ],
+  "SHIP_V.Dressed weld.004": [
+   30,
+   20,
+   "3e1493e5e9c58269"
+  ],
+  "SHIP_V.Dressed weld.005": [
+   30,
+   20,
+   "4a8990a871d65980"
+  ],
+  "SHIP_V.Dressed weld.006": [
+   30,
+   20,
+   "d3a6171036ce8e4b"
+  ],
+  "SHIP_V.Dressed weld.007": [
+   30,
+   20,
+   "5906f07c906c6123"
+  ],
+  "SHIP_V.Dressed weld.008": [
+   30,
+   20,
+   "7871c345324e30b1"
+  ],
+  "SHIP_V.Dressed weld.009": [
+   30,
+   20,
+   "24fd00cb995bb485"
+  ],
+  "SHIP_V.Dressed weld.010": [
+   30,
+   20,
+   "8e89e03b42533f1c"
+  ],
+  "SHIP_V.Dressed weld.011": [
+   30,
+   20,
+   "29be06201b0b1b51"
+  ],
+  "SHIP_V.Dressed weld.012": [
+   30,
+   20,
+   "0e3f33bb064c8333"
+  ],
+  "SHIP_V.Dressed weld.013": [
+   30,
+   20,
+   "d3e3bdfee036b12f"
+  ],
+  "SHIP_V.Dressed weld.014": [
+   30,
+   20,
+   "af19917c2d65ecaf"
+  ],
+  "SHIP_V.Dressed weld.015": [
+   30,
+   20,
+   "6545b26ca96c8693"
+  ],
+  "SHIP_V.Dressed weld.016": [
+   30,
+   20,
+   "dcf20b5cf0c8b4b7"
+  ],
+  "SHIP_V.Dressed weld.017": [
+   30,
+   20,
+   "9bbce7f526c54524"
+  ],
+  "SHIP_V.Dressed weld.018": [
+   30,
+   20,
+   "259f3be0808ac366"
+  ],
+  "SHIP_V.Dressed weld.019": [
+   30,
+   20,
+   "3a9e4449aba8ce70"
+  ],
+  "SHIP_V.Dressed weld.020": [
+   30,
+   20,
+   "2f6765f6dcc32e73"
+  ],
+  "SHIP_V.Dressed weld.021": [
+   30,
+   20,
+   "b667a98f3b2a0fd5"
+  ],
+  "SHIP_V.Edge join": [
+   24,
+   14,
+   "8fc3c706087e253c"
+  ],
+  "SHIP_V.Ejection spring": [
+   8,
+   6,
+   "8fa9245f236ea46b"
+  ],
+  "SHIP_V.Engine cowl": [
+   243,
+   160,
+   "bc60d0350f666385"
+  ],
+  "SHIP_V.Engine cowl.001": [
+   405,
+   320,
+   "893d15f7bbad387d"
+  ],
+  "SHIP_V.Engine cowl.002": [
+   324,
+   240,
+   "c8b910571b046cf9"
+  ],
+  "SHIP_V.Engine cowl.003": [
+   324,
+   240,
+   "1136d9cbd4665849"
+  ],
+  "SHIP_V.Engine cowl.004": [
+   324,
+   240,
+   "579773690bc3231c"
+  ],
+  "SHIP_V.Engine cowl.005": [
+   243,
+   160,
+   "bc60d0350f666385"
+  ],
+  "SHIP_V.Engine cowl.006": [
+   405,
+   320,
+   "893d15f7bbad387d"
+  ],
+  "SHIP_V.Engine cowl.007": [
+   324,
+   240,
+   "c8b910571b046cf9"
+  ],
+  "SHIP_V.Engine cowl.008": [
+   324,
+   240,
+   "1136d9cbd4665849"
+  ],
+  "SHIP_V.Engine cowl.009": [
+   324,
+   240,
+   "579773690bc3231c"
+  ],
+  "SHIP_V.Engine cowl.010": [
+   243,
+   160,
+   "bc60d0350f666385"
+  ],
+  "SHIP_V.Engine cowl.011": [
+   405,
+   320,
+   "893d15f7bbad387d"
+  ],
+  "SHIP_V.Engine cowl.012": [
+   324,
+   240,
+   "c8b910571b046cf9"
+  ],
+  "SHIP_V.Engine cowl.013": [
+   324,
+   240,
+   "1136d9cbd4665849"
+  ],
+  "SHIP_V.Engine cowl.014": [
+   324,
+   240,
+   "579773690bc3231c"
+  ],
+  "SHIP_V.Engine cowl.015": [
+   243,
+   160,
+   "bc60d0350f666385"
+  ],
+  "SHIP_V.Engine cowl.016": [
+   405,
+   320,
+   "893d15f7bbad387d"
+  ],
+  "SHIP_V.Engine cowl.017": [
+   324,
+   240,
+   "c8b910571b046cf9"
+  ],
+  "SHIP_V.Engine cowl.018": [
+   324,
+   240,
+   "1136d9cbd4665849"
+  ],
+  "SHIP_V.Engine cowl.019": [
+   324,
+   240,
+   "579773690bc3231c"
+  ],
+  "SHIP_V.Escape motor": [
+   160,
+   82,
+   "8f7682ca38d984e4"
+  ],
+  "SHIP_V.Exit": [
+   64,
+   34,
+   "7603150eaa4ff476"
+  ],
+  "SHIP_V.ExitBlack": [
+   64,
+   34,
+   "ccd80c3bc83ef03e"
+  ],
+  "SHIP_V.Expansion seam": [
+   24,
+   14,
+   "a5d2004c3bd697bf"
+  ],
+  "SHIP_V.Expansion seam.001": [
+   24,
+   14,
+   "a5d2004c3bd697bf"
+  ],
+  "SHIP_V.Expansion seam.002": [
+   24,
+   14,
+   "a5d2004c3bd697bf"
+  ],
+  "SHIP_V.Expansion seam.003": [
+   24,
+   14,
+   "a5d2004c3bd697bf"
+  ],
+  "SHIP_V.Expansion seam.004": [
+   24,
+   14,
+   "a5d2004c3bd697bf"
+  ],
+  "SHIP_V.Fairing": [
+   12,
+   7,
+   "0cd358843819de5d"
+  ],
+  "SHIP_V.Fairing.001": [
+   12,
+   7,
+   "e94cfa9a8e3330ca"
+  ],
+  "SHIP_V.Fairing.002": [
+   12,
+   7,
+   "489dd3515351fa9b"
+  ],
+  "SHIP_V.Fairing.003": [
+   12,
+   7,
+   "489dd3515351fa9b"
+  ],
+  "SHIP_V.Fairing.004": [
+   12,
+   7,
+   "489dd3515351fa9b"
+  ],
+  "SHIP_V.Fairing.005": [
+   12,
+   7,
+   "489dd3515351fa9b"
+  ],
+  "SHIP_V.Fairing.006": [
+   12,
+   7,
+   "d93201fcc4b890e6"
+  ],
+  "SHIP_V.Fairing.007": [
+   12,
+   7,
+   "d93201fcc4b890e6"
+  ],
+  "SHIP_V.Feed cover": [
+   36,
+   25,
+   "007f9bfb69697241"
+  ],
+  "SHIP_V.Feed extension": [
+   24,
+   14,
+   "6eaee37d2bd4676e"
+  ],
+  "SHIP_V.Feed join": [
+   8,
+   6,
+   "2e8dde4874594f68"
+  ],
+  "SHIP_V.Fin heel": [
+   28,
+   18,
+   "6339c302202d6eda"
+  ],
+  "SHIP_V.Fin heel.001": [
+   28,
+   18,
+   "2fc3685b1d4d13b5"
+  ],
+  "SHIP_V.Fin root angle": [
+   63,
+   48,
+   "2113ffb052b376e3"
+  ],
+  "SHIP_V.Fin root angle.001": [
+   63,
+   48,
+   "e4adbbad4c683931"
+  ],
+  "SHIP_V.Fin root locks": [
+   396,
+   286,
+   "d33c8212535392b1"
+  ],
+  "SHIP_V.Fin.A": [
+   8,
+   6,
+   "939fec98dc39d3d7"
+  ],
+  "SHIP_V.Fin.B": [
+   8,
+   6,
+   "939fec98dc39d3d7"
+  ],
+  "SHIP_V.Fin.C": [
+   8,
+   6,
+   "939fec98dc39d3d7"
+  ],
+  "SHIP_V.Fin.D": [
+   8,
+   6,
+   "939fec98dc39d3d7"
+  ],
+  "SHIP_V.Flag": [
+   2580,
+   570,
+   "0d8283d0de00df4a"
+  ],
+  "SHIP_V.Flag.001": [
+   2580,
+   570,
+   "4f0f3504c90b5f36"
+  ],
+  "SHIP_V.Flag.002": [
+   2580,
+   570,
+   "b156f4a1631dbe5c"
+  ],
+  "SHIP_V.Flag.003": [
+   2580,
+   570,
+   "98c7be1d4d6f99ab"
+  ],
+  "SHIP_V.Flange": [
+   1792,
+   896,
+   "bc47eabe15725336"
+  ],
+  "SHIP_V.Flush cap": [
+   24,
+   14,
+   "716e925705e9fc2f"
+  ],
+  "SHIP_V.Flush cap.001": [
+   24,
+   14,
+   "716e925705e9fc2f"
+  ],
+  "SHIP_V.Flush cap.002": [
+   24,
+   14,
+   "716e925705e9fc2f"
+  ],
+  "SHIP_V.Foot": [
+   64,
+   34,
+   "d603ff120f6c0cbf"
+  ],
+  "SHIP_V.Forward skirt": [
+   1792,
+   896,
+   "05322eab0b575691"
+  ],
+  "SHIP_V.Forward skirt.001": [
+   1216,
+   608,
+   "43ad849c957a5677"
+  ],
+  "SHIP_V.Gimbal": [
+   24,
+   14,
+   "7d4440cbff5b419c"
+  ],
+  "SHIP_V.Gimbal bellows": [
+   96,
+   50,
+   "3c334ae911911bcb"
+  ],
+  "SHIP_V.Gimbal blanket": [
+   3136,
+   2964,
+   "61df7f9714e17a57"
+  ],
+  "SHIP_V.Gimbal blanket.001": [
+   3136,
+   2964,
+   "d6c28aa200baf4d1"
+  ],
+  "SHIP_V.Gimbal blanket.002": [
+   3136,
+   2964,
+   "9626b7dc96d9eda5"
+  ],
+  "SHIP_V.Gimbal blanket.003": [
+   3136,
+   2964,
+   "f750fd16cd549ae8"
+  ],
+  "SHIP_V.Gimbal blanket.004": [
+   3776,
+   3604,
+   "1d62c3d89ba02425"
+  ],
+  "SHIP_V.GimbalBlock": [
+   64,
+   34,
+   "d054435842045691"
+  ],
+  "SHIP_V.GimbalBlock.001": [
+   64,
+   34,
+   "b813a061d2db1dec"
+  ],
+  "SHIP_V.Girt": [
+   24,
+   14,
+   "a67edb41374dba77"
+  ],
+  "SHIP_V.Girt.001": [
+   24,
+   14,
+   "26aeab762fe6e134"
+  ],
+  "SHIP_V.Grille": [
+   48,
+   26,
+   "852040c2c8ad2695"
+  ],
+  "SHIP_V.Heat shield": [
+   256,
+   130,
+   "e21bf8484a533d32"
+  ],
+  "SHIP_V.Heel": [
+   8,
+   6,
+   "a67bc744000c480b"
+  ],
+  "SHIP_V.Heel lock": [
+   12,
+   8,
+   "dcc92e5cafc537a8"
+  ],
+  "SHIP_V.Hinge": [
+   24,
+   14,
+   "8a738b2ab3a36af6"
+  ],
+  "SHIP_V.Hold pin": [
+   48,
+   26,
+   "610ab4e6b23c7064"
+  ],
+  "SHIP_V.Hydrogen": [
+   384,
+   192,
+   "bfb6199d6a8ddd3a"
+  ],
+  "SHIP_V.ID patch": [
+   8,
+   6,
+   "a3b21c71ab112749"
+  ],
+  "SHIP_V.IU aerial": [
+   8,
+   6,
+   "b842890533356b7d"
+  ],
+  "SHIP_V.IU connector": [
+   32,
+   18,
+   "653fbeb3c2cb7f7c"
+  ],
+  "SHIP_V.IU connector.001": [
+   32,
+   18,
+   "c8d82b92695dfef3"
+  ],
+  "SHIP_V.IU face": [
+   28,
+   18,
+   "950c03860b19042b"
+  ],
+  "SHIP_V.IU face.001": [
+   28,
+   18,
+   "b755a4479eac2781"
+  ],
+  "SHIP_V.IU floor": [
+   256,
+   130,
+   "ce9212792b0f049e"
+  ],
+  "SHIP_V.IU lip": [
+   8,
+   6,
+   "c190c6fa733ea6be"
+  ],
+  "SHIP_V.IU plate": [
+   8,
+   6,
+   "644e063b195ea89f"
+  ],
+  "SHIP_V.IU recessed socket": [
+   32,
+   18,
+   "df36fa79a895e1b1"
+  ],
+  "SHIP_V.IU recessed socket.001": [
+   32,
+   18,
+   "f004adb4988f824d"
+  ],
+  "SHIP_V.Injector": [
+   64,
+   34,
+   "fa9fb6d889c72274"
+  ],
+  "SHIP_V.Injector.001": [
+   64,
+   34,
+   "964e31ce005c24fc"
+  ],
+  "SHIP_V.InjectorCase": [
+   64,
+   34,
+   "54a06d62f2d2a401"
+  ],
+  "SHIP_V.Instrument unit": [
+   384,
+   192,
+   "398ba5ea29996c80"
+  ],
+  "SHIP_V.Insulator": [
+   48,
+   26,
+   "f20eb5562c5b567e"
+  ],
+  "SHIP_V.Insulator.001": [
+   48,
+   26,
+   "f20eb5562c5b567e"
+  ],
+  "SHIP_V.Internal rail": [
+   24,
+   14,
+   "a45f18c1a6aee580"
+  ],
+  "SHIP_V.Internal rail.001": [
+   24,
+   14,
+   "a45f18c1a6aee580"
+  ],
+  "SHIP_V.Interstage trough": [
+   36,
+   25,
+   "dbdc9c59e66f233b"
+  ],
+  "SHIP_V.Intertank": [
+   1728,
+   864,
+   "680d658e980d63d3"
+  ],
+  "SHIP_V.Intertank stringer feet": [
+   1728,
+   972,
+   "af1f3b3e33ffbadf"
+  ],
+  "SHIP_V.Jacket lap": [
+   44,
+   30,
+   "938f820b130174eb"
+  ],
+  "SHIP_V.Jacket lap.001": [
+   44,
+   30,
+   "f3eaf81091d9d0b1"
+  ],
+  "SHIP_V.Jacket lap.002": [
+   44,
+   30,
+   "0b9ecc54fa599cdd"
+  ],
+  "SHIP_V.Jacket lap.003": [
+   44,
+   30,
+   "0b118e500cfa58f7"
+  ],
+  "SHIP_V.Jacket lap.004": [
+   44,
+   30,
+   "66134fb2afd4e88d"
+  ],
+  "SHIP_V.Jacket lap.005": [
+   44,
+   30,
+   "4050ecc91a0fb619"
+  ],
+  "SHIP_V.Jacket lap.006": [
+   44,
+   30,
+   "5b5e8061c454894f"
+  ],
+  "SHIP_V.Jacket lap.007": [
+   44,
+   30,
+   "4457d6aa169e77d9"
+  ],
+  "SHIP_V.Jacket lap.008": [
+   64,
+   45,
+   "80fc2f941ec04562"
+  ],
+  "SHIP_V.Jacket lap.009": [
+   64,
+   45,
+   "6df5f155a3c2f2b2"
+  ],
+  "SHIP_V.Jacket return": [
+   560,
+   448,
+   "806ed055dd37c6a3"
+  ],
+  "SHIP_V.Jet": [
+   24,
+   14,
+   "5c4842594f7263f5"
+  ],
+  "SHIP_V.Jet lip": [
+   24,
+   14,
+   "94416cb654b6bb97"
+  ],
+  "SHIP_V.Joint": [
+   64,
+   34,
+   "653e9adb67f6a9f5"
+  ],
+  "SHIP_V.Joint locks": [
+   1792,
+   1008,
+   "a6c4e54a47a7bd44"
+  ],
+  "SHIP_V.Joint locks.001": [
+   1792,
+   1008,
+   "6aa8c9d9996a4d3d"
+  ],
+  "SHIP_V.Joint.001": [
+   24,
+   14,
+   "5dd90909bd7a26f1"
+  ],
+  "SHIP_V.LES bore": [
+   64,
+   34,
+   "eb90aed80cc6ea54"
+  ],
+  "SHIP_V.LES nozzle": [
+   64,
+   34,
+   "9f68a68b0703acf3"
+  ],
+  "SHIP_V.LES.Blanket flange": [
+   448,
+   336,
+   "8a35a0c7bd2e3053"
+  ],
+  "SHIP_V.LES.Cloth disc": [
+   64,
+   34,
+   "d14c87a82e51a3e9"
+  ],
+  "SHIP_V.LES.Cover tape": [
+   30,
+   20,
+   "37c3ca9314aa5e46"
+  ],
+  "SHIP_V.LES.Cover tape.001": [
+   30,
+   20,
+   "15a67df32cf42c69"
+  ],
+  "SHIP_V.LES.Cover tape.002": [
+   30,
+   20,
+   "670b7769c14e7093"
+  ],
+  "SHIP_V.LES.Cover tape.003": [
+   30,
+   20,
+   "b565680770cafd8d"
+  ],
+  "SHIP_V.LES.Cover tape.004": [
+   30,
+   20,
+   "057bccc27aa846dd"
+  ],
+  "SHIP_V.LES.Cover tape.005": [
+   30,
+   20,
+   "562dc683ee687551"
+  ],
+  "SHIP_V.LES.Cover tape.006": [
+   30,
+   20,
+   "6501b38b18938b02"
+  ],
+  "SHIP_V.LES.Cover tape.007": [
+   30,
+   20,
+   "c2288f14846f5481"
+  ],
+  "SHIP_V.LES.Fairing shoe": [
+   8,
+   6,
+   "1ae7316622042e64"
+  ],
+  "SHIP_V.LES.Leg face": [
+   32,
+   18,
+   "490f203a472cfbfb"
+  ],
+  "SHIP_V.LES.Leg joint": [
+   32,
+   18,
+   "f6f553c1efbd582f"
+  ],
+  "SHIP_V.LES.Leg shoe": [
+   40,
+   22,
+   "1232d9b224de43d5"
+  ],
+  "SHIP_V.LES.Motor tunnel": [
+   24,
+   15,
+   "895f5d8ad3e83370"
+  ],
+  "SHIP_V.LES.Nozzle brow": [
+   64,
+   34,
+   "1185fd912a0b5c54"
+  ],
+  "SHIP_V.LES.Probe ferrule": [
+   192,
+   144,
+   "02a6730fe5560176"
+  ],
+  "SHIP_V.LES.Probe seat": [
+   192,
+   144,
+   "7d31a6a00c282b20"
+  ],
+  "SHIP_V.LES.Seat shoulder": [
+   192,
+   144,
+   "dd7146e823af8747"
+  ],
+  "SHIP_V.LES.Top socket": [
+   40,
+   22,
+   "cb9d3463f2cdd2a0"
+  ],
+  "SHIP_V.LES.Tunnel joint": [
+   8,
+   6,
+   "1f9596c646548032"
+  ],
+  "SHIP_V.LOX head": [
+   4514,
+   4608,
+   "e808665637de4787"
+  ],
+  "SHIP_V.LOX vent": [
+   48,
+   26,
+   "a1daffd07c005f1d"
+  ],
+  "SHIP_V.Lap end": [
+   8,
+   6,
+   "dbc40e5f1e02380e"
+  ],
+  "SHIP_V.Latch": [
+   8,
+   6,
+   "c0748928586dd631"
+  ],
+  "SHIP_V.Lip": [
+   24,
+   14,
+   "7c6aa6a246b5a20a"
+  ],
+  "SHIP_V.Longeron": [
+   40,
+   22,
+   "115ce9e6291567c6"
+  ],
+  "SHIP_V.Longerons": [
+   576,
+   432,
+   "a4e60dd2049345f5"
+  ],
+  "SHIP_V.Longerons.001": [
+   768,
+   576,
+   "924f6c43b1deb2f9"
+  ],
+  "SHIP_V.Longerons.002": [
+   640,
+   480,
+   "612f4c078658e9da"
+  ],
+  "SHIP_V.Longerons.003": [
+   576,
+   432,
+   "3a4b60a2d8d63d16"
+  ],
+  "SHIP_V.Lower skirt cleats": [
+   1216,
+   684,
+   "5910ce59ccbf8f58"
+  ],
+  "SHIP_V.Manifold": [
+   64,
+   34,
+   "83dd07c539d7df3b"
+  ],
+  "SHIP_V.Mating flange": [
+   768,
+   576,
+   "cf40eb59c9c8d0e5"
+  ],
+  "SHIP_V.Mating flange.001": [
+   768,
+   576,
+   "d291a6a6a5f0e165"
+  ],
+  "SHIP_V.Motor": [
+   64,
+   34,
+   "2a597e9cc09a4c35"
+  ],
+  "SHIP_V.Mount": [
+   24,
+   14,
+   "437a39674ae4cdbb"
+  ],
+  "SHIP_V.Nozzle fairing": [
+   160,
+   82,
+   "36096a6320b9a0ae"
+  ],
+  "SHIP_V.Nut": [
+   12,
+   8,
+   "1f9742ab6898ad11"
+  ],
+  "SHIP_V.Nut.001": [
+   12,
+   8,
+   "1f9742ab6898ad11"
+  ],
+  "SHIP_V.Oxygen": [
+   384,
+   192,
+   "2612a594f38b7514"
+  ],
+  "SHIP_V.Pad seal": [
+   8,
+   6,
+   "01de7b2b467aaec1"
+  ],
+  "SHIP_V.Panel break": [
+   16,
+   9,
+   "a6a7ea9a0da3f5b0"
+  ],
+  "SHIP_V.Pin": [
+   48,
+   26,
+   "bdd71ae7f318b91e"
+  ],
+  "SHIP_V.Pivot": [
+   32,
+   18,
+   "fa2e602bb3c0244d"
+  ],
+  "SHIP_V.Port": [
+   24,
+   14,
+   "8069ed912fecdc51"
+  ],
+  "SHIP_V.Port shade": [
+   8,
+   6,
+   "bfc51775714d1e8a"
+  ],
+  "SHIP_V.Port.001": [
+   48,
+   26,
+   "9d76db507f4de429"
+  ],
+  "SHIP_V.Pressure tip": [
+   266,
+   288,
+   "1ec24005ae8575d8"
+  ],
+  "SHIP_V.Pump": [
+   64,
+   34,
+   "4f9818fc2f5b226d"
+  ],
+  "SHIP_V.Q-ball": [
+   96,
+   50,
+   "cf469544a7c5b60b"
+  ],
+  "SHIP_V.Quilt": [
+   10240,
+   10112,
+   "f33b7ae500ca2954"
+  ],
+  "SHIP_V.Quilt.001": [
+   10240,
+   10112,
+   "1e83925f89eab084"
+  ],
+  "SHIP_V.Quilt.002": [
+   10240,
+   10112,
+   "ce8e7badd175e828"
+  ],
+  "SHIP_V.Quilt.003": [
+   10240,
+   10112,
+   "4b4ace5eefa26054"
+  ],
+  "SHIP_V.Quilt.004": [
+   10240,
+   10112,
+   "772e36d961d4ada2"
+  ],
+  "SHIP_V.RP fitting": [
+   32,
+   18,
+   "836d78f691e8a98f"
+  ],
+  "SHIP_V.RP fitting.001": [
+   32,
+   18,
+   "836d78f691e8a98f"
+  ],
+  "SHIP_V.RP fitting.002": [
+   32,
+   18,
+   "836d78f691e8a98f"
+  ],
+  "SHIP_V.RP-1": [
+   384,
+   192,
+   "a2529a51acc14193"
+  ],
+  "SHIP_V.Raceway": [
+   8,
+   6,
+   "aca68cdeb075002f"
+  ],
+  "SHIP_V.Ram": [
+   24,
+   14,
+   "bd69136cb6c3783e"
+  ],
+  "SHIP_V.Receiver": [
+   8,
+   6,
+   "9f7702dfcb5695ab"
+  ],
+  "SHIP_V.Recess": [
+   8,
+   6,
+   "734d7e021da5b766"
+  ],
+  "SHIP_V.Recess surround": [
+   32,
+   18,
+   "9b505ba4bd83fadc"
+  ],
+  "SHIP_V.Recess surround.001": [
+   32,
+   18,
+   "9b505ba4bd83fadc"
+  ],
+  "SHIP_V.Recess surround.002": [
+   32,
+   18,
+   "9b505ba4bd83fadc"
+  ],
+  "SHIP_V.Recess surround.003": [
+   32,
+   18,
+   "9b505ba4bd83fadc"
+  ],
+  "SHIP_V.Recess surround.004": [
+   32,
+   18,
+   "9b505ba4bd83fadc"
+  ],
+  "SHIP_V.Recess surround.005": [
+   32,
+   18,
+   "9b505ba4bd83fadc"
+  ],
+  "SHIP_V.Recessed gasket": [
+   640,
+   480,
+   "e769adc9039dd2a3"
+  ],
+  "SHIP_V.Recessed gasket.001": [
+   640,
+   480,
+   "fd62824aac03965f"
+  ],
+  "SHIP_V.Recessed gasket.002": [
+   640,
+   480,
+   "8b1869599fb9ca82"
+  ],
+  "SHIP_V.Recessed plate": [
+   8,
+   6,
+   "2e3a24b55ecda519"
+  ],
+  "SHIP_V.Retro": [
+   24,
+   14,
+   "1e0d819b08ba568d"
+  ],
+  "SHIP_V.Retro clamp": [
+   48,
+   26,
+   "0ac45935530ace03"
+  ],
+  "SHIP_V.Retro clamp.001": [
+   48,
+   26,
+   "0ac45935530ace03"
+  ],
+  "SHIP_V.Retro seat": [
+   8,
+   6,
+   "ddc4f25d1fe2ecc2"
+  ],
+  "SHIP_V.Retro.001": [
+   24,
+   14,
+   "1e0d819b08ba568d"
+  ],
+  "SHIP_V.Roll band": [
+   384,
+   192,
+   "030bd5557b05a413"
+  ],
+  "SHIP_V.S-IVB dome": [
+   3122,
+   3200,
+   "4320ef9e32e1be73"
+  ],
+  "SHIP_V.SIC.Ice": [
+   135408,
+   134784,
+   "0ed5f74c4169d9b5"
+  ],
+  "SHIP_V.SII retro": [
+   48,
+   26,
+   "5a12ce4d50a17d6a"
+  ],
+  "SHIP_V.SII retro throat": [
+   24,
+   14,
+   "4d5a875cb7f2febf"
+  ],
+  "SHIP_V.SII.Ice": [
+   13120,
+   12800,
+   "a34c2d7dc5a26a2f"
+  ],
+  "SHIP_V.SIVB.Ice": [
+   13120,
+   12800,
+   "9f6b85da9afc3a1c"
+  ],
+  "SHIP_V.SLA panel": [
+   260,
+   258,
+   "0f7a850a6f4fef03"
+  ],
+  "SHIP_V.SLA panel.001": [
+   260,
+   258,
+   "0f7a850a6f4fef03"
+  ],
+  "SHIP_V.SLA panel.002": [
+   260,
+   258,
+   "0f7a850a6f4fef03"
+  ],
+  "SHIP_V.SLA panel.003": [
+   260,
+   258,
+   "0f7a850a6f4fef03"
+  ],
+  "SHIP_V.Saddle": [
+   8,
+   6,
+   "038745eec65e81fd"
+  ],
+  "SHIP_V.Scalloped binding": [
+   2560,
+   1984,
+   "f59073646c1f740a"
+  ],
+  "SHIP_V.Scalloped binding.001": [
+   2560,
+   1984,
+   "516e3d0a91ee4952"
+  ],
+  "SHIP_V.Scalloped binding.002": [
+   2560,
+   1984,
+   "ea0b8c4d8a4804dc"
+  ],
+  "SHIP_V.Scalloped binding.003": [
+   2560,
+   1984,
+   "ec0b1e90f3ff0169"
+  ],
+  "SHIP_V.Scalloped binding.004": [
+   2560,
+   1984,
+   "eee5896017742c0c"
+  ],
+  "SHIP_V.Seal keeper": [
+   8,
+   6,
+   "bd2af4010b65ed77"
+  ],
+  "SHIP_V.Service": [
+   8,
+   6,
+   "6ae6efc32db9fc52"
+  ],
+  "SHIP_V.Settling jet": [
+   64,
+   34,
+   "79d2017e28fac5f6"
+  ],
+  "SHIP_V.Shield inserts": [
+   2160,
+   1782,
+   "e9ebe5b1185e893e"
+  ],
+  "SHIP_V.Shoe": [
+   8,
+   6,
+   "6dba7584ffc9c6e8"
+  ],
+  "SHIP_V.Shoe flange": [
+   8,
+   6,
+   "94b71dbf6c34ab8c"
+  ],
+  "SHIP_V.Shoe stud": [
+   12,
+   8,
+   "28f89ab7940983b0"
+  ],
+  "SHIP_V.Shroud join": [
+   240,
+   188,
+   "66f2b84a91d35194"
+  ],
+  "SHIP_V.Shroud join.001": [
+   240,
+   188,
+   "669ac2fe35bcba9d"
+  ],
+  "SHIP_V.Shroud retainers": [
+   272,
+   153,
+   "b7a86d7ba2798b5a"
+  ],
+  "SHIP_V.Shroud retainers.001": [
+   272,
+   153,
+   "4f3e8dc1e472c36f"
+  ],
+  "SHIP_V.Side plate": [
+   6,
+   2,
+   "93c43a8f85a2a415"
+  ],
+  "SHIP_V.Side plate.001": [
+   6,
+   2,
+   "bddf8c4689c71565"
+  ],
+  "SHIP_V.Side plate.002": [
+   6,
+   2,
+   "93c43a8f85a2a415"
+  ],
+  "SHIP_V.Side plate.003": [
+   6,
+   2,
+   "bddf8c4689c71565"
+  ],
+  "SHIP_V.Side plate.004": [
+   6,
+   2,
+   "93c43a8f85a2a415"
+  ],
+  "SHIP_V.Side plate.005": [
+   6,
+   2,
+   "bddf8c4689c71565"
+  ],
+  "SHIP_V.Side plate.006": [
+   6,
+   2,
+   "93c43a8f85a2a415"
+  ],
+  "SHIP_V.Side plate.007": [
+   6,
+   2,
+   "bddf8c4689c71565"
+  ],
+  "SHIP_V.Socket": [
+   24,
+   14,
+   "970f82b9580f6acc"
+  ],
+  "SHIP_V.Socket plate": [
+   8,
+   6,
+   "65c50c008f377ef9"
+  ],
+  "SHIP_V.Spar": [
+   24,
+   14,
+   "68fbf29ca744fbb3"
+  ],
+  "SHIP_V.Splice": [
+   8,
+   6,
+   "d5dba093d5d6884d"
+  ],
+  "SHIP_V.Splice.001": [
+   8,
+   6,
+   "9755be1c1aee6a64"
+  ],
+  "SHIP_V.Splice.002": [
+   8,
+   6,
+   "ad9b18e6422037e4"
+  ],
+  "SHIP_V.Splice.003": [
+   8,
+   6,
+   "0beb82cbf9120c66"
+  ],
+  "SHIP_V.Split skirt": [
+   1792,
+   896,
+   "614c4592c69b3ccb"
+  ],
+  "SHIP_V.Spring cap": [
+   24,
+   14,
+   "5598ccb85a88a80f"
+  ],
+  "SHIP_V.Spring saddle": [
+   8,
+   6,
+   "c17ea57f4e3fe836"
+  ],
+  "SHIP_V.Station pad": [
+   8,
+   6,
+   "22ece3c37cc80385"
+  ],
+  "SHIP_V.Strake": [
+   768,
+   576,
+   "7a79eb75b0c8de8b"
+  ],
+  "SHIP_V.Strake.001": [
+   768,
+   576,
+   "f31b5cecb613772b"
+  ],
+  "SHIP_V.Strake.002": [
+   768,
+   576,
+   "ccf9244eeae4e5d6"
+  ],
+  "SHIP_V.Strake.003": [
+   768,
+   576,
+   "468aad7ecffb9089"
+  ],
+  "SHIP_V.Strake.004": [
+   768,
+   576,
+   "feddc5539be35897"
+  ],
+  "SHIP_V.Strake.005": [
+   768,
+   576,
+   "01e8af1704ec21ca"
+  ],
+  "SHIP_V.Strake.006": [
+   768,
+   576,
+   "863027295b340aac"
+  ],
+  "SHIP_V.Strake.007": [
+   768,
+   576,
+   "e161970806f99f68"
+  ],
+  "SHIP_V.Strake.008": [
+   768,
+   576,
+   "de20c44171d296dc"
+  ],
+  "SHIP_V.Strake.009": [
+   768,
+   576,
+   "ad93f1ce414cb875"
+  ],
+  "SHIP_V.Strake.010": [
+   768,
+   576,
+   "3b573abc1b21f157"
+  ],
+  "SHIP_V.Strake.011": [
+   768,
+   576,
+   "1875cdd45c609b1f"
+  ],
+  "SHIP_V.Strake.012": [
+   768,
+   576,
+   "11d50f08cf053b3d"
+  ],
+  "SHIP_V.Strake.013": [
+   768,
+   576,
+   "ad6111ec95d8a8e9"
+  ],
+  "SHIP_V.Strake.014": [
+   768,
+   576,
+   "090d2396c4ab288a"
+  ],
+  "SHIP_V.Strake.015": [
+   448,
+   336,
+   "ac0e1b8f5f79806d"
+  ],
+  "SHIP_V.Strake.016": [
+   448,
+   336,
+   "4e54d513d8d348b8"
+  ],
+  "SHIP_V.Strake.017": [
+   448,
+   336,
+   "d14ee8f21de264f0"
+  ],
+  "SHIP_V.Strake.018": [
+   448,
+   336,
+   "50aa6b462b813a85"
+  ],
+  "SHIP_V.Strake.019": [
+   448,
+   336,
+   "122d9dbdd532b1f8"
+  ],
+  "SHIP_V.Strake.020": [
+   448,
+   336,
+   "0cba6f782f47285d"
+  ],
+  "SHIP_V.Strake.021": [
+   448,
+   336,
+   "3225552adf7d3196"
+  ],
+  "SHIP_V.Strake.022": [
+   448,
+   336,
+   "4e84db48057c9361"
+  ],
+  "SHIP_V.Strake.023": [
+   448,
+   336,
+   "311c9670da9a9173"
+  ],
+  "SHIP_V.Strake.024": [
+   448,
+   336,
+   "c0392d724aac3d99"
+  ],
+  "SHIP_V.Strake.025": [
+   448,
+   336,
+   "35a69704e540feee"
+  ],
+  "SHIP_V.Strake.026": [
+   448,
+   336,
+   "e0641adb1bacc2b6"
+  ],
+  "SHIP_V.Strake.027": [
+   448,
+   336,
+   "ac0e1b8f5f79806d"
+  ],
+  "SHIP_V.Strake.028": [
+   448,
+   336,
+   "4e54d513d8d348b8"
+  ],
+  "SHIP_V.Strake.029": [
+   448,
+   336,
+   "d14ee8f21de264f0"
+  ],
+  "SHIP_V.Strake.030": [
+   448,
+   336,
+   "50aa6b462b813a85"
+  ],
+  "SHIP_V.Strake.031": [
+   448,
+   336,
+   "122d9dbdd532b1f8"
+  ],
+  "SHIP_V.Strake.032": [
+   448,
+   336,
+   "0cba6f782f47285d"
+  ],
+  "SHIP_V.Strake.033": [
+   448,
+   336,
+   "3225552adf7d3196"
+  ],
+  "SHIP_V.Strake.034": [
+   448,
+   336,
+   "4e84db48057c9361"
+  ],
+  "SHIP_V.Strake.035": [
+   448,
+   336,
+   "311c9670da9a9173"
+  ],
+  "SHIP_V.Strake.036": [
+   448,
+   336,
+   "c0392d724aac3d99"
+  ],
+  "SHIP_V.Strake.037": [
+   448,
+   336,
+   "35a69704e540feee"
+  ],
+  "SHIP_V.Strake.038": [
+   448,
+   336,
+   "e0641adb1bacc2b6"
+  ],
+  "SHIP_V.Strake.039": [
+   448,
+   336,
+   "ac0e1b8f5f79806d"
+  ],
+  "SHIP_V.Strake.040": [
+   448,
+   336,
+   "4e54d513d8d348b8"
+  ],
+  "SHIP_V.Strake.041": [
+   448,
+   336,
+   "d14ee8f21de264f0"
+  ],
+  "SHIP_V.Strake.042": [
+   448,
+   336,
+   "50aa6b462b813a85"
+  ],
+  "SHIP_V.Strake.043": [
+   448,
+   336,
+   "122d9dbdd532b1f8"
+  ],
+  "SHIP_V.Strake.044": [
+   448,
+   336,
+   "0cba6f782f47285d"
+  ],
+  "SHIP_V.Strake.045": [
+   448,
+   336,
+   "3225552adf7d3196"
+  ],
+  "SHIP_V.Strake.046": [
+   448,
+   336,
+   "4e84db48057c9361"
+  ],
+  "SHIP_V.Strake.047": [
+   448,
+   336,
+   "311c9670da9a9173"
+  ],
+  "SHIP_V.Strake.048": [
+   448,
+   336,
+   "c0392d724aac3d99"
+  ],
+  "SHIP_V.Strake.049": [
+   448,
+   336,
+   "35a69704e540feee"
+  ],
+  "SHIP_V.Strake.050": [
+   448,
+   336,
+   "e0641adb1bacc2b6"
+  ],
+  "SHIP_V.Strake.051": [
+   448,
+   336,
+   "ac0e1b8f5f79806d"
+  ],
+  "SHIP_V.Strake.052": [
+   448,
+   336,
+   "4e54d513d8d348b8"
+  ],
+  "SHIP_V.Strake.053": [
+   448,
+   336,
+   "d14ee8f21de264f0"
+  ],
+  "SHIP_V.Strake.054": [
+   448,
+   336,
+   "50aa6b462b813a85"
+  ],
+  "SHIP_V.Strake.055": [
+   448,
+   336,
+   "122d9dbdd532b1f8"
+  ],
+  "SHIP_V.Strake.056": [
+   448,
+   336,
+   "0cba6f782f47285d"
+  ],
+  "SHIP_V.Strake.057": [
+   448,
+   336,
+   "3225552adf7d3196"
+  ],
+  "SHIP_V.Strake.058": [
+   448,
+   336,
+   "4e84db48057c9361"
+  ],
+  "SHIP_V.Strake.059": [
+   448,
+   336,
+   "311c9670da9a9173"
+  ],
+  "SHIP_V.Strake.060": [
+   448,
+   336,
+   "c0392d724aac3d99"
+  ],
+  "SHIP_V.Strake.061": [
+   448,
+   336,
+   "35a69704e540feee"
+  ],
+  "SHIP_V.Strake.062": [
+   448,
+   336,
+   "e0641adb1bacc2b6"
+  ],
+  "SHIP_V.Strake.063": [
+   448,
+   336,
+   "ac0e1b8f5f79806d"
+  ],
+  "SHIP_V.Strake.064": [
+   448,
+   336,
+   "4e54d513d8d348b8"
+  ],
+  "SHIP_V.Strake.065": [
+   448,
+   336,
+   "d14ee8f21de264f0"
+  ],
+  "SHIP_V.Strake.066": [
+   448,
+   336,
+   "50aa6b462b813a85"
+  ],
+  "SHIP_V.Strake.067": [
+   448,
+   336,
+   "122d9dbdd532b1f8"
+  ],
+  "SHIP_V.Strake.068": [
+   448,
+   336,
+   "0cba6f782f47285d"
+  ],
+  "SHIP_V.Strake.069": [
+   448,
+   336,
+   "3225552adf7d3196"
+  ],
+  "SHIP_V.Strake.070": [
+   448,
+   336,
+   "4e84db48057c9361"
+  ],
+  "SHIP_V.Strake.071": [
+   448,
+   336,
+   "311c9670da9a9173"
+  ],
+  "SHIP_V.Strake.072": [
+   448,
+   336,
+   "c0392d724aac3d99"
+  ],
+  "SHIP_V.Strake.073": [
+   448,
+   336,
+   "35a69704e540feee"
+  ],
+  "SHIP_V.Strake.074": [
+   448,
+   336,
+   "e0641adb1bacc2b6"
+  ],
+  "SHIP_V.Strake.075": [
+   768,
+   576,
+   "f8a6b45d12a47f64"
+  ],
+  "SHIP_V.Strake.076": [
+   768,
+   576,
+   "77070215731d4224"
+  ],
+  "SHIP_V.Strake.077": [
+   768,
+   576,
+   "d26c69fa7b40d1d4"
+  ],
+  "SHIP_V.Strake.078": [
+   768,
+   576,
+   "afd7863d7b028236"
+  ],
+  "SHIP_V.Strake.079": [
+   768,
+   576,
+   "7905d956b95e5fa0"
+  ],
+  "SHIP_V.Strake.080": [
+   768,
+   576,
+   "eb9a564bde3b741c"
+  ],
+  "SHIP_V.Strake.081": [
+   768,
+   576,
+   "2a32db63a2e22a50"
+  ],
+  "SHIP_V.Strake.082": [
+   768,
+   576,
+   "d85e23fa640cfbeb"
+  ],
+  "SHIP_V.Strake.083": [
+   768,
+   576,
+   "993064fd3d6a2546"
+  ],
+  "SHIP_V.Strake.084": [
+   768,
+   576,
+   "911bd789e28e9269"
+  ],
+  "SHIP_V.Strake.085": [
+   768,
+   576,
+   "3269797a1afffdbe"
+  ],
+  "SHIP_V.Strake.086": [
+   768,
+   576,
+   "ad3fcc1b92ce49f5"
+  ],
+  "SHIP_V.Strake.087": [
+   768,
+   576,
+   "ac13fd021202840f"
+  ],
+  "SHIP_V.Strake.088": [
+   768,
+   576,
+   "7b72a72bc9837fcc"
+  ],
+  "SHIP_V.Strake.089": [
+   768,
+   576,
+   "eb4d2f2447f0afd1"
+  ],
+  "SHIP_V.Strake.090": [
+   768,
+   576,
+   "bea2a0319c5ae02f"
+  ],
+  "SHIP_V.Strake.091": [
+   288,
+   216,
+   "d6c2506d58328247"
+  ],
+  "SHIP_V.Strake.092": [
+   288,
+   216,
+   "08108fa6bf1982ef"
+  ],
+  "SHIP_V.Strake.093": [
+   288,
+   216,
+   "91d202085b08613b"
+  ],
+  "SHIP_V.Strake.094": [
+   288,
+   216,
+   "d9d560695c26213b"
+  ],
+  "SHIP_V.Strake.095": [
+   288,
+   216,
+   "9eaf059a08868fbd"
+  ],
+  "SHIP_V.Strake.096": [
+   288,
+   216,
+   "59def7c25a11d5c3"
+  ],
+  "SHIP_V.Strake.097": [
+   288,
+   216,
+   "80733f93c2cb2668"
+  ],
+  "SHIP_V.Strake.098": [
+   288,
+   216,
+   "c0b97b35f765cd0a"
+  ],
+  "SHIP_V.Strake.099": [
+   288,
+   216,
+   "f0180afba398cadf"
+  ],
+  "SHIP_V.Strake.100": [
+   288,
+   216,
+   "0b92ac408775e9d4"
+  ],
+  "SHIP_V.Strake.101": [
+   288,
+   216,
+   "747baddd0405923f"
+  ],
+  "SHIP_V.Strake.102": [
+   288,
+   216,
+   "d6c2506d58328247"
+  ],
+  "SHIP_V.Strake.103": [
+   288,
+   216,
+   "08108fa6bf1982ef"
+  ],
+  "SHIP_V.Strake.104": [
+   288,
+   216,
+   "91d202085b08613b"
+  ],
+  "SHIP_V.Strake.105": [
+   288,
+   216,
+   "d9d560695c26213b"
+  ],
+  "SHIP_V.Strake.106": [
+   288,
+   216,
+   "9eaf059a08868fbd"
+  ],
+  "SHIP_V.Strake.107": [
+   288,
+   216,
+   "59def7c25a11d5c3"
+  ],
+  "SHIP_V.Strake.108": [
+   288,
+   216,
+   "80733f93c2cb2668"
+  ],
+  "SHIP_V.Strake.109": [
+   288,
+   216,
+   "c0b97b35f765cd0a"
+  ],
+  "SHIP_V.Strake.110": [
+   288,
+   216,
+   "f0180afba398cadf"
+  ],
+  "SHIP_V.Strake.111": [
+   288,
+   216,
+   "0b92ac408775e9d4"
+  ],
+  "SHIP_V.Strake.112": [
+   288,
+   216,
+   "747baddd0405923f"
+  ],
+  "SHIP_V.Strake.113": [
+   288,
+   216,
+   "d6c2506d58328247"
+  ],
+  "SHIP_V.Strake.114": [
+   288,
+   216,
+   "08108fa6bf1982ef"
+  ],
+  "SHIP_V.Strake.115": [
+   288,
+   216,
+   "91d202085b08613b"
+  ],
+  "SHIP_V.Strake.116": [
+   288,
+   216,
+   "d9d560695c26213b"
+  ],
+  "SHIP_V.Strake.117": [
+   288,
+   216,
+   "9eaf059a08868fbd"
+  ],
+  "SHIP_V.Strake.118": [
+   288,
+   216,
+   "59def7c25a11d5c3"
+  ],
+  "SHIP_V.Strake.119": [
+   288,
+   216,
+   "80733f93c2cb2668"
+  ],
+  "SHIP_V.Strake.120": [
+   288,
+   216,
+   "c0b97b35f765cd0a"
+  ],
+  "SHIP_V.Strake.121": [
+   288,
+   216,
+   "f0180afba398cadf"
+  ],
+  "SHIP_V.Strake.122": [
+   288,
+   216,
+   "0b92ac408775e9d4"
+  ],
+  "SHIP_V.Strake.123": [
+   288,
+   216,
+   "747baddd0405923f"
+  ],
+  "SHIP_V.Strake.124": [
+   288,
+   216,
+   "d6c2506d58328247"
+  ],
+  "SHIP_V.Strake.125": [
+   288,
+   216,
+   "08108fa6bf1982ef"
+  ],
+  "SHIP_V.Strake.126": [
+   288,
+   216,
+   "91d202085b08613b"
+  ],
+  "SHIP_V.Strake.127": [
+   288,
+   216,
+   "d9d560695c26213b"
+  ],
+  "SHIP_V.Strake.128": [
+   288,
+   216,
+   "9eaf059a08868fbd"
+  ],
+  "SHIP_V.Strake.129": [
+   288,
+   216,
+   "59def7c25a11d5c3"
+  ],
+  "SHIP_V.Strake.130": [
+   288,
+   216,
+   "80733f93c2cb2668"
+  ],
+  "SHIP_V.Strake.131": [
+   288,
+   216,
+   "c0b97b35f765cd0a"
+  ],
+  "SHIP_V.Strake.132": [
+   288,
+   216,
+   "f0180afba398cadf"
+  ],
+  "SHIP_V.Strake.133": [
+   288,
+   216,
+   "0b92ac408775e9d4"
+  ],
+  "SHIP_V.Strake.134": [
+   288,
+   216,
+   "747baddd0405923f"
+  ],
+  "SHIP_V.Strake.135": [
+   288,
+   216,
+   "d6c2506d58328247"
+  ],
+  "SHIP_V.Strake.136": [
+   288,
+   216,
+   "08108fa6bf1982ef"
+  ],
+  "SHIP_V.Strake.137": [
+   288,
+   216,
+   "91d202085b08613b"
+  ],
+  "SHIP_V.Strake.138": [
+   288,
+   216,
+   "d9d560695c26213b"
+  ],
+  "SHIP_V.Strake.139": [
+   288,
+   216,
+   "9eaf059a08868fbd"
+  ],
+  "SHIP_V.Strake.140": [
+   288,
+   216,
+   "59def7c25a11d5c3"
+  ],
+  "SHIP_V.Strake.141": [
+   288,
+   216,
+   "80733f93c2cb2668"
+  ],
+  "SHIP_V.Strake.142": [
+   288,
+   216,
+   "c0b97b35f765cd0a"
+  ],
+  "SHIP_V.Strake.143": [
+   288,
+   216,
+   "f0180afba398cadf"
+  ],
+  "SHIP_V.Strake.144": [
+   288,
+   216,
+   "0b92ac408775e9d4"
+  ],
+  "SHIP_V.Strake.145": [
+   288,
+   216,
+   "747baddd0405923f"
+  ],
+  "SHIP_V.Strake.146": [
+   768,
+   576,
+   "2aefd1e122df7397"
+  ],
+  "SHIP_V.Strake.147": [
+   768,
+   576,
+   "4f96057c7050f8e5"
+  ],
+  "SHIP_V.Strake.148": [
+   768,
+   576,
+   "fb30fa4ca38203a5"
+  ],
+  "SHIP_V.Strake.149": [
+   768,
+   576,
+   "f398459d3d6639f8"
+  ],
+  "SHIP_V.Strake.150": [
+   768,
+   576,
+   "9e37189658929ef3"
+  ],
+  "SHIP_V.Strake.151": [
+   768,
+   576,
+   "7c0129f603192fe0"
+  ],
+  "SHIP_V.Strake.152": [
+   768,
+   576,
+   "33eccc76a7a1ea7b"
+  ],
+  "SHIP_V.Strake.153": [
+   768,
+   576,
+   "32cd9849013e89a7"
+  ],
+  "SHIP_V.Strake.154": [
+   768,
+   576,
+   "8f79790dff6c987c"
+  ],
+  "SHIP_V.Strake.155": [
+   768,
+   576,
+   "32e139ef4db66945"
+  ],
+  "SHIP_V.Strake.156": [
+   768,
+   576,
+   "eb2cba96ac5da122"
+  ],
+  "SHIP_V.Strake.157": [
+   768,
+   576,
+   "cfe437d7c2234abd"
+  ],
+  "SHIP_V.Strake.158": [
+   768,
+   576,
+   "ee159d11b7b7dce9"
+  ],
+  "SHIP_V.Strake.159": [
+   288,
+   216,
+   "d6c2506d58328247"
+  ],
+  "SHIP_V.Strake.160": [
+   288,
+   216,
+   "08108fa6bf1982ef"
+  ],
+  "SHIP_V.Strake.161": [
+   288,
+   216,
+   "91d202085b08613b"
+  ],
+  "SHIP_V.Strake.162": [
+   288,
+   216,
+   "d9d560695c26213b"
+  ],
+  "SHIP_V.Strake.163": [
+   288,
+   216,
+   "9eaf059a08868fbd"
+  ],
+  "SHIP_V.Strake.164": [
+   288,
+   216,
+   "59def7c25a11d5c3"
+  ],
+  "SHIP_V.Strake.165": [
+   288,
+   216,
+   "80733f93c2cb2668"
+  ],
+  "SHIP_V.Strake.166": [
+   288,
+   216,
+   "c0b97b35f765cd0a"
+  ],
+  "SHIP_V.Strake.167": [
+   288,
+   216,
+   "f0180afba398cadf"
+  ],
+  "SHIP_V.Strake.168": [
+   288,
+   216,
+   "0b92ac408775e9d4"
+  ],
+  "SHIP_V.Strake.169": [
+   288,
+   216,
+   "747baddd0405923f"
+  ],
+  "SHIP_V.Strake.170": [
+   768,
+   576,
+   "c296b65c0cf779a1"
+  ],
+  "SHIP_V.Strake.171": [
+   768,
+   576,
+   "3c226866c5cb6586"
+  ],
+  "SHIP_V.Strake.172": [
+   320,
+   240,
+   "3f509628234e0f66"
+  ],
+  "SHIP_V.Strake.173": [
+   288,
+   216,
+   "3eb23f9715651edf"
+  ],
+  "SHIP_V.Strake.174": [
+   288,
+   216,
+   "7558dde4b35fe036"
+  ],
+  "SHIP_V.Strake.175": [
+   288,
+   216,
+   "301c49e80b73e2c0"
+  ],
+  "SHIP_V.Strake.176": [
+   288,
+   216,
+   "fb715f4c7721f9e1"
+  ],
+  "SHIP_V.Strake.177": [
+   288,
+   216,
+   "a883241f9f345acc"
+  ],
+  "SHIP_V.Strake.178": [
+   288,
+   216,
+   "d2b1a2b5dec5ecf8"
+  ],
+  "SHIP_V.Studs": [
+   2688,
+   1568,
+   "6cf798d712b1e1af"
+  ],
+  "SHIP_V.Studs.001": [
+   2688,
+   1568,
+   "bd5dd1b3c4e962b3"
+  ],
+  "SHIP_V.Studs.002": [
+   2688,
+   1568,
+   "015667c6750e168c"
+  ],
+  "SHIP_V.Studs.003": [
+   2688,
+   1568,
+   "b3cbf0d59b2ff722"
+  ],
+  "SHIP_V.Studs.004": [
+   2688,
+   1568,
+   "48c42ef5cde56b49"
+  ],
+  "SHIP_V.Studs.005": [
+   1536,
+   896,
+   "963b2fe40e013ad5"
+  ],
+  "SHIP_V.Studs.006": [
+   1920,
+   1120,
+   "f88b45da4d6df063"
+  ],
+  "SHIP_V.Studs.007": [
+   1536,
+   896,
+   "963b2fe40e013ad5"
+  ],
+  "SHIP_V.Studs.008": [
+   1920,
+   1120,
+   "f88b45da4d6df063"
+  ],
+  "SHIP_V.Studs.009": [
+   1536,
+   896,
+   "963b2fe40e013ad5"
+  ],
+  "SHIP_V.Studs.010": [
+   1920,
+   1120,
+   "f88b45da4d6df063"
+  ],
+  "SHIP_V.Studs.011": [
+   1536,
+   896,
+   "963b2fe40e013ad5"
+  ],
+  "SHIP_V.Studs.012": [
+   1920,
+   1120,
+   "f88b45da4d6df063"
+  ],
+  "SHIP_V.Studs.013": [
+   1536,
+   896,
+   "963b2fe40e013ad5"
+  ],
+  "SHIP_V.Studs.014": [
+   1920,
+   1120,
+   "f88b45da4d6df063"
+  ],
+  "SHIP_V.Studs.015": [
+   3072,
+   1792,
+   "6fc98ce476fe1484"
+  ],
+  "SHIP_V.Studs.016": [
+   3072,
+   1792,
+   "047e312a0c0faa30"
+  ],
+  "SHIP_V.Studs.017": [
+   2160,
+   1260,
+   "adadb96f81c61f0b"
+  ],
+  "SHIP_V.Studs.018": [
+   2160,
+   1260,
+   "c73ea3f3e5f472ca"
+  ],
+  "SHIP_V.Studs.019": [
+   2160,
+   1260,
+   "d820161c4f9008ef"
+  ],
+  "SHIP_V.Studs.020": [
+   2160,
+   1260,
+   "d2aecf14960ad684"
+  ],
+  "SHIP_V.Studs.021": [
+   2160,
+   1260,
+   "e6f2b385445349c1"
+  ],
+  "SHIP_V.Studs.022": [
+   1152,
+   672,
+   "9b192ebc78968345"
+  ],
+  "SHIP_V.Studs.023": [
+   1152,
+   672,
+   "9b192ebc78968345"
+  ],
+  "SHIP_V.Studs.024": [
+   1152,
+   672,
+   "9b192ebc78968345"
+  ],
+  "SHIP_V.Studs.025": [
+   1152,
+   672,
+   "9b192ebc78968345"
+  ],
+  "SHIP_V.Studs.026": [
+   1152,
+   672,
+   "9b192ebc78968345"
+  ],
+  "SHIP_V.Studs.027": [
+   1824,
+   1064,
+   "f3ae1be8535dacb5"
+  ],
+  "SHIP_V.Studs.028": [
+   1824,
+   1064,
+   "2cd7cd5aa53dc1d8"
+  ],
+  "SHIP_V.Studs.029": [
+   1824,
+   1064,
+   "d149364207f1e432"
+  ],
+  "SHIP_V.Studs.030": [
+   1824,
+   1064,
+   "0ca7ffd0cf0c2c53"
+  ],
+  "SHIP_V.Studs.031": [
+   1824,
+   1064,
+   "e644209124d325d8"
+  ],
+  "SHIP_V.Studs.032": [
+   1824,
+   1064,
+   "be63999d9c9be040"
+  ],
+  "SHIP_V.Studs.033": [
+   1824,
+   1064,
+   "d6fb50a12cac691e"
+  ],
+  "SHIP_V.Studs.034": [
+   1152,
+   672,
+   "9b192ebc78968345"
+  ],
+  "SHIP_V.Studs.035": [
+   2208,
+   1288,
+   "89d5192357b9498a"
+  ],
+  "SHIP_V.Studs.036": [
+   2208,
+   1288,
+   "26391ae2d7d44197"
+  ],
+  "SHIP_V.Tail interface": [
+   8,
+   6,
+   "8e50224a34bf1fe7"
+  ],
+  "SHIP_V.Tank": [
+   266,
+   288,
+   "4dfa94fd82dc72c6"
+  ],
+  "SHIP_V.Tank crown": [
+   256,
+   130,
+   "7add56df22666822"
+  ],
+  "SHIP_V.Tank.001": [
+   384,
+   192,
+   "8445c2ecd8599190"
+  ],
+  "SHIP_V.Taper": [
+   384,
+   192,
+   "8a6f005248739584"
+  ],
+  "SHIP_V.Taper crown": [
+   384,
+   192,
+   "837b3b53b3b633ae"
+  ],
+  "SHIP_V.Taper liner": [
+   384,
+   192,
+   "d99ac8dc67c7fd56"
+  ],
+  "SHIP_V.Taper splice": [
+   16,
+   9,
+   "33d36b09e6953b87"
+  ],
+  "SHIP_V.Taper splice.001": [
+   16,
+   9,
+   "0c6fbcd3a2c5af23"
+  ],
+  "SHIP_V.Taper splice.002": [
+   16,
+   9,
+   "059f73c44e94b315"
+  ],
+  "SHIP_V.Taper splice.003": [
+   16,
+   9,
+   "f38dd9365cd82ca2"
+  ],
+  "SHIP_V.Taper splice.004": [
+   16,
+   9,
+   "a0865fdafd596585"
+  ],
+  "SHIP_V.Taper splice.005": [
+   16,
+   9,
+   "e733b4ffc3b84f58"
+  ],
+  "SHIP_V.Taper splice.006": [
+   16,
+   9,
+   "3356132e1f103175"
+  ],
+  "SHIP_V.Taper splice.007": [
+   16,
+   9,
+   "9277c52cd6055ca4"
+  ],
+  "SHIP_V.Telemetry": [
+   8,
+   6,
+   "30dc1e80412bdbed"
+  ],
+  "SHIP_V.Thermal disc": [
+   192,
+   98,
+   "bf37c923225fe45e"
+  ],
+  "SHIP_V.Thrust cone": [
+   256,
+   130,
+   "59056d33606ae2c7"
+  ],
+  "SHIP_V.Thrust cone.001": [
+   128,
+   66,
+   "c71bbdf98ac30646"
+  ],
+  "SHIP_V.Thrust plate": [
+   240,
+   122,
+   "0424cd1a44c80579"
+  ],
+  "SHIP_V.Thrust rib": [
+   24,
+   14,
+   "15fefc4da489f58f"
+  ],
+  "SHIP_V.Thrust rib.001": [
+   24,
+   14,
+   "15fefc4da489f58f"
+  ],
+  "SHIP_V.Thrust rib.002": [
+   24,
+   14,
+   "15fefc4da489f58f"
+  ],
+  "SHIP_V.Thrust rib.003": [
+   24,
+   14,
+   "15fefc4da489f58f"
+  ],
+  "SHIP_V.Thrust rib.004": [
+   24,
+   14,
+   "5ad18dc36fda38c4"
+  ],
+  "SHIP_V.Thrust rib.005": [
+   24,
+   14,
+   "5ad18dc36fda38c4"
+  ],
+  "SHIP_V.Thrust skirt": [
+   1792,
+   896,
+   "a0fee3c7e1ff41dc"
+  ],
+  "SHIP_V.Thrust web insulation": [
+   432,
+   320,
+   "f63d263ec645a849"
+  ],
+  "SHIP_V.Top liner": [
+   384,
+   192,
+   "b8001187172f9057"
+  ],
+  "SHIP_V.Trailing strip": [
+   8,
+   6,
+   "e3a12cb7163af3d5"
+  ],
+  "SHIP_V.Trough saddle": [
+   8,
+   6,
+   "5378e2468b62bf95"
+  ],
+  "SHIP_V.Truss": [
+   24,
+   14,
+   "0696b97830c2d365"
+  ],
+  "SHIP_V.Truss.001": [
+   24,
+   14,
+   "53abc7ce0e261b1f"
+  ],
+  "SHIP_V.Turbine": [
+   64,
+   34,
+   "44bae4b596ee1e22"
+  ],
+  "SHIP_V.Twin coupling": [
+   32,
+   18,
+   "b2b5709c6cbf29c3"
+  ],
+  "SHIP_V.Upper ring": [
+   320,
+   162,
+   "f888933facac3463"
+  ],
+  "SHIP_V.Upper skirt cleats": [
+   1216,
+   684,
+   "648acac1b6c79bd5"
+  ],
+  "SHIP_V.Valve": [
+   64,
+   34,
+   "9b34519363e513c5"
+  ],
+  "SHIP_V.Valve skirt": [
+   96,
+   50,
+   "2a946437062a4617"
+  ],
+  "SHIP_V.Web": [
+   24,
+   14,
+   "0eefb19c7c91de92"
+  ],
+  "SHIP_V.Web.001": [
+   24,
+   14,
+   "0eefb19c7c91de92"
+  ],
+  "SHIP_V.Web.002": [
+   24,
+   14,
+   "0eefb19c7c91de92"
+  ],
+  "SHIP_V.Web.003": [
+   24,
+   14,
+   "0eefb19c7c91de92"
+  ],
+  "VEIL_S2_Bank": [
+   25742,
+   25377,
+   "1b1246404b30e9ec"
+  ],
+  "VEIL_S2_Fallstreaks": [
+   9486,
+   8160,
+   "2daac3fe9eb70bf6"
+  ],
+  "VEIL_S2_Shear": [
+   6362,
+   5979,
+   "5f7f02dcc245cb60"
+  ]
+ },
+ "meshes": {
+  "count": 1001,
+  "digest": "e497d068d4baf632",
+  "polygons": 528845,
+  "vertices": 667354
+ },
+ "node_tree_table": {
+  "COMPOSITOR": "5ae1558d7702c6e3",
+  "MAT BAND_EMIT_S2.close": "c006c5ba212507ae",
+  "MAT CORE_EMIT_S2_Lance": "9613e8adf016882f",
+  "MAT CORE_EMIT_S2_Lip1": "575da97eb7ab98cf",
+  "MAT CORE_EMIT_S2_Lip2": "eb99e02cf78bfd77",
+  "MAT CORE_EMIT_S2_Lip3": "d545435fac6d2eb1",
+  "MAT CORE_EMIT_S2_Lip4": "57acd19c8ff41450",
+  "MAT CORE_EMIT_S2_Lip5": "b08f5b7c830fc4e1",
+  "MAT CORE_EMIT_S2_Pad": "c4e6ce7b51c32bf1",
+  "MAT LIFE_S2_Sunlit_break_Water": "a0fa9e62dd0a88a0",
+  "MAT LOW_EMIT_S2_Crest": "2c1db41138827259",
+  "MAT LOW_EMIT_S2_Shred": "b6cf7fd5e66bdf46",
+  "MAT RIM_EMIT_S2.rim": "b88562f6e24baa56",
+  "MAT SHIP_V.Alclad contact": "f4db34c2e386004e",
+  "MAT SHIP_V.Base": "86432efdaf77e612",
+  "MAT SHIP_V.Base gussets": "40a1a8b7d55d8dd6",
+  "MAT SHIP_V.Base shield": "2f4ccb85bff9f224",
+  "MAT SHIP_V.Blanket": "73d66dfbc2b29a48",
+  "MAT SHIP_V.Bright binding": "1254827c01008553",
+  "MAT SHIP_V.BrightMetal": "b3b5888533181548",
+  "MAT SHIP_V.CSM.Aluminized tape": "658c26206bfa9d85",
+  "MAT SHIP_V.CSM.Anodized sheet": "b9e34d0ceadb8956",
+  "MAT SHIP_V.CSM.Bright fasteners": "b483b10d480d10ca",
+  "MAT SHIP_V.CSM.Brushed shell": "822601d2416de99a",
+  "MAT SHIP_V.CSM.Ceramic bands": "5f5fa65afbd18a64",
+  "MAT SHIP_V.CSM.Coated glass": "09a4ddc0749f451c",
+  "MAT SHIP_V.CSM.Dull tooling": "1b015aa2fee21d2a",
+  "MAT SHIP_V.CSM.Flag.blue": "ad1b6423b144688c",
+  "MAT SHIP_V.CSM.Flag.red": "dc7ad32a7761262e",
+  "MAT SHIP_V.CSM.Flag.white": "f284a2353de7cc77",
+  "MAT SHIP_V.CSM.Glass cloth": "37f958fb7553a27b",
+  "MAT SHIP_V.CSM.Mesh reflectors": "1b401bbf17755e0c",
+  "MAT SHIP_V.CSM.Niobium": "1a2283edf2749f39",
+  "MAT SHIP_V.CSM.Nozzle interior": "c148f62ff5cbad62",
+  "MAT SHIP_V.CSM.Radiator": "7450e53fe732085a",
+  "MAT SHIP_V.CSM.Sealant": "a9888f16937bb485",
+  "MAT SHIP_V.CSM.Shielding": "1c3ef6b5f9c18e53",
+  "MAT SHIP_V.CSM.Tape lap": "8f42b36b9afaed05",
+  "MAT SHIP_V.CSM.Thermal paint": "c9f0337c9e2eb436",
+  "MAT SHIP_V.CSM.Titanium skirt": "8ae3cbd58b2f6792",
+  "MAT SHIP_V.Compression boot": "d64fdf205d9988a3",
+  "MAT SHIP_V.Enamel": "0d1c48ff155aaf86",
+  "MAT SHIP_V.Fin doubler": "5fcc2e5c2d4dc115",
+  "MAT SHIP_V.Fin marking": "ecbcf8537c7011a9",
+  "MAT SHIP_V.Flag.blue": "c632a1c36ee7f3cc",
+  "MAT SHIP_V.Flag.red": "923b7198e25d938b",
+  "MAT SHIP_V.Flag.white": "0e6ed6dbf811951c",
+  "MAT SHIP_V.Folded edge": "6e4e8e3722a4c65c",
+  "MAT SHIP_V.Fractured ice": "11c5f2cc1541464b",
+  "MAT SHIP_V.Heat tiles": "d8d06b6c42876d0b",
+  "MAT SHIP_V.HeatShield": "d611e17b6e563d9c",
+  "MAT SHIP_V.Hot rim": "8e21693eea66a371",
+  "MAT SHIP_V.Inboard": "4f64ddfb68d1f913",
+  "MAT SHIP_V.Joint facing": "11f2be0d5b910e07",
+  "MAT SHIP_V.LES.Probe finish": "b263c68fb612fb46",
+  "MAT SHIP_V.LOX dome": "9b5a5ae589de669e",
+  "MAT SHIP_V.LOX enamel": "b14fc9ca99a9bff2",
+  "MAT SHIP_V.Legend": "d298ecc67daba006",
+  "MAT SHIP_V.Nozzle": "bf009451d839fb09",
+  "MAT SHIP_V.Plate": "1488e93137e3d9e6",
+  "MAT SHIP_V.Raceway 1": "260ff2c20932ac85",
+  "MAT SHIP_V.Raceway 2": "d6a2a41799e6863a",
+  "MAT SHIP_V.Rime": "9d9149b29edb288a",
+  "MAT SHIP_V.Roll": "dc68ff802a09ef40",
+  "MAT SHIP_V.Seal tape": "9b9ea7b792015bd7",
+  "MAT SHIP_V.Seals": "527e9efe9c1f69fc",
+  "MAT SHIP_V.Seam": "3c0bdce6acb5b9ae",
+  "MAT SHIP_V.Shield seam": "a295a084813c8d8f",
+  "MAT SHIP_V.Silicate seal": "f19b065200877e89",
+  "MAT SHIP_V.Stringers": "7508c4b61c319a99",
+  "MAT SHIP_V.Thermal cloth": "699fb9ebaaecdc78",
+  "MAT SHIP_V.Throat": "06e78cde2f62c837",
+  "MAT SHIP_V.Thrust chamber wrap": "ab4c4e90198fb9c9",
+  "MAT SHIP_V.Ti cladding": "47d411447f32b865",
+  "MAT SHIP_V.Titanium": "5f8ad01ca9cfce1e",
+  "MAT VEIL_EMIT_S2_Bank": "9878ee0e1b8761c1",
+  "MAT VEIL_EMIT_S2_Fallstreaks": "9878ee0e1b8761c1",
+  "MAT VEIL_EMIT_S2_Shear": "9878ee0e1b8761c1",
+  "MAT WAKE_EMIT_S2.trail": "9c85364aa961c80d",
+  "WORLD D_Daylight.Cirrostratus": "700ef91c5e15ce97"
+ },
+ "node_trees": {
+  "count": 80,
+  "digest": "1f291ea43c02313b",
+  "nodes": 1618
+ },
+ "object_names": "250b6528704de94e",
+ "objects": {
+  "by_type": {
+   "CAMERA": 5,
+   "CURVE": 219,
+   "EMPTY": 136,
+   "FONT": 96,
+   "LIGHT": 2,
+   "MESH": 2186,
+   "VOLUME": 214
+  },
+  "count": 2858,
+  "digest": "6afd652bafd8b8ac"
+ },
+ "scene": {
+  "camera": "CAM_S2",
+  "cycles": {
+   "adaptive_min_samples": 16,
+   "adaptive_threshold": 0.033,
+   "ao_bounces": 1,
+   "ao_bounces_render": 1,
+   "auto_scrambling_distance": false,
+   "bake_type": "COMBINED",
+   "blur_glossy": 1.0,
+   "camera_cull_margin": 0.1,
+   "caustics_reflective": false,
+   "caustics_refractive": false,
+   "debug_bvh_layout": "EMBREE",
+   "debug_bvh_time_steps": 0,
+   "debug_bvh_type": "DYNAMIC_BVH",
+   "debug_use_compact_bvh": false,
+   "debug_use_cpu_avx2": true,
+   "debug_use_cpu_sse42": true,
+   "debug_use_cuda_adaptive_compile": false,
+   "debug_use_hair_bvh": true,
+   "debug_use_hip_adaptive_compile": false,
+   "debug_use_metal_adaptive_compile": false,
+   "debug_use_optix_debug": false,
+   "debug_use_spatial_splits": false,
+   "denoiser": "OPENIMAGEDENOISE",
+   "denoising_input_passes": "RGB_ALBEDO_NORMAL",
+   "denoising_prefilter": "ACCURATE",
+   "denoising_quality": "HIGH",
+   "denoising_use_gpu": true,
+   "device": "GPU",
+   "dicing_rate": 1.0,
+   "diffuse_bounces": 2,
+   "direct_light_sampling_type": "MULTIPLE_IMPORTANCE_SAMPLING",
+   "distance_cull_margin": 50.0,
+   "fast_gi_method": "REPLACE",
+   "feature_set": "SUPPORTED",
+   "film_exposure": 1.0,
+   "film_transparent_glass": false,
+   "film_transparent_roughness": 0.1,
+   "filter_width": 1.5,
+   "glossy_bounces": 3,
+   "guiding_directional_sampling_type": "RIS",
+   "guiding_distribution_type": "PARALLAX_AWARE_VMM",
+   "guiding_roughness_threshold": 0.05,
+   "guiding_training_samples": 128,
+   "light_sampling_threshold": 0.01,
+   "max_bounces": 12,
+   "max_subdivisions": 12,
+   "min_light_bounces": 0,
+   "min_transparent_bounces": 0,
+   "name": "",
+   "offscreen_dicing_scale": 4.0,
+   "pixel_filter_type": "BLACKMAN_HARRIS",
+   "preview_adaptive_min_samples": 0,
+   "preview_adaptive_threshold": 0.1,
+   "preview_denoiser": "AUTO",
+   "preview_denoising_input_passes": "RGB_ALBEDO",
+   "preview_denoising_prefilter": "FAST",
+   "preview_denoising_quality": "BALANCED",
+   "preview_denoising_start_sample": 1,
+   "preview_denoising_use_gpu": true,
+   "preview_dicing_rate": 8.0,
+   "preview_pause": false,
+   "preview_samples": 1024,
+   "preview_scrambling_distance": false,
+   "rolling_shutter_duration": 0.1,
+   "rolling_shutter_type": "NONE",
+   "sample_clamp_direct": 185.0,
+   "sample_clamp_indirect": 6.0,
+   "sample_offset": 0,
+   "sample_subset_length": 2048,
+   "samples": 2048,
+   "sampling_pattern": "AUTOMATIC",
+   "scrambling_distance": 1.0,
+   "seed": 0,
+   "shading_system": false,
+   "surface_guiding_probability": 0.5,
+   "texture_limit": "OFF",
+   "texture_limit_render": "OFF",
+   "tile_size": 2048,
+   "time_limit": 59.8838,
+   "transmission_bounces": 4,
+   "transparent_max_bounces": 16,
+   "use_adaptive_sampling": true,
+   "use_animated_seed": false,
+   "use_auto_tile": false,
+   "use_camera_cull": false,
+   "use_denoising": true,
+   "use_deterministic_guiding": true,
+   "use_distance_cull": false,
+   "use_fast_gi": false,
+   "use_guiding": false,
+   "use_guiding_direct_light": true,
+   "use_guiding_mis_weights": true,
+   "use_layer_samples": "USE",
+   "use_light_tree": true,
+   "use_preview_adaptive_sampling": true,
+   "use_preview_denoising": false,
+   "use_sample_subset": false,
+   "use_surface_guiding": true,
+   "use_volume_guiding": true,
+   "volume_bounces": 8,
+   "volume_guiding_probability": 0.5,
+   "volume_max_steps": 96,
+   "volume_preview_step_rate": 1.0,
+   "volume_step_rate": 1.0
+  },
+  "display": {
+   "display_device": "sRGB"
+  },
+  "frames": [
+   1,
+   70
+  ],
+  "image": {
+   "cineon_black": 0,
+   "cineon_gamma": 0.0,
+   "cineon_white": 0,
+   "color_depth": "8",
+   "color_management": "FOLLOW_SCENE",
+   "color_mode": "RGB",
+   "compression": 15,
+   "exr_codec": "ZIP",
+   "file_format": "PNG",
+   "has_linear_colorspace": false,
+   "jpeg2k_codec": "JP2",
+   "quality": 90,
+   "tiff_codec": "DEFLATE",
+   "use_cineon_log": false,
+   "use_jpeg2k_cinema_48": false,
+   "use_jpeg2k_cinema_preset": false,
+   "use_jpeg2k_ycc": false,
+   "use_preview": false,
+   "views_format": "INDIVIDUAL"
+  },
+  "objects": 2858,
+  "render": {
+   "bake_bias": 0.001,
+   "bake_margin": 16,
+   "bake_margin_type": "ADJACENT_FACES",
+   "bake_samples": 256,
+   "bake_type": "NORMALS",
+   "bake_user_scale": 0.0,
+   "border_max_x": 1.0,
+   "border_max_y": 1.0,
+   "border_min_x": 0.0,
+   "border_min_y": 0.0,
+   "compositor_denoise_device": "AUTO",
+   "compositor_denoise_final_quality": "HIGH",
+   "compositor_denoise_preview_quality": "BALANCED",
+   "compositor_device": "CPU",
+   "compositor_precision": "AUTO",
+   "dither_intensity": 1.0,
+   "engine": "CYCLES",
+   "file_extension": ".png",
+   "film_transparent": false,
+   "filter_size": 1.5,
+   "fps": 24,
+   "fps_base": 1.0,
+   "frame_map_new": 100,
+   "frame_map_old": 100,
+   "hair_subdiv": 0,
+   "hair_type": "STRAND",
+   "has_multiple_engines": true,
+   "is_movie_format": false,
+   "line_thickness": 1.0,
+   "line_thickness_mode": "ABSOLUTE",
+   "metadata_input": "SCENE",
+   "motion_blur_position": "CENTER",
+   "motion_blur_shutter": 0.5,
+   "pixel_aspect_x": 1.0,
+   "pixel_aspect_y": 1.0,
+   "ppm_base": 0.0254,
+   "ppm_factor": 72.0,
+   "preview_pixel_size": "AUTO",
+   "resolution_percentage": 100,
+   "resolution_x": 3840,
+   "resolution_y": 2160,
+   "sequencer_gl_preview": "SOLID",
+   "simplify_child_particles": 1.0,
+   "simplify_child_particles_render": 1.0,
+   "simplify_gpencil": false,
+   "simplify_gpencil_antialiasing": true,
+   "simplify_gpencil_modifier": true,
+   "simplify_gpencil_onplay": false,
+   "simplify_gpencil_shader_fx": true,
+   "simplify_gpencil_tint": true,
+   "simplify_gpencil_view_fill": true,
+   "simplify_subdivision": 6,
+   "simplify_subdivision_render": 6,
+   "simplify_volumes": 1.0,
+   "stamp_background": [
+    0.0,
+    0.0,
+    0.0,
+    0.25
+   ],
+   "stamp_font_size": 12,
+   "stamp_foreground": [
+    0.8,
+    0.8,
+    0.8,
+    1.0
+   ],
+   "stamp_note_text": "",
+   "threads": 8,
+   "threads_mode": "FIXED",
+   "use_bake_clear": true,
+   "use_bake_lores_mesh": false,
+   "use_bake_multires": false,
+   "use_bake_selected_to_active": false,
+   "use_bake_user_scale": false,
+   "use_border": false,
+   "use_compositing": true,
+   "use_crop_to_border": false,
+   "use_file_extension": true,
+   "use_freestyle": false,
+   "use_high_quality_normals": false,
+   "use_lock_interface": false,
+   "use_motion_blur": true,
+   "use_multiview": false,
+   "use_overwrite": true,
+   "use_persistent_data": true,
+   "use_placeholder": false,
+   "use_render_cache": false,
+   "use_sequencer": true,
+   "use_sequencer_override_scene_strip": false,
+   "use_simplify": false,
+   "use_simplify_normals": false,
+   "use_single_layer": false,
+   "use_spherical_stereo": true,
+   "use_stamp": false,
+   "use_stamp_camera": true,
+   "use_stamp_date": true,
+   "use_stamp_filename": true,
+   "use_stamp_frame": true,
+   "use_stamp_frame_range": false,
+   "use_stamp_hostname": false,
+   "use_stamp_labels": true,
+   "use_stamp_lens": false,
+   "use_stamp_marker": false,
+   "use_stamp_memory": false,
+   "use_stamp_note": false,
+   "use_stamp_render_time": true,
+   "use_stamp_scene": true,
+   "use_stamp_sequencer_strip": false,
+   "use_stamp_time": true,
+   "views_format": "STEREO_3D"
+  },
+  "view": {
+   "exposure": 1.31,
+   "gamma": 1.0,
+   "look": "AgX - Medium High Contrast",
+   "use_curve_mapping": false,
+   "use_hdr_view": false,
+   "use_white_balance": false,
+   "view_transform": "AgX",
+   "white_balance_temperature": 6500.0,
+   "white_balance_tint": 10.0,
+   "white_balance_whitepoint": [
+    0.99914,
+    1.00037,
+    0.998818
+   ]
+  }
+ }
+}

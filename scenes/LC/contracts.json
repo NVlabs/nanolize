@@ -1,0 +1,71 @@
+{
+ "title": "The height of the tower",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "Against the fall",
+   "frames": 61,
+   "size": "close",
+   "subject": [
+    -1.6,
+    1.9,
+    5.65
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S2",
+   "title": "The arms swing back",
+   "frames": 62,
+   "size": "medium",
+   "subject": [
+    0.0,
+    9.0,
+    89.0
+   ],
+   "shutter": 0.5
+  },
+  {
+   "id": "S3",
+   "title": "A single letter",
+   "frames": 62,
+   "size": "close",
+   "subject": [
+    -4.4,
+    5.5,
+    41.04
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S4",
+   "title": "Between the two clouds",
+   "frames": 61,
+   "size": "wide",
+   "subject": [
+    0.0,
+    9.0,
+    87.0
+   ],
+   "shutter": 0.5
+  },
+  {
+   "id": "S5",
+   "title": "The last bell passes the crane",
+   "frames": 105,
+   "size": "medium",
+   "subject": [
+    0.0,
+    5.0,
+    158.0
+   ],
+   "shutter": 0.5
+  }
+ ]
+}

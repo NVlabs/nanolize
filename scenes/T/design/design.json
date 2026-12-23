@@ -1,0 +1,15 @@
+{
+  "title": "The Eagle Has Landed",
+  "size": [3840, 2160], "fps": 24,
+  "shots": [
+    {"id": "S1", "frames": 140, "title": "End title and credits",
+     "intent": "Let the last sentence of the call name the film. Hold a single card of credits for the master."}
+  ],
+  "fonts": [
+    {"family":"Inter", "file":"fonts/Inter-Medium.ttf", "licence":"fonts/LICENSE.txt"},
+    {"family":"JetBrainsMono", "file":"fonts/JetBrainsMono-Medium.ttf", "licence":"fonts/OFL.txt"}
+  ],
+  "ink": "#E8E5D9",
+  "soften": 0.8,
+  "own": []
+}

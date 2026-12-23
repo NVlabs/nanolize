@@ -1,0 +1,74 @@
+{
+ "S1": {
+  "FOOT_Hood band": 47435,
+  "FOOT_Primary gold cuff": 28713,
+  "FOOT_Probe foil hood": 31440,
+  "GEAR_LM.Aft.Ankle blanket": 32228,
+  "GEAR_LM.Aft.Upper flight blanket": 48423,
+  "GEAR_LM.Front.Ankle blanket": 40170,
+  "GEAR_LM.Front.Upper flight blanket": 37642,
+  "GEAR_LM.Left.Ankle blanket": 49410,
+  "GEAR_LM.Left.Upper flight blanket": 4697,
+  "GEAR_LM.Right.Upper flight blanket": 23580
+ },
+ "S2": {
+  "FOOT_Hood band": 621,
+  "FOOT_Primary gold cuff": 24223,
+  "FOOT_Probe foil hood": 29590,
+  "GEAR_LM.Aft.Ankle blanket": 41748,
+  "GEAR_LM.Aft.Upper flight blanket": 63821,
+  "GEAR_LM.Front.Ankle blanket": 61861,
+  "GEAR_LM.Front.Upper flight blanket": 1917,
+  "GEAR_LM.Left.Ankle blanket": 2138,
+  "GEAR_LM.Left.Upper flight blanket": 61671,
+  "GEAR_LM.Right.Upper flight blanket": 33756
+ },
+ "S3": {
+  "FOOT_Hood band": 10257,
+  "FOOT_Primary gold cuff": 22011,
+  "FOOT_Probe foil hood": 27514,
+  "GEAR_LM.Aft.Ankle blanket": 39979,
+  "GEAR_LM.Aft.Upper flight blanket": 4758,
+  "GEAR_LM.Front.Ankle blanket": 58749,
+  "GEAR_LM.Front.Upper flight blanket": 3597,
+  "GEAR_LM.Left.Ankle blanket": 58889,
+  "GEAR_LM.Left.Upper flight blanket": 10528,
+  "GEAR_LM.Right.Upper flight blanket": 46608
+ },
+ "S4": {
+  "FOOT_Hood band": 39631,
+  "FOOT_Primary gold cuff": 25055,
+  "FOOT_Probe foil hood": 16804,
+  "GEAR_LM.Aft.Ankle blanket": 28875,
+  "GEAR_LM.Aft.Upper flight blanket": 58232,
+  "GEAR_LM.Front.Ankle blanket": 25998,
+  "GEAR_LM.Front.Upper flight blanket": 27910,
+  "GEAR_LM.Left.Ankle blanket": 33587,
+  "GEAR_LM.Left.Upper flight blanket": 4593,
+  "GEAR_LM.Right.Upper flight blanket": 55470
+ },
+ "S5": {
+  "FOOT_Hood band": 8629,
+  "FOOT_Primary gold cuff": 7519,
+  "FOOT_Probe foil hood": 31009,
+  "GEAR_LM.Aft.Ankle blanket": 54617,
+  "GEAR_LM.Aft.Upper flight blanket": 65524,
+  "GEAR_LM.Front.Ankle blanket": 23353,
+  "GEAR_LM.Front.Upper flight blanket": 22221,
+  "GEAR_LM.Left.Ankle blanket": 52439,
+  "GEAR_LM.Left.Upper flight blanket": 48696,
+  "GEAR_LM.Right.Upper flight blanket": 57109
+ },
+ "S6": {
+  "FOOT_Hood band": 14132,
+  "FOOT_Primary gold cuff": 26700,
+  "FOOT_Probe foil hood": 16280,
+  "GEAR_LM.Aft.Ankle blanket": 31976,
+  "GEAR_LM.Aft.Upper flight blanket": 62282,
+  "GEAR_LM.Front.Ankle blanket": 3659,
+  "GEAR_LM.Front.Upper flight blanket": 19022,
+  "GEAR_LM.Left.Ankle blanket": 11754,
+  "GEAR_LM.Left.Upper flight blanket": 57164,
+  "GEAR_LM.Right.Upper flight blanket": 51869
+ }
+}

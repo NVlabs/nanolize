@@ -1,0 +1,681 @@
+{
+  "items": [
+    {
+      "id": "kloofendal_overcast_puresky",
+      "kind": "hdri",
+      "group": "sky overcast",
+      "tags": [
+        "low contrast",
+        "morning-afternoon",
+        "natural light",
+        "nature",
+        "outdoor",
+        "overcast",
+        "pure skies",
+        "skies",
+        "sky"
+      ],
+      "url": "https://polyhaven.com/a/kloofendal_overcast_puresky",
+      "files": {
+        "hdri": "hdri/kloofendal_overcast_puresky.exr"
+      }
+    },
+    {
+      "id": "kloofendal_48d_partly_cloudy_puresky",
+      "kind": "hdri",
+      "group": "sky clear day",
+      "tags": [
+        "clear",
+        "day",
+        "high contrast",
+        "midday",
+        "natural light",
+        "nature",
+        "outdoor",
+        "partly cloudy",
+        "pure skies",
+        "skies",
+        "sky"
+      ],
+      "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+      "files": {
+        "hdri": "hdri/kloofendal_48d_partly_cloudy_puresky.exr"
+      }
+    },
+    {
+      "id": "acg_metal007",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "bumpy",
+        "gold",
+        "metal",
+        "scratches",
+        "silver",
+        "steel"
+      ],
+      "url": "https://ambientcg.com/a/Metal007",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal007/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_metal009",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "brushed",
+        "bumpy",
+        "metal",
+        "scratches",
+        "silver",
+        "steel"
+      ],
+      "url": "https://ambientcg.com/a/Metal009",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal009/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_metal011",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "brushed",
+        "bumpy",
+        "metal",
+        "scratches",
+        "silver",
+        "steel"
+      ],
+      "url": "https://ambientcg.com/a/Metal011",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal011/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_metal035",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "brown",
+        "copper",
+        "metal",
+        "orange",
+        "smooth"
+      ],
+      "url": "https://ambientcg.com/a/Metal035",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal035/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_metal047b",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "copper",
+        "dirty",
+        "metal"
+      ],
+      "url": "https://ambientcg.com/a/Metal047B",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_metal047b/color.jpg"
+      }
+    },
+    {
+      "id": "acg_metal063",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "aged",
+        "black",
+        "brown",
+        "dark",
+        "fine",
+        "glossy",
+        "industrial",
+        "metal",
+        "oxidized",
+        "polished",
+        "rust",
+        "rusty",
+        "smooth",
+        "steel"
+      ],
+      "url": "https://ambientcg.com/a/Metal063",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal063/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_paintedmetal004",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "metal",
+        "painted",
+        "red"
+      ],
+      "url": "https://ambientcg.com/a/PaintedMetal004",
+      "size_m": null,
+      "files": {
+        "metal": "pbr/acg_paintedmetal004/metal.jpg",
+        "opacity": "pbr/acg_paintedmetal004/opacity.jpg",
+        "rough": "pbr/acg_paintedmetal004/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_surfaceimperfections003",
+      "kind": "pbr",
+      "group": "imperfection",
+      "tags": [
+        "imperfection",
+        "imperfections",
+        "smear",
+        "smudge",
+        "surface"
+      ],
+      "url": "https://ambientcg.com/a/SurfaceImperfections003",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_surfaceimperfections003/color.jpg",
+        "opacity": "pbr/acg_surfaceimperfections003/opacity.jpg"
+      }
+    },
+    {
+      "id": "acg_fingerprints009",
+      "kind": "pbr",
+      "group": "imperfection",
+      "tags": [
+        "dirt",
+        "fingerprints",
+        "imperfection",
+        "smear"
+      ],
+      "url": "https://ambientcg.com/a/Fingerprints009",
+      "size_m": 0.15,
+      "files": {
+        "color": "pbr/acg_fingerprints009/color.jpg",
+        "opacity": "pbr/acg_fingerprints009/opacity.jpg"
+      }
+    },
+    {
+      "id": "acg_foil002",
+      "kind": "pbr",
+      "group": "space craft",
+      "tags": [
+        "aluminium",
+        "craft",
+        "foil",
+        "gold",
+        "space"
+      ],
+      "url": "https://ambientcg.com/a/Foil002",
+      "size_m": null,
+      "files": {
+        "disp": "pbr/acg_foil002/disp.jpg"
+      }
+    },
+    {
+      "id": "acg_paper001",
+      "kind": "pbr",
+      "group": "paper",
+      "tags": [
+        "paper",
+        "white"
+      ],
+      "url": "https://ambientcg.com/a/Paper001",
+      "size_m": null,
+      "files": {
+        "disp": "pbr/acg_paper001/disp.jpg"
+      }
+    },
+    {
+      "id": "acg_fabric004",
+      "kind": "pbr",
+      "group": "space craft",
+      "tags": [
+        "black",
+        "carbon",
+        "clean",
+        "craft",
+        "dark",
+        "fabric",
+        "fi",
+        "fiber",
+        "modern",
+        "sci",
+        "space"
+      ],
+      "url": "https://ambientcg.com/a/Fabric004",
+      "size_m": null,
+      "files": {
+        "disp": "pbr/acg_fabric004/disp.jpg"
+      }
+    },
+    {
+      "id": "acg_rubber004",
+      "kind": "pbr",
+      "group": "plastic foam",
+      "tags": [
+        "black",
+        "floor",
+        "foam",
+        "gym",
+        "plastic",
+        "rubber"
+      ],
+      "url": "https://ambientcg.com/a/Rubber004",
+      "size_m": 0.75,
+      "files": {
+        "rough": "pbr/acg_rubber004/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_plastic010",
+      "kind": "pbr",
+      "group": "plastic foam",
+      "tags": [
+        "foam",
+        "plastic",
+        "smooth",
+        "white"
+      ],
+      "url": "https://ambientcg.com/a/Plastic010",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_plastic010/rough.jpg"
+      }
+    },
+    {
+      "id": "concrete_floor_damaged_01",
+      "kind": "pbr",
+      "group": "concrete",
+      "tags": [
+        "cement",
+        "chipped",
+        "concrete",
+        "cracked",
+        "cracked cement",
+        "crumbling",
+        "damaged",
+        "deteriorated",
+        "deteriorating",
+        "dry",
+        "floor",
+        "industrial floor",
+        "man made",
+        "pitted",
+        "plaster-concrete",
+        "rocks",
+        "rough",
+        "scratched",
+        "scuffed",
+        "timeworn",
+        "uneven",
+        "weathered"
+      ],
+      "url": "https://polyhaven.com/a/concrete_floor_damaged_01",
+      "size_m": 5.0,
+      "files": {
+        "color": "pbr/concrete_floor_damaged_01/color.jpg",
+        "disp": "pbr/concrete_floor_damaged_01/disp.png"
+      }
+    },
+    {
+      "id": "rough_linen",
+      "kind": "pbr",
+      "group": "fabric",
+      "tags": [
+        "blue",
+        "cotton",
+        "crosshatch",
+        "fabric",
+        "fine",
+        "hessian",
+        "linen",
+        "textile ",
+        "weave",
+        "woven"
+      ],
+      "url": "https://polyhaven.com/a/rough_linen",
+      "size_m": 0.271,
+      "files": {
+        "disp": "pbr/rough_linen/disp.png"
+      }
+    },
+    {
+      "id": "brown_leather",
+      "kind": "pbr",
+      "group": "leather",
+      "tags": [
+        "brown",
+        "chair",
+        "creased",
+        "fabric",
+        "leather",
+        "matte",
+        "seat",
+        "textile ",
+        "upholstery",
+        "vintage",
+        "wrinkled"
+      ],
+      "url": "https://polyhaven.com/a/brown_leather",
+      "size_m": 0.4,
+      "files": {
+        "disp": "pbr/brown_leather/disp.png"
+      }
+    },
+    {
+      "id": "dirty_carpet",
+      "kind": "pbr",
+      "group": "fabric",
+      "tags": [
+        "carpet",
+        "dirty",
+        "discolored",
+        "fabric",
+        "faded",
+        "floor",
+        "rug",
+        "textile "
+      ],
+      "url": "https://polyhaven.com/a/dirty_carpet",
+      "size_m": 0.6,
+      "files": {
+        "ao": "pbr/dirty_carpet/ao.jpg",
+        "color": "pbr/dirty_carpet/color.jpg",
+        "disp": "pbr/dirty_carpet/disp.png",
+        "rough": "pbr/dirty_carpet/rough.jpg"
+      }
+    },
+    {
+      "id": "oak_veneer_01",
+      "kind": "pbr",
+      "group": "wood",
+      "tags": [
+        "grain",
+        "natural",
+        "natural wood",
+        "oak",
+        "raw wood",
+        "road",
+        "veneer",
+        "wood",
+        "wood grain"
+      ],
+      "url": "https://polyhaven.com/a/oak_veneer_01",
+      "size_m": 1.83,
+      "files": {
+        "ao": "pbr/oak_veneer_01/ao.jpg",
+        "color": "pbr/oak_veneer_01/color.jpg",
+        "disp": "pbr/oak_veneer_01/disp.png",
+        "rough": "pbr/oak_veneer_01/rough.jpg"
+      }
+    },
+    {
+      "id": "velour_velvet",
+      "kind": "pbr",
+      "group": "fabric",
+      "tags": [
+        "fabric",
+        "fashion",
+        "luxury",
+        "microsuede",
+        "napped",
+        "patchey",
+        "plush",
+        "red",
+        "royal",
+        "soft",
+        "upholstery",
+        "velvet",
+        "velveteen"
+      ],
+      "url": "https://polyhaven.com/a/velour_velvet",
+      "size_m": 0.284,
+      "files": {
+        "color": "pbr/velour_velvet/color.jpg"
+      }
+    },
+    {
+      "id": "moon_01",
+      "kind": "pbr",
+      "group": "moon",
+      "tags": [
+        "coarse",
+        "collection: moon",
+        "dirt",
+        "exterior",
+        "extraterrestrial",
+        "lunar",
+        "moon",
+        "outdoor",
+        "regolith",
+        "rough",
+        "sand",
+        "space",
+        "terrain",
+        "uneven"
+      ],
+      "url": "https://polyhaven.com/a/moon_01",
+      "size_m": 3.1,
+      "files": {
+        "disp": "pbr/moon_01/disp.png"
+      }
+    },
+    {
+      "id": "moon_macro_01",
+      "kind": "pbr",
+      "group": "moon",
+      "tags": [
+        "collection: moon",
+        "course",
+        "dirt",
+        "dusted",
+        "exterior",
+        "extraterrestrial",
+        "lunar",
+        "moon",
+        "outdoor",
+        "regolith",
+        "rough",
+        "sand",
+        "space",
+        "terrain"
+      ],
+      "url": "https://polyhaven.com/a/moon_macro_01",
+      "size_m": 0.4,
+      "files": {
+        "disp": "pbr/moon_macro_01/disp.png"
+      }
+    },
+    {
+      "id": "rock_boulder_dry",
+      "kind": "pbr",
+      "group": "rock",
+      "tags": [
+        "boulder",
+        "chipped",
+        "cracked",
+        "damaged",
+        "eroded",
+        "flat",
+        "natural",
+        "outdoor",
+        "rock",
+        "rocks",
+        "rough",
+        "stone",
+        "terrain",
+        "uneven",
+        "weathered"
+      ],
+      "url": "https://polyhaven.com/a/rock_boulder_dry",
+      "size_m": 1.8,
+      "files": {
+        "color": "pbr/rock_boulder_dry/color.jpg"
+      }
+    },
+    {
+      "id": "rock_face_03",
+      "kind": "pbr",
+      "group": "rock",
+      "tags": [
+        "chipped",
+        "cliff",
+        "collection: verdant_trail",
+        "cracked",
+        "cracks",
+        "eroded",
+        "natural",
+        "outdoor",
+        "rock",
+        "rock face",
+        "rocks",
+        "rough",
+        "rugged",
+        "stone",
+        "terrain",
+        "uneven",
+        "wall",
+        "weathered"
+      ],
+      "url": "https://polyhaven.com/a/rock_face_03",
+      "size_m": 2.7,
+      "files": {
+        "color": "pbr/rock_face_03/color.jpg",
+        "disp": "pbr/rock_face_03/disp.png"
+      }
+    },
+    {
+      "id": "coast_sand_01",
+      "kind": "pbr",
+      "group": "ground",
+      "tags": [
+        "aerial",
+        "beach",
+        "brown",
+        "collection: smugglers_cove",
+        "collection: verdant_trail",
+        "costal",
+        "damp",
+        "dirt",
+        "gravel",
+        "ground",
+        "natural",
+        "ocean",
+        "outdoor",
+        "rough",
+        "sand",
+        "seaside",
+        "stones",
+        "terrain"
+      ],
+      "url": "https://polyhaven.com/a/coast_sand_01",
+      "size_m": 15.0,
+      "files": {
+        "disp": "pbr/coast_sand_01/disp.png"
+      }
+    },
+    {
+      "id": "earth_day_8k",
+      "kind": "space",
+      "group": "earth",
+      "tags": [
+        "earth",
+        "day",
+        "colour",
+        "land",
+        "ocean",
+        "blue marble"
+      ],
+      "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x10800.jpg",
+      "files": {
+        "color": "space/earth_day_8k.jpg"
+      }
+    },
+    {
+      "id": "earth_water_8k",
+      "kind": "space",
+      "group": "earth",
+      "tags": [
+        "earth",
+        "water",
+        "mask",
+        "ocean",
+        "specular"
+      ],
+      "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bathymetry/gebco_08_rev_bath_21600x10800.jpg",
+      "files": {
+        "mask": "space/earth_water_8k.png"
+      }
+    },
+    {
+      "id": "earth_clouds_8k",
+      "kind": "space",
+      "group": "earth",
+      "tags": [
+        "earth",
+        "clouds",
+        "mask"
+      ],
+      "url": "https://web.archive.org/web/2016id_/http://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_8192.tif",
+      "files": {
+        "mask": "space/earth_clouds_8k.jpg"
+      }
+    },
+    {
+      "id": "earth_topo_8k",
+      "kind": "space",
+      "group": "earth",
+      "tags": [
+        "earth",
+        "height",
+        "topography",
+        "bump"
+      ],
+      "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/topography/gebco_08_rev_elev_21600x10800.tif",
+      "files": {
+        "height": "space/earth_topo_8k.png"
+      }
+    },
+    {
+      "id": "moon_color_8k",
+      "kind": "space",
+      "group": "moon",
+      "tags": [
+        "moon",
+        "colour",
+        "lro"
+      ],
+      "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_poles_8k.tif",
+      "files": {
+        "color": "space/moon_color_8k.jpg"
+      }
+    },
+    {
+      "id": "moon_disp_4k",
+      "kind": "space",
+      "group": "moon",
+      "tags": [
+        "moon",
+        "height",
+        "displacement",
+        "lola"
+      ],
+      "url": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif",
+      "files": {
+        "height": "space/moon_disp_4k.tif"
+      }
+    }
+  ]
+}

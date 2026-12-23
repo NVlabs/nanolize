@@ -1,0 +1,67 @@
+{
+ "items": [
+  {
+   "id": "cmu_113_21",
+   "file": "bvh/113_21.bvh",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database. Do not sell motion data or converted clips as standalone products. BVH conversion by B. Hahne. See docs/SOURCES.md.",
+   "sha256": "127c9364e77f6a8eb4197a4d58959f71758072a4db2f05e0360464aef16ce57a",
+   "bytes": 1040156,
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/113/113_21.bvh"
+  },
+  {
+   "id": "cmu_77_02",
+   "file": "bvh/77_02.bvh",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database. Do not sell motion data or converted clips as standalone products. BVH conversion by B. Hahne. See docs/SOURCES.md.",
+   "sha256": "d6eef8f4ab182bef1bb5db0c46cbec0261b81a63ce1720b8a19777b7e79887a9",
+   "bytes": 705155,
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/077/77_02.bvh"
+  },
+  {
+   "id": "cmu_40_10",
+   "file": "bvh/40_10.bvh",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database. Do not sell motion data or converted clips as standalone products. BVH conversion by B. Hahne. See docs/SOURCES.md.",
+   "sha256": "bae07b3e33b646f7b6cc14af8b041bf7e126e4b15c6802cf32dbb484a0fe2ec1",
+   "bytes": 4668859,
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/040/40_10.bvh"
+  },
+  {
+   "id": "cmu_40_11",
+   "file": "bvh/40_11.bvh",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database. Do not sell motion data or converted clips as standalone products. BVH conversion by B. Hahne. See docs/SOURCES.md.",
+   "sha256": "52300c763e14bde7cecc01558492c3db32f8b673a9f2f854d35b4086bec81b4b",
+   "bytes": 4521687,
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/040/40_11.bvh"
+  },
+  {
+   "id": "cmu_13_05",
+   "file": "bvh/13_05.bvh",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database. Do not sell motion data or converted clips as standalone products. BVH conversion by B. Hahne. See docs/SOURCES.md.",
+   "sha256": "3a17d74e693a258acddcd1cb89c19c569a6a533aa7b2d82c0a29f2255a404a82",
+   "bytes": 3335785,
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/013/13_05.bvh"
+  },
+  {
+   "id": "cmu_14_30",
+   "file": "bvh/14_30.bvh",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database. Do not sell motion data or converted clips as standalone products. BVH conversion by B. Hahne. See docs/SOURCES.md.",
+   "sha256": "987aab0490e9d582cf26a1dc51c3b2ef2d82d776ca574b60ca1476beb48683d6",
+   "bytes": 1952835,
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/014/14_30.bvh"
+  },
+  {
+   "id": "cmu_13_04",
+   "file": "bvh/13_04.bvh",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database. Do not sell motion data or converted clips as standalone products. BVH conversion by B. Hahne. See docs/SOURCES.md.",
+   "sha256": "e3170b370d5615604448ed7b5caa2e9f3733a323d71ae383fe5f8f9ad6d4c8b1",
+   "bytes": 3598126,
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/013/13_04.bvh"
+  }
+ ]
+}

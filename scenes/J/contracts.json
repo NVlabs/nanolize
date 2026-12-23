@@ -1,0 +1,83 @@
+{
+ "title": "Tranquility Base",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "One point that stays",
+   "frames": 211,
+   "size": "wide",
+   "subject": [
+    -17.615,
+    3.376,
+    0.123
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S2",
+   "title": "Before the feet",
+   "frames": 67,
+   "size": "close",
+   "subject": [
+    -1.72115,
+    1.53478,
+    7.10546
+   ],
+   "shutter": 0.5
+  },
+  {
+   "id": "S3",
+   "title": "Weight",
+   "frames": 61,
+   "size": "medium",
+   "subject": [
+    -1.197,
+    4.391,
+    0.064
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S4",
+   "title": "The fixed stone",
+   "frames": 158,
+   "size": "close",
+   "subject": [
+    -17.615,
+    3.376,
+    0.123
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S5",
+   "title": "Out of detent",
+   "frames": 216,
+   "size": "close",
+   "subject": [
+    -1.22433,
+    -0.67795,
+    4.67914
+   ],
+   "shutter": 0.5
+  },
+  {
+   "id": "S6",
+   "title": "Tranquility Base",
+   "frames": 216,
+   "size": "wide",
+   "subject": [
+    0.0,
+    0.0,
+    3.24
+   ],
+   "shutter": 0.0
+  }
+ ]
+}

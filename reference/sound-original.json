@@ -1,0 +1,338 @@
+[
+ {
+  "clip": "A.S1",
+  "from": 1,
+  "to": 59,
+  "frames": 59,
+  "audio_start": 0
+ },
+ {
+  "clip": "A.S2",
+  "from": 1,
+  "to": 81,
+  "frames": 81,
+  "audio_start": 120000
+ },
+ {
+  "clip": "A.S3",
+  "from": 0,
+  "to": 71,
+  "frames": 72,
+  "audio_start": 280000
+ },
+ {
+  "clip": "B.S1",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 0
+ },
+ {
+  "clip": "B.S2",
+  "from": 1,
+  "to": 176,
+  "frames": 176,
+  "audio_start": 140000
+ },
+ {
+  "clip": "B.S3",
+  "from": 1,
+  "to": 105,
+  "frames": 105,
+  "audio_start": 492000
+ },
+ {
+  "clip": "B.S4",
+  "from": 1,
+  "to": 122,
+  "frames": 122,
+  "audio_start": 702000
+ },
+ {
+  "clip": "B.S5",
+  "from": 0,
+  "to": 175,
+  "frames": 176,
+  "audio_start": 946000
+ },
+ {
+  "clip": "B.S6",
+  "from": 1,
+  "to": 193,
+  "frames": 193,
+  "audio_start": 1298000
+ },
+ {
+  "clip": "C.S1",
+  "from": 1,
+  "to": 71,
+  "frames": 71,
+  "audio_start": 0
+ },
+ {
+  "clip": "C.S2",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 142000
+ },
+ {
+  "clip": "C.S3",
+  "from": 1,
+  "to": 158,
+  "frames": 158,
+  "audio_start": 282000
+ },
+ {
+  "clip": "C.S4",
+  "from": 1,
+  "to": 88,
+  "frames": 88,
+  "audio_start": 598000
+ },
+ {
+  "clip": "C.S5",
+  "from": 1,
+  "to": 105,
+  "frames": 105,
+  "audio_start": 774000
+ },
+ {
+  "clip": "D.S1",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 0
+ },
+ {
+  "clip": "D.S2",
+  "from": 1,
+  "to": 105,
+  "frames": 105,
+  "audio_start": 140000
+ },
+ {
+  "clip": "D.S3",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 350000
+ },
+ {
+  "clip": "D.S4",
+  "from": 1,
+  "to": 71,
+  "frames": 71,
+  "audio_start": 490000
+ },
+ {
+  "clip": "D.S5",
+  "from": 1,
+  "to": 175,
+  "frames": 175,
+  "audio_start": 632000
+ },
+ {
+  "clip": "D.S6",
+  "from": -4,
+  "to": 66,
+  "frames": 71,
+  "audio_start": 992000
+ },
+ {
+  "clip": "E.S1",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 0
+ },
+ {
+  "clip": "E.S2",
+  "from": 1,
+  "to": 141,
+  "frames": 141,
+  "audio_start": 140000
+ },
+ {
+  "clip": "E.S3",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 422000
+ },
+ {
+  "clip": "E.S4",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 562000
+ },
+ {
+  "clip": "F.S1",
+  "from": 1,
+  "to": 88,
+  "frames": 88,
+  "audio_start": 0
+ },
+ {
+  "clip": "F.S2",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 176000
+ },
+ {
+  "clip": "F.S3",
+  "from": 1,
+  "to": 88,
+  "frames": 88,
+  "audio_start": 316000
+ },
+ {
+  "clip": "F.S4",
+  "from": 1,
+  "to": 105,
+  "frames": 105,
+  "audio_start": 492000
+ },
+ {
+  "clip": "G.S1",
+  "from": 1,
+  "to": 71,
+  "frames": 71,
+  "audio_start": 0
+ },
+ {
+  "clip": "G.S2",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 142000
+ },
+ {
+  "clip": "G.S3",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 282000
+ },
+ {
+  "clip": "G.S4",
+  "from": 1,
+  "to": 123,
+  "frames": 123,
+  "audio_start": 422000
+ },
+ {
+  "clip": "G.S5",
+  "from": 1,
+  "to": 88,
+  "frames": 88,
+  "audio_start": 668000
+ },
+ {
+  "clip": "H.S2",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 122000
+ },
+ {
+  "clip": "H.S1",
+  "from": 1,
+  "to": 53,
+  "frames": 53,
+  "audio_start": 0
+ },
+ {
+  "clip": "H.S3",
+  "from": 1,
+  "to": 87,
+  "frames": 87,
+  "audio_start": 246000
+ },
+ {
+  "clip": "I.S1",
+  "from": 1,
+  "to": 123,
+  "frames": 123,
+  "audio_start": 0
+ },
+ {
+  "clip": "I.S2",
+  "from": 1,
+  "to": 141,
+  "frames": 141,
+  "audio_start": 246000
+ },
+ {
+  "clip": "I.S3",
+  "from": 1,
+  "to": 105,
+  "frames": 105,
+  "audio_start": 528000
+ },
+ {
+  "clip": "I.S4",
+  "from": 1,
+  "to": 88,
+  "frames": 88,
+  "audio_start": 740000
+ },
+ {
+  "clip": "I.S5",
+  "from": 1,
+  "to": 176,
+  "frames": 176,
+  "audio_start": 916000
+ },
+ {
+  "clip": "I.S6",
+  "from": 1,
+  "to": 210,
+  "frames": 210,
+  "audio_start": 1266000
+ },
+ {
+  "clip": "J.S1",
+  "from": 1,
+  "to": 211,
+  "frames": 211,
+  "audio_start": 0
+ },
+ {
+  "clip": "J.S2",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 422000
+ },
+ {
+  "clip": "J.S3",
+  "from": 4,
+  "to": 56,
+  "frames": 53,
+  "audio_start": 562000
+ },
+ {
+  "clip": "J.S4",
+  "from": -4,
+  "to": 83,
+  "frames": 88,
+  "audio_start": 668000
+ },
+ {
+  "clip": "J.S5",
+  "from": 1,
+  "to": 70,
+  "frames": 70,
+  "audio_start": 862000
+ },
+ {
+  "clip": "J.S6",
+  "from": 1,
+  "to": 224,
+  "frames": 224,
+  "audio_start": 1294000
+ }
+]

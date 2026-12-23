@@ -1,0 +1,80 @@
+{
+ "title": "A place between rocks",
+ "fps": 24,
+ "resolution": [
+  3840,
+  2160
+ ],
+ "shutter": 0.5,
+ "shots": [
+  {
+   "id": "S1",
+   "title": "The program keeps running",
+   "frames": 123,
+   "size": "medium",
+   "subject": [
+    0.0,
+    -1.81,
+    4.57
+   ]
+  },
+  {
+   "id": "S2",
+   "title": "One different digit",
+   "frames": 141,
+   "size": "close",
+   "subject": [
+    -0.04,
+    -1.807,
+    4.561
+   ]
+  },
+  {
+   "id": "S3",
+   "title": "West",
+   "frames": 106,
+   "size": "wide",
+   "subject": [
+    0.56,
+    -1.78485,
+    4.97355
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S4",
+   "title": "The rate switch",
+   "frames": 88,
+   "size": "close",
+   "subject": [
+    0.37,
+    -1.67,
+    4.615
+   ]
+  },
+  {
+   "id": "S5",
+   "title": "Past the rim",
+   "frames": 175,
+   "size": "wide",
+   "subject": [
+    0.553,
+    -1.688,
+    5.083
+   ],
+   "shutter": 0.25
+  },
+  {
+   "id": "S6",
+   "title": "Right-window flight at the 102:44:45 height and quantity call",
+   "frames": 210,
+   "size": "wide",
+   "subject": [
+    -0.695,
+    -1.89,
+    5.015
+   ],
+   "shutter": 0.25
+  }
+ ]
+}

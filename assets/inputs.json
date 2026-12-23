@@ -1,0 +1,320 @@
+{
+  "assets/hdri/kloofendal_overcast_puresky.exr": {
+    "bytes": 69187040,
+    "sha256": "2b3663f9bebedaef70b6facfcc6e4f332a960a3ea7c46188287ebe1a618f9b3e",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/4k/kloofendal_overcast_puresky_4k.exr",
+    "provider": "Poly Haven"
+  },
+  "assets/hdri/kloofendal_48d_partly_cloudy_puresky.exr": {
+    "bytes": 75640460,
+    "sha256": "c63773fc7392f0fcac48edc48e1fd72afd79b1e1033c9618c7b0dc3f19313a16",
+    "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/exr/4k/kloofendal_48d_partly_cloudy_puresky_4k.exr",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/acg_metal007/rough.jpg": {
+    "bytes": 2018253,
+    "sha256": "9cbd27a1e988d16e85a0c230c800500f458e4c2f0c667880fbae5cd0c433f64d",
+    "source": "https://ambientcg.com/get?file=Metal007_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_metal009/rough.jpg": {
+    "bytes": 1891607,
+    "sha256": "e802f013b93cb1bd4b55cd91f02a1863233475a7f8bd0e6755cfaa447a729674",
+    "source": "https://ambientcg.com/get?file=Metal009_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_metal011/rough.jpg": {
+    "bytes": 1660194,
+    "sha256": "0e5d6fc143f7b7bc9d9304907fa437409e6d4609e25808d6869180010e4b4082",
+    "source": "https://ambientcg.com/get?file=Metal011_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_metal035/rough.jpg": {
+    "bytes": 2194874,
+    "sha256": "303d5b855056f9ec9d051cfc57e66bd3cb792d882b664157922fc51ba7fc7ded",
+    "source": "https://ambientcg.com/get?file=Metal035_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_metal047b/color.jpg": {
+    "bytes": 6478883,
+    "sha256": "1ea54bcbaae9bed8443ce1fbe7d7ddc59b71018ea1a22eaf3e8add6411650694",
+    "source": "https://ambientcg.com/get?file=Metal047B_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_metal063/rough.jpg": {
+    "bytes": 3121777,
+    "sha256": "32ce62d9bf51cc2690211a57856650b169400409e73c9cb31ebd0d7a2f7bdd2b",
+    "source": "https://ambientcg.com/get?file=Metal063_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_paintedmetal004/metal.jpg": {
+    "bytes": 1309330,
+    "sha256": "e64dfb24a9da15dac4d1b52b1f20eec7e659d56a1a1957e92656c7e27a511945",
+    "source": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_paintedmetal004/opacity.jpg": {
+    "bytes": 2071603,
+    "sha256": "55484f5b14e925eea41034ab6b02f6ce192e6044b7befdd6fcc7e6c6e938d206",
+    "source": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_paintedmetal004/rough.jpg": {
+    "bytes": 1977554,
+    "sha256": "4c02c7319692ca8910e2000bea35f06692d3f6dc931d31faac138ad7d0304fa1",
+    "source": "https://ambientcg.com/get?file=PaintedMetal004_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_surfaceimperfections003/color.jpg": {
+    "bytes": 2096618,
+    "sha256": "981c51835ee79b761cc940faaa380e99a8b48e22c087ce6f87463ad959a3c313",
+    "source": "https://ambientcg.com/get?file=SurfaceImperfections003_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_surfaceimperfections003/opacity.jpg": {
+    "bytes": 2096618,
+    "sha256": "981c51835ee79b761cc940faaa380e99a8b48e22c087ce6f87463ad959a3c313",
+    "source": "https://ambientcg.com/get?file=SurfaceImperfections003_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_fingerprints009/color.jpg": {
+    "bytes": 2295700,
+    "sha256": "9e1f350f8c7cac2c23d6228324757c7d1a4170c6708f4bf34c9bb8fda4ebb159",
+    "source": "https://ambientcg.com/get?file=Fingerprints009_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_fingerprints009/opacity.jpg": {
+    "bytes": 2259606,
+    "sha256": "9f86a96071e96795b41e855e6ee488fb90345780070f11bf02ef4ee686d97481",
+    "source": "https://ambientcg.com/get?file=Fingerprints009_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_foil002/disp.jpg": {
+    "bytes": 1195755,
+    "sha256": "30f0146683604567566a2abbcf9a2e1ec33b2f65cab8c70ed236b28edef82d5c",
+    "source": "https://ambientcg.com/get?file=Foil002_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_paper001/disp.jpg": {
+    "bytes": 1939256,
+    "sha256": "579cf1f3984db5e7e210e2684179fca7d362d3e272388e283fc0ffd7166ab7b2",
+    "source": "https://ambientcg.com/get?file=Paper001_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_fabric004/disp.jpg": {
+    "bytes": 461200,
+    "sha256": "6e710811a0fdf45805b8c0dd1d50d489d2fdb1d23409ab79f8d37efb61d673cb",
+    "source": "https://ambientcg.com/get?file=Fabric004_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_rubber004/rough.jpg": {
+    "bytes": 3071912,
+    "sha256": "84486ce9e73fa0dc4c70ec86ab33e94e409ebdd8ad194f164abf554a167ccdc7",
+    "source": "https://ambientcg.com/get?file=Rubber004_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/acg_plastic010/rough.jpg": {
+    "bytes": 2011305,
+    "sha256": "44a1a3eb43252db6c242cd3e777a2e41819e872058e032e3cf8285cc578f35bb",
+    "source": "https://ambientcg.com/get?file=Plastic010_2K-JPG.zip",
+    "provider": "ambientCG"
+  },
+  "assets/pbr/concrete_floor_damaged_01/color.jpg": {
+    "bytes": 2536908,
+    "sha256": "f6ab492c91539c52d6e6312d4b3d90f27ce840c825f41577f8a53743f247156c",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_damaged_01/concrete_floor_damaged_01_diff_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/concrete_floor_damaged_01/disp.png": {
+    "bytes": 5138406,
+    "sha256": "63ced491068c48c2cfc328002958a2c3256fa8ec6fe639bdde350cb92f0c160b",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/concrete_floor_damaged_01/concrete_floor_damaged_01_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/rough_linen/disp.png": {
+    "bytes": 7711416,
+    "sha256": "f50d326854357cfcce3b8af26169502d7065282f787439e0b63a7fed23444a55",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rough_linen/rough_linen_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/brown_leather/disp.png": {
+    "bytes": 8130412,
+    "sha256": "7b359e04854fe3b4cd84680affbdcfbea69c291b66b6f0b91a4d23edd364586b",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/brown_leather/brown_leather_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/dirty_carpet/ao.jpg": {
+    "bytes": 4914366,
+    "sha256": "259d5d12331df019950c0891bed5b4cfd068fa596e14bb96d1fa90fabe98a4f0",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirty_carpet/dirty_carpet_ao_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/dirty_carpet/color.jpg": {
+    "bytes": 3818108,
+    "sha256": "6337d3ef1a11ca8bea2d31b86da15a65f10ae92c7f3345fae62924bae194f6c0",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirty_carpet/dirty_carpet_diff_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/dirty_carpet/disp.png": {
+    "bytes": 6510175,
+    "sha256": "3a52f9ad1b8f609d629dcf6d55b6245a7339b5b16551b7f057fa5fa3646b2e38",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/dirty_carpet/dirty_carpet_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/dirty_carpet/rough.jpg": {
+    "bytes": 1856051,
+    "sha256": "7e06b98f11a304a433916c847be2cbf6308b12a5372fe9961924e70127a833d4",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/dirty_carpet/dirty_carpet_rough_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/oak_veneer_01/ao.jpg": {
+    "bytes": 1936557,
+    "sha256": "9a5695ea39303690d66908f6ae1c4e5bc0e929ac4ecc7dcf4622438481849496",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_ao_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/oak_veneer_01/color.jpg": {
+    "bytes": 2831117,
+    "sha256": "0718c2e1a209afe6138ccb41d70e1a18cd825d1e73db33ad7cf80806fa9ce5a4",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_diff_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/oak_veneer_01/disp.png": {
+    "bytes": 1429785,
+    "sha256": "49ebd2370bd364a0f83cc83a7188202fa8f9792d21c29827073d85c8e6d65a07",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/oak_veneer_01/oak_veneer_01_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/oak_veneer_01/rough.jpg": {
+    "bytes": 3968436,
+    "sha256": "5c81718ee172299c44e0754fadbe652758b6feed05a8fd88be6efff5aa70ca1e",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/oak_veneer_01/oak_veneer_01_rough_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/velour_velvet/color.jpg": {
+    "bytes": 3195339,
+    "sha256": "7c81a1577f50a023825d8d5e26ec7f8596e47534d8ff601aa0b074980833e875",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/velour_velvet/velour_velvet_diff_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/moon_01/disp.png": {
+    "bytes": 6564327,
+    "sha256": "9a4f8690e20e87ec124576ea6c388a952aa53490cda4ef86d898e81d978d4b7a",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/moon_01/moon_01_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/moon_macro_01/disp.png": {
+    "bytes": 6709180,
+    "sha256": "607089eeea9f31cecf98d9f6afa30e97877deffb505dd654ca19b93ae0a210f3",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/moon_macro_01/moon_macro_01_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/rock_boulder_dry/color.jpg": {
+    "bytes": 3437626,
+    "sha256": "c66de7f7b48ef1ba542c17af780787ca6d43da2160a46ff3544dd9fcdf65ca30",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_boulder_dry/rock_boulder_dry_diff_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/rock_face_03/color.jpg": {
+    "bytes": 3814362,
+    "sha256": "644ee79df7ffbf5f6afc330b64dd3f33794bab8820915fe61ffe0c88ecfd7ece",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rock_face_03/rock_face_03_diff_2k.jpg",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/rock_face_03/disp.png": {
+    "bytes": 6047229,
+    "sha256": "3cb398fc7e958c4a1c05428dbdb124da70ac5c62dab0820c1fada48065370d2b",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/rock_face_03/rock_face_03_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/pbr/coast_sand_01/disp.png": {
+    "bytes": 8643883,
+    "sha256": "b99c1d0b4c645954ddbc10db6bd4bf25fc9f8d9acc5b93ad82cff76c1cfc75ed",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/png/2k/coast_sand_01/coast_sand_01_disp_2k.png",
+    "provider": "Poly Haven"
+  },
+  "assets/space/earth_day_8k.jpg": {
+    "bytes": 5524830,
+    "sha256": "2b9f8954d3471d4a112e3afe41278162dd692b2303eaf09bf49094ce1e7ec254",
+    "source": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x10800.jpg",
+    "provider": "NASA",
+    "source_sha256": "d225f1f35a6448a4d1d8f6de6e48f3433e470085b70a35800e64f384f269a7b0"
+  },
+  "assets/space/earth_water_8k.png": {
+    "bytes": 974258,
+    "sha256": "85966cbf78c8ef7ae3c253cf9bb19c931a71191a3f894ef68d3a055742f85322",
+    "source": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bathymetry/gebco_08_rev_bath_21600x10800.jpg",
+    "provider": "NASA",
+    "source_sha256": "1a8c01f4b9240c4b1bc96475c8e96e89ed749344c3e75f51c781b9eabdead2b6"
+  },
+  "assets/space/earth_clouds_8k.jpg": {
+    "bytes": 10170207,
+    "sha256": "1c69d58c7f45b7da6dce2c26f0c04d6d20389bde155b523cd421c3d55bb89d7d",
+    "source": "https://web.archive.org/web/2016id_/http://eoimages.gsfc.nasa.gov/images/imagerecords/57000/57747/cloud_combined_8192.tif",
+    "provider": "NASA",
+    "source_sha256": "d137775d8966ab8d443fd5126dc6e7ad72072bc1ed50555c5818d221735daf0f"
+  },
+  "assets/space/earth_topo_8k.png": {
+    "bytes": 3563057,
+    "sha256": "baa40fa8de012f79d10dc36493fe75b64320dfb7eb37aeefc7f51942a054f023",
+    "source": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/topography/gebco_08_rev_elev_21600x10800.tif",
+    "provider": "NASA",
+    "source_sha256": "d74416ee4de4b9b2cbc20f25f8975e213a4148f6810d1d60e104a4ed6150dbcf"
+  },
+  "assets/space/moon_color_8k.jpg": {
+    "bytes": 8647620,
+    "sha256": "c8e489358864ef96e041a9dead0405b6e3cdb7fcf79952e1b34df14cc051cdfb",
+    "source": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/lroc_color_poles_8k.tif",
+    "provider": "NASA",
+    "source_sha256": "4af8b0cd4d50c30851359d98e7e72040240dd8d03256b58b345b5b76e9edb4ef"
+  },
+  "assets/space/moon_disp_4k.tif": {
+    "bytes": 16777338,
+    "sha256": "e8295ec14c6817d17a7dbd258895d0aa4f61481644a676de0060f68423689dbb",
+    "source": "https://assets.science.nasa.gov/content/dam/science/cds/svs/a000000/a004700/a004720/ldem_16_uint.tif",
+    "provider": "NASA",
+    "source_sha256": "45a2b32d56e81ed30db07fead8abc842b249b6511219d9ca2c53f81bc2dc5d62"
+  },
+  "assets/mocap/bvh/113_21.bvh": {
+    "bytes": 1040156,
+    "sha256": "127c9364e77f6a8eb4197a4d58959f71758072a4db2f05e0360464aef16ce57a",
+    "source": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/113/113_21.bvh",
+    "provider": "CMU"
+  },
+  "assets/mocap/bvh/77_02.bvh": {
+    "bytes": 705155,
+    "sha256": "d6eef8f4ab182bef1bb5db0c46cbec0261b81a63ce1720b8a19777b7e79887a9",
+    "source": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/077/77_02.bvh",
+    "provider": "CMU"
+  },
+  "assets/mocap/bvh/40_10.bvh": {
+    "bytes": 4668859,
+    "sha256": "bae07b3e33b646f7b6cc14af8b041bf7e126e4b15c6802cf32dbb484a0fe2ec1",
+    "source": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/040/40_10.bvh",
+    "provider": "CMU"
+  },
+  "assets/mocap/bvh/40_11.bvh": {
+    "bytes": 4521687,
+    "sha256": "52300c763e14bde7cecc01558492c3db32f8b673a9f2f854d35b4086bec81b4b",
+    "source": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/040/40_11.bvh",
+    "provider": "CMU"
+  },
+  "assets/mocap/bvh/13_05.bvh": {
+    "bytes": 3335785,
+    "sha256": "3a17d74e693a258acddcd1cb89c19c569a6a533aa7b2d82c0a29f2255a404a82",
+    "source": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/013/13_05.bvh",
+    "provider": "CMU"
+  },
+  "assets/mocap/bvh/14_30.bvh": {
+    "bytes": 1952835,
+    "sha256": "987aab0490e9d582cf26a1dc51c3b2ef2d82d776ca574b60ca1476beb48683d6",
+    "source": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/014/14_30.bvh",
+    "provider": "CMU"
+  },
+  "assets/mocap/bvh/13_04.bvh": {
+    "bytes": 3598126,
+    "sha256": "e3170b370d5615604448ed7b5caa2e9f3733a323d71ae383fe5f8f9ad6d4c8b1",
+    "source": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/013/13_04.bvh",
+    "provider": "CMU"
+  }
+}

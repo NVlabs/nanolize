@@ -1,0 +1,11048 @@
+{
+ "action_table": {
+  "BASE_ColumbiaAction.001": [
+   7,
+   455,
+   46251.14
+  ],
+  "BASE_EagleAction.001": [
+   7,
+   455,
+   46343.13
+  ],
+  "BASE_MoonAction.001": [
+   3,
+   195,
+   130912200.0
+  ],
+  "CAM_S1Action.001": [
+   7,
+   616,
+   27887.79
+  ],
+  "CAM_S2Action.002": [
+   7,
+   616,
+   26907.15
+  ],
+  "CAM_S3Action.001": [
+   7,
+   329,
+   15496.25
+  ],
+  "CAM_S4Action.001": [
+   7,
+   392,
+   21970.46
+  ],
+  "CONE_F.Foil turnback response": [
+   1,
+   57,
+   6168.569
+  ],
+  "CONE_Release flex": [
+   2,
+   16,
+   390.959
+  ],
+  "JETS_Plume guard response": [
+   1,
+   101,
+   6278.172
+  ],
+  "JETS_Plume guard.001 response": [
+   3,
+   408,
+   36387.19
+  ],
+  "JETS_Plume guard.002 response": [
+   1,
+   101,
+   6278.228
+  ],
+  "JETS_Plume guard.003 response": [
+   2,
+   307,
+   30109.07
+  ],
+  "JETS_Plume guard.004 response": [
+   1,
+   101,
+   6278.298
+  ],
+  "JETS_Plume guard.005 response": [
+   2,
+   307,
+   30109.14
+  ],
+  "JETS_Plume guard.006 response": [
+   1,
+   101,
+   6278.336
+  ],
+  "JETS_Plume guard.007 response": [
+   2,
+   307,
+   30109.18
+  ],
+  "KEEL_F.Crease relief": [
+   2,
+   14,
+   826.034
+  ],
+  "LEGS_Amber sleeve response": [
+   2,
+   114,
+   12379.65
+  ],
+  "LEGS_Amber sleeve.001 response": [
+   3,
+   189,
+   20522.89
+  ],
+  "LEGS_Amber sleeve.002 response": [
+   2,
+   114,
+   12377.45
+  ],
+  "LEGS_Amber sleeve.003 response": [
+   2,
+   114,
+   12383.41
+  ],
+  "LEGS_Thermal sleeve response": [
+   2,
+   114,
+   12379.65
+  ],
+  "LEGS_Thermal sleeve.002 response": [
+   2,
+   114,
+   12379.65
+  ],
+  "LEGS_Thermal sleeve.004 response": [
+   3,
+   189,
+   20522.89
+  ],
+  "LEGS_Thermal sleeve.006 response": [
+   2,
+   114,
+   12376.77
+  ],
+  "LEGS_Thermal sleeve.008 response": [
+   2,
+   114,
+   12377.45
+  ],
+  "LEGS_Thermal sleeve.010 response": [
+   2,
+   114,
+   12377.45
+  ],
+  "LEGS_Thermal sleeve.012 response": [
+   3,
+   189,
+   20529.77
+  ],
+  "LEGS_Thermal sleeve.014 response": [
+   2,
+   114,
+   12383.41
+  ],
+  "LIFE_EMIT_Tracking lightAction.001": [
+   1,
+   2,
+   218.0
+  ],
+  "LIFE_F.Check 1Action": [
+   3,
+   51,
+   2154.0
+  ],
+  "LIFE_F.Check 2Action": [
+   3,
+   51,
+   2154.0
+  ],
+  "LIFE_F.Check 3Action": [
+   3,
+   51,
+   2154.0
+  ],
+  "LIFE_F.Check 4Action": [
+   3,
+   51,
+   2154.0
+  ],
+  "LIFE_F.Free expansion.001Action": [
+   3,
+   81,
+   2739.374
+  ],
+  "LIFE_F.Free expansion.002Action": [
+   3,
+   81,
+   2739.374
+  ],
+  "LIFE_F.Free expansion.003Action": [
+   3,
+   81,
+   2739.374
+  ],
+  "LIFE_F.Free expansionAction": [
+   3,
+   81,
+   2739.374
+  ],
+  "LIFE_Flash exposure": [
+   1,
+   8,
+   302.007
+  ],
+  "LIFE_Valve pressure": [
+   1,
+   21,
+   698.3196
+  ],
+  "ROOF_Rendezvous radarAction.001": [
+   1,
+   2,
+   223.5501
+  ],
+  "ROOF_Restrained braid": [
+   1,
+   9,
+   236.036
+  ],
+  "S2_Valve 1Action": [
+   1,
+   21,
+   713.9773
+  ],
+  "S2_Valve 2Action": [
+   1,
+   21,
+   713.9773
+  ],
+  "S2_Valve 3Action": [
+   1,
+   21,
+   713.9773
+  ],
+  "S2_Valve 4Action": [
+   1,
+   21,
+   713.9773
+  ],
+  "SHELL_Clamped sheet at release": [
+   1,
+   8,
+   205.574
+  ]
+ },
+ "animation": {
+  "actions": 48,
+  "curves": 124,
+  "digest": "d70c9f4c2edbb2d3",
+  "keys": 7133
+ },
+ "blender": "4.5.17 LTS",
+ "cameras": {
+  "CAM_S1": {
+   "angle": 0.643501,
+   "angle_x": 0.643501,
+   "angle_y": 0.437338,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 0.018,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 9,
+    "aperture_fstop": 10.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 1.95202,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 54.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S1",
+   "name_full": "CAM_S1",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 2764,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S2": {
+   "angle": 0.950022,
+   "angle_x": 0.950022,
+   "angle_y": 0.660595,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 0.018,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 0,
+    "aperture_fstop": 2.82843,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 28.0,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 35.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S2",
+   "name_full": "CAM_S2",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 2765,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S3": {
+   "angle": 1.37146,
+   "angle_x": 1.37146,
+   "angle_y": 0.998693,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 0.018,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 0,
+    "aperture_fstop": 8.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 12.9,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 22.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S3",
+   "name_full": "CAM_S3",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 2766,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  },
+  "CAM_S4": {
+   "angle": 1.46563,
+   "angle_x": 1.46563,
+   "angle_y": 1.08084,
+   "central_cylindrical_radius": 1.0,
+   "central_cylindrical_range_u_max": 3.14159,
+   "central_cylindrical_range_u_min": -3.14159,
+   "central_cylindrical_range_v_max": 1.0,
+   "central_cylindrical_range_v_min": -1.0,
+   "clip_end": 1000000000.0,
+   "clip_start": 0.018,
+   "custom_bytecode": "",
+   "custom_bytecode_hash": "",
+   "custom_filepath": "",
+   "custom_mode": "INTERNAL",
+   "display_size": 1.0,
+   "dof": {
+    "aperture_blades": 0,
+    "aperture_fstop": 9.0,
+    "aperture_ratio": 1.0,
+    "aperture_rotation": 0.0,
+    "focus_distance": 19.9445,
+    "focus_subtarget": "",
+    "use_dof": true
+   },
+   "fisheye_fov": 3.14159,
+   "fisheye_lens": 10.5,
+   "fisheye_polynomial_k0": -1.17351e-05,
+   "fisheye_polynomial_k1": -0.0199887,
+   "fisheye_polynomial_k2": -3.35253e-06,
+   "fisheye_polynomial_k3": 3.09928e-06,
+   "fisheye_polynomial_k4": -2.60646e-08,
+   "id_type": "CAMERA",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "latitude_max": 1.5708,
+   "latitude_min": -1.5708,
+   "lens": 20.0,
+   "lens_unit": "MILLIMETERS",
+   "longitude_max": 3.14159,
+   "longitude_min": -3.14159,
+   "name": "CAM_S4",
+   "name_full": "CAM_S4",
+   "ortho_scale": 6.0,
+   "panorama_type": "FISHEYE_EQUISOLID",
+   "passepartout_alpha": 0.5,
+   "sensor_fit": "HORIZONTAL",
+   "sensor_height": 24.0,
+   "sensor_width": 36.0,
+   "session_uid": 2767,
+   "shift_x": 0.0,
+   "shift_y": 0.0,
+   "show_background_images": false,
+   "show_composition_center": false,
+   "show_composition_center_diagonal": false,
+   "show_composition_golden": false,
+   "show_composition_golden_tria_a": false,
+   "show_composition_golden_tria_b": false,
+   "show_composition_harmony_tri_a": false,
+   "show_composition_harmony_tri_b": false,
+   "show_composition_thirds": false,
+   "show_limits": false,
+   "show_mist": false,
+   "show_name": false,
+   "show_passepartout": true,
+   "show_safe_areas": false,
+   "show_safe_center": false,
+   "show_sensor": false,
+   "tag": false,
+   "type": "PERSP",
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "users": 1
+  }
+ },
+ "evaluated": {
+  "1": {
+   "camera": [
+    [
+     0.840759,
+     -0.120698,
+     -0.527784,
+     -21.22
+    ],
+    [
+     0.540594,
+     0.240622,
+     0.806139,
+     26.73
+    ],
+    [
+     0.0296975,
+     -0.963085,
+     0.267553,
+     5.41
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 28.0,
+   "fstop": 2.82843,
+   "instances": 2742,
+   "lens": 35.0,
+   "objects": 2590,
+   "per_object": "ed3b7cc467016c25",
+   "polygons_with_instances": 2062862,
+   "sum_xyz": [
+    310762.2,
+    11.93778,
+    -3695100.0,
+    4051665.0
+   ]
+  },
+  "35": {
+   "camera": [
+    [
+     0.849411,
+     -0.152433,
+     -0.505237,
+     -18.6623
+    ],
+    [
+     0.527376,
+     0.210081,
+     0.82325,
+     25.0249
+    ],
+    [
+     -0.0193498,
+     -0.965728,
+     0.258835,
+     5.3053
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 28.0,
+   "fstop": 2.82843,
+   "instances": 2742,
+   "lens": 35.0,
+   "objects": 2590,
+   "per_object": "ed3b7cc467016c25",
+   "polygons_with_instances": 2062862,
+   "sum_xyz": [
+    315267.5,
+    8.00563,
+    -3694717.0,
+    4056089.0
+   ]
+  },
+  "70": {
+   "camera": [
+    [
+     0.847619,
+     -0.192677,
+     -0.494385,
+     -17.8
+    ],
+    [
+     0.525841,
+     0.180461,
+     0.831219,
+     24.45
+    ],
+    [
+     -0.0709399,
+     -0.964526,
+     0.25428,
+     5.27
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "focus": 28.0,
+   "fstop": 2.82843,
+   "instances": 2742,
+   "lens": 35.0,
+   "objects": 2590,
+   "per_object": "ed3b7cc467016c25",
+   "polygons_with_instances": 2062862,
+   "sum_xyz": [
+    319962.0,
+    5.269228,
+    -3694312.0,
+    4060487.0
+   ]
+  }
+ },
+ "file": "scene_s2.blend",
+ "images": {
+  "CONE_roll.acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "CONE_roll.acg_metal009.rough.jpg": {
+   "packed": true,
+   "pixels": "b17ae7c674883f2c",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "CONE_roll.acg_surfaceimperfections003.opacity.jpg": {
+   "packed": true,
+   "pixels": "46a7db41bdb89926",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "FACE_F.acg_metal009.rough.jpg": {
+   "packed": true,
+   "pixels": "b17ae7c674883f2c",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "FACE_acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "FEET_acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "JETS_acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "KEEL_DPS.acg_metal009.rough.jpg": {
+   "packed": true,
+   "pixels": "b17ae7c674883f2c",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "KEEL_acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "LEGS_acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "MOON_moon_color_8k.jpg": {
+   "packed": true,
+   "pixels": "07657e4bfc2d4fae",
+   "size": [
+    8192,
+    4096
+   ],
+   "source": "FILE"
+  },
+  "MOON_moon_disp_4k.tif": {
+   "packed": true,
+   "pixels": "2eaef23718fd0f82",
+   "size": [
+    4096,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "ROOF_F.acg_metal007.rough.jpg": {
+   "packed": true,
+   "pixels": "2cda7a25381922f1",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "ROOF_F.acg_metal009.rough.jpg": {
+   "packed": true,
+   "pixels": "b17ae7c674883f2c",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "ROOF_F.acg_surfaceimperfections003.opacity.jpg": {
+   "packed": true,
+   "pixels": "46a7db41bdb89926",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "ROOF_acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "SEAL_Braid crossings": {
+   "packed": true,
+   "pixels": "fd3cf6aca7eb103d",
+   "size": [
+    1280,
+    256
+   ],
+   "source": "FILE"
+  },
+  "SEAL_Turning and fit": {
+   "packed": true,
+   "pixels": "b754e5562ee9762c",
+   "size": [
+    4480,
+    2016
+   ],
+   "source": "FILE"
+  },
+  "SEAL_acg_metal009 finish": {
+   "packed": true,
+   "pixels": "b17ae7c674883f2c",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "SEAL_acg_metal011 finish": {
+   "packed": true,
+   "pixels": "b6f6907a679f717b",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "SF_Finishing.acg_metal007.rough.jpg": {
+   "packed": true,
+   "pixels": "2cda7a25381922f1",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "SHELL_Roll.acg_metal035.rough.jpg": {
+   "packed": true,
+   "pixels": "cc8e8a8973d7b291",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "SHELL_acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  },
+  "WRAP_acg_foil002.disp.jpg": {
+   "packed": true,
+   "pixels": "3640fa3f41f931ae",
+   "size": [
+    2048,
+    2048
+   ],
+   "source": "FILE"
+  }
+ },
+ "lights": {
+  "LOOK_Sun": {
+   "angle": 0.00916298,
+   "color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "cutoff_distance": 40.0,
+   "diffuse_factor": 1.0,
+   "energy": 1.302,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "LOOK_Sun",
+   "name_full": "LOOK_Sun",
+   "normalize": true,
+   "session_uid": 2768,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_cascade_count": 4,
+   "shadow_cascade_exponent": 0.8,
+   "shadow_cascade_fade": 0.1,
+   "shadow_cascade_max_distance": 200.0,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.0,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 5770.0,
+   "temperature_color": [
+    1.1126,
+    0.975496,
+    0.912548
+   ],
+   "transmission_factor": 1.0,
+   "type": "SUN",
+   "use_custom_distance": false,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_temperature": true,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "S2_Valve 1": {
+   "color": [
+    0.65,
+    0.81,
+    1.0
+   ],
+   "cutoff_distance": 1.1,
+   "diffuse_factor": 1.0,
+   "energy": 0.0,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "S2_Valve 1",
+   "name_full": "S2_Valve 1",
+   "normalize": true,
+   "session_uid": 2769,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.086,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "POINT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": true,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "S2_Valve 2": {
+   "color": [
+    0.65,
+    0.81,
+    1.0
+   ],
+   "cutoff_distance": 1.1,
+   "diffuse_factor": 1.0,
+   "energy": 0.0,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "S2_Valve 2",
+   "name_full": "S2_Valve 2",
+   "normalize": true,
+   "session_uid": 2770,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.086,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "POINT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": true,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "S2_Valve 3": {
+   "color": [
+    0.65,
+    0.81,
+    1.0
+   ],
+   "cutoff_distance": 1.1,
+   "diffuse_factor": 1.0,
+   "energy": 0.0,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "S2_Valve 3",
+   "name_full": "S2_Valve 3",
+   "normalize": true,
+   "session_uid": 2771,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.086,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "POINT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": true,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  },
+  "S2_Valve 4": {
+   "color": [
+    0.65,
+    0.81,
+    1.0
+   ],
+   "cutoff_distance": 1.1,
+   "diffuse_factor": 1.0,
+   "energy": 0.0,
+   "exposure": 0.0,
+   "id_type": "LIGHT",
+   "is_editable": true,
+   "is_embedded_data": false,
+   "is_evaluated": false,
+   "is_library_indirect": false,
+   "is_missing": false,
+   "is_runtime_data": false,
+   "name": "S2_Valve 4",
+   "name_full": "S2_Valve 4",
+   "normalize": true,
+   "session_uid": 2772,
+   "shadow_buffer_clip_start": 0.05,
+   "shadow_filter_radius": 1.0,
+   "shadow_jitter_overblur": 10.0,
+   "shadow_maximum_resolution": 0.001,
+   "shadow_soft_size": 0.086,
+   "specular_factor": 1.0,
+   "tag": false,
+   "temperature": 6500.0,
+   "temperature_color": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "transmission_factor": 1.0,
+   "type": "POINT",
+   "use_absolute_resolution": false,
+   "use_custom_distance": true,
+   "use_extra_user": false,
+   "use_fake_user": false,
+   "use_nodes": false,
+   "use_shadow": true,
+   "use_shadow_jitter": false,
+   "use_soft_falloff": true,
+   "use_temperature": false,
+   "users": 1,
+   "volume_factor": 1.0
+  }
+ },
+ "lock": {
+  "samples": 2048,
+  "time_limit": 57.49116134643555
+ },
+ "mesh_table": {
+  "CONE_Aft clips and catches": [
+   2148,
+   1786,
+   "7e22555cadaa7dfd"
+  ],
+  "CONE_Bedding at film edges": [
+   3208,
+   2592,
+   "d251dca2172ba75f"
+  ],
+  "CONE_Bezel bolt": [
+   1728,
+   1552,
+   "9b0e9c64ef278107"
+  ],
+  "CONE_Bezel bolt.002": [
+   2160,
+   1940,
+   "f3768dc252fa3f80"
+  ],
+  "CONE_Bezel bolt.003": [
+   864,
+   776,
+   "35b88ca3855a231c"
+  ],
+  "CONE_Bezel bolt.004": [
+   1728,
+   1552,
+   "e39e5e2415152a04"
+  ],
+  "CONE_Bezel bolt.005": [
+   864,
+   776,
+   "88b6f4bad0cf7262"
+  ],
+  "CONE_CM jet.001": [
+   648,
+   613,
+   "fd37acdd5428266f"
+  ],
+  "CONE_CM jet.002": [
+   648,
+   613,
+   "fd37acdd5428266f"
+  ],
+  "CONE_CM jet.003": [
+   1728,
+   1633,
+   "b7ec236f04f47ffe"
+  ],
+  "CONE_CM jet.004": [
+   1728,
+   1633,
+   "2e69ba858e7ed765"
+  ],
+  "CONE_CM jet.005": [
+   648,
+   613,
+   "fd37acdd5428266f"
+  ],
+  "CONE_CM jet.006": [
+   648,
+   613,
+   "fd37acdd5428266f"
+  ],
+  "CONE_CM jet.007": [
+   1728,
+   1633,
+   "b7ec236f04f47ffe"
+  ],
+  "CONE_CM jet.008": [
+   1728,
+   1633,
+   "2e69ba858e7ed765"
+  ],
+  "CONE_CM separation seam": [
+   2592,
+   2304,
+   "4334a7b0cd67df34"
+  ],
+  "CONE_Door handle.001": [
+   965,
+   837,
+   "af3511e3e0bf6730"
+  ],
+  "CONE_F.Foil turnback": [
+   1274,
+   1200,
+   "ac00a8e9267cea0c"
+  ],
+  "CONE_F.Lamp lock": [
+   12,
+   8,
+   "9a978124ea11d949"
+  ],
+  "CONE_F.Lamp trunnion": [
+   36,
+   20,
+   "cd15f32e70925a6a"
+  ],
+  "CONE_F.Mast ferrule": [
+   36,
+   20,
+   "b41bb3dff2cc6dd9"
+  ],
+  "CONE_F.Mast ferrule.001": [
+   36,
+   20,
+   "c348b66e987f92f0"
+  ],
+  "CONE_F.Mast ferrule.002": [
+   36,
+   20,
+   "b5f69585a3861941"
+  ],
+  "CONE_F.Mast ferrule.003": [
+   36,
+   20,
+   "853da021b7667a23"
+  ],
+  "CONE_Floodlight socket": [
+   1025,
+   923,
+   "b6edd269bbaccf74"
+  ],
+  "CONE_Flush access.001": [
+   340,
+   302,
+   "ee693a5da8c37ed9"
+  ],
+  "CONE_Flush access.002": [
+   340,
+   302,
+   "6d249e18a3d48aee"
+  ],
+  "CONE_Flush access.003": [
+   340,
+   302,
+   "51ef16f6fb59dfdc"
+  ],
+  "CONE_Flush access.004": [
+   340,
+   302,
+   "ee693a5da8c37ed9"
+  ],
+  "CONE_Flush access.005": [
+   340,
+   302,
+   "6d249e18a3d48aee"
+  ],
+  "CONE_Flush access.006": [
+   340,
+   302,
+   "51ef16f6fb59dfdc"
+  ],
+  "CONE_Forward heatshield seam": [
+   13104,
+   12600,
+   "177aca2f0e84a203"
+  ],
+  "CONE_Forward shield keepers": [
+   2038,
+   1778,
+   "8593568f3022e1fa"
+  ],
+  "CONE_Glazing seat and baffle": [
+   1760,
+   1681,
+   "12c72aee4d8ee828"
+  ],
+  "CONE_Glazing seat and baffle.001": [
+   528,
+   505,
+   "23635b572cc3b279"
+  ],
+  "CONE_Glazing seat and baffle.002": [
+   264,
+   253,
+   "b87a55163d95fa31"
+  ],
+  "CONE_Glazing seat and baffle.003": [
+   528,
+   505,
+   "23635b572cc3b279"
+  ],
+  "CONE_Glazing seat and baffle.004": [
+   264,
+   253,
+   "266446b175ef9982"
+  ],
+  "CONE_Hatch rebate": [
+   2040,
+   1836,
+   "df0517bdfdf0c245"
+  ],
+  "CONE_Hatch window.001": [
+   320,
+   163,
+   "7546cf291f0f2c46"
+  ],
+  "CONE_Jet ferrule.001": [
+   504,
+   468,
+   "bf91400b60b2d80e"
+  ],
+  "CONE_Jet ferrule.002": [
+   504,
+   468,
+   "bf91400b60b2d80e"
+  ],
+  "CONE_Jet ferrule.003": [
+   1344,
+   1248,
+   "aa442889021f0e76"
+  ],
+  "CONE_Jet ferrule.004": [
+   1344,
+   1248,
+   "e1c9cf2f5624cbdd"
+  ],
+  "CONE_Jet ferrule.005": [
+   504,
+   468,
+   "bf91400b60b2d80e"
+  ],
+  "CONE_Jet ferrule.006": [
+   504,
+   468,
+   "bf91400b60b2d80e"
+  ],
+  "CONE_Jet ferrule.007": [
+   1344,
+   1248,
+   "aa442889021f0e76"
+  ],
+  "CONE_Jet ferrule.008": [
+   1344,
+   1248,
+   "e1c9cf2f5624cbdd"
+  ],
+  "CONE_Jet lip.001": [
+   648,
+   612,
+   "793c3626c9d437c2"
+  ],
+  "CONE_Jet lip.002": [
+   648,
+   612,
+   "793c3626c9d437c2"
+  ],
+  "CONE_Jet lip.003": [
+   1728,
+   1632,
+   "dd104caaf654438b"
+  ],
+  "CONE_Jet lip.004": [
+   1728,
+   1632,
+   "d7d44e47a7aaaa4a"
+  ],
+  "CONE_Jet lip.005": [
+   648,
+   612,
+   "793c3626c9d437c2"
+  ],
+  "CONE_Jet lip.006": [
+   648,
+   612,
+   "793c3626c9d437c2"
+  ],
+  "CONE_Jet lip.007": [
+   1728,
+   1632,
+   "dd104caaf654438b"
+  ],
+  "CONE_Jet lip.008": [
+   1728,
+   1632,
+   "d7d44e47a7aaaa4a"
+  ],
+  "CONE_Jet seat and socket screws": [
+   784,
+   708,
+   "8c4f8ddef9bb6422"
+  ],
+  "CONE_Jet seat and socket screws.001": [
+   784,
+   708,
+   "8d1bcf9178763aaf"
+  ],
+  "CONE_Jet seat and socket screws.002": [
+   1854,
+   1582,
+   "bac89b5c36475bc5"
+  ],
+  "CONE_Jet seat and socket screws.003": [
+   1920,
+   1686,
+   "8360b7c44b1c302f"
+  ],
+  "CONE_Jet seat and socket screws.004": [
+   784,
+   708,
+   "bff6f5c724d2be96"
+  ],
+  "CONE_Jet seat and socket screws.005": [
+   784,
+   708,
+   "54975fad04f04b3b"
+  ],
+  "CONE_Jet seat and socket screws.006": [
+   1854,
+   1582,
+   "f54337d1aa94649b"
+  ],
+  "CONE_Jet seat and socket screws.007": [
+   2056,
+   1782,
+   "5bd2ae0e114d6a0b"
+  ],
+  "CONE_Kapton strips": [
+   80344,
+   20106,
+   "4db34320991026a1"
+  ],
+  "CONE_Kapton strips.002": [
+   88836,
+   22250,
+   "b2569a85e05e384b"
+  ],
+  "CONE_Latch housing": [
+   412,
+   364,
+   "f1f1e830dae3c2c7"
+  ],
+  "CONE_Latch housing.001": [
+   412,
+   364,
+   "2ef338af389ae4d5"
+  ],
+  "CONE_Latch housing.002": [
+   412,
+   364,
+   "34e3feb955d1267b"
+  ],
+  "CONE_Latch housing.003": [
+   412,
+   364,
+   "a882e64872ed8517"
+  ],
+  "CONE_Latch strike": [
+   8,
+   6,
+   "61f228b286bbb6a1"
+  ],
+  "CONE_Mast": [
+   24,
+   14,
+   "224d58a34e8b52f6"
+  ],
+  "CONE_Nose return": [
+   7392,
+   7056,
+   "c904418608da38e6"
+  ],
+  "CONE_Pressed foil at pane": [
+   800,
+   720,
+   "26c8a80800a9f337"
+  ],
+  "CONE_Pressed foil at pane.001": [
+   1120,
+   1008,
+   "9a3aac1487b67115"
+  ],
+  "CONE_Pressed foil at pane.002": [
+   860,
+   774,
+   "3f1d9bee962d6ca1"
+  ],
+  "CONE_Pressed foil at pane.003": [
+   1120,
+   1008,
+   "05e637476a4c0e71"
+  ],
+  "CONE_Pressed foil at pane.004": [
+   860,
+   774,
+   "a2326013feca8927"
+  ],
+  "CONE_Reflector": [
+   464,
+   397,
+   "8b438b7bc016e154"
+  ],
+  "CONE_Rendezvous frame rolled margins": [
+   470,
+   402,
+   "be160c83628c891f"
+  ],
+  "CONE_Rendezvous frame rolled margins.001": [
+   470,
+   402,
+   "ee75acd66164ee5f"
+  ],
+  "CONE_Rendezvous glass": [
+   48,
+   27,
+   "0cdb29539867060b"
+  ],
+  "CONE_Rendezvous glass.001": [
+   48,
+   27,
+   "7f67bb3f922a1176"
+  ],
+  "CONE_Retainers and seam links": [
+   7416,
+   6568,
+   "ae8ab290d99f6269"
+  ],
+  "CONE_Rounded shoulder.001": [
+   3168,
+   2880,
+   "f97c78194adb764a"
+  ],
+  "CONE_Seal tape.001": [
+   316,
+   242,
+   "79046eb11b2fd382"
+  ],
+  "CONE_Seal tape.002": [
+   457,
+   360,
+   "b48a6b9894c5a039"
+  ],
+  "CONE_Seal tape.003": [
+   215,
+   158,
+   "1944963d39798678"
+  ],
+  "CONE_Seal tape.004": [
+   316,
+   242,
+   "2f1603b0a66210fb"
+  ],
+  "CONE_Seal tape.005": [
+   457,
+   360,
+   "6e617aafa4cc2f05"
+  ],
+  "CONE_Seal tape.006": [
+   215,
+   158,
+   "790947b05aa3996b"
+  ],
+  "CONE_Sheet terminations": [
+   2555,
+   2124,
+   "1ebef843a467953f"
+  ],
+  "CONE_Shoe": [
+   8,
+   6,
+   "053062d75981c6cc"
+  ],
+  "CONE_Side hatch retainer straps": [
+   2880,
+   2470,
+   "8349764a564808fe"
+  ],
+  "CONE_Side window.001": [
+   96,
+   51,
+   "993ad74c4130213b"
+  ],
+  "CONE_Side window.004": [
+   96,
+   51,
+   "993ad74c4130213b"
+  ],
+  "CONE_Taped splice ends": [
+   468,
+   396,
+   "340d10e665b6b7d7"
+  ],
+  "CONE_Tool witness on bolt seats": [
+   310,
+   240,
+   "dd6d2461885ef369"
+  ],
+  "CONE_Transverse laps": [
+   3072,
+   2724,
+   "ef99f490bbc58dd9"
+  ],
+  "FACE_Aldrin glass": [
+   162,
+   136,
+   "658da947e61b50f8"
+  ],
+  "FACE_Armstrong glass": [
+   162,
+   136,
+   "521e8d64f21e8961"
+  ],
+  "FACE_Brow base": [
+   8,
+   6,
+   "36a324861446297d"
+  ],
+  "FACE_Cabin wall": [
+   8,
+   6,
+   "11d241fff218c093"
+  ],
+  "FACE_Canopy": [
+   5,
+   1,
+   "6a9cb1a5fdbfbb22"
+  ],
+  "FACE_Canopy.001": [
+   5,
+   1,
+   "c8c2a9c9d541d91b"
+  ],
+  "FACE_Central reflector": [
+   7007,
+   6840,
+   "3c09d5b48a0d053c"
+  ],
+  "FACE_Cheek": [
+   4,
+   1,
+   "3f5ddba02c2e5862"
+  ],
+  "FACE_Cheek.001": [
+   24,
+   20,
+   "182b58280b07e587"
+  ],
+  "FACE_Cheek.002": [
+   4,
+   1,
+   "39f02658acb7bd98"
+  ],
+  "FACE_Cheek.003": [
+   4,
+   1,
+   "2b515ca543abcee5"
+  ],
+  "FACE_Cheek.004": [
+   24,
+   20,
+   "61de76c3cd59b3fc"
+  ],
+  "FACE_Cheek.005": [
+   4,
+   1,
+   "3069f2e8948b389e"
+  ],
+  "FACE_Chin": [
+   24,
+   20,
+   "9b61b1a46415491b"
+  ],
+  "FACE_Chin.001": [
+   24,
+   20,
+   "46f26cc5eb8ad91e"
+  ],
+  "FACE_Chine strip": [
+   24,
+   14,
+   "8ff407f2e8529eff"
+  ],
+  "FACE_F.Aldrin broken bead and heater tail": [
+   218,
+   151,
+   "0379dffd0da155d7"
+  ],
+  "FACE_F.Aldrin inner pane": [
+   54,
+   29,
+   "0d54b26dd8c8db0e"
+  ],
+  "FACE_F.Aldrin recessed liner": [
+   432,
+   407,
+   "279540f6331d05cf"
+  ],
+  "FACE_F.Armstrong broken bead and heater tail": [
+   218,
+   151,
+   "953b2cf0781f270d"
+  ],
+  "FACE_F.Armstrong inner pane": [
+   54,
+   29,
+   "535817e8b41581c5"
+  ],
+  "FACE_F.Armstrong recessed liner": [
+   432,
+   407,
+   "8a7b70cd4b2cdbf5"
+  ],
+  "FACE_F.Bound edge below grip": [
+   2784,
+   2575,
+   "ccb63fe6dcd8e300"
+  ],
+  "FACE_F.Bound edge below grip.001": [
+   2820,
+   2601,
+   "b657f236184695ce"
+  ],
+  "FACE_F.Brace ends and collars": [
+   906,
+   721,
+   "6756dc521fa06f21"
+  ],
+  "FACE_F.Brace ends and collars.001": [
+   906,
+   721,
+   "7705cdca061314f5"
+  ],
+  "FACE_F.Brow turnbacks and centre lap": [
+   1972,
+   1706,
+   "2001ec17e5aa288b"
+  ],
+  "FACE_F.CDR mask seats": [
+   280,
+   224,
+   "a6c8eee4e5550732"
+  ],
+  "FACE_F.Crimped gold cap": [
+   1620,
+   1530,
+   "2ff2c41e71160165"
+  ],
+  "FACE_F.Crown angles": [
+   280,
+   206,
+   "eb9e1af6acf2caf1"
+  ],
+  "FACE_F.Dark chine turnbacks": [
+   144,
+   102,
+   "042ea2a444f393f3"
+  ],
+  "FACE_F.Drain cover lever": [
+   72,
+   54,
+   "f5a5074ebf561c7b"
+  ],
+  "FACE_F.Edge shield angle": [
+   64,
+   48,
+   "bc85add0ae2395b1"
+  ],
+  "FACE_F.Edge shield angle.001": [
+   64,
+   48,
+   "61855feac51ba783"
+  ],
+  "FACE_F.Egress sleeve splices and frame clamps": [
+   380,
+   288,
+   "6e03bafcecd21905"
+  ],
+  "FACE_F.Fittings on hood soffit": [
+   368,
+   282,
+   "0a0512c43c7193de"
+  ],
+  "FACE_F.Flats and cap index": [
+   192,
+   126,
+   "bb7bc5545631790e"
+  ],
+  "FACE_F.Folded hood edge and inset": [
+   414,
+   333,
+   "8a93da2a7a7dbe65"
+  ],
+  "FACE_F.Folded hood edge and inset.001": [
+   278,
+   207,
+   "00a5c34d209e2cf7"
+  ],
+  "FACE_F.Forward case turn-in": [
+   746,
+   654,
+   "f4b557901aa520ca"
+  ],
+  "FACE_F.Forward case turn-in.001": [
+   746,
+   654,
+   "8a2169d1ab78db05"
+  ],
+  "FACE_F.Handhold ferrules and channel returns": [
+   624,
+   484,
+   "149e49d8f68e339d"
+  ],
+  "FACE_F.Hinge tang": [
+   84,
+   72,
+   "05bb06087f7fe74d"
+  ],
+  "FACE_F.Hinge tang.001": [
+   84,
+   72,
+   "ff247e4ec59cf83e"
+  ],
+  "FACE_F.LMP mask seats": [
+   280,
+   224,
+   "fa2fb0bba25e1f5b"
+  ],
+  "FACE_F.LPD paired rulings": [
+   512,
+   384,
+   "4035e54349d2dbfc"
+  ],
+  "FACE_F.Overlapping door facing and sill dogs": [
+   288,
+   210,
+   "319c8f0de1b8467c"
+  ],
+  "FACE_F.Pale chine turnbacks": [
+   88,
+   66,
+   "42ac812caab1e781"
+  ],
+  "FACE_F.Short backing": [
+   304,
+   262,
+   "29980f856af01d78"
+  ],
+  "FACE_Face seam": [
+   234,
+   222,
+   "df5308d4cb6790d0"
+  ],
+  "FACE_Face seam.001": [
+   234,
+   222,
+   "9d1f616f103e22a6"
+  ],
+  "FACE_Face tabs": [
+   192,
+   128,
+   "654a9692035c64dd"
+  ],
+  "FACE_Face tabs.001": [
+   656,
+   572,
+   "8b7de4a792b973b2"
+  ],
+  "FACE_Face tabs.002": [
+   210,
+   156,
+   "2c057af4c271cc1f"
+  ],
+  "FACE_Face tabs.003": [
+   280,
+   208,
+   "f1a17084d292c43c"
+  ],
+  "FACE_Face tabs.004": [
+   192,
+   128,
+   "5b505ec6566e2686"
+  ],
+  "FACE_Face tabs.005": [
+   656,
+   572,
+   "e906d649e1c05596"
+  ],
+  "FACE_Face tabs.006": [
+   210,
+   156,
+   "df8fd8dd40bc9cec"
+  ],
+  "FACE_Face tabs.007": [
+   280,
+   208,
+   "98227d33f3e77c18"
+  ],
+  "FACE_Front brace": [
+   80,
+   62,
+   "ac489dfa9f8347b1"
+  ],
+  "FACE_Front brace.001": [
+   80,
+   62,
+   "cc219d9adb364e74"
+  ],
+  "FACE_Front cowl": [
+   3,
+   1,
+   "17670a22c5b8b6d1"
+  ],
+  "FACE_Front cowl.001": [
+   3,
+   1,
+   "fc592c5e45a3be86"
+  ],
+  "FACE_Glazing clips": [
+   256,
+   208,
+   "01bbe48c372f6916"
+  ],
+  "FACE_Glazing clips.001": [
+   256,
+   208,
+   "df9c8c2fe544f2c5"
+  ],
+  "FACE_Glazing clips.002": [
+   256,
+   208,
+   "4bf77a619077a025"
+  ],
+  "FACE_Glazing clips.003": [
+   256,
+   208,
+   "6c849b99eb81fd7f"
+  ],
+  "FACE_Glazing clips.004": [
+   256,
+   208,
+   "20f34b4f61160fcd"
+  ],
+  "FACE_Glazing clips.005": [
+   256,
+   208,
+   "2ba238e4fd0d507a"
+  ],
+  "FACE_Handhold": [
+   24,
+   14,
+   "081553e8ffc282f6"
+  ],
+  "FACE_Hatch": [
+   308,
+   266,
+   "55cc4eb43b289df7"
+  ],
+  "FACE_Hatch base": [
+   4,
+   1,
+   "e28592f8571f6878"
+  ],
+  "FACE_Hatch base.001": [
+   4,
+   1,
+   "fc4392e979d98834"
+  ],
+  "FACE_Hatch fastener": [
+   18,
+   14,
+   "ee27238f09f58a33"
+  ],
+  "FACE_Hatch fastener.001": [
+   18,
+   14,
+   "59479a3e395cb70d"
+  ],
+  "FACE_Hatch fastener.002": [
+   18,
+   14,
+   "33d97506f67e1d91"
+  ],
+  "FACE_Hatch fastener.003": [
+   18,
+   14,
+   "7191f47f9ca2dfb2"
+  ],
+  "FACE_Hatch fastener.004": [
+   18,
+   14,
+   "e858fb5768d8f020"
+  ],
+  "FACE_Hatch fastener.005": [
+   18,
+   14,
+   "164534b48e776956"
+  ],
+  "FACE_Hatch fastener.006": [
+   18,
+   14,
+   "996724fe313c2568"
+  ],
+  "FACE_Hatch fastener.007": [
+   18,
+   14,
+   "cbf26bc25081e7a4"
+  ],
+  "FACE_Hatch fastener.008": [
+   18,
+   14,
+   "ce260e51470f10ff"
+  ],
+  "FACE_Hatch fastener.009": [
+   18,
+   14,
+   "27b42490b8cde4c2"
+  ],
+  "FACE_Hatch fastener.010": [
+   18,
+   14,
+   "44ca7a9b3932c257"
+  ],
+  "FACE_Hatch fastener.011": [
+   18,
+   14,
+   "c7fddb591d6120f1"
+  ],
+  "FACE_Hatch fitting": [
+   305,
+   246,
+   "ff5ae6b731803111"
+  ],
+  "FACE_Hatch fitting.001": [
+   305,
+   246,
+   "40d8cd25b05e119f"
+  ],
+  "FACE_Hatch frame": [
+   264,
+   222,
+   "fa48aba22e75bbb8"
+  ],
+  "FACE_Hatch hub": [
+   110,
+   90,
+   "73ec823669df67a7"
+  ],
+  "FACE_Hatch hub.001": [
+   110,
+   90,
+   "73ec823669df67a7"
+  ],
+  "FACE_Hatch screws": [
+   360,
+   264,
+   "43efc02b4cb5909a"
+  ],
+  "FACE_Hatch screws.001": [
+   360,
+   264,
+   "eb007069abab48b2"
+  ],
+  "FACE_Hatch seal": [
+   308,
+   266,
+   "5d0b3a7b58b2cba7"
+  ],
+  "FACE_Hatch seal.001": [
+   360,
+   264,
+   "2b7418c91f58268d"
+  ],
+  "FACE_Hatch seal.002": [
+   360,
+   264,
+   "da4671b3d636c7b1"
+  ],
+  "FACE_Hinge.001": [
+   8,
+   6,
+   "52bf7aaff00180c4"
+  ],
+  "FACE_Instruction strip": [
+   128,
+   108,
+   "67e1ef4c2ce33c91"
+  ],
+  "FACE_Instruction strip.001": [
+   128,
+   108,
+   "675e30c15239bff5"
+  ],
+  "FACE_Instruction strip.002": [
+   128,
+   108,
+   "fa7a8890765815c6"
+  ],
+  "FACE_Port": [
+   648,
+   578,
+   "0e1fd67e8522ead1"
+  ],
+  "FACE_Port.001": [
+   96,
+   74,
+   "81e3945de69acccd"
+  ],
+  "FACE_Port.002": [
+   280,
+   242,
+   "82c3d50ec65cc6cf"
+  ],
+  "FACE_Port.003": [
+   96,
+   74,
+   "81e3945de69acccd"
+  ],
+  "FACE_Rail tabs": [
+   30,
+   40,
+   "bb1f698b9a2c053d"
+  ],
+  "FACE_Rail tabs.001": [
+   30,
+   40,
+   "034e90bfcbb1f211"
+  ],
+  "FACE_Rail tabs.002": [
+   30,
+   40,
+   "e5929a1fd2f69ebc"
+  ],
+  "FACE_Rail tabs.003": [
+   30,
+   40,
+   "b3b85000d93a2015"
+  ],
+  "FACE_Rail tabs.004": [
+   30,
+   40,
+   "4afcb427191e1db0"
+  ],
+  "FACE_Rail tabs.005": [
+   30,
+   40,
+   "65d386a2b7707ae9"
+  ],
+  "FACE_Rail tabs.006": [
+   30,
+   40,
+   "59bc9b111837c3a9"
+  ],
+  "FACE_Rail tabs.007": [
+   30,
+   40,
+   "8f3dde08cdc48535"
+  ],
+  "FACE_Rail tabs.008": [
+   30,
+   40,
+   "66e46668de2fbe33"
+  ],
+  "FACE_Rail tabs.009": [
+   30,
+   40,
+   "c9e0a55e3ed8d3b1"
+  ],
+  "FACE_Reflector studs": [
+   276,
+   204,
+   "31a3c5fdff2a850a"
+  ],
+  "FACE_Reflector studs.001": [
+   368,
+   272,
+   "d7643e48465bea26"
+  ],
+  "FACE_Reflector studs.002": [
+   184,
+   136,
+   "1486c059226d695b"
+  ],
+  "FACE_Reflector studs.003": [
+   368,
+   272,
+   "71d37cf82ad84b2c"
+  ],
+  "FACE_Shield cap": [
+   72,
+   56,
+   "cf6abd4e7e481e01"
+  ],
+  "FACE_Shield cap.001": [
+   72,
+   56,
+   "13f63ad9bfd2dc43"
+  ],
+  "FACE_Shield fitting": [
+   204,
+   162,
+   "f89b9f059d7cd27a"
+  ],
+  "FACE_Shield fitting.001": [
+   204,
+   162,
+   "78006e6880f77e96"
+  ],
+  "FACE_Side shield": [
+   1982,
+   1864,
+   "51766fdfd4ecab48"
+  ],
+  "FACE_Side shield.001": [
+   1982,
+   1864,
+   "79e6a4ada5053e67"
+  ],
+  "FACE_Spine": [
+   1628,
+   1508,
+   "af61b84589df9997"
+  ],
+  "FACE_Spine.001": [
+   1628,
+   1508,
+   "5c0128d7367462ca"
+  ],
+  "FACE_Trim": [
+   792,
+   722,
+   "d278a3ecfb46a9ec"
+  ],
+  "FACE_Trim.001": [
+   144,
+   122,
+   "b0a7b1bd2df31a4a"
+  ],
+  "FACE_Trim.002": [
+   320,
+   282,
+   "c69aa6e9cb31ebf5"
+  ],
+  "FACE_Trim.003": [
+   144,
+   122,
+   "b0a7b1bd2df31a4a"
+  ],
+  "FACE_Upper arc": [
+   973,
+   878,
+   "2d64c550a602cab8"
+  ],
+  "FACE_Upper arc.001": [
+   973,
+   878,
+   "7fd3a0e6b2a38c27"
+  ],
+  "FACE_Window fillet": [
+   10,
+   1,
+   "ac1ca0b249a22e30"
+  ],
+  "FACE_Window fillet.001": [
+   10,
+   1,
+   "080593f86df16d04"
+  ],
+  "FACE_Window fillet.002": [
+   10,
+   1,
+   "9646218ae3ba6a5e"
+  ],
+  "FACE_Window fillet.003": [
+   10,
+   1,
+   "3fe8e51d5dc58558"
+  ],
+  "FACE_Window fillet.004": [
+   10,
+   1,
+   "6e227d74cf30c859"
+  ],
+  "FACE_Window fillet.005": [
+   10,
+   1,
+   "83af7d22188c8787"
+  ],
+  "FACE_Window velvet": [
+   311,
+   276,
+   "bc95ede7bb5d77bb"
+  ],
+  "FACE_Window velvet.001": [
+   1067,
+   1004,
+   "12f158fb0e2ada00"
+  ],
+  "FACE_Window velvet.002": [
+   547,
+   500,
+   "d951c58e6541f18c"
+  ],
+  "FACE_Window velvet.003": [
+   3,
+   1,
+   "8555127775d4b6f6"
+  ],
+  "FACE_Window velvet.004": [
+   311,
+   276,
+   "3a663aec44736045"
+  ],
+  "FACE_Window velvet.005": [
+   1067,
+   1004,
+   "17f57d0cc9f19efd"
+  ],
+  "FACE_Window velvet.006": [
+   547,
+   500,
+   "8bdaa0376dd17514"
+  ],
+  "FACE_Window velvet.007": [
+   3,
+   1,
+   "faa68d85ca4d0066"
+  ],
+  "FEET_Aligned halves": [
+   288,
+   222,
+   "0db99b384c8d22aa"
+  ],
+  "FEET_Compressed gland": [
+   960,
+   960,
+   "58473731cdfdb4da"
+  ],
+  "FEET_Contact lead Aft": [
+   1368,
+   1282,
+   "1cbea39527be3bcd"
+  ],
+  "FEET_Contact lead Left": [
+   1356,
+   1270,
+   "1cfdc7b6021d604f"
+  ],
+  "FEET_Contact lead Right": [
+   1356,
+   1270,
+   "f6a755a45980c5ad"
+  ],
+  "FEET_Cup seat": [
+   896,
+   896,
+   "369bf82f41defd4e"
+  ],
+  "FEET_Ferrule 0": [
+   392,
+   340,
+   "7fa481bcde6500f2"
+  ],
+  "FEET_Ferrule 1": [
+   424,
+   366,
+   "09909f525994be55"
+  ],
+  "FEET_Ferrule 2": [
+   632,
+   532,
+   "882ac4309c13e34d"
+  ],
+  "FEET_Hardened ball": [
+   960,
+   922,
+   "0d00888e9db99881"
+  ],
+  "FEET_Laps \u00b7 Aft 0": [
+   360,
+   344,
+   "418f76db1dbc6d79"
+  ],
+  "FEET_Laps \u00b7 Aft 1": [
+   360,
+   344,
+   "f7b7266f1297e7fb"
+  ],
+  "FEET_Laps \u00b7 Aft 2": [
+   422,
+   410,
+   "3736aaf2b42a014c"
+  ],
+  "FEET_Laps \u00b7 Front 0": [
+   360,
+   344,
+   "e481a3f37bca95fa"
+  ],
+  "FEET_Laps \u00b7 Front 1": [
+   360,
+   344,
+   "45e9a8b070e9939d"
+  ],
+  "FEET_Laps \u00b7 Front 2": [
+   422,
+   410,
+   "6c7513ac83105d0c"
+  ],
+  "FEET_Laps \u00b7 Left 0": [
+   360,
+   344,
+   "68c0ef389c23fea9"
+  ],
+  "FEET_Laps \u00b7 Left 1": [
+   360,
+   344,
+   "e9e65e6498eb8eb3"
+  ],
+  "FEET_Laps \u00b7 Left 2": [
+   422,
+   410,
+   "acc70fe336cf60dc"
+  ],
+  "FEET_Laps \u00b7 Right 0": [
+   360,
+   344,
+   "545c3e7eeeb4335c"
+  ],
+  "FEET_Laps \u00b7 Right 1": [
+   360,
+   344,
+   "fa8d5e270ed351f1"
+  ],
+  "FEET_Laps \u00b7 Right 2": [
+   422,
+   410,
+   "2fc654db8e805104"
+  ],
+  "FEET_Lock sleeve": [
+   2324,
+   1922,
+   "2482f3da6e8ceeb8"
+  ],
+  "FEET_Lock wrap Aft": [
+   96,
+   74,
+   "7a0f180954f1928e"
+  ],
+  "FEET_Lock wrap Left": [
+   96,
+   74,
+   "7a0f180954f1928e"
+  ],
+  "FEET_Lock wrap Right": [
+   96,
+   74,
+   "7a0f180954f1928e"
+  ],
+  "FEET_Nut and washer": [
+   200,
+   158,
+   "b3803245a372e673"
+  ],
+  "FEET_Pad blanket \u00b7 Aft": [
+   16720,
+   16720,
+   "ac6794bf5c8d39bf"
+  ],
+  "FEET_Pad blanket \u00b7 Front": [
+   16720,
+   16720,
+   "a014a211506f5089"
+  ],
+  "FEET_Pad blanket \u00b7 Left": [
+   16720,
+   16720,
+   "01b884361b62b262"
+  ],
+  "FEET_Pad blanket \u00b7 Right": [
+   16720,
+   16720,
+   "7651c49d4192b9dc"
+  ],
+  "FEET_Panel returns Aft": [
+   673,
+   628,
+   "055f91b03ee9ef62"
+  ],
+  "FEET_Panel returns Front": [
+   675,
+   632,
+   "30b3883a8112022e"
+  ],
+  "FEET_Panel returns Left": [
+   691,
+   646,
+   "e6476a077fb948a8"
+  ],
+  "FEET_Panel returns Right": [
+   645,
+   602,
+   "5e77383ee8fcf892"
+  ],
+  "FEET_Positive stop": [
+   1256,
+   992,
+   "829e057087e7a270"
+  ],
+  "FEET_Pressed socket \u00b7 Aft": [
+   1840,
+   1840,
+   "42343dcd4d2e64f9"
+  ],
+  "FEET_Pressed socket \u00b7 Front": [
+   1840,
+   1840,
+   "7e511846bf6e99a8"
+  ],
+  "FEET_Pressed socket \u00b7 Left": [
+   1840,
+   1840,
+   "e563920c07991daf"
+  ],
+  "FEET_Pressed socket \u00b7 Right": [
+   1840,
+   1840,
+   "6dc8efa96e5a5fcc"
+  ],
+  "FEET_Probe stem \u00b7 Aft": [
+   4296,
+   4226,
+   "77e45982359ce912"
+  ],
+  "FEET_Probe stem \u00b7 Left": [
+   4688,
+   4618,
+   "737c7dd2fd282b9c"
+  ],
+  "FEET_Probe stem \u00b7 Right": [
+   4884,
+   4814,
+   "91a7e096c681149b"
+  ],
+  "FEET_Reed switch cover \u00b7 Aft": [
+   1636,
+   1476,
+   "60e7be5f8517ca80"
+  ],
+  "FEET_Reed switch cover \u00b7 Left": [
+   1636,
+   1476,
+   "0f6d5adbd8358260"
+  ],
+  "FEET_Reed switch cover \u00b7 Right": [
+   1636,
+   1476,
+   "3635f173ccc11d69"
+  ],
+  "FEET_Reinforcement Aft": [
+   480,
+   392,
+   "f1dbe27d183014db"
+  ],
+  "FEET_Reinforcement Front": [
+   480,
+   392,
+   "15c0547c6d4c5ef5"
+  ],
+  "FEET_Reinforcement Left": [
+   480,
+   392,
+   "fa06525c019158a5"
+  ],
+  "FEET_Reinforcement Right": [
+   480,
+   392,
+   "23154f6fecc732ba"
+  ],
+  "FEET_Rolled edge \u00b7 Aft 0": [
+   384,
+   378,
+   "ee6577b5193ed11e"
+  ],
+  "FEET_Rolled edge \u00b7 Aft 1": [
+   536,
+   530,
+   "1b3777b092b3b4cd"
+  ],
+  "FEET_Rolled edge \u00b7 Aft 2": [
+   368,
+   362,
+   "4ed71713ddbc0af8"
+  ],
+  "FEET_Rolled edge \u00b7 Aft 3": [
+   440,
+   434,
+   "57e4604cfb9f539c"
+  ],
+  "FEET_Rolled edge \u00b7 Aft 4": [
+   408,
+   402,
+   "375bc46edae86d53"
+  ],
+  "FEET_Rolled edge \u00b7 Aft 5": [
+   440,
+   434,
+   "1ea3f11d7fe6e41a"
+  ],
+  "FEET_Rolled edge \u00b7 Front 0": [
+   496,
+   490,
+   "0b75a0f05c8c72a4"
+  ],
+  "FEET_Rolled edge \u00b7 Front 1": [
+   328,
+   322,
+   "c514e9a0b6319abc"
+  ],
+  "FEET_Rolled edge \u00b7 Front 2": [
+   464,
+   458,
+   "41def71608f48eef"
+  ],
+  "FEET_Rolled edge \u00b7 Front 3": [
+   488,
+   482,
+   "300b05c1ad98d495"
+  ],
+  "FEET_Rolled edge \u00b7 Front 4": [
+   360,
+   354,
+   "912a35b34545bf53"
+  ],
+  "FEET_Rolled edge \u00b7 Front 5": [
+   440,
+   434,
+   "d1182da29c60d03f"
+  ],
+  "FEET_Rolled edge \u00b7 Left 0": [
+   368,
+   362,
+   "d8518b73f37eed94"
+  ],
+  "FEET_Rolled edge \u00b7 Left 1": [
+   456,
+   450,
+   "70d34f67a936312b"
+  ],
+  "FEET_Rolled edge \u00b7 Left 2": [
+   464,
+   458,
+   "720858f5651e1074"
+  ],
+  "FEET_Rolled edge \u00b7 Left 3": [
+   408,
+   402,
+   "df40debf4090a4f8"
+  ],
+  "FEET_Rolled edge \u00b7 Left 4": [
+   384,
+   378,
+   "0bc8d12eecc51843"
+  ],
+  "FEET_Rolled edge \u00b7 Left 5": [
+   496,
+   490,
+   "b2e31d4373f44e71"
+  ],
+  "FEET_Rolled edge \u00b7 Right 0": [
+   416,
+   410,
+   "eaebff11f8fd0c14"
+  ],
+  "FEET_Rolled edge \u00b7 Right 1": [
+   488,
+   482,
+   "a9df50a369b22576"
+  ],
+  "FEET_Rolled edge \u00b7 Right 2": [
+   384,
+   378,
+   "b3266ce69b50328a"
+  ],
+  "FEET_Rolled edge \u00b7 Right 3": [
+   392,
+   386,
+   "34ae09f5a9aacbe2"
+  ],
+  "FEET_Rolled edge \u00b7 Right 4": [
+   464,
+   458,
+   "02bcc3430146438b"
+  ],
+  "FEET_Rolled edge \u00b7 Right 5": [
+   432,
+   426,
+   "ecfa23404dcd5d6f"
+  ],
+  "FEET_Sole \u00b7 Aft": [
+   4300,
+   4122,
+   "22e6e4996a97f889"
+  ],
+  "FEET_Sole \u00b7 Front": [
+   4348,
+   4170,
+   "32188a429edad099"
+  ],
+  "FEET_Sole \u00b7 Left": [
+   4318,
+   4142,
+   "5ae810bf9733b0eb"
+  ],
+  "FEET_Sole \u00b7 Right": [
+   4366,
+   4190,
+   "aba3c92f3666a265"
+  ],
+  "FEET_Tapered web": [
+   36,
+   32,
+   "fbd8b37b28b0022e"
+  ],
+  "JETS_Boom shell": [
+   32,
+   18,
+   "935c6b2d709b4236"
+  ],
+  "JETS_Boom.001 shell": [
+   32,
+   18,
+   "fa3e00a4387dae7a"
+  ],
+  "JETS_Boom.002 shell": [
+   32,
+   18,
+   "2f9d19dff903a73e"
+  ],
+  "JETS_Boom.003 shell": [
+   32,
+   18,
+   "bf1862c8708f69b3"
+  ],
+  "JETS_Deflector support": [
+   24,
+   14,
+   "a09f030a0a72e467"
+  ],
+  "JETS_F.Boom shoes": [
+   483,
+   364,
+   "8071c880c34b8bf0"
+  ],
+  "JETS_F.Boom shoes.001": [
+   379,
+   300,
+   "2cc4f47132863b2d"
+  ],
+  "JETS_F.Boom shoes.002": [
+   483,
+   364,
+   "db172cbf9bdd0cfe"
+  ],
+  "JETS_F.Boom shoes.003": [
+   379,
+   300,
+   "6465099fe17fc3da"
+  ],
+  "JETS_F.Corner clips": [
+   82,
+   52,
+   "ff0f2638fd50d01a"
+  ],
+  "JETS_F.Corner clips.001": [
+   82,
+   52,
+   "5de7629195874269"
+  ],
+  "JETS_F.Corner clips.002": [
+   82,
+   52,
+   "e78a6ddcf6c6efa7"
+  ],
+  "JETS_F.Corner clips.003": [
+   82,
+   52,
+   "ab07d87e7a918bf2"
+  ],
+  "JETS_F.Hem": [
+   2112,
+   1820,
+   "612de6090589a841"
+  ],
+  "JETS_F.Hem fasteners": [
+   608,
+   380,
+   "659c37f98ea8304e"
+  ],
+  "JETS_F.Hem fasteners.001": [
+   608,
+   380,
+   "ba92b7edfb0a3b7e"
+  ],
+  "JETS_F.Hem fasteners.002": [
+   608,
+   380,
+   "1c0ca68c6064ebc0"
+  ],
+  "JETS_F.Hem fasteners.003": [
+   608,
+   380,
+   "413ca2333ae64c63"
+  ],
+  "JETS_F.Hem.001": [
+   2112,
+   1820,
+   "19590a4ebb8b090b"
+  ],
+  "JETS_F.Hem.002": [
+   2112,
+   1820,
+   "ea3b4dac90b984f5"
+  ],
+  "JETS_F.Hem.003": [
+   2112,
+   1820,
+   "9485b6ed3c46b6b1"
+  ],
+  "JETS_F.Lock pins and ferrules": [
+   2978,
+   2304,
+   "919cb302f187d321"
+  ],
+  "JETS_F.Lock pins and ferrules.001": [
+   2848,
+   2186,
+   "aaf297cef8077aae"
+  ],
+  "JETS_F.Lock pins and ferrules.002": [
+   2978,
+   2304,
+   "b47e504b6593c720"
+  ],
+  "JETS_F.Lock pins and ferrules.003": [
+   2848,
+   2186,
+   "7e9323080a5c3612"
+  ],
+  "JETS_F.Sealed pickup faces": [
+   888,
+   744,
+   "acc594b4a0ab9248"
+  ],
+  "JETS_F.Sealed pickup faces.001": [
+   888,
+   744,
+   "f1c150d2e2662e56"
+  ],
+  "JETS_F.Sealed pickup faces.002": [
+   888,
+   744,
+   "2af80d1d7ddcba2b"
+  ],
+  "JETS_F.Sealed pickup faces.003": [
+   888,
+   744,
+   "0e1ce39b7da59e41"
+  ],
+  "JETS_F.Shield clevises": [
+   248,
+   156,
+   "9a7542d210f6f430"
+  ],
+  "JETS_F.Shield clevises.001": [
+   248,
+   156,
+   "caac00f13dbda506"
+  ],
+  "JETS_F.Shield clevises.002": [
+   248,
+   156,
+   "1b238411aa426747"
+  ],
+  "JETS_F.Shield clevises.003": [
+   248,
+   156,
+   "f49b88a15a95fab6"
+  ],
+  "JETS_F.Taped pinch": [
+   1198,
+   915,
+   "b9802e3b607eab04"
+  ],
+  "JETS_F.Taped pinch.001": [
+   1095,
+   847,
+   "dfe6fd026899a1f3"
+  ],
+  "JETS_F.Taped pinch.002": [
+   1167,
+   897,
+   "b9a1572831265c58"
+  ],
+  "JETS_F.Taped pinch.003": [
+   1126,
+   865,
+   "b0b939a3a0126ef2"
+  ],
+  "JETS_Guard rivets shell": [
+   640,
+   400,
+   "6510e076d87f0ca3"
+  ],
+  "JETS_Guard rivets.001 shell": [
+   640,
+   400,
+   "2cb09ff8c55fb599"
+  ],
+  "JETS_Guard rivets.002 shell": [
+   640,
+   400,
+   "2c28bd4eaa1e406c"
+  ],
+  "JETS_Guard rivets.003 shell": [
+   640,
+   400,
+   "a5b91a2248903fc9"
+  ],
+  "JETS_Guard rivets.004 shell": [
+   640,
+   400,
+   "94d314f6d1728c74"
+  ],
+  "JETS_Guard rivets.005 shell": [
+   640,
+   400,
+   "ccb759392eb4a1fd"
+  ],
+  "JETS_Guard rivets.006 shell": [
+   640,
+   400,
+   "5ec42782249dfa3e"
+  ],
+  "JETS_Guard rivets.007 shell": [
+   640,
+   400,
+   "d1c4751e6c735b98"
+  ],
+  "JETS_Inconel housing": [
+   8,
+   6,
+   "8c0e80cba50fa349"
+  ],
+  "JETS_Jet throat": [
+   32,
+   18,
+   "f737ae72d998e4d1"
+  ],
+  "JETS_Low brace": [
+   24,
+   14,
+   "a0ca0f7978f68e55"
+  ],
+  "JETS_Low brace.001": [
+   24,
+   14,
+   "c39e63a108f9a70d"
+  ],
+  "JETS_Plume guard shell": [
+   637,
+   576,
+   "570a8e0c65127149"
+  ],
+  "JETS_Plume guard.001 shell": [
+   4067,
+   3936,
+   "652f7234bda422a1"
+  ],
+  "JETS_Plume guard.002 shell": [
+   637,
+   576,
+   "1ba60cca53eca8a6"
+  ],
+  "JETS_Plume guard.003 shell": [
+   4067,
+   3936,
+   "b2405400baf9f832"
+  ],
+  "JETS_Plume guard.004 shell": [
+   637,
+   576,
+   "6efc40645cc93828"
+  ],
+  "JETS_Plume guard.005 shell": [
+   4067,
+   3936,
+   "f045d6b4a165b360"
+  ],
+  "JETS_Plume guard.006 shell": [
+   637,
+   576,
+   "ac2e38ea95d218f6"
+  ],
+  "JETS_Plume guard.007 shell": [
+   4067,
+   3936,
+   "64461eea1f82f107"
+  ],
+  "JETS_Quad hood shell": [
+   728,
+   675,
+   "f9920fe580ee4b8f"
+  ],
+  "JETS_Quad hood.001 shell": [
+   728,
+   675,
+   "fe3380010e3502c5"
+  ],
+  "JETS_Quad hood.002 shell": [
+   728,
+   675,
+   "3fd1a551e86c4736"
+  ],
+  "JETS_Quad hood.003 shell": [
+   728,
+   675,
+   "6c191d170cfb8dbb"
+  ],
+  "JETS_Quad lap shell": [
+   875,
+   723,
+   "f38591262af25eb3"
+  ],
+  "JETS_Quad lap.001 shell": [
+   732,
+   613,
+   "04fccd4b73c22d30"
+  ],
+  "JETS_Quad lap.002 shell": [
+   868,
+   717,
+   "8d1d4d4bb583801e"
+  ],
+  "JETS_Quad lap.003 shell": [
+   732,
+   613,
+   "ea047241f32763d4"
+  ],
+  "JETS_Quad lap.004 shell": [
+   868,
+   717,
+   "3a2487c8bc4d7f97"
+  ],
+  "JETS_Quad lap.005 shell": [
+   732,
+   613,
+   "9a522dad926621d1"
+  ],
+  "JETS_Quad lap.006 shell": [
+   861,
+   711,
+   "270ff2a7f806221c"
+  ],
+  "JETS_Quad lap.007 shell": [
+   732,
+   613,
+   "9a8d394bf0cc111b"
+  ],
+  "JETS_Quad tie": [
+   24,
+   14,
+   "2d007763fb633e02"
+  ],
+  "JETS_Quad tie.001": [
+   24,
+   14,
+   "251d6d183bf2283b"
+  ],
+  "JETS_Spun bell cool": [
+   2240,
+   2200,
+   "7dcc49a152877381"
+  ],
+  "JETS_Spun bell warm": [
+   2240,
+   2200,
+   "7dcc49a152877381"
+  ],
+  "JETS_Thruster blanket shell": [
+   1440,
+   1392,
+   "d1c94e10429ad5d2"
+  ],
+  "JETS_Thruster blanket.001 shell": [
+   1440,
+   1392,
+   "5840cebff7c3b61c"
+  ],
+  "JETS_Thruster blanket.002 shell": [
+   1440,
+   1392,
+   "b0f15d930314f929"
+  ],
+  "JETS_Thruster blanket.003 shell": [
+   1440,
+   1392,
+   "7cb4993cdfed38a3"
+  ],
+  "JETS_Truss": [
+   24,
+   14,
+   "50cac58792053fbb"
+  ],
+  "JETS_X brace": [
+   24,
+   14,
+   "f0cdf32b66be163d"
+  ],
+  "KEEL_Bell flange": [
+   1760,
+   1600,
+   "922747bfda713c4e"
+  ],
+  "KEEL_DPS blanket": [
+   7424,
+   7168,
+   "fb6581688fa67212"
+  ],
+  "KEEL_DPS inside": [
+   13440,
+   13216,
+   "62d5bf1ce94fa709"
+  ],
+  "KEEL_DPS outside": [
+   16352,
+   16128,
+   "e207321dbacbc596"
+  ],
+  "KEEL_DPS rim detail": [
+   1568,
+   1344,
+   "191bf43170823e8f"
+  ],
+  "KEEL_DPS roll": [
+   8160,
+   7680,
+   "9c8179dd80cbb4bb"
+  ],
+  "KEEL_Deck": [
+   4599,
+   4464,
+   "fef7332e1f42fc0e"
+  ],
+  "KEEL_Deck.002": [
+   4599,
+   4464,
+   "8b3477ea73a3095d"
+  ],
+  "KEEL_Deck.004": [
+   4599,
+   4464,
+   "0a0287eb6f5966b1"
+  ],
+  "KEEL_Deck.006": [
+   4599,
+   4464,
+   "7069d70643546ef8"
+  ],
+  "KEEL_Deck.008": [
+   4599,
+   4464,
+   "5ad3e048cdabec7a"
+  ],
+  "KEEL_Deck.010": [
+   4599,
+   4464,
+   "01537d1c62d26274"
+  ],
+  "KEEL_Deck.012": [
+   4599,
+   4464,
+   "93414d19aa50d7aa"
+  ],
+  "KEEL_Deck.014": [
+   4599,
+   4464,
+   "a9fc980d16c8bb9e"
+  ],
+  "KEEL_F.Antenna bearings": [
+   1472,
+   1112,
+   "b3ebcd70d41a67ad"
+  ],
+  "KEEL_F.Antenna bed": [
+   8,
+   6,
+   "5a3d2d70eb5b3c47"
+  ],
+  "KEEL_F.Band clips": [
+   480,
+   360,
+   "c04357033cc6dd5e"
+  ],
+  "KEEL_F.Beam cinch": [
+   154,
+   132,
+   "fae13346fc87a5d2"
+  ],
+  "KEEL_F.Beam cinch.001": [
+   154,
+   132,
+   "448306b54cca7d86"
+  ],
+  "KEEL_F.Beam cinch.002": [
+   154,
+   132,
+   "f71f73e119784f91"
+  ],
+  "KEEL_F.Beam cinch.003": [
+   154,
+   132,
+   "56ba0d85a8343765"
+  ],
+  "KEEL_F.Beam cinch.004": [
+   154,
+   132,
+   "2f64c3ff4bba2bbf"
+  ],
+  "KEEL_F.Beam cinch.005": [
+   154,
+   132,
+   "f318dd163be7e90f"
+  ],
+  "KEEL_F.Beam cinch.006": [
+   154,
+   132,
+   "89c25891ac3ba566"
+  ],
+  "KEEL_F.Beam cinch.007": [
+   154,
+   132,
+   "741b232b7b79a204"
+  ],
+  "KEEL_F.Binding 0": [
+   1340,
+   1197,
+   "bb444655156d75f1"
+  ],
+  "KEEL_F.Binding 1": [
+   1639,
+   1480,
+   "1111a912d65808a2"
+  ],
+  "KEEL_F.Binding 2": [
+   1340,
+   1197,
+   "62f8a068cd0ca639"
+  ],
+  "KEEL_F.Binding 3": [
+   1639,
+   1480,
+   "4591138f8a5b0c61"
+  ],
+  "KEEL_F.Binding 4": [
+   1340,
+   1197,
+   "3192f4a908c4315d"
+  ],
+  "KEEL_F.Binding 5": [
+   1639,
+   1480,
+   "9cf2dd5e9d7a2784"
+  ],
+  "KEEL_F.Binding 6": [
+   1340,
+   1197,
+   "0b799ed8f439e3f9"
+  ],
+  "KEEL_F.Binding 7": [
+   1639,
+   1480,
+   "6413468fb6e751e2"
+  ],
+  "KEEL_F.Boot scarfs": [
+   1200,
+   960,
+   "cf9deafaf781de80"
+  ],
+  "KEEL_F.Cable ferrule": [
+   8,
+   6,
+   "92bcf9bb79a1c37e"
+  ],
+  "KEEL_F.Clip studs": [
+   192,
+   152,
+   "7325c22d839a3325"
+  ],
+  "KEEL_F.Cover fasteners": [
+   1440,
+   1188,
+   "14c63ab3456be7e2"
+  ],
+  "KEEL_F.Dielectric seal": [
+   8,
+   6,
+   "76e8d594a58899b9"
+  ],
+  "KEEL_F.Draw mark 0": [
+   292,
+   216,
+   "60798a68378f8b67"
+  ],
+  "KEEL_F.Draw mark 1": [
+   292,
+   216,
+   "1779893722681af4"
+  ],
+  "KEEL_F.Draw mark 2": [
+   292,
+   216,
+   "c712c889e6284dee"
+  ],
+  "KEEL_F.Feed block": [
+   8,
+   6,
+   "5ee966ab182b4408"
+  ],
+  "KEEL_F.Flange heads": [
+   640,
+   528,
+   "a761e8265c05b1d8"
+  ],
+  "KEEL_F.Flat radome": [
+   8,
+   6,
+   "35ce0a6fdfb40e2d"
+  ],
+  "KEEL_F.Floor lap 0": [
+   305,
+   240,
+   "f218d36dea297258"
+  ],
+  "KEEL_F.Floor lap 1": [
+   305,
+   240,
+   "1b20e1ae05db41ff"
+  ],
+  "KEEL_F.Floor lap 2": [
+   305,
+   240,
+   "4c9cf014fc4ef3d4"
+  ],
+  "KEEL_F.Floor lap 3": [
+   305,
+   240,
+   "177b752cdd2f68db"
+  ],
+  "KEEL_F.Floor lap 4": [
+   305,
+   240,
+   "d4f6ac5060cec65e"
+  ],
+  "KEEL_F.Floor lap 5": [
+   305,
+   240,
+   "bb613c42cced3bb2"
+  ],
+  "KEEL_F.Floor lap 6": [
+   305,
+   240,
+   "d6936f58b05ece9f"
+  ],
+  "KEEL_F.Floor lap 7": [
+   305,
+   240,
+   "da5fce09b5bfdf30"
+  ],
+  "KEEL_F.Fold catch": [
+   8,
+   6,
+   "a0b431951adab297"
+  ],
+  "KEEL_F.Fold catch.001": [
+   8,
+   6,
+   "58bbbd1bd3e4fcb1"
+  ],
+  "KEEL_F.Fold catch.002": [
+   8,
+   6,
+   "759c6bd72807c6b4"
+  ],
+  "KEEL_F.Fold catch.003": [
+   8,
+   6,
+   "0b79fd86abf8c0ba"
+  ],
+  "KEEL_F.Folded return 0": [
+   657,
+   576,
+   "4713550b95832034"
+  ],
+  "KEEL_F.Folded return 1": [
+   657,
+   576,
+   "9646fd6c1c0009a0"
+  ],
+  "KEEL_F.Folded return 2": [
+   657,
+   576,
+   "e6144a368d9daad3"
+  ],
+  "KEEL_F.Folded return 3": [
+   657,
+   576,
+   "80ded2abd77b2282"
+  ],
+  "KEEL_F.Folded return 4": [
+   657,
+   576,
+   "e6d6c0d16c272eba"
+  ],
+  "KEEL_F.Folded return 5": [
+   657,
+   576,
+   "62321547e625e2b6"
+  ],
+  "KEEL_F.Folded return 6": [
+   657,
+   576,
+   "c050360f7f0c1bc7"
+  ],
+  "KEEL_F.Folded return 7": [
+   657,
+   576,
+   "9bc93702e1835196"
+  ],
+  "KEEL_F.Internal bead": [
+   441,
+   372,
+   "07de77c6e1b6c258"
+  ],
+  "KEEL_F.Radar cover strap": [
+   54,
+   40,
+   "41dbca8b48e0580d"
+  ],
+  "KEEL_F.Radar cover strap.001": [
+   54,
+   40,
+   "60d036a402c5abd4"
+  ],
+  "KEEL_F.Radar insulation 0": [
+   418,
+   370,
+   "2625aca2e2a1639c"
+  ],
+  "KEEL_F.Radar insulation 1": [
+   418,
+   370,
+   "85e13a451efe25e5"
+  ],
+  "KEEL_F.Radar pivot": [
+   8,
+   6,
+   "15a74ae59b076e5e"
+  ],
+  "KEEL_F.Radar stay": [
+   32,
+   18,
+   "e370cbbc34b888eb"
+  ],
+  "KEEL_F.Radar stay.001": [
+   32,
+   18,
+   "e823c03739621a82"
+  ],
+  "KEEL_F.Radar stay.002": [
+   32,
+   18,
+   "6c49054f5d409f0a"
+  ],
+  "KEEL_F.Radar stay.003": [
+   32,
+   18,
+   "07cb7422b4608815"
+  ],
+  "KEEL_F.Radome bezel": [
+   88,
+   80,
+   "cccb9c4c39818331"
+  ],
+  "KEEL_F.Radome screws": [
+   576,
+   450,
+   "411fac78df59a58b"
+  ],
+  "KEEL_F.Skirt lap": [
+   441,
+   372,
+   "4ceb5817abd73a4d"
+  ],
+  "KEEL_F.Skirt lap.001": [
+   441,
+   372,
+   "589b30c9c0718740"
+  ],
+  "KEEL_F.Tie tapes 0": [
+   336,
+   260,
+   "13b41b5ec1c3249d"
+  ],
+  "KEEL_F.Tie tapes 1": [
+   444,
+   345,
+   "491d5f0c80590469"
+  ],
+  "KEEL_F.Tie tapes 2": [
+   318,
+   245,
+   "037f2756435a33c2"
+  ],
+  "KEEL_F.Tie tapes 3": [
+   168,
+   130,
+   "b23fa51f524c9ba9"
+  ],
+  "KEEL_F.Tie tapes 4": [
+   324,
+   250,
+   "24000732195716c9"
+  ],
+  "KEEL_F.Tie tapes 5": [
+   438,
+   345,
+   "6b013cd2126f34c1"
+  ],
+  "KEEL_F.Tie tapes 6": [
+   372,
+   290,
+   "264dfaf248d0961e"
+  ],
+  "KEEL_F.Tie tapes 7": [
+   414,
+   320,
+   "af5058e06e6f439f"
+  ],
+  "KEEL_F.Tie washers": [
+   855,
+   703,
+   "7077817ec2e90e92"
+  ],
+  "KEEL_F.Tucked end": [
+   132,
+   111,
+   "1de53b9b89da03ba"
+  ],
+  "KEEL_F.Tucked end.001": [
+   132,
+   111,
+   "44d49f270e6a2c78"
+  ],
+  "KEEL_F.Tucked end.002": [
+   132,
+   111,
+   "893f92a98d73805b"
+  ],
+  "KEEL_F.Tucked end.003": [
+   132,
+   111,
+   "aa21c3bb1d7f98fd"
+  ],
+  "KEEL_F.Tucked end.004": [
+   132,
+   111,
+   "6a3cf05509731777"
+  ],
+  "KEEL_F.Tucked end.005": [
+   132,
+   111,
+   "b28e616b50e958a7"
+  ],
+  "KEEL_F.Tucked end.006": [
+   132,
+   111,
+   "0c74cee29b675d16"
+  ],
+  "KEEL_F.Tucked end.007": [
+   132,
+   111,
+   "6e995bbf1c6455bb"
+  ],
+  "KEEL_F.Welt pins": [
+   640,
+   528,
+   "9edd172397520314"
+  ],
+  "KEEL_Floor girder": [
+   1958,
+   1936,
+   "1965295444e22e5f"
+  ],
+  "KEEL_Floor girder.001": [
+   1958,
+   1936,
+   "677c8879c1528c37"
+  ],
+  "KEEL_Floor girder.002": [
+   1958,
+   1936,
+   "fd4ca71a340bc7a4"
+  ],
+  "KEEL_Floor girder.003": [
+   1958,
+   1936,
+   "0c2e2d018f7e31ce"
+  ],
+  "KEEL_Heat skirt": [
+   1275,
+   1176,
+   "849eedf6f22a51ef"
+  ],
+  "KEEL_Heat skirt.001": [
+   1275,
+   1176,
+   "19863b91e8dfb927"
+  ],
+  "KEEL_Heat skirt.002": [
+   1275,
+   1176,
+   "fcf9ddb5b41f6efb"
+  ],
+  "KEEL_Heat skirt.003": [
+   1275,
+   1176,
+   "66c890549178ea4f"
+  ],
+  "KEEL_Landing radar": [
+   88,
+   82,
+   "56af7000acfc3b8f"
+  ],
+  "KEEL_Landing radar plate": [
+   8,
+   6,
+   "3610f029c0accae4"
+  ],
+  "KEEL_Throat": [
+   1536,
+   1409,
+   "0cab9d189f040c8d"
+  ],
+  "LEGS_Aft blanket 1": [
+   3776,
+   3714,
+   "1495de1a58f6f66a"
+  ],
+  "LEGS_Aft blanket 2": [
+   704,
+   642,
+   "1192b7aa56730826"
+  ],
+  "LEGS_Aft blanket 3": [
+   4608,
+   4546,
+   "2893c049d29c9803"
+  ],
+  "LEGS_Aft blanket 4": [
+   1024,
+   962,
+   "3f3b8393aa75a914"
+  ],
+  "LEGS_Aft contact lead bridge": [
+   826,
+   888,
+   "bf96fcf6f7900bf0"
+  ],
+  "LEGS_Aft deck socket 1": [
+   182,
+   186,
+   "3952e2161cf09c68"
+  ],
+  "LEGS_Aft deck socket 2": [
+   182,
+   186,
+   "470fd6fa5ccd321e"
+  ],
+  "LEGS_Aft diagonal shield": [
+   1500,
+   1584,
+   "6d442202c9dcb5ba"
+  ],
+  "LEGS_Aft diagonal shield.001": [
+   1500,
+   1584,
+   "1e65a852bab0d9ba"
+  ],
+  "LEGS_Aft downlock pins": [
+   1124,
+   820,
+   "b2131a669b174533"
+  ],
+  "LEGS_Aft folding stay": [
+   1086,
+   1138,
+   "b033910ef405094a"
+  ],
+  "LEGS_Aft folding stay.001": [
+   1086,
+   1138,
+   "cbcb2f5e90ff5bee"
+  ],
+  "LEGS_Aft lower hard point": [
+   532,
+   416,
+   "7ddceabdd4bf6fb0"
+  ],
+  "LEGS_Aft lower hard point.001": [
+   532,
+   416,
+   "5bfaaa6bea4c20f8"
+  ],
+  "LEGS_Aft outboard beam": [
+   1920,
+   3672,
+   "343658e61a85e004"
+  ],
+  "LEGS_Aft outboard beam.001": [
+   1920,
+   3672,
+   "892eb21ac754244d"
+  ],
+  "LEGS_Aft secondary heat shield": [
+   2646,
+   2432,
+   "42ad47a00a08a376"
+  ],
+  "LEGS_Aft secondary heat shield.001": [
+   2646,
+   2432,
+   "616092b4d808661a"
+  ],
+  "LEGS_Aft shock link": [
+   1656,
+   1632,
+   "400951e5b049e28b"
+  ],
+  "LEGS_Aft shock link.001": [
+   1656,
+   1632,
+   "d716d41a0ead0311"
+  ],
+  "LEGS_Beam attachments": [
+   180,
+   124,
+   "f486f190d990aa36"
+  ],
+  "LEGS_Beam attachments.001": [
+   180,
+   124,
+   "f5c6301bb08f53ff"
+  ],
+  "LEGS_Beam attachments.002": [
+   180,
+   124,
+   "d21d049dbb3a4d9e"
+  ],
+  "LEGS_Beam attachments.003": [
+   180,
+   124,
+   "14ca512859adde57"
+  ],
+  "LEGS_Beam attachments.004": [
+   180,
+   124,
+   "cd4cbc363698a1cc"
+  ],
+  "LEGS_Beam attachments.005": [
+   180,
+   124,
+   "5a50fb01776244ea"
+  ],
+  "LEGS_Beam attachments.006": [
+   180,
+   124,
+   "8429b14ab947dfcc"
+  ],
+  "LEGS_Beam attachments.007": [
+   180,
+   124,
+   "7bb9e0de35d230d9"
+  ],
+  "LEGS_Beam head stud": [
+   88,
+   70,
+   "263d5d29d9305bba"
+  ],
+  "LEGS_Beam head stud.001": [
+   88,
+   70,
+   "0675bab6ae478819"
+  ],
+  "LEGS_Beam head stud.002": [
+   88,
+   70,
+   "263d5d29d9305bba"
+  ],
+  "LEGS_Beam head stud.003": [
+   88,
+   70,
+   "0675bab6ae478819"
+  ],
+  "LEGS_Beam head stud.004": [
+   88,
+   70,
+   "263d5d29d9305bba"
+  ],
+  "LEGS_Beam head stud.005": [
+   88,
+   70,
+   "0675bab6ae478819"
+  ],
+  "LEGS_Beam head stud.006": [
+   88,
+   70,
+   "263d5d29d9305bba"
+  ],
+  "LEGS_Beam head stud.007": [
+   88,
+   70,
+   "0675bab6ae478819"
+  ],
+  "LEGS_Bent ladder rail": [
+   320,
+   266,
+   "5ab0651028596475"
+  ],
+  "LEGS_Bent ladder rail.001": [
+   320,
+   266,
+   "b8d367cd592ae15a"
+  ],
+  "LEGS_Bias cut tie": [
+   280,
+   288,
+   "f1c6c3fd67eafeff"
+  ],
+  "LEGS_Bias cut tie.001": [
+   280,
+   288,
+   "c250c4f2e31c7ae8"
+  ],
+  "LEGS_Bias cut tie.002": [
+   280,
+   288,
+   "0579b5aaf864f1ae"
+  ],
+  "LEGS_Bias cut tie.003": [
+   292,
+   306,
+   "39440720b206e6f0"
+  ],
+  "LEGS_Bias cut tie.004": [
+   292,
+   306,
+   "d610a3d8035e5d2e"
+  ],
+  "LEGS_Bias cut tie.005": [
+   292,
+   306,
+   "19fca2974584a9a8"
+  ],
+  "LEGS_Bias cut tie.006": [
+   292,
+   306,
+   "98ab7ca697087db7"
+  ],
+  "LEGS_Bias cut tie.007": [
+   292,
+   306,
+   "26f6f1e04be6dee1"
+  ],
+  "LEGS_Bias cut tie.008": [
+   292,
+   306,
+   "23c2056027c0ae81"
+  ],
+  "LEGS_Bias cut tie.009": [
+   288,
+   300,
+   "220dd34e488b79df"
+  ],
+  "LEGS_Bias cut tie.010": [
+   276,
+   282,
+   "5c85e5d2d61a8635"
+  ],
+  "LEGS_Bias cut tie.011": [
+   292,
+   306,
+   "b7b0837634a16e9f"
+  ],
+  "LEGS_Bias cut tie.012": [
+   292,
+   306,
+   "48cd0bf4a1f5198e"
+  ],
+  "LEGS_Bias cut tie.013": [
+   276,
+   282,
+   "a691ff0abf337575"
+  ],
+  "LEGS_Bias cut tie.014": [
+   292,
+   306,
+   "ac92b2d1af7705a9"
+  ],
+  "LEGS_Bias cut tie.015": [
+   280,
+   288,
+   "a085755d8b40bc31"
+  ],
+  "LEGS_Bias cut tie.016": [
+   280,
+   288,
+   "46e63c30fd87e4e1"
+  ],
+  "LEGS_Bias cut tie.017": [
+   280,
+   288,
+   "0d9020f92d2b5634"
+  ],
+  "LEGS_Bias cut tie.018": [
+   292,
+   306,
+   "e138ad1e4f9b8f3a"
+  ],
+  "LEGS_Bias cut tie.019": [
+   276,
+   282,
+   "15ac34dc6a4eec2c"
+  ],
+  "LEGS_Bias cut tie.020": [
+   292,
+   306,
+   "4852e23db82c851e"
+  ],
+  "LEGS_Bias cut tie.021": [
+   280,
+   288,
+   "a82a24e4103795ca"
+  ],
+  "LEGS_Bias cut tie.022": [
+   288,
+   300,
+   "e5e84d64088f09b7"
+  ],
+  "LEGS_Bias cut tie.023": [
+   280,
+   288,
+   "fe6536a9ba732d42"
+  ],
+  "LEGS_Bias cut tie.024": [
+   280,
+   288,
+   "15e7a9702f793654"
+  ],
+  "LEGS_Bias cut tie.025": [
+   280,
+   288,
+   "7e978de5c8ac9622"
+  ],
+  "LEGS_Bias cut tie.026": [
+   288,
+   300,
+   "5de317b489d4d610"
+  ],
+  "LEGS_Bias cut tie.027": [
+   276,
+   282,
+   "f57de96c87a69a62"
+  ],
+  "LEGS_Bias cut tie.028": [
+   292,
+   306,
+   "d7cbfe310ce05e2a"
+  ],
+  "LEGS_Bias cut tie.029": [
+   288,
+   300,
+   "bfdad3b8387a454e"
+  ],
+  "LEGS_Bias cut tie.030": [
+   292,
+   306,
+   "21cf3b54000ba51f"
+  ],
+  "LEGS_Bias cut tie.031": [
+   276,
+   282,
+   "4c331f7340840d33"
+  ],
+  "LEGS_Bias cut tie.032": [
+   288,
+   300,
+   "b4d1a40d8dee470c"
+  ],
+  "LEGS_Bias cut tie.033": [
+   292,
+   306,
+   "1b33d076a86f2a28"
+  ],
+  "LEGS_Bias cut tie.034": [
+   276,
+   282,
+   "4d930b7f3644d0b6"
+  ],
+  "LEGS_Bias cut tie.035": [
+   292,
+   306,
+   "9a6498db3a22c305"
+  ],
+  "LEGS_Bias cut tie.036": [
+   288,
+   300,
+   "e68e0a6dfe09f713"
+  ],
+  "LEGS_Bias cut tie.037": [
+   292,
+   306,
+   "29309814acaae6f2"
+  ],
+  "LEGS_Bias cut tie.038": [
+   280,
+   288,
+   "3a70c0c77ff466d7"
+  ],
+  "LEGS_Bias cut tie.039": [
+   276,
+   282,
+   "ed7adb3f152dac1d"
+  ],
+  "LEGS_Bias cut tie.040": [
+   288,
+   300,
+   "32b0cb6f431ea5ce"
+  ],
+  "LEGS_Bias cut tie.041": [
+   288,
+   300,
+   "5751afbfa2f54358"
+  ],
+  "LEGS_Bias cut tie.042": [
+   288,
+   300,
+   "76ba966bbd27d8ce"
+  ],
+  "LEGS_Bias cut tie.043": [
+   276,
+   282,
+   "c76d59015a8ab6d7"
+  ],
+  "LEGS_Bias cut tie.044": [
+   292,
+   306,
+   "6a310ff228f95a0e"
+  ],
+  "LEGS_Bias cut tie.045": [
+   280,
+   288,
+   "f40786e79900b262"
+  ],
+  "LEGS_Bias cut tie.046": [
+   288,
+   300,
+   "c24eac040d85ec37"
+  ],
+  "LEGS_Bias cut tie.047": [
+   280,
+   288,
+   "487905287ced45e0"
+  ],
+  "LEGS_Clevis and locked pivot": [
+   1686,
+   1294,
+   "2c203c55eadcd6bf"
+  ],
+  "LEGS_Clevis and locked pivot.001": [
+   1686,
+   1294,
+   "f9c7ad2e000b017a"
+  ],
+  "LEGS_Clevis and locked pivot.002": [
+   1686,
+   1294,
+   "116d7ef08c140323"
+  ],
+  "LEGS_Clevis and locked pivot.003": [
+   1686,
+   1294,
+   "e9ef35a5df2af3f2"
+  ],
+  "LEGS_Corner flap": [
+   242,
+   440,
+   "299e111cd5ceba8e"
+  ],
+  "LEGS_Corner flap.001": [
+   242,
+   440,
+   "cca80c66ee042922"
+  ],
+  "LEGS_Corner flap.002": [
+   242,
+   440,
+   "d65e840486d0b97a"
+  ],
+  "LEGS_Corner flap.003": [
+   242,
+   440,
+   "a424999f32f14cae"
+  ],
+  "LEGS_Corner flap.004": [
+   242,
+   440,
+   "b89f8baf1d3dbeee"
+  ],
+  "LEGS_Corner flap.005": [
+   242,
+   440,
+   "80e47db06f1ecc58"
+  ],
+  "LEGS_Corner flap.006": [
+   242,
+   440,
+   "87233b2f92f21fc8"
+  ],
+  "LEGS_Corner flap.007": [
+   242,
+   440,
+   "46666902e1c0a339"
+  ],
+  "LEGS_Corner restraint": [
+   60,
+   86,
+   "fa66d168f7b90e8b"
+  ],
+  "LEGS_Corner restraint.001": [
+   60,
+   86,
+   "95ebf771600d5b58"
+  ],
+  "LEGS_Corner restraint.002": [
+   60,
+   86,
+   "2fe853a789dae9e8"
+  ],
+  "LEGS_Corner restraint.003": [
+   60,
+   86,
+   "d46202c803bf6fb7"
+  ],
+  "LEGS_Corner restraint.004": [
+   60,
+   86,
+   "bda65004a051360a"
+  ],
+  "LEGS_Corner restraint.005": [
+   60,
+   86,
+   "14584b1e8147f36b"
+  ],
+  "LEGS_Corner restraint.006": [
+   60,
+   86,
+   "71913a7d01979ade"
+  ],
+  "LEGS_Corner restraint.007": [
+   60,
+   86,
+   "c0a1111f8f809a98"
+  ],
+  "LEGS_Deck end cap": [
+   196,
+   198,
+   "d8baddfd05270353"
+  ],
+  "LEGS_Deck end cap.001": [
+   196,
+   198,
+   "85159d0c0dc61418"
+  ],
+  "LEGS_Deck end cap.002": [
+   196,
+   198,
+   "0a34df73741f6420"
+  ],
+  "LEGS_Deck end cap.003": [
+   196,
+   198,
+   "98b845d352fea743"
+  ],
+  "LEGS_Deck end cap.004": [
+   196,
+   198,
+   "605de74f5947df1b"
+  ],
+  "LEGS_Deck end cap.005": [
+   196,
+   198,
+   "c1487d9c9afaf724"
+  ],
+  "LEGS_Deck end cap.006": [
+   196,
+   198,
+   "de2357c251dffe33"
+  ],
+  "LEGS_Deck end cap.007": [
+   196,
+   198,
+   "9d4adb5b57fbd871"
+  ],
+  "LEGS_Drag link": [
+   376,
+   292,
+   "2e81f16adba55555"
+  ],
+  "LEGS_Drag link.001": [
+   376,
+   292,
+   "0c0e953b9feb3544"
+  ],
+  "LEGS_Drag link.002": [
+   376,
+   292,
+   "2e81f16adba55555"
+  ],
+  "LEGS_Drag link.003": [
+   376,
+   292,
+   "0c0e953b9feb3544"
+  ],
+  "LEGS_Drag link.004": [
+   376,
+   292,
+   "2e81f16adba55555"
+  ],
+  "LEGS_Drag link.005": [
+   376,
+   292,
+   "0c0e953b9feb3544"
+  ],
+  "LEGS_Drag link.006": [
+   376,
+   292,
+   "2e81f16adba55555"
+  ],
+  "LEGS_Drag link.007": [
+   376,
+   292,
+   "0c0e953b9feb3544"
+  ],
+  "LEGS_Flag kit thermal shield": [
+   1162,
+   1228,
+   "1e8bcd5e5a42e832"
+  ],
+  "LEGS_Flanged rail feet": [
+   164,
+   128,
+   "c4f5827965efcd92"
+  ],
+  "LEGS_Flanged rail feet.001": [
+   164,
+   128,
+   "864455a6f0397ddd"
+  ],
+  "LEGS_Flanged rail feet.002": [
+   164,
+   128,
+   "e35f42187878d810"
+  ],
+  "LEGS_Flanged rail feet.003": [
+   164,
+   128,
+   "0f1c8dc37d132d39"
+  ],
+  "LEGS_Folded tabs": [
+   90,
+   78,
+   "6c504cf65153802e"
+  ],
+  "LEGS_Forward stay and heel": [
+   428,
+   329,
+   "dd99ced39951daf7"
+  ],
+  "LEGS_Forward stay and heel.001": [
+   428,
+   329,
+   "cf3a6a531301ad4b"
+  ],
+  "LEGS_Front blanket 1": [
+   3776,
+   3714,
+   "758b3be5ea1f8592"
+  ],
+  "LEGS_Front blanket 2": [
+   704,
+   642,
+   "db4dbec4aca75dfd"
+  ],
+  "LEGS_Front blanket 3": [
+   4672,
+   4610,
+   "aabb29b1c1849c44"
+  ],
+  "LEGS_Front blanket 4": [
+   1024,
+   962,
+   "2474234a62e6e96b"
+  ],
+  "LEGS_Front deck socket 1": [
+   182,
+   186,
+   "fef8f970d4acd96b"
+  ],
+  "LEGS_Front deck socket 2": [
+   182,
+   186,
+   "6d50febdc884f665"
+  ],
+  "LEGS_Front diagonal shield": [
+   1500,
+   1584,
+   "f5c0686c15881746"
+  ],
+  "LEGS_Front diagonal shield.001": [
+   1500,
+   1584,
+   "372aa8cdd32380d7"
+  ],
+  "LEGS_Front downlock pins": [
+   1124,
+   820,
+   "459afaf069f53074"
+  ],
+  "LEGS_Front folding stay": [
+   1086,
+   1138,
+   "c906bc891b2ef287"
+  ],
+  "LEGS_Front folding stay.001": [
+   1086,
+   1138,
+   "8d2e098aaee0b287"
+  ],
+  "LEGS_Front lower hard point": [
+   532,
+   416,
+   "7d27daee491a2427"
+  ],
+  "LEGS_Front lower hard point.001": [
+   532,
+   416,
+   "85193ce7657480bb"
+  ],
+  "LEGS_Front outboard beam": [
+   1920,
+   3672,
+   "13ccd0579adec4dd"
+  ],
+  "LEGS_Front outboard beam.001": [
+   1920,
+   3672,
+   "345e6bd964474790"
+  ],
+  "LEGS_Front secondary heat shield": [
+   2646,
+   2432,
+   "5299163396146e11"
+  ],
+  "LEGS_Front secondary heat shield.001": [
+   2646,
+   2432,
+   "ebfe08561cec0c52"
+  ],
+  "LEGS_Front shock link": [
+   1656,
+   1632,
+   "dba0e02b698799c2"
+  ],
+  "LEGS_Front shock link.001": [
+   1656,
+   1632,
+   "8c823ae3a132e020"
+  ],
+  "LEGS_Inboard coupling": [
+   260,
+   224,
+   "5dfe0f02c886c8e4"
+  ],
+  "LEGS_Inboard coupling.001": [
+   260,
+   224,
+   "664a11f0931d5f33"
+  ],
+  "LEGS_Inboard coupling.002": [
+   260,
+   224,
+   "487f01a58968b755"
+  ],
+  "LEGS_Inboard coupling.003": [
+   260,
+   224,
+   "0612f8fbcbd4216b"
+  ],
+  "LEGS_Inboard coupling.004": [
+   260,
+   224,
+   "03d75bfe6111175c"
+  ],
+  "LEGS_Inboard coupling.005": [
+   260,
+   224,
+   "eae35eacf8514736"
+  ],
+  "LEGS_Inboard coupling.006": [
+   260,
+   224,
+   "7cb4fab199714173"
+  ],
+  "LEGS_Inboard coupling.007": [
+   260,
+   224,
+   "2b588ff95fec302f"
+  ],
+  "LEGS_Insulated step bracket": [
+   454,
+   370,
+   "8895db4197f17a3d"
+  ],
+  "LEGS_Insulated step bracket.001": [
+   454,
+   370,
+   "7a38e861da257824"
+  ],
+  "LEGS_Insulated step bracket.002": [
+   454,
+   370,
+   "f254b36556639b80"
+  ],
+  "LEGS_Knuckle cover": [
+   176,
+   156,
+   "7ce9921812dc1a29"
+  ],
+  "LEGS_Knuckle cover.001": [
+   176,
+   156,
+   "027f8170f584da81"
+  ],
+  "LEGS_Knuckle cover.002": [
+   176,
+   156,
+   "839d2faa63a850e7"
+  ],
+  "LEGS_Knuckle cover.003": [
+   176,
+   156,
+   "db38ea4914a2a41c"
+  ],
+  "LEGS_Knuckle cover.004": [
+   176,
+   156,
+   "1629d34d4bece589"
+  ],
+  "LEGS_Knuckle cover.005": [
+   176,
+   156,
+   "30ebbb0d9e6c951f"
+  ],
+  "LEGS_Knuckle cover.006": [
+   176,
+   156,
+   "4f0f20383b238188"
+  ],
+  "LEGS_Knuckle cover.007": [
+   176,
+   156,
+   "0edbc78ac2cad11a"
+  ],
+  "LEGS_Knuckle shaft": [
+   126,
+   110,
+   "089d88a58edb7b55"
+  ],
+  "LEGS_Knuckle shaft.001": [
+   126,
+   110,
+   "f4852e444a2d3737"
+  ],
+  "LEGS_Knuckle shaft.002": [
+   126,
+   110,
+   "089d88a58edb7b55"
+  ],
+  "LEGS_Knuckle shaft.003": [
+   126,
+   110,
+   "f4852e444a2d3737"
+  ],
+  "LEGS_Knuckle shaft.004": [
+   126,
+   110,
+   "089d88a58edb7b55"
+  ],
+  "LEGS_Knuckle shaft.005": [
+   126,
+   110,
+   "f4852e444a2d3737"
+  ],
+  "LEGS_Knuckle shaft.006": [
+   126,
+   110,
+   "089d88a58edb7b55"
+  ],
+  "LEGS_Knuckle shaft.007": [
+   126,
+   110,
+   "f4852e444a2d3737"
+  ],
+  "LEGS_Ladder swages": [
+   3792,
+   3108,
+   "9398b541868a774a"
+  ],
+  "LEGS_Left blanket 1": [
+   3776,
+   3714,
+   "e4ac1e6cf0164812"
+  ],
+  "LEGS_Left blanket 2": [
+   704,
+   642,
+   "83c67adac8446bb7"
+  ],
+  "LEGS_Left blanket 3": [
+   4544,
+   4482,
+   "d54efdad7a1dcee8"
+  ],
+  "LEGS_Left blanket 4": [
+   1024,
+   962,
+   "9b359eba2918d60a"
+  ],
+  "LEGS_Left contact lead bridge": [
+   826,
+   888,
+   "b89c5483abf1be5b"
+  ],
+  "LEGS_Left deck socket 1": [
+   182,
+   186,
+   "8a0fbf26097b6ef5"
+  ],
+  "LEGS_Left deck socket 2": [
+   182,
+   186,
+   "d6b2684ad72bfabc"
+  ],
+  "LEGS_Left diagonal shield": [
+   1500,
+   1584,
+   "9c93f7be4854bd40"
+  ],
+  "LEGS_Left diagonal shield.001": [
+   1500,
+   1584,
+   "2cc5a6c2622e4255"
+  ],
+  "LEGS_Left downlock pins": [
+   1124,
+   820,
+   "211458a779dac6f9"
+  ],
+  "LEGS_Left folding stay": [
+   1086,
+   1138,
+   "8719e6086c730d1a"
+  ],
+  "LEGS_Left folding stay.001": [
+   1086,
+   1138,
+   "d7199791ca6e3a99"
+  ],
+  "LEGS_Left lower hard point": [
+   532,
+   416,
+   "71d926bf9adea9ef"
+  ],
+  "LEGS_Left lower hard point.001": [
+   532,
+   416,
+   "8144f340bbe1cf7a"
+  ],
+  "LEGS_Left outboard beam": [
+   1920,
+   3672,
+   "c6b3a3a51f9fd3b2"
+  ],
+  "LEGS_Left outboard beam.001": [
+   1920,
+   3672,
+   "ded49030d9c2ee4f"
+  ],
+  "LEGS_Left secondary heat shield": [
+   2646,
+   2432,
+   "a848df07c4659f50"
+  ],
+  "LEGS_Left secondary heat shield.001": [
+   2646,
+   2432,
+   "232609e304bbb046"
+  ],
+  "LEGS_Left shock link": [
+   1656,
+   1632,
+   "1a704e894565071c"
+  ],
+  "LEGS_Left shock link.001": [
+   1656,
+   1632,
+   "abefc8d2de7a3876"
+  ],
+  "LEGS_Load pin": [
+   96,
+   74,
+   "bf6fe591c57cc550"
+  ],
+  "LEGS_Load pin.001": [
+   96,
+   74,
+   "bf6fe591c57cc550"
+  ],
+  "LEGS_Load pin.002": [
+   96,
+   74,
+   "bf6fe591c57cc550"
+  ],
+  "LEGS_Load pin.003": [
+   96,
+   74,
+   "bf6fe591c57cc550"
+  ],
+  "LEGS_Pin shoulder": [
+   140,
+   122,
+   "abb876402ec8ed53"
+  ],
+  "LEGS_Pin shoulder.001": [
+   140,
+   122,
+   "5b535c846ec2cadb"
+  ],
+  "LEGS_Pin shoulder.002": [
+   140,
+   122,
+   "abb876402ec8ed53"
+  ],
+  "LEGS_Pin shoulder.003": [
+   140,
+   122,
+   "5b535c846ec2cadb"
+  ],
+  "LEGS_Pin shoulder.004": [
+   140,
+   122,
+   "abb876402ec8ed53"
+  ],
+  "LEGS_Pin shoulder.005": [
+   140,
+   122,
+   "5b535c846ec2cadb"
+  ],
+  "LEGS_Pin shoulder.006": [
+   140,
+   122,
+   "abb876402ec8ed53"
+  ],
+  "LEGS_Pin shoulder.007": [
+   140,
+   122,
+   "5b535c846ec2cadb"
+  ],
+  "LEGS_Piston into socket": [
+   352,
+   292,
+   "0eb63c02f86f32e1"
+  ],
+  "LEGS_Piston into socket.001": [
+   352,
+   292,
+   "0eb63c02f86f32e1"
+  ],
+  "LEGS_Piston into socket.002": [
+   352,
+   292,
+   "0eb63c02f86f32e1"
+  ],
+  "LEGS_Piston into socket.003": [
+   352,
+   292,
+   "0eb63c02f86f32e1"
+  ],
+  "LEGS_Platform backing": [
+   1372,
+   2018,
+   "db56117538204eee"
+  ],
+  "LEGS_Porch": [
+   8,
+   6,
+   "b60b566936797105"
+  ],
+  "LEGS_Porch edge extrusion": [
+   192,
+   133,
+   "56fa2f47b0a490c1"
+  ],
+  "LEGS_Porch edge extrusion.001": [
+   192,
+   133,
+   "0969d2531838a5a4"
+  ],
+  "LEGS_Porch front angle": [
+   280,
+   200,
+   "5ae9fa832d4d88da"
+  ],
+  "LEGS_Return flange 1": [
+   32,
+   20,
+   "3907f46efb478b18"
+  ],
+  "LEGS_Return flange 2": [
+   32,
+   20,
+   "f20cd255fa57b2d9"
+  ],
+  "LEGS_Right blanket 1": [
+   3776,
+   3714,
+   "b6ca7432ca2fa26c"
+  ],
+  "LEGS_Right blanket 2": [
+   704,
+   642,
+   "3cbfe4507ccc44bc"
+  ],
+  "LEGS_Right blanket 3": [
+   4736,
+   4674,
+   "c1b5e2e27bde8758"
+  ],
+  "LEGS_Right blanket 4": [
+   1024,
+   962,
+   "5a619df991c4bd41"
+  ],
+  "LEGS_Right contact lead bridge": [
+   826,
+   888,
+   "976f6b7c00fdfd5e"
+  ],
+  "LEGS_Right deck socket 1": [
+   182,
+   186,
+   "c95c3bced7c2aca4"
+  ],
+  "LEGS_Right deck socket 2": [
+   182,
+   186,
+   "d402a3a15fb619e7"
+  ],
+  "LEGS_Right diagonal shield": [
+   1500,
+   1584,
+   "5b26899d2613e5b3"
+  ],
+  "LEGS_Right diagonal shield.001": [
+   1500,
+   1584,
+   "8eaf0f44b76f4c1f"
+  ],
+  "LEGS_Right downlock pins": [
+   1124,
+   820,
+   "9000300ee2e7af1d"
+  ],
+  "LEGS_Right folding stay": [
+   1086,
+   1138,
+   "3b23ed56176a2ba2"
+  ],
+  "LEGS_Right folding stay.001": [
+   1086,
+   1138,
+   "bb141d71f7e09387"
+  ],
+  "LEGS_Right lower hard point": [
+   532,
+   416,
+   "2d286c579c409c72"
+  ],
+  "LEGS_Right lower hard point.001": [
+   532,
+   416,
+   "b38dbb4791277639"
+  ],
+  "LEGS_Right outboard beam": [
+   1920,
+   3672,
+   "9e42360b48a100bb"
+  ],
+  "LEGS_Right outboard beam.001": [
+   1920,
+   3672,
+   "be8a62b6286063f8"
+  ],
+  "LEGS_Right secondary heat shield": [
+   2646,
+   2432,
+   "3444ad757b579948"
+  ],
+  "LEGS_Right secondary heat shield.001": [
+   2646,
+   2432,
+   "b48a1a23b6755dd5"
+  ],
+  "LEGS_Right shock link": [
+   1656,
+   1632,
+   "6664800acd0dc5d6"
+  ],
+  "LEGS_Right shock link.001": [
+   1656,
+   1632,
+   "3d4d09850a48f228"
+  ],
+  "LEGS_Roll formed tread": [
+   24,
+   14,
+   "ddfaf42f0f8cbcf2"
+  ],
+  "LEGS_Shield band 1": [
+   276,
+   242,
+   "4d99d360b7a17086"
+  ],
+  "LEGS_Shield band 2": [
+   276,
+   242,
+   "d73b658a909184a2"
+  ],
+  "LEGS_Shield band 3": [
+   276,
+   242,
+   "c74ce39403045c75"
+  ],
+  "LEGS_Shock cylinder seat": [
+   1168,
+   1040,
+   "5df69bafd3f9303f"
+  ],
+  "LEGS_Shock cylinder seat.001": [
+   1168,
+   1040,
+   "e202fb13a3294499"
+  ],
+  "LEGS_Shock cylinder seat.002": [
+   1168,
+   1040,
+   "a6f365848e0fda50"
+  ],
+  "LEGS_Shock cylinder seat.003": [
+   1168,
+   1040,
+   "854711a4ac9eeadb"
+  ],
+  "LEGS_Staggered shield hems": [
+   1908,
+   2512,
+   "df7d4294ca8a80a7"
+  ],
+  "LEGS_Staggered shield hems.001": [
+   1884,
+   2480,
+   "fc67902ff7f2ae46"
+  ],
+  "LEGS_Staggered shield hems.002": [
+   1896,
+   2496,
+   "8848686097646b18"
+  ],
+  "LEGS_Staggered shield hems.003": [
+   1920,
+   2528,
+   "050891b1b40b1356"
+  ],
+  "LEGS_Step 1": [
+   180,
+   162,
+   "aa0d7428a92156ad"
+  ],
+  "LEGS_Step 2": [
+   180,
+   162,
+   "ff94935ade2544ab"
+  ],
+  "LEGS_Step 3": [
+   180,
+   162,
+   "b6edf349b1755825"
+  ],
+  "LEGS_Step 4": [
+   180,
+   162,
+   "6f771e48c500d7e8"
+  ],
+  "LEGS_Step 5": [
+   180,
+   162,
+   "1f48eeb9232beb2c"
+  ],
+  "LEGS_Step 6": [
+   180,
+   162,
+   "e39a2254703c2231"
+  ],
+  "LEGS_Step 7": [
+   180,
+   162,
+   "83d3d5d0c9e859f6"
+  ],
+  "LEGS_Step 8": [
+   180,
+   162,
+   "94e7d465741833ec"
+  ],
+  "LEGS_Step 9": [
+   180,
+   162,
+   "07c63b7bce3856ec"
+  ],
+  "LEGS_Stopped latch": [
+   372,
+   285,
+   "d136fd4d5b263f11"
+  ],
+  "LEGS_Stopped latch.001": [
+   372,
+   285,
+   "13371b5e7e43b38f"
+  ],
+  "LEGS_Stopped latch.002": [
+   372,
+   285,
+   "d136fd4d5b263f11"
+  ],
+  "LEGS_Stopped latch.003": [
+   372,
+   285,
+   "13371b5e7e43b38f"
+  ],
+  "LEGS_Stopped latch.004": [
+   372,
+   285,
+   "d136fd4d5b263f11"
+  ],
+  "LEGS_Stopped latch.005": [
+   372,
+   285,
+   "13371b5e7e43b38f"
+  ],
+  "LEGS_Stopped latch.006": [
+   372,
+   285,
+   "d136fd4d5b263f11"
+  ],
+  "LEGS_Stopped latch.007": [
+   372,
+   285,
+   "13371b5e7e43b38f"
+  ],
+  "LEGS_Tie beam with foil joint": [
+   2254,
+   2442,
+   "9f8ba32898702d33"
+  ],
+  "LEGS_Tie beam with foil joint.001": [
+   2254,
+   2442,
+   "9a2e5f9f1d52a8fa"
+  ],
+  "LEGS_Tie beam with foil joint.002": [
+   2254,
+   2442,
+   "86112434d2eb667e"
+  ],
+  "LEGS_Tie beam with foil joint.003": [
+   2254,
+   2442,
+   "71d305d1d8628739"
+  ],
+  "LEGS_Trunnion cap": [
+   368,
+   278,
+   "dd35f5440fff298b"
+  ],
+  "LEGS_Trunnion cap.001": [
+   368,
+   278,
+   "dd35f5440fff298b"
+  ],
+  "LEGS_Trunnion cap.002": [
+   368,
+   278,
+   "dd35f5440fff298b"
+  ],
+  "LEGS_Trunnion cap.003": [
+   368,
+   278,
+   "dd35f5440fff298b"
+  ],
+  "LEGS_Trunnion keeper": [
+   48,
+   34,
+   "9164628b10a77c87"
+  ],
+  "LEGS_Trunnion keeper.001": [
+   48,
+   34,
+   "c75646f040ea0366"
+  ],
+  "LEGS_Trunnion keeper.002": [
+   48,
+   34,
+   "9164628b10a77c87"
+  ],
+  "LEGS_Trunnion keeper.003": [
+   48,
+   34,
+   "c75646f040ea0366"
+  ],
+  "LEGS_Trunnion keeper.004": [
+   48,
+   34,
+   "9164628b10a77c87"
+  ],
+  "LEGS_Trunnion keeper.005": [
+   48,
+   34,
+   "c75646f040ea0366"
+  ],
+  "LEGS_Trunnion keeper.006": [
+   48,
+   34,
+   "9164628b10a77c87"
+  ],
+  "LEGS_Trunnion keeper.007": [
+   48,
+   34,
+   "c75646f040ea0366"
+  ],
+  "LEGS_Unopened plaque": [
+   1252,
+   1450,
+   "0b26393733c36d96"
+  ],
+  "LIFE_Beacon pin": [
+   12,
+   8,
+   "213f7cb50707240f"
+  ],
+  "LIFE_F.Free expansion": [
+   900,
+   864,
+   "ec3b7cebc4183611"
+  ],
+  "LIFE_F.Free expansion.001": [
+   900,
+   864,
+   "37004719ccfde730"
+  ],
+  "LIFE_F.Free expansion.002": [
+   900,
+   864,
+   "62165f3b3592df51"
+  ],
+  "LIFE_F.Free expansion.003": [
+   900,
+   864,
+   "6175b94c9d23e310"
+  ],
+  "LIFE_F.Mounting flange": [
+   1120,
+   1120,
+   "44dce69ceb57c548"
+  ],
+  "LIFE_F.Pin seat": [
+   32,
+   18,
+   "455c3f25d05b0ce7"
+  ],
+  "LIFE_F.Reflector cup": [
+   800,
+   800,
+   "bb006443945519f6"
+  ],
+  "LIFE_F.Rolled gasket": [
+   800,
+   800,
+   "6e160100814bbaef"
+  ],
+  "LIFE_F.Split bezel": [
+   972,
+   962,
+   "c63d70c696fe4094"
+  ],
+  "LIFE_F.Window": [
+   3202,
+   3280,
+   "bf3a09b8a4b5b00d"
+  ],
+  "LIFE_Tracking light": [
+   3921,
+   3921,
+   "d1130412dd31f8cd"
+  ],
+  "MOON_Relief": [
+   335866,
+   369078,
+   "6c55be1c1700ad9f"
+  ],
+  "ROOF_Dock target": [
+   128,
+   66,
+   "db2049ea6013075e"
+  ],
+  "ROOF_Dock target.001": [
+   128,
+   66,
+   "6cf33a27b208862b"
+  ],
+  "ROOF_Dock target.002": [
+   128,
+   66,
+   "7395ed1173f87266"
+  ],
+  "ROOF_Dock target.003": [
+   128,
+   66,
+   "60d127270c7ee3ee"
+  ],
+  "ROOF_Dock target.004": [
+   128,
+   66,
+   "37132d423c3f1d82"
+  ],
+  "ROOF_Docking sight": [
+   8,
+   6,
+   "9dd684540d592a7f"
+  ],
+  "ROOF_Docking sight.001": [
+   8,
+   6,
+   "367bc418467289c1"
+  ],
+  "ROOF_F.Aerial tip ceramic": [
+   220,
+   202,
+   "581ab148ab105cb9"
+  ],
+  "ROOF_F.Aerial tip ceramic.001": [
+   220,
+   202,
+   "3f5f8875a587cff4"
+  ],
+  "ROOF_F.Aerial tip ceramic.002": [
+   220,
+   202,
+   "8109653f657ff8e6"
+  ],
+  "ROOF_F.Aerial tip ceramic.003": [
+   220,
+   202,
+   "5f1c4556b7c496c7"
+  ],
+  "ROOF_F.Aerial tip ceramic.004": [
+   220,
+   202,
+   "d0ebb1d8581ca84b"
+  ],
+  "ROOF_F.Aerial tip ceramic.005": [
+   220,
+   202,
+   "86d08c508919e1e9"
+  ],
+  "ROOF_F.Aerial tip ceramic.006": [
+   220,
+   202,
+   "ec9fb7c9995fe6e4"
+  ],
+  "ROOF_F.Aerial tip ceramic.007": [
+   220,
+   202,
+   "66b57a05222a08bf"
+  ],
+  "ROOF_F.Collector": [
+   96,
+   74,
+   "b9c48bccc84a55c2"
+  ],
+  "ROOF_F.Collector.001": [
+   96,
+   74,
+   "ee625e90e039a891"
+  ],
+  "ROOF_F.Cone lashings 0": [
+   416,
+   308,
+   "9c7be78d64a5c97a"
+  ],
+  "ROOF_F.Cone lashings 1": [
+   416,
+   308,
+   "753f1f3b16f08107"
+  ],
+  "ROOF_F.Crown 0": [
+   4294,
+   4107,
+   "73067cbe65b153d3"
+  ],
+  "ROOF_F.Crown 1": [
+   675,
+   624,
+   "a1743bcb42277168"
+  ],
+  "ROOF_F.Crown 2": [
+   416,
+   375,
+   "7e4894915dd5f4bd"
+  ],
+  "ROOF_F.Crown 3": [
+   300,
+   266,
+   "d64793fe17f5a028"
+  ],
+  "ROOF_F.Crown 4": [
+   221,
+   180,
+   "77a4c06555b1e973"
+  ],
+  "ROOF_F.Crown 5": [
+   2871,
+   2720,
+   "4cd71e35c00aecad"
+  ],
+  "ROOF_F.Crown 6": [
+   675,
+   624,
+   "88d1bdf9f9f280a6"
+  ],
+  "ROOF_F.Crown 7": [
+   416,
+   375,
+   "392a0863f97bfe0c"
+  ],
+  "ROOF_F.Crown 8": [
+   300,
+   266,
+   "4662bb8b45543f0e"
+  ],
+  "ROOF_F.Crown 9": [
+   221,
+   180,
+   "ec249a284ec491c0"
+  ],
+  "ROOF_F.Crown end cap": [
+   1224,
+   1139,
+   "53de9582cc5b56ff"
+  ],
+  "ROOF_F.Crown end cap.001": [
+   1224,
+   1139,
+   "ba04c755e88640d8"
+  ],
+  "ROOF_F.Crown joint port": [
+   512,
+   420,
+   "8fba5c89416c9e11"
+  ],
+  "ROOF_F.Crown joint starboard": [
+   512,
+   420,
+   "e073302dfed565cf"
+  ],
+  "ROOF_F.Crown lap": [
+   2670,
+   2464,
+   "0cf58893d568f86e"
+  ],
+  "ROOF_F.Drawn plate 0": [
+   11837,
+   11156,
+   "9039b6130a6cb5b8"
+  ],
+  "ROOF_F.Drawn plate 1": [
+   21613,
+   20606,
+   "a1d0b30e1dea6b4e"
+  ],
+  "ROOF_F.Drawn plate 2": [
+   6337,
+   5788,
+   "4a17a4ab837f62d5"
+  ],
+  "ROOF_F.Drawn plate 3": [
+   4976,
+   4490,
+   "9d4cf73d99dedf63"
+  ],
+  "ROOF_F.Elbow": [
+   96,
+   74,
+   "7d6390532fa0d144"
+  ],
+  "ROOF_F.Elbow.001": [
+   96,
+   74,
+   "cea01be82b5ea50e"
+  ],
+  "ROOF_F.Elevation bearings": [
+   704,
+   546,
+   "f722a03a4fb920c8"
+  ],
+  "ROOF_F.Feed": [
+   144,
+   122,
+   "46eb78ec4c7effcb"
+  ],
+  "ROOF_F.Feed leg": [
+   24,
+   14,
+   "02a2511fdb2f456e"
+  ],
+  "ROOF_F.Feed leg.001": [
+   24,
+   14,
+   "51aeda59f44b6b12"
+  ],
+  "ROOF_F.Feed leg.002": [
+   24,
+   14,
+   "25b4d305b9228a4a"
+  ],
+  "ROOF_F.Feed leg.003": [
+   24,
+   14,
+   "bc64870870780e60"
+  ],
+  "ROOF_F.Feed leg.004": [
+   24,
+   14,
+   "a67fb3bca60a893b"
+  ],
+  "ROOF_F.Feed leg.005": [
+   24,
+   14,
+   "4091aff50ab14b0e"
+  ],
+  "ROOF_F.Feed.001": [
+   144,
+   122,
+   "0c195cd65135cc70"
+  ],
+  "ROOF_F.Fixed RF run": [
+   1050,
+   924,
+   "a802355a8cfc8812"
+  ],
+  "ROOF_F.Folded flange 0": [
+   3597,
+   3250,
+   "9b7a9bbfb7ad64e1"
+  ],
+  "ROOF_F.Folded flange 1": [
+   3597,
+   3250,
+   "4475026affc57130"
+  ],
+  "ROOF_F.Folded flange 2": [
+   3355,
+   3040,
+   "81c59c13cb2fc222"
+  ],
+  "ROOF_F.Folded flange 3": [
+   3355,
+   3040,
+   "5a7b7d41ced976b6"
+  ],
+  "ROOF_F.Gimbal": [
+   216,
+   182,
+   "3402fb6236222a3c"
+  ],
+  "ROOF_F.Gimbal returns": [
+   1332,
+   1124,
+   "c8b61361fb5202b8"
+  ],
+  "ROOF_F.Gimbal.001": [
+   180,
+   146,
+   "852724d8fbd01860"
+  ],
+  "ROOF_F.Hood flashing": [
+   2153,
+   1853,
+   "776fefa4ce7a5105"
+  ],
+  "ROOF_F.Hood flashing.001": [
+   1638,
+   1351,
+   "20ca0de9c04b84c3"
+  ],
+  "ROOF_F.Joggle 0": [
+   4070,
+   3815,
+   "dd053a9914e85bbc"
+  ],
+  "ROOF_F.Joggle 1": [
+   432,
+   364,
+   "59a971ac75a49d97"
+  ],
+  "ROOF_F.Joggle 2": [
+   416,
+   350,
+   "e43ebcd5289a5969"
+  ],
+  "ROOF_F.Joggle 3": [
+   320,
+   266,
+   "29b82340d9485686"
+  ],
+  "ROOF_F.Joggle 4": [
+   224,
+   182,
+   "f92d57ca0a7c3573"
+  ],
+  "ROOF_F.Joggle 5": [
+   2268,
+   2075,
+   "3957d77bb0890d9f"
+  ],
+  "ROOF_F.Joggle 6": [
+   432,
+   364,
+   "4e5c8f5bb11c5708"
+  ],
+  "ROOF_F.Joggle 7": [
+   416,
+   350,
+   "f7e3ad15648d19ff"
+  ],
+  "ROOF_F.Joggle 8": [
+   320,
+   266,
+   "3cfe1f4f700a09fa"
+  ],
+  "ROOF_F.Joggle 9": [
+   224,
+   182,
+   "ede5c8e0a2301b75"
+  ],
+  "ROOF_F.Loaded dipole 0": [
+   96,
+   76,
+   "a395ba51c1df906c"
+  ],
+  "ROOF_F.Loaded dipole 1": [
+   96,
+   76,
+   "49853dbeeffd5f0f"
+  ],
+  "ROOF_F.Loaded dipole 2": [
+   96,
+   76,
+   "e2f4a606d8efd15f"
+  ],
+  "ROOF_F.Loaded dipole 3": [
+   96,
+   76,
+   "f65aeff3db6d45f2"
+  ],
+  "ROOF_F.Mast pressure bands": [
+   608,
+   468,
+   "a1962db112d1035b"
+  ],
+  "ROOF_F.Navigation port seat": [
+   360,
+   282,
+   "02379b6a432be1f0"
+  ],
+  "ROOF_F.Omni head 0": [
+   568,
+   446,
+   "fd26fc93181b04d6"
+  ],
+  "ROOF_F.Omni head 1": [
+   568,
+   446,
+   "8b738c5f35bb06b2"
+  ],
+  "ROOF_F.Omni stem": [
+   32,
+   18,
+   "54626b7c592a88d0"
+  ],
+  "ROOF_F.Omni stem.001": [
+   32,
+   18,
+   "85a0e358658fd29e"
+  ],
+  "ROOF_F.Omni tip ceramic": [
+   220,
+   202,
+   "ab282ae6cd750daf"
+  ],
+  "ROOF_F.Omni tip ceramic.001": [
+   220,
+   202,
+   "1157c16627f1af23"
+  ],
+  "ROOF_F.Omni wire": [
+   16,
+   10,
+   "331d206631f9328c"
+  ],
+  "ROOF_F.Omni wire.001": [
+   16,
+   10,
+   "901cffa9bae04ac9"
+  ],
+  "ROOF_F.Omni wire.002": [
+   16,
+   10,
+   "f02b8b7388f4a5bd"
+  ],
+  "ROOF_F.Omni wire.003": [
+   16,
+   10,
+   "58cc490c9265b322"
+  ],
+  "ROOF_F.Omni wire.004": [
+   16,
+   10,
+   "b82c3f9cab3c94e5"
+  ],
+  "ROOF_F.Omni wire.005": [
+   16,
+   10,
+   "32e53678b27b7f35"
+  ],
+  "ROOF_F.Omni wire.006": [
+   16,
+   10,
+   "5d048852268cbc42"
+  ],
+  "ROOF_F.Omni wire.007": [
+   16,
+   10,
+   "7666e84f2460d4bc"
+  ],
+  "ROOF_F.Omni wire.008": [
+   16,
+   10,
+   "b60bc07680ecf030"
+  ],
+  "ROOF_F.Omni wire.009": [
+   16,
+   10,
+   "e8542f1029674c78"
+  ],
+  "ROOF_F.Omni wire.010": [
+   16,
+   10,
+   "1a193870fd06133c"
+  ],
+  "ROOF_F.Omni wire.011": [
+   16,
+   10,
+   "521677602ed5a449"
+  ],
+  "ROOF_F.Overhead visor": [
+   120,
+   82,
+   "81d31b753e4f6017"
+  ],
+  "ROOF_F.Port lips": [
+   2816,
+   2168,
+   "7089c6e08f993c4b"
+  ],
+  "ROOF_F.Radar hinge": [
+   32,
+   18,
+   "b056edf56f8f5ffc"
+  ],
+  "ROOF_F.Radar tripod": [
+   40,
+   22,
+   "07055b64a5d75722"
+  ],
+  "ROOF_F.Radar tripod.001": [
+   40,
+   22,
+   "b564da1037656dbb"
+  ],
+  "ROOF_F.Radar yoke": [
+   40,
+   22,
+   "a1da0202afb660db"
+  ],
+  "ROOF_F.Radar yoke.001": [
+   40,
+   22,
+   "8e5a098e0839fa82"
+  ],
+  "ROOF_F.Rendezvous feed sockets": [
+   816,
+   592,
+   "1c035d63c5b4b9f4"
+  ],
+  "ROOF_F.Rendezvous rear ribs": [
+   360,
+   261,
+   "9bfc4f6b1b5b12a8"
+  ],
+  "ROOF_F.Rendezvous reflector": [
+   3456,
+   3264,
+   "e76e735905c5a05d"
+  ],
+  "ROOF_F.Rendezvous wired rim": [
+   1056,
+   864,
+   "283f37b2c5d0209c"
+  ],
+  "ROOF_F.Rolled rail port": [
+   5534,
+   4963,
+   "855e9c3bf5952a67"
+  ],
+  "ROOF_F.Rolled rail starboard": [
+   6934,
+   6251,
+   "9edefda64775bd3b"
+  ],
+  "ROOF_F.S band feed sockets": [
+   720,
+   526,
+   "42436a04adf33522"
+  ],
+  "ROOF_F.S band rear ribs": [
+   240,
+   174,
+   "e2118920fd9d27f1"
+  ],
+  "ROOF_F.S band reflector": [
+   3456,
+   3264,
+   "9957b3244f0eb391"
+  ],
+  "ROOF_F.S band wired rim": [
+   1056,
+   864,
+   "15d7f5a14978b964"
+  ],
+  "ROOF_F.Seat and heads 0": [
+   3344,
+   2842,
+   "8f7875491f0ec508"
+  ],
+  "ROOF_F.Seat and heads 1": [
+   3344,
+   2842,
+   "9343261dc4e8f1f4"
+  ],
+  "ROOF_F.Seat and heads 2": [
+   1792,
+   1344,
+   "28608207be7bdda1"
+  ],
+  "ROOF_F.Seat and heads 3": [
+   1568,
+   1176,
+   "2b6f49e62face322"
+  ],
+  "ROOF_F.Shield bond": [
+   2760,
+   2626,
+   "c1ab0099a7edac62"
+  ],
+  "ROOF_F.Shield splice": [
+   1715,
+   1436,
+   "17d4bcbb719179b4"
+  ],
+  "ROOF_F.Shield splice.001": [
+   1047,
+   814,
+   "cff1b0625b108d5c"
+  ],
+  "ROOF_F.Shield ties port": [
+   5044,
+   4114,
+   "6ced68ee921e6d44"
+  ],
+  "ROOF_F.Shield ties starboard": [
+   6358,
+   5290,
+   "e3963de9523dd4fc"
+  ],
+  "ROOF_F.Sight carriage": [
+   2244,
+   1682,
+   "a50ed0d642f901b5"
+  ],
+  "ROOF_F.Splice underlay": [
+   1175,
+   1020,
+   "af4a0cad3fe88f06"
+  ],
+  "ROOF_F.Steerable joint": [
+   48,
+   26,
+   "73fe58da0bf72a73"
+  ],
+  "ROOF_F.Thermal tile tray": [
+   120,
+   90,
+   "2ce82dc7a7e8daf5"
+  ],
+  "ROOF_F.Tilt gearbox": [
+   252,
+   218,
+   "bf909c20a2872185"
+  ],
+  "ROOF_F.Tilt motor band": [
+   216,
+   180,
+   "dd68ead6fd34f744"
+  ],
+  "ROOF_F.Tilt motor band.001": [
+   216,
+   180,
+   "db255430f7482abc"
+  ],
+  "ROOF_F.Tilt motor band.002": [
+   216,
+   180,
+   "bd3cb5698325cf77"
+  ],
+  "ROOF_F.Tilt motor band.003": [
+   216,
+   180,
+   "3e3dfa71b48e8be6"
+  ],
+  "ROOF_F.Tilt motor band.004": [
+   216,
+   180,
+   "7b7e76ebba58ca0e"
+  ],
+  "ROOF_F.Tilt motor band.005": [
+   216,
+   180,
+   "39c3e29afbca6f9c"
+  ],
+  "ROOF_F.Tilt motor band.006": [
+   216,
+   180,
+   "2544aaed0667c47c"
+  ],
+  "ROOF_F.Trunnion shoes": [
+   3056,
+   2396,
+   "50e496aafd7dd93f"
+  ],
+  "ROOF_F.Tucked foil tail": [
+   120,
+   90,
+   "bfb3bee9e9aa0e5f"
+  ],
+  "ROOF_F.Tunnel spandrel": [
+   1679,
+   1468,
+   "e072f89a35c4654f"
+  ],
+  "ROOF_F.VHF boom": [
+   40,
+   22,
+   "30a122cdeee24d3f"
+  ],
+  "ROOF_F.VHF boom.001": [
+   40,
+   22,
+   "9c16c63d0c322a08"
+  ],
+  "ROOF_F.VHF fittings 0": [
+   504,
+   430,
+   "0ce02b8c09994dbe"
+  ],
+  "ROOF_F.VHF fittings 1": [
+   504,
+   430,
+   "abba3fa030ac6b90"
+  ],
+  "ROOF_F.VHF tails 0": [
+   2016,
+   1642,
+   "c9e829eb15fa8236"
+  ],
+  "ROOF_F.VHF tails 1": [
+   2016,
+   1642,
+   "83dc3d1fb8f7f084"
+  ],
+  "ROOF_Index": [
+   16,
+   10,
+   "a7150cd6dc9baaf2"
+  ],
+  "ROOF_S-band brace": [
+   24,
+   14,
+   "fa7c64e0e28ba16e"
+  ],
+  "ROOF_S-band mast": [
+   24,
+   14,
+   "d03d4cb45e0c2309"
+  ],
+  "ROOF_Sight bar": [
+   24,
+   14,
+   "1670a78c34dca173"
+  ],
+  "ROOF_Stadia pole": [
+   24,
+   14,
+   "18c3c776a87de85f"
+  ],
+  "ROOF_Target studs": [
+   72,
+   96,
+   "679658797e638a88"
+  ],
+  "ROOF_Target truss": [
+   24,
+   14,
+   "51def7ea56d2a838"
+  ],
+  "ROOF_Target truss.001": [
+   24,
+   14,
+   "4bad16602f14f402"
+  ],
+  "ROOF_Upper hatch shield": [
+   8,
+   6,
+   "80dfadbf3e27e532"
+  ],
+  "ROOF_VHF mount": [
+   24,
+   14,
+   "312f6a9d423a98cd"
+  ],
+  "SEAL_CSM_Band keeper": [
+   3476,
+   2828,
+   "44588f7ff9b80fb8"
+  ],
+  "SEAL_CSM_Capture lever": [
+   776,
+   630,
+   "ca626fed0f86eaaa"
+  ],
+  "SEAL_CSM_Capture lever rubbed": [
+   824,
+   668,
+   "42240b461038f470"
+  ],
+  "SEAL_CSM_Capture lever rubbed.001": [
+   824,
+   668,
+   "2bf564fcfabe5806"
+  ],
+  "SEAL_CSM_Capture lever rubbed.002": [
+   824,
+   668,
+   "76eec8e996b2008a"
+  ],
+  "SEAL_CSM_Counterbored flange bolt": [
+   144,
+   128,
+   "d248b43a327bf0eb"
+  ],
+  "SEAL_CSM_Cuff tension strip": [
+   658,
+   600,
+   "8478487396ec0b96"
+  ],
+  "SEAL_CSM_Docking collar": [
+   25536,
+   25680,
+   "ec261220c978d698"
+  ],
+  "SEAL_CSM_Draw marks": [
+   900,
+   648,
+   "ee22c02b0b686e11"
+  ],
+  "SEAL_CSM_Hatch cap": [
+   3384,
+   3146,
+   "0690d678dae95f61"
+  ],
+  "SEAL_CSM_Recessed three arm support": [
+   11940,
+   10175,
+   "deedf77e23ae9afc"
+  ],
+  "SEAL_CSM_Seating index": [
+   77,
+   54,
+   "405de03cd421ca87"
+  ],
+  "SEAL_CSM_Trunnion": [
+   448,
+   414,
+   "d24dc619ff68f513"
+  ],
+  "SEAL_CSM_Trunnion retainers": [
+   4044,
+   3534,
+   "7fb95300c97183fe"
+  ],
+  "SEAL_CSM_Tunnel seal": [
+   672,
+   672,
+   "d69f0baf780ce789"
+  ],
+  "SEAL_CSM_Tunnel seal.001": [
+   22040,
+   21970,
+   "2ed5f6ba151e5951"
+  ],
+  "SEAL_CSM_Tunnel seal.002": [
+   3168,
+   3168,
+   "49624cf804fd7326"
+  ],
+  "SEAL_CSM_Tunnel seal.003": [
+   2016,
+   2016,
+   "df8a539e865a895b"
+  ],
+  "SEAL_CSM_Tunnel seal.004": [
+   1728,
+   1728,
+   "683068ab0c225bed"
+  ],
+  "SEAL_Capture rib": [
+   24,
+   14,
+   "cb2ed8477124e891"
+  ],
+  "SEAL_Capture rib.001": [
+   24,
+   14,
+   "cb2ed8477124e891"
+  ],
+  "SEAL_Capture well": [
+   128,
+   66,
+   "3983516bea829479"
+  ],
+  "SEAL_Docking tunnel": [
+   192,
+   98,
+   "7af3a7d69fc3d21b"
+  ],
+  "SEAL_Forward hatch": [
+   192,
+   98,
+   "92c38f6fa60767bd"
+  ],
+  "SEAL_LM_Bond terminals": [
+   1826,
+   1516,
+   "b3125a604ce5c4c9"
+  ],
+  "SEAL_LM_Capture seal": [
+   1008,
+   1008,
+   "e19d4418b71ed0db"
+  ],
+  "SEAL_LM_Counterbored flange bolt": [
+   144,
+   128,
+   "e9d319fe1f791eac"
+  ],
+  "SEAL_LM_Dock rim": [
+   24576,
+   24576,
+   "aa7ebaf8241a5ac6"
+  ],
+  "SEAL_LM_Draw marks": [
+   900,
+   648,
+   "b343d1b968cc327f"
+  ],
+  "SEAL_LM_Drogue": [
+   960,
+   960,
+   "aa5548e3d2809585"
+  ],
+  "SEAL_LM_Drogue edge": [
+   864,
+   864,
+   "591eb92b5fc835c7"
+  ],
+  "SEAL_LM_Drogue rib shoes": [
+   384,
+   300,
+   "a1c8209a91fbc076"
+  ],
+  "SEAL_LM_Fitted hex": [
+   1672,
+   1402,
+   "50cb0a557f3624b0"
+  ],
+  "SEAL_LM_Fitted hex.001": [
+   1672,
+   1402,
+   "4f9376f3ed2fe36b"
+  ],
+  "SEAL_LM_Fitted hex.002": [
+   1672,
+   1402,
+   "50cb0a557f3624b0"
+  ],
+  "SEAL_LM_Fitted hex.003": [
+   1672,
+   1402,
+   "4f9376f3ed2fe36b"
+  ],
+  "SEAL_LM_Flexible bond": [
+   854,
+   840,
+   "4b19a02a9bd68481"
+  ],
+  "SEAL_LM_Inboard seal": [
+   5760,
+   5760,
+   "da4004d7b380bce3"
+  ],
+  "SEAL_LM_Keyed retainer": [
+   234,
+   172,
+   "e808a44a52137b81"
+  ],
+  "SEAL_LM_Lug casting": [
+   2208,
+   2115,
+   "0673ac13bf854278"
+  ],
+  "SEAL_LM_Receiving shoulders": [
+   4332,
+   3888,
+   "a1248effd84c6af5"
+  ],
+  "SEAL_LM_Ring lip": [
+   8544,
+   8574,
+   "0d02febb3a9db843"
+  ],
+  "SEAL_LM_Seating index": [
+   70,
+   48,
+   "4ee387958f69595b"
+  ],
+  "SEAL_LM_Sleeve fixings": [
+   6504,
+   5224,
+   "cb3885fc51cc4c4c"
+  ],
+  "SEAL_LM_Tab lockwire": [
+   2304,
+   2250,
+   "c00837abc901933e"
+  ],
+  "SEAL_LM_Tab lockwire.001": [
+   2514,
+   2424,
+   "57503cbf8831e515"
+  ],
+  "SEAL_LM_Tab lockwire.002": [
+   2304,
+   2250,
+   "a3f394f7b8ab672e"
+  ],
+  "SEAL_LM_Tab lockwire.003": [
+   2304,
+   2250,
+   "32f1ad811abd5024"
+  ],
+  "SEAL_LM_Tunnel seal": [
+   4032,
+   4032,
+   "1977f761088f0d1f"
+  ],
+  "SEAL_LM_Tunnel seam": [
+   2304,
+   2304,
+   "2ec3bc6c9e62ed36"
+  ],
+  "SEAL_LM_Tunnel sleeve": [
+   13642,
+   11944,
+   "288390f53b1321bb"
+  ],
+  "SEAL_LM_Well rim": [
+   432,
+   432,
+   "29ccad1fbf56afaf"
+  ],
+  "SEAL_Recess": [
+   192,
+   98,
+   "50a21f6744f7d67c"
+  ],
+  "SERVICE_Access door": [
+   32,
+   23,
+   "40e38995434ca01e"
+  ],
+  "SERVICE_Access door.001": [
+   32,
+   23,
+   "0152da2246e3eeb7"
+  ],
+  "SERVICE_Access door.002": [
+   32,
+   23,
+   "3ee1ef2e072f95eb"
+  ],
+  "SERVICE_Access door.003": [
+   32,
+   23,
+   "2a82b483a082e248"
+  ],
+  "SERVICE_Access door.004": [
+   32,
+   23,
+   "34a7e36415afcf43"
+  ],
+  "SERVICE_Access door.005": [
+   32,
+   23,
+   "24d16c4ef3a597bf"
+  ],
+  "SERVICE_Access door.006": [
+   32,
+   23,
+   "e84a200aab144fa0"
+  ],
+  "SERVICE_Access door.007": [
+   32,
+   23,
+   "13be040e2002d2eb"
+  ],
+  "SERVICE_Aft splice": [
+   44,
+   32,
+   "63571bd3596e4342"
+  ],
+  "SERVICE_Aft splice.001": [
+   44,
+   32,
+   "1100ba8f49b2ac66"
+  ],
+  "SERVICE_Aft splice.002": [
+   44,
+   32,
+   "34fb2433a191e403"
+  ],
+  "SERVICE_Aft splice.003": [
+   44,
+   32,
+   "6fd6ff91bf493372"
+  ],
+  "SERVICE_Aft splice.004": [
+   44,
+   32,
+   "69f4557a364889c7"
+  ],
+  "SERVICE_Aft splice.005": [
+   44,
+   32,
+   "a5f67d4760dcdc88"
+  ],
+  "SERVICE_Aft splice.006": [
+   44,
+   32,
+   "4108805b96a8687e"
+  ],
+  "SERVICE_Aft splice.007": [
+   44,
+   32,
+   "2def82eb1320e976"
+  ],
+  "SERVICE_Axial seam": [
+   12,
+   8,
+   "edbb9e67ac436795"
+  ],
+  "SERVICE_Axial seam.001": [
+   12,
+   8,
+   "b6c44339f20b2caa"
+  ],
+  "SERVICE_Axial seam.002": [
+   12,
+   8,
+   "769da1d1c216f04f"
+  ],
+  "SERVICE_Axial seam.003": [
+   12,
+   8,
+   "c515fe3aa16772fa"
+  ],
+  "SERVICE_Axial seam.004": [
+   12,
+   8,
+   "762a27661e8b2fdc"
+  ],
+  "SERVICE_Axial seam.005": [
+   12,
+   8,
+   "4b94591167362d7e"
+  ],
+  "SERVICE_Axial seam.006": [
+   12,
+   8,
+   "105b2db7d8205aad"
+  ],
+  "SERVICE_Axial seam.007": [
+   12,
+   8,
+   "3d28c27b51e730ab"
+  ],
+  "SERVICE_Bore": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.001": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.002": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.003": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.004": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.005": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.006": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.007": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.008": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.009": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.010": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.011": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.012": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.013": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.014": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Bore.015": [
+   192,
+   160,
+   "aa93315c9641057e"
+  ],
+  "SERVICE_Cabin radiator": [
+   510,
+   506,
+   "aa701f6f603ce1a9"
+  ],
+  "SERVICE_Cabin radiator.001": [
+   510,
+   506,
+   "f76cd68c249eaa2f"
+  ],
+  "SERVICE_Cell shadow": [
+   92,
+   68,
+   "8a0a75496ca2ff16"
+  ],
+  "SERVICE_Cell shadow.001": [
+   92,
+   68,
+   "026200a00b421aba"
+  ],
+  "SERVICE_Cell shadow.002": [
+   92,
+   68,
+   "ac79bde0a4c52203"
+  ],
+  "SERVICE_Cell shadow.003": [
+   92,
+   68,
+   "7392c8f29d7852ac"
+  ],
+  "SERVICE_Cell shadow.004": [
+   92,
+   68,
+   "8ce71e01761a7682"
+  ],
+  "SERVICE_Cell shadow.005": [
+   92,
+   68,
+   "15e165b94ba2812e"
+  ],
+  "SERVICE_Cell shadow.006": [
+   92,
+   68,
+   "882699b66eddecb2"
+  ],
+  "SERVICE_Cell shadow.007": [
+   92,
+   68,
+   "9a4d63a0d24a13fb"
+  ],
+  "SERVICE_Cell shadow.008": [
+   92,
+   68,
+   "7f88826eb4b1e95f"
+  ],
+  "SERVICE_Cell shadow.009": [
+   92,
+   68,
+   "dac700d2881b5f75"
+  ],
+  "SERVICE_Cell shadow.010": [
+   92,
+   68,
+   "151585b17a28778f"
+  ],
+  "SERVICE_Cell shadow.011": [
+   92,
+   68,
+   "aa43b2b3157f679c"
+  ],
+  "SERVICE_Cell shadow.012": [
+   92,
+   68,
+   "2b187de7b4e55380"
+  ],
+  "SERVICE_Cell shadow.013": [
+   92,
+   68,
+   "7bd229640fb3545b"
+  ],
+  "SERVICE_Cell shadow.014": [
+   92,
+   68,
+   "be12b8a64097147a"
+  ],
+  "SERVICE_Cell shadow.015": [
+   92,
+   68,
+   "fe1a389a0dde301f"
+  ],
+  "SERVICE_Cell shadow.016": [
+   92,
+   68,
+   "2ee62c6e5a4baffc"
+  ],
+  "SERVICE_Cell shadow.017": [
+   92,
+   68,
+   "be7ef36e1570e95c"
+  ],
+  "SERVICE_Cell shadow.018": [
+   92,
+   68,
+   "230a2fcb8a787750"
+  ],
+  "SERVICE_Cell shadow.019": [
+   92,
+   68,
+   "b4e200d211ec66bb"
+  ],
+  "SERVICE_Cell shadow.020": [
+   92,
+   68,
+   "dd5bd87fb7497702"
+  ],
+  "SERVICE_Cell shadow.021": [
+   92,
+   68,
+   "d62982cd99844238"
+  ],
+  "SERVICE_Cell shadow.022": [
+   92,
+   68,
+   "ee0b76ff3254f0b8"
+  ],
+  "SERVICE_Cell shadow.023": [
+   92,
+   68,
+   "5b2c861e7d1ea3d7"
+  ],
+  "SERVICE_Cell shadow.024": [
+   92,
+   68,
+   "4a97a0038b7929ce"
+  ],
+  "SERVICE_Cell shadow.025": [
+   92,
+   68,
+   "9881b60d57b7231a"
+  ],
+  "SERVICE_Cell shadow.026": [
+   92,
+   68,
+   "08b6b73109798c1c"
+  ],
+  "SERVICE_Cell shadow.027": [
+   92,
+   68,
+   "f7dcc07d67c6c69b"
+  ],
+  "SERVICE_Cell shadow.028": [
+   92,
+   68,
+   "0f745517eef8eb18"
+  ],
+  "SERVICE_Cell shadow.029": [
+   92,
+   68,
+   "fb5e2ea64b3b8304"
+  ],
+  "SERVICE_Cell shadow.030": [
+   92,
+   68,
+   "11aea47bb6cbddc8"
+  ],
+  "SERVICE_Cell shadow.031": [
+   92,
+   68,
+   "6a06b069a316898e"
+  ],
+  "SERVICE_Cell shadow.032": [
+   92,
+   68,
+   "643ba00a9bb6ed78"
+  ],
+  "SERVICE_Cell shadow.033": [
+   92,
+   68,
+   "28c16c8aceed1e1f"
+  ],
+  "SERVICE_Cell shadow.034": [
+   92,
+   68,
+   "ac2bf021b7887757"
+  ],
+  "SERVICE_Cell shadow.035": [
+   92,
+   68,
+   "f6a03d7862f3035e"
+  ],
+  "SERVICE_Cell shadow.036": [
+   92,
+   68,
+   "ab3e5e8dfb21fa20"
+  ],
+  "SERVICE_Cell shadow.037": [
+   92,
+   68,
+   "df7a122a4d352e3d"
+  ],
+  "SERVICE_Cell shadow.038": [
+   92,
+   68,
+   "9d226fccbd2e0eaa"
+  ],
+  "SERVICE_Cell shadow.039": [
+   92,
+   68,
+   "14fa6623000898b6"
+  ],
+  "SERVICE_Chamber": [
+   64,
+   34,
+   "de901771736a4b13"
+  ],
+  "SERVICE_Circumferential splice": [
+   1728,
+   1440,
+   "bb08e91f26cf0b88"
+  ],
+  "SERVICE_Circumferential splice.001": [
+   1728,
+   1440,
+   "2286d2f3221fd223"
+  ],
+  "SERVICE_Circumferential splice.002": [
+   1728,
+   1440,
+   "d9226d7a82cb6c04"
+  ],
+  "SERVICE_Circumferential splice.003": [
+   1728,
+   1440,
+   "e3243feaa0e170e8"
+  ],
+  "SERVICE_Circumferential splice.004": [
+   1728,
+   1440,
+   "68157fcc0a337881"
+  ],
+  "SERVICE_Circumferential splice.005": [
+   1728,
+   1440,
+   "ae7340e733a9159d"
+  ],
+  "SERVICE_Circumferential splice.006": [
+   1728,
+   1440,
+   "ffcfd341af03a688"
+  ],
+  "SERVICE_Circumferential splice.007": [
+   1728,
+   1440,
+   "086ee6942074a4df"
+  ],
+  "SERVICE_Connector": [
+   8,
+   6,
+   "acb569afd2520164"
+  ],
+  "SERVICE_Door face": [
+   28,
+   20,
+   "732960c19f1ddc9b"
+  ],
+  "SERVICE_Door face.001": [
+   28,
+   20,
+   "175cdf2ca6a9c15a"
+  ],
+  "SERVICE_Door face.002": [
+   28,
+   20,
+   "9038a9e6452881fd"
+  ],
+  "SERVICE_Door face.003": [
+   28,
+   20,
+   "1a6e1785c8e29787"
+  ],
+  "SERVICE_Door face.004": [
+   28,
+   20,
+   "7de4b4bcccef143d"
+  ],
+  "SERVICE_Door face.005": [
+   28,
+   20,
+   "8dd479a82d2c4fec"
+  ],
+  "SERVICE_Door face.006": [
+   28,
+   20,
+   "4e8e3ca7047a6986"
+  ],
+  "SERVICE_Door face.007": [
+   28,
+   20,
+   "4774d706d8837005"
+  ],
+  "SERVICE_F.Apron under bridge": [
+   156,
+   108,
+   "9d4cc4199dd7ef92"
+  ],
+  "SERVICE_F.Bedding": [
+   48,
+   30,
+   "f4a89b20c89a1d71"
+  ],
+  "SERVICE_F.Blade base 1": [
+   276,
+   186,
+   "c24592706a7feb37"
+  ],
+  "SERVICE_F.Blade base 2": [
+   276,
+   186,
+   "c24592706a7feb37"
+  ],
+  "SERVICE_F.Channel ends and paired latches": [
+   3544,
+   2291,
+   "df305d1c1db66951"
+  ],
+  "SERVICE_F.Enclosure A": [
+   1744,
+   1202,
+   "ac9e7b9ed29345c5"
+  ],
+  "SERVICE_F.Enclosure B": [
+   1744,
+   1202,
+   "ac9e7b9ed29345c5"
+  ],
+  "SERVICE_F.Enclosure C": [
+   1744,
+   1202,
+   "ac9e7b9ed29345c5"
+  ],
+  "SERVICE_F.Enclosure D": [
+   1744,
+   1202,
+   "ac9e7b9ed29345c5"
+  ],
+  "SERVICE_F.Fairing dogs and clips": [
+   3824,
+   2272,
+   "46ee4c94dfef27c5"
+  ],
+  "SERVICE_F.Fairing joints": [
+   1612,
+   1048,
+   "f2070e042bc03bab"
+  ],
+  "SERVICE_F.Flange returns": [
+   3840,
+   3264,
+   "c58f0a6a06446628"
+  ],
+  "SERVICE_F.Foil puckers": [
+   525,
+   432,
+   "a4c6422c070e065f"
+  ],
+  "SERVICE_F.Forward cell edge screws": [
+   1792,
+   1056,
+   "a3238d43319588b7"
+  ],
+  "SERVICE_F.Insulating bands and clip pairs": [
+   3504,
+   2380,
+   "6144cf27d1f07ed8"
+  ],
+  "SERVICE_F.Jet fittings A1": [
+   1112,
+   912,
+   "850cb80b4bf7b65d"
+  ],
+  "SERVICE_F.Jet fittings A2": [
+   1016,
+   832,
+   "6cb4fe64c4431be1"
+  ],
+  "SERVICE_F.Jet fittings B1": [
+   1112,
+   912,
+   "850cb80b4bf7b65d"
+  ],
+  "SERVICE_F.Jet fittings D2": [
+   1016,
+   832,
+   "6cb4fe64c4431be1"
+  ],
+  "SERVICE_F.Quarter turn catches": [
+   2492,
+   1665,
+   "5ad6ffe47f73a5a8"
+  ],
+  "SERVICE_F.Radiator beds": [
+   1432,
+   1068,
+   "18395377b95a922e"
+  ],
+  "SERVICE_F.Radiator shoes and perimeter screws": [
+   3752,
+   2280,
+   "338165dbc85465e6"
+  ],
+  "SERVICE_F.Scarf and staggered run": [
+   1032,
+   638,
+   "1f615a6b2d15f5de"
+  ],
+  "SERVICE_F.Socket shoulders": [
+   7056,
+   5304,
+   "e40bf9dbc01d7807"
+  ],
+  "SERVICE_Face plate": [
+   96,
+   50,
+   "284e06ad081d65bb"
+  ],
+  "SERVICE_Fairing core": [
+   384,
+   194,
+   "e1bb0ffbce0d72a8"
+  ],
+  "SERVICE_Fairing sheet": [
+   92,
+   68,
+   "40aeddc677d6cc94"
+  ],
+  "SERVICE_Fairing sheet.001": [
+   92,
+   68,
+   "d0739d6cbfc7789c"
+  ],
+  "SERVICE_Fairing sheet.002": [
+   92,
+   68,
+   "c0589514719b62a1"
+  ],
+  "SERVICE_Fairing sheet.003": [
+   92,
+   68,
+   "5700dfecea703919"
+  ],
+  "SERVICE_Fairing sheet.004": [
+   92,
+   68,
+   "d13789793a518e49"
+  ],
+  "SERVICE_Fairing sheet.005": [
+   92,
+   68,
+   "39d95b9ddea484dc"
+  ],
+  "SERVICE_Fairing sheet.006": [
+   92,
+   68,
+   "31b4e439592cf913"
+  ],
+  "SERVICE_Fairing sheet.007": [
+   92,
+   68,
+   "6189de560e94c9aa"
+  ],
+  "SERVICE_Feed block": [
+   8,
+   6,
+   "e15254d8e4f3b566"
+  ],
+  "SERVICE_Flush cover": [
+   36,
+   26,
+   "84ab6f9c0ef54aa3"
+  ],
+  "SERVICE_Flush cover.001": [
+   36,
+   26,
+   "6667e1af0d7a47ff"
+  ],
+  "SERVICE_Flush cover.002": [
+   36,
+   26,
+   "d98767e95424fd73"
+  ],
+  "SERVICE_Flush cover.003": [
+   36,
+   26,
+   "bb2031dd1b72aaf7"
+  ],
+  "SERVICE_Flush cover.004": [
+   36,
+   26,
+   "91a4b86b2d125449"
+  ],
+  "SERVICE_Flush cover.005": [
+   36,
+   26,
+   "c3152cfdb706373b"
+  ],
+  "SERVICE_Flush cover.006": [
+   36,
+   26,
+   "9ce8645903501c59"
+  ],
+  "SERVICE_Flush cover.007": [
+   36,
+   26,
+   "753190fd80f10cb3"
+  ],
+  "SERVICE_Flush socket": [
+   96,
+   50,
+   "13bd8c568e643c4b"
+  ],
+  "SERVICE_Foil border": [
+   12,
+   8,
+   "a2fecc2d4a3289e2"
+  ],
+  "SERVICE_Foil border.001": [
+   12,
+   8,
+   "8d66456bd7e300cf"
+  ],
+  "SERVICE_Foil border.002": [
+   12,
+   8,
+   "8e922313b8f90bab"
+  ],
+  "SERVICE_Foil border.003": [
+   12,
+   8,
+   "646f15a110ebe831"
+  ],
+  "SERVICE_Foil border.004": [
+   12,
+   8,
+   "787cc2227e1a59b0"
+  ],
+  "SERVICE_Foil border.005": [
+   12,
+   8,
+   "5efefa3ee4d3061a"
+  ],
+  "SERVICE_Foil border.006": [
+   12,
+   8,
+   "f77e155e2d6172fa"
+  ],
+  "SERVICE_Foil border.007": [
+   12,
+   8,
+   "9221495bd0091208"
+  ],
+  "SERVICE_Foil border.008": [
+   12,
+   8,
+   "69a0f965105c7e8d"
+  ],
+  "SERVICE_Foil border.009": [
+   12,
+   8,
+   "dc8b9ee0b1077269"
+  ],
+  "SERVICE_Foil border.010": [
+   12,
+   8,
+   "1b315dffeb6a1323"
+  ],
+  "SERVICE_Foil border.011": [
+   12,
+   8,
+   "b9b727b1942d35da"
+  ],
+  "SERVICE_Foil border.012": [
+   12,
+   8,
+   "4bdae7f7c5814d1f"
+  ],
+  "SERVICE_Foil border.013": [
+   12,
+   8,
+   "12596aace08aee17"
+  ],
+  "SERVICE_Foil border.014": [
+   12,
+   8,
+   "23d325e34ab63dd6"
+  ],
+  "SERVICE_Foil border.015": [
+   12,
+   8,
+   "8d100a9cf9df29bf"
+  ],
+  "SERVICE_Forward cell": [
+   138,
+   112,
+   "1a1f4bf4f69f2593"
+  ],
+  "SERVICE_Forward cell.001": [
+   138,
+   112,
+   "bb61a9f1d4da6960"
+  ],
+  "SERVICE_Forward cell.002": [
+   138,
+   112,
+   "1ad326e88e34a5fb"
+  ],
+  "SERVICE_Forward cell.003": [
+   138,
+   112,
+   "00545f3a262c3230"
+  ],
+  "SERVICE_Forward cell.004": [
+   138,
+   112,
+   "5f5edaac3efe3ed4"
+  ],
+  "SERVICE_Forward cell.005": [
+   138,
+   112,
+   "d07ed72771b62e73"
+  ],
+  "SERVICE_Forward cell.006": [
+   138,
+   112,
+   "dc6fcc1b4d2c7006"
+  ],
+  "SERVICE_Forward cell.007": [
+   138,
+   112,
+   "db782b22ba345b88"
+  ],
+  "SERVICE_Forward cell.008": [
+   138,
+   112,
+   "f15873f33e25e23f"
+  ],
+  "SERVICE_Forward cell.009": [
+   138,
+   112,
+   "4483da747d6eeb3f"
+  ],
+  "SERVICE_Forward cell.010": [
+   138,
+   112,
+   "6b2bb83bfe031eb2"
+  ],
+  "SERVICE_Forward cell.011": [
+   138,
+   112,
+   "86fd7a6020e44b67"
+  ],
+  "SERVICE_Forward cell.012": [
+   138,
+   112,
+   "b23c847d5fce8053"
+  ],
+  "SERVICE_Forward cell.013": [
+   138,
+   112,
+   "4608b0b94241035d"
+  ],
+  "SERVICE_Forward cell.014": [
+   138,
+   112,
+   "956b7786802bca18"
+  ],
+  "SERVICE_Forward cell.015": [
+   138,
+   112,
+   "531f8a86d20db532"
+  ],
+  "SERVICE_Forward cell.016": [
+   138,
+   112,
+   "ed5d596009150a1c"
+  ],
+  "SERVICE_Forward cell.017": [
+   138,
+   112,
+   "b2ad3f6e037f06a1"
+  ],
+  "SERVICE_Forward cell.018": [
+   138,
+   112,
+   "b7f0f19c5a287d2d"
+  ],
+  "SERVICE_Forward cell.019": [
+   138,
+   112,
+   "bdd578e1b213e080"
+  ],
+  "SERVICE_Forward cell.020": [
+   138,
+   112,
+   "62aaf1bae968df47"
+  ],
+  "SERVICE_Forward cell.021": [
+   138,
+   112,
+   "fe1b24107caf051c"
+  ],
+  "SERVICE_Forward cell.022": [
+   138,
+   112,
+   "effe4f4a00ab3567"
+  ],
+  "SERVICE_Forward cell.023": [
+   138,
+   112,
+   "b36d1a294146075e"
+  ],
+  "SERVICE_Forward cell.024": [
+   138,
+   112,
+   "f2343a0d5727cabc"
+  ],
+  "SERVICE_Forward cell.025": [
+   138,
+   112,
+   "6d89fd655aa2655f"
+  ],
+  "SERVICE_Forward cell.026": [
+   138,
+   112,
+   "344e49ac39e74cfc"
+  ],
+  "SERVICE_Forward cell.027": [
+   138,
+   112,
+   "97562d78f958c797"
+  ],
+  "SERVICE_Forward cell.028": [
+   138,
+   112,
+   "3136a39cbfe07705"
+  ],
+  "SERVICE_Forward cell.029": [
+   138,
+   112,
+   "026d4c77d2db41f9"
+  ],
+  "SERVICE_Forward cell.030": [
+   138,
+   112,
+   "2d593997a2a81a56"
+  ],
+  "SERVICE_Forward cell.031": [
+   138,
+   112,
+   "98aed448ce1da815"
+  ],
+  "SERVICE_Forward cell.032": [
+   138,
+   112,
+   "c8df46f6db16348b"
+  ],
+  "SERVICE_Forward cell.033": [
+   138,
+   112,
+   "f25b6cf1b5bb885c"
+  ],
+  "SERVICE_Forward cell.034": [
+   138,
+   112,
+   "cc4be1dbcfcf9cab"
+  ],
+  "SERVICE_Forward cell.035": [
+   138,
+   112,
+   "96c40c25fb73daa7"
+  ],
+  "SERVICE_Forward cell.036": [
+   138,
+   112,
+   "08553ecb0395c731"
+  ],
+  "SERVICE_Forward cell.037": [
+   138,
+   112,
+   "70b1186aa2758ada"
+  ],
+  "SERVICE_Forward cell.038": [
+   138,
+   112,
+   "70f330941d0bf055"
+  ],
+  "SERVICE_Forward cell.039": [
+   138,
+   112,
+   "a5dc11b800092d6a"
+  ],
+  "SERVICE_Hardpoint": [
+   8,
+   6,
+   "21107e1632e70d14"
+  ],
+  "SERVICE_Heat tube": [
+   680,
+   590,
+   "00909f02524b0a8d"
+  ],
+  "SERVICE_Heat tube.001": [
+   680,
+   590,
+   "80b541157c9d41f3"
+  ],
+  "SERVICE_Heat tube.002": [
+   680,
+   590,
+   "faedbed3825e9128"
+  ],
+  "SERVICE_Heat tube.003": [
+   680,
+   590,
+   "486bec4fd49ff103"
+  ],
+  "SERVICE_Heat tube.004": [
+   680,
+   590,
+   "62e386c85635fe4e"
+  ],
+  "SERVICE_Heat tube.005": [
+   680,
+   590,
+   "783684a9ba7ed0d9"
+  ],
+  "SERVICE_Heat tube.006": [
+   680,
+   590,
+   "6f59642d147f0831"
+  ],
+  "SERVICE_Heat tube.007": [
+   680,
+   590,
+   "94cf6564e9bf8b1c"
+  ],
+  "SERVICE_Heat tube.008": [
+   680,
+   590,
+   "39f4cedf640b530c"
+  ],
+  "SERVICE_Heat tube.009": [
+   680,
+   590,
+   "0d4d8f57742e3df4"
+  ],
+  "SERVICE_Heat tube.010": [
+   680,
+   590,
+   "d2d0ee40298fd5b4"
+  ],
+  "SERVICE_Heat tube.011": [
+   680,
+   590,
+   "901b09ae6d5e757f"
+  ],
+  "SERVICE_Heat tube.012": [
+   680,
+   590,
+   "753c7139be4c41c4"
+  ],
+  "SERVICE_Heat tube.013": [
+   680,
+   590,
+   "2966d06b66e74be1"
+  ],
+  "SERVICE_Jet bell": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.001": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.002": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.003": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.004": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.005": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.006": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.007": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.008": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.009": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.010": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.011": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.012": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.013": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.014": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Jet bell.015": [
+   128,
+   96,
+   "71a1322f3e846faf"
+  ],
+  "SERVICE_Latch": [
+   12,
+   8,
+   "4358fcee4ddcf8cb"
+  ],
+  "SERVICE_Latch.001": [
+   12,
+   8,
+   "f39ec6cef30ee0a5"
+  ],
+  "SERVICE_Latch.002": [
+   12,
+   8,
+   "f75c30dc45dd1e13"
+  ],
+  "SERVICE_Latch.003": [
+   12,
+   8,
+   "0935ee11c98fc8fb"
+  ],
+  "SERVICE_Latch.004": [
+   12,
+   8,
+   "eeceed3de0b1ce17"
+  ],
+  "SERVICE_Latch.005": [
+   12,
+   8,
+   "dfe47407dfaa7c38"
+  ],
+  "SERVICE_Latch.006": [
+   12,
+   8,
+   "d064b6246fdbd42d"
+  ],
+  "SERVICE_Latch.007": [
+   12,
+   8,
+   "a2b37e8b345b9a8e"
+  ],
+  "SERVICE_Latch.008": [
+   12,
+   8,
+   "46c997ac8104becd"
+  ],
+  "SERVICE_Latch.009": [
+   12,
+   8,
+   "b971ad4e030ce7a9"
+  ],
+  "SERVICE_Latch.010": [
+   12,
+   8,
+   "8350836e2fe6618b"
+  ],
+  "SERVICE_Latch.011": [
+   12,
+   8,
+   "c75fb61fcc6b8b51"
+  ],
+  "SERVICE_Latch.012": [
+   12,
+   8,
+   "9bae368e8887d36d"
+  ],
+  "SERVICE_Latch.013": [
+   12,
+   8,
+   "c0a79e3e32995295"
+  ],
+  "SERVICE_Latch.014": [
+   12,
+   8,
+   "934fd7e3540c6fe8"
+  ],
+  "SERVICE_Latch.015": [
+   12,
+   8,
+   "fd6d4f9f59bb6f01"
+  ],
+  "SERVICE_Manifold": [
+   8,
+   6,
+   "5dc7210883540f3a"
+  ],
+  "SERVICE_National colors": [
+   980,
+   276,
+   "5eb1bf297f8ab00e"
+  ],
+  "SERVICE_Panel fasteners": [
+   6432,
+   3752,
+   "8b31b09508e3be14"
+  ],
+  "SERVICE_Panel joint": [
+   80,
+   59,
+   "9afebc9919fab3bf"
+  ],
+  "SERVICE_Panel joint.001": [
+   80,
+   59,
+   "6af372fbc327471f"
+  ],
+  "SERVICE_Panel joint.002": [
+   80,
+   59,
+   "ef581fb3de54b90f"
+  ],
+  "SERVICE_Panel joint.003": [
+   80,
+   59,
+   "8ed1498e917b41e3"
+  ],
+  "SERVICE_Panel joint.004": [
+   80,
+   59,
+   "21e1f62c4bdb608c"
+  ],
+  "SERVICE_Panel joint.005": [
+   80,
+   59,
+   "2a4983b96edc781e"
+  ],
+  "SERVICE_Panel joint.006": [
+   80,
+   59,
+   "43f1b159555610bf"
+  ],
+  "SERVICE_Panel joint.007": [
+   80,
+   59,
+   "07124752ce41f310"
+  ],
+  "SERVICE_Panel rivets": [
+   16272,
+   9492,
+   "83f89b9952b4662a"
+  ],
+  "SERVICE_Power radiator": [
+   92,
+   68,
+   "de112fd7c1e46d72"
+  ],
+  "SERVICE_Power radiator.001": [
+   92,
+   68,
+   "8b5ee79359c810b1"
+  ],
+  "SERVICE_Power radiator.002": [
+   92,
+   68,
+   "50da7f38817d1db2"
+  ],
+  "SERVICE_Power radiator.003": [
+   92,
+   68,
+   "87b636e872021e4f"
+  ],
+  "SERVICE_Power radiator.004": [
+   92,
+   68,
+   "3f4105a51c199c83"
+  ],
+  "SERVICE_Power radiator.005": [
+   92,
+   68,
+   "1d6157ea2a262096"
+  ],
+  "SERVICE_Power radiator.006": [
+   92,
+   68,
+   "dc7a6528b06d454c"
+  ],
+  "SERVICE_Power radiator.007": [
+   92,
+   68,
+   "c881aa20dc2aef97"
+  ],
+  "SERVICE_Pressure bay": [
+   384,
+   194,
+   "dbc2e62197e425cf"
+  ],
+  "SERVICE_Quilt": [
+   8,
+   6,
+   "c4d96967e8b90209"
+  ],
+  "SERVICE_Rear stiffener": [
+   12,
+   8,
+   "3f39a1eb7bba6425"
+  ],
+  "SERVICE_Rear stiffener.001": [
+   12,
+   8,
+   "9f17c3dcec8c3b3c"
+  ],
+  "SERVICE_Rear stiffener.002": [
+   12,
+   8,
+   "904145a16551851f"
+  ],
+  "SERVICE_Rear stiffener.003": [
+   12,
+   8,
+   "278eb43600e1861a"
+  ],
+  "SERVICE_Rear stiffener.004": [
+   12,
+   8,
+   "4b116c908c40712c"
+  ],
+  "SERVICE_Rear stiffener.005": [
+   12,
+   8,
+   "3f0f833d200d04f5"
+  ],
+  "SERVICE_Rear stiffener.006": [
+   12,
+   8,
+   "19c87ad5ed2c4866"
+  ],
+  "SERVICE_Rear stiffener.007": [
+   12,
+   8,
+   "fe27a601ae1f21c9"
+  ],
+  "SERVICE_Rear stiffener.008": [
+   12,
+   8,
+   "a3a60f7de08bde50"
+  ],
+  "SERVICE_Rear stiffener.009": [
+   12,
+   8,
+   "086fdf489ba5057d"
+  ],
+  "SERVICE_Rear stiffener.010": [
+   12,
+   8,
+   "d05666531ce18fdd"
+  ],
+  "SERVICE_Rear stiffener.011": [
+   12,
+   8,
+   "df2ae421e4b923b2"
+  ],
+  "SERVICE_Rear stiffener.012": [
+   12,
+   8,
+   "21a63d324fad229a"
+  ],
+  "SERVICE_Rear stiffener.013": [
+   12,
+   8,
+   "bb77e0fe5f874dc6"
+  ],
+  "SERVICE_Rear stiffener.014": [
+   12,
+   8,
+   "66d1235009b52bbe"
+  ],
+  "SERVICE_Rear stiffener.015": [
+   12,
+   8,
+   "b7b6034b77d2e40d"
+  ],
+  "SERVICE_Rear stiffener.016": [
+   12,
+   8,
+   "8687721704a209b2"
+  ],
+  "SERVICE_Rear stiffener.017": [
+   12,
+   8,
+   "3a08e5866a5a62e9"
+  ],
+  "SERVICE_Rear stiffener.018": [
+   12,
+   8,
+   "d066cb795a5122dd"
+  ],
+  "SERVICE_Rear stiffener.019": [
+   12,
+   8,
+   "496f5ef5c865cc8f"
+  ],
+  "SERVICE_Rear stiffener.020": [
+   12,
+   8,
+   "7258db1561cc4722"
+  ],
+  "SERVICE_Rear stiffener.021": [
+   12,
+   8,
+   "c3a426abf6b3fe89"
+  ],
+  "SERVICE_Rear stiffener.022": [
+   12,
+   8,
+   "93b34c5e8882dfd8"
+  ],
+  "SERVICE_Rear stiffener.023": [
+   12,
+   8,
+   "027036eb277e9906"
+  ],
+  "SERVICE_Rear stiffener.024": [
+   12,
+   8,
+   "453ca25d5ef518a6"
+  ],
+  "SERVICE_Rear stiffener.025": [
+   12,
+   8,
+   "1bddcb3b1c239951"
+  ],
+  "SERVICE_Rear stiffener.026": [
+   12,
+   8,
+   "1437cc8e0aa27dcb"
+  ],
+  "SERVICE_Rear stiffener.027": [
+   12,
+   8,
+   "87f0ac9a39b93798"
+  ],
+  "SERVICE_Retainer": [
+   12,
+   8,
+   "2d8b85e3e8f63585"
+  ],
+  "SERVICE_Rib ties": [
+   252,
+   147,
+   "0c74bfe55368e462"
+  ],
+  "SERVICE_Rib ties.001": [
+   252,
+   147,
+   "7295e98a17deab72"
+  ],
+  "SERVICE_Scimitar": [
+   90,
+   47,
+   "c6b3f4b5c6671808"
+  ],
+  "SERVICE_Scimitar.001": [
+   90,
+   47,
+   "c6b3f4b5c6671808"
+  ],
+  "SERVICE_Sector 1": [
+   752,
+   698,
+   "7e4dc16f83a60fa8"
+  ],
+  "SERVICE_Sector 1.001": [
+   752,
+   698,
+   "26e80417280b2cb2"
+  ],
+  "SERVICE_Sector 1.002": [
+   752,
+   698,
+   "e1326555d3d8fc69"
+  ],
+  "SERVICE_Sector 2": [
+   1032,
+   971,
+   "50bb653ca1204749"
+  ],
+  "SERVICE_Sector 2.001": [
+   1032,
+   971,
+   "acb5e24289bbd29c"
+  ],
+  "SERVICE_Sector 2.002": [
+   1032,
+   971,
+   "fb2d8da8f2c6ad3b"
+  ],
+  "SERVICE_Sector 3": [
+   912,
+   854,
+   "015c3652a2aace1c"
+  ],
+  "SERVICE_Sector 3.001": [
+   912,
+   854,
+   "19e051918a7e8cd6"
+  ],
+  "SERVICE_Sector 3.002": [
+   912,
+   854,
+   "1a4bf9eee4220537"
+  ],
+  "SERVICE_Sector 4": [
+   752,
+   698,
+   "0eba5d8b84ca6355"
+  ],
+  "SERVICE_Sector 4.001": [
+   752,
+   698,
+   "c17c6d2647787d81"
+  ],
+  "SERVICE_Sector 4.002": [
+   752,
+   698,
+   "626a92aaad0e5e62"
+  ],
+  "SERVICE_Sector 5": [
+   1032,
+   971,
+   "ecb18144d4e1e63e"
+  ],
+  "SERVICE_Sector 5.001": [
+   1032,
+   971,
+   "a40f3baea7c61c21"
+  ],
+  "SERVICE_Sector 5.002": [
+   1032,
+   971,
+   "d8db983dbde6ce44"
+  ],
+  "SERVICE_Sector 6": [
+   912,
+   854,
+   "c195a2b067dd6cd0"
+  ],
+  "SERVICE_Sector 6.001": [
+   912,
+   854,
+   "51ffe51b8590671c"
+  ],
+  "SERVICE_Sector 6.002": [
+   912,
+   854,
+   "d72f57d8a6131811"
+  ],
+  "SERVICE_Service hatch": [
+   40,
+   29,
+   "f66efb84b3a2e838"
+  ],
+  "SERVICE_Service hatch.001": [
+   40,
+   29,
+   "ded23770ac52eb85"
+  ],
+  "SERVICE_Service hatch.002": [
+   40,
+   29,
+   "6cba53d1cc26cc5f"
+  ],
+  "SERVICE_Service hatch.003": [
+   40,
+   29,
+   "59d456bd23c15148"
+  ],
+  "SERVICE_Service hatch.004": [
+   40,
+   29,
+   "befe333ac6de5ed1"
+  ],
+  "SERVICE_Service hatch.005": [
+   40,
+   29,
+   "a0f8d2d538ba7cda"
+  ],
+  "SERVICE_Service hatch.006": [
+   40,
+   29,
+   "05d1195e96e3b1a8"
+  ],
+  "SERVICE_Service hatch.007": [
+   40,
+   29,
+   "68e6ea700c0822f9"
+  ],
+  "SERVICE_Splice": [
+   12,
+   8,
+   "668445b7ed997c92"
+  ],
+  "SERVICE_Splice.001": [
+   12,
+   8,
+   "a50a833c12217f3c"
+  ],
+  "SERVICE_Splice.002": [
+   12,
+   8,
+   "2985654889756da6"
+  ],
+  "SERVICE_Splice.003": [
+   12,
+   8,
+   "6056f7249b21ac11"
+  ],
+  "SERVICE_Splice.004": [
+   12,
+   8,
+   "6d6a99a7da565752"
+  ],
+  "SERVICE_Splice.005": [
+   12,
+   8,
+   "e08f983002a072dd"
+  ],
+  "SERVICE_Throat": [
+   64,
+   34,
+   "f4e7499f533de6d9"
+  ],
+  "SERVICE_Tube edge": [
+   510,
+   422,
+   "aa44e2b6c420d3d8"
+  ],
+  "SERVICE_Tube edge.001": [
+   510,
+   422,
+   "19ec3192039861c7"
+  ],
+  "SERVICE_Tube edge.002": [
+   510,
+   422,
+   "48290dbac7f26f97"
+  ],
+  "SERVICE_Tube edge.003": [
+   510,
+   422,
+   "80b13c93c0c86d57"
+  ],
+  "SERVICE_Tube edge.004": [
+   510,
+   422,
+   "2a917f776853ba99"
+  ],
+  "SERVICE_Tube edge.005": [
+   510,
+   422,
+   "f7e559969c1918b0"
+  ],
+  "SERVICE_Tube edge.006": [
+   510,
+   422,
+   "9ecc7a130a38d46f"
+  ],
+  "SERVICE_Tube edge.007": [
+   510,
+   422,
+   "595962b3b4c99bf4"
+  ],
+  "SERVICE_Tube edge.008": [
+   510,
+   422,
+   "4621cbb43043624b"
+  ],
+  "SERVICE_Tube edge.009": [
+   510,
+   422,
+   "570f876c3a38f39e"
+  ],
+  "SERVICE_Tube edge.010": [
+   510,
+   422,
+   "bf5653584210d5d0"
+  ],
+  "SERVICE_Tube edge.011": [
+   510,
+   422,
+   "d79cba499a4d246c"
+  ],
+  "SERVICE_Tube edge.012": [
+   510,
+   422,
+   "e64ab0cd68440d4e"
+  ],
+  "SERVICE_Tube edge.013": [
+   510,
+   422,
+   "1154fefea53fbbca"
+  ],
+  "SERVICE_Umbilical fairing": [
+   16,
+   10,
+   "2d552634ed42bf61"
+  ],
+  "SERVICE_White cover": [
+   8,
+   6,
+   "369fd451b8f4580c"
+  ],
+  "SERVICE_White field": [
+   96,
+   71,
+   "bb5b51c49984071d"
+  ],
+  "SERVICE_White field.001": [
+   96,
+   71,
+   "bb5b51c49984071d"
+  ],
+  "SHELL_Aft connection": [
+   64,
+   34,
+   "c9ea8fda21c1287f"
+  ],
+  "SHELL_Aft wiring": [
+   64,
+   34,
+   "3094e49d013f166c"
+  ],
+  "SHELL_Bay seam": [
+   24,
+   14,
+   "40fda14dc1865d84"
+  ],
+  "SHELL_Bay seam.001": [
+   24,
+   14,
+   "40fda14dc1865d84"
+  ],
+  "SHELL_Bay seam.002": [
+   24,
+   14,
+   "66863decfa38b212"
+  ],
+  "SHELL_Bolt": [
+   24,
+   14,
+   "491f5ab15ed12650"
+  ],
+  "SHELL_Bolt.001": [
+   24,
+   14,
+   "491f5ab15ed12650"
+  ],
+  "SHELL_Bolt.002": [
+   24,
+   14,
+   "491f5ab15ed12650"
+  ],
+  "SHELL_Bolt.003": [
+   24,
+   14,
+   "491f5ab15ed12650"
+  ],
+  "SHELL_Bolt.004": [
+   24,
+   14,
+   "491f5ab15ed12650"
+  ],
+  "SHELL_Bottom strip": [
+   24,
+   14,
+   "dfb147c9e9adc02b"
+  ],
+  "SHELL_Equipment bay": [
+   14,
+   9,
+   "94d1a10f33bb2a8f"
+  ],
+  "SHELL_F.Aft shutter": [
+   535,
+   412,
+   "69d1560a43e42f60"
+  ],
+  "SHELL_F.Aft shutter.001": [
+   535,
+   412,
+   "0944a115d2d8fbb4"
+  ],
+  "SHELL_F.Aft shutter.002": [
+   535,
+   412,
+   "201fbae88149e597"
+  ],
+  "SHELL_F.Aft shutter.003": [
+   535,
+   412,
+   "909bc2a7a772911e"
+  ],
+  "SHELL_F.Anodized sloping skin": [
+   7761,
+   7248,
+   "7eed7f212b7be1d2"
+  ],
+  "SHELL_F.Anodized sloping skin.001": [
+   7761,
+   7248,
+   "f01e4cbd62cb873a"
+  ],
+  "SHELL_F.Anodized sloping skin.002": [
+   680,
+   542,
+   "762385853c00e888"
+  ],
+  "SHELL_F.Anodized sloping skin.003": [
+   680,
+   542,
+   "6646a1d49bb18f4e"
+  ],
+  "SHELL_F.Anodized sloping skin.004": [
+   680,
+   542,
+   "f3aa1a4c66d114b3"
+  ],
+  "SHELL_F.Anodized sloping skin.005": [
+   680,
+   542,
+   "36ed9abcdde141c3"
+  ],
+  "SHELL_F.Anodized sloping skin.006": [
+   680,
+   542,
+   "7b1599d9004dda4c"
+  ],
+  "SHELL_F.Anodized sloping skin.007": [
+   680,
+   542,
+   "5a2d280347858205"
+  ],
+  "SHELL_F.Apron panels": [
+   4584,
+   3678,
+   "8d28282cf5617c4e"
+  ],
+  "SHELL_F.Apron panels.001": [
+   3252,
+   2514,
+   "2ffde52df71644b5"
+  ],
+  "SHELL_F.Apron returns": [
+   2379,
+   1653,
+   "06258e5c1c8c6287"
+  ],
+  "SHELL_F.Apron returns.001": [
+   1343,
+   1003,
+   "1ee809eece51814e"
+  ],
+  "SHELL_F.Backplate stand offs": [
+   76,
+   32,
+   "1f91ca6aab9ed751"
+  ],
+  "SHELL_F.Bay cheek stiffeners": [
+   2096,
+   1640,
+   "0540cb4ba1f230b2"
+  ],
+  "SHELL_F.Bay cheek stiffeners.001": [
+   1836,
+   1460,
+   "434431a226621c19"
+  ],
+  "SHELL_F.Corner fastenings": [
+   3744,
+   2814,
+   "92c4995573c302c1"
+  ],
+  "SHELL_F.Developed octagons": [
+   11980,
+   9902,
+   "c341d664c56ddad7"
+  ],
+  "SHELL_F.Developed octagons.001": [
+   6574,
+   5440,
+   "a8beffe195df1208"
+  ],
+  "SHELL_F.Equipment sill and bearer": [
+   640,
+   458,
+   "3db6dcb276c7b54a"
+  ],
+  "SHELL_F.Foil laps": [
+   6976,
+   4504,
+   "65b45e1281e8a250"
+  ],
+  "SHELL_F.Folded blade": [
+   40,
+   28,
+   "5f1160e79bedd96c"
+  ],
+  "SHELL_F.Folded blade.001": [
+   40,
+   28,
+   "1e2c20f4dec44336"
+  ],
+  "SHELL_F.Folded blade.002": [
+   40,
+   28,
+   "533f9248b9021b58"
+  ],
+  "SHELL_F.Folded blade.003": [
+   40,
+   28,
+   "22042e1a578c0965"
+  ],
+  "SHELL_F.Folded blade.004": [
+   40,
+   28,
+   "a7fb94ac2461478b"
+  ],
+  "SHELL_F.Folded blade.005": [
+   40,
+   28,
+   "2f71ff3af91da003"
+  ],
+  "SHELL_F.Folded blade.006": [
+   40,
+   28,
+   "fef403df51397c20"
+  ],
+  "SHELL_F.Folded blade.007": [
+   40,
+   28,
+   "51d489b4e25b33d6"
+  ],
+  "SHELL_F.Folded blade.008": [
+   40,
+   28,
+   "6c17856d9ddab765"
+  ],
+  "SHELL_F.Folded blade.009": [
+   40,
+   28,
+   "9ec39f3d52fa5c27"
+  ],
+  "SHELL_F.Folded blade.010": [
+   40,
+   28,
+   "8a0d0357ae0fb4d7"
+  ],
+  "SHELL_F.Folded blade.011": [
+   40,
+   28,
+   "192a98e39bf056d8"
+  ],
+  "SHELL_F.Folded blade.012": [
+   40,
+   28,
+   "553955e6f95b8f49"
+  ],
+  "SHELL_F.Folded blade.013": [
+   40,
+   28,
+   "56de26a41a12fb0b"
+  ],
+  "SHELL_F.Folded blade.014": [
+   40,
+   28,
+   "794b9b00e4c0101d"
+  ],
+  "SHELL_F.Folded blade.015": [
+   40,
+   28,
+   "1fcccea8646f1f92"
+  ],
+  "SHELL_F.Folded blade.016": [
+   40,
+   28,
+   "c33d76ed2eacb664"
+  ],
+  "SHELL_F.Folded blade.017": [
+   40,
+   28,
+   "292e1a9a0d96e209"
+  ],
+  "SHELL_F.Folded blade.018": [
+   40,
+   28,
+   "a0ffaaf08dc47c96"
+  ],
+  "SHELL_F.Folded blade.019": [
+   40,
+   28,
+   "61560f7d8098c96f"
+  ],
+  "SHELL_F.Folded blade.020": [
+   40,
+   28,
+   "9c41b9f1347ff7b1"
+  ],
+  "SHELL_F.Folded blade.021": [
+   40,
+   28,
+   "ce0377cace25a957"
+  ],
+  "SHELL_F.Folded blade.022": [
+   40,
+   28,
+   "99a39007109d98d3"
+  ],
+  "SHELL_F.Folded blade.023": [
+   40,
+   28,
+   "1d7d93e83ddb04df"
+  ],
+  "SHELL_F.Folded blade.024": [
+   40,
+   28,
+   "437ec3a0418990a7"
+  ],
+  "SHELL_F.Folded blade.025": [
+   40,
+   28,
+   "ae0f1342bcabd9e6"
+  ],
+  "SHELL_F.Folded blade.026": [
+   40,
+   28,
+   "38961e8814bd93ac"
+  ],
+  "SHELL_F.Folded flange heads": [
+   96,
+   72,
+   "3c2b2ce939d1f540"
+  ],
+  "SHELL_F.Folded flange heads.001": [
+   96,
+   72,
+   "eb3ce602ed4bc239"
+  ],
+  "SHELL_F.Folded flange heads.002": [
+   96,
+   72,
+   "6104835e2d1384f7"
+  ],
+  "SHELL_F.Folded flange heads.003": [
+   96,
+   72,
+   "b08504270264579d"
+  ],
+  "SHELL_F.Folded flange heads.004": [
+   96,
+   72,
+   "dd14a1a8cb70cbd0"
+  ],
+  "SHELL_F.Folded flange heads.005": [
+   96,
+   72,
+   "641d44615c13ea81"
+  ],
+  "SHELL_F.Harness necks": [
+   736,
+   544,
+   "fda6e3a7bf858ce0"
+  ],
+  "SHELL_F.Hood lap": [
+   1681,
+   1334,
+   "5c0eb4b4b8d93c33"
+  ],
+  "SHELL_F.Hood lap.001": [
+   1272,
+   1003,
+   "4faf46fd7d3b2428"
+  ],
+  "SHELL_F.Interstage gather": [
+   1692,
+   1408,
+   "8e48c2ee76a037e5"
+  ],
+  "SHELL_F.Interstage retaining tape": [
+   480,
+   392,
+   "876ea2df6d7a9ffa"
+  ],
+  "SHELL_F.Lower edge snaps": [
+   72,
+   54,
+   "ea3192cb0f0698e7"
+  ],
+  "SHELL_F.Lower edge snaps.001": [
+   72,
+   54,
+   "0d38a5c99ae93627"
+  ],
+  "SHELL_F.Lower edge snaps.002": [
+   72,
+   54,
+   "0b3f392a0661e403"
+  ],
+  "SHELL_F.Lower edge snaps.003": [
+   72,
+   54,
+   "610b46c9637629e0"
+  ],
+  "SHELL_F.Lower insulation lap": [
+   2917,
+   2292,
+   "4b4e3b87ae37a915"
+  ],
+  "SHELL_F.Midships shields": [
+   5749,
+   4273,
+   "7f92b151cf6408c8"
+  ],
+  "SHELL_F.Midships shields.001": [
+   3907,
+   2857,
+   "ef57a7b98d7cc339"
+  ],
+  "SHELL_F.Nickel end strips": [
+   1180,
+   949,
+   "02ca8d0a6329ccc7"
+  ],
+  "SHELL_F.Nickel end strips.001": [
+   1180,
+   949,
+   "f4886e6af31433e1"
+  ],
+  "SHELL_F.Panel pins": [
+   2280,
+   1685,
+   "c63358be18d50181"
+  ],
+  "SHELL_F.Panel pins.001": [
+   2328,
+   1723,
+   "9845a56ba2d27694"
+  ],
+  "SHELL_F.Panel pins.002": [
+   280,
+   220,
+   "d32a2046b1d6cbc3"
+  ],
+  "SHELL_F.Panel pins.003": [
+   280,
+   220,
+   "5b9470c8bdcdde71"
+  ],
+  "SHELL_F.Panel pins.004": [
+   280,
+   220,
+   "6436a81ecb913666"
+  ],
+  "SHELL_F.Panel pins.005": [
+   280,
+   220,
+   "97ed16ff789c983c"
+  ],
+  "SHELL_F.Panel pins.006": [
+   280,
+   220,
+   "00f03158f9da1558"
+  ],
+  "SHELL_F.Panel pins.007": [
+   280,
+   220,
+   "767b8508692d715d"
+  ],
+  "SHELL_F.Pressure core with rebate": [
+   28,
+   22,
+   "b0b7052aaf17cb82"
+  ],
+  "SHELL_F.Retaining snaps": [
+   230,
+   160,
+   "e14079c1d006b560"
+  ],
+  "SHELL_F.Retaining snaps.001": [
+   230,
+   160,
+   "fc7ca17b1db27399"
+  ],
+  "SHELL_F.Retaining snaps.002": [
+   230,
+   160,
+   "a28cad85195b729c"
+  ],
+  "SHELL_F.Retaining snaps.003": [
+   230,
+   160,
+   "88d9bf86ba3c9e15"
+  ],
+  "SHELL_F.Shield eyelets": [
+   120,
+   90,
+   "db18959e9d60811d"
+  ],
+  "SHELL_F.Shield eyelets.001": [
+   120,
+   90,
+   "85bce0d94fe9fa90"
+  ],
+  "SHELL_F.Shield eyelets.002": [
+   120,
+   90,
+   "53d8eb8ffe410313"
+  ],
+  "SHELL_F.Shield eyelets.003": [
+   120,
+   90,
+   "aa3ba7542bd48563"
+  ],
+  "SHELL_F.Shield eyelets.004": [
+   120,
+   90,
+   "46faa4121bee4622"
+  ],
+  "SHELL_F.Shield eyelets.005": [
+   120,
+   90,
+   "262201550045cbec"
+  ],
+  "SHELL_F.Shield eyelets.006": [
+   120,
+   90,
+   "013fdd72b9dae73b"
+  ],
+  "SHELL_F.Shield eyelets.007": [
+   120,
+   90,
+   "0be9f570d6a3a793"
+  ],
+  "SHELL_F.Shield eyelets.008": [
+   120,
+   90,
+   "a229ffb3cca4ee1e"
+  ],
+  "SHELL_F.Shield eyelets.009": [
+   120,
+   90,
+   "2f510d231ea7cf54"
+  ],
+  "SHELL_F.Shield eyelets.010": [
+   120,
+   90,
+   "250f88107aca7daa"
+  ],
+  "SHELL_F.Shield eyelets.011": [
+   120,
+   90,
+   "7cd8d64dce12342f"
+  ],
+  "SHELL_F.Shield eyelets.012": [
+   120,
+   90,
+   "accb713fd519f14e"
+  ],
+  "SHELL_F.Shield eyelets.013": [
+   120,
+   90,
+   "ae1655b200f97f50"
+  ],
+  "SHELL_F.Shield eyelets.014": [
+   120,
+   90,
+   "608083844dfab197"
+  ],
+  "SHELL_F.Shield eyelets.015": [
+   120,
+   90,
+   "5511038261865e26"
+  ],
+  "SHELL_F.Shoulder Z strip": [
+   970,
+   768,
+   "6ae73b1a68c536cd"
+  ],
+  "SHELL_F.Shoulder Z strip.001": [
+   1455,
+   1152,
+   "d0c9f13c8a847e4b"
+  ],
+  "SHELL_F.Shoulder Z strip.002": [
+   250,
+   192,
+   "c36a0ef658b9d48e"
+  ],
+  "SHELL_F.Shoulder Z strip.003": [
+   250,
+   192,
+   "749502a0a2a9492d"
+  ],
+  "SHELL_F.Shoulder Z strip.004": [
+   250,
+   192,
+   "d331bf62497ca622"
+  ],
+  "SHELL_F.Shoulder Z strip.005": [
+   250,
+   192,
+   "7739954093b6bbd5"
+  ],
+  "SHELL_F.Shoulder Z strip.006": [
+   250,
+   192,
+   "72a74780bab6d2df"
+  ],
+  "SHELL_F.Shoulder Z strip.007": [
+   250,
+   192,
+   "3dd06170c8b7cf7c"
+  ],
+  "SHELL_F.Shoulder rail returns": [
+   1170,
+   1024,
+   "0eddd9c16ac0d2c4"
+  ],
+  "SHELL_F.Strapped tie clevis": [
+   364,
+   276,
+   "3b6a2d12f7c369fd"
+  ],
+  "SHELL_F.Strapped tie clevis.001": [
+   364,
+   276,
+   "f61adf5e529bd7bd"
+  ],
+  "SHELL_F.Tan oval": [
+   356,
+   243,
+   "2be54aef90c16ee1"
+  ],
+  "SHELL_F.Tank clipped corner bindings": [
+   561,
+   367,
+   "921b63ef7b083989"
+  ],
+  "SHELL_F.Tank clipped corner bindings.001": [
+   441,
+   279,
+   "b294e44fa4df9f83"
+  ],
+  "SHELL_F.Tank rolled edges": [
+   4720,
+   3537,
+   "2c48956788f657ff"
+  ],
+  "SHELL_F.Tank rolled edges.001": [
+   2681,
+   2068,
+   "314cffee0c040ad5"
+  ],
+  "SHELL_F.Tank stay bearings": [
+   212,
+   166,
+   "e5db7164c1fad141"
+  ],
+  "SHELL_F.Tank stay bearings.001": [
+   212,
+   166,
+   "1e558240aeafeccf"
+  ],
+  "SHELL_F.Tank thermal hood": [
+   3003,
+   2128,
+   "1fb179f16ba813df"
+  ],
+  "SHELL_F.Tank thermal hood.001": [
+   5381,
+   3853,
+   "8b6ebce2f4032f4f"
+  ],
+  "SHELL_F.Turned eaves": [
+   2528,
+   2142,
+   "3ad48fc09e14c413"
+  ],
+  "SHELL_F.Upper equipment housing": [
+   1820,
+   1294,
+   "56cf9dc8a5f665ee"
+  ],
+  "SHELL_Lap strip": [
+   24,
+   14,
+   "534c16b3bc64a502"
+  ],
+  "SHELL_Shield tie": [
+   24,
+   14,
+   "39a7274e42924ceb"
+  ],
+  "STERN_Aft shield": [
+   256,
+   130,
+   "a99caf82a28c2199"
+  ],
+  "STERN_Boom": [
+   8,
+   6,
+   "4a7d5d8208c73528"
+  ],
+  "STERN_Boom band": [
+   8,
+   6,
+   "e71ba0abbf907795"
+  ],
+  "STERN_Dish yoke": [
+   24,
+   14,
+   "bbfc8c8c008dd965"
+  ],
+  "STERN_F.Azimuth bearing": [
+   320,
+   320,
+   "20c4cac99eb20c32"
+  ],
+  "STERN_F.Boom cable": [
+   2100,
+   2090,
+   "e99421315e3280a8"
+  ],
+  "STERN_F.Boom cable.001": [
+   2028,
+   2018,
+   "e0ac326f06771a71"
+  ],
+  "STERN_F.Bracket channels": [
+   224,
+   160,
+   "c1e362f780076a97"
+  ],
+  "STERN_F.Burnished upper lip": [
+   522,
+   515,
+   "02a77f6aaad53566"
+  ],
+  "STERN_F.Cable fittings and glass splice": [
+   604,
+   446,
+   "fd8f68198dfaddc2"
+  ],
+  "STERN_F.Central feed shell": [
+   16,
+   10,
+   "2b248aaea03062b0"
+  ],
+  "STERN_F.Channel and rib webs": [
+   2186,
+   1865,
+   "b4001b8a5eb1d918"
+  ],
+  "STERN_F.Channel and rib webs.001": [
+   2066,
+   1770,
+   "e90a366f9fc49665"
+  ],
+  "STERN_F.Channel and rib webs.002": [
+   2186,
+   1865,
+   "91c4120ea9be0fe7"
+  ],
+  "STERN_F.Channel and rib webs.003": [
+   2102,
+   1799,
+   "ae94ff34cc9479b8"
+  ],
+  "STERN_F.Clinch and expansion joint": [
+   4272,
+   4172,
+   "921e77614a8c2cc7"
+  ],
+  "STERN_F.Coax under yokes": [
+   928,
+   856,
+   "afbc823c000ad317"
+  ],
+  "STERN_F.Corner folds and bases": [
+   224,
+   144,
+   "e35f5fdc30b5a94e"
+  ],
+  "STERN_F.Deployed stop": [
+   8,
+   6,
+   "b9d520aadf63e994"
+  ],
+  "STERN_F.Diverging bore and mouth return": [
+   3024,
+   2880,
+   "0cfce163812ad5bc"
+  ],
+  "STERN_F.Dome blanket": [
+   1617,
+   1536,
+   "1712f7828149602f"
+  ],
+  "STERN_F.Dome blanket.001": [
+   1617,
+   1536,
+   "26a63b8d9dd578c7"
+  ],
+  "STERN_F.Dome blanket.002": [
+   1617,
+   1536,
+   "6aa228a8e2dacf81"
+  ],
+  "STERN_F.Dome blanket.003": [
+   1617,
+   1536,
+   "df49c6544320f73e"
+  ],
+  "STERN_F.Dome blanket.004": [
+   1617,
+   1536,
+   "b6595105cd422239"
+  ],
+  "STERN_F.Dome blanket.005": [
+   1617,
+   1536,
+   "15b31241aa33fafe"
+  ],
+  "STERN_F.Elevation trunnions": [
+   44,
+   28,
+   "a9430d46ccc74d39"
+  ],
+  "STERN_F.Feed cover bands": [
+   380,
+   238,
+   "191308e7136d37b5"
+  ],
+  "STERN_F.Feed flange and studs": [
+   160,
+   104,
+   "a7b66431dca0c381"
+  ],
+  "STERN_F.Gathered socket insulation": [
+   666,
+   612,
+   "32b0ee11fda262be"
+  ],
+  "STERN_F.Gathered socket insulation.001": [
+   1225,
+   1152,
+   "908cf6a7486c80e0"
+  ],
+  "STERN_F.Gathered socket insulation.002": [
+   1225,
+   1152,
+   "d67cdadc88627b2d"
+  ],
+  "STERN_F.Gathered socket insulation.003": [
+   666,
+   612,
+   "08a129a85f3b6eba"
+  ],
+  "STERN_F.Gathered socket insulation.004": [
+   666,
+   612,
+   "60f9869d5c88de7d"
+  ],
+  "STERN_F.Gathered socket insulation.005": [
+   666,
+   612,
+   "c9990eb2e8c328d4"
+  ],
+  "STERN_F.Gimbal bellows and clamp": [
+   2976,
+   2976,
+   "2afdda178c94456c"
+  ],
+  "STERN_F.Gimbal shaft and couplings": [
+   880,
+   778,
+   "9dba735ecf797cde"
+  ],
+  "STERN_F.Hinge bosses and pins": [
+   960,
+   924,
+   "9faf61b8261dff7b"
+  ],
+  "STERN_F.Hinge clevis": [
+   28,
+   18,
+   "15870bc8f52151ec"
+  ],
+  "STERN_F.Horn and waveguide couplings": [
+   1332,
+   1274,
+   "1eeff98872b93ba2"
+  ],
+  "STERN_F.Horn and waveguide couplings.001": [
+   1332,
+   1274,
+   "b10f4e1402db0639"
+  ],
+  "STERN_F.Horn and waveguide couplings.002": [
+   1332,
+   1274,
+   "4f9709dcb7f01701"
+  ],
+  "STERN_F.Horn and waveguide couplings.003": [
+   1332,
+   1274,
+   "6702945f5bd045ec"
+  ],
+  "STERN_F.Raised weld arc": [
+   390,
+   320,
+   "074046fda9ee36cc"
+  ],
+  "STERN_F.Raised weld arc.001": [
+   390,
+   320,
+   "92235e24f3a58279"
+  ],
+  "STERN_F.Retaining land": [
+   48,
+   40,
+   "cd8feffa21a22f14"
+  ],
+  "STERN_F.Rolled longitudinal welds": [
+   3340,
+   2560,
+   "97c0c503f5d60602"
+  ],
+  "STERN_F.Rolled outer sheet": [
+   3264,
+   3072,
+   "b16a59afd3f83f5b"
+  ],
+  "STERN_F.Rolled outer sheet.001": [
+   4416,
+   4224,
+   "1d12a1c0e2f71d05"
+  ],
+  "STERN_F.Shield edge land": [
+   1584,
+   1344,
+   "7cb29b2d52f3427f"
+  ],
+  "STERN_F.Sleeve clip": [
+   8,
+   6,
+   "da593ee4cc6a6ede"
+  ],
+  "STERN_F.Socket yoke": [
+   1156,
+   1070,
+   "1b277b53e9166a85"
+  ],
+  "STERN_F.Spring returns": [
+   160,
+   128,
+   "5d2e2e68a5019910"
+  ],
+  "STERN_F.Stop pad": [
+   8,
+   6,
+   "01814eb22944b3b6"
+  ],
+  "STERN_F.Tooling flats": [
+   96,
+   60,
+   "25751fea18591e86"
+  ],
+  "STERN_F.Woven reflector": [
+   1440,
+   1344,
+   "0822b4e0e05f7dbc"
+  ],
+  "STERN_F.Woven reflector.001": [
+   1440,
+   1344,
+   "be69e2c611043870"
+  ],
+  "STERN_F.Woven reflector.002": [
+   1440,
+   1344,
+   "3d64b33653f2e3c8"
+  ],
+  "STERN_F.Woven reflector.003": [
+   1440,
+   1344,
+   "88c281c7a474c612"
+  ],
+  "STERN_Feed face": [
+   8,
+   6,
+   "b3a41db930a4e82c"
+  ],
+  "STERN_Feed horn": [
+   64,
+   34,
+   "fffd55f7ec187bb6"
+  ],
+  "STERN_HGA hinge bed": [
+   8,
+   6,
+   "e3ddfa981b082196"
+  ],
+  "STERN_Hinge": [
+   64,
+   34,
+   "a47522e30f077904"
+  ],
+  "STERN_Horn cap": [
+   64,
+   34,
+   "b62c6d52c091dfbc"
+  ],
+  "STERN_Pin": [
+   16,
+   10,
+   "f8e3aad99af3db38"
+  ],
+  "STERN_Plug": [
+   64,
+   34,
+   "ebc414c9122f40d5"
+  ],
+  "STERN_Receiver": [
+   64,
+   34,
+   "bdabe5c1e353d21d"
+  ],
+  "STERN_SPS boot": [
+   192,
+   98,
+   "9a8678cc8d247f5a"
+  ],
+  "STERN_SPS throat": [
+   192,
+   98,
+   "c8abc7b0c74a268f"
+  ],
+  "STERN_Socket": [
+   64,
+   34,
+   "6a008140847467ae"
+  ],
+  "WRAP_Apron pins": [
+   192,
+   150,
+   "528daa01b4ae7ba2"
+  ],
+  "WRAP_Apron pins.001": [
+   192,
+   150,
+   "04dfcce2f5e7075a"
+  ],
+  "WRAP_Apron pins.002": [
+   192,
+   150,
+   "0aead938aac24d91"
+  ],
+  "WRAP_Apron pins.003": [
+   192,
+   150,
+   "b21aff7ad60ebd76"
+  ],
+  "WRAP_Apron pins.004": [
+   192,
+   150,
+   "ea189e52421cf6c3"
+  ],
+  "WRAP_Apron pins.005": [
+   192,
+   150,
+   "73db22914801b6d1"
+  ],
+  "WRAP_Apron pins.006": [
+   192,
+   150,
+   "8455b04a1a5319b4"
+  ],
+  "WRAP_Apron pins.007": [
+   192,
+   150,
+   "643c4a4590ad6654"
+  ],
+  "WRAP_Apron pins.008": [
+   192,
+   150,
+   "206749f11ba29233"
+  ],
+  "WRAP_Apron pins.009": [
+   192,
+   150,
+   "1d30d6e9640c88e6"
+  ],
+  "WRAP_Apron pins.010": [
+   192,
+   150,
+   "04b6ea3d2cd0612f"
+  ],
+  "WRAP_Apron pins.011": [
+   192,
+   150,
+   "25b4140366a269d9"
+  ],
+  "WRAP_Ascent bolt": [
+   64,
+   34,
+   "0345992b7eebc477"
+  ],
+  "WRAP_Bolt cap": [
+   598,
+   574,
+   "4cc064ebbac92fee"
+  ],
+  "WRAP_Bolt cap.001": [
+   598,
+   574,
+   "5c8ab80ade4f20d4"
+  ],
+  "WRAP_Bolt cap.002": [
+   598,
+   574,
+   "1d82df151570c4d4"
+  ],
+  "WRAP_Bolt cap.003": [
+   598,
+   574,
+   "95ff1e20e866a439"
+  ],
+  "WRAP_Border": [
+   272,
+   272,
+   "dc523a4d02f9f383"
+  ],
+  "WRAP_Closure pins": [
+   384,
+   300,
+   "62395a1ec9a8f2b8"
+  ],
+  "WRAP_Corner strip": [
+   54,
+   40,
+   "50f71b5552386f17"
+  ],
+  "WRAP_Corner strip.001": [
+   42,
+   30,
+   "24db680a3b84185e"
+  ],
+  "WRAP_Corner strip.002": [
+   36,
+   25,
+   "3ac7c76492753950"
+  ],
+  "WRAP_Decal": [
+   1380,
+   2068,
+   "60b076e29b3b9523"
+  ],
+  "WRAP_Deck.001": [
+   572,
+   525,
+   "1c18d81d1db922e1"
+  ],
+  "WRAP_Deck.003": [
+   572,
+   525,
+   "44d58300c470ae0f"
+  ],
+  "WRAP_Deck.005": [
+   572,
+   525,
+   "e71f96c21620cc9f"
+  ],
+  "WRAP_Deck.007": [
+   572,
+   525,
+   "9bc3df5c6928e82a"
+  ],
+  "WRAP_Deck.009": [
+   572,
+   525,
+   "6555414eea9558d3"
+  ],
+  "WRAP_Deck.011": [
+   572,
+   525,
+   "4d030d33dfeb35c1"
+  ],
+  "WRAP_Deck.013": [
+   572,
+   525,
+   "8aa9c4608ad39703"
+  ],
+  "WRAP_Deck.015": [
+   572,
+   525,
+   "51b54b7f2eaeac84"
+  ],
+  "WRAP_Descent core": [
+   16,
+   10,
+   "bc1e5080eea1db71"
+  ],
+  "WRAP_Equipment bay seal": [
+   1222,
+   2348,
+   "aa04c97304357fad"
+  ],
+  "WRAP_F.Aft catch strap": [
+   30,
+   20,
+   "7c0d478b6c63df43"
+  ],
+  "WRAP_F.Aft closure 00": [
+   80,
+   60,
+   "8c94a5e61d123fff"
+  ],
+  "WRAP_F.Aft closure 01": [
+   55,
+   40,
+   "44035e07bcd25fec"
+  ],
+  "WRAP_F.Aft closure 02": [
+   90,
+   68,
+   "d736f6f75de437d9"
+  ],
+  "WRAP_F.Aft closure 03": [
+   55,
+   40,
+   "fd10c468b4b3f447"
+  ],
+  "WRAP_F.Aft closure 04": [
+   75,
+   56,
+   "b88736891fa39f02"
+  ],
+  "WRAP_F.Aft closure 05": [
+   110,
+   84,
+   "551f8e08d4b63551"
+  ],
+  "WRAP_F.Aft closure 06": [
+   65,
+   48,
+   "92854145e9f00ba2"
+  ],
+  "WRAP_F.Aft closure 07": [
+   80,
+   60,
+   "457e4a85ab667376"
+  ],
+  "WRAP_F.Aft closure 08": [
+   65,
+   48,
+   "ac5a75ac1907fb6f"
+  ],
+  "WRAP_F.Aft closure 09": [
+   70,
+   52,
+   "42d3ae453366e165"
+  ],
+  "WRAP_F.Aft corner cap": [
+   50,
+   36,
+   "0836f929805bc893"
+  ],
+  "WRAP_F.Aft cover fold": [
+   238,
+   198,
+   "c44b25ed9bf422be"
+  ],
+  "WRAP_F.Amber overlap 0": [
+   790,
+   702,
+   "479dbd9ff629ee08"
+  ],
+  "WRAP_F.Amber overlap 1": [
+   210,
+   180,
+   "ec27340110a01a79"
+  ],
+  "WRAP_F.Apron inner flap": [
+   176,
+   147,
+   "d56b7e181922154e"
+  ],
+  "WRAP_F.Apron underlap 1": [
+   126,
+   100,
+   "8610efaa463f8733"
+  ],
+  "WRAP_F.Apron underlap 3": [
+   156,
+   125,
+   "7af7c196464c35c3"
+  ],
+  "WRAP_F.Apron underlap 5": [
+   84,
+   65,
+   "0b73c368541984ce"
+  ],
+  "WRAP_F.Apron underlap 7": [
+   126,
+   100,
+   "6050638b07b4bf33"
+  ],
+  "WRAP_F.Bay six seal 0": [
+   35,
+   24,
+   "9c1cfa69fbe2a9d9"
+  ],
+  "WRAP_F.Bay six seal 1": [
+   55,
+   40,
+   "ccdc14b8c9620800"
+  ],
+  "WRAP_F.Bay six seal 2": [
+   30,
+   20,
+   "f150be3264048b1c"
+  ],
+  "WRAP_F.Bay six seal 3": [
+   70,
+   52,
+   "13992d83c34b428a"
+  ],
+  "WRAP_F.Bay six seal 4": [
+   40,
+   28,
+   "87c563823962ea06"
+  ],
+  "WRAP_F.Bay six seal 5": [
+   30,
+   20,
+   "56717942a398901e"
+  ],
+  "WRAP_F.Bay six seal 6": [
+   45,
+   32,
+   "55bbe3333c3d1457"
+  ],
+  "WRAP_F.Bay six seal 7": [
+   75,
+   56,
+   "cadbdc69a318903b"
+  ],
+  "WRAP_F.Belt return 0": [
+   930,
+   828,
+   "15dbd3c59f7802bf"
+  ],
+  "WRAP_F.Belt return 1": [
+   930,
+   828,
+   "1badf42e966e2076"
+  ],
+  "WRAP_F.Belt return 2": [
+   930,
+   828,
+   "1f1c5a0a8da9801d"
+  ],
+  "WRAP_F.Belt return 3": [
+   930,
+   828,
+   "6abcfd08d6743686"
+  ],
+  "WRAP_F.Belt return 4": [
+   930,
+   828,
+   "9cb1171bebee617b"
+  ],
+  "WRAP_F.Belt return 5": [
+   930,
+   828,
+   "e320c78bf66839fe"
+  ],
+  "WRAP_F.Belt return 6": [
+   930,
+   828,
+   "965e9bbfe81f412e"
+  ],
+  "WRAP_F.Belt return 7": [
+   930,
+   828,
+   "a1ede1b0afd271cb"
+  ],
+  "WRAP_F.Blanket eyelets 1": [
+   288,
+   225,
+   "5337e942686e94af"
+  ],
+  "WRAP_F.Blanket eyelets 3": [
+   288,
+   225,
+   "0354b7f0d534a3eb"
+  ],
+  "WRAP_F.Blanket eyelets 5": [
+   224,
+   175,
+   "5eb3c975ceeb234c"
+  ],
+  "WRAP_F.Blanket eyelets 7": [
+   224,
+   175,
+   "a9da5de76b05994e"
+  ],
+  "WRAP_F.Deck tape 0": [
+   240,
+   195,
+   "c784b2925b4611c4"
+  ],
+  "WRAP_F.Deck tape 1": [
+   240,
+   195,
+   "b77ad827931b1c66"
+  ],
+  "WRAP_F.Deck tape 2": [
+   240,
+   195,
+   "6444d36e79c4e7c7"
+  ],
+  "WRAP_F.Deck tape 3": [
+   240,
+   195,
+   "e92ec858a163793b"
+  ],
+  "WRAP_F.Deck tape 4": [
+   240,
+   195,
+   "535977ddbd081565"
+  ],
+  "WRAP_F.Deck tape 5": [
+   240,
+   195,
+   "e976c804cc801dd8"
+  ],
+  "WRAP_F.Deck tape 6": [
+   240,
+   195,
+   "da2a1cceb34294d8"
+  ],
+  "WRAP_F.Deck tape 7": [
+   240,
+   195,
+   "54be75f8a72d8e1b"
+  ],
+  "WRAP_F.Fold keeper 1": [
+   36,
+   25,
+   "fa53f68ccc0fc747"
+  ],
+  "WRAP_F.Fold keeper 3": [
+   36,
+   25,
+   "abcf5d5d126aa1f9"
+  ],
+  "WRAP_F.Fold keeper 5": [
+   36,
+   25,
+   "9dbf52ebefb5b17a"
+  ],
+  "WRAP_F.Fold keeper 7": [
+   36,
+   25,
+   "8ab8bc59b26ac0a2"
+  ],
+  "WRAP_F.Hood fasteners": [
+   128,
+   100,
+   "40d1edb2aa7b85ff"
+  ],
+  "WRAP_F.Hood reinforcement": [
+   48,
+   35,
+   "939951f0aa78c61f"
+  ],
+  "WRAP_F.Interconnect blanket lip": [
+   576,
+   504,
+   "ab96fbc01ff523de"
+  ],
+  "WRAP_F.Lower amber tuck": [
+   558,
+   488,
+   "68ccd1ddd9b40342"
+  ],
+  "WRAP_F.MESA press studs": [
+   352,
+   275,
+   "96fd43e04f4c259b"
+  ],
+  "WRAP_F.MESA return": [
+   243,
+   208,
+   "01fecb2b1c9e0bc7"
+  ],
+  "WRAP_F.MESA short lap": [
+   144,
+   115,
+   "d30a4892dc530de4"
+  ],
+  "WRAP_F.MESA side lap": [
+   210,
+   170,
+   "e13c23fad2becd6a"
+  ],
+  "WRAP_F.MESA upper turn": [
+   408,
+   335,
+   "034e14c3a452b284"
+  ],
+  "WRAP_F.Marking snaps 1": [
+   128,
+   100,
+   "3da633dab4f52e90"
+  ],
+  "WRAP_F.Marking snaps 7": [
+   128,
+   100,
+   "943dbb823ef7e4bc"
+  ],
+  "WRAP_F.Marking tie 1.0": [
+   35,
+   24,
+   "c5df452d4f15f271"
+  ],
+  "WRAP_F.Marking tie 1.1": [
+   35,
+   24,
+   "8921a7954ae54a0e"
+  ],
+  "WRAP_F.Marking tie 1.2": [
+   35,
+   24,
+   "b1cb66a736956ff8"
+  ],
+  "WRAP_F.Marking tie 1.3": [
+   35,
+   24,
+   "b7b08ed86e5e402a"
+  ],
+  "WRAP_F.Marking tie 7.0": [
+   35,
+   24,
+   "30de10993cbb1493"
+  ],
+  "WRAP_F.Marking tie 7.1": [
+   35,
+   24,
+   "9e010153b0e97bdf"
+  ],
+  "WRAP_F.Marking tie 7.2": [
+   35,
+   24,
+   "a4f1888418f27546"
+  ],
+  "WRAP_F.Marking tie 7.3": [
+   35,
+   24,
+   "fb876f8563e20508"
+  ],
+  "WRAP_F.Pressed side return": [
+   352,
+   310,
+   "92ac9a27d2cb16d8"
+  ],
+  "WRAP_F.Return studs 1": [
+   256,
+   200,
+   "a0c7dedc72f7115a"
+  ],
+  "WRAP_F.Return studs 7": [
+   128,
+   100,
+   "52b0411518190bb1"
+  ],
+  "WRAP_F.Return tab 1.00": [
+   30,
+   20,
+   "a7abe7f7abff99d0"
+  ],
+  "WRAP_F.Return tab 1.01": [
+   35,
+   24,
+   "c8417f84328f29c8"
+  ],
+  "WRAP_F.Return tab 1.02": [
+   35,
+   24,
+   "4b01f5d63cf06df6"
+  ],
+  "WRAP_F.Return tab 1.03": [
+   95,
+   72,
+   "16872f420a10c6f8"
+  ],
+  "WRAP_F.Return tab 1.04": [
+   105,
+   80,
+   "8d2325922091d026"
+  ],
+  "WRAP_F.Return tab 1.05": [
+   30,
+   20,
+   "0e78209098319208"
+  ],
+  "WRAP_F.Return tab 1.06": [
+   35,
+   24,
+   "34b99a11caf508be"
+  ],
+  "WRAP_F.Return tab 1.07": [
+   30,
+   20,
+   "a118df9f40d32331"
+  ],
+  "WRAP_F.Return tab 1.08": [
+   60,
+   44,
+   "400e538eeaf3dd9c"
+  ],
+  "WRAP_F.Return tab 1.09": [
+   35,
+   24,
+   "691a52706bddb522"
+  ],
+  "WRAP_F.Return tab 1.10": [
+   50,
+   36,
+   "da4068551f665ab6"
+  ],
+  "WRAP_F.Return tab 1.11": [
+   55,
+   40,
+   "63fd4184fbadcc20"
+  ],
+  "WRAP_F.Return tab 7.00": [
+   35,
+   24,
+   "d550ad61b0ead9d4"
+  ],
+  "WRAP_F.Return tab 7.01": [
+   40,
+   28,
+   "11f422cef6f692de"
+  ],
+  "WRAP_F.Return tab 7.02": [
+   30,
+   20,
+   "af6a338cb7e9e514"
+  ],
+  "WRAP_F.Return tab 7.03": [
+   80,
+   60,
+   "cee15072ceb43943"
+  ],
+  "WRAP_F.Return tab 7.04": [
+   100,
+   76,
+   "31bbc3b59635c134"
+  ],
+  "WRAP_F.Return tab 7.05": [
+   30,
+   20,
+   "f3995c075b2a4aca"
+  ],
+  "WRAP_F.Return tab 7.06": [
+   30,
+   20,
+   "a0b21691657caadd"
+  ],
+  "WRAP_F.Return tab 7.07": [
+   30,
+   20,
+   "24b2a2360201f7b1"
+  ],
+  "WRAP_F.Return tab 7.08": [
+   30,
+   20,
+   "fc4583bffd37cf2d"
+  ],
+  "WRAP_F.Return tab 7.09": [
+   80,
+   60,
+   "8f7440ea16ddfa16"
+  ],
+  "WRAP_F.Stage tie foot": [
+   256,
+   224,
+   "9a0ac87d9d753b59"
+  ],
+  "WRAP_F.Stage tie foot.001": [
+   256,
+   224,
+   "9a0ac87d9d753b59"
+  ],
+  "WRAP_F.Stage tie foot.002": [
+   256,
+   224,
+   "9a0ac87d9d753b59"
+  ],
+  "WRAP_F.Stage tie foot.003": [
+   256,
+   224,
+   "9a0ac87d9d753b59"
+  ],
+  "WRAP_F.Stage tie shoulder": [
+   256,
+   224,
+   "2b685b1de07800e2"
+  ],
+  "WRAP_F.Stage tie shoulder.001": [
+   256,
+   224,
+   "2b685b1de07800e2"
+  ],
+  "WRAP_F.Stage tie shoulder.002": [
+   256,
+   224,
+   "2b685b1de07800e2"
+  ],
+  "WRAP_F.Stage tie shoulder.003": [
+   256,
+   224,
+   "2b685b1de07800e2"
+  ],
+  "WRAP_Flap": [
+   684,
+   1234,
+   "6eb3ba9f5ff7da44"
+  ],
+  "WRAP_Flap.001": [
+   1676,
+   3117,
+   "fe49aa4977bac4ba"
+  ],
+  "WRAP_Flap.002": [
+   655,
+   1184,
+   "99c1d5219f8c6df8"
+  ],
+  "WRAP_Flap.003": [
+   674,
+   1218,
+   "b051fc48de1aa815"
+  ],
+  "WRAP_Flap.004": [
+   1609,
+   2983,
+   "7dd377a3f22977e9"
+  ],
+  "WRAP_Flap.005": [
+   680,
+   1234,
+   "17b3aa2782250fd9"
+  ],
+  "WRAP_Flap.006": [
+   543,
+   976,
+   "f22fbb9ef53ad4ee"
+  ],
+  "WRAP_Flap.007": [
+   1525,
+   2827,
+   "c09d07d6f8420095"
+  ],
+  "WRAP_Flap.008": [
+   850,
+   1534,
+   "b73be93a08996e7a"
+  ],
+  "WRAP_Flap.009": [
+   767,
+   1392,
+   "c89dad80c43387e3"
+  ],
+  "WRAP_Flap.010": [
+   1510,
+   2813,
+   "3f7553cc51c32240"
+  ],
+  "WRAP_Flap.011": [
+   767,
+   1388,
+   "20a7ee870999ce87"
+  ],
+  "WRAP_Hood flap": [
+   391,
+   352,
+   "aa6403fba8905f0e"
+  ],
+  "WRAP_Hood top": [
+   391,
+   352,
+   "0f4735c6ac5b603d"
+  ],
+  "WRAP_Hood wall": [
+   391,
+   352,
+   "436d65f4e3fb57a4"
+  ],
+  "WRAP_Hood wall.001": [
+   391,
+   352,
+   "3bcf0849ef3f90ec"
+  ],
+  "WRAP_Hood wall.002": [
+   391,
+   352,
+   "f1633563208523c4"
+  ],
+  "WRAP_Hood wall.003": [
+   391,
+   352,
+   "0c8995cb6e723269"
+  ],
+  "WRAP_Hood wall.004": [
+   391,
+   352,
+   "74bb67d78c2ddc94"
+  ],
+  "WRAP_Hood wall.005": [
+   391,
+   352,
+   "7c508c0b17eba1e0"
+  ],
+  "WRAP_Insulation": [
+   559,
+   950,
+   "94daaf667435fadd"
+  ],
+  "WRAP_Insulation.001": [
+   6733,
+   13218,
+   "7e558770387675ca"
+  ],
+  "WRAP_Insulation.002": [
+   336,
+   548,
+   "a3b506f0957e1e74"
+  ],
+  "WRAP_Insulation.003": [
+   1390,
+   2506,
+   "262c459822dbfb16"
+  ],
+  "WRAP_Insulation.004": [
+   5977,
+   11690,
+   "7e7db7fd158b2a36"
+  ],
+  "WRAP_Insulation.005": [
+   326,
+   532,
+   "1f6a8c004a41c823"
+  ],
+  "WRAP_Insulation.006": [
+   775,
+   1364,
+   "3b66de6620349340"
+  ],
+  "WRAP_Insulation.007": [
+   9730,
+   19202,
+   "783073c4f620819f"
+  ],
+  "WRAP_Insulation.008": [
+   341,
+   556,
+   "5120961cf0d0efbd"
+  ],
+  "WRAP_Insulation.009": [
+   327,
+   546,
+   "6b1ba43a2197702a"
+  ],
+  "WRAP_Insulation.010": [
+   1833,
+   3522,
+   "b3c633e7305d4be4"
+  ],
+  "WRAP_Insulation.011": [
+   140,
+   202,
+   "191977044b895a69"
+  ],
+  "WRAP_Insulation.012": [
+   454,
+   766,
+   "70630c1a1fd91482"
+  ],
+  "WRAP_Insulation.013": [
+   3834,
+   7486,
+   "b9b13d8beaade223"
+  ],
+  "WRAP_Insulation.014": [
+   140,
+   202,
+   "0ed6dd34e0f74502"
+  ],
+  "WRAP_Insulation.015": [
+   322,
+   536,
+   "1e159047cd7d0835"
+  ],
+  "WRAP_Insulation.016": [
+   1753,
+   3360,
+   "72a88be6c6d055fe"
+  ],
+  "WRAP_Insulation.017": [
+   140,
+   202,
+   "9d08a1f80cfebbab"
+  ],
+  "WRAP_Insulation.018": [
+   609,
+   1038,
+   "af038983ca1c85ce"
+  ],
+  "WRAP_Insulation.019": [
+   7241,
+   14228,
+   "10472298d26fed3a"
+  ],
+  "WRAP_Insulation.020": [
+   331,
+   538,
+   "4076f003a83017b9"
+  ],
+  "WRAP_Insulation.021": [
+   482,
+   812,
+   "f50562183d6415f2"
+  ],
+  "WRAP_Insulation.022": [
+   3402,
+   6588,
+   "ec812a1a8bd02410"
+  ],
+  "WRAP_Insulation.023": [
+   326,
+   532,
+   "3bb2080e91e36c76"
+  ],
+  "WRAP_MESA panel": [
+   5115,
+   9986,
+   "f0a6061816267708"
+  ],
+  "WRAP_Quad I": [
+   459,
+   621,
+   "63ea3c1e5aa1cb90"
+  ],
+  "WRAP_Quad I.001": [
+   434,
+   571,
+   "335208512e8829b8"
+  ],
+  "WRAP_Quad IV flag": [
+   1910,
+   1890,
+   "f2976b23b7f529af"
+  ],
+  "WRAP_Seal": [
+   115,
+   88,
+   "4a6e3755afb4d8b8"
+  ],
+  "WRAP_Seal.001": [
+   115,
+   88,
+   "b31c108fc1fc27d6"
+  ],
+  "WRAP_Seal.002": [
+   115,
+   88,
+   "9ae5bba256a076f2"
+  ],
+  "WRAP_Seal.003": [
+   115,
+   88,
+   "2bdfb855f37c1dcc"
+  ],
+  "WRAP_Seal.004": [
+   115,
+   88,
+   "b5a4d702cd56e9e0"
+  ],
+  "WRAP_Seal.005": [
+   115,
+   88,
+   "a8aafd29c5140e4b"
+  ],
+  "WRAP_Seal.006": [
+   115,
+   88,
+   "be548ba433274b6e"
+  ],
+  "WRAP_Seal.007": [
+   115,
+   88,
+   "7dec23d539aeacd5"
+  ],
+  "WRAP_Seal.008": [
+   115,
+   88,
+   "c3c67c60d7ce499c"
+  ],
+  "WRAP_Seal.009": [
+   115,
+   88,
+   "813fcda6854e40fd"
+  ],
+  "WRAP_Seal.010": [
+   115,
+   88,
+   "ee17682aa71d312b"
+  ],
+  "WRAP_Seal.011": [
+   115,
+   88,
+   "b74912352a9b10ae"
+  ],
+  "WRAP_Stage interconnect": [
+   64,
+   34,
+   "ed8e60c235c71a04"
+  ],
+  "WRAP_Stencil": [
+   72,
+   55,
+   "544c63bf5fbafb5d"
+  ],
+  "WRAP_Tab": [
+   36,
+   24,
+   "1b7636cf3ce80f6f"
+  ],
+  "WRAP_Tab.001": [
+   36,
+   24,
+   "728453de81cae53d"
+  ],
+  "WRAP_Tab.002": [
+   36,
+   24,
+   "380f52783a1b6491"
+  ],
+  "WRAP_Tab.003": [
+   36,
+   24,
+   "17267d861e855fd5"
+  ],
+  "WRAP_Tab.004": [
+   36,
+   24,
+   "f2eeef0e9198d2cf"
+  ],
+  "WRAP_Tab.005": [
+   36,
+   24,
+   "21712afdccb27264"
+  ],
+  "WRAP_Tab.006": [
+   36,
+   24,
+   "b94b35d0ac7b0649"
+  ],
+  "WRAP_Tab.007": [
+   36,
+   24,
+   "d170e9afa2915756"
+  ],
+  "WRAP_Tab.008": [
+   36,
+   24,
+   "f1db15d89da93d8a"
+  ],
+  "WRAP_Tab.009": [
+   36,
+   24,
+   "5ac8a20131b6d883"
+  ],
+  "WRAP_Tab.010": [
+   36,
+   24,
+   "ce2ce28cfe26afc7"
+  ],
+  "WRAP_Tab.011": [
+   36,
+   24,
+   "a72943397927150d"
+  ],
+  "WRAP_Tab.012": [
+   36,
+   24,
+   "8ecef699d32e9004"
+  ],
+  "WRAP_Tab.013": [
+   36,
+   24,
+   "9c5e1df202dc601b"
+  ],
+  "WRAP_Tab.014": [
+   36,
+   24,
+   "ed7353bfadaa0135"
+  ],
+  "WRAP_Tab.015": [
+   36,
+   24,
+   "0092396831544130"
+  ],
+  "WRAP_Tab.016": [
+   36,
+   24,
+   "e003e576196eae7c"
+  ],
+  "WRAP_Tab.017": [
+   36,
+   24,
+   "deff780adafbcd5c"
+  ],
+  "WRAP_Tab.018": [
+   36,
+   24,
+   "2be6ffd2cb4f8d54"
+  ],
+  "WRAP_Tab.019": [
+   36,
+   24,
+   "d15e8caa294cce83"
+  ],
+  "WRAP_Tab.020": [
+   36,
+   24,
+   "4361745fbecd46ca"
+  ],
+  "WRAP_Tab.021": [
+   36,
+   24,
+   "34a157fd8f9b0282"
+  ],
+  "WRAP_Tab.022": [
+   36,
+   24,
+   "9c0c8aae1cd9864b"
+  ],
+  "WRAP_Tab.023": [
+   36,
+   24,
+   "b8c6d008a2530c95"
+  ],
+  "WRAP_Tab.024": [
+   36,
+   24,
+   "e311a06293752406"
+  ],
+  "WRAP_Tab.025": [
+   36,
+   24,
+   "e3f7d31d23505e37"
+  ],
+  "WRAP_Tab.026": [
+   36,
+   24,
+   "7a35cdc0b8896e6e"
+  ],
+  "WRAP_Tab.027": [
+   36,
+   24,
+   "b631e92cabd7f6e0"
+  ],
+  "WRAP_Tab.028": [
+   36,
+   24,
+   "a9c14e1a6293b23d"
+  ],
+  "WRAP_Tab.029": [
+   36,
+   24,
+   "04361136ab9f8e8f"
+  ],
+  "WRAP_Tab.030": [
+   36,
+   24,
+   "17533d171cbdee3b"
+  ],
+  "WRAP_Tab.031": [
+   36,
+   24,
+   "5fe8adb5af38e3a2"
+  ],
+  "WRAP_Tab.032": [
+   36,
+   24,
+   "5831beb5b5600d24"
+  ],
+  "WRAP_Tab.033": [
+   36,
+   24,
+   "a2ca912a1cb69492"
+  ],
+  "WRAP_Tab.034": [
+   36,
+   24,
+   "92ba91a83c8ecac8"
+  ],
+  "WRAP_Tab.035": [
+   36,
+   24,
+   "c927d5015795f990"
+  ],
+  "WRAP_Tab.036": [
+   36,
+   24,
+   "9a6a9610b933dd9b"
+  ],
+  "WRAP_Tab.037": [
+   36,
+   24,
+   "32f0d96750bb001f"
+  ],
+  "WRAP_Tab.038": [
+   36,
+   24,
+   "3c150895a22ab23a"
+  ],
+  "WRAP_Tab.039": [
+   36,
+   24,
+   "40b03e4554dbbc01"
+  ],
+  "WRAP_Tab.040": [
+   36,
+   24,
+   "e4d6fae6ab0b70ac"
+  ],
+  "WRAP_Tab.041": [
+   36,
+   24,
+   "098b55d00d33082c"
+  ],
+  "WRAP_Tab.042": [
+   36,
+   24,
+   "71dd115d63b171cd"
+  ],
+  "WRAP_Tab.043": [
+   36,
+   24,
+   "d394ebb9e6d623aa"
+  ],
+  "WRAP_Tab.044": [
+   36,
+   24,
+   "219c26c99f6a9da9"
+  ],
+  "WRAP_Tab.045": [
+   36,
+   24,
+   "afcb1af66c669591"
+  ],
+  "WRAP_Tab.046": [
+   36,
+   24,
+   "10f65d3e5a3b43f1"
+  ],
+  "WRAP_Tab.047": [
+   36,
+   24,
+   "7fbd9d951cb4360c"
+  ],
+  "WRAP_Tape splice": [
+   1100,
+   990,
+   "cb2147c89f44a430"
+  ],
+  "WRAP_Tape splice.001": [
+   1100,
+   990,
+   "7e2cbe1d6fa7a8d9"
+  ],
+  "WRAP_Tape splice.002": [
+   1100,
+   990,
+   "1876660d00eae0e8"
+  ],
+  "WRAP_Tape splice.003": [
+   1100,
+   990,
+   "05c4a112dc358317"
+  ],
+  "WRAP_Tape splice.004": [
+   1100,
+   990,
+   "79dcc380017d7f9f"
+  ],
+  "WRAP_Tape splice.005": [
+   1100,
+   990,
+   "550f1c3efb125c4b"
+  ],
+  "WRAP_Tape splice.006": [
+   1100,
+   990,
+   "16938e63459bd8ae"
+  ],
+  "WRAP_Tape splice.007": [
+   1100,
+   990,
+   "84d9b1c8610a6a76"
+  ]
+ },
+ "meshes": {
+  "count": 1825,
+  "digest": "ce76309cbd33b86d",
+  "polygons": 1875121,
+  "vertices": 2045229
+ },
+ "node_tree_table": {
+  "COMPOSITOR": "22bea95efab9c85a",
+  "GROUP CONE_Clear of Eagle": "89baa4be9d4978ec",
+  "GROUP MOON_Eroded simple impact": "6f68682027c21d8f",
+  "GROUP ROOF_Restrained braid": "2f099cc18ce1cc99",
+  "GROUP SEAL_Release braid": "2c9747c28ae610fc",
+  "GROUP SEAL_Release lockwire": "a5822223fabfe5b2",
+  "MAT CONE_Aluminized tape": "22e1debc9146c4d9",
+  "MAT CONE_F.Amber bond edge": "a734c4b3b51fc289",
+  "MAT CONE_F.Anodized stay": "7d6e4b22f5f22f07",
+  "MAT CONE_F.Bright dural": "a20d9ef438dfdb47",
+  "MAT CONE_F.Brushed flange": "7ef828590fe36906",
+  "MAT CONE_F.Burnished chamfer": "bf8fc61e9a997802",
+  "MAT CONE_F.Carbon lip": "1685698c69941cda",
+  "MAT CONE_F.Ceramic cover": "418657c719bec622",
+  "MAT CONE_F.Coated pane 0": "cb3a32b416f03d61",
+  "MAT CONE_F.Coated pane 1": "14beb38d39f775b4",
+  "MAT CONE_F.Coated pane 2": "3398997738688d6b",
+  "MAT CONE_F.Coated pane 3": "cff95751a4fcfb9a",
+  "MAT CONE_F.Coated pane 4": "09ba73424224a3f3",
+  "MAT CONE_F.Crimp shoulder": "4451620b5e634ff1",
+  "MAT CONE_F.Deep inboard": "1bf2022d2be06758",
+  "MAT CONE_F.Fluorosilicone": "c65eb42985c77bd0",
+  "MAT CONE_F.Fresh slot": "dd78c28c5c48e4c4",
+  "MAT CONE_F.Graphite bore": "e9a1f9c74e103e85",
+  "MAT CONE_F.Grip sleeve": "3d2086f20a9bd0fe",
+  "MAT CONE_F.Hatch polished retainer": "7e09d12a3313c394",
+  "MAT CONE_F.Hatch rolled margins": "04c40610774a66b9",
+  "MAT CONE_F.Heat sleeve": "3a06047dfd757bb2",
+  "MAT CONE_F.Inboard pressure pane": "373649a44f0b9702",
+  "MAT CONE_F.Pressed adhesive": "78f5971332ec0f90",
+  "MAT CONE_F.Pressed return": "3d911a63e6071106",
+  "MAT CONE_F.Red silicone": "209dea537587038c",
+  "MAT CONE_F.Retape": "509cf798802f4154",
+  "MAT CONE_F.Rolled copper": "727b3b40197db9d7",
+  "MAT CONE_F.Rolled land": "f4e4f206a6c15a9b",
+  "MAT CONE_F.Set screw": "55b4b38f6e8b6ccd",
+  "MAT CONE_F.Skirt potting": "56e00d26698ba7c7",
+  "MAT CONE_F.Thermal access": "43e3393b15e00571",
+  "MAT CONE_Tape lap": "bbb2579dbde45d2a",
+  "MAT FACE_F.2024 port blank": "a91a3099e4047b4e",
+  "MAT FACE_F.2024 starboard blank": "2f81c26b3a19a15b",
+  "MAT FACE_F.5056 pale straw": "d61dd7c7a970a77b",
+  "MAT FACE_F.Aft face of foil": "b995bbb7fe40530e",
+  "MAT FACE_F.Aldrin pressure glass": "99974fef9e1d8e33",
+  "MAT FACE_F.Amber bonded film": "25036c818fd5e1fe",
+  "MAT FACE_F.Anodised sill": "46fa16c4c0fa36d1",
+  "MAT FACE_F.Armstrong pressure glass": "c2ab546cb13dc0fb",
+  "MAT FACE_F.Black chrome": "3891e4a12c09d734",
+  "MAT FACE_F.Brown anodic film": "72f5a6c2136f36d1",
+  "MAT FACE_F.Bus link": "c3e2f919128da8da",
+  "MAT FACE_F.Canopy facing": "1d9ce752939d1ef8",
+  "MAT FACE_F.Cloth backing": "e3c56863e37bc1b3",
+  "MAT FACE_F.Conductive silver": "ce1ac1f53999896f",
+  "MAT FACE_F.Door facing": "0e42acaeb3454559",
+  "MAT FACE_F.Door shield": "6eaa69ac72fc0ddf",
+  "MAT FACE_F.Dull 2024": "00709f2f962a54f1",
+  "MAT FACE_F.Dural edging": "a48e6df99042de39",
+  "MAT FACE_F.Fastener": "ebe9fa0d56787531",
+  "MAT FACE_F.Folded shield joint": "a10b34b228f471e3",
+  "MAT FACE_F.Glazing ferrule": "b1851c720fb17a21",
+  "MAT FACE_F.Hood facing": "f099c97810cc6ca0",
+  "MAT FACE_F.Inner bevel": "c8e12df1c0171dd3",
+  "MAT FACE_F.Inner scribe": "11f03afd1b332cad",
+  "MAT FACE_F.Latch cover face": "fee8df0ae206fb56",
+  "MAT FACE_F.Lower lap 5056": "070448f43ceb65d0",
+  "MAT FACE_F.Outer scribe": "24f8a6752b6e47e7",
+  "MAT FACE_F.Oxidised cover": "00c289fd137d3b45",
+  "MAT FACE_F.Polished silica arris": "a91589cb37dac73c",
+  "MAT FACE_F.Red thermal edge": "80bbebc732d8178c",
+  "MAT FACE_F.Rust red binding": "369e4403ad1be8ee",
+  "MAT FACE_F.Shade": "4093d7b9b0f92dee",
+  "MAT FACE_F.Shield 5056A": "ae3b792fe6d3463c",
+  "MAT FACE_F.Silicone black": "1281b06d0dbc8fad",
+  "MAT FACE_F.Smoked keeper": "37af80af60cfabb4",
+  "MAT FACE_F.Tape backing": "0bc2ce489a3c11b3",
+  "MAT FACE_F.Thermal black": "4e6fa7dac1e59915",
+  "MAT FACE_F.Thermal sleeve joint": "3b6e0268de77fbac",
+  "MAT FACE_F.Tubular stay": "439cd77c98ec6d4b",
+  "MAT FACE_F.Turned bevel": "217658086b59be87",
+  "MAT FACE_F.Underlip": "ac932d65e50c0c3d",
+  "MAT FACE_F.Violet cut Aldrin": "1493f64e5dda3a59",
+  "MAT FACE_F.Violet cut Armstrong": "9217fd6c0bfdd674",
+  "MAT FACE_F.Window paint": "1b61f85f0350e8e8",
+  "MAT FACE_Kapton 5mil": "664ec432aace730b",
+  "MAT FACE_Pyromark": "4873c3f6321d732f",
+  "MAT FACE_Skin 2024": "3aad9b984eb8bd73",
+  "MAT FEET_Adhesive overlaps": "fd2d62969df67e18",
+  "MAT FEET_Bonded sole": "39d7cb49117ac42d",
+  "MAT FEET_Burnished foil return": "ab24f6168442ed1d",
+  "MAT FEET_Doubled leaf": "cac9ea87819ff6d2",
+  "MAT FEET_Doubled nickel": "c49451ecdc671136",
+  "MAT FEET_Draw tape": "17c28dbf5e684d51",
+  "MAT FEET_Drawn lip": "35a6d3ebea18a83c",
+  "MAT FEET_Drawn nickel": "3ee1c5b1d713e22f",
+  "MAT FEET_Exposed tape edge": "d9e524747353f415",
+  "MAT FEET_F.Gland": "e54d5b3ac343db50",
+  "MAT FEET_F.Parkerized": "8031efa04fa1fdab",
+  "MAT FEET_F.Pin": "255164c59b40c098",
+  "MAT FEET_F.Rolled stainless": "dc07f38eefd11abf",
+  "MAT FEET_F.Socket alloy": "b2c3cbbad38afbac",
+  "MAT FEET_F.Specular land": "5226ee824636c4b1",
+  "MAT FEET_F.Stamped saddle": "e59033ce4a75ca8e",
+  "MAT FEET_F.Tin plated": "f5333f10f5d87f09",
+  "MAT FEET_Fold return": "c3d716e26e822961",
+  "MAT FEET_Inboard facing": "cccab5f7477a496a",
+  "MAT FEET_Inside fold": "2d1f4dd14cbffa0c",
+  "MAT FEET_Lap": "a06ebee288159127",
+  "MAT FEET_Left sole": "fce0a380779c0647",
+  "MAT FEET_Nickel facing": "b6dcab1f6ad91652",
+  "MAT FEET_Pale film": "f376323c46906d82",
+  "MAT FEET_Probe alignment": "b1923243e65f31e8",
+  "MAT FEET_Probe film": "518851336b40dcb7",
+  "MAT FEET_Probe film, amber roll": "e96574f30f63b70e",
+  "MAT FEET_Probe film, light roll": "266277840482a06f",
+  "MAT FEET_Switch cover": "4aae4b3b22c0414c",
+  "MAT FEET_Thin leaf": "e718ee654eca59c9",
+  "MAT JETS_Aft facing": "7ec90c5310ac386e",
+  "MAT JETS_Aft hood": "45f94f88b27a21c8",
+  "MAT JETS_Bare Inconel": "fc6349baca02d2b2",
+  "MAT JETS_Bonded return": "fb0ccca775b693b0",
+  "MAT JETS_Boom lining": "470450b03e48e729",
+  "MAT JETS_Coated apron": "ec6063207366b8e6",
+  "MAT JETS_Collar facing": "fdc57cf5371c5f5b",
+  "MAT JETS_F.Amber seam": "7b8923e4412c602e",
+  "MAT JETS_F.Bond wire": "8f9b9ee41095448f",
+  "MAT JETS_F.Boom stay": "cb193da1874814b8",
+  "MAT JETS_F.Bore": "03baca1324bd2848",
+  "MAT JETS_F.Coupling": "4349cf9428d015a4",
+  "MAT JETS_F.Crimp": "95c2075a80f707ea",
+  "MAT JETS_F.Cross stay": "1fb7a6ba78cf607c",
+  "MAT JETS_F.Dull stay": "3199417c5359e751",
+  "MAT JETS_F.Extension alloy": "3472bef04e103c90",
+  "MAT JETS_F.Folded channel": "c1b06b00879088e8",
+  "MAT JETS_F.Oxidised bore": "f6ed4d3f34582e0a",
+  "MAT JETS_F.Return": "a0838d892a85ee9a",
+  "MAT JETS_F.Rolled Inconel": "98aa7d044a4ed347",
+  "MAT JETS_F.Satin stay": "0129d4fb0152a4ab",
+  "MAT JETS_F.Spun return": "3c0aaa97567b17c9",
+  "MAT JETS_F.Swaged beads": "c17f9ee33dd470cb",
+  "MAT JETS_F.Temper": "c29e47034b0a6359",
+  "MAT JETS_F.Tempered return": "ffc1c5333a08a30b",
+  "MAT JETS_F.Throat shoulder": "374deaf6a5f5b94e",
+  "MAT JETS_Folded nickel": "23e6e6d2b0f93621",
+  "MAT JETS_Guard facing": "18d5706c6e03bc77",
+  "MAT JETS_Machined lip": "d53a2a7efae33974",
+  "MAT JETS_Nickel blanket": "536c49ad30bf2bea",
+  "MAT JETS_Pyromark": "adf55d635cef36d6",
+  "MAT JETS_Skin 2024": "3aad9b984eb8bd73",
+  "MAT JETS_Tape": "6b891ed77292c069",
+  "MAT JETS_Void": "45a7a3a1d6c898f5",
+  "MAT KEEL_F.Antenna ceramic": "0664e89273ba5996",
+  "MAT KEEL_F.Antenna cover": "10e2fd821db82c20",
+  "MAT KEEL_F.Bell lining": "615a532992dc47eb",
+  "MAT KEEL_F.Boot gathers": "e4214c487c52a923",
+  "MAT KEEL_F.Buffed lap": "70670ee7246a841a",
+  "MAT KEEL_F.Burnished niobium": "6b316d84da0b0e87",
+  "MAT KEEL_F.Carbon returns": "5300f38cf64fd977",
+  "MAT KEEL_F.Crimped nickel": "4025e24409a112cb",
+  "MAT KEEL_F.Cuffed edge": "d660c9b11dd410ab",
+  "MAT KEEL_F.Dark alloy joint": "79bf8a65265554a2",
+  "MAT KEEL_F.Diffusion coat": "609fa0df5c632bda",
+  "MAT KEEL_F.Double lap": "9c30b62922cd6b73",
+  "MAT KEEL_F.Fusion line": "9349ea12eedb8a3c",
+  "MAT KEEL_F.Gathered foil": "51f13973adbc0c6e",
+  "MAT KEEL_F.Ground ring": "7dbf5ea9fa1027c6",
+  "MAT KEEL_F.Laminate": "3c4df43f581123f9",
+  "MAT KEEL_F.Lap grind": "990c0a612aa47c08",
+  "MAT KEEL_F.Lapped rim": "92ed7e544a859389",
+  "MAT KEEL_F.Nickel binding": "1f5024bde5f25a20",
+  "MAT KEEL_F.Pressed laps": "e31d3689232942bf",
+  "MAT KEEL_F.Pressed tie": "2c3e1aa224d7771a",
+  "MAT KEEL_F.Single lap": "21dc8302c20fe93e",
+  "MAT KEEL_F.Spun extension": "3f80f62e604e8d29",
+  "MAT KEEL_F.Stays": "55aa9f92dbb7fba8",
+  "MAT KEEL_F.Throat liner": "8274a6856066c6c5",
+  "MAT KEEL_F.Turned backing": "e695a0d8351ab720",
+  "MAT KEEL_F.Weld land": "8a41540f33ca7b95",
+  "MAT KEEL_F.Wheel burnish": "594929f1670a51d6",
+  "MAT KEEL_F.Worked edge": "9cf253e514656b38",
+  "MAT KEEL_Kapton 5mil": "49f83a906f8eaf68",
+  "MAT KEEL_Nickel blanket": "5f25c17d2b96a5e0",
+  "MAT LEGS_Aft heat overlap": "2b720a53d8673dd2",
+  "MAT LEGS_Aft piston film": "5bec5d34dfc621f7",
+  "MAT LEGS_Beam blanket": "94dfcaaab44dd104",
+  "MAT LEGS_Black blanket": "44d27fe929f50a92",
+  "MAT LEGS_Crush tube film": "284c65990926364a",
+  "MAT LEGS_Diagonal lap": "288b12efba2de4ea",
+  "MAT LEGS_Diagonal skin": "713e4dbface17630",
+  "MAT LEGS_Dressed aluminium": "bedc140acb328a1b",
+  "MAT LEGS_F.Anodised strip": "fb2dbebadd7b7243",
+  "MAT LEGS_F.Black return": "46d4b6caeeb8b2d5",
+  "MAT LEGS_F.Blued clamp": "cd0167fd1066a50f",
+  "MAT LEGS_F.Braid sleeve": "c3590f1c3be0d9fa",
+  "MAT LEGS_F.Burnished tape": "e206e406b93e8250",
+  "MAT LEGS_F.Cadmium lock": "4c65a4e01947326b",
+  "MAT LEGS_F.Double thickness": "fa95f41251f1f506",
+  "MAT LEGS_F.Drawn side rail": "f90d5742e6556cfa",
+  "MAT LEGS_F.Extruded treads": "388630617dc979c0",
+  "MAT LEGS_F.Folded amber lap": "2c7da6af94e4b9c0",
+  "MAT LEGS_F.Inspection lacquer": "c933a4959f28b4ee",
+  "MAT LEGS_F.Pin steel": "96542dfc10ac90ba",
+  "MAT LEGS_F.Piston wiper": "885c493df1c95ca5",
+  "MAT LEGS_F.Polished crown": "22e23d2ea2a4c8e2",
+  "MAT LEGS_F.Pressed shroud seam": "717c0c6d6711acec",
+  "MAT LEGS_F.Recessed seal": "fa47c34e0561d09f",
+  "MAT LEGS_F.Rolled Pyromark edge": "dbcaedbeb03276c7",
+  "MAT LEGS_F.Saddle extrusion": "3acb0356a1480052",
+  "MAT LEGS_F.Secondary return": "dadd11563f879494",
+  "MAT LEGS_F.Secondary shroud": "9ba9cca57c1d70b1",
+  "MAT LEGS_F.Stainless shield": "89b3068ddaf37665",
+  "MAT LEGS_F.Tumbled aluminium": "e15228887b97d276",
+  "MAT LEGS_F.Welded return": "156df45ab7fca1c4",
+  "MAT LEGS_Fold highlight": "09921edde0b61d8d",
+  "MAT LEGS_Gathered silver": "3a69ef5efa340887",
+  "MAT LEGS_Jet alloy": "7b0f99b04a3b24c3",
+  "MAT LEGS_Kapton 2mil": "ea42162454fe1e5d",
+  "MAT LEGS_Kapton 5mil": "696a044f37372d36",
+  "MAT LEGS_Link foil": "dc15417b0c067c00",
+  "MAT LEGS_Machined lip": "fe43516a90bf27db",
+  "MAT LEGS_Outrigger wrap": "a8e0a6ea60b4a864",
+  "MAT LEGS_Piston film": "75ff0ecc62ebe9d1",
+  "MAT LEGS_Piston heat face": "2357115f2f0af318",
+  "MAT LEGS_Pyromark": "77f5bdd3ed13a181",
+  "MAT LEGS_Radiant shield": "f090035f9c83ffde",
+  "MAT LEGS_Single overlap": "f879313d2959e06f",
+  "MAT LEGS_Skin 2024": "3aad9b984eb8bd73",
+  "MAT LEGS_Tape": "6b891ed77292c069",
+  "MAT LEGS_Truss end": "34615d9423de63db",
+  "MAT LEGS_Truss film": "3e8e1056ae9695ad",
+  "MAT LEGS_Truss return": "e45f6b6a6e3392d9",
+  "MAT LEGS_Two layers": "669102e44c5c35ef",
+  "MAT LIFE_EMIT_Expansion": "aeebf997a8750339",
+  "MAT LIFE_EMIT_Tracking light": "987ad1541cac7df8",
+  "MAT LIFE_F.Alclad flange": "5c1cffb92a519d41",
+  "MAT LIFE_F.Cut shoulder": "3e9ef3d595c7a0e2",
+  "MAT LIFE_F.Darkened fasteners": "9912ccefffb2a81c",
+  "MAT LIFE_F.Dull retaining edge": "fcd670536444cc47",
+  "MAT LIFE_F.Glass bed": "1f28dd4a16b797b1",
+  "MAT LIFE_F.Recessed washer": "c99e6ef60b607c92",
+  "MAT LIFE_F.Turned cup": "d9a691eba12820c5",
+  "MAT LIFE_F.Two polished heads": "91f40b2089242d8a",
+  "MAT LIFE_Fused silica": "e51d9d58ca328da6",
+  "MAT LIFE_Pyromark": "77f5bdd3ed13a181",
+  "MAT MOON_Highlands and seas": "890eabf5e6df39d8",
+  "MAT ROOF_F.Aerial mounting tube": "46e608c838f82ae8",
+  "MAT ROOF_F.Amber sleeve": "b6abc8871a34dc9c",
+  "MAT ROOF_F.Anodized 5056": "d44a854de331dd66",
+  "MAT ROOF_F.Anodized 5056 spare": "3314b9dac18b714c",
+  "MAT ROOF_F.Anodized struts": "f9b8908f14ce9150",
+  "MAT ROOF_F.Blackened sheet": "343280adad0ddb2b",
+  "MAT ROOF_F.Bright whip terminal": "12a16d86369647ab",
+  "MAT ROOF_F.Ceramic": "186504aa5c7a2c6a",
+  "MAT ROOF_F.Dark anodized cheek": "35348fcb72c01ad4",
+  "MAT ROOF_F.Drawn hoop stock": "d765966b6bc5e530",
+  "MAT ROOF_F.Dural": "a4c5100b11e13a29",
+  "MAT ROOF_F.Flange tape": "f65f0e05a6d56112",
+  "MAT ROOF_F.Gasket": "4e651e5980d0aae9",
+  "MAT ROOF_F.Graphite film": "71596c88d8cb7f5c",
+  "MAT ROOF_F.Harness": "6f07ae3020228064",
+  "MAT ROOF_F.Head": "3acb12ca204ba75c",
+  "MAT ROOF_F.Hood enamel": "7abaf380b6cafb10",
+  "MAT ROOF_F.Ivory feedthrough": "66f1fad9ff53f130",
+  "MAT ROOF_F.Machined recess": "eb5731c725fed4fc",
+  "MAT ROOF_F.Matted edge stock": "ac0a2be5b42b3c50",
+  "MAT ROOF_F.Optical tile 0": "6dc0305e5eff7381",
+  "MAT ROOF_F.Optical tile 1": "496c6b107ec7a3ef",
+  "MAT ROOF_F.Optical tile 2": "ace4976b5b5c849d",
+  "MAT ROOF_F.Passivated alloy": "d72e40b9e6cbf508",
+  "MAT ROOF_F.Passivated washer": "a70166c792e11802",
+  "MAT ROOF_F.Pressed strip": "d82f03ab0f76cdae",
+  "MAT ROOF_F.Radar face": "871fd4eeb6a1c29e",
+  "MAT ROOF_F.Replacement head": "bdac7a53401d9a43",
+  "MAT ROOF_F.Return tape": "52992b7c00aeabb6",
+  "MAT ROOF_F.Satin shoulder": "dcdeeb38e9f92e8b",
+  "MAT ROOF_F.Sealing varnish": "87f1012bf0cee79d",
+  "MAT ROOF_F.Splice tabs": "1ca6dc7c69fde4f8",
+  "MAT ROOF_F.Tinned antenna wire": "03d7f8556824281b",
+  "MAT ROOF_F.Tinned braid": "6f55b240ec307b0b",
+  "MAT ROOF_F.Tool radius": "cb57220e5327bea2",
+  "MAT ROOF_F.Turned edge": "0ce62b61e42f0115",
+  "MAT ROOF_Kapton 5mil": "34c469c2d5ad8c63",
+  "MAT ROOF_Nickel blanket": "a03c3b3ce3266590",
+  "MAT ROOF_Pyromark": "77f5bdd3ed13a181",
+  "MAT ROOF_Skin 2024": "3aad9b984eb8bd73",
+  "MAT ROOF_UV outer film": "e580ad6ce64438e3",
+  "MAT ROOF_White enamel": "6f3974556a7c7dad",
+  "MAT SEAL_Anodized sheet": "aa2729aa1376f9bb",
+  "MAT SEAL_Brushed shell": "c2710ee43bc2e861",
+  "MAT SEAL_F.Anodized recess": "ffa3c115020b0f8f",
+  "MAT SEAL_F.Bolt coining": "de14427e5689f780",
+  "MAT SEAL_F.Copper witness": "ee5a23507a6262df",
+  "MAT SEAL_F.Drawn mould line": "10f245f116ab251b",
+  "MAT SEAL_F.Dry film lubricant": "1296e07529d8b6e5",
+  "MAT SEAL_F.Flange liner": "0016004cd6f284eb",
+  "MAT SEAL_F.Flexible tin braid": "b6236dadee568245",
+  "MAT SEAL_F.Folded amber return": "d8f485c18f385b3d",
+  "MAT SEAL_F.Gland shadow": "ba8e619098249f5d",
+  "MAT SEAL_F.Hard coat lug": "d6f088882cf1c1c4",
+  "MAT SEAL_F.Hardened seat": "e33b59cd09af6194",
+  "MAT SEAL_F.Index lacquer": "4a42ed1d7a37eabc",
+  "MAT SEAL_F.Inspection enamel": "1ccc64ebcf2451d4",
+  "MAT SEAL_F.Inspector ochre": "f4652fbbfab87023",
+  "MAT SEAL_F.Interface overlap": "833a90f86f4d840b",
+  "MAT SEAL_F.Joint face lapped": "58e547b068c66e81",
+  "MAT SEAL_F.Moulded cuff": "398b8d974d3a535b",
+  "MAT SEAL_F.Plated heads": "63db91deed9ee012",
+  "MAT SEAL_F.Polished cap": "900252832c06986e",
+  "MAT SEAL_F.Rolled 2024": "47aef0f5fe1a1e3a",
+  "MAT SEAL_F.Safety wire": "df67d4e8193249d2",
+  "MAT SEAL_F.Satin struts": "924ad6ba0667ca6e",
+  "MAT SEAL_F.Seating compound": "f3e78c67aa6ec2f0",
+  "MAT SEAL_F.Silicone elastomer": "56fbb725bb00505e",
+  "MAT SEAL_F.Spanner shoulder": "51e6242b50506332",
+  "MAT SEAL_F.Steel housing": "a3494d94657572fd",
+  "MAT SEAL_F.Tacked copper end": "b251f598791ff77d",
+  "MAT SEAL_F.Tool relief": "655fcbadce5566f9",
+  "MAT SEAL_F.Turned nickel": "3bc7d6826e5bf86f",
+  "MAT SEAL_F.Wheel polished bevel": "94c047acccdf4026",
+  "MAT SEAL_F.Wrench rub": "ad66f9835e38d341",
+  "MAT SEAL_Sealant": "a9888f16937bb485",
+  "MAT SEAL_Skin 2024": "3aad9b984eb8bd73",
+  "MAT SEAL_Void": "45a7a3a1d6c898f5",
+  "MAT SERVICE_Bright fasteners": "9cb7c03842f45da3",
+  "MAT SERVICE_Brushed shell": "c2710ee43bc2e861",
+  "MAT SERVICE_Ceramic bands": "882d15145e176ee0",
+  "MAT SERVICE_Dull tooling": "ca43c06fdcf50d93",
+  "MAT SERVICE_F.Alclad": "057c749ffec08f20",
+  "MAT SERVICE_F.Alclad bright": "e5b657270cd5cd56",
+  "MAT SERVICE_F.Alclad drawn": "63cd0e76a61c3019",
+  "MAT SERVICE_F.Alclad etched": "f2451099564f63ce",
+  "MAT SERVICE_F.Alclad rolled": "f00111b4b0fcdc04",
+  "MAT SERVICE_F.Alclad satin": "f733bcbd49838130",
+  "MAT SERVICE_F.Alclad soft": "fe8ab0b04dc48c3f",
+  "MAT SERVICE_F.Anodized tabs": "060e2bb324cf699d",
+  "MAT SERVICE_F.Baked silicate": "c7375d84a44d6237",
+  "MAT SERVICE_F.Bare edges": "b7362939be6bfdf5",
+  "MAT SERVICE_F.Black oxide": "dc3f2eef79fd232c",
+  "MAT SERVICE_F.Bright rolled land": "2b086f1762ea3d49",
+  "MAT SERVICE_F.Burnished witness": "208bdea05e6d4dc8",
+  "MAT SERVICE_F.Cadmium": "b33510f7b2d0576c",
+  "MAT SERVICE_F.Ceramic tape": "389c1e7359f3f86d",
+  "MAT SERVICE_F.Chem film": "e9d58d61fd9d3a16",
+  "MAT SERVICE_F.Clamped skirt": "39b96c1c4f0a87c4",
+  "MAT SERVICE_F.Conversion coating": "0089fa35d8d8d442",
+  "MAT SERVICE_F.Drawn columbium": "e92204fc4fb54937",
+  "MAT SERVICE_F.Dull clip": "53fcab5b8084bb29",
+  "MAT SERVICE_F.Edge coating": "9b0342e011ef3deb",
+  "MAT SERVICE_F.Etched fin": "6dfaa8f19673d044",
+  "MAT SERVICE_F.Heat shield flange": "a99dbd0e71bc84ca",
+  "MAT SERVICE_F.Heat shield sheet": "26ed512dbb50210c",
+  "MAT SERVICE_F.Heat shield sheet warm": "e6d50a0887f08703",
+  "MAT SERVICE_F.Inner flare": "9da89216e9ffa4e2",
+  "MAT SERVICE_F.Joint compound": "fca9bb18755a3218",
+  "MAT SERVICE_F.Lapped bands": "78e4ffe250eb4d74",
+  "MAT SERVICE_F.Lock recess": "bb6d733ccde99bdd",
+  "MAT SERVICE_F.Oxide tint": "a9eb0c892429f45c",
+  "MAT SERVICE_F.Pack enamel": "f514267221274e26",
+  "MAT SERVICE_F.Radiant face": "5e9853610766738d",
+  "MAT SERVICE_F.Radiator fold": "11c01aa5457909d0",
+  "MAT SERVICE_F.Refitted panel": "1bb6b6b655565c74",
+  "MAT SERVICE_F.Silicate": "aa1a26daf3511418",
+  "MAT SERVICE_F.Stamped skin": "1615a552c8182c38",
+  "MAT SERVICE_F.Swaged rim": "50c109a102bd205d",
+  "MAT SERVICE_F.Thermal boot": "62e59d1b135fc468",
+  "MAT SERVICE_F.Turned backing": "a13c11a2ec423446",
+  "MAT SERVICE_F.Weld shadow": "f19372a413a09e92",
+  "MAT SERVICE_Flag.blue": "ad1b6423b144688c",
+  "MAT SERVICE_Flag.red": "dc7ad32a7761262e",
+  "MAT SERVICE_Flag.white": "f284a2353de7cc77",
+  "MAT SERVICE_Nozzle interior": "c148f62ff5cbad62",
+  "MAT SERVICE_Radiator": "4b6efaed36fc98e9",
+  "MAT SERVICE_Sealant": "a9888f16937bb485",
+  "MAT SERVICE_Thermal paint": "c9f0337c9e2eb436",
+  "MAT SHELL_F.2024 rolled shoulder": "0c8c5f7232acd5c9",
+  "MAT SHELL_F.5056 ivory anodizing": "76479e604497625d",
+  "MAT SHELL_F.Annealed shim": "8ae228cf02716f9f",
+  "MAT SHELL_F.Black heat shield": "59476afb1977833b",
+  "MAT SHELL_F.Brushed lip": "124850327b6272c2",
+  "MAT SHELL_F.Dull 2024 return": "18670ffdbc9c3f90",
+  "MAT SHELL_F.Dull thermal black": "86f66ddae637f903",
+  "MAT SHELL_F.Heater extrusion": "d8fd7d328a90d22b",
+  "MAT SHELL_F.Inner foil facing": "e87c4fa57116acd4",
+  "MAT SHELL_F.Louvre recess": "9227ff57f3020d05",
+  "MAT SHELL_F.Matted inner liner": "c430d3a67a431e10",
+  "MAT SHELL_F.Nickel return": "2a126b6503939f5b",
+  "MAT SHELL_F.Ochre bond at clip": "9349ffc70d73e16b",
+  "MAT SHELL_F.Painted edge": "1d1c9893056271cc",
+  "MAT SHELL_F.Passivated thin sheet": "d3652c3992bb59fe",
+  "MAT SHELL_F.Phenolic pad": "966a5538a891e124",
+  "MAT SHELL_F.Satin lower sheet": "f97ff4412952da77",
+  "MAT SHELL_F.Soft roll 2024": "cfe2033a5dfdece4",
+  "MAT SHELL_F.Stand-off sleeve": "c9e2ffca441f70bb",
+  "MAT SHELL_F.Upper leaf": "12807d2e5f97b974",
+  "MAT SHELL_F.Warm anodizing": "99f6efe62664b03d",
+  "MAT SHELL_Jet alloy": "7b0f99b04a3b24c3",
+  "MAT SHELL_Kapton 5mil": "002520cbcc48ce4e",
+  "MAT SHELL_Machined lip": "fe43516a90bf27db",
+  "MAT SHELL_Nickel blanket": "058681db2a3b56d3",
+  "MAT SHELL_Pyromark": "adf55d635cef36d6",
+  "MAT SHELL_Shield 5056": "f0de8273284c4a8f",
+  "MAT SHELL_Skin 2024": "3aad9b984eb8bd73",
+  "MAT SHELL_Tape": "6b891ed77292c069",
+  "MAT STERN_Anodized sheet": "aa2729aa1376f9bb",
+  "MAT STERN_Bright fasteners": "9cb7c03842f45da3",
+  "MAT STERN_Brushed shell": "c2710ee43bc2e861",
+  "MAT STERN_Dull tooling": "ca43c06fdcf50d93",
+  "MAT STERN_F.Aluminide on niobium": "6c9938f9e6866277",
+  "MAT STERN_F.Brightened shoulder": "ae46062d9461494f",
+  "MAT STERN_F.Burnished horn collars": "2173aee5baff7698",
+  "MAT STERN_F.Central flat seal": "874a17eb8a4cb4d4",
+  "MAT STERN_F.Clinched wire spline": "ff621a687dba6eef",
+  "MAT STERN_F.Coated guide": "b16e7192ca05fb80",
+  "MAT STERN_F.Dress strip": "187dc22eec6cc6c3",
+  "MAT STERN_F.Feed shroud": "54334a07e573cb4f",
+  "MAT STERN_F.Foil binding": "754162f16ab4292b",
+  "MAT STERN_F.Formed titanium": "80a86cc77daffcd1",
+  "MAT STERN_F.Glass braid": "0d2a3a1e2c0057e3",
+  "MAT STERN_F.Graphite finish": "9b0952b9aecad474",
+  "MAT STERN_F.Heat shrink": "47c446addef39b66",
+  "MAT STERN_F.Joint heat": "61c700b39eedc68e",
+  "MAT STERN_F.Lid return": "f972f3177afb97a8",
+  "MAT STERN_F.Lightly worked titanium": "f70108e8e39af19e",
+  "MAT STERN_F.Machined dural": "aea5d0c41f20c2b1",
+  "MAT STERN_F.Niobium weld": "423066f72f42e90f",
+  "MAT STERN_F.Outer screen braid": "c5c6d214ff6e76c7",
+  "MAT STERN_F.Oxidised band": "1dd373c3249efee2",
+  "MAT STERN_F.Passivated hem": "97b4d987187abb9d",
+  "MAT STERN_F.Polished flange": "208d78f74756001c",
+  "MAT STERN_F.Reheated lap": "0f526247b870efb4",
+  "MAT STERN_F.Retainers": "2b16e58cf0e05237",
+  "MAT STERN_F.Rim backing": "37736f1d32e7b4d6",
+  "MAT STERN_F.Rim insulation": "37785ee0a61e7798",
+  "MAT STERN_F.Rolled clinch bevel": "b62e7c41d2c324c4",
+  "MAT STERN_F.Rolled edge": "a99148841bdeddc1",
+  "MAT STERN_F.S-band cloth": "224da2f47f274308",
+  "MAT STERN_F.Satin ceramic": "7d617e808c7ee2f2",
+  "MAT STERN_F.Satin fittings": "faac04ebfefb289e",
+  "MAT STERN_F.Satin horn collars": "d49720dafec92b45",
+  "MAT STERN_F.Shield tape": "4969dd46db274b38",
+  "MAT STERN_F.Silicone sheath": "726f8bb84993dde5",
+  "MAT STERN_F.Silvered insulation": "2e2d9dfbd4739fd7",
+  "MAT STERN_F.Socket flange": "0a0b95f4d8a5828f",
+  "MAT STERN_F.Tension clips": "fdc5eed3e7ce87ae",
+  "MAT STERN_F.Waveguide shoulder": "2b75f5a84d70a1bc",
+  "MAT STERN_F.Weld toe": "8a31b09a554e3eef",
+  "MAT STERN_Niobium": "1a2283edf2749f39",
+  "MAT STERN_Nozzle interior": "c148f62ff5cbad62",
+  "MAT STERN_Radiator": "7450e53fe732085a",
+  "MAT STERN_Sealant": "a9888f16937bb485",
+  "MAT STERN_Shielding": "1c3ef6b5f9c18e53",
+  "MAT STERN_Thermal paint": "c9f0337c9e2eb436",
+  "MAT WRAP_Black blanket": "c7fb3a62b9dcb2ed",
+  "MAT WRAP_Carbon facing": "9ffe95b3b01d2b4d",
+  "MAT WRAP_Cover black": "8a0a62500d814303",
+  "MAT WRAP_Flag.blue": "9a5bc4af23f8f167",
+  "MAT WRAP_Flag.red": "aa1d1b52f0dc43b9",
+  "MAT WRAP_Flag.white": "bc9a5cd42bf31494",
+  "MAT WRAP_Flexible black": "65db09ea88135be7",
+  "MAT WRAP_Graphite facing": "00a52a1af66968da",
+  "MAT WRAP_Kapton 2mil": "aa5e4341cac1774d",
+  "MAT WRAP_Kapton 5mil": "b89b0e62c7532d94",
+  "MAT WRAP_Kapton thin": "6b75911313f80d38",
+  "MAT WRAP_Machined lip": "fe43516a90bf27db",
+  "MAT WRAP_Pressed amber": "724ea0456ebae52b",
+  "MAT WRAP_Pyromark": "77f5bdd3ed13a181",
+  "MAT WRAP_Tape": "6b891ed77292c069",
+  "MAT WRAP_Taut face": "1bd9d1275060f275",
+  "MAT WRAP_Transfer ink": "333327cf8bb13f1b",
+  "MAT WRAP_White enamel": "a52cd0ecd6d5a03e",
+  "WORLD LOOK_Vacuum": "ff8bf660f7dd7297"
+ },
+ "node_trees": {
+  "count": 470,
+  "digest": "43a37540dd9c413f",
+  "nodes": 4765
+ },
+ "object_names": "7800172ddffeb71c",
+ "objects": {
+  "by_type": {
+   "CAMERA": 4,
+   "CURVE": 128,
+   "EMPTY": 126,
+   "FONT": 24,
+   "LIGHT": 5,
+   "MESH": 2303
+  },
+  "count": 2590,
+  "digest": "1cf9e2e97f653b12"
+ },
+ "scene": {
+  "camera": "CAM_S2",
+  "cycles": {
+   "adaptive_min_samples": 12,
+   "adaptive_threshold": 0.04,
+   "ao_bounces": 1,
+   "ao_bounces_render": 1,
+   "auto_scrambling_distance": false,
+   "bake_type": "COMBINED",
+   "blur_glossy": 0.62,
+   "camera_cull_margin": 0.1,
+   "caustics_reflective": false,
+   "caustics_refractive": false,
+   "debug_bvh_layout": "EMBREE",
+   "debug_bvh_time_steps": 0,
+   "debug_bvh_type": "DYNAMIC_BVH",
+   "debug_use_compact_bvh": false,
+   "debug_use_cpu_avx2": true,
+   "debug_use_cpu_sse42": true,
+   "debug_use_cuda_adaptive_compile": false,
+   "debug_use_hair_bvh": true,
+   "debug_use_hip_adaptive_compile": false,
+   "debug_use_metal_adaptive_compile": false,
+   "debug_use_optix_debug": false,
+   "debug_use_spatial_splits": false,
+   "denoiser": "OPENIMAGEDENOISE",
+   "denoising_input_passes": "RGB_ALBEDO_NORMAL",
+   "denoising_prefilter": "ACCURATE",
+   "denoising_quality": "HIGH",
+   "denoising_use_gpu": true,
+   "device": "GPU",
+   "dicing_rate": 1.0,
+   "diffuse_bounces": 2,
+   "direct_light_sampling_type": "MULTIPLE_IMPORTANCE_SAMPLING",
+   "distance_cull_margin": 50.0,
+   "fast_gi_method": "REPLACE",
+   "feature_set": "SUPPORTED",
+   "film_exposure": 1.0,
+   "film_transparent_glass": false,
+   "film_transparent_roughness": 0.1,
+   "filter_width": 1.67,
+   "glossy_bounces": 3,
+   "guiding_directional_sampling_type": "RIS",
+   "guiding_distribution_type": "PARALLAX_AWARE_VMM",
+   "guiding_roughness_threshold": 0.05,
+   "guiding_training_samples": 128,
+   "light_sampling_threshold": 0.01,
+   "max_bounces": 5,
+   "max_subdivisions": 12,
+   "min_light_bounces": 0,
+   "min_transparent_bounces": 0,
+   "name": "",
+   "offscreen_dicing_scale": 4.0,
+   "pixel_filter_type": "BLACKMAN_HARRIS",
+   "preview_adaptive_min_samples": 0,
+   "preview_adaptive_threshold": 0.1,
+   "preview_denoiser": "AUTO",
+   "preview_denoising_input_passes": "RGB_ALBEDO",
+   "preview_denoising_prefilter": "FAST",
+   "preview_denoising_quality": "BALANCED",
+   "preview_denoising_start_sample": 1,
+   "preview_denoising_use_gpu": true,
+   "preview_dicing_rate": 8.0,
+   "preview_pause": false,
+   "preview_samples": 1024,
+   "preview_scrambling_distance": false,
+   "rolling_shutter_duration": 0.1,
+   "rolling_shutter_type": "NONE",
+   "sample_clamp_direct": 30.0,
+   "sample_clamp_indirect": 4.0,
+   "sample_offset": 0,
+   "sample_subset_length": 2048,
+   "samples": 2048,
+   "sampling_pattern": "AUTOMATIC",
+   "scrambling_distance": 1.0,
+   "seed": 0,
+   "shading_system": false,
+   "surface_guiding_probability": 0.5,
+   "texture_limit": "OFF",
+   "texture_limit_render": "OFF",
+   "tile_size": 2048,
+   "time_limit": 57.4912,
+   "transmission_bounces": 5,
+   "transparent_max_bounces": 12,
+   "use_adaptive_sampling": true,
+   "use_animated_seed": false,
+   "use_auto_tile": false,
+   "use_camera_cull": false,
+   "use_denoising": true,
+   "use_deterministic_guiding": true,
+   "use_distance_cull": false,
+   "use_fast_gi": false,
+   "use_guiding": false,
+   "use_guiding_direct_light": true,
+   "use_guiding_mis_weights": true,
+   "use_layer_samples": "USE",
+   "use_light_tree": true,
+   "use_preview_adaptive_sampling": true,
+   "use_preview_denoising": false,
+   "use_sample_subset": false,
+   "use_surface_guiding": true,
+   "use_volume_guiding": true,
+   "volume_bounces": 0,
+   "volume_guiding_probability": 0.5,
+   "volume_max_steps": 1024,
+   "volume_preview_step_rate": 1.0,
+   "volume_step_rate": 1.0
+  },
+  "display": {
+   "display_device": "sRGB"
+  },
+  "frames": [
+   1,
+   70
+  ],
+  "image": {
+   "cineon_black": 0,
+   "cineon_gamma": 0.0,
+   "cineon_white": 0,
+   "color_depth": "8",
+   "color_management": "FOLLOW_SCENE",
+   "color_mode": "RGB",
+   "compression": 15,
+   "exr_codec": "ZIP",
+   "file_format": "PNG",
+   "has_linear_colorspace": false,
+   "jpeg2k_codec": "JP2",
+   "quality": 90,
+   "tiff_codec": "DEFLATE",
+   "use_cineon_log": false,
+   "use_jpeg2k_cinema_48": false,
+   "use_jpeg2k_cinema_preset": false,
+   "use_jpeg2k_ycc": false,
+   "use_preview": false,
+   "views_format": "INDIVIDUAL"
+  },
+  "objects": 2590,
+  "render": {
+   "bake_bias": 0.001,
+   "bake_margin": 16,
+   "bake_margin_type": "ADJACENT_FACES",
+   "bake_samples": 256,
+   "bake_type": "NORMALS",
+   "bake_user_scale": 0.0,
+   "border_max_x": 1.0,
+   "border_max_y": 1.0,
+   "border_min_x": 0.0,
+   "border_min_y": 0.0,
+   "compositor_denoise_device": "AUTO",
+   "compositor_denoise_final_quality": "HIGH",
+   "compositor_denoise_preview_quality": "BALANCED",
+   "compositor_device": "CPU",
+   "compositor_precision": "AUTO",
+   "dither_intensity": 1.0,
+   "engine": "CYCLES",
+   "file_extension": ".png",
+   "film_transparent": false,
+   "filter_size": 1.5,
+   "fps": 24,
+   "fps_base": 1.0,
+   "frame_map_new": 100,
+   "frame_map_old": 100,
+   "hair_subdiv": 0,
+   "hair_type": "STRAND",
+   "has_multiple_engines": true,
+   "is_movie_format": false,
+   "line_thickness": 1.0,
+   "line_thickness_mode": "ABSOLUTE",
+   "metadata_input": "SCENE",
+   "motion_blur_position": "CENTER",
+   "motion_blur_shutter": 0.5,
+   "pixel_aspect_x": 1.0,
+   "pixel_aspect_y": 1.0,
+   "ppm_base": 0.0254,
+   "ppm_factor": 72.0,
+   "preview_pixel_size": "AUTO",
+   "resolution_percentage": 100,
+   "resolution_x": 3840,
+   "resolution_y": 2160,
+   "sequencer_gl_preview": "SOLID",
+   "simplify_child_particles": 1.0,
+   "simplify_child_particles_render": 1.0,
+   "simplify_gpencil": false,
+   "simplify_gpencil_antialiasing": true,
+   "simplify_gpencil_modifier": true,
+   "simplify_gpencil_onplay": false,
+   "simplify_gpencil_shader_fx": true,
+   "simplify_gpencil_tint": true,
+   "simplify_gpencil_view_fill": true,
+   "simplify_subdivision": 6,
+   "simplify_subdivision_render": 6,
+   "simplify_volumes": 1.0,
+   "stamp_background": [
+    0.0,
+    0.0,
+    0.0,
+    0.25
+   ],
+   "stamp_font_size": 12,
+   "stamp_foreground": [
+    0.8,
+    0.8,
+    0.8,
+    1.0
+   ],
+   "stamp_note_text": "",
+   "threads": 8,
+   "threads_mode": "FIXED",
+   "use_bake_clear": true,
+   "use_bake_lores_mesh": false,
+   "use_bake_multires": false,
+   "use_bake_selected_to_active": false,
+   "use_bake_user_scale": false,
+   "use_border": false,
+   "use_compositing": true,
+   "use_crop_to_border": false,
+   "use_file_extension": true,
+   "use_freestyle": false,
+   "use_high_quality_normals": false,
+   "use_lock_interface": false,
+   "use_motion_blur": true,
+   "use_multiview": false,
+   "use_overwrite": true,
+   "use_persistent_data": true,
+   "use_placeholder": false,
+   "use_render_cache": false,
+   "use_sequencer": true,
+   "use_sequencer_override_scene_strip": false,
+   "use_simplify": false,
+   "use_simplify_normals": false,
+   "use_single_layer": false,
+   "use_spherical_stereo": true,
+   "use_stamp": false,
+   "use_stamp_camera": true,
+   "use_stamp_date": true,
+   "use_stamp_filename": true,
+   "use_stamp_frame": true,
+   "use_stamp_frame_range": false,
+   "use_stamp_hostname": false,
+   "use_stamp_labels": true,
+   "use_stamp_lens": false,
+   "use_stamp_marker": false,
+   "use_stamp_memory": false,
+   "use_stamp_note": false,
+   "use_stamp_render_time": true,
+   "use_stamp_scene": true,
+   "use_stamp_sequencer_strip": false,
+   "use_stamp_time": true,
+   "views_format": "STEREO_3D"
+  },
+  "view": {
+   "exposure": 2.35,
+   "gamma": 1.0,
+   "look": "AgX - Medium High Contrast",
+   "use_curve_mapping": false,
+   "use_hdr_view": false,
+   "use_white_balance": false,
+   "view_transform": "AgX",
+   "white_balance_temperature": 6500.0,
+   "white_balance_tint": 10.0,
+   "white_balance_whitepoint": [
+    0.99914,
+    1.00037,
+    0.998818
+   ]
+  }
+ }
+}

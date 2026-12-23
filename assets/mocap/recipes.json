@@ -1,0 +1,185 @@
+{
+  "unit": null,
+  "joints": null,
+  "actions": {
+    "stand_a": {
+      "kind": "clip",
+      "clip": "bvh/113_21.bvh",
+      "t_start": 1.0,
+      "seconds": 10.0,
+      "tags": [
+        "stand"
+      ]
+    },
+    "stand_b": {
+      "kind": "clip",
+      "clip": "bvh/77_02.bvh",
+      "t_start": 1.0,
+      "seconds": 6.5,
+      "tags": [
+        "stand"
+      ]
+    },
+    "wait_a": {
+      "kind": "clip",
+      "clip": "bvh/40_10.bvh",
+      "t_start": 1.2,
+      "seconds": 5.5,
+      "tags": [
+        "stand",
+        "wait"
+      ]
+    },
+    "wait_b": {
+      "kind": "clip",
+      "clip": "bvh/40_11.bvh",
+      "t_start": 1.0,
+      "seconds": 4.8,
+      "tags": [
+        "stand",
+        "wait"
+      ]
+    },
+    "desk_a": {
+      "kind": "clip",
+      "clip": "bvh/13_05.bvh",
+      "t_start": 18.2,
+      "seconds": 5.5,
+      "tags": [
+        "desk"
+      ],
+      "pose": [
+        {
+          "bones": {
+            "upper_arm.L": [
+              0.12,
+              -0.45,
+              -1.0
+            ],
+            "forearm.L": [
+              -0.3,
+              -1.0,
+              0.05
+            ],
+            "hand.L": [
+              -0.25,
+              -1.0,
+              -0.1
+            ],
+            "upper_arm.R": [
+              -0.12,
+              -0.45,
+              -1.0
+            ],
+            "forearm.R": [
+              0.3,
+              -1.0,
+              0.05
+            ],
+            "hand.R": [
+              0.25,
+              -1.0,
+              -0.1
+            ]
+          },
+          "amount": 0.85,
+          "relative_to": "chest"
+        }
+      ]
+    },
+    "desk_b": {
+      "kind": "clip",
+      "clip": "bvh/13_04.bvh",
+      "t_start": 22.8,
+      "seconds": 3.6,
+      "tags": [
+        "desk"
+      ],
+      "pose": [
+        {
+          "bones": {
+            "upper_arm.L": [
+              0.12,
+              -0.45,
+              -1.0
+            ],
+            "forearm.L": [
+              -0.3,
+              -1.0,
+              0.05
+            ],
+            "hand.L": [
+              -0.25,
+              -1.0,
+              -0.1
+            ],
+            "upper_arm.R": [
+              -0.12,
+              -0.45,
+              -1.0
+            ],
+            "forearm.R": [
+              0.3,
+              -1.0,
+              0.05
+            ],
+            "hand.R": [
+              0.25,
+              -1.0,
+              -0.1
+            ]
+          },
+          "amount": 0.85,
+          "relative_to": "chest"
+        }
+      ]
+    },
+    "desk_c": {
+      "kind": "clip",
+      "clip": "bvh/14_30.bvh",
+      "t_start": 13.2,
+      "seconds": 3.8,
+      "tags": [
+        "desk"
+      ],
+      "pose": [
+        {
+          "bones": {
+            "upper_arm.L": [
+              0.12,
+              -0.45,
+              -1.0
+            ],
+            "forearm.L": [
+              -0.3,
+              -1.0,
+              0.05
+            ],
+            "hand.L": [
+              -0.25,
+              -1.0,
+              -0.1
+            ],
+            "upper_arm.R": [
+              -0.12,
+              -0.45,
+              -1.0
+            ],
+            "forearm.R": [
+              0.3,
+              -1.0,
+              0.05
+            ],
+            "hand.R": [
+              0.25,
+              -1.0,
+              -0.1
+            ]
+          },
+          "amount": 0.85,
+          "relative_to": "chest"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,592 @@
+{
+ "LA.S1": {
+  "frames": 109,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "LA.S2": {
+  "frames": 103,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.18,
+   "exposure": 0.9,
+   "lens": true,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LB.S1": {
+  "frames": 70,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "LB.S2": {
+  "frames": 88,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "LB.S3": {
+  "frames": 105,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.18,
+   "exposure": 0.9,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "LB.S4": {
+  "frames": 70,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LB.S5": {
+  "frames": 70,
+  "kit": "launch",
+  "look": null
+ },
+ "LB.S6": {
+  "frames": 88,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.18,
+   "exposure": 0.9,
+   "lens": true,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "LC.S1": {
+  "frames": 61,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LC.S2": {
+  "frames": 62,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "LC.S3": {
+  "frames": 62,
+  "kit": "launch",
+  "look": null
+ },
+ "LC.S4": {
+  "frames": 61,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LC.S5": {
+  "frames": 105,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LD.S1": {
+  "frames": 71,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LD.S2": {
+  "frames": 70,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LD.S3": {
+  "frames": 70,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LD.S4": {
+  "frames": 70,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.18,
+   "exposure": 0.9,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LD.S5": {
+  "frames": 70,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LE.S1": {
+  "frames": 106,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "dof_stops": 1.0,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LE.S2": {
+  "frames": 87,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.18,
+   "exposure": 0.9,
+   "lens": true,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LE.S3": {
+  "frames": 70,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "LE.S4": {
+  "frames": 159,
+  "kit": "launch",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "dof_stops": 1.0,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "D.S1": {
+  "frames": 70,
+  "kit": "mission",
+  "look": null
+ },
+ "D.S2": {
+  "frames": 105,
+  "kit": "mission",
+  "look": null
+ },
+ "D.S3": {
+  "frames": 70,
+  "kit": "mission",
+  "look": null
+ },
+ "D.S4": {
+  "frames": 71,
+  "kit": "mission",
+  "look": null
+ },
+ "D.S5": {
+  "frames": 185,
+  "kit": "mission",
+  "look": null
+ },
+ "D.S6": {
+  "frames": 61,
+  "kit": "mission",
+  "look": null
+ },
+ "E.S1": {
+  "frames": 70,
+  "kit": "mission",
+  "look": null
+ },
+ "E.S2": {
+  "frames": 141,
+  "kit": "mission",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "E.S3": {
+  "frames": 70,
+  "kit": "mission",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "E.S4": {
+  "frames": 70,
+  "kit": "mission",
+  "look": null
+ },
+ "F.S1": {
+  "frames": 88,
+  "kit": "mission",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "F.S2": {
+  "frames": 70,
+  "kit": "mission",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "dof_stops": 1.0,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "F.S3": {
+  "frames": 88,
+  "kit": "mission",
+  "look": null
+ },
+ "F.S4": {
+  "frames": 105,
+  "kit": "mission",
+  "look": null
+ },
+ "G.S1": {
+  "frames": 71,
+  "kit": "mission",
+  "look": null
+ },
+ "G.S2": {
+  "frames": 70,
+  "kit": "mission",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "G.S3": {
+  "frames": 70,
+  "kit": "mission",
+  "look": null
+ },
+ "G.S4": {
+  "frames": 123,
+  "kit": "mission",
+  "look": null
+ },
+ "G.S5": {
+  "frames": 88,
+  "kit": "mission",
+  "look": null
+ },
+ "H.S2": {
+  "frames": 62,
+  "kit": "fix",
+  "look": {
+   "ambient": 0.18,
+   "exposure": 0.9,
+   "lens": true,
+   "size": "wide",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "H.S1": {
+  "frames": 61,
+  "kit": "mission",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "medium",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "H.S3": {
+  "frames": 87,
+  "kit": "mission",
+  "look": null
+ },
+ "I.S1": {
+  "frames": 123,
+  "kit": "mission",
+  "look": null
+ },
+ "I.S2": {
+  "frames": 141,
+  "kit": "mission",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus",
+    "aperture"
+   ]
+  }
+ },
+ "I.S3": {
+  "frames": 106,
+  "kit": "mission",
+  "look": null
+ },
+ "I.S4": {
+  "frames": 88,
+  "kit": "mission",
+  "look": {
+   "ambient": 0.35,
+   "exposure": 0.5,
+   "lens": true,
+   "size": "close",
+   "protect": [
+    "camera",
+    "shutter",
+    "focus"
+   ]
+  }
+ },
+ "I.S5": {
+  "frames": 175,
+  "kit": "mission",
+  "look": null
+ },
+ "I.S6": {
+  "frames": 210,
+  "kit": "mission",
+  "look": null
+ },
+ "J.S1": {
+  "frames": 211,
+  "kit": "mission",
+  "look": null
+ },
+ "J.S2": {
+  "frames": 67,
+  "kit": "mission",
+  "look": null
+ },
+ "J.S3": {
+  "frames": 61,
+  "kit": "mission",
+  "look": null
+ },
+ "J.S4": {
+  "frames": 158,
+  "kit": "fix",
+  "look": null
+ },
+ "J.S5": {
+  "frames": 216,
+  "kit": "mission",
+  "look": null
+ },
+ "J.S6": {
+  "frames": 216,
+  "kit": "mission",
+  "look": null
+ },
+ "T.S1": {
+  "frames": 140,
+  "kit": "launch",
+  "look": null
+ }
+}
