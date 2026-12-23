@@ -94,9 +94,9 @@ def main(argv=None):
                              "Run a nanolize controller round as headless Claude Code (Claude Code only).", "controller", _call)
 
 
-def _call(settings, result_path, schema_path):
+def _call(settings, result_path, schema_path, *, approval=None):
     own = settings["controller"]
-    found = session.programs(settings)
+    found = session.programs(settings, adapter="controller", approval=approval)
     try:
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -105,9 +105,7 @@ def _call(settings, result_path, schema_path):
         raise session.Refused("The answer's JSON schema cannot be read: " + str(schema_path))
     workspace = Path.cwd().resolve()
     opening = session.prefix(own["prompt_prefix"], "controller")
-    command = (session.sandbox(settings, workspace, found, writable=False, covered=[result_path.parent])
-               + session.command(settings, own["tools"], found))
-    environment = session.environment(settings, "controller", workspace)
+    invoke = session.prepare(settings, "controller", workspace, found, writable=False, covered=[result_path.parent])
     prompt = sys.stdin.read()
     session.end_with_session()
     started = time.monotonic()
@@ -128,8 +126,7 @@ def _call(settings, result_path, schema_path):
             if attempt == 1:
                 session.write(directory / "prompt.txt", text)
             log = directory / ("events.jsonl" if attempt == 1 else "events-retry1.jsonl")
-            code, stopped = session.run(command, workspace, text, log, max(SHORTEST, deadline - time.monotonic()), grace=GRACE,
-                                        env=environment)
+            code, stopped, _ = invoke(text, log, max(SHORTEST, deadline - time.monotonic()), grace=GRACE)
             found = session.read(log)
             ended = session.finished(code, found["result"])
             model, said = found["model"] or model, found["said"]
@@ -142,7 +139,7 @@ def _call(settings, result_path, schema_path):
                              "cost_usd": (found["result"] or {}).get("total_cost_usd"), "model": found["model"],
                              **({"estimated_thinking_tokens": found["thought"]} if found["thought"] else {})})
             # Once more only for a session that finished with a message that is no answer, and only with time for it.
-            if answer is not None or not ended or deadline - time.monotonic() < AGAIN:
+            if approval is not None or answer is not None or not ended or deadline - time.monotonic() < AGAIN:
                 break
             keys = ", ".join('"' + key + '"' for key in _required(schema))
             reminder = ("\nYour previous final message was not one JSON object" + (" with " + keys if keys else "")

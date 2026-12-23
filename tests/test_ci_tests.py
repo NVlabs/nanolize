@@ -3,16 +3,20 @@
 
 """A pull request's shards (scripts/ci_tests.py): every test runs in one of them, and a failed
 shard runs again alone only what a second run can settle."""
+import hashlib
 import importlib.util
+import io
 import json
 import os
-from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "ci_tests.py"
@@ -222,6 +226,73 @@ class RerunTests(Trees):
         self.assertEqual(broken.returncode, 1, broken.stderr)
         self.assertIn("Not run again", broken.stdout)
         self.assertFalse((root / "summary.md").exists())
+
+
+class ClaudeQualificationTests(unittest.TestCase):
+    def setUp(self):
+        self.checks = runpy.run_path(str(SCRIPT.with_name("ci_claude.py")))
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX modes and links")
+    def test_interpreter_diagnostic_reports_the_rejected_link_target_directory(self):
+        from nanolize.runners import _claude_seatbelt as native
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(dir="/tmp"))).resolve()
+        cache = root / "hostedtoolcache"
+        cache.mkdir()
+        cache.chmod(0o775)
+        (cache / "python").touch()
+        alias = root / "python"
+        alias.symlink_to("hostedtoolcache/python")
+        with (mock.patch("subprocess.run") as listing, mock.patch("sys.stdout", io.StringIO()) as out,
+              self.assertRaisesRegex(native.Refused, "writable by another account")):
+            self.checks["inspect_python"](alias)
+        self.assertIn(f"Rejected component {cache}:", out.getvalue())
+        listing.assert_called_with(["/bin/ls", "-ldneO", cache], check=True)
+        with self.assertRaisesRegex(native.Refused, "writable by another account"):
+            native._executable(alias, (), {})
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX modes")
+    def test_refusal_of_the_running_interpreter_stops_qualification(self):
+        from nanolize.runners import _claude_seatbelt as native
+
+        root = Path(self.enterContext(tempfile.TemporaryDirectory(dir="/tmp"))).resolve()
+        python = root / "python"
+        python.touch()
+        python.chmod(0o775)
+        for previous in (None, str(python)):
+            with (self.subTest(previous=previous), mock.patch.object(sys, "executable", str(python)),
+                  mock.patch("subprocess.run"), mock.patch("sys.stdout", io.StringIO()),
+                  self.assertRaisesRegex(native.Refused, "writable by another account")):
+                self.checks["check_python"](previous)
+
+    def test_reviewed_ids_match_discovery_on_either_platform(self):
+        for group in ("NATIVE", "POLICY", "LINUX"):
+            with self.subTest(group=group):
+                names, count, digest = self.checks[group]
+                suite = unittest.defaultTestLoader.loadTestsFromNames(names)
+                ids = sorted(test.id() + "\n" for test in shards.cases(suite))
+                self.assertEqual(len(ids), count)
+                self.assertEqual(len(set(ids)), count)
+                self.assertEqual(hashlib.sha256("".join(ids).encode()).hexdigest(), digest)
+
+    def test_exact_successes_required_even_when_unittest_would_pass(self):
+        first, second = classes("First", "Second")
+        one, two = first("test_one"), first("test_two")
+        digest = hashlib.sha256(f"{one.id()}\n{two.id()}\n".encode()).hexdigest()
+
+        def check(*cases):
+            with (mock.patch.object(unittest.defaultTestLoader, "loadTestsFromNames",
+                                    return_value=unittest.TestSuite(cases)),
+                  mock.patch("sys.stderr", io.StringIO()), mock.patch("sys.stdout", io.StringIO())):
+                self.checks["require"](["fixture"], 2, digest)
+
+        check(two, one)
+        for cases in ((one,), (one, one), (one, second("test_two")), (one, two, two)):
+            with self.assertRaises(SystemExit):
+                check(*cases)
+        first.test_two = unittest.skip("unavailable")(first.test_two)
+        with self.assertRaises(SystemExit):
+            check(one, two)
 
 
 class WorkflowTests(unittest.TestCase):

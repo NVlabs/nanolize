@@ -2104,6 +2104,13 @@ READERS = {
     },
     "runners/_claude_login.py": {
         "Keeper._look": "people",  # written to the terminal's standard error
+        "_seatbelt_api_key": "error",  # the message of Refused for an unusable owner file
+    },
+    "runners/_claude_seatbelt.py": {
+        "_ControllerProbe.__call__": "code",  # the shell command that checks the launcher
+        # The fixed and parameterized parts of the policy sandbox-exec reads.
+        "_OFFLINE": "code",
+        "_profile": "code",
     },
     "runners/_claude_session.py": {
         # runners/claude_author.py _call and runners/claude_controller.py _call put it before the prompt the session

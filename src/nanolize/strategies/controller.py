@@ -64,6 +64,8 @@ import math
 import os
 import re
 import shutil
+import stat
+import tempfile
 import time
 import uuid
 from datetime import datetime
@@ -995,8 +997,9 @@ def consult(state, default):
         return None
     workspace = directory / "workspace"
     workspace.mkdir(mode=0o700, parents=True)
+    independent = _independent(config)
     try:
-        context = _workspace(state, workspace, default, number, seconds_left)
+        context = _workspace(state, workspace, default, number, seconds_left, independent=independent)
     except UnicodeEncodeError:  # text no writer can save (half a character) is already on record
         context = None
     if context is not None:
@@ -1004,7 +1007,7 @@ def consult(state, default):
     # The journal line the context was made through: what lands while the agent answers (a background
     # operation that ends, an owner's query) comes before this round's decision line (see _results).
     record["through"] = max((item.get("seq", 0) for item in (*state.history, *state.decisions)), default=0)
-    before = _snapshot(job_dir, workspace)  # its knowledge records may be links of the job's cache (_records)
+    before = _snapshot(job_dir, workspace, independent=independent)
     ex._event(job_dir, "controller", "Controller round " + str(number) + ": choosing the next tool calls.")
     started = time.monotonic()
     prompt = _prompt(context)
@@ -1021,10 +1024,10 @@ def consult(state, default):
         except TimeoutError:  # its supervisor overran cleanup; the receipt is saved
             receipt = recover_receipt(run) or {"status": "timeout"}
         try:
-            changed = _snapshot(job_dir, workspace) != before
+            changed = _snapshot(job_dir, workspace, independent=independent) != before
         except (OSError, ValueError):  # a link or unreadable file the agent left
             changed = True
-        if changed:  # a write through a link of the job's cache of knowledge records changed the cache: written anew
+        if changed and not independent:  # a write through a cache link may have changed the cache
             shutil.rmtree(job_dir / "controller" / KNOWLEDGE, ignore_errors=True)
         return receipt, _judged(receipt, changed, config)
 
@@ -1534,10 +1537,72 @@ def _place(source, target):
         shutil.copyfile(source, target)
 
 
-def _snapshot(job_dir, workspace):
+def _independent(config):
+    from ..runners import claude_backend
+    return claude_backend(config["strategy"].get("runner_argv"), adapter="controller") == "seatbelt"
+
+
+def _materialize_inputs(job_dir, workspace):
+    """Under inputs_lock, derive the same records directly from the verified frozen package.
+
+    The shared cache can have many links and its manifest cannot authorize a source path.
+    Publish the whole private directory only after writing all records successfully.
+    """
+    from ..knowledge import read_knowledge_package
+    from ..records import redirected
+    info = workspace.lstat()
+    if (redirected(workspace) or not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid()
+            or info.st_mode & 0o077 or any(workspace.iterdir())):
+        raise ValueError("Expected a new private controller workspace")
+    source = history.knowledge_directory(job_dir)
+    contract = source.parent / "contract.json"
+    if redirected(contract):
+        raise ValueError("Redirected controller input")
+    try:
+        status = contract.lstat()
+    except FileNotFoundError:
+        pass
+    else:
+        if not stat.S_ISREG(status.st_mode) or status.st_nlink != 1:
+            raise ValueError("Expected an independent controller contract")
+        with os.fdopen(os.open(contract, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as stream:
+            if not os.path.samestat(status, os.fstat(stream.fileno())):
+                raise ValueError("Controller contract changed")
+            with (workspace / "contract.json").open("xb") as target:
+                shutil.copyfileobj(stream, target)
+                os.fchmod(target.fileno(), 0o400)
+    try:
+        source.lstat()
+    except FileNotFoundError:  # before the job has knowledge
+        return False
+    files, manifest = _split(read_knowledge_package(source))
+    index = history.knowledge_index(job_dir)
+    with tempfile.TemporaryDirectory(dir=workspace, prefix=".knowledge-") as temporary:
+        stage = Path(temporary) / KNOWLEDGE
+        stage.mkdir(mode=0o700)
+        for name, record in files.items():
+            if Path(name).name != name or name in (".", "..", "index.json"):
+                raise ValueError("Invalid controller knowledge record name")
+            with (stage / name).open("x", encoding="utf-8") as stream:
+                stream.write(json.dumps(record, ensure_ascii=False, sort_keys=True) + "\n")
+                stream.flush()
+                os.fchmod(stream.fileno(), 0o400)
+                info = os.fstat(stream.fileno())
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    raise ValueError("Controller knowledge must have independent file identities")
+        ex._save(stage / "index.json", {**index, "record_files": manifest})
+        if os.path.lexists(workspace / KNOWLEDGE):
+            raise ValueError("Controller knowledge destination already exists")
+        stage.rename(workspace / KNOWLEDGE)
+    return True
+
+
+def _snapshot(job_dir, workspace, *, independent=False):
     """rewrite.authoring_snapshot of a round's workspace, whose knowledge records are hard links of the
     job's cache (_records): those files may have more than one link, and their bytes are bound as any
     other file's. Any other link is refused as before."""
+    if independent:
+        return rewrite.authoring_snapshot(workspace)
     linked = set()
     for path in (Path(job_dir) / "controller" / KNOWLEDGE).glob("*/*.json"):
         try:
@@ -1548,23 +1613,17 @@ def _snapshot(job_dir, workspace):
     return rewrite.authoring_snapshot(workspace, linked=frozenset(linked))
 
 
-def _workspace(state, workspace, default, number, seconds_left):
-    """Write the round's source-free workspace; returns the context, which is also the prompt's data.
-
-    The files are for looking things up: the author's contract, the index of its knowledge with each
-    selected capability's records in a file of its own and the global requirements' in another
-    (_records: links of the job's cache, written once for each knowledge package; get_knowledge reads
-    a bounded slice of them as before), every operation of the job (history.jsonl, which keeps whole
-    each instruction text the context holds as one line, see _lean) and every issue with all its
-    observations (issues.jsonl)."""
-    from .. import controller_memory
+def _inputs(job_dir, workspace, independent):
+    """Install the contract and knowledge. Return whether the round has per-capability records."""
     from ..job_tools.contract import inputs_lock
-    control = state.job_dir / "authoring" / rewrite.CONTROL
+    control = job_dir / "authoring" / rewrite.CONTROL
     with inputs_lock(control.parent):  # never while a background call installs another contract's (install_controls)
+        if independent:
+            return _materialize_inputs(job_dir, workspace)
         if (control / "contract.json").is_file():
             shutil.copy2(control / "contract.json", workspace / "contract.json")
-        index = history.knowledge_index(state.job_dir)
-        records = _records(state.job_dir) if index is not None else None
+        index = history.knowledge_index(job_dir)
+        records = _records(job_dir) if index is not None else None
     if index is not None:
         (workspace / "knowledge").mkdir()
         if records is not None:
@@ -1573,8 +1632,23 @@ def _workspace(state, workspace, default, number, seconds_left):
                 _place(cache / name, workspace / "knowledge" / name)
             index = {**index, "record_files": manifest}
         ex._save(workspace / "knowledge" / "index.json", index)
+    return records is not None
+
+
+def _workspace(state, workspace, default, number, seconds_left, *, independent=None):
+    """Write the round's source-free workspace; returns the context, which is also the prompt's data.
+
+    The files are for looking things up: the author's contract, the index of its knowledge with each
+    selected capability's records in a file of its own and the global requirements' in another
+    (independent files for Seatbelt, cache links otherwise), every operation of the job (history.jsonl,
+    which keeps whole each instruction text the context holds as one line, see _lean) and every issue
+    with all its observations (issues.jsonl)."""
+    from .. import controller_memory
+    if independent is None:
+        independent = _independent(state.config)
+    available = _inputs(state.job_dir, workspace, independent)
     memory = controller_memory.feedback(state.config, state, controller=True)  # naming issues.jsonl, its history
-    context = _context(state, default, number, seconds_left, memory, records=records is not None)
+    context = _context(state, default, number, seconds_left, memory, records=available)
     ex._save(workspace / "context.json", context)
     for item in context["last_results"]:  # a large result (a page of history) is a file, never part of the prompt
         if item["result"].get("stored"):

@@ -68,7 +68,7 @@ def main(argv=None):
                              "Run one nanolize role call as headless Claude Code (Claude Code only).", "role", _call)
 
 
-def _answer(path):
+def _answer(path, *, independent=False):
     """The bytes of the answer a session left at ``path``, or None when it left no JSON there. What a
     session left is opened as itself: a link is not followed, and anything but a file of a
     sensible size (a pipe would never end) is no answer."""
@@ -78,7 +78,8 @@ def _answer(path):
         return None
     try:
         status = os.fstat(opened)
-        if not stat.S_ISREG(status.st_mode) or status.st_size > LARGEST:
+        if (not stat.S_ISREG(status.st_mode) or status.st_size > LARGEST
+                or independent and status.st_nlink != 1):
             return None
         data = b""
         while len(data) <= LARGEST:
@@ -86,6 +87,8 @@ def _answer(path):
             if not more:
                 break
             data += more
+        if independent and (len(data) != status.st_size or not os.path.samestat(status, path.lstat())):
+            return None
         json.loads(data)
     except (OSError, ValueError):
         return None
@@ -94,9 +97,9 @@ def _answer(path):
     return data
 
 
-def _call(settings, result_path, schema_path):
+def _call(settings, result_path, schema_path, *, approval=None):
     own = settings["role"]
-    found = session.programs(settings)
+    found = session.programs(settings, adapter="role", approval=approval)
     workspace = Path.cwd().resolve()
     asked = session.request(result_path)
     allowed = session.limit(asked, None)
@@ -109,9 +112,8 @@ def _call(settings, result_path, schema_path):
             raise session.Refused("The answer's JSON schema cannot be read: " + str(schema_path)) from None
         # With the machine's accelerators in its /dev: a test designer runs its drafts with the checks'
         # command, and a file that asks for a GPU is tried where one is visible (_claude_session.sandbox).
-        command = (session.sandbox(settings, workspace, found, handoff=handoff, covered=[result_path.parent], devices=True)
-                   + session.command(settings, own["tools"], found))
-        environment = session.environment(settings, "role", workspace)
+        invoke = session.prepare(settings, "role", workspace, found, handoff=handoff,
+                                 covered=[result_path.parent], devices=True)
         text = (sys.stdin.read() + "\n\nWrite your answer as one JSON object that satisfies the JSON schema in the file "
                 + str(handoff / "schema.json") + " to the file " + str(handoff / "answer.json")
                 + " (create it; write nothing else there). Apart from that file, work only in the current "
@@ -125,13 +127,13 @@ def _call(settings, result_path, schema_path):
                              tools=own["tools"], limit=seconds, result_path=str(result_path),
                              processes=session.apart(settings, found))
             session.write(directory / "prompt.txt", text)
-            code, stopped = session.run(command, workspace, text, directory / "events.jsonl", seconds, grace=GRACE,
-                                        env=environment)
+            code, stopped, answer = invoke(text, directory / "events.jsonl", seconds, grace=GRACE)
             found = session.read(directory / "events.jsonl")
             # What the harness counts as executed commands and, between them, the calls of the other tools.
             for event in found["calls"]:
                 session.say(event)
-            answer = _answer(handoff / "answer.json") if code == 0 else None
+            if approval is None:
+                answer = _answer(handoff / "answer.json") if code == 0 else None
             if answer is not None:
                 result_path.write_bytes(answer)
             complete = found["from_result"] and bool(session.usage(found["counts"])["input_tokens"])
