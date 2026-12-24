@@ -1,0 +1,220 @@
+{
+  "title": "Rain stage",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "hero": "DRIVER",
+  "shots": [
+    {
+      "id": "S1",
+      "shutter": 0.15,
+      "title": "Rain stage: one take from behind the driver's right shoulder",
+      "frames": 960,
+      "size": "medium",
+      "lens_mm": 20.5,
+      "camera_kind": "action",
+      "data": true
+    }
+  ],
+  "data": {
+    "program": "simulate.py",
+    "rate": 480.0,
+    "what": "Four tyre forces on the seeded course drive the car, suspension and belted driver. A compliant cage joint carries the camera. The driver steers, works pedals, pulls plates behind the rim and looks into the bends. Both hands stay on the rim through the changes. The wiper motor slows under the sheet of water from the ford.",
+    "channels": [
+      {
+        "name": "car",
+        "kind": "pose",
+        "what": "the car's body in the world: place of the car frame's origin (road level under the middle of the wheelbase) and roll, pitch, yaw (Euler XYZ)",
+        "to": "RIG_car"
+      },
+      {
+        "name": "mount",
+        "kind": "pose",
+        "what": "Pose of lens carrier in car coordinates, XYZ metres then XYZ Euler joint deflection in radians",
+        "to": "RIG_mount"
+      },
+      {
+        "name": "head",
+        "kind": "pose",
+        "what": "the driver's helmet IN THE CAR FRAME: centre and lean (x), nod (y), look into the bend (z)",
+        "to": "RIG_head"
+      },
+      {
+        "name": "steer",
+        "kind": "value",
+        "what": "steering wheel rim angle, radians, anticlockwise as the driver sees it (left turn positive)",
+        "to": "RIG_steer",
+        "path": "rotation_euler",
+        "index": 2
+      },
+      {
+        "name": "lever",
+        "kind": "value",
+        "what": "Change mechanism at the rim in radians. 0.11 rad of travel gives 3 degrees at the plate. Negative pulls the right plate to shift up, positive the left to shift down.",
+        "to": "RIG_lever",
+        "path": "rotation_euler",
+        "index": 1
+      },
+      {
+        "name": "wiper",
+        "kind": "value",
+        "what": "the wiper arm's angle from upright on the glass, radians, positive towards the car's right",
+        "to": "RIG_wiper",
+        "path": "rotation_euler",
+        "index": 2
+      },
+      {
+        "name": "strap",
+        "kind": "value",
+        "what": "a loose strap end hanging from the roof bar: swing about the car's X and Y, radians",
+        "to": "RIG_strap",
+        "path": "rotation_euler",
+        "index": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "cable",
+        "kind": "value",
+        "what": "the intercom lead hanging to the helmet: swing about X and Y, radians",
+        "to": "RIG_cable",
+        "path": "rotation_euler",
+        "index": [
+          0,
+          1
+        ]
+      },
+      {
+        "name": "gear",
+        "kind": "value",
+        "what": "the gear engaged, 1 to 5: the digit on the display",
+        "to": "RIG_display",
+        "path": "[\"gear\"]"
+      },
+      {
+        "name": "revs",
+        "kind": "value",
+        "what": "engine speed, rpm: the row of lamps on the display, the engine's note",
+        "to": "RIG_display",
+        "path": "[\"revs\"]"
+      },
+      {
+        "name": "speed",
+        "kind": "free",
+        "what": "forward component of body velocity in m/s"
+      },
+      {
+        "name": "throttle",
+        "kind": "free",
+        "what": "0..1"
+      },
+      {
+        "name": "brake",
+        "kind": "free",
+        "what": "0..1"
+      },
+      {
+        "name": "seat_acc",
+        "kind": "free",
+        "what": "acceleration of the driver's seat in the seat's frame, m/s2: right, forward, up (gravity at rest taken off): for the figure kit and the sound"
+      },
+      {
+        "name": "susp",
+        "kind": "free",
+        "what": "suspension compression beyond rest, m, FL FR RL RR"
+      },
+      {
+        "name": "load",
+        "kind": "free",
+        "what": "tyre normal forces, N, FL FR RL RR"
+      },
+      {
+        "name": "tyre_z",
+        "kind": "free",
+        "what": "height of the ground under each tyre, m"
+      },
+      {
+        "name": "tyre_kind",
+        "kind": "free",
+        "what": "kind of surface under each tyre (index into the course's kinds)"
+      },
+      {
+        "name": "tyre_water",
+        "kind": "free",
+        "what": "standing water under each tyre, m"
+      },
+      {
+        "name": "slip",
+        "kind": "free",
+        "what": "the body's yaw beyond the road's direction, radians (the tail out)"
+      },
+      {
+        "name": "path",
+        "kind": "free",
+        "what": "where the car is on the route: s along it, d left of the centre line, m"
+      },
+      {
+        "name": "wash",
+        "kind": "free",
+        "what": "0..1: the dirty water a ford threw on the glass, wiped down by each stroke"
+      },
+      {
+        "name": "cam",
+        "kind": "free",
+        "what": "World lens pose, position XYZ and quaternion wxyz with camera F optical rotation, including local roll"
+      },
+      {
+        "name": "yaw_rate",
+        "kind": "free",
+        "what": "Yaw rate about world up in rad/s, positive left"
+      },
+      {
+        "name": "drift",
+        "kind": "free",
+        "what": "Sideslip of CG velocity relative to body, radians, positive left"
+      },
+      {
+        "name": "torque",
+        "kind": "free",
+        "what": "Engine torque before gearing, N m, including cuts"
+      }
+    ],
+    "events": [
+      "shift: plate and display (was, gear, dir, up, plate, t_unhook, t_pull, t_flip, t_release, t_back, finger, t_first, t_low, t_hook, digit_from, linked for downs, plus t_out, t_up and digit_* phase offsets on upshifts)",
+      "light: the wheels go light over a brow",
+      "land: the car comes down on its springs",
+      "bump: a hard hit from the road",
+      "splash: a wheel enters standing water (wheel, side, depth)",
+      "wash: a ford throws dirty water over the glass",
+      "mud: wheels on mud or wet leaves",
+      "wipe: the wiper turns at the end of a stroke",
+      "pass: something beside the road goes by (what, side)"
+    ],
+    "no_noise": true,
+    "handle": 0,
+    "rides": [
+      {
+        "object": "CAM_S1",
+        "on": "mount"
+      }
+    ]
+  },
+  "settings": {
+    "weather": {
+      "default": "rain",
+      "what": "steady rain on a wet road, or a dry overcast day on a dry road",
+      "data": false,
+      "values": [
+        "rain",
+        "dry"
+      ]
+    }
+  },
+  "shutter": 0.5,
+  "take": {
+    "from": 240
+  }
+}

@@ -1,0 +1,18 @@
+# Generated data and downloaded source assets
+/scene/assets/
+/scene/data/
+/scene/wet/
+/scene/preview/
+/output/
+*.blend
+*.blend[0-9]*
+*.exr
+*.npz
+*.wav
+*.mp4
+*.mov
+*.log
+*.py[cod]
+__pycache__/
+.venv/
+.DS_Store

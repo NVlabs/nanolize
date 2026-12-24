@@ -1,0 +1,1367 @@
+{
+  "models": {
+    "dry_branches_medium_01": {
+      "source": "Poly Haven",
+      "sid": "dry_branches_medium_01",
+      "id": "dry_branches_medium_01",
+      "origin": "buried",
+      "got": {
+        "blend": "src/dry_branches_medium_01.blend"
+      },
+      "pieces": [
+        {
+          "name": "dry_branches_medium_01_a",
+          "size_m": [
+            0.323,
+            1.299,
+            0.341
+          ],
+          "tris": [
+            5933,
+            1483,
+            355
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        },
+        {
+          "name": "dry_branches_medium_01_b",
+          "size_m": [
+            0.151,
+            1.039,
+            0.142
+          ],
+          "tris": [
+            5254,
+            1312,
+            314
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        },
+        {
+          "name": "dry_branches_medium_01_c",
+          "size_m": [
+            0.131,
+            0.777,
+            0.143
+          ],
+          "tris": [
+            5616,
+            1404,
+            336
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        }
+      ]
+    },
+    "rock_07": {
+      "source": "Poly Haven",
+      "sid": "rock_07",
+      "id": "rock_07",
+      "origin": "buried",
+      "got": {
+        "blend": "src/rock_07.blend"
+      },
+      "pieces": [
+        {
+          "name": "rock_07",
+          "size_m": [
+            0.169,
+            0.321,
+            0.144
+          ],
+          "tris": [
+            27830,
+            6956,
+            1668
+          ],
+          "below_m": 0.002,
+          "origin": "ground"
+        }
+      ]
+    },
+    "rock_09": {
+      "source": "Poly Haven",
+      "sid": "rock_09",
+      "id": "rock_09",
+      "origin": "buried",
+      "got": {
+        "blend": "src/rock_09.blend"
+      },
+      "pieces": [
+        {
+          "name": "rock_09",
+          "size_m": [
+            0.074,
+            0.145,
+            0.033
+          ],
+          "tris": [
+            23280,
+            5820,
+            1396
+          ],
+          "below_m": 0.001,
+          "origin": "ground"
+        }
+      ]
+    },
+    "rock_moss_set_01": {
+      "source": "Poly Haven",
+      "sid": "rock_moss_set_01",
+      "id": "rock_moss_set_01",
+      "origin": "buried",
+      "got": {
+        "blend": "src/rock_moss_set_01.blend"
+      },
+      "pieces": [
+        {
+          "name": "rock_moss_set_01_rock01",
+          "size_m": [
+            2.238,
+            3.369,
+            1.473
+          ],
+          "tris": [
+            11000,
+            2750,
+            660
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        },
+        {
+          "name": "rock_moss_set_01_rock02",
+          "size_m": [
+            2.655,
+            3.264,
+            1.262
+          ],
+          "tris": [
+            10996,
+            2748,
+            658
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        },
+        {
+          "name": "rock_moss_set_01_rock03",
+          "size_m": [
+            2.109,
+            2.08,
+            1.1
+          ],
+          "tris": [
+            5000,
+            1250,
+            300
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        },
+        {
+          "name": "rock_moss_set_01_rock04",
+          "size_m": [
+            2.128,
+            1.965,
+            1.768
+          ],
+          "tris": [
+            10589,
+            2647,
+            635
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        },
+        {
+          "name": "rock_moss_set_01_rock05",
+          "size_m": [
+            1.817,
+            2.999,
+            1.205
+          ],
+          "tris": [
+            16548,
+            4136,
+            992
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        },
+        {
+          "name": "rock_moss_set_01_rock06",
+          "size_m": [
+            2.126,
+            2.757,
+            1.262
+          ],
+          "tris": [
+            8994,
+            2248,
+            538
+          ],
+          "below_m": 0.0,
+          "origin": "ground"
+        }
+      ]
+    },
+    "shrub_02": {
+      "source": "Poly Haven",
+      "sid": "shrub_02",
+      "id": "shrub_02",
+      "origin": "buried",
+      "got": {
+        "blend": "src/shrub_02.blend"
+      },
+      "pieces": [
+        {
+          "name": "shrub_02_a",
+          "size_m": [
+            1.066,
+            1.333,
+            1.372
+          ],
+          "tris": [
+            14595,
+            3648,
+            875
+          ],
+          "below_m": 0.005,
+          "origin": "ground"
+        },
+        {
+          "name": "shrub_02_b",
+          "size_m": [
+            0.902,
+            1.04,
+            1.224
+          ],
+          "tris": [
+            10051,
+            2512,
+            603
+          ],
+          "below_m": 0.001,
+          "origin": "ground"
+        },
+        {
+          "name": "shrub_02_c",
+          "size_m": [
+            1.436,
+            1.857,
+            1.068
+          ],
+          "tris": [
+            17708,
+            4427,
+            1062
+          ],
+          "below_m": 0.014,
+          "origin": "ground"
+        },
+        {
+          "name": "shrub_02_d",
+          "size_m": [
+            0.878,
+            0.892,
+            0.999
+          ],
+          "tris": [
+            9963,
+            2489,
+            596
+          ],
+          "below_m": 0.017,
+          "origin": "ground"
+        }
+      ]
+    },
+    "tree_stump_01": {
+      "source": "Poly Haven",
+      "sid": "tree_stump_01",
+      "id": "tree_stump_01",
+      "origin": "keep",
+      "got": {
+        "blend": "src/tree_stump_01.blend"
+      },
+      "pieces": [
+        {
+          "name": "tree_stump_01",
+          "size_m": [
+            1.426,
+            1.59,
+            0.573
+          ],
+          "tris": [
+            41046,
+            10261,
+            2462
+          ],
+          "below_m": 0.193,
+          "origin": "inside"
+        }
+      ]
+    },
+    "tree_stump_02": {
+      "source": "Poly Haven",
+      "sid": "tree_stump_02",
+      "id": "tree_stump_02",
+      "origin": "keep",
+      "got": {
+        "blend": "src/tree_stump_02.blend"
+      },
+      "pieces": [
+        {
+          "name": "tree_stump_02",
+          "size_m": [
+            1.522,
+            1.393,
+            0.522
+          ],
+          "tris": [
+            62345,
+            15586,
+            3739
+          ],
+          "below_m": 0.233,
+          "origin": "inside"
+        }
+      ]
+    }
+  },
+  "model_files": [
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/dry_branches_medium_01/dry_branches_medium_01_4k.blend",
+      "path": "dry_branches_medium_01/src/dry_branches_medium_01.blend",
+      "sha256": "8bdb61602db6aec2800cd968c74b509f2db07952cba4d4129992d5faa23b6e18"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/dry_branches_medium_01/dry_branches_medium_01_diff_4k.jpg",
+      "path": "dry_branches_medium_01/src/textures/dry_branches_medium_01_diff_4k.jpg",
+      "sha256": "41ae8a25a683a853af95fd64e737040899b1172bf016627b88ea905b9ec9d593"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/dry_branches_medium_01/dry_branches_medium_01_nor_gl_4k.jpg",
+      "path": "dry_branches_medium_01/src/textures/dry_branches_medium_01_nor_gl_4k.jpg",
+      "sha256": "967281384277fe9488191f9c9a6c47e3a69e1e7e928ca54cf89487db3362a8eb"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/dry_branches_medium_01/dry_branches_medium_01_rough_4k.jpg",
+      "path": "dry_branches_medium_01/src/textures/dry_branches_medium_01_rough_4k.jpg",
+      "sha256": "77069e9ebc33073c42407c9d766f6d19af00a67e854225c570cb7ecac55005a5"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/2k/rock_07/rock_07_2k.blend",
+      "path": "rock_07/src/rock_07.blend",
+      "sha256": "b17121c16365009033f69446faf9260ce4007179bfe4d2d878b7ec872e0dfd7b"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_diff_2k.jpg",
+      "path": "rock_07/src/textures/rock_07_diff_2k.jpg",
+      "sha256": "f83d8439faccbda1c74a37421ef9bada9719eff790db000d87ba34c21bce6f72"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_nor_gl_2k.jpg",
+      "path": "rock_07/src/textures/rock_07_nor_gl_2k.jpg",
+      "sha256": "9d5c4dc97891ceb04861ae1194caad64b99b0b486e59572d84537e4e0df4183f"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_07/rock_07_rough_2k.jpg",
+      "path": "rock_07/src/textures/rock_07_rough_2k.jpg",
+      "sha256": "3d59bfee94d1f35f54ce0f83a541b2979d1c11bebd1632844b1e8362f6298036"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/2k/rock_09/rock_09_2k.blend",
+      "path": "rock_09/src/rock_09.blend",
+      "sha256": "64905f6aa646136579e9a707b2a93e80c1c47c1a1ef5aa502da314f99262eb86"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_diff_2k.jpg",
+      "path": "rock_09/src/textures/rock_09_diff_2k.jpg",
+      "sha256": "657406a77530db692061b475681f98cbf1c67be81a5c422830dbe6eb36df813a"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_nor_gl_2k.jpg",
+      "path": "rock_09/src/textures/rock_09_nor_gl_2k.jpg",
+      "sha256": "944b7763b6431671e07b4e7ebe082cf747e791513e27c830a3bb2dbee0246614"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/rock_09/rock_09_rough_2k.jpg",
+      "path": "rock_09/src/textures/rock_09_rough_2k.jpg",
+      "sha256": "87688de7ef75252d2b6b4a859b28dd518b309a28d50e92476f3b68fbe2d1dc60"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/rock_moss_set_01/rock_moss_set_01_4k.blend",
+      "path": "rock_moss_set_01/src/rock_moss_set_01.blend",
+      "sha256": "31c965c17b512fdba5d164b80f30457ee4a08583485de523167b4b3040320a6a"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/rock_moss_set_01/rock_moss_set_01_diff_4k.jpg",
+      "path": "rock_moss_set_01/src/textures/rock_moss_set_01_diff_4k.jpg",
+      "sha256": "4e817cf019ed58454773beeea2e45066860267fffc9fc32b46c9dd883c56a730"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/rock_moss_set_01/rock_moss_set_01_nor_gl_4k.jpg",
+      "path": "rock_moss_set_01/src/textures/rock_moss_set_01_nor_gl_4k.jpg",
+      "sha256": "0abdb7876a3215e4428656e020ca3955c698e3fc932c64976ddb6e12deba066b"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/rock_moss_set_01/rock_moss_set_01_rough_4k.jpg",
+      "path": "rock_moss_set_01/src/textures/rock_moss_set_01_rough_4k.jpg",
+      "sha256": "540c5e7039d5ddb1689311762a50d4559db590732b8b137a9172c8f6cbe141f7"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/2k/shrub_02/shrub_02_2k.blend",
+      "path": "shrub_02/src/shrub_02.blend",
+      "sha256": "e6e06c7bb4e867c4b025dd0961d087425acfc257716b9a1031a41081615b1f15"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/shrub_02/shrub_02_alpha_2k.png",
+      "path": "shrub_02/src/textures/shrub_02_alpha_2k.png",
+      "sha256": "e4b3970611262ab4869794bba127067774d0cdc4b7b6beb3293153f9eeeff72c"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/shrub_02/shrub_02_diff_2k.jpg",
+      "path": "shrub_02/src/textures/shrub_02_diff_2k.jpg",
+      "sha256": "ac1f0a16eef67a6e4884f3a5e913d7562f310c7a7a73d1f6039fbcd120445ca5"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/shrub_02/shrub_02_mask_2k.png",
+      "path": "shrub_02/src/textures/shrub_02_mask_2k.png",
+      "sha256": "981e6acf153cc1732751b0742ab372f8c1f77e72f386033b66f44eef4b024c11"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/shrub_02/shrub_02_nor_gl_2k.jpg",
+      "path": "shrub_02/src/textures/shrub_02_nor_gl_2k.jpg",
+      "sha256": "015833e2454cb3140730e1b89c12981de26023144df678eb2c88763d572e6250"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/shrub_02/shrub_02_rough_2k.jpg",
+      "path": "shrub_02/src/textures/shrub_02_rough_2k.jpg",
+      "sha256": "a7111615bd4449a6d742a635281e5b803d39b0952381a5d3c00bf10003a3bd7a"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/tree_stump_01/tree_stump_01_diff_4k.jpg",
+      "path": "tree_stump_01/src/textures/tree_stump_01_diff_4k.jpg",
+      "sha256": "761b5c87bbfdf08afaa25aafcf3db776c57712aec64be11b0469b91b322d6e21"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/tree_stump_01/tree_stump_01_nor_gl_4k.jpg",
+      "path": "tree_stump_01/src/textures/tree_stump_01_nor_gl_4k.jpg",
+      "sha256": "52f739e50d3ee5ef63a708ee7ac11d8e4705cf9b549756748563b8681bc59847"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/4k/tree_stump_01/tree_stump_01_rough_4k.jpg",
+      "path": "tree_stump_01/src/textures/tree_stump_01_rough_4k.jpg",
+      "sha256": "883b585b71b299e73ea6f661038b1dee788d17e52c69af0c7b1382289a6fb455"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/4k/tree_stump_01/tree_stump_01_4k.blend",
+      "path": "tree_stump_01/src/tree_stump_01.blend",
+      "sha256": "514ce03f5cbc64e5ab5e091d6e6e621bcc996be1547b940dad9d666d91cbcfcd"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_stump_02/tree_stump_02_diff_2k.jpg",
+      "path": "tree_stump_02/src/textures/tree_stump_02_diff_2k.jpg",
+      "sha256": "8078862e35578a8f7ea1e82072cb7e6f5d7f137290c2d0da6c783b3080a782b0"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_stump_02/tree_stump_02_nor_gl_2k.jpg",
+      "path": "tree_stump_02/src/textures/tree_stump_02_nor_gl_2k.jpg",
+      "sha256": "e59283307ef698f9a43e95db5493d98b2b03b5b90682d9bb6158c4187f6154ab"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/tree_stump_02/tree_stump_02_rough_2k.jpg",
+      "path": "tree_stump_02/src/textures/tree_stump_02_rough_2k.jpg",
+      "sha256": "51fc767aaef7649a6cfb5647c870cb81dcb2021879985a4359ac19bc89a8fb3f"
+    },
+    {
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/2k/tree_stump_02/tree_stump_02_2k.blend",
+      "path": "tree_stump_02/src/tree_stump_02.blend",
+      "sha256": "48bb58c5e5c15c688e4f8be86272fcd5cb122347e960698c0a6a58887f84afe1"
+    }
+  ],
+  "index": {
+    "items": [
+      {
+        "id": "asphalt_01",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/asphalt_01",
+        "licence": "CC0 1.0",
+        "size_m": 2.08,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/asphalt_01/color.jpg",
+          "disp": "pbr/asphalt_01/disp.png"
+        }
+      },
+      {
+        "id": "worn_asphalt",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/worn_asphalt",
+        "licence": "CC0 1.0",
+        "size_m": 2.0,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/worn_asphalt/color.jpg",
+          "disp": "pbr/worn_asphalt/disp.png"
+        }
+      },
+      {
+        "id": "bark_brown_02",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/bark_brown_02",
+        "licence": "CC0 1.0",
+        "size_m": 1.0,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/bark_brown_02/color.jpg",
+          "rough": "pbr/bark_brown_02/rough.jpg",
+          "normal": "pbr/bark_brown_02/normal.jpg",
+          "disp": "pbr/bark_brown_02/disp.png",
+          "ao": "pbr/bark_brown_02/ao.jpg"
+        }
+      },
+      {
+        "id": "pine_bark",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/pine_bark",
+        "licence": "CC0 1.0",
+        "size_m": 2.0,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/pine_bark/color.jpg",
+          "rough": "pbr/pine_bark/rough.jpg",
+          "normal": "pbr/pine_bark/normal.jpg",
+          "disp": "pbr/pine_bark/disp.png",
+          "ao": "pbr/pine_bark/ao.jpg"
+        }
+      },
+      {
+        "id": "acg_ground037",
+        "kind": "pbr",
+        "source": "ambientCG",
+        "url": "https://ambientcg.com/a/Ground037",
+        "licence": "CC0 1.0",
+        "size_m": 2.1,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/acg_ground037/color.jpg",
+          "disp": "pbr/acg_ground037/disp.jpg"
+        }
+      },
+      {
+        "id": "brown_mud_02",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/brown_mud_02",
+        "licence": "CC0 1.0",
+        "size_m": 1.3,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/brown_mud_02/color.jpg",
+          "disp": "pbr/brown_mud_02/disp.png"
+        }
+      },
+      {
+        "id": "brown_mud_dry",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/brown_mud_dry",
+        "licence": "CC0 1.0",
+        "size_m": 1.3,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/brown_mud_dry/color.jpg",
+          "disp": "pbr/brown_mud_dry/disp.png"
+        }
+      },
+      {
+        "id": "dirt_floor",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/dirt_floor",
+        "licence": "CC0 1.0",
+        "size_m": 2.07,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/dirt_floor/color.jpg",
+          "disp": "pbr/dirt_floor/disp.png"
+        }
+      },
+      {
+        "id": "forrest_ground_01",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/forrest_ground_01",
+        "licence": "CC0 1.0",
+        "size_m": 2.0,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/forrest_ground_01/color.jpg",
+          "disp": "pbr/forrest_ground_01/disp.png"
+        }
+      },
+      {
+        "id": "gravel_floor_02",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/gravel_floor_02",
+        "licence": "CC0 1.0",
+        "size_m": 2.0,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/gravel_floor_02/color.jpg",
+          "disp": "pbr/gravel_floor_02/disp.png"
+        }
+      },
+      {
+        "id": "sandy_gravel",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/sandy_gravel",
+        "licence": "CC0 1.0",
+        "size_m": 2.1,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/sandy_gravel/color.jpg",
+          "disp": "pbr/sandy_gravel/disp.png"
+        }
+      },
+      {
+        "id": "rock_boulder_dry",
+        "kind": "pbr",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/rock_boulder_dry",
+        "licence": "CC0 1.0",
+        "size_m": 1.8,
+        "resolution": [
+          2048,
+          2048
+        ],
+        "files": {
+          "color": "pbr/rock_boulder_dry/color.jpg",
+          "rough": "pbr/rock_boulder_dry/rough.jpg",
+          "disp": "pbr/rock_boulder_dry/disp.png",
+          "ao": "pbr/rock_boulder_dry/ao.jpg"
+        }
+      },
+      {
+        "id": "rock_moss_set_01",
+        "kind": "model",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/rock_moss_set_01",
+        "licence": "CC0 1.0",
+        "size_m": [
+          2.238,
+          3.369,
+          1.473
+        ],
+        "resolution": [
+          4096,
+          4096
+        ],
+        "pieces": [
+          {
+            "name": "rock_moss_set_01_rock01",
+            "size_m": [
+              2.238,
+              3.369,
+              1.473
+            ],
+            "tris": [
+              11000,
+              2750,
+              660
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          },
+          {
+            "name": "rock_moss_set_01_rock02",
+            "size_m": [
+              2.655,
+              3.264,
+              1.262
+            ],
+            "tris": [
+              10996,
+              2748,
+              658
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          },
+          {
+            "name": "rock_moss_set_01_rock03",
+            "size_m": [
+              2.109,
+              2.08,
+              1.1
+            ],
+            "tris": [
+              5000,
+              1250,
+              300
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          },
+          {
+            "name": "rock_moss_set_01_rock04",
+            "size_m": [
+              2.128,
+              1.965,
+              1.768
+            ],
+            "tris": [
+              10589,
+              2647,
+              635
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          },
+          {
+            "name": "rock_moss_set_01_rock05",
+            "size_m": [
+              1.817,
+              2.999,
+              1.205
+            ],
+            "tris": [
+              16548,
+              4136,
+              992
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          },
+          {
+            "name": "rock_moss_set_01_rock06",
+            "size_m": [
+              2.126,
+              2.757,
+              1.262
+            ],
+            "tris": [
+              8994,
+              2248,
+              538
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          }
+        ],
+        "lods": 3,
+        "files": {
+          "blend": "models/rock_moss_set_01/rock_moss_set_01.blend"
+        }
+      },
+      {
+        "id": "dry_branches_medium_01",
+        "kind": "model",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/dry_branches_medium_01",
+        "licence": "CC0 1.0",
+        "size_m": [
+          0.323,
+          1.299,
+          0.341
+        ],
+        "resolution": [
+          4096,
+          4096
+        ],
+        "pieces": [
+          {
+            "name": "dry_branches_medium_01_a",
+            "size_m": [
+              0.323,
+              1.299,
+              0.341
+            ],
+            "tris": [
+              5933,
+              1483,
+              355
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          },
+          {
+            "name": "dry_branches_medium_01_b",
+            "size_m": [
+              0.151,
+              1.039,
+              0.142
+            ],
+            "tris": [
+              5254,
+              1312,
+              314
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          },
+          {
+            "name": "dry_branches_medium_01_c",
+            "size_m": [
+              0.131,
+              0.777,
+              0.143
+            ],
+            "tris": [
+              5616,
+              1404,
+              336
+            ],
+            "below_m": 0.0,
+            "origin": "ground"
+          }
+        ],
+        "lods": 3,
+        "files": {
+          "blend": "models/dry_branches_medium_01/dry_branches_medium_01.blend"
+        }
+      },
+      {
+        "id": "tree_stump_01",
+        "kind": "model",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/tree_stump_01",
+        "licence": "CC0 1.0",
+        "size_m": [
+          1.426,
+          1.59,
+          0.573
+        ],
+        "resolution": [
+          4096,
+          4096
+        ],
+        "pieces": [
+          {
+            "name": "tree_stump_01",
+            "size_m": [
+              1.426,
+              1.59,
+              0.573
+            ],
+            "tris": [
+              41046,
+              10261,
+              2462
+            ],
+            "below_m": 0.193,
+            "origin": "inside"
+          }
+        ],
+        "lods": 3,
+        "files": {
+          "blend": "models/tree_stump_01/tree_stump_01.blend"
+        }
+      },
+      {
+        "id": "tree_stump_02",
+        "kind": "model",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/tree_stump_02",
+        "licence": "CC0 1.0",
+        "size_m": [
+          1.522,
+          1.393,
+          0.522
+        ],
+        "resolution": [
+          2048,
+          2048
+        ],
+        "pieces": [
+          {
+            "name": "tree_stump_02",
+            "size_m": [
+              1.522,
+              1.393,
+              0.522
+            ],
+            "tris": [
+              62345,
+              15586,
+              3739
+            ],
+            "below_m": 0.233,
+            "origin": "inside"
+          }
+        ],
+        "lods": 3,
+        "files": {
+          "blend": "models/tree_stump_02/tree_stump_02.blend"
+        }
+      },
+      {
+        "id": "shrub_02",
+        "kind": "model",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/shrub_02",
+        "licence": "CC0 1.0",
+        "size_m": [
+          1.436,
+          1.857,
+          1.068
+        ],
+        "resolution": [
+          2048,
+          2048
+        ],
+        "pieces": [
+          {
+            "name": "shrub_02_a",
+            "size_m": [
+              1.066,
+              1.333,
+              1.372
+            ],
+            "tris": [
+              14595,
+              3648,
+              875
+            ],
+            "below_m": 0.005,
+            "origin": "ground"
+          },
+          {
+            "name": "shrub_02_b",
+            "size_m": [
+              0.902,
+              1.04,
+              1.224
+            ],
+            "tris": [
+              10051,
+              2512,
+              603
+            ],
+            "below_m": 0.001,
+            "origin": "ground"
+          },
+          {
+            "name": "shrub_02_c",
+            "size_m": [
+              1.436,
+              1.857,
+              1.068
+            ],
+            "tris": [
+              17708,
+              4427,
+              1062
+            ],
+            "below_m": 0.014,
+            "origin": "ground"
+          },
+          {
+            "name": "shrub_02_d",
+            "size_m": [
+              0.878,
+              0.892,
+              0.999
+            ],
+            "tris": [
+              9963,
+              2489,
+              596
+            ],
+            "below_m": 0.017,
+            "origin": "ground"
+          }
+        ],
+        "lods": 3,
+        "files": {
+          "blend": "models/shrub_02/shrub_02.blend"
+        }
+      },
+      {
+        "id": "rock_07",
+        "kind": "model",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/rock_07",
+        "licence": "CC0 1.0",
+        "size_m": [
+          0.169,
+          0.321,
+          0.144
+        ],
+        "resolution": [
+          2048,
+          2048
+        ],
+        "pieces": [
+          {
+            "name": "rock_07",
+            "size_m": [
+              0.169,
+              0.321,
+              0.144
+            ],
+            "tris": [
+              27830,
+              6956,
+              1668
+            ],
+            "below_m": 0.002,
+            "origin": "ground"
+          }
+        ],
+        "lods": 3,
+        "files": {
+          "blend": "models/rock_07/rock_07.blend"
+        }
+      },
+      {
+        "id": "rock_09",
+        "kind": "model",
+        "source": "Poly Haven",
+        "url": "https://polyhaven.com/a/rock_09",
+        "licence": "CC0 1.0",
+        "size_m": [
+          0.074,
+          0.145,
+          0.033
+        ],
+        "resolution": [
+          2048,
+          2048
+        ],
+        "pieces": [
+          {
+            "name": "rock_09",
+            "size_m": [
+              0.074,
+              0.145,
+              0.033
+            ],
+            "tris": [
+              23280,
+              5820,
+              1396
+            ],
+            "below_m": 0.001,
+            "origin": "ground"
+          }
+        ],
+        "lods": 3,
+        "files": {
+          "blend": "models/rock_09/rock_09.blend"
+        }
+      }
+    ]
+  },
+  "maps": [
+    {
+      "path": "pbr/asphalt_01/color.jpg",
+      "asset": "asphalt_01",
+      "channel": "Diffuse",
+      "sha256": "10fe1dafe34fec51397dbe9011f798c68c4e3fc16abfd4d7aea0123122db8993"
+    },
+    {
+      "path": "pbr/asphalt_01/disp.png",
+      "asset": "asphalt_01",
+      "channel": "Displacement",
+      "sha256": "54e12532bba6a5b9d99e53716c7b6c895fb6f43270e0c10b92cac37ace36f5f4"
+    },
+    {
+      "path": "pbr/worn_asphalt/color.jpg",
+      "asset": "worn_asphalt",
+      "channel": "Diffuse",
+      "sha256": "8313d3f8d25515d6ef0be59d461cdeb0feb484694eae385711ecf688c0afa4de"
+    },
+    {
+      "path": "pbr/worn_asphalt/disp.png",
+      "asset": "worn_asphalt",
+      "channel": "Displacement",
+      "sha256": "bf798369ae0c79d5e895771c502e5a16c0b27b18deb0f40be0e95973cd420a7a"
+    },
+    {
+      "path": "pbr/bark_brown_02/color.jpg",
+      "asset": "bark_brown_02",
+      "channel": "Diffuse",
+      "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e"
+    },
+    {
+      "path": "pbr/bark_brown_02/rough.jpg",
+      "asset": "bark_brown_02",
+      "channel": "Rough",
+      "sha256": "adafcab150c1ca99150c77198329e251437dc00fa1f66019f75624366926996e"
+    },
+    {
+      "path": "pbr/bark_brown_02/normal.jpg",
+      "asset": "bark_brown_02",
+      "channel": "nor_gl",
+      "sha256": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41"
+    },
+    {
+      "path": "pbr/bark_brown_02/disp.png",
+      "asset": "bark_brown_02",
+      "channel": "Displacement",
+      "sha256": "9428b672837475fac8fbd4377e5b10a8b344fa3f2a5ee8fed66cccff9c0e67d8"
+    },
+    {
+      "path": "pbr/bark_brown_02/ao.jpg",
+      "asset": "bark_brown_02",
+      "channel": "AO",
+      "sha256": "7efd7e23faf79d17cd906e542028020fac0aed0e0ef7f7b996ab3f980a417951"
+    },
+    {
+      "path": "pbr/pine_bark/color.jpg",
+      "asset": "pine_bark",
+      "channel": "Diffuse",
+      "sha256": "741f333ab9f8a0996d8a53905b5ac792fab77d7ccb8cac5fbaed8c99b9f6abd5"
+    },
+    {
+      "path": "pbr/pine_bark/rough.jpg",
+      "asset": "pine_bark",
+      "channel": "Rough",
+      "sha256": "a86618f6358a97410b15d226d0b3d52bb203aed8d9a29cfa355769b95df94d03"
+    },
+    {
+      "path": "pbr/pine_bark/normal.jpg",
+      "asset": "pine_bark",
+      "channel": "nor_gl",
+      "sha256": "e91d024441a698523472ef2001be2eade2f73005d798466c7acd3ec5d585667f"
+    },
+    {
+      "path": "pbr/pine_bark/disp.png",
+      "asset": "pine_bark",
+      "channel": "Displacement",
+      "sha256": "3cab0dd9efa1972168d6ad7245a5b561f7a700a039f9c1313d882b638d5d0925"
+    },
+    {
+      "path": "pbr/pine_bark/ao.jpg",
+      "asset": "pine_bark",
+      "channel": "AO",
+      "sha256": "c76f03e24de9f5bb826676b0c34bfa49e5d1ca240166a2811d2d3874d47d21bd"
+    },
+    {
+      "path": "pbr/acg_ground037/color.jpg",
+      "url": "https://ambientcg.com/get?file=Ground037_2K-JPG.zip",
+      "member": "Ground037_2K-JPG_Color.jpg",
+      "sha256": "86af35a54593548543a291a54bddfd3568fd90268f8f65d0f8e743b37d714782"
+    },
+    {
+      "path": "pbr/acg_ground037/disp.jpg",
+      "url": "https://ambientcg.com/get?file=Ground037_2K-JPG.zip",
+      "member": "Ground037_2K-JPG_Displacement.jpg",
+      "sha256": "265716730968d421d685209f8155d65f3d4502e98ecd07d87ac514e5baa3762d"
+    },
+    {
+      "path": "pbr/brown_mud_02/color.jpg",
+      "asset": "brown_mud_02",
+      "channel": "Diffuse",
+      "sha256": "5c735b1df784ab1990f4e209c55d27fa4e7a19508e40484ed5aa783266783726"
+    },
+    {
+      "path": "pbr/brown_mud_02/disp.png",
+      "asset": "brown_mud_02",
+      "channel": "Displacement",
+      "sha256": "c4eae3aba4cb23e967eb3b2c3cbf4cd6dd82830906233dc76c4048884c5fd2d7"
+    },
+    {
+      "path": "pbr/brown_mud_dry/color.jpg",
+      "asset": "brown_mud_dry",
+      "channel": "Diffuse",
+      "sha256": "5f567f61a7e139101441a1209e9c174a4f92dce489b28bb168f6bfd0ca07e411"
+    },
+    {
+      "path": "pbr/brown_mud_dry/disp.png",
+      "asset": "brown_mud_dry",
+      "channel": "Displacement",
+      "sha256": "c882cc0da52d76a968158fff376d6685eeeaf1afe38d14a1f3949adb6d01fa56"
+    },
+    {
+      "path": "pbr/dirt_floor/color.jpg",
+      "asset": "dirt_floor",
+      "channel": "Diffuse",
+      "sha256": "1afaf974bc016e5019f48f6590a53e3e3730f48ae2eb5a1717519ad89038f661"
+    },
+    {
+      "path": "pbr/dirt_floor/disp.png",
+      "asset": "dirt_floor",
+      "channel": "Displacement",
+      "sha256": "5896ea2600f95469a83dc4d9efd6a46c41b14ff06a1ab06fdcfb8fc570445ed5"
+    },
+    {
+      "path": "pbr/forrest_ground_01/color.jpg",
+      "asset": "forrest_ground_01",
+      "channel": "Diffuse",
+      "sha256": "e4d557ff61a0b42712a58e8a2e91c6010738977d4e172b7af47abd7d406ae735"
+    },
+    {
+      "path": "pbr/forrest_ground_01/disp.png",
+      "asset": "forrest_ground_01",
+      "channel": "Displacement",
+      "sha256": "1d8cb8bbe9039ee2cd22068d457617a1748170405aacd49d33fcf637e08bb12b"
+    },
+    {
+      "path": "pbr/gravel_floor_02/color.jpg",
+      "asset": "gravel_floor_02",
+      "channel": "Diffuse",
+      "sha256": "27c8953655dd2f289106106bb2c2c4845f77152bf1621b3d7091bd43b5083ffc"
+    },
+    {
+      "path": "pbr/gravel_floor_02/disp.png",
+      "asset": "gravel_floor_02",
+      "channel": "Displacement",
+      "sha256": "432de6f47719a7ea251222c7be9ffc815fa43e4ba0a0beef10b1d330bd9cdc54"
+    },
+    {
+      "path": "pbr/sandy_gravel/color.jpg",
+      "asset": "sandy_gravel",
+      "channel": "Diffuse",
+      "sha256": "4cc3886a5c346201a0b13ac70d556cb9eba58e4b8a1c7f169940808cca245ec9"
+    },
+    {
+      "path": "pbr/sandy_gravel/disp.png",
+      "asset": "sandy_gravel",
+      "channel": "Displacement",
+      "sha256": "d58daf923cbd381b746724369a0b6bac224d40332ed8b0516f3ddb45965d5d8b"
+    },
+    {
+      "path": "pbr/rock_boulder_dry/color.jpg",
+      "asset": "rock_boulder_dry",
+      "channel": "Diffuse",
+      "sha256": "c66de7f7b48ef1ba542c17af780787ca6d43da2160a46ff3544dd9fcdf65ca30"
+    },
+    {
+      "path": "pbr/rock_boulder_dry/rough.jpg",
+      "asset": "rock_boulder_dry",
+      "channel": "Rough",
+      "sha256": "63bb4105e6f60b5968da785afc292b94026a5afa6f18388e98b00232e9e2c433"
+    },
+    {
+      "path": "pbr/rock_boulder_dry/disp.png",
+      "asset": "rock_boulder_dry",
+      "channel": "Displacement",
+      "sha256": "e07b06123bda2156f2a0fef79b0edb77280295135cb5063e7794998ff3e69a90"
+    },
+    {
+      "path": "pbr/rock_boulder_dry/ao.jpg",
+      "asset": "rock_boulder_dry",
+      "channel": "AO",
+      "sha256": "cc27725b9bd4b3482823ced876ea5a4ff4cef8485a8193f6f071b56a3a2bb14d"
+    }
+  ],
+  "fonts": [
+    {
+      "path": "fonts/Inter/Inter-Regular.ttf",
+      "url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+      "archive_sha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+      "member": "extras/ttf/Inter-Regular.ttf",
+      "sha256": "40d692fce188e4471e2b3cba937be967878f631ad3ebbbdcd587687c7ebe0c82"
+    },
+    {
+      "path": "fonts/Inter/Inter-Medium.ttf",
+      "url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+      "archive_sha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+      "member": "extras/ttf/Inter-Medium.ttf",
+      "sha256": "97ad806f526e41546d46365bb3a393145f75b7b1568913db74549ad8b8dba872"
+    },
+    {
+      "path": "fonts/Inter/Inter-SemiBold.ttf",
+      "url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+      "archive_sha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+      "member": "extras/ttf/Inter-SemiBold.ttf",
+      "sha256": "78a843fade9d4612a5567302fb595b56976eb5fcebf4fea5a5912d638bafcde3"
+    },
+    {
+      "path": "fonts/Inter/Inter-Bold.ttf",
+      "url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+      "archive_sha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+      "member": "extras/ttf/Inter-Bold.ttf",
+      "sha256": "288316099b1e0a47a4716d159098005eef7c0066921f34e3200393dbdb01947f"
+    },
+    {
+      "path": "fonts/JetBrainsMono/JetBrainsMono-Regular.ttf",
+      "url": "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
+      "archive_sha256": "6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf",
+      "member": "fonts/ttf/JetBrainsMono-Regular.ttf",
+      "sha256": "a0bf60ef0f83c5ed4d7a75d45838548b1f6873372dfac88f71804491898d138f"
+    },
+    {
+      "path": "fonts/JetBrainsMono/JetBrainsMono-Medium.ttf",
+      "url": "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
+      "archive_sha256": "6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf",
+      "member": "fonts/ttf/JetBrainsMono-Medium.ttf",
+      "sha256": "31c92d01a8a08528b718a43addf0ad3df0af2ca4b7b3290a452f70f358e14d3d"
+    },
+    {
+      "path": "fonts/JetBrainsMono/JetBrainsMono-Bold.ttf",
+      "url": "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
+      "archive_sha256": "6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf",
+      "member": "fonts/ttf/JetBrainsMono-Bold.ttf",
+      "sha256": "5590990c82e097397517f275f430af4546e1c45cff408bde4255dad142479dcb"
+    },
+    {
+      "path": "fonts/Inter/LICENSE.txt",
+      "url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+      "archive_sha256": "9883fdd4a49d4fb66bd8177ba6625ef9a64aa45899767dde3d36aa425756b11e",
+      "member": "LICENSE.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
+      "path": "fonts/JetBrainsMono/OFL.txt",
+      "url": "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
+      "archive_sha256": "6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf",
+      "member": "OFL.txt",
+      "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad"
+    },
+    {
+      "path": "fonts/JetBrainsMono/AUTHORS.txt",
+      "url": "https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip",
+      "archive_sha256": "6f6376c6ed2960ea8a963cd7387ec9d76e3f629125bc33d1fdcd7eb7012f7bbf",
+      "member": "AUTHORS.txt",
+      "sha256": "33f99c94ef0a0909d7584a5d4bde1fb9b1630daa620f5a788c28c43327e79412"
+    }
+  ]
+}

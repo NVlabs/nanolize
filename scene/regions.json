@@ -1,0 +1,226 @@
+[
+  {
+    "id": "ROADA",
+    "title": "The road and its water, first stretch (s 0 to 640 m)",
+    "box": [
+      [
+        -3.1,
+        -80.12,
+        -0.46
+      ],
+      [
+        582.11,
+        59.75,
+        6.07
+      ]
+    ]
+  },
+  {
+    "id": "ROADB",
+    "title": "The road and its water, second stretch (s 640 m to the end)",
+    "box": [
+      [
+        580.71,
+        -605.68,
+        2.41
+      ],
+      [
+        953.27,
+        -73.99,
+        8.07
+      ]
+    ]
+  },
+  {
+    "id": "VERGEL",
+    "title": "The left verge, the whole route: from the tarmac's edge to 9 m out",
+    "box": [
+      [
+        -12.6,
+        -615.18,
+        -0.96
+      ],
+      [
+        962.77,
+        70.51,
+        10.27
+      ]
+    ]
+  },
+  {
+    "id": "VERGER",
+    "title": "The right verge, the whole route: from the tarmac's edge to 9 m out",
+    "box": [
+      [
+        -12.6,
+        -615.18,
+        -0.96
+      ],
+      [
+        962.77,
+        70.51,
+        10.77
+      ]
+    ]
+  },
+  {
+    "id": "TREES",
+    "title": "The near trees: trunks and crowns from 3 to 45 m either side, the whole route",
+    "box": [
+      [
+        -50.6,
+        -653.18,
+        -0.96
+      ],
+      [
+        1000.77,
+        108.51,
+        37.77
+      ]
+    ]
+  },
+  {
+    "id": "FOREST",
+    "title": "The far forest, the clear-cut ground, the hills and the ridge in mist (beyond 45 m)",
+    "box": [
+      [
+        -900.6,
+        -1503.18,
+        -29.96
+      ],
+      [
+        1850.77,
+        958.51,
+        267.77
+      ]
+    ]
+  },
+  {
+    "id": "FURNI",
+    "title": "Roadside furniture and man's traces, at the places of world.MARKS",
+    "box": [
+      [
+        -14.6,
+        -617.18,
+        -0.46
+      ],
+      [
+        964.77,
+        72.51,
+        11.77
+      ]
+    ]
+  },
+  {
+    "id": "SHELL",
+    "title": "The cabin's shell and cage: floor, roof, pillars, doors, seats, roll cage, bonnet",
+    "box": [
+      [
+        59.02,
+        -1.22,
+        2.13
+      ],
+      [
+        62.84,
+        1.13,
+        3.58
+      ]
+    ]
+  },
+  {
+    "id": "DASH",
+    "title": "The dashboard, the switch panel and the display on the column",
+    "box": [
+      [
+        60.88,
+        -0.78,
+        2.63
+      ],
+      [
+        61.64,
+        0.78,
+        3.06
+      ]
+    ]
+  },
+  {
+    "id": "WHEEL",
+    "title": "The steering wheel with its column and the two shift plates behind the rim",
+    "box": [
+      [
+        60.76,
+        -0.05,
+        2.47
+      ],
+      [
+        61.33,
+        0.59,
+        3.13
+      ]
+    ]
+  },
+  {
+    "id": "DRIVER",
+    "title": "The driver: helmet with visor, suit, harness, gloved hands on the wheel",
+    "box": [
+      [
+        59.9,
+        -0.11,
+        2.29
+      ],
+      [
+        61.17,
+        0.71,
+        3.35
+      ]
+    ]
+  },
+  {
+    "id": "GLASS",
+    "title": "The windscreen: pane, drops, film, wiper, seals",
+    "box": [
+      [
+        60.83,
+        -0.81,
+        2.97
+      ],
+      [
+        61.92,
+        0.85,
+        3.53
+      ]
+    ]
+  },
+  {
+    "id": "RAIN",
+    "title": "Rain in the air, spray and thrown water, mist between the trees",
+    "box": [
+      [
+        -60.6,
+        -663.18,
+        0.04
+      ],
+      [
+        1010.77,
+        118.51,
+        47.77
+      ]
+    ]
+  },
+  {
+    "id": "LIFE",
+    "title": "What is loose and alive: in the cabin, at the roadside, in the air",
+    "box": [
+      [
+        -30.6,
+        -633.18,
+        0.04
+      ],
+      [
+        980.77,
+        88.51,
+        19.77
+      ]
+    ]
+  }
+]

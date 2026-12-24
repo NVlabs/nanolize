@@ -1,0 +1,130 @@
+{"t": 0.40878, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 1.06235, "kind": "pass", "side": -0.9, "sound": true, "strength": 0.4, "what": "fence_left_wire"}
+{"t": 1.22634, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 2.04375, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 2.07991, "kind": "splash", "side": -0.6, "sound": true, "strength": 0.37}
+{"t": 2.16429, "kind": "splash", "side": -0.6, "sound": true, "strength": 0.39}
+{"t": 2.22321, "kind": "bump", "side": 0.0, "sound": true, "strength": 0.47}
+{"t": 2.86131, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 3.05, "kind": "shift", "side": -0.15, "sound": true, "strength": 0.7, "up": false}
+{"t": 3.19509, "kind": "pass", "side": -0.9, "sound": true, "strength": 0.4, "what": "junction_left_taped"}
+{"t": 3.45759, "kind": "pass", "side": -0.9, "sound": true, "strength": 0.4, "what": "junction_red_sign"}
+{"t": 3.67887, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 4.49628, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 5.31384, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 6.1314, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 6.52336, "kind": "pass", "side": -0.9, "sound": true, "strength": 0.4, "what": "red_post_left"}
+{"t": 6.94881, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 7.17381, "kind": "pass", "side": -0.9, "sound": true, "strength": 0.4, "what": "white_block_left"}
+{"t": 7.41786, "kind": "pass", "side": 0.9, "sound": true, "strength": 0.4, "what": "white_block_right"}
+{"t": 7.64723, "kind": "light", "side": 0.0, "sound": false, "strength": 0.72}
+{"t": 7.71994, "kind": "pass", "side": 0.0, "sound": false, "strength": 0.4, "what": "brow"}
+{"t": 7.76637, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 7.86518, "kind": "land", "side": 0.0, "sound": true, "strength": 0.44}
+{"t": 7.88527, "kind": "bump", "side": 0.0, "sound": true, "strength": 0.47}
+{"t": 8.41414, "kind": "bump", "side": 0.0, "sound": true, "strength": 0.47}
+{"t": 8.58378, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 8.65, "kind": "shift", "side": 0.15, "sound": true, "strength": 0.7, "up": true}
+{"t": 9.40134, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 10.2189, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 11.03631, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 11.68795, "kind": "pass", "side": 0.9, "sound": true, "strength": 0.4, "what": "red_posts_right"}
+{"t": 11.85387, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 12.67128, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 13.48884, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 13.51667, "kind": "shift", "side": -0.15, "sound": true, "strength": 0.7, "up": false}
+{"t": 13.95, "kind": "shift", "side": -0.15, "sound": true, "strength": 0.7, "up": false}
+{"t": 14.05164, "kind": "pass", "side": 0.9, "sound": true, "strength": 0.4, "what": "marker_posts_bend"}
+{"t": 14.29211, "kind": "mud", "side": 0.0, "sound": true, "strength": 0.5, "what": "mud"}
+{"t": 14.3064, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 14.57857, "kind": "pass", "side": 0.0, "sound": false, "strength": 0.4, "what": "mud_bend"}
+{"t": 15.12381, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 15.37708, "kind": "bump", "side": 0.0, "sound": true, "strength": 0.47}
+{"t": 15.94137, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 16.75878, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 17.57634, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 17.85, "kind": "shift", "side": 0.15, "sound": true, "strength": 0.7, "up": true}
+{"t": 18.3503, "kind": "pass", "side": -0.9, "sound": true, "strength": 0.4, "what": "birches_bright"}
+{"t": 18.3939, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 18.56905, "kind": "splash", "side": 0.6, "sound": true, "strength": 0.24}
+{"t": 18.66205, "kind": "splash", "side": 0.6, "sound": true, "strength": 0.29}
+{"t": 19.21131, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 19.35, "kind": "shift", "side": 0.15, "sound": true, "strength": 0.7, "up": true}
+{"t": 20.02887, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 20.84628, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 20.88854, "kind": "splash", "side": 0.6, "sound": true, "strength": 0.51}
+{"t": 21.00789, "kind": "pass", "side": 0.9, "sound": true, "strength": 0.4, "what": "puddle_right_wheels"}
+{"t": 21.01057, "kind": "splash", "side": 0.6, "sound": true, "strength": 0.43}
+{"t": 21.66384, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 22.48125, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 23.29881, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 24.11637, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 24.21592, "kind": "bump", "side": 0.0, "sound": true, "strength": 0.47}
+{"t": 24.3058, "kind": "splash", "side": -0.6, "sound": true, "strength": 1.0}
+{"t": 24.3061, "kind": "splash", "side": 0.6, "sound": true, "strength": 1.0}
+{"t": 24.3881, "kind": "splash", "side": -0.6, "sound": true, "strength": 1.0}
+{"t": 24.38839, "kind": "splash", "side": 0.6, "sound": true, "strength": 1.0}
+{"t": 24.40863, "kind": "wash", "side": 0.0, "sound": true, "strength": 1.0, "what": "a sheet of dirty water over the bonnet onto the glass"}
+{"t": 24.41875, "kind": "pass", "side": 0.0, "sound": false, "strength": 0.4, "what": "ford"}
+{"t": 24.97574, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 25.13393, "kind": "shift", "side": -0.15, "sound": true, "strength": 0.7, "up": false}
+{"t": 25.82649, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 26.65506, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 27.34526, "kind": "shift", "side": 0.15, "sound": true, "strength": 0.7, "up": true}
+{"t": 27.47619, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 28.29494, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 28.34717, "kind": "pass", "side": 0.9, "sound": true, "strength": 0.4, "what": "clearcut_right"}
+{"t": 28.99554, "kind": "pass", "side": -0.9, "sound": true, "strength": 0.4, "what": "log_stack_left"}
+{"t": 29.11295, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 29.72961, "kind": "splash", "side": -0.6, "sound": true, "strength": 0.36}
+{"t": 29.80952, "kind": "splash", "side": -0.6, "sound": true, "strength": 0.37}
+{"t": 29.88586, "kind": "bump", "side": 0.0, "sound": true, "strength": 0.47}
+{"t": 29.93051, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 30.74807, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 30.83815, "kind": "light", "side": 0.0, "sound": false, "strength": 0.98}
+{"t": 30.86935, "kind": "pass", "side": 0.0, "sound": false, "strength": 0.4, "what": "yump"}
+{"t": 31.13318, "kind": "land", "side": 0.0, "sound": true, "strength": 0.71}
+{"t": 31.31235, "kind": "bump", "side": 0.0, "sound": true, "strength": 0.47}
+{"t": 31.56563, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 32.38318, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 32.70181, "kind": "shift", "side": -0.15, "sound": true, "strength": 0.7, "up": false}
+{"t": 33.2006, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 33.35915, "kind": "shift", "side": -0.15, "sound": true, "strength": 0.7, "up": false}
+{"t": 33.69077, "kind": "pass", "side": -0.9, "sound": true, "strength": 0.4, "what": "arrow_board_right_bend"}
+{"t": 33.91668, "kind": "shift", "side": -0.15, "sound": true, "strength": 0.7, "up": false}
+{"t": 34.01815, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 34.83571, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 34.87277, "kind": "pass", "side": 0.0, "sound": false, "strength": 0.4, "what": "stone_culvert_walls"}
+{"t": 34.91622, "kind": "mud", "side": 0.0, "sound": true, "strength": 0.5, "what": "wet leaves"}
+{"t": 35.48631, "kind": "pass", "side": 0.0, "sound": false, "strength": 0.4, "what": "leaves_exit"}
+{"t": 35.65313, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 36.47068, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 36.8051, "kind": "shift", "side": 0.15, "sound": true, "strength": 0.7, "up": true}
+{"t": 37.28006, "kind": "pass", "side": 0.9, "sound": true, "strength": 0.4, "what": "gate_taped_marshal_post"}
+{"t": 37.2881, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 38.10565, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 38.12502, "kind": "shift", "side": 0.15, "sound": true, "strength": 0.7, "up": true}
+{"t": 38.92321, "kind": "wipe", "side": -0.3, "sound": true, "strength": 0.4}
+{"t": 39.52445, "kind": "shift", "side": 0.15, "sound": true, "strength": 0.7, "up": true}
+{"t": 39.74063, "kind": "wipe", "side": 0.5, "sound": true, "strength": 0.4}
+{"t": 39.89777, "kind": "pass", "side": 0.0, "sound": false, "strength": 0.4, "what": "spruce_tunnel"}
+{"t": 0.0, "kind": "beat", "what": "flat out in 5th on the wet lane, misty hills on the left, the wiper mid-sweep; camera behind the driver's right shoulder", "side": 0.0, "strength": 0.5}
+{"t": 1.333333, "kind": "beat", "what": "the taped-off junction passes on the left; the right bend begins", "side": 0.0, "strength": 0.5}
+{"t": 2.833333, "kind": "beat", "what": "lift and brake, down to 4th: both palms stay closed on the rim, the left index finger pulls the plate behind the rim, the gear digit flips", "side": 0.0, "strength": 0.5}
+{"t": 4.458333, "kind": "beat", "what": "a left kink past a red post, the road climbing", "side": 0.0, "strength": 0.5}
+{"t": 6.166667, "kind": "beat", "what": "white blocks left, then right", "side": 0.0, "strength": 0.5}
+{"t": 7.875, "kind": "beat", "what": "the brow: the road falls away and the car goes light, the wheels hang", "side": 0.0, "strength": 0.5}
+{"t": 8.0, "kind": "beat", "what": "it comes down on its springs: the suspension compresses, the helmet dips and recovers, the camera swings on after the car has settled", "side": 0.0, "strength": 0.5}
+{"t": 8.625, "kind": "beat", "what": "up to 5th, down into the tall dark spruce: the light falls, the exposure follows late", "side": 0.0, "strength": 0.5}
+{"t": 11.666667, "kind": "beat", "what": "hard on the brakes: the camera leans, the helmet nods; 4th, 3rd", "side": 0.0, "strength": 0.5}
+{"t": 13.666667, "kind": "beat", "what": "the muddy left bend in the open: the tail steps out and is caught, mud is thrown", "side": 0.0, "strength": 0.5}
+{"t": 15.416667, "kind": "beat", "what": "right kink and up into the spruce tunnel, full throttle in 3rd; 4th", "side": 0.0, "strength": 0.5}
+{"t": 18.333333, "kind": "beat", "what": "out into the light among yellow birches; 5th", "side": 0.0, "strength": 0.5}
+{"t": 21.0, "kind": "beat", "what": "the right wheels run through a long puddle: a tug at the wheel, spray to the right", "side": 0.0, "strength": 0.5}
+{"t": 24.25, "kind": "beat", "what": "the ford in the hollow: compression, a sheet of dirty water over the bonnet onto the glass, the view is lost, the wipers clear it in three sweeps", "side": 0.0, "strength": 0.5}
+{"t": 26.208333, "kind": "beat", "what": "a long right sweeper along the clear-cut: the valley opens on the right; back to 5th", "side": 0.0, "strength": 0.5}
+{"t": 30.708333, "kind": "beat", "what": "a low crest on the straight at the fastest point of the run: the car lightens and settles, the camera nods", "side": 0.0, "strength": 0.5}
+{"t": 31.75, "kind": "beat", "what": "the hardest braking of the film: 4th, 3rd, 2nd", "side": 0.0, "strength": 0.5}
+{"t": 33.75, "kind": "beat", "what": "the tight right between old stone walls over the culvert; wet leaves at the exit, the tail out and caught", "side": 0.0, "strength": 0.5}
+{"t": 36.958333, "kind": "beat", "what": "a taped gate and a marshal's post pass on the right; 3rd, 4th", "side": 0.0, "strength": 0.5}
+{"t": 39.458333, "kind": "beat", "what": "5th, flat out into the spruce tunnel towards the bright slot: the film ends in the middle of the driving", "side": 0.0, "strength": 0.5}
