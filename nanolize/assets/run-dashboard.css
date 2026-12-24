@@ -41,10 +41,12 @@ h2 { font-size: var(--text-8); line-height: 1.2; letter-spacing: var(--tracking-
 .masthead-back { flex: none; margin-left: auto; white-space: nowrap; }
 .top { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: flex-end; justify-content: space-between; padding: 20px 0 6px; }
 h1 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; overflow-wrap: anywhere; }
-.top > .jobmeta { margin-left: auto; }
-.jobmeta .ran { font-variant-numeric: tabular-nums; }
+.run-status { display: flex; align-items: center; gap: 18px; margin-left: auto; max-width: 100%; }
+.jobmeta .ran, .jobmeta .live { font-variant-numeric: tabular-nums; }
+/* Some fallback fonts ignore tabular numerals. */
+.live .second-digit { display: inline-block; width: .75em; text-align: center; }
 .jobmeta b { color: var(--ink); font-weight: 600; }
-.notify { align-self: flex-end; }
+.notify { flex: none; }
 .notify[aria-pressed="true"] { color: var(--ok-text); }
 .jobmeta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; color: var(--ink-2); font-size: var(--text-3); }
 /* A state: a soft ground, a border, the state's text, and nothing solid. */
@@ -194,6 +196,7 @@ h3.sub { margin: 20px 0 8px; font-family: var(--mono); font-size: var(--text-1);
 @media (max-width: 560px) {
   .wrap { padding: 0 16px 48px; }
   .masthead { height: 56px; }
+  .run-status { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
   .flow-status { margin-left: 0; }
   .detail { padding: 16px 14px; }
   .detail::before { left: 14px; }

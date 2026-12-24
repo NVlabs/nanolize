@@ -93,8 +93,8 @@
 .flow-head { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; margin-bottom: 12px; }
 .flow-head h2 { margin: 0; }
 .flow-note { margin: 0; color: var(--ink-3); font-size: var(--text-2); }
-.flow-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px 4px; }
-.fgrid { min-width: calc(86px + var(--cols, 6) * 128px); }
+.flow-scroll { overflow-x: auto; margin: -4px -4px 0; padding: 4px; }
+.fgrid { min-width: calc(78px + var(--cols, 6) * 124px); }
 .frow { display: grid; grid-template-columns: 78px repeat(var(--cols, 6), minmax(0, 1fr)); column-gap: 8px; }
 .frow.flap { margin-top: 8px; align-items: stretch; }
 .fgutter { display: flex; flex-direction: column; justify-content: center; gap: 1px; font-size: var(--text-2); color: var(--ink-3); min-width: 0; }

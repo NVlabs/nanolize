@@ -229,6 +229,62 @@ test("the embedded selection page keeps a steady height and a chat the window's 
         assert.ok(pointed.zoom >= .65 && pointed.focus === "extra", JSON.stringify(pointed));
       } finally { release(); await page.unroute("**/api/chat"); }
     });
+    await t.test("split-screen detail keeps the stage outline and live controls visible", async () => {
+      await page.setViewportSize({width: 940, height: 900});
+      const flow = await page.locator(".flow-scroll").evaluate(scroll => {
+        const stage = scroll.querySelector(".fstage.selected");
+        const style = getComputedStyle(stage);
+        return {count: scroll.querySelectorAll(".fstage").length, overflow: scroll.scrollWidth - scroll.clientWidth,
+          room: stage.getBoundingClientRect().top - scroll.getBoundingClientRect().top,
+          outline: parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)};
+      });
+      assert.equal(flow.count, 6);
+      assert.equal(flow.overflow, 0);
+      assert.ok(flow.outline > 0 && flow.room >= flow.outline, JSON.stringify(flow));
+
+      await page.setViewportSize({width: 800, height: 900});
+      for (const lang of ["en", "zh-CN"]) {
+        if (lang === "zh-CN") {
+          // The dashboard reads the language once at startup.
+          await page.route("**/detail", async route => {
+            const response = await route.fetch();
+            await route.fulfill({response, body: (await response.text()).replace('lang="en"', 'lang="zh-CN"')});
+          });
+          await page.reload();
+        }
+        await page.locator("#ago .second-digit").first().waitFor();
+        const header = await page.locator(".top").evaluate((top, lang) => {
+          const meta = top.querySelector("#jobmeta"), ago = meta.querySelector("#ago");
+          const digit = ago.querySelector(".second-digit");
+          const notify = top.querySelector("#notify");
+          notify.hidden = false;
+          notify.textContent = lang === "zh-CN" ? "需要我时通知" : "Notify me";
+          const left = seconds => {
+            digit.textContent = String(seconds);
+            return meta.getBoundingClientRect().left;
+          };
+          const zero = left(0), one = left(1);
+          const row = meta.getBoundingClientRect(), button = notify.getBoundingClientRect();
+          return {zero, one, text: ago.textContent, digits: getComputedStyle(ago).fontVariantNumeric,
+            beside: button.left >= row.right && button.top < row.bottom && button.bottom > row.top,
+            fits: top.scrollWidth <= top.clientWidth};
+        }, lang);
+        assert.match(header.text, lang === "zh-CN" ? /^实时 · 1\d* 秒前更新$/ : /^Live · updated 1\d*s ago$/);
+        assert.match(header.digits, /tabular-nums/);
+        assert.equal(header.zero, header.one);
+        assert.ok(header.beside && header.fits, JSON.stringify(header));
+      }
+      await page.setViewportSize({width: 360, height: 900});
+      for (const hidden of [false, true]) {
+        const narrow = await page.locator(".top").evaluate((top, hidden) => {
+          const notify = top.querySelector("#notify");
+          notify.hidden = hidden;
+          return {visible: notify.getClientRects().length > 0, fits: top.scrollWidth <= top.clientWidth};
+        }, hidden);
+        assert.equal(narrow.visible, !hidden);
+        assert.ok(narrow.fits);
+      }
+    });
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
