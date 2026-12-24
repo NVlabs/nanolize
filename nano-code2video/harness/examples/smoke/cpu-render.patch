@@ -1,0 +1,18 @@
+diff --git a/kit/cuda_setup.py b/kit/cuda_setup.py
+index bffd926..de4c49c 100644
+--- a/kit/cuda_setup.py
++++ b/kit/cuda_setup.py
+@@ -18,7 +18,12 @@ def enable_cuda(scene=None):
+         if d.use:
+             names.append(d.name)
+     if not names:
+-        raise RuntimeError("no CUDA device found")
++        # SMOKE EXAMPLE ONLY (a node without a GPU): render on the CPU. Never part of a production tree.
++        scene = scene or bpy.context.scene
++        scene.render.engine = "CYCLES"
++        scene.cycles.device = "CPU"
++        scene.cycles.use_auto_tile = False
++        return ["CPU (fallback, smoke example)"]
+     scene = scene or bpy.context.scene
+     scene.render.engine = "CYCLES"
+     scene.cycles.device = "GPU"

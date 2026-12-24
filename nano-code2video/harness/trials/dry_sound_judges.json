@@ -1,0 +1,31 @@
+{
+ "scene_line": "Three piles of boxes at dusk.",
+ "res": [
+  480,
+  270
+ ],
+ "budget": {
+  "wide": 5,
+  "medium": 5,
+  "close": 6
+ },
+ "view_s": 4,
+ "lead_min": 6,
+ "build_min": 8,
+ "light_min": 9,
+ "sound_min": 6,
+ "integ_min": 6,
+ "r2_min": 10,
+ "shot_min": 11,
+ "fix_min": 8,
+ "set_min": 8,
+ "lock_min": 8,
+ "judge_min": 4,
+ "critic_min": 4,
+ "fable": true,
+ "look_pass": true,
+ "min_shot_authors": 9,
+ "kit": "@KIT@",
+ "sound": "follow",
+ "sound_judges": 1
+}

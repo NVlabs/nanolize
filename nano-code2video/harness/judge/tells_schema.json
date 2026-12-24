@@ -1,0 +1,11 @@
+{"type": "object", "additionalProperties": false, "required": ["tells", "passes"],
+ "properties": {
+   "tells": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+             "required": ["where", "on", "what", "ref", "instead", "kind"],
+             "properties": {"where": {"type": "string", "enum": ["top left", "top", "top right", "left", "centre", "right",
+                                                                "bottom left", "bottom", "bottom right", "everywhere"]},
+                            "on": {"type": "string"}, "what": {"type": "string"},
+                            "ref": {"type": "string", "enum": ["REF1", "REF2", "REF3", "none"]},
+                            "instead": {"type": "string"},
+                            "kind": {"type": "string", "enum": ["surface", "wear", "density", "geometry", "light", "lens", "motion"]}}}},
+   "passes": {"type": "string", "enum": ["yes", "almost", "no"]}}}

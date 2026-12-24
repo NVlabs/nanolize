@@ -27,12 +27,12 @@
     src="docs/assets/readme/hero/nav/films.svg" width="22.76%" align="top" alt="Nano Code2Video films and source code"></picture></a><picture><source
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/repository-tree-compact.svg"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/repository-tree-medium.svg"><img
-    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the reserved harness/ and the video skill in skill/. nano-skill/SKILL.md contains the general coding rules."></picture>
+    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the nano code2video harness in harness/ and the video skill in skill/. nano-skill/SKILL.md contains the general coding rules."></picture>
 </p>
 
 ## Nano Code2Video
 
-The [Nano Code2Video skill](nano-code2video/) helps agents create films with code, from 3D scenes and shaders to synchronized sound.
+The [Nano Code2Video skill](nano-code2video/) helps agents create films with code, from 3D scenes and shaders to synchronized sound. The [nano code2video harness](nano-code2video/harness/) coordinates agents and renders films with Blender on a Slurm cluster.
 
 <table>
   <thead>

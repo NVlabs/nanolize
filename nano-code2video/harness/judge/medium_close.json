@@ -1,0 +1,31 @@
+{
+ "kind": "medium",
+ "words": [],
+ "view": "Judge one medium in motion. CROP holds consecutive frames @FRAMES@ of one place in the shot, in reading order, numbered at top left. They share one crop and may be reduced together. SHOT, when present, gives context at other moments. Trace a feature through the numbered pictures. Use cannot tell for a change outside the pictures.",
+ "items": [
+  {
+   "id": "source",
+   "text": "the material comes from a plausible place and follows the source when it moves."
+  },
+  {
+   "id": "travel",
+   "text": "a feature travels and changes shape at a plausible speed for the scale, gravity and surrounding flow."
+  },
+  {
+   "id": "contact",
+   "text": "the material bends, pools, breaks up or settles as the things it meets require. Foreground edges hide it where they should."
+  },
+  {
+   "id": "light",
+   "text": "light on and through the material fits the surroundings. A bright source casts light where it reaches."
+  },
+  {
+   "id": "detail",
+   "text": "edges and internal detail hold up, without a box, visible grid or pattern sliding over a fixed outline."
+  },
+  {
+   "id": "continuity",
+   "text": "changes at the source propagate through what is already in flight. The tail persists or clears as the process calls for, without an unexplained jump."
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "kind": "contact",
+ "words": [],
+ "items": [
+  {
+   "id": "touches",
+   "text": "the two things meet: there is no gap between them where they should touch."
+  },
+  {
+   "id": "no_passing",
+   "text": "neither passes through the other."
+  },
+  {
+   "id": "pressure",
+   "text": "what is soft gives way where it is pressed; what is rigid keeps its shape."
+  },
+  {
+   "id": "shadow",
+   "text": "there is the darkening that close contact makes where they meet."
+  },
+  {
+   "id": "support",
+   "text": "what rests on something is carried by it: it does not hover and does not sink in."
+  },
+  {
+   "id": "holds",
+   "text": "through the frames of the shot the contact holds as the things move: nothing slides, jumps or lets go without cause."
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+{"type": "object", "additionalProperties": false, "required": ["items"],
+ "properties": {
+   "items": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "verdict", "note"],
+             "properties": {"id": {"type": "string"}, "verdict": {"type": "string", "enum": ["fault", "no fault", "cannot tell"]},
+                            "note": {"type": "string"}}}}}}

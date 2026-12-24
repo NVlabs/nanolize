@@ -1,0 +1,9 @@
+{"type": "object", "additionalProperties": false, "required": ["first_impression", "why", "notes"],
+ "properties": {
+   "first_impression": {"type": "string", "enum": ["photo", "render"]},
+   "why": {"type": "string"},
+   "notes": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+             "required": ["package", "problems", "do"],
+             "properties": {"package": {"type": "string"},
+                            "problems": {"type": "array", "items": {"type": "string"}},
+                            "do": {"type": "array", "items": {"type": "string"}}}}}}}

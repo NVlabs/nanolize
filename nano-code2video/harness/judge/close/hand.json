@@ -1,0 +1,43 @@
+{
+ "kind": "hand",
+ "words": [
+  "hand",
+  "hands",
+  "finger",
+  "fingers",
+  "thumb",
+  "glove",
+  "gloves",
+  "gloved"
+ ],
+ "items": [
+  {
+   "id": "digits",
+   "text": "every visible digit can be named (thumb, index, middle, ring, little); none is extra, missing or fused."
+  },
+  {
+   "id": "thumb",
+   "text": "the thumb is shorter and thicker than the fingers, grows from a fleshy base at the wrist end of the palm and joins the hand through a web of skin, not through a slit or a cut."
+  },
+  {
+   "id": "lengths",
+   "text": "the fingers and their segments have human relative lengths; no digit is stretched or shrunk."
+  },
+  {
+   "id": "surfaces",
+   "text": "nails sit only on the back of the fingertips, pads and creases only on the palm side, and the sides that face the camera agree with the pose."
+  },
+  {
+   "id": "joints",
+   "text": "every digit bends only at its joints and only the way a joint can bend."
+  },
+  {
+   "id": "grip",
+   "text": "where the hand holds or presses something, the pads close on it with visible pressure; nothing floats, nothing passes through."
+  },
+  {
+   "id": "placement",
+   "text": "a viewer can tell at once where the hand is in space and how it relates to the things around it (in front of, on, behind or reflected in them), with a size and lighting that fit."
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+nano code2video harness
+Copyright TODO(owner): year and name of the copyright holder
+
+DRAFT. The licence of the project's own code is not decided yet: TODO(owner). No LICENSE file is in this
+tree. When a licence is chosen, name it here in one line and keep the rest of this file.
+
+This repository also holds a few files that the project did not write. Each of them keeps its own terms; the
+project's licence does not replace them. The full list, with origins, checksums and licence texts or links, is
+in THIRD_PARTY_LICENSES.md. The notices those terms ask for follow.
+
+1. Motion capture clips
+   Files: tests/data/gfx/mocap/bvh/08_03.bvh, 35_01.bvh, 40_10_cut.bvh, READMEFIRST.txt
+   From the Carnegie Mellon University Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), in the second
+   (2010) Motionbuilder-friendly BVH conversion by Bruce Hahne. 40_10_cut.bvh is a shortened copy (the first
+   1,100 frames, every fourth frame kept).
+   "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding
+   from NSF EIA-0196217."
+   The database's terms: free for all uses; the data may be copied, modified and redistributed; it may be
+   included in products that are sold, but it may not be resold directly, even in converted form.
+
+2. Typeface
+   File: tests/data/gfx/fonts/BarlowSemiCondensed-Medium.ttf (licence text beside it: OFL.txt)
+   Barlow Semi Condensed Medium, version 1.408. Copyright 2017 The Barlow Project Authors
+   (https://github.com/jpt/barlow). Licensed under the SIL Open Font License, Version 1.1.
+
+3. Human body, clothes and hand
+   Files: kit/people/hm08/ (body.npz and seven pictures), tests/data/closeup/hand_hm08_L.npz
+   Prepared from data of the MakeHuman project: the base mesh, rig and weights that ship with MPFB2 2.0.18 and
+   items of the "MakeHuman system assets" pack. Released by the MakeHuman team under CC0 1.0 Universal. No
+   program code of MakeHuman or MPFB is included.
+
+4. Photographs
+   Files: tests/data/real/pack/img/photo_*.jpg, strip_three_places.jpg
+   Views cut from twenty-four panoramas of Poly Haven (https://polyhaven.com), which are under CC0 1.0
+   Universal. tests/data/real/README.md names the panorama of each picture.
+
+A film made with the harness has notices of its own to carry, which depend on what the film uses (for example
+the motion capture sentence above when it shows figures moved by that data). The harness writes them into the
+film's licence record; THIRD_PARTY_LICENSES.md, section 2, lists the sources and their terms.

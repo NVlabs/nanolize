@@ -1,0 +1,1 @@
+{"type": "object", "additionalProperties": false, "required": ["understands", "fits", "reason"], "properties": {"understands": {"type": "string", "enum": ["L", "R", "tie"]}, "fits": {"type": "string", "enum": ["L", "R", "tie"]}, "reason": {"type": "string"}}}

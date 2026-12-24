@@ -1,0 +1,15 @@
+{"type": "object", "additionalProperties": false,
+ "required": ["intent_reads", "structure_holds", "light_holds", "materials_read", "patterns_fit", "action_reads", "image_holds",
+              "photo_or_render", "why", "issues"],
+ "properties": {
+   "intent_reads": {"type": "string", "enum": ["yes", "no", "unseen"]},
+   "structure_holds": {"type": "string", "enum": ["yes", "no", "unseen"]},
+   "light_holds": {"type": "string", "enum": ["yes", "no", "unseen"]},
+   "materials_read": {"type": "string", "enum": ["yes", "no", "unseen"]},
+   "patterns_fit": {"type": "string", "enum": ["yes", "no", "unseen"]},
+   "action_reads": {"type": "string", "enum": ["yes", "no", "unseen"]},
+   "image_holds": {"type": "string", "enum": ["yes", "no", "unseen"]},
+   "photo_or_render": {"type": "string", "enum": ["photo", "render", "unseen"]},
+   "why": {"type": "string"},
+   "issues": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["issue", "outcome"],
+              "properties": {"issue": {"type": "string"}, "outcome": {"type": "string"}}}}}}

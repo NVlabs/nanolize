@@ -1,0 +1,7 @@
+{"type": "object", "additionalProperties": false,
+ "required": ["made_later", "colour_agrees", "grain_agrees", "blur_agrees", "reason"],
+ "properties": {"made_later": {"type": "string", "enum": ["A", "B", "C", "cannot tell"]},
+                "colour_agrees": {"type": "string", "enum": ["yes", "no"]},
+                "grain_agrees": {"type": "string", "enum": ["yes", "no"]},
+                "blur_agrees": {"type": "string", "enum": ["yes", "no"]},
+                "reason": {"type": "string"}}}

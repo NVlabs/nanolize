@@ -1,0 +1,8 @@
+{"unit": null, "joints": null,
+ "actions": {
+  "walk_a": {"kind": "walk", "clip": "bvh/35_01.bvh", "tags": ["walk"]},
+  "walk_b": {"kind": "walk", "clip": "bvh/08_03.bvh", "tags": ["walk", "brisk"]},
+  "walk_load": {"kind": "walk", "clip": "bvh/35_01.bvh", "tags": ["walk", "carry"], "flip": true,
+                "pose": [{"bones": {"upper_arm.R": [-0.16, 0.03, -1], "forearm.R": [-0.10, -0.02, -1]}, "amount": 0.9, "relative_to": "chest"}]},
+  "wait": {"kind": "clip", "clip": "bvh/40_10_cut.bvh", "t_start": 1.5, "seconds": 6.0, "tags": ["stand", "wait"]}
+ }}

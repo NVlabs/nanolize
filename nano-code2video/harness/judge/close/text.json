@@ -1,0 +1,38 @@
+{
+ "kind": "text",
+ "words": [
+  "lettering",
+  "label",
+  "labels",
+  "placard",
+  "placards",
+  "signage",
+  "inscription"
+ ],
+ "items": [
+  {
+   "id": "characters",
+   "text": "every character is a real character of its script, drawn whole; none is malformed, mirrored or merged with its neighbour."
+  },
+  {
+   "id": "words",
+   "text": "the characters form real words or numbers; where the plan says what it reads, it reads exactly that."
+  },
+  {
+   "id": "line",
+   "text": "characters of one line stand on one baseline with even spacing and one size."
+  },
+  {
+   "id": "surface",
+   "text": "the writing follows the surface that carries it: its perspective, its curve, its edges."
+  },
+  {
+   "id": "readable",
+   "text": "at this size, and for the time the frames show it, a viewer can read as much of it as the shot needs."
+  },
+  {
+   "id": "medium",
+   "text": "it looks made the way such writing is made (printed, painted, engraved, lit), not laid over the picture."
+  }
+ ]
+}

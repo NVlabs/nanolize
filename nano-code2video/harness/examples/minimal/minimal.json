@@ -1,0 +1,36 @@
+{
+ "scene": "@INSTALL@/examples/minimal/brief.md",
+ "res": [
+  960,
+  540
+ ],
+ "max_shots": 1,
+ "min_shots": 1,
+ "frames_min": 12,
+ "frames_max": 96,
+ "frames_total": 96,
+ "max_packages": 3,
+ "shot_cands": 1,
+ "budget": {
+  "wide": 20,
+  "medium": 20,
+  "close": 20
+ },
+ "view_s": 20,
+ "lead_min": 12,
+ "build_min": 18,
+ "light_min": 18,
+ "r2_min": 10,
+ "shot_min": 25,
+ "fix_min": 12,
+ "set_min": 15,
+ "lock_min": 20,
+ "frame_first": true,
+ "selfcheck": true,
+ "claude_effort": "high",
+ "review_effort": "high",
+ "claude_topup": 0,
+ "pilots": "off",
+ "plan_review": "off",
+ "qc_act": "report"
+}

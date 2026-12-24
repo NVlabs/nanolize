@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="540" height="371" viewBox="0 0 540 371" role="img" aria-labelledby="title desc">
   <title id="title">Repository Tree</title>
-  <desc id="desc">Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the reserved harness/ and the video skill in skill/. nano-skill/SKILL.md contains the general coding rules.</desc>
+  <desc id="desc">Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the nano code2video harness in harness/ and the video skill in skill/. nano-skill/SKILL.md contains the general coding rules.</desc>
   <style>
     svg { font-size: clamp(13.4px, 32px - 2.963vw, 17.25px) }
     text { text-rendering: geometricPrecision; font-family: 'DM Sans', system-ui, sans-serif; fill: #9ba1aa; font-weight: 400 }
@@ -100,7 +100,7 @@
   <g aria-label="harness/">
     <text x="70" y="225" class="entry">harness/</text>
     <text x="235" y="225" class="sep">·</text>
-    <text x="252" y="225" class="description">Reserved for future use</text>
+    <text x="252" y="225" class="description">nano code2video harness</text>
   </g>
   <g aria-label="skill/">
     <text x="70" y="257" class="entry">skill/</text>

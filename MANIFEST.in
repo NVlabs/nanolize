@@ -1,7 +1,7 @@
 include LICENSE README.md AGENTS.md mcp_config.json package.json
 recursive-include nanolize/skills *.md *.yaml
 recursive-include nano-skill *.md
-include nano-code2video/README.md nano-code2video/harness/.gitkeep
+include nano-code2video/README.md
 recursive-include nano-code2video/skill *.md *.cjs *.yaml
 recursive-include .antigravity-plugin *.json
 recursive-include .pi *.ts

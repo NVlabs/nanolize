@@ -1,0 +1,7 @@
+{"type": "object", "additionalProperties": false, "required": ["checks", "accept", "reason"],
+ "properties": {
+   "checks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "verdict", "note"],
+              "properties": {"id": {"type": "string"}, "verdict": {"type": "string", "enum": ["pass", "fail", "cannot tell"]},
+                             "note": {"type": "string"}}}},
+   "accept": {"type": "string", "enum": ["pass", "fail"]},
+   "reason": {"type": "string"}}}

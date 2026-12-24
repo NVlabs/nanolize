@@ -1,0 +1,10 @@
+{"type":"object","additionalProperties":false,"required":["routes"],"properties":{
+  "routes":{"type":"array","items":{"type":"object","additionalProperties":false,
+    "required":["id","owner","why","severity","element","view","question","render","method"],
+    "properties":{
+      "id":{"type":"string"},"owner":{"type":"string"},"why":{"type":"string"},
+      "severity":{"type":"string","enum":["minor","major","critical"]},
+      "element":{"type":"string"},"view":{"type":"string"},"question":{"type":"string"},
+      "render":{"type":"string","enum":["yes","no"]},
+      "method":{"type":"string","enum":["variants","edges","layers","contact","simulation"]}
+    }}}}}

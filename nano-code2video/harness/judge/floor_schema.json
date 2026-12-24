@@ -1,0 +1,12 @@
+{"type":"object","additionalProperties":false,"required":["impression","why","faults"],
+ "properties":{
+  "impression":{"type":"string","enum":["photo","render","unseen"]},
+  "why":{"type":"string"},
+  "faults":{"type":"array","items":{
+   "type":"object","additionalProperties":false,"required":["kind","element","where","evidence","outcome"],
+   "properties":{
+    "kind":{"type":"string","enum":["structure","light","material","motion","scale","repetition"]},
+    "element":{"type":"string"},"where":{"type":"string"},"evidence":{"type":"string"},"outcome":{"type":"string"}
+   }
+  }}
+ }}

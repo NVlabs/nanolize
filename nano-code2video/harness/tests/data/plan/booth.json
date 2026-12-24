@@ -1,0 +1,618 @@
+{
+"source": "p3/booth",
+"contract": {
+"title": "The projection booth, the last reel",
+"fps": 24,
+"resolution": [
+3840,
+2160
+],
+"hero": "GATE",
+"shots": [
+{
+"id": "S1",
+"title": "Two on the floor",
+"frames": 150,
+"intent": "One hot machine in the room for two. Slip past a trace of interrupted work towards I, with the second machine dark, the tilted benches, flues and port wall making sense of the tight space. Give the active lamp and its reel first claim on the light. Leave the route to the stairs empty.",
+"size": "wide",
+"moves": [
+"REELS fast upper spokes",
+"REELS slow take-up reflections",
+"ARC living seam spill across the shell",
+"LIFE lens shaft swells with the picture",
+"PORT light catches the dirty pane",
+"ROOM slow draught at stair door alters light wedge"
+],
+"must_see": [
+"ARC",
+"HEAD",
+"REELS",
+"STAND",
+"PORT",
+"ROOM",
+"BREAK"
+],
+"subject": [
+-0.779957,
+-0.864161,
+1.2895
+],
+"camera_zone": [
+[
+1.02,
+-4.52,
+1.14
+],
+[
+3.3,
+-2.32,
+3.2
+]
+],
+"lens_mm": 19.0,
+"camera_by": "c3"
+},
+{
+"id": "S2",
+"title": "The last wraps",
+"frames": 110,
+"intent": "From the working side of I compare the almost empty fast spool above the bright transport with the slow full one below. See that the gate connects them, light escaping the arc behind, lens to the right. Edge closer to the chatter. Keep the far wall quiet.",
+"size": "medium",
+"moves": [
+"REELS nearly bare supply races",
+"REELS heavy lower roll crawls",
+"GATE sprocket highlights chase",
+"GATE upper loop shivers in the gate light",
+"LIFE short shaft pulses against the port"
+],
+"must_see": [
+"REELS",
+"GATE",
+"ARC",
+"HEAD",
+"PORT"
+],
+"subject": [
+-0.768482,
+-0.503659,
+1.229268
+],
+"camera_zone": [
+[
+-0.58,
+-2.31,
+0.09
+],
+[
+1.46,
+-0.11,
+2.13
+]
+],
+"lens_mm": 15.25,
+"camera_by": "c1"
+},
+{
+"id": "S3",
+"title": "Four holes",
+"frames": 82,
+"intent": "Go inside that chatter. Rake across the face of the moving print where it peels up from the feed and rolls over into the gate. Hold a row of holes, silver soundtrack, a dirt fleck in biting focus, feel the bend into softer machinery. A single tape repair interrupts the rhythm.",
+"size": "close",
+"moves": [
+"GATE shivering bend of free stock",
+"GATE changing frames and travelling grit",
+"GATE repaired splice flashes past",
+"GATE marked feed wheel rotates behind the strip"
+],
+"must_see": [
+"GATE"
+],
+"subject": [
+-0.767503,
+-0.512583,
+1.303065
+],
+"camera_zone": [
+[
+-1.65,
+-1.7,
+0.45
+],
+[
+0.36,
+0.3,
+2.46
+]
+],
+"lens_mm": 89.0,
+"camera_by": "c1"
+},
+{
+"id": "S4",
+"title": "The missed cue",
+"frames": 174,
+"intent": "Occupy the empty operator's eyeline through the higher centre glass. A luminous diagonal enters from the left jamb and ends on a small distant moving rectangle. Frame its dark surroundings too. Watch for the unanswered ring, rain of scratches and end marks. Let the cut to steady white land with time to register. Hold the entire screen including upper right throughout.",
+"size": "medium",
+"moves": [
+"PRINT pale reflection slides behind black posts",
+"PRINT scribed ring then damage jumps",
+"LIFE layers of haze move across shaft",
+"LIFE flecks drift inside fan",
+"PORT glints swell on the glass",
+"PRINT last scuffed strip gives way to white"
+],
+"must_see": [
+"PORT",
+"HALL",
+"PRINT"
+],
+"subject": [
+0.0,
+23.64,
+-0.48
+],
+"camera_zone": [
+[
+-0.95,
+-1.22,
+0.6
+],
+[
+1.05,
+0.86,
+2.61
+]
+],
+"lens_mm": 24.0,
+"camera_by": "c3"
+},
+{
+"id": "S5",
+"title": "Runaway",
+"frames": 92,
+"intent": "Drop to the take-up at floor level just before the tail arrives. See the trailing strip disappear, catch and slap again as the full roll runs away. Keep the bright fold against dark winding, throat and rim clear, enough of the spool to read direction. Cut on a slap while it still turns.",
+"size": "close",
+"moves": [
+"REELS last strip slips through throat",
+"REELS heavy spokes accelerate",
+"REELS loose tail buckles then lashes the rim",
+"REELS moving specular arcs on wound layers"
+],
+"must_see": [
+"REELS"
+],
+"subject": [
+-0.745561,
+-0.475069,
+0.628775
+],
+"camera_zone": [
+[
+-0.95,
+-1.93,
+-0.67
+],
+[
+1.05,
+0.07,
+1.33
+]
+],
+"lens_mm": 37.5,
+"camera_by": "c1"
+},
+{
+"id": "S6",
+"title": "What the house sees",
+"frames": 112,
+"intent": "The strongest frame. Reverse to the dark house below the throw. A small hard square of light in the back wall and a great diagonal of white spreading from it, dark room visible through the veil. Hold long enough for the slow turbulence to register against the quickening slap. White is steady, no response.",
+"size": "medium",
+"moves": [
+"LIFE slow rolling smoke across white fan",
+"LIFE backlit dust rising close to the port",
+"LIFE nearer flecks falling across shaft",
+"LIFE sparse curling lint rolls through a band"
+],
+"must_see": [
+"PORT",
+"LIFE",
+"HALL"
+],
+"subject": [
+-0.733035,
+0.61,
+1.126521
+],
+"camera_zone": [
+[
+2.06,
+4.67,
+-2.02
+],
+[
+4.2,
+6.85,
+0.01
+]
+],
+"lens_mm": 19.0,
+"camera_by": "c3"
+}
+]
+},
+"regions": [
+{
+"id": "ROOM",
+"title": "Two-tone booth and the light on the stairs",
+"box": [
+[
+-4.85,
+-3.86,
+-1.45
+],
+[
+2.94,
+0,
+3.25
+]
+],
+"moving": [
+"Slow pressure on the half-open door moves the wedge of stair light on the floor"
+],
+"seen": {
+"S1": "near",
+"S2": "near",
+"S3": "no",
+"S4": "no",
+"S5": "near",
+"S6": "mid"
+}
+},
+{
+"id": "PORT",
+"title": "Fire wall, three ports and operating controls",
+"box": [
+[
+-2.745,
+-0.155,
+0
+],
+[
+2.745,
+0.19,
+3.05
+]
+],
+"moving": [
+"Flecked patch on left glazing follows projected light",
+"Clock sweeps from 10:47",
+"Subtle motion of free pull ring in draught"
+],
+"seen": {
+"S1": "mid",
+"S2": "near",
+"S3": "no",
+"S4": "near",
+"S5": "no",
+"S6": "mid"
+}
+},
+{
+"id": "POWER",
+"title": "Can rack, power corner and fire blanket",
+"box": [
+[
+-2.745,
+-3.66,
+0
+],
+[
+1.835,
+-2.005,
+2.27
+]
+],
+"moving": [
+"Small independent tremor in active ammeter"
+],
+"seen": {
+"S1": "near",
+"S2": "mid",
+"S3": "no",
+"S4": "no",
+"S5": "no",
+"S6": "no"
+}
+},
+{
+"id": "BENCH",
+"title": "Interrupted rewind and repair",
+"box": [
+[
+-1.48,
+-3.66,
+0
+],
+[
+1.11,
+-2.99,
+1.93
+]
+],
+"moving": [],
+"seen": {
+"S1": "near",
+"S2": "no",
+"S3": "no",
+"S4": "no",
+"S5": "no",
+"S6": "no"
+}
+},
+{
+"id": "BREAK",
+"title": "The abandoned supper",
+"box": [
+[
+0.26,
+-3.66,
+0
+],
+[
+1.14,
+-2.22,
+1.93
+]
+],
+"moving": [
+"Lower corner of clipped sheet stirs slightly"
+],
+"seen": {
+"S1": "near",
+"S2": "no",
+"S3": "no",
+"S4": "no",
+"S5": "no",
+"S6": "no"
+}
+},
+{
+"id": "STAND",
+"title": "Cast pedestals, transmission plinths and foot controls",
+"box": [
+[
+-1.19,
+-1.96,
+0
+],
+[
+1.5,
+-0.6,
+1.13
+]
+],
+"moving": [
+"One slack cable loop barely trembles near the running pedestal"
+],
+"seen": {
+"S1": "near",
+"S2": "near",
+"S3": "no",
+"S4": "no",
+"S5": "near",
+"S6": "no"
+}
+},
+{
+"id": "ARC",
+"title": "Twin carbon arcs and joined exhaust",
+"box": [
+[
+-1.19,
+-1.79,
+0.94
+],
+[
+1.19,
+-0.67,
+3.06
+]
+],
+"moving": [
+"Faint irregular breathing of I seam leaks and light grazing iron",
+"Glowing point wanders minutely behind smoked glass",
+"Live carbon feed creeps at burn rate"
+],
+"seen": {
+"S1": "near",
+"S2": "near",
+"S3": "no",
+"S4": "no",
+"S5": "no",
+"S6": "no"
+}
+},
+{
+"id": "HEAD",
+"title": "Projector chassis, motor overhang and glass objectives",
+"box": [
+[
+-1.11,
+-0.88,
+0.685
+],
+[
+1.12,
+-0.12,
+1.48
+]
+],
+"moving": [
+"Visible I pupil and barrel reflections change with picture",
+"Motor fan on I turns behind grille",
+"Slight operating vibration of I selector hardware"
+],
+"seen": {
+"S1": "mid",
+"S2": "near",
+"S3": "near",
+"S4": "no",
+"S5": "near",
+"S6": "mid"
+}
+},
+{
+"id": "GATE",
+"title": "The running positive and its movement",
+"box": [
+[
+-0.84,
+-0.64,
+0.738
+],
+[
+0.86,
+-0.361,
+1.431
+]
+],
+"moving": [
+"Changing positive images and dirt advance at four perforations per frame",
+"Upper loop shivers and lower trades slack",
+"Feed wheel scuff travels 60 degrees per frame",
+"Old tape repair flashes under macro lens",
+"Intermittent steps a quarter turn each frame",
+"Sound drum turns then coasts",
+"I strip leaves the gate then reader in stages"
+],
+"seen": {
+"S1": "mid",
+"S2": "near",
+"S3": "near",
+"S4": "no",
+"S5": "near",
+"S6": "no"
+}
+},
+{
+"id": "REELS",
+"title": "Fast feed, heavy take-up and the loose end",
+"box": [
+[
+-1.02,
+-0.862,
+0.253
+],
+[
+1.28,
+-0.112,
+1.934
+]
+],
+"moving": [
+"Upper I races then releases and coasts",
+"Slower lower I turns then accelerates",
+"Strip slips down through take-up throat",
+"Tail buckles and lashes against rim with increasing cadence",
+"Moving reflections on wound pack",
+"Belt and brake pulley run"
+],
+"seen": {
+"S1": "near",
+"S2": "near",
+"S3": "no",
+"S4": "near",
+"S5": "near",
+"S6": "no"
+}
+},
+{
+"id": "HALL",
+"title": "The house in darkness",
+"box": [
+[
+-6.37,
+0,
+-3.97
+],
+[
+6.37,
+24.25,
+3.6
+]
+],
+"moving": [],
+"seen": {
+"S1": "mid",
+"S2": "mid",
+"S3": "no",
+"S4": "mid",
+"S5": "no",
+"S6": "mid"
+}
+},
+{
+"id": "PRINT",
+"title": "The last picture on the screen",
+"box": [
+[
+-3.31,
+23.21,
+-2.28
+],
+[
+3.31,
+23.69,
+1.32
+]
+],
+"moving": [
+"Pale light slides behind two dark uprights",
+"Scribed rings flash",
+"Scratch rain builds and splice jumps",
+"Scored leader flashes END then clears to bare white",
+"Screen return changes with image"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "no",
+"S4": "far",
+"S5": "no",
+"S6": "no"
+}
+},
+{
+"id": "LIFE",
+"title": "Air in the projection light",
+"box": [
+[
+-3.4,
+-0.315,
+-2.32
+],
+[
+3.4,
+23.64,
+1.56
+]
+],
+"moving": [
+"Motes wander through short shaft",
+"Long smoke strata shear sideways",
+"Dust rises near hot port",
+"Near specks settle across the white light",
+"Loose curling lint tumbles in a draught",
+"Light and internal streaks follow the picture then turn steady"
+],
+"seen": {
+"S1": "mid",
+"S2": "near",
+"S3": "no",
+"S4": "mid",
+"S5": "no",
+"S6": "near"
+}
+}
+]
+}

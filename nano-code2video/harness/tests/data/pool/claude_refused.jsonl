@@ -1,0 +1,3 @@
+{"type":"system","subtype":"init","tools":["StructuredOutput"],"model":"claude-model"}
+{"type":"assistant","message":{"id":"m0","model":"<synthetic>","role":"assistant","content":[{"type":"text","text":"You've hit your usage limit."}]}}
+{"type":"result","subtype":"success","is_error":true,"result":"You've hit your usage limit.","num_turns":1,"total_cost_usd":0}

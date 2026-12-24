@@ -1,0 +1,11 @@
+{"type": "object", "additionalProperties": false, "required": ["pictures"],
+ "properties": {
+   "pictures": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+                "required": ["name", "camera", "kinds", "boxes"],
+                "properties": {"name": {"type": "string"},
+                               "camera": {"type": "string", "enum": ["yes", "partly", "no"]},
+                               "kinds": {"type": "array", "items": {"type": "string"}},
+                               "boxes": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+                                         "required": ["kind", "x0", "y0", "x1", "y1"],
+                                         "properties": {"kind": {"type": "string"}, "x0": {"type": "integer"}, "y0": {"type": "integer"},
+                                                        "x1": {"type": "integer"}, "y1": {"type": "integer"}}}}}}}}}

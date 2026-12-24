@@ -1,0 +1,60 @@
+{
+ "pack": "test clips of the people kit (three clips of the CMU Graphics Lab Motion Capture Database)",
+ "items": [
+  {
+   "id": "cmu_35_01",
+   "file": "bvh/35_01.bvh",
+   "kind": "mocap",
+   "what": "CMU motion capture, subject 35, trial 1: walk",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database: free for all uses; BVH conversion by B. Hahne without additional restrictions",
+   "licence_url": "http://mocap.cs.cmu.edu/faqs.php",
+   "licence_quote": "This dataset of motions is free for all uses. [...] You may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. | READMEFIRST.txt of the BVH conversion, USAGE RIGHTS: CMU places no restrictions on the use of the original dataset, and I (Bruce) place no additional restrictions on the use of this particular BVH conversion.",
+   "verified": "2026-12-20, by an earlier exploration of this project: the live site did not answer; the sentences were read on Internet Archive copies of the site's home and FAQ pages and in the READMEFIRST.txt that ships with the conversion (bvh/READMEFIRST.txt here)",
+   "sha256": "91d947f840845d00054dd331cb7e5c6a0195ee56406dc43273dbdc26467bc066",
+   "bytes": 270282,
+   "class": "GRANT",
+   "author": "Carnegie Mellon University Graphics Lab; BVH conversion by Bruce Hahne",
+   "recheck": "the licence text was read from an archived copy of the source page, not from the live site: read mocap.cs.cmu.edu again before any public release",
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/",
+   "acknowledgment": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+  },
+  {
+   "id": "cmu_08_03",
+   "file": "bvh/08_03.bvh",
+   "kind": "mocap",
+   "what": "CMU motion capture, subject 8, trial 3: walk",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database: free for all uses; BVH conversion by B. Hahne without additional restrictions",
+   "licence_url": "http://mocap.cs.cmu.edu/faqs.php",
+   "licence_quote": "This dataset of motions is free for all uses. [...] You may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. | READMEFIRST.txt of the BVH conversion, USAGE RIGHTS: CMU places no restrictions on the use of the original dataset, and I (Bruce) place no additional restrictions on the use of this particular BVH conversion.",
+   "verified": "2026-12-20, by an earlier exploration of this project: the live site did not answer; the sentences were read on Internet Archive copies of the site's home and FAQ pages and in the READMEFIRST.txt that ships with the conversion (bvh/READMEFIRST.txt here)",
+   "sha256": "341df8c3b8d99976e8fe320ddc3e1cd764f55ecac3165e69df07ef0e439b5ca5",
+   "bytes": 269242,
+   "class": "GRANT",
+   "author": "Carnegie Mellon University Graphics Lab; BVH conversion by Bruce Hahne",
+   "recheck": "the licence text was read from an archived copy of the source page, not from the live site: read mocap.cs.cmu.edu again before any public release",
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/",
+   "acknowledgment": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+  },
+  {
+   "id": "cmu_40_10_cut",
+   "file": "bvh/40_10_cut.bvh",
+   "kind": "mocap",
+   "what": "CMU motion capture, subject 40, trial 10: wait for bus; the first 1,100 frames with every fourth frame kept (30 per second)",
+   "source_url": "http://mocap.cs.cmu.edu/",
+   "licence": "CMU Graphics Lab Motion Capture Database: free for all uses; BVH conversion by B. Hahne without additional restrictions",
+   "licence_url": "http://mocap.cs.cmu.edu/faqs.php",
+   "licence_quote": "This dataset of motions is free for all uses. [...] You may include this data in commercially-sold products, but you may not resell this data directly, even in converted form. | READMEFIRST.txt of the BVH conversion, USAGE RIGHTS: CMU places no restrictions on the use of the original dataset, and I (Bruce) place no additional restrictions on the use of this particular BVH conversion.",
+   "verified": "2026-12-20, by an earlier exploration of this project: the live site did not answer; the sentences were read on Internet Archive copies of the site's home and FAQ pages and in the READMEFIRST.txt that ships with the conversion (bvh/READMEFIRST.txt here)",
+   "sha256": "af26fbd9a94fde7aedb77b319bb7d559fda7c5cf8642f0e2dfe03794b3176433",
+   "bytes": 208778,
+   "class": "GRANT",
+   "author": "Carnegie Mellon University Graphics Lab; BVH conversion by Bruce Hahne",
+   "recheck": "the licence text was read from an archived copy of the source page, not from the live site: read mocap.cs.cmu.edu again before any public release",
+   "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/",
+   "acknowledgment": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+  }
+ ],
+ "rejected": []
+}

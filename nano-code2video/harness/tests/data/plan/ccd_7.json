@@ -1,0 +1,507 @@
+{
+"source": "p3/ccd_7",
+"contract": {
+"title": "The Sun stands still",
+"fps": 24,
+"resolution": [
+3840,
+2160
+],
+"hero": "COVER",
+"shots": [
+{
+"id": "S1",
+"title": "A diameter of sky",
+"frames": 196,
+"intent": "The first black Sun at bar 50, already there at frame one. See the entire 001 from below, needle to tail, and luminous corona in clear blue-violet air. Keep at least one lunar diameter of empty sky between limb and leading edge and room for the aircraft to fly into. No horizon. Let the eye wait for them to meet.",
+"size": "wide",
+"moves": [
+"The tip drifts a fraction of a lunar diameter",
+"Silver runs along the belly",
+"A cooler return crosses the intake shoulders",
+"Root glare breathes",
+"Silver migrates over the removable leading-edge sections"
+],
+"must_see": [
+"CORONA",
+"AIR",
+"KEEL",
+"PODS",
+"BLADE",
+"TRIM"
+],
+"subject": [
+-33.600834,
+-12.099087,
+-0.811485
+],
+"camera_zone": [
+[
+-95.4,
+-66.62,
+-656.94
+],
+[
+-93.04,
+-63.17,
+-654.86
+]
+],
+"lens_mm": 250.0,
+"camera_by": "c3"
+},
+{
+"id": "S2",
+"title": "Keeping station",
+"frames": 140,
+"intent": "Cut closer on the surviving gap, still at least one black diameter. Match the roll of S1 so the long feathers hold their angle. The Sun and the rising knife of the starboard wing, its tip and lamp in view. Read separate feathers and the black centre. Allow the rest of the aircraft to run out of frame. Hold on the disc to cut to the round fastened cover.",
+"size": "medium",
+"moves": [
+"The leading edge gains a fraction of a diameter",
+"Green tip light is masked by the roll",
+"Silver migrates over the removable leading-edge sections",
+"One slow change of glare at the roots",
+"A cooler return crosses the intake shoulders"
+],
+"must_see": [
+"CORONA",
+"AIR",
+"BLADE",
+"TRIM",
+"PODS"
+],
+"subject": [
+-33.600834,
+-12.099087,
+-0.811485
+],
+"camera_zone": [
+[
+-95.5691,
+-66.7222,
+-657.0175
+],
+[
+-92.9442,
+-63.2618,
+-654.7553
+]
+],
+"lens_mm": 640.0
+},
+{
+"id": "S3",
+"title": "Eight screws",
+"frames": 84,
+"intent": "A second circle at hand scale. Open with its centre near the departing Moon at (0.59, 0.46). One complete round inspection cover on the upper right wing, eight screws and a thin opening of silver from the far horizon. Let the catch run off into the enamel. Keep it intimate and quiet.",
+"size": "close",
+"moves": [
+"The far rim runs along the seating bevel",
+"A screw catches and releases white light",
+"Blue shifts across the scuffed apron of paint"
+],
+"must_see": [
+"COVER",
+"SKIN"
+],
+"subject": [
+-38.130726,
+1.575266,
+-1.450916
+],
+"camera_zone": [
+[
+-38.3414,
+1.5261,
+-1.5532
+],
+[
+-37.1725,
+2.6705,
+-0.4088
+]
+],
+"lens_mm": 48.0
+},
+{
+"id": "S4",
+"title": "Two kilometres",
+"frames": 84,
+"intent": "Look down over the right wing from the fin shoulder. Read F-WTSS in perspective, dark on pearl. A hair of elevon correction. Against this fixed ruler, brown rock going aft proves how fast they still fly. Keep the sky out.",
+"size": "medium",
+"moves": [
+"Rock folds drift aft",
+"The nearer flats slide faster",
+"Raking blue shifts on the registration",
+"The outboard elevon trims"
+],
+"must_see": [
+"INK",
+"TRIM",
+"LAND",
+"SKIN"
+],
+"subject": [
+-43.162003,
+-1.629755,
+-1.955745
+],
+"camera_zone": [
+[
+-51.39,
+7.27,
+4.46
+],
+[
+-49.38,
+9.3,
+6.5
+]
+],
+"lens_mm": 48.0,
+"camera_by": "c3"
+},
+{
+"id": "S5",
+"title": "The second horizon",
+"frames": 111,
+"intent": "Raise the eye to the far rim and its thinner broken reflection over the dark lettered wing. By the last beat hold the exact common G to H starboard mount, 50 mm, level horizon at trim, Partial 0, Gain 1.00. Leave the reflection alive through the cut. No Sun.",
+"size": "medium",
+"moves": [
+"The leading edge catches a rising thread",
+"Distant streaks move across the copper",
+"Faint land slips aft",
+"The blue shoulder rocks back to level"
+],
+"must_see": [
+"AIR",
+"INK",
+"LIFE",
+"LAND",
+"SKIN"
+],
+"subject": [
+-42.74337,
+-1.906656,
+-1.963412
+],
+"camera_zone": [
+[
+-38.71,
+3.87,
+-1.59
+],
+[
+-36.55,
+6.13,
+0.89
+]
+],
+"lens_mm": 50.0,
+"camera_by": "c2"
+}
+]
+},
+"regions": [
+{
+"id": "AIR",
+"title": "The two horizons and the violet zenith",
+"box": [
+[
+-550000,
+-550000,
+-550000
+],
+[
+550000,
+550000,
+550000
+]
+],
+"moving": [
+"The remotest dust streaks creep under the copper",
+"The horizon reflection shifts as 001 banks",
+"The blue shoulder rocks back to level"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no",
+"S5": "far"
+}
+},
+{
+"id": "CORONA",
+"title": "White fire at 11:30 UT",
+"box": [
+[
+5203.1279,
+4029.7266,
+94698.6797
+],
+[
+13060.0488,
+11903.5298,
+103158.8125
+]
+],
+"moving": [
+"Root glare breathes",
+"One slow change of glare at the roots"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no",
+"S5": "no"
+}
+},
+{
+"id": "LAND",
+"title": "The folded rock of Mali",
+"box": [
+[
+-236000,
+-236000,
+-22000
+],
+[
+236000,
+236000,
+-15900
+]
+],
+"moving": [
+"Rock folds drift aft",
+"The nearer flats slide faster",
+"Faint land slips aft"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "no",
+"S4": "far",
+"S5": "far"
+}
+},
+{
+"id": "LIFE",
+"title": "Dust moving under the light",
+"box": [
+[
+-278000,
+-310000,
+-24000
+],
+[
+-15000,
+-59000,
+-7500
+]
+],
+"moving": [
+"Distant streaks move across the copper",
+"Parallax shifts a lower shelf against the high thin veil"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "no",
+"S4": "no",
+"S5": "far"
+}
+},
+{
+"id": "KEEL",
+"title": "The travelling line on the tube",
+"box": [
+[
+-55.8038,
+-1.7483,
+-3.0817
+],
+[
+1.4222,
+11.3373,
+1.6157
+]
+],
+"moving": [
+"Silver runs along the belly",
+"The needle briefly holds a warmer reflection"
+],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "no",
+"S4": "no",
+"S5": "no"
+}
+},
+{
+"id": "PODS",
+"title": "Four dark engines in two pairs",
+"box": [
+[
+-48.2427,
+-0.9915,
+-3.806
+],
+[
+-33.0552,
+15.3265,
+-1.3968
+]
+],
+"moving": [
+"A cooler return crosses the intake shoulders",
+"A glancing band dies in the dark reverser grilles"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "mid",
+"S5": "no"
+}
+},
+{
+"id": "BLADE",
+"title": "The knife under the Sun",
+"box": [
+[
+-46.1097,
+-9.0248,
+-2.6678
+],
+[
+-12.9409,
+19.437,
+-0.733
+]
+],
+"moving": [
+"The leading edge gains a fraction of a diameter",
+"Silver migrates over the removable leading-edge sections"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "mid",
+"S5": "no"
+}
+},
+{
+"id": "TRIM",
+"title": "The tip light and six elevons",
+"box": [
+[
+-48.2545,
+-5.2668,
+-2.8504
+],
+[
+-39.9897,
+20.8267,
+-1.6078
+]
+],
+"moving": [
+"The tip drifts a fraction of a lunar diameter",
+"Green tip light is masked by the roll",
+"The outboard elevon trims"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "mid",
+"S5": "far"
+}
+},
+{
+"id": "SKIN",
+"title": "The enamel around the cover",
+"box": [
+[
+-45.3241,
+-4.5143,
+-2.078
+],
+[
+-15.1128,
+7.2074,
+-0.3731
+]
+],
+"moving": [
+"Blue shifts across the scuffed apron of paint",
+"Soft reflected light changes at the walk boundary"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "near",
+"S4": "mid",
+"S5": "near"
+}
+},
+{
+"id": "INK",
+"title": "F-WTSS and the rising thread",
+"box": [
+[
+-46.1061,
+-5.6332,
+-2.6578
+],
+[
+-35.4514,
+0.8604,
+-1.3844
+]
+],
+"moving": [
+"Raking blue shifts on the registration",
+"The leading edge catches a rising thread"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "no",
+"S4": "far",
+"S5": "mid"
+}
+},
+{
+"id": "COVER",
+"title": "The hand-serviced access cover",
+"box": [
+[
+-38.5075,
+1.1992,
+-1.6357
+],
+[
+-37.7541,
+1.9513,
+-1.2605
+]
+],
+"moving": [
+"The far rim runs along the seating bevel",
+"A screw catches and releases white light"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "near",
+"S4": "no",
+"S5": "no"
+}
+}
+]
+}

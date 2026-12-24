@@ -1,0 +1,36 @@
+{
+ "kind": "optics",
+ "words": [
+  "reflection",
+  "reflections",
+  "mirror",
+  "mirrored",
+  "refraction"
+ ],
+ "items": [
+  {
+   "id": "reads_as",
+   "text": "a viewer takes it for what it is said to be (a reflection, a thing seen through glass or liquid), not for an object lying inside or in front of the surface."
+  },
+  {
+   "id": "on_surface",
+   "text": "it lies in the surface that carries it, follows that surface's shape and stays inside its outline."
+  },
+  {
+   "id": "strength",
+   "text": "it is dimmer and softer than its source would be seen directly, and takes the tint of the surface."
+  },
+  {
+   "id": "geometry",
+   "text": "it is the right way round and the right size for where the source and the camera are."
+  },
+  {
+   "id": "moves_with",
+   "text": "through the frames of the shot it moves as the source, the surface and the camera move; it is not fixed to the screen."
+  },
+  {
+   "id": "source",
+   "text": "what it shows exists where it would have to be, in the frame or plausibly just outside it."
+  }
+ ]
+}

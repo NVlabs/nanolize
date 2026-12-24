@@ -1,0 +1,41 @@
+{
+ "kind": "body",
+ "words": [
+  "person",
+  "people",
+  "body",
+  "bodies",
+  "human",
+  "humans"
+ ],
+ "items": [
+  {
+   "id": "parts",
+   "text": "every limb that should be visible is there once; none is extra, missing or fused with another."
+  },
+  {
+   "id": "proportions",
+   "text": "head, trunk, arms and legs have human relative lengths and thicknesses."
+  },
+  {
+   "id": "joints",
+   "text": "limbs bend only at their joints and only the way those joints can bend."
+  },
+  {
+   "id": "weight",
+   "text": "the body is carried by what it stands, sits or leans on; it neither floats above it nor sinks into it."
+  },
+  {
+   "id": "clothing",
+   "text": "clothes lie on the body and fold where it bends; no cloth passes through the body or through other cloth."
+  },
+  {
+   "id": "contact",
+   "text": "hands and feet touch what they hold or stand on, with no gap and no passing through."
+  },
+  {
+   "id": "placement",
+   "text": "the size of the body fits the things around it and a viewer can tell where it is in the space."
+  }
+ ]
+}

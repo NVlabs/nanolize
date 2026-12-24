@@ -1,0 +1,57 @@
+{
+ "about": "Settings of tools/release/scan.py: the lists its generic rules read. Private names (people, accounts, hosts, projects) do not belong here: they are given to scan.py with --patterns and stay outside the tree. Names of folders are written without their leading slash.",
+
+ "home_roots": ["home", "Users", "homes", "export/home", "var/home"],
+ "home_allowed_names": ["c2v", "USER", "USERNAME", "NAME", "user", "username", "you"],
+
+ "cluster_fs_names": ["lustre", "gpfs", "beegfs", "panfs", "cephfs", "weka", "gscratch", "pscratch", "lscratch", "scratch", "mnt", "nfs"],
+ "cluster_roots": ["lustre", "gpfs", "scratch", "mnt", "nfs", "beegfs", "panfs", "cephfs", "ceph", "weka", "vast",
+                   "fsx", "afs", "gscratch", "pscratch", "lscratch", "cluster", "hpc", "shared", "depot", "projects",
+                   "project", "proj", "datasets", "raid", "nas", "vol", "export", "net", "storage"],
+
+ "email_allowed": ["[^@]+@example\\.(?:com|org|net)", "[^@]+@(?:[\\w-]+\\.)*(?:invalid|example|test|localhost)", "git@[\\w.-]+"],
+ "email_not_tld": ["png", "jpg", "jpeg", "gif", "svg", "webp", "json", "jsonl", "py", "sh", "md", "txt", "js", "html",
+                   "css", "npz", "npy", "blend", "exr", "mp4", "wav", "csv", "yaml", "yml", "toml", "cfg", "ini", "log", "out"],
+
+ "placeholder_words": ["ACCOUNT", "PARTITION", "QUEUE", "NAME", "account", "partition", "queue", "name", "your_account",
+                       "your_partition", "my_account", "xxx", "XXX", "TOKEN", "KEY", "SECRET", "PASSWORD", "REDACTED",
+                       "changeme", "CHANGEME", "none", "None", "null", "true", "false"],
+
+ "secret_words": ["secret", "token", "passwd", "password", "passphrase", "api[_-]?key", "apikey", "access[_-]?key",
+                  "private[_-]?key", "client[_-]?secret", "credential", "authorization", "bearer", "cookie",
+                  "session[_-]?id"],
+ "entropy_named": 3.5,
+ "entropy_any": 4.6,
+
+ "credential_names": ["auth.json", ".credentials.json", "credentials.json", "credentials", ".netrc", "_netrc",
+                      ".git-credentials", ".npmrc", ".pypirc", ".dockercfg", ".htpasswd", ".boto", ".s3cfg",
+                      "id_rsa*", "id_dsa*", "id_ecdsa*", "id_ed25519*", "*.pem", "*.key", "*.p12", "*.pfx", "*.jks",
+                      "*.keystore", "*.kdbx", "*.ovpn", ".env", ".env.*", "*.env", "token.json", "tokens.json",
+                      "secrets.json", "secrets.yaml", "secrets.yml", "secret.*", "cookies.txt", "cookies.json",
+                      "known_hosts", "authorized_keys", "kubeconfig", "*.kubeconfig", "client_secret*.json",
+                      "service-account*.json"],
+ "placeholder_name_words": ["secret", "token", "credential", "passw", "apikey", "api_key", "auth", "login", "cookie", "key"],
+
+ "private_config": ["/site.json", ".claude/", ".codex/", ".vscode/", ".idea/", ".cursor/"],
+
+ "run_data_extensions": [".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v", ".vdb", ".blend", ".blend1", ".exr", ".abc",
+                         ".usd", ".usdc", ".usdz", ".bphys", ".uni", ".wav", ".flac", ".mp3", ".ogg", ".aac", ".m4a"],
+ "run_data_names": ["events.jsonl", "sched.out", "sched.json", "runs.txt"],
+ "frame_extensions": [".png", ".jpg", ".jpeg", ".exr", ".tif", ".tiff", ".webp", ".bmp"],
+ "frame_folder_min": 8,
+
+ "stray_names": ["__pycache__/", "*.pyc", "*.pyo", ".DS_Store", "Thumbs.db", "*.swp", "*.swo", "*~", "*.orig", "*.rej",
+                 "*.bak", "*.tmp", "*.log", "nohup.out", "slurm-*.out", "core.[0-9]*", ".ipynb_checkpoints/"],
+
+ "text_extensions": [".py", ".sh", ".md", ".json", ".jsonl", ".txt", ".js", ".html", ".css", ".toml", ".yaml", ".yml",
+                     ".cfg", ".ini", ".csv", ".opts", ".patch", ".diff"],
+ "text_names": [".gitignore", ".gitattributes", "VERSION", "NOTICE", "LICENSE", "COPYING", "README", "CHANGELOG",
+                "AUTHORS", "CONTRIBUTING", "Makefile"],
+ "text_max_bytes": 1048576,
+ "binary_max_bytes": 524288,
+ "container_max_bytes": 67108864,
+
+ "expected_files": {"VERSION": ["VERSION"], "NOTICE": ["NOTICE", "NOTICE.md", "NOTICE.txt"],
+                    "THIRD_PARTY_LICENSES.md": ["THIRD_PARTY_LICENSES.md"],
+                    "LICENSE": ["LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING"]}
+}

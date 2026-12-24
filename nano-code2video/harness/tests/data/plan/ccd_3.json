@@ -1,0 +1,459 @@
+{
+"source": "p3/ccd_3",
+"contract": {
+"title": "The last white cloud",
+"fps": 24,
+"resolution": [
+3840,
+2160
+],
+"hero": "VISOR",
+"shots": [
+{
+"id": "S1",
+"title": "A hole in the white",
+"frames": 112,
+"intent": "Bars 14–15. Pick up the launch diagonal, the whole white needle rising screen right with room ahead. Eye on the red seam against slate blue. Lose pieces of the wing and tail to ice but keep the front legible. Establish the distance down through the gaps.",
+"size": "wide",
+"moves": [
+"BREAK shreds race across wing and stripe",
+"BREAK broken shade overtakes enamel",
+"SHELF lip slips past below",
+"BANK ranks drift apart in projection",
+"SEA slate patterns move in the opening",
+"DUST seam inches along the east"
+],
+"must_see": [
+"HULL",
+"WING",
+"BREAK",
+"SHELF",
+"BANK",
+"SEA",
+"DUST"
+],
+"subject": [
+-1.40538,
+25.891752,
+-2.392531
+],
+"camera_zone": [
+[
+-73.0,
+75.0,
+29.0
+],
+[
+-67.0,
+85.0,
+39.0
+]
+],
+"lens_mm": 35.0,
+"camera_by": "c3"
+},
+{
+"id": "S2",
+"title": "One correction",
+"frames": 84,
+"intent": "Bars 16–17 beat 2. Ride just off the fin, looking out and forward over the port wing. A travelling sheen finds the outer controls. See their small correction against slower stacks and the warm dust seam. Keep a ribbon of clean sky and the wing edge distinct.",
+"size": "medium",
+"moves": [
+"WING elevons unwind",
+"WING tip flex decays",
+"BREAK moving shade rakes the wing",
+"SHELF lip slips past below",
+"BANK ranks drift apart in projection",
+"DUST seam inches along the east"
+],
+"must_see": [
+"WING",
+"BREAK",
+"SHELF",
+"BANK",
+"DUST"
+],
+"subject": [
+9.400001,
+44.458481,
+-5.597208
+],
+"camera_zone": [
+[
+1.28,
+48.36,
+-3.8
+],
+[
+3.28,
+50.36,
+-1.8
+]
+],
+"lens_mm": 33.0,
+"camera_by": "c1"
+},
+{
+"id": "S3",
+"title": "The locked nose",
+"frames": 84,
+"intent": "Bar 17 beat 3 through 18. Keep screen right. Trade the moving wing for the rigid point. Find the white metal ramp between probe and first red, then the two small panes above the side glass. As the nose comes out of shade the cloud stays in the glass.",
+"size": "medium",
+"moves": [
+"BREAK shreds run aft over crown",
+"BREAK shadow leaves the point first",
+"SHELF broken tops slip behind shoulder",
+"CHEEK cold reflections sweep side lights",
+"VISOR milk runs through high glass"
+],
+"must_see": [
+"SLIDER",
+"VISOR",
+"CHEEK",
+"HULL",
+"BREAK",
+"SHELF"
+],
+"subject": [
+-0.394058,
+5.715785,
+0.028437
+],
+"camera_zone": [
+[
+-17.6,
+13.1,
+15.79
+],
+[
+-12.86,
+16.18,
+19.39
+]
+],
+"lens_mm": 56.0,
+"camera_by": "c1"
+},
+{
+"id": "S4",
+"title": "Afterimage",
+"frames": 111,
+"intent": "Bars 19–20. Be inside the scale of those two little panes. Hold both, resolve the metal divider, gasket and pinprick pits. Last curl slips off, first one pane then the other turns milk to altitude blue. Leave cold blue in the near pane at (0.42,0.46) from top left for D. Still moving at the cut.",
+"size": "close",
+"moves": [
+"LIFE loose veil crosses the crown",
+"LIFE forked curl thins off the far seal",
+"LIFE its shadow clears the paint",
+"VISOR milk runs through high glass",
+"VISOR last cold catch separates in the laminate"
+],
+"must_see": [
+"VISOR",
+"SLIDER",
+"LIFE"
+],
+"subject": [
+-0.394058,
+5.715785,
+0.028437
+],
+"camera_zone": [
+[
+-2.78,
+2.26,
+1.19
+],
+[
+-0.38,
+4.34,
+3.4
+]
+],
+"lens_mm": 50.0,
+"camera_by": "c2"
+}
+]
+},
+"regions": [
+{
+"id": "VISOR",
+"title": "Two high panes · triplex, rebates and seals",
+"box": [
+[
+-0.8,
+5.061549,
+-0.38738
+],
+[
+0.8,
+6.430225,
+0.376101
+]
+],
+"moving": [
+"VISOR milk runs through high glass",
+"VISOR last cold catch separates in the laminate"
+],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "far",
+"S4": "near"
+}
+},
+{
+"id": "SLIDER",
+"title": "White ramp · slider track, joint and forebody",
+"box": [
+[
+-1.16,
+-1.146626,
+-2.038257
+],
+[
+1.16,
+6.619184,
+1.010589
+]
+],
+"moving": [],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "far",
+"S4": "near"
+}
+},
+{
+"id": "CHEEK",
+"title": "Flight deck sides · windows, strakes, lettering and door",
+"box": [
+[
+-1.51,
+5.696222,
+-2.719395
+],
+[
+1.51,
+12.300444,
+0.787649
+]
+],
+"moving": [
+"CHEEK cold reflections sweep side lights"
+],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "far",
+"S4": "near"
+}
+},
+{
+"id": "HULL",
+"title": "The red line · cabin, science crown and clipped fin",
+"box": [
+[
+-1.51,
+11.909416,
+-7.636356
+],
+[
+1.510001,
+56.739502,
+5.750258
+]
+],
+"moving": [],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "far",
+"S4": "no"
+}
+},
+{
+"id": "WING",
+"title": "The floating edge · ogive, elevons and buried engines",
+"box": [
+[
+-12.86,
+14.997841,
+-7.841301
+],
+[
+12.860001,
+47.650143,
+-1.488305
+]
+],
+"moving": [
+"WING elevons unwind",
+"WING tip flex decays"
+],
+"seen": {
+"S1": "far",
+"S2": "mid",
+"S3": "no",
+"S4": "no"
+}
+},
+{
+"id": "SEA",
+"title": "Atlantic floor · blue breaks at ten kilometres",
+"box": [
+[
+-400000,
+-400000,
+-38000
+],
+[
+400000,
+400000,
+-10495
+]
+],
+"moving": [
+"SEA slate patterns move in the opening"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "far",
+"S4": "far"
+}
+},
+{
+"id": "DUST",
+"title": "The tan seam · eastward marine haze",
+"box": [
+[
+20000,
+-235000,
+-10200
+],
+[
+235000,
+235000,
+-5400
+]
+],
+"moving": [
+"DUST seam inches along the east"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "far",
+"S4": "no"
+}
+},
+{
+"id": "BANK",
+"title": "Slow ranks · distant ice above the sea",
+"box": [
+[
+2200,
+-76000,
+-3800
+],
+[
+87000,
+76000,
+45
+]
+],
+"moving": [
+"BANK ranks drift apart in projection"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "far",
+"S4": "no"
+}
+},
+{
+"id": "SHELF",
+"title": "Broken tops · ice at intermediate range",
+"box": [
+[
+150,
+-5400,
+-940
+],
+[
+2200,
+8000,
+30
+]
+],
+"moving": [
+"SHELF lip slips past below",
+"SHELF broken tops slip behind shoulder"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "far",
+"S4": "far"
+}
+},
+{
+"id": "BREAK",
+"title": "Loose ice · first three passages of shade",
+"box": [
+[
+-145,
+670,
+-370
+],
+[
+150,
+5100,
+25
+]
+],
+"moving": [
+"BREAK shreds race across wing and stripe",
+"BREAK broken shade overtakes enamel",
+"BREAK moving shade rakes the wing",
+"BREAK shreds run aft over crown",
+"BREAK shadow leaves the point first"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "mid",
+"S4": "no"
+}
+},
+{
+"id": "LIFE",
+"title": "The last curl · air peeling off the crown",
+"box": [
+[
+-145,
+-650,
+-115
+],
+[
+150,
+670,
+38
+]
+],
+"moving": [
+"LIFE loose veil crosses the crown",
+"LIFE forked curl thins off the far seal",
+"LIFE its shadow clears the paint"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "far",
+"S4": "near"
+}
+}
+]
+}

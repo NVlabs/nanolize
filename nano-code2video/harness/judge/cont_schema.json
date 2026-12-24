@@ -1,0 +1,7 @@
+{"type": "object", "additionalProperties": false,
+ "required": ["same_film", "same_time_and_weather", "palette_consistent", "same_level_of_detail", "reason"],
+ "properties": {"same_film": {"type": "string", "enum": ["yes", "no"]},
+                "same_time_and_weather": {"type": "string", "enum": ["yes", "no"]},
+                "palette_consistent": {"type": "string", "enum": ["yes", "no"]},
+                "same_level_of_detail": {"type": "string", "enum": ["yes", "no"]},
+                "reason": {"type": "string"}}}

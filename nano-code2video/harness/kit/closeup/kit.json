@@ -1,0 +1,30 @@
+{
+ "name": "closeup",
+ "readme": "README.md",
+ "gives": [
+  {
+   "for": [
+    "hand"
+   ],
+   "needs": [
+    "assets",
+    "closeup_hand"
+   ],
+   "line": "one rigged hand with checked proportions, joint limits and skin, and grips that are fitted to the thing it holds and stay on it while it moves"
+  },
+  {
+   "for": [
+    "hand",
+    "body",
+    "contact"
+   ],
+   "line": "contact locking: a hand, a fingertip or a foot pinned to a moving or fixed target over a frame range, with the largest error printed"
+  },
+  {
+   "for": [
+    "body"
+   ],
+   "line": "performance layers on top of the animation you wrote (weight shift, anticipation, follow-through, breathing, small corrections, cloth), each with its own amplitude"
+  }
+ ]
+}

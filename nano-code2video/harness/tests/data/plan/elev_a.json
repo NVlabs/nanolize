@@ -1,0 +1,539 @@
+{
+"source": "p3/elev_a",
+"contract": {
+"title": "The first mark",
+"fps": 24,
+"resolution": [
+3840,
+2160
+],
+"hero": "CAR",
+"shots": [
+{
+"id": "S1",
+"title": "Before the bell",
+"frames": 88,
+"intent": "Find the one sunlit fork above a cold, busy harbour. Look over the near arc with open water under bridges, the tug and supply vessel at the foot for scale. Let the ribbon escape the top. Hold through the long white flash, then go inside the low bright hall.",
+"size": "wide",
+"moves": [
+"crossing seas and broken reflections",
+"Morse U marine whites",
+"tug turning under the stern",
+"white crescent boiling astern",
+"streaming windsock",
+"banking sooty terns",
+"spray lifting over the wall"
+],
+"must_see": [
+"SEA",
+"RING",
+"PLANT",
+"PAD",
+"PORT",
+"FLEET",
+"HALL",
+"TOWER",
+"LINE",
+"LIFE"
+],
+"subject": [
+0.0,
+0.0,
+111.0
+],
+"camera_zone": [
+[
+-763.0,
+-504.6,
+45.6
+],
+[
+-760.0,
+-500.4,
+47.6
+]
+],
+"lens_mm": 54.0,
+"camera_by": "c1"
+},
+{
+"id": "S2",
+"title": "First row",
+"frames": 68,
+"intent": "Read the timetable against the real freight. Show sealed 07 from its round dark receiver to the line leaving the roof, with the brass floor datum leading in. On the right, a passing shadow under the readable first row. The last platform draws away. Cut closer across the south face.",
+"size": "medium",
+"moves": [
+"dispatcher crossing behind glass",
+"last ledge withdrawing",
+"carrier chain bending back",
+"grip pack closing",
+"extractor turning in backlight"
+],
+"must_see": [
+"CAR",
+"CRADLE",
+"DESK",
+"HALL",
+"LINE"
+],
+"subject": [
+0.0,
+-2.9,
+12.6
+],
+"camera_zone": [
+[
+11.3,
+-20.5,
+7.7
+],
+[
+14.5,
+-17.0,
+11.0
+]
+],
+"lens_mm": 26.0
+},
+{
+"id": "S3",
+"title": "Taking the weight",
+"frames": 88,
+"intent": "Stay with the gouge through the zero, the vermilion slash and the upper arc of dark glass. See the proved windows and west catch beside them. Two knocks eight frames apart. Let the mark rise against stationary steel, then cut ahead on the climb.",
+"size": "close",
+"moves": [
+"twin mint lenses switch on",
+"west shoes unload and retract",
+"east shoes follow eight frames later",
+"07 lifts past the fixed housing",
+"hydraulic service loops recoil"
+],
+"must_see": [
+"CAR",
+"CRADLE"
+],
+"subject": [
+-1.6,
+-3.176,
+15.2
+],
+"camera_zone": [
+[
+-8.2,
+-13.1,
+13.2
+],
+[
+-4.2,
+-10.0,
+16.9
+]
+],
+"lens_mm": 33.0
+},
+{
+"id": "S4",
+"title": "The first mark",
+"frames": 140,
+"intent": "Now the railway goes on forever. Crouched on the south crown gallery, one flaking rail close, look almost straight up past the split guides. Read the belly as it catches gold. Follow four bands into one hairline lost deep inside a gap in cloud. Keep quiet sky above it. End with 07 still rising, ribbon vertical at exactly 50 percent width through mid-frame, minus Y up screen.",
+"size": "wide",
+"moves": [
+"07 clears the guides and climbs away",
+"crown windsock snaps open",
+"permit tag trembles on the gallery rail",
+"high tern banks outside the line",
+"slack bonding strap lifts in the fork"
+],
+"must_see": [
+"GALLERY",
+"TOWER",
+"CAR",
+"LINE",
+"LIFE"
+],
+"subject": [
+0.0,
+0.0,
+226.0
+],
+"camera_zone": [
+[
+-1.0,
+-13.0,
+175.98
+],
+[
+1.0,
+-11.0,
+177.98
+]
+],
+"lens_mm": 20.0,
+"camera_by": "c3"
+}
+]
+},
+"regions": [
+{
+"id": "SEA",
+"title": "Two seas at the wall",
+"box": [
+[
+-50000,
+-50000,
+-200
+],
+[
+50000,
+50000,
+3
+]
+],
+"moving": [
+"crossing seas and broken reflections",
+"broken crests travel toward the wall",
+"ripples turn under lee of the deck"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no"
+}
+},
+{
+"id": "RING",
+"title": "Perforated shelter and open links",
+"box": [
+[
+-600,
+-600,
+-22
+],
+[
+600,
+600,
+25
+]
+],
+"moving": [
+"Morse U marine whites"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no"
+}
+},
+{
+"id": "PLANT",
+"title": "Shift change on the arcs",
+"box": [
+[
+-525,
+-525,
+10
+],
+[
+525,
+525,
+61
+]
+],
+"moving": [],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no"
+}
+},
+{
+"id": "PAD",
+"title": "Green islands and the wind",
+"box": [
+[
+-435,
+-375,
+10
+],
+[
+565,
+125,
+36
+]
+],
+"moving": [
+"streaming windsock",
+"two unequal windsock tails fold and lift"
+],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "no",
+"S4": "no"
+}
+},
+{
+"id": "PORT",
+"title": "Ballast, wet west quay and cargo cranes",
+"box": [
+[
+-119,
+-65,
+-24
+],
+[
+100,
+65,
+60
+]
+],
+"moving": [
+"loose hoist blocks drift out of phase"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no"
+}
+},
+{
+"id": "FLEET",
+"title": "Night delivery and stern tug",
+"box": [
+[
+-198,
+-88,
+-7
+],
+[
+-99,
+56,
+31
+]
+],
+"moving": [
+"tug turning under the stern",
+"white crescent boiling astern",
+"small unequal vessel heave"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no"
+}
+},
+{
+"id": "HALL",
+"title": "Ribbed shed and the brass latitude",
+"box": [
+[
+-30,
+-24,
+5.4
+],
+[
+30,
+24,
+34
+]
+],
+"moving": [
+"extractor turning in backlight"
+],
+"seen": {
+"S1": "far",
+"S2": "mid",
+"S3": "far",
+"S4": "no"
+}
+},
+{
+"id": "DESK",
+"title": "The night dispatcher",
+"box": [
+[
+7.7,
+-2.94,
+6
+],
+[
+14.3,
+2.2,
+11.2
+]
+],
+"moving": [
+"dispatcher crossing behind glass"
+],
+"seen": {
+"S1": "no",
+"S2": "far",
+"S3": "far",
+"S4": "no"
+}
+},
+{
+"id": "LINE",
+"title": "The four bands and trim well",
+"box": [
+[
+-5,
+-4.5,
+-18
+],
+[
+5,
+4.5,
+29990
+]
+],
+"moving": [],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "far"
+}
+},
+{
+"id": "CAR",
+"title": "Sealed freight 07",
+"box": [
+[
+-4,
+-3.5,
+6.5
+],
+[
+4,
+3.5,
+307
+]
+],
+"moving": [
+"grip pack closing",
+"07 lifts past the fixed housing",
+"07 clears the guides and climbs away",
+"opposing indexed drums roll without slip"
+],
+"seen": {
+"S1": "no",
+"S2": "far",
+"S3": "mid",
+"S4": "far"
+}
+},
+{
+"id": "CRADLE",
+"title": "Last ledge, catches and proof",
+"box": [
+[
+-8.25,
+-5.05,
+6
+],
+[
+7.6,
+3.6,
+18.2
+]
+],
+"moving": [
+"last ledge withdrawing",
+"carrier chain bending back",
+"twin mint lenses switch on",
+"west shoes unload and retract",
+"east shoes follow eight frames later",
+"hydraulic service loops recoil"
+],
+"seen": {
+"S1": "no",
+"S2": "far",
+"S3": "mid",
+"S4": "no"
+}
+},
+{
+"id": "TOWER",
+"title": "The fork in first light",
+"box": [
+[
+-42,
+-12,
+6
+],
+[
+42,
+12,
+203
+]
+],
+"moving": [
+"crown windsock snaps open",
+"slack bonding strap lifts in the fork"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "far"
+}
+},
+{
+"id": "GALLERY",
+"title": "The hand at the edge",
+"box": [
+[
+-12.6,
+-14,
+175.3
+],
+[
+12.6,
+-10.45,
+178.3
+]
+],
+"moving": [],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "no",
+"S4": "near"
+}
+},
+{
+"id": "LIFE",
+"title": "Birds, spray and the permit",
+"box": [
+[
+-805,
+-615,
+-1
+],
+[
+605,
+605,
+287
+]
+],
+"moving": [
+"banking sooty terns",
+"spray lifting over the wall",
+"permit tag trembles on the gallery rail",
+"high tern banks outside the line"
+],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "no",
+"S4": "near"
+}
+}
+]
+}

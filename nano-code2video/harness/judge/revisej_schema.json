@@ -1,0 +1,3 @@
+{"type": "object", "additionalProperties": false, "required": ["asked", "fits", "reason"],
+ "properties": {"asked": {"type": "string", "enum": ["L", "R", "tie", "cannot tell"]}, "fits": {"type": "string", "enum": ["L", "R", "tie", "cannot tell"]},
+                "reason": {"type": "string"}}}

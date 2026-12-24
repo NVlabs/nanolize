@@ -1,0 +1,35 @@
+{
+ "name": "operate",
+ "offer_version": 2,
+ "readme": "README.md",
+ "gives": [
+  {
+   "for": [
+    "body",
+    "hand",
+    "contact"
+   ],
+   "needs": "operator_kit",
+   "says": [
+    "gloved",
+    "glove",
+    "gloves",
+    "mitten",
+    "mittens",
+    "suit",
+    "suited",
+    "overalls",
+    "clothed",
+    "helmet",
+    "helmeted",
+    "hooded",
+    "strapped"
+   ],
+   "line": "a seated, clothed figure seen from behind or from the side, built by code: gloved hands that hold a rim, a lever, a bar, a rope, a knob or a flat handle and stay on it while it moves, arms that reach by a two-bone solution and refuse what is out of range with a sentence, a trunk and a head that answer to the seat's accelerations; all of it baked into the file as plain keys. Name its objects with your package's prefix, and check the grip against the scene's own meshes (`fig.check(motion, meshes=...)`)"
+  }
+ ],
+ "lead": {
+  "needs": "operator_kit",
+  "line": "This run has a kit for a seated, clothed figure at work, seen from close behind or from the side (`~/kit/operate/README.md`); it has no face, no hair and no bare hands, does not stand or walk, and is not for a view from the front. The sessions of a shot are pointed to it when the shot's contract has a target whose `part` begins with the package's letters (for package BB: `BB_worker.glove.R`), whose `risk` is `hand`, `body` or `contact`, and whose `what` says that the figure is clothed, in one of the words gloved, gloves, mittens, suited, clothed, helmeted, hooded, strapped (for example `the gloved right hand on the rail`). In a data-led scene its data are: for each thing a hand holds a pose or an angle per step (a rim's angle in radians, anticlockwise as the figure sees it), the seat's acceleration in the seat's frame (m/s2: right, forward, up) and `hand` events (`t`, `side`, `to`, `grip`, `until`)."
+ }
+}

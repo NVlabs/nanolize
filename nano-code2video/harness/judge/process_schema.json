@@ -1,0 +1,5 @@
+{"type":"object","additionalProperties":false,"required":["phases"],"properties":{
+  "phases":{"type":"array","items":{"type":"object","additionalProperties":false,
+    "required":["id","verdict","frame","note"],"properties":{
+      "id":{"type":"string"},"verdict":{"type":"string","enum":["pass","fail","not observed"]},
+      "frame":{"type":"integer"},"note":{"type":"string"}}}}}}
