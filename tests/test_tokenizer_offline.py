@@ -67,8 +67,8 @@ class OfflineTokenizerTests(Offline):
         self.assertEqual(code_size.RANKS, ("tokenizer", code_size.TOKENIZER["encoding"] + ".tiktoken"))
 
     def test_git_hands_the_vocabulary_out_byte_for_byte(self):
-        attributes = (ROOT / ".gitattributes").read_text().split("\n")
-        self.assertIn("nanolize/" + "/".join(code_size.RANKS) + " binary", attributes)
+        attributes = (ROOT / "nanolize" / ".gitattributes").read_text().split("\n")
+        self.assertIn("/".join(code_size.RANKS) + " binary", attributes)
 
     def test_the_vocabulary_is_declared_package_data(self):
         declared = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["setuptools"]["package-data"]["nanolize"]

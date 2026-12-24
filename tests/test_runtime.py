@@ -32,6 +32,7 @@ class RuntimeTests(unittest.TestCase):
             for name in ("assets/run-dashboard.html", "prompts/prompts.json", "runtime.py"):
                 self.assertTrue((copy / "nanolize" / name).is_file(), name)
             self.assertFalse((copy / "nanolize" / "skills").exists())
+            self.assertFalse((copy / "nanolize" / ".gitattributes").exists())
             probe = subprocess.run([sys.executable, "-P", "-c", "import json, nanolize.runtime as r; print(json.dumps([str(r.PACKAGE), r.identity()]))"],
                                    env={**environment, "PYTHONPATH": str(copy)}, capture_output=True, text=True, timeout=60)
             package, identity = json.loads(probe.stdout)

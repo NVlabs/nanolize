@@ -27,7 +27,7 @@ PACKAGE = Path(__file__).resolve().parent
 PINNED = "NANOLIZE_RUNTIME"
 KEEP_SECONDS = 30 * 86400  # unused copies are removed after this long
 # Plugin workflows ship separately. A checkout and its wheel must pin the same runtime.
-_EXCLUDED = {"__pycache__", "skills"}
+_EXCLUDED = {"__pycache__", "skills", ".gitattributes"}
 
 
 @lru_cache(maxsize=1)
