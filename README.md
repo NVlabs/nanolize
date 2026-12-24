@@ -3,7 +3,7 @@
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/banner-compact.svg"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/hero/banner-medium.svg"><img
     src="docs/assets/readme/hero/banner.svg" width="100%" align="top"
-    alt="nanolize — Code with Agents. Start nano with nano-skill, or use nanolize to simplify an existing repository."></picture><a href="https://nvlabs.github.io/nanolize/"><picture><source
+    alt="nanolize — Code with Agents. Code2Video turns a written brief into a film. Start nano with nano-skill, or use nanolize to simplify an existing repository."></picture><a href="https://nvlabs.github.io/nanolize/"><picture><source
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/project-small.svg" width="26.041%"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/project-medium.svg" width="29.814%"><img
     src="docs/assets/readme/hero/nav/project.svg" width="18.645%" align="top" alt="Project page"></picture></a><a href="https://nvlabs.github.io/nanolize/doc"><picture><source
@@ -27,7 +27,7 @@
     src="docs/assets/readme/hero/nav/films.svg" width="22.76%" align="top" alt="Nano Code2Video films and source code"></picture></a><picture><source
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/repository-tree-compact.svg"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/repository-tree-medium.svg"><img
-    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. In nano-code2video/, harness/ coordinates agents, renders Blender scenes on a GPU cluster and checks the resulting film. skill/ contains rendering guides and capture tools. nano-skill/SKILL.md contains the general coding rules."></picture>
+    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. In nano-code2video/, harness/ coordinates agents, renders Blender scenes on a GPU cluster and checks the resulting film. skill/ contains rendering guides and capture tools. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-skill/SKILL.md contains the general coding rules."></picture>
 </p>
 
 ## Nano Code2Video
@@ -38,10 +38,9 @@
 <table>
   <thead>
     <tr>
-      <th scope="col" align="left" width="230">Film</th>
-      <th scope="col" align="center">X</th>
-      <th scope="col" align="center">Code</th>
-      <th scope="col" align="center">Blog</th>
+      <th scope="col" align="left" width="245">Film</th>
+      <th scope="col" align="center" width="85">Video</th>
+      <th scope="col" align="center" width="85">Code</th>
       <th scope="col" align="right">Length</th>
       <th scope="col" align="right">Agents</th>
       <th scope="col" align="right">Tokens<br>(M)</th>
@@ -51,10 +50,9 @@
   </thead>
   <tbody>
     <tr>
-      <th scope="row" align="left">Apollo 11</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135771460216168536">Post</a></td>
+      <th scope="row" align="left">Apollo 11 (<a href="https://nanolize.github.io/nano-apollo-11/">Blog</a>)</th>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135771460216168536">X</a></td>
       <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
-      <td align="center"><a href="https://nanolize.github.io/nano-apollo-11/">Read</a></td>
       <td align="right">232.42s</td>
       <td align="right">14,271</td>
       <td align="right">23,381</td>
@@ -63,9 +61,8 @@
     </tr>
     <tr>
       <th scope="row" align="left"><a href="nano-code2video/harness/docs/RESULTS.md#rally-a-40-second-take-in-rain">Rally in the Rain</a></th>
-      <td align="center">—</td>
-      <td align="center">—</td>
-      <td align="center">—</td>
+      <td align="center"></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-rally">Code</a></td>
       <td align="right">40s</td>
       <td align="right">515</td>
       <td align="right">6,281</td>
@@ -74,9 +71,8 @@
     </tr>
     <tr>
       <th scope="row" align="left">Space Elevator</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">Post</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">X</a></td>
       <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-space-elevator">Code</a></td>
-      <td align="center">—</td>
       <td align="right">28.17s</td>
       <td align="right">1,103</td>
       <td align="right">1,833</td>
@@ -84,10 +80,9 @@
       <td align="right">39.44</td>
     </tr>
     <tr>
-      <th scope="row" align="left">Nano Interstellar</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">Post</a></td>
+      <th scope="row" align="left">Nano Interstellar (<a href="https://nanolize.github.io/nano-interstellar/">Blog</a>)</th>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">X</a></td>
       <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole">Code</a></td>
-      <td align="center"><a href="https://nanolize.github.io/nano-interstellar/">Read</a></td>
       <td align="right">30s</td>
       <td align="right">761</td>
       <td align="right">1,039</td>
@@ -96,9 +91,8 @@
     </tr>
     <tr>
       <th scope="row" align="left">The Last Bowl</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">Post</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">X</a></td>
       <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-last-bowl">Code</a></td>
-      <td align="center">—</td>
       <td align="right">30s</td>
       <td align="right">364</td>
       <td align="right">1,088</td>
@@ -107,9 +101,8 @@
     </tr>
     <tr>
       <th scope="row" align="left">Relay Station</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">Post</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">X</a></td>
       <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-relay-station">Code</a></td>
-      <td align="center">—</td>
       <td align="right">15s</td>
       <td align="right">172</td>
       <td align="right">598</td>
@@ -117,10 +110,9 @@
       <td align="right">22.81</td>
     </tr>
     <tr>
-      <th scope="row" align="left">The Watchmaker</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">Post</a></td>
+      <th scope="row" align="left">The&nbsp;Watchmaker</th>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">X</a></td>
       <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-watchmaker">Code</a></td>
-      <td align="center">—</td>
       <td align="right">15s</td>
       <td align="right">181</td>
       <td align="right">548</td>

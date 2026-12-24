@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="440" height="566" viewBox="0 0 440 566" role="img" aria-labelledby="title desc">
   <title id="title">Repository Tree</title>
-  <desc id="desc">Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. In nano-code2video/, harness/ coordinates agents, renders Blender scenes on a GPU cluster and checks the resulting film. skill/ contains rendering guides and capture tools. nano-skill/SKILL.md contains the general coding rules.</desc>
+  <desc id="desc">Repository tree. In nano-code2video/, harness/ coordinates agents, renders Blender scenes on a GPU cluster and checks the resulting film. skill/ contains rendering guides and capture tools. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-skill/SKILL.md contains the general coding rules.</desc>
   <style>
     svg { font-size: clamp(15.6px, 36px - 5.1vw, 19.4px) }
     text { text-rendering: geometricPrecision; font-family: 'DM Sans', system-ui, sans-serif; fill: #9ba1aa; font-weight: 400 }
@@ -75,37 +75,37 @@
   <text x="19" y="40" class="headline" font-size="1.2093rem">Repository Tree</text>
   <path d="M20 64H420" stroke="url(#rule)"/>
   <path d="M26 112V455" class="main"/>
-  <path d="M26 142H34M26 270H34M26 455H34M46 162V199H53M46 290V384H53M46 327H53M46 475V512H53" class="branch"/>
+  <path d="M26 142H34M26 327H34M26 455H34M46 162V256H53M46 199H53M46 347V384H53M46 475V512H53" class="branch"/>
   <g aria-label="/ nanolize">
     <text x="20" y="98" class="root"><tspan class="slash">/</tspan> nanolize</text>
     <text x="247" y="98" class="sep">·</text>
     <text x="264" y="98" class="description">Repository root</text>
   </g>
-  <g aria-label="nanolize/">
-    <text class="folder" transform="translate(41 148) skewX(-12)">nanolize/</text>
-    <text x="247" y="148" class="sep">·</text>
-    <text class="description"><tspan x="264" y="136">Core rewriter &amp;</tspan><tspan x="264" y="160">plugin skills</tspan></text>
-  </g>
-  <g aria-label="Python core engine">
-    <text x="58" y="205" class="entry">Python core engine</text>
-    <text x="247" y="205" class="sep">·</text>
-    <text class="description"><tspan x="264" y="193">CLI, MCP &amp;</tspan><tspan x="264" y="217">verification</tspan></text>
-  </g>
-  <path d="M34 234H420" stroke="url(#rule)" opacity=".75"/>
   <g aria-label="nano-code2video/">
-    <text class="folder" transform="translate(41 276) skewX(-12)">nano-code2video/</text>
-    <text x="247" y="276" class="sep">·</text>
-    <text class="description"><tspan x="264" y="264">Video, 3D</tspan><tspan x="264" y="288">&amp; shaders</tspan></text>
+    <text class="folder" transform="translate(41 148) skewX(-12)">nano-code2video/</text>
+    <text x="247" y="148" class="sep">·</text>
+    <text class="description"><tspan x="264" y="136">Video, 3D</tspan><tspan x="264" y="160">&amp; shaders</tspan></text>
   </g>
   <g aria-label="harness/">
-    <text x="58" y="333" class="entry">harness/</text>
-    <text x="247" y="333" class="sep">·</text>
-    <text class="description"><tspan x="264" y="321">Schedules agents</tspan><tspan x="264" y="345">&amp; GPU renders</tspan></text>
+    <text x="58" y="205" class="entry">harness/</text>
+    <text x="247" y="205" class="sep">·</text>
+    <text class="description"><tspan x="264" y="193">Schedules agents</tspan><tspan x="264" y="217">&amp; GPU renders</tspan></text>
   </g>
   <g aria-label="skill/">
-    <text x="58" y="390" class="entry">skill/</text>
+    <text x="58" y="262" class="entry">skill/</text>
+    <text x="247" y="262" class="sep">·</text>
+    <text class="description"><tspan x="264" y="250">Rendering guides</tspan><tspan x="264" y="274">&amp; capture tools</tspan></text>
+  </g>
+  <path d="M34 291H420" stroke="url(#rule)" opacity=".75"/>
+  <g aria-label="nanolize/">
+    <text class="folder" transform="translate(41 333) skewX(-12)">nanolize/</text>
+    <text x="247" y="333" class="sep">·</text>
+    <text class="description"><tspan x="264" y="321">Core rewriter &amp;</tspan><tspan x="264" y="345">plugin skills</tspan></text>
+  </g>
+  <g aria-label="Python core engine">
+    <text x="58" y="390" class="entry">Python core engine</text>
     <text x="247" y="390" class="sep">·</text>
-    <text class="description"><tspan x="264" y="378">Rendering guides</tspan><tspan x="264" y="402">&amp; capture tools</tspan></text>
+    <text class="description"><tspan x="264" y="378">CLI, MCP &amp;</tspan><tspan x="264" y="402">verification</tspan></text>
   </g>
   <path d="M34 420H420" stroke="url(#rule)" opacity=".75"/>
   <g aria-label="nano-skill/">
