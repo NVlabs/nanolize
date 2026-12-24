@@ -22,8 +22,8 @@
 
 <p align="center">
   <picture>
-    <source media="(max-width: 620px)" srcset="docs/assets/readme/repository-tree-compact.svg">
-    <img src="docs/assets/readme/repository-tree.svg" width="740" alt="Repository tree. nano-skill/ contains nano-coding/ and nano-code2video/. The Python package contains cli.py, mcp_server.py, and runners/.">
+    <source media="(max-width: 620px), (min-width: 768px) and (max-width: 960px)" srcset="docs/assets/readme/repository-tree-compact.svg">
+    <img src="docs/assets/readme/repository-tree.svg" width="100%" alt="Repository tree. nano-skill/ contains nano-coding/ and nano-code2video/. nanolize/ contains cli.py, mcp_server.py, and runners/.">
   </picture>
 </p>
 

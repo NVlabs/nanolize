@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="552" height="386" viewBox="0 0 552 386" role="img" aria-labelledby="title desc">
   <title id="title">Repository Tree</title>
-  <desc id="desc">Two standalone skills in nano-skill/ and three entry points in the Python package.</desc>
+  <desc id="desc">Two standalone skills in nano-skill/ and three entry points in nanolize/.</desc>
   <defs>
     <linearGradient id="panel" x2="1" y2="1">
       <stop stop-color="#0b0e11"/>
@@ -19,7 +19,7 @@
     <text x="60" y="112" font-weight="bold">nano-skill/</text>
     <text x="96" y="149">nano-coding/</text>
     <text x="96" y="186">nano-code2video/</text>
-    <text x="60" y="235" font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif" font-weight="bold">Python package</text>
+    <text x="60" y="235" font-weight="bold">nanolize/</text>
     <text x="96" y="272" fill="#d5dce3">cli.py</text>
     <text x="96" y="309" fill="#d5dce3">mcp_server.py</text>
     <text x="96" y="346">runners/</text>
