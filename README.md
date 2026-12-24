@@ -1,13 +1,21 @@
 <p align="center">
-  <picture>
-    <source type="image/svg+xml" srcset="docs/assets/readme/hero/top-rounded.svg">
-    <img src="docs/assets/readme/hero/top.gif" width="100%" alt="nanolize — Code with Agents. Start nano with nano-skill, or use nanolize to simplify an existing repository.">
-  </picture>
+  <picture><img src="docs/assets/readme/hero/top.gif" width="100%" align="top"
+    alt="nanolize — Code with Agents. Start nano with nano-skill, or use nanolize to simplify an existing repository."></picture><a href="https://nvlabs.github.io/nanolize/"><picture><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/project-small.svg" width="26.041%"><img
+    src="docs/assets/readme/hero/nav/project.svg" width="19.687%" align="top" alt="Project page"></picture></a><a href="https://nvlabs.github.io/nanolize/doc"><picture><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/docs-small.svg" width="18.75%"><img
+    src="docs/assets/readme/hero/nav/docs.svg" width="8.802%" align="top" alt="Documentation"></picture></a><a href="#quick-start"><picture><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/start-small.svg" width="30%"><img
+    src="docs/assets/readme/hero/nav/start.svg" width="13.385%" align="top" alt="Quick start"></picture></a><a href="https://arxiv.org/abs/2612.10354"><picture><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/report-small.svg" width="25.208%"><img
+    src="docs/assets/readme/hero/nav/report.svg" width="14.218%" align="top" alt="Technical report"></picture></a><a href="https://youtu.be/xcmsp6PqqwI"><picture><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/video-small.svg" width="25.937%"><img
+    src="docs/assets/readme/hero/nav/video.svg" width="9.427%" align="top" alt="Watch the overview video on YouTube"></picture></a><a href="https://www.youtube.com/watch?v=M8on5zC0rvE"><picture><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/tutorial-small.svg" width="26.041%"><img
+    src="docs/assets/readme/hero/nav/tutorial.svg" width="10.781%" align="top" alt="Watch the tutorial on YouTube"></picture></a><a href="#nano-code2video"><picture><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/films-small.svg" width="48.02%"><img
+    src="docs/assets/readme/hero/nav/films.svg" width="23.697%" align="top" alt="Nano Code2Video films and source code"></picture></a>
 </p>
-
-Watch the [overview&nbsp;video](https://youtu.be/xcmsp6PqqwI) to see how nanolize works, or compare code side by side on the [project&nbsp;page](https://nvlabs.github.io/nanolize/).
-Try it with the [quick&nbsp;start](#quick-start) or [video&nbsp;tutorial](https://www.youtube.com/watch?v=M8on5zC0rvE).
-You’ll find configuration options in the [docs](https://nvlabs.github.io/nanolize/doc), benchmarks in the [technical&nbsp;report](https://arxiv.org/abs/2612.10354), and films with their source code in [Nano&nbsp;Code2Video](#nano-code2video).
 
 <p align="center">
   <picture>
