@@ -27,14 +27,14 @@ scheduler, and no promise that a film looks filmed.
 
 | Limit | Detail |
 |---|---|
-| Slurm only | nodes are ordered with `sbatch` and looked at with `squeue`; there is no other back end and no single-machine mode beyond the smoke test |
+| Slurm only | The supplied launchers use `sbatch` and `squeue`. The CPU smoke test also needs a Slurm allocation. |
 | One Blender version | Blender 4.5 LTS (4.5.17 was used); the nodes run every program with Blender's own Python 3.11. Other versions are untested |
 | NVIDIA GPUs, CUDA | farm workers render with Cycles on CUDA only; the tests fall back to the CPU in a test-only copy of the kit |
 | Two commercial model CLIs | sessions are the Codex CLI and Claude Code, each with a paid login. With `no_codex` or `authors: "claude"` a run can use one family for authors; judges of two families need both. No open-weight model has been tried |
 | Linux only | bubblewrap is the sandbox; no Windows or macOS. It hides `/home` and the real home by itself; any other file system only when the site file lists it under `box.hide` |
 | Cost | a 10-second one-shot scene at 960 x 540 used 150 to 213 million model input tokens (about 98 % cached), $4 to $17 of the second model family, and 96 to 171 minutes; films of minutes at 4K used thousands of sessions and hundreds of allocated GPU hours ([RESULTS](RESULTS.md)) |
 | Shared file system | every node and the login node must see the pool folder; state is files, so a slow or eventually consistent file system slows or confuses a run |
-| No packaging, no CI | nothing is installed with `pip`; the tests run as Slurm jobs; there is no continuous integration. One test job runs the tests it is given, one after another, and is stopped after 3300 s: the whole suite (477 tests, more than seven hours of test time) needs several jobs side by side, and the tree ships no launcher that splits it ([QUICKSTART](QUICKSTART.md#3-prove-the-install-without-spending-anything)) |
+| No packaging, no CI | nothing is installed with `pip`; the tests run as Slurm jobs; there is no continuous integration. One test job runs the tests it is given, one after another, and is stopped after 3300 s: the whole suite (477 tests, more than seven hours of test time) needs several jobs side by side, and the tree ships no launcher that splits it ([QUICKSTART](QUICKSTART.md#3-run-the-cpu-checks)) |
 
 ## Time: the critical path of a one-shot scene
 
@@ -172,19 +172,13 @@ start since the fix, not by a real run. Three combinations are refused outright 
 
 ## Not proven for this release
 
-The release candidate was checked on 2026-12-24, before its root files were moved into folders: a fresh
-clone, the test suite, two dry starts, the smoke example and the config of the minimal example, all with
-stand-in sessions ([RESULTS](RESULTS.md#checks-of-the-release-candidate-before-the-layout-change)). Those
-checks are to be repeated on the final tree.
+The [verification record](releases/v0.1.0.md#how-this-release-was-verified) separates local checkout
+checks from cluster tests. The [earlier candidate](RESULTS.md#checks-of-the-release-candidate-before-the-layout-change)
+used a different repository layout.
 
-<!-- VERIFY: to be measured on the final tree: fresh clone, test suite, dry starts, smoke example, the minimal
-example's config. Never measured so far: a real run on the release tree; the minimal example with real
-sessions. -->
-
-- **No real run** (model sessions and GPU rendering) has been made on the release tree. The 17 measured runs
-  and the showcase films were made on earlier trees.
-- **The minimal example has not been run with real sessions.** Its time and cost are expected, not measured.
-  The production example has not been run either; its figures are an estimate.
+- **Real sessions.** The 17 benchmark runs and three case studies used earlier builds. End-to-end results
+  for the exact public preview with real sessions are still pending.
+- **Examples.** Treat the time and cost figures for the minimal and production runs as planning estimates.
 - **Tests.** In the check before the layout change three tests did not pass: `pool_hold` and `pool_records` on
   GPU nodes (both passed on a CPU node), and `launch_start`, a test that looks for a line the release changed.
   A fourth, `real_restart`, was stopped at the limit of 900 s for one test in the suite run and passed when

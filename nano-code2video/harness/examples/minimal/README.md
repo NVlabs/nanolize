@@ -5,14 +5,12 @@ the packages, lighting is voted on, a shot author films it, a fix session repair
 renders every frame, the quality check reads them, the film is encoded with its sound. Every stage of a team
 scene is there; what is asked of each is the least the settings offer.
 
-    examples/minimal/dry.sh                # costs nothing: this config with stand-in sessions on one GPU
-    examples/minimal/start.sh marble       # costs nothing: makes the pool and the run, prints the estimate, stops
-    examples/minimal/start.sh marble --go  # starts: model sessions and one 4-GPU job
+From the standalone checkout, create the asset directory with `mkdir -p "$ROOT/assets"` if it is missing.
+The pool check requires the directory even though this example uses no external assets.
 
-Before the first `start.sh`, in a new root: `mkdir -p ROOT/assets` (for a checkout at `ROOT/exp/c2v`). This
-example uses no asset library, but `tools/launch.sh POOL check` wants the folder to exist and stops with
-`NOT OK library of external material ...` otherwise; an empty folder is enough. `start.sh` then says so and
-makes no run; nothing creates the folder for you. `dry.sh` does not need it.
+- **Test the config.** `examples/minimal/dry.sh` runs stand-in sessions on one GPU, with no model calls.
+- **Prepare a real run.** `examples/minimal/start.sh marble` creates a new pool and prints an estimate. Run the printed `supply` command when you are ready to spend GPU time and model credits.
+- **Launch immediately.** As an alternative, `examples/minimal/start.sh another-name --go` prepares and launches a new pool. Each name can be used only once.
 
 | File | What |
 |---|---|
@@ -82,8 +80,8 @@ than this scene ever asks for.
 
 ## What it is expected to use
 
-Nobody has run this config with real sessions yet; the numbers are worked out from the 17 real runs of this round
-(one 10-second take at 960 x 540, 5 packages, the same session clocks, the same models), role by role.
+These estimates use timings and model usage from earlier ten-second shots at 960 × 540.
+Actual charges depend on your accounts, cache hit rates and allocation time.
 
 | | Expected | From |
 |---|---|---|
@@ -97,7 +95,7 @@ Nobody has run this config with real sessions yet; the numbers are worked out fr
 
 `python3 trials/estimate.py examples/minimal/minimal.json` gives a second number, higher on purpose: 0.21 billion
 input tokens, 7 dollars of Claude seats, 2.2 to 2.8 hours. It scales a 4K scene of an earlier round by the counts
-of the config and knows neither the shorter clocks nor the smaller frame. Read it as the upper bound.
+of the config and knows neither the shorter clocks nor the smaller frame. Treat it as a conservative estimate. The harness does not enforce a monetary cap.
 
 ## While it runs, and after
 

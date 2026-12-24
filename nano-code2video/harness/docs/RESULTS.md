@@ -11,7 +11,7 @@ What follows from these numbers for a user is in [docs/LIMITATIONS.md](LIMITATIO
 
 ## Which tree
 
-None of the runs on this page was made with v0.1.0 itself.
+The measurements below come from development builds. For the checks run on the public preview, see [verification coverage](releases/v0.1.0.md#how-this-release-was-verified).
 
 | Runs | Tree | What it is |
 |---|---|---|
@@ -28,7 +28,6 @@ profile (20,568 texts), the output of 147 commands and the settings reference we
 to `rc4`, and the test suite and five dry starts passed. In the layout change, the last change before the
 release, the programs that are started or named by their path moved from the root into folders by what they do
 (the [README](../README.md#where-things-are) says where things are).
-<!-- VERIFY: the comparison with the tree before the layout change, and the checks, on the final tree -->
 Install ids are those of the development history.
 
 ### Checks of the release candidate before the layout change
@@ -37,24 +36,16 @@ Made on 2026-12-24 on the release candidate as it stood before its root files we
 cluster it was developed on. Every one of them uses stand-in sessions; none calls a model. They are a record
 of that tree, not of the final one.
 
-<!-- VERIFY: every check of this table is to be measured again on the final tree: fresh clone, test suite, dry
-starts, smoke example, the minimal example's config. -->
-
 | Check | Result on the release candidate before the layout change |
 |---|---|
 | Fresh clone: site file, `init`, `check`, the clean-checkout rule | 16 of 16 steps passed. The frozen copy of the install is file for file the commit; `init` refuses a changed tracked file and an untracked file, says why and makes nothing, and accepts the checkout once it is clean again. On a new root `check` says `NOT OK` until the folder `ROOT/assets` exists; an empty one is enough |
-| Test suite | 477 tests ran, 474 passed. One of the 474, `real_restart`, was stopped in the suite run at the limit of 900 s for one test and passed when run again with a limit of 2400 s (718 s). Not passed: `pool_hold` and `pool_records` (they expect a node without a visible GPU; both passed when run on a CPU node) and `launch_start` (a test that looks for a line of text the release changed; the test is being corrected) |
+| Test suite | 477 tests ran, 474 passed. One of the 474, `real_restart`, was stopped in the suite run at the limit of 900 s for one test and passed when run again with a limit of 2400 s (718 s). Not passed: `pool_hold` and `pool_records` (they expect a node without a visible GPU; both passed when run on a CPU node) and `launch_start` (a test that looks for a line of text the release changed; the result refers to that earlier build) |
 | Settings reference and program map | both agree with the programs (362 settings) |
 | Dry starts | two, both `DRY START PASS`. Each ran with stand-in sessions from the lead to the go-ahead gate of the farm, waited there, was resumed and opened its farm, after 909 s and after 981 s. One had the medium lane on; the other had several versions, owner rounds, the lock queue and compose |
-| Smoke example | `SMOKE PASS`: a scene of stand-in sessions went from its lead to `film_4k.mp4` and `film_1080.mp4` in 554 s on one CPU node, Cycles on the CPU |
+| Smoke example | The pre-layout check recorded `SMOKE PASS` in 554 s. For a dedicated CPU timing, see the [649 s run](../examples/smoke/README.md) in the example notes. |
 | Config of the minimal example, stand-in sessions | `SMOKE PASS`: from lead to film in 321 s on one GPU |
 | Minimal example, prepared | `init`, `check` (every line ok) and the run made; the supply was not started, so nothing ran |
-| Scan of the tree for machine-specific names | passed; it notes that the licence is still to be chosen |
-
-<!-- VERIFY: never measured so far: a real run with model sessions on the release tree; the minimal example
-with real sessions; the Quick Start walked through as written. -->
-**No real run with model sessions has been made on the release tree.** Every run and every film on this page
-was made on an earlier tree, as the table at the head of this section says.
+| Scan of the tree for machine-specific names | Passed. The pre-layout candidate lacked a license file. The current preview includes [Apache-2.0](../LICENSE). |
 
 ## Conditions of the development runs
 
@@ -283,9 +274,13 @@ configurations on the release candidate before the layout change.
 
 ## Showcase films
 
-Three films are shown with this repository. None of them was made with this release, and none of them is the
-product of one unattended run. This section says, for each, which earlier install made it, what was done by
-hand, and what a reproduction would need. The numbers come from the run records of those installs.
+These three case studies describe individual runs and revisions. The project homepage reports
+production totals using sessions with recorded usage and allocated GPU hours. The run logs below also
+count sessions by role and separate time spent rendering from time allocated. Compare figures only
+when the run, time interval, session definition and cut match.
+
+Apollo 11 illustrates the difference. The first master lasted 208.4 seconds. Further renders and edits
+produced the 232.4-second version. The first run's 10,006 sessions cover only that initial production step.
 
 Read this first:
 
@@ -295,8 +290,8 @@ Read this first:
 - Times are the cluster's local time (UTC-8), dates are in December 2026.
 - All three films need assets that are not part of this repository. They cannot be reproduced from this
   repository alone, and model sessions are not repeatable: a second run gives other pictures.
-- The commit ids are those of the development history at the time. <!-- VERIFY: do these ids resolve in the published history? -->
-- Film links: TODO(owner): link or remove each film; for the rally and Apollo films also say which of the two masters is shown.
+- The install IDs identify builds in the development history. The public checkout may not contain those commits.
+- Each account describes the specific cut or revision it measures. A matching duration alone cannot identify a particular file.
 
 | | Rally take in rain | Apollo 11, launch to landing | Concorde and the 1973 eclipse |
 |---|---|---|---|
@@ -347,7 +342,7 @@ at 3840×2160.
 
 **Two masters.** The scheduler's own film is unchanged. A second master was rendered and cut by hand, outside
 the run, from the repair that the judges had refused; the supervising session's report recommends that one.
-Which of the two is shown: not established (TODO(owner)).
+The run figures above describe the scheduler’s own film. The records do not identify which master was shared.
 
 **To reproduce**
 
@@ -403,7 +398,7 @@ established.
   `tools/recut.py`, and the film was joined by a script that is not in this repository.
 - Result: 5,578 frames, 232.4 s. One run of the harness cannot reproduce it.
 
-Which master is shown: not established (TODO(owner)).
+The first-master counts above exclude the additional work described in this section.
 
 **To reproduce the first master**
 

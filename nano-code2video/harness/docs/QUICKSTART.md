@@ -1,11 +1,8 @@
-# Quick start: from nothing to a first film
+# Quick start
 
-Three steps of rising cost: a smoke test that needs no GPU and no model, a minimal film on one node of 4 GPUs,
-and production settings that scale with the nodes you offer. Read [docs/LIMITATIONS.md](LIMITATIONS.md) before you
-spend anything: this is a Research Preview, tested on one cluster.
+Begin with a short film rendered on a CPU node. Then try a real scene on four GPUs. [Review the cost estimates](#6-what-it-costs) before you launch real sessions.
 
-`ROOT` below is a folder on the file system that the login node and all compute nodes share. Commands are run
-on the login node; each of them is light (it writes small files, submits one job or starts one process).
+Run the setup commands on the login node. Set `ROOT` to an absolute path on storage that the login and compute nodes share. The examples use Bash.
 
 ## 1. What you need
 
@@ -13,13 +10,17 @@ on the login node; each of them is light (it writes small files, submits one job
 |---|---|
 | A Slurm cluster | `sbatch`, `squeue`, `scancel`; GPU nodes (developed on H100, in shapes of 1, 2, 4 and 8 GPUs) and small CPU nodes; a file system shared by all of them |
 | Linux with bubblewrap (`bwrap`) | every session, every Blender task and every farm worker runs in a sandbox; the one that ships inside the Codex CLI package will do |
-| Blender 4.5 LTS | 4.5.17 was used. The nodes run every program with Blender's own Python 3.11; standard library only (the film stage uses the numpy that Blender ships) |
+| Blender 4.5 LTS | The [tested build](../README.md#tested-blender-environment) was 4.5.17 LTS. Compute nodes use the Python 3.11 interpreter and NumPy bundled with Blender. |
 | `ffmpeg` | a static build, for sound and for the masters |
-| Git and Python 3 (3.8 or newer) | on the login node for `tools/launch.sh` and the supply; on the nodes the shell programs use it to read the site file. Nothing is installed with `pip` |
+| Git with `subtree` and Python 3 (3.8 or newer) | on the login node for `tools/launch.sh` and the supply; on the nodes the shell programs use it to read the site file. Nothing is installed with `pip` |
 | Codex CLI, logged in | author, judge and reviewer sessions; model and effort are named in the site file |
 | Claude Code, logged in | judges and reviewers of the second family, optional authors |
 | The asset library (its content is optional) | CC0 material, about 25 GB, used only by runs whose config says `assets`; `tools/library_fetch.py` fills it from Poly Haven and ambientCG. Its folder `ROOT/assets` must exist all the same; it may be empty (section 2) |
 | 1 GB free in the home folder | below that the nodes take no session |
+
+For the smoke test, the model logins and GPUs can wait. You still need a valid site configuration and
+the directory named by `tools.codex_package`, which the sandbox mounts. The CPU job requests 24 cores and
+48 GB of memory for up to 70 minutes. Check your cluster’s CPU accounting policy.
 
 Each session gets a home folder of its own with a copy of the login whose refresh token is blanked, so no
 session can rotate your login. A run without the smoke settings spends model quota on both accounts; the
@@ -32,10 +33,13 @@ If you already have that copy at `ROOT/exp/c2v`, enter it and continue with the 
 
 For a first install, start at the root of a full nanolize checkout containing `nano-code2video/harness/`.
 Set `ROOT` to a new absolute path on the shared filesystem. These commands use Git’s `subtree` extension
-to create a local branch and clone it into a separate directory.
+to create a local branch and clone it into a separate directory. Choose an unused branch name and
+destination. For a repeat install, use the same new branch name on both Git command lines.
 
 ```bash
-mkdir -p "${ROOT:?Set ROOT to a shared directory}/exp" "$ROOT/assets"
+# Replace this example path with your shared directory.
+ROOT=/path/to/shared/workspace
+mkdir -p "$ROOT/exp" "$ROOT/assets"
 git subtree split --prefix=nano-code2video/harness -b c2v-standalone
 git clone --no-local --single-branch --branch c2v-standalone . "$ROOT/exp/c2v"
 cd "$ROOT/exp/c2v"
@@ -46,8 +50,7 @@ it under `ROOT/exp/`, and the sandbox looks for the asset library at `ROOT/asset
 
 **Make the folder `ROOT/assets` even if you will never use the library.** `tools/launch.sh POOL check` looks
 for it. On a new root without it the check prints `NOT OK` for the line "library of external material as the
-sandbox will see it", exits 1, and `examples/minimal/start.sh` stops there. An empty folder is enough: with it
-the same check says `ok` on every line and exits 0.
+sandbox will see it", exits 1, and `examples/minimal/start.sh` stops there. An empty folder satisfies the library check. Other checks run independently.
 
 Everything that belongs to one cluster and one account is in one JSON file, the **site file**: the Slurm
 account and partitions, what one node of each kind asks of Slurm and for how long, where Blender, `ffmpeg`,
@@ -56,7 +59,7 @@ for any of it.
 
 ```bash
 cp site/site.example.json site.json              # untracked; listed in .gitignore
-$EDITOR site.json                                # replace every <PLACEHOLDER>; docs/SITE.md explains each key
+"${EDITOR:-vi}" site.json                     # replace every placeholder using docs/SITE.md
 python3 siteconf.py                              # checks the file and says which one is in force
 ```
 
@@ -65,7 +68,14 @@ the root of the checkout. [docs/SITE.md](SITE.md) is its guide; `site/site.examp
 it is refused as long as a placeholder is left in it. `python3 siteconf.py` checks the shape of the file only;
 whether the paths exist is checked later by `tools/launch.sh POOL check`.
 
-The keys you will fill in:
+For the example launchers, use `-p PARTITION` in `slurm.kinds.gpu4.request`. The shared setup script
+reads that short option even for the CPU smoke test. A configuration using only `--partition=…` can pass
+format validation and fail at launch.
+
+**Protect shared data.** Check `box.hide` before running agents. The sandbox can read shared paths your
+account can access unless you hide them. Keep the site file, credentials, session homes and raw logs private.
+
+The site file groups the settings by purpose.
 
 | Keys | What |
 |---|---|
@@ -102,14 +112,33 @@ digest of every program. Each run is pinned to those digests; a node whose code 
 the pool's install and records its digest: a pool keeps the site settings it was made with. To change the code
 or the site file under a pool, commit and make a new pool.
 
-## 3. Prove the install without spending anything
+## 3. Run the CPU checks
 
-Jobs for one CPU node each. No model, no login, no GPU.
+Each command below submits a separate CPU job. They use cluster time and no GPUs or model credits.
+For a first installation, start with the [smoke example](../examples/smoke/README.md).
+The other two commands exercise the repository layout and scheduler startup.
+
+**The smoke example** goes one step further than the dry start: one scene from its lead to its film on one CPU
+node, with stand-in sessions that write a small fixed scene of boxes, Cycles on the CPU, the real scheduler,
+sandbox, votes, farm workers and encode.
 
 ```bash
-cd $ROOT/exp/c2v
-tools/job.sh tests/ck.sh $PWD ck "tree_imports tree_names tree_pin"      # a chosen set of tests, in the sandbox
-tools/job.sh tools/drystart_job.sh $PWD 40                               # the real start path, with stand-in sessions
+examples/smoke/start.sh                          # from a clean checkout; submits one job, prints the log to watch
+```
+
+Allow about 11 minutes once the job has a node, based on an earlier CPU run. The
+log's last line is `SMOKE PASS: ...` or `SMOKE FAIL: ...`, and the result is a 2-second film of boxes,
+`film_1080.mp4` and `film_4k.mp4`, in the result folder that the command prints (under `ROOT/exp/smoke`). The
+smoke test says that the install works; it says nothing about what a model would make.
+[examples/README.md](../examples/README.md) describes all three examples, and
+[examples/smoke/README.md](../examples/smoke/README.md) says what in the smoke test is real and what is not.
+
+**Optional checks**
+
+```bash
+cd "$ROOT/exp/c2v"
+tools/job.sh tests/ck.sh "$PWD" ck "tree_imports tree_names tree_pin"      # a chosen set of tests, in the sandbox
+tools/job.sh tools/drystart_job.sh "$PWD" 40                               # the real start path, with stand-in sessions
 ```
 
 `tools/job.sh` is `sbatch` with the account and the CPU partitions of the site file; `--print` shows the line
@@ -135,50 +164,40 @@ and fail on a node of a GPU partition.
 **Dry start.** `tools/drystart_job.sh TREE [MINUTES] [CONFIG]` runs the real start path with stand-in sessions
 on one CPU node; its log ends with `DRY START PASS` or with what failed.
 
-**The smoke example** goes one step further than the dry start: one scene from its lead to its film on one CPU
-node, with stand-in sessions that write a small fixed scene of boxes, Cycles on the CPU, the real scheduler,
-sandbox, votes, farm workers and encode.
-
-```bash
-examples/smoke/start.sh                          # from a clean checkout; submits one job, prints the log to watch
-```
-
-Expect 10 to 12 minutes of one 24-core node once the job has started <!-- VERIFY: to be measured on the final tree -->. The
-log's last line is `SMOKE PASS: ...` or `SMOKE FAIL: ...`, and the result is a 2-second film of boxes,
-`film_1080.mp4` and `film_4k.mp4`, in the result folder that the command prints (under `ROOT/exp/smoke`). The
-smoke test says that the install works; it says nothing about what a model would make.
-[examples/README.md](../examples/README.md) describes all three examples, and
-[examples/smoke/README.md](../examples/smoke/README.md) says what in the smoke test is real and what is not.
-
 ## 4. The minimal example: a complete film on one node of 4 GPUs
 
-The minimal example is one film of one 4-second shot with real sessions, sized so that a single node of 4 GPUs
-carries the sessions and the frames. Two commands come before anything is spent:
+The brief asks for one four-second shot of a marble rolling across a desk (96 frames, 960 × 540).
+A single four-GPU node runs the model sessions and renders the frames.
+
+To test the configuration with stand-in sessions, run `examples/minimal/dry.sh`. This optional job
+uses **one GPU** and no model credits. A previous job occupied the GPU for about seven minutes.
+
+To prepare a real run without requesting a node, choose a new pool name.
 
 ```bash
-examples/minimal/dry.sh                          # optional: the same config with stand-in sessions on 1 GPU (about 0.2 GPU hours, no model)
-examples/minimal/start.sh first                  # freezes the install, checks, makes the run; orders nothing
+examples/minimal/start.sh first
 ```
 
-`start.sh first` makes the pool `ROOT/exp/c2vruns/first` and in it the run `marble` from
-`examples/minimal/minimal.json` (a glass marble rolls across a desk: one take of 96 frames at 960 x 540), prints what the run is expected to use, and prints the one command that is
-left. **That command spends**: it starts the supply with the options of `examples/minimal/supply.opts` (one
-job of 4 GPUs at most, no other job), and model sessions start within minutes. `examples/minimal/start.sh NAME
---go` does all of it in one step.
+The script creates `$ROOT/exp/c2vruns/first`, checks the installation and prepares the `marble` run.
+Review the estimate before executing the printed `supply` command. That command requests up to four
+GPUs and starts sessions on both model accounts. To prepare and launch in a single step, use
+`examples/minimal/start.sh NAME --go` with a **new** pool name. Reusing `first` will fail.
 
-What the launcher does is these four commands, and a scene of your own is the same four with your config:
+To prepare a different pool manually, use the following sequence. Substitute your own config for a different scene. The final command starts billable work.
 
 ```bash
-I=$ROOT/exp/c2v; P=$ROOT/exp/c2vruns/mine        # the install; a new pool
-$I/tools/launch.sh $P init                       # freeze the committed install for this pool
-$I/tools/launch.sh $P check                      # logins, home space, library, Blender, CLIs; starts nothing
-$I/tools/launch.sh $P scene marble $I/examples/minimal/minimal.json --hi 30 --med 80
-$I/tools/launch.sh $P supply $(cat $I/examples/minimal/supply.opts)     # orders nodes: from here on it spends
+I="$ROOT/exp/c2v"
+P="$ROOT/exp/c2vruns/mine"
+"$I/tools/launch.sh" "$P" init
+"$I/tools/launch.sh" "$P" check
+"$I/tools/launch.sh" "$P" scene marble "$P/install/examples/minimal/minimal.json" --hi 30 --med 80
+read -r -a opts < "$P/install/examples/minimal/supply.opts"
+"$I/tools/launch.sh" "$P" supply "${opts[@]}"
 ```
 
 `check` must say `ok` on every line; it wants the Codex login to be valid for 8 more hours and the Claude login
 for one more hour. If its one `NOT OK` is the line about the library, the folder `ROOT/assets` is missing:
-`mkdir -p $ROOT/assets` (section 2), then `check` again. `scene` validates the config (a key that no program
+`mkdir -p "$ROOT/assets"` (section 2), then `check` again. `scene` validates the config (a key that no program
 reads is refused), pins the run and registers it; it starts nothing. `--hi` and `--med` are the numbers of session homes the run may ever use.
 `supply` starts one background process that orders nodes. [examples/minimal/README.md](../examples/minimal/README.md)
 explains the config key by key and the supply line option by option. A config holds only what differs from the
@@ -197,8 +216,8 @@ the install. A film of several scenes uses `film` in place of `scene` ([docs/FIL
 
 ## 5. Production settings
 
-The production example scales with what the supply may order. How much runs at once is set by the options of
-`supply`, not by the config, and these four are hard limits:
+This example can reserve **up to 80 GPUs**. Review `examples/production/supply.opts` before launch.
+The four `supply` options below limit concurrent work.
 
 | Supply option | Limits |
 |---|---|
@@ -208,8 +227,13 @@ The production example scales with what the supply may order. How much runs at o
 | `--max-gpus` | GPUs of the pool in all (0: no such limit) |
 
 ```bash
-$I/tools/launch.sh $P scene corner $I/examples/production/production.json
-$I/tools/launch.sh $P supply $(cat $I/examples/production/supply.opts)        # at most 80 GPUs
+I="$ROOT/exp/c2v"
+P="$ROOT/exp/c2vruns/production"
+"$I/tools/launch.sh" "$P" init
+"$I/tools/launch.sh" "$P" check
+"$I/tools/launch.sh" "$P" scene corner "$P/install/examples/production/production.json"
+read -r -a opts < "$P/install/examples/production/supply.opts"
+"$I/tools/launch.sh" "$P" supply "${opts[@]}"        # at most 80 GPUs
 ```
 
 `examples/production/production.json` names a brief and nothing else: it is the tree's defaults, a team scene
@@ -231,11 +255,11 @@ options". They are off by default; several have no evidence of a gain, and two a
 
 | Step | Wall time | GPUs | Model use | Measured? |
 |---|---|---|---|---|
-| a chosen set of tests | one job, stopped after 3300 s at the latest | none (one CPU node) | none | <!-- VERIFY: to be measured on the final tree --> The whole suite: about 16 nodes of 64 CPUs for 20 minutes when the release candidate was checked |
-| dry start | up to the minutes you give it (the job asks for 100 at most) | none (one CPU node) | none | <!-- VERIFY: to be measured on the final tree --> |
-| smoke example | 10 to 12 min | none (one CPU node of 24 cores) | none | by the example's author; <!-- VERIFY: to be measured on the final tree --> |
-| minimal example, dry | about 0.2 GPU h by the example's own figure | 1 GPU | none | by the example's author; <!-- VERIFY: to be measured on the final tree --> |
-| minimal example | 80 to 105 min | one node of 4 GPUs, 6 to 8 GPU h | 120 to 160 M input tokens of the author model; a few dollars of Claude seats | no: expected by the example's author from the measured runs <!-- VERIFY: the minimal example with real sessions --> |
+| Selected tests | 3,300 s limit for one test loop | One CPU node per job | None | See [earlier test runs](RESULTS.md#checks-of-the-release-candidate-before-the-layout-change) |
+| Dry start | Up to the requested limit | One CPU node | None | Earlier runs reached the frame farm in 909 s and 981 s |
+| Smoke example | About 11 min after scheduling | One 24-core CPU node | None | [649 s on a CPU node](../examples/smoke/README.md) in a prior run |
+| Minimal example with stand-ins | About 7 min including job cleanup | One GPU | None | [Prior single-GPU run](../examples/minimal/README.md) |
+| Minimal example with real sessions | 80–105 min | Four GPUs, 5–8 allocated GPU hours | 120–160 million author input tokens plus Claude usage | [Planning estimate](../examples/minimal/README.md#what-it-is-expected-to-use) |
 | one shot of 10 s, 240 frames, 960 x 540, team mode | 96 to 171 min | 0.4 to 1.0 render GPU h; 7.0 allocated GPU h for the one run that had a pool to itself (limit 20 GPUs) | 150 to 213 M Codex input tokens (about 98 % cached), 0.4 to 0.6 M output; $4 to $17 Claude | yes: 15 delivered runs ([RESULTS](RESULTS.md)) |
 | production example: three shots of 120 frames, 3840 x 2160 | 2.2 to 2.8 h | 11 GPU h for frames at the baseline's mean (2 to 32 between its fastest and slowest shot), plus the nodes' idle time | 0.75 billion input tokens of the author model; $13 Claude | no: an estimate of `trials/estimate.py`, given in [examples/production/README.md](../examples/production/README.md); not run |
 | three shots, 120 frames, 3840 x 2160, with research (`trials/short_b.json`) | 2.4 to 3.0 h | 20 to 63 GPU h | 0.75 billion Codex input tokens; $46 Claude | no: an estimate ([docs/TRIAL.md](TRIAL.md)); this scene has not been run |
@@ -265,18 +289,26 @@ will differ.
 
 ## 7. Watch a run, hold it, stop it
 
-```bash
-$I/tools/launch.sh $P status                     # nodes, orders, runs, holds, the last alarms (reads files only)
-tail -f $P/supply.out                            # every order and why
-tail -f $P/marble/sched.log                      # the scene, stage by stage
-cat $P/alarm.log                                 # what needs a person
-python3 $P/install/records.py $P/marble summary  # the event log, summarised
+Use the path of the pool you created. This example watches `first` after you start its supply.
 
-$I/tools/launch.sh $P pause codex "why"          # no new Codex session starts (also: claude)
-$I/tools/launch.sh $P go codex                   # lift it
-$I/tools/launch.sh $P resume $P/marble           # a run that stopped to wait for a person goes on
-$I/tools/launch.sh $P stop                       # no new node, jobs cancelled, running tasks back to the queue
+```bash
+I="$ROOT/exp/c2v"
+P="$ROOT/exp/c2vruns/first"
+"$I/tools/launch.sh" "$P" status
+python3 "$P/install/records.py" "$P/marble" summary
+tail -f "$P/supply.out" "$P/marble/sched.log"
 ```
+
+Press Ctrl+C to stop following the logs. Check `$P/alarm.log` if the pool is waiting for you.
+
+Choose an action only when needed. Pausing new sessions leaves existing work running. The stop command cancels jobs for the whole pool.
+
+| Action | Command |
+|---|---|
+| Hold new Codex sessions | `"$I/tools/launch.sh" "$P" pause codex "reason"` |
+| Lift that hold | `"$I/tools/launch.sh" "$P" go codex` |
+| Resume a blocked run after resolving the issue | `"$I/tools/launch.sh" "$P" resume "$P/marble"` |
+| Cancel the pool’s jobs | `"$I/tools/launch.sh" "$P" stop` |
 
 A run that stops to wait has `RUN/blocked.json` with the reason and the ways to go on, and one line in
 `POOL/alarm.log`; it has not failed. Tools that act on a run come from the pool's own install, because the run
@@ -291,12 +323,13 @@ were. Nothing is deleted by any of these commands.
 | File | What |
 |---|---|
 | `POOL/RUN/film/film_4k.mp4`, `film_1080.mp4` | the masters; `film_4k.mp4` has the size of `res` |
-| `POOL/RUN/film/delivery.json` | what was delivered and what it lacks (open findings, a missing proof, a level that was lowered) |
+| `POOL/RUN/film/delivery.json` | When present, lists delivery details such as open findings or a missing check |
 | `POOL/RUN/sched.log`, `events.jsonl` | the run in words; every event as one line |
 | `POOL/RUN/report.json` | `python3 $P/install/report.py RUN`: tasks and minutes per stage |
 | `POOL/pool_report.json` | `python3 $P/install/poolreport.py POOL`: nodes, GPU hours and model use of the pool |
 
-Read `delivery.json` before you judge a film: a delivered film can lack things, and the record says which.
+If `delivery.json` exists, check what the run left unresolved. When motion verification is enabled, also
+inspect `proof/PROOF.md` for `not checked` or `NO VERDICT`. See [known problems](LIMITATIONS.md#known-problems).
 Model use per session comes from `python3 $P/install/usage.py RUN --out FILE.json`; it opens the sessions' own
 logs, so run it in a job on a compute node.
 

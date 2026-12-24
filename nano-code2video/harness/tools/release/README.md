@@ -69,8 +69,9 @@ Below, `PRIVATE` stands for that folder, `REPO` for the development repository a
    tree brings with it. The tests that need the sandbox and Blender, a dry start and a real run are separate
    steps and are not replaced by this.
 
-6. **The owner reviews** the snapshot folder, the scan report, the list of what was dropped (the record beside
-   the map) and the open decisions: the licence, the author line of the commit, the date.
+6. **The owner reviews** the snapshot, scan report, excluded files, commit author and date. Confirm that
+   the standalone snapshot includes the [Apache-2.0 license](../../LICENSE), the NVIDIA copyright line
+   and all [third-party notices](../../NOTICE).
 
 7. **Only then** anything public. Publishing is not part of this tooling. Publish the commit of the snapshot,
    never the development repository, and never a snapshot that was changed after its scan.

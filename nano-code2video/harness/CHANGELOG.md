@@ -5,11 +5,11 @@ All notable changes to this project are written down in this file. The format fo
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). While the major version is 0, any release may change
 settings, file formats and prompts.
 
-## [Unreleased]
+## Unreleased
 
-## [0.1.0] - TODO(owner): date of publication
+### v0.1.0 research preview
 
-First public release: **v0.1.0 Research Preview**. Release notes: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).
+See the [draft release notes](docs/releases/v0.1.0.md) for scope, known issues and verification status.
 
 ### Added
 
@@ -33,7 +33,7 @@ First public release: **v0.1.0 Research Preview**. Release notes: [docs/releases
 - 477 tests in `tests/core/` and `tests/more/`, run in the sandbox by Slurm jobs (`tests/ck.sh` runs the tests
   it is given, one after another; the whole suite needs several jobs side by side), and
   the dry start, which rehearses the real start path with stand-in sessions (`tools/drystart_job.sh`).
-- Draft `NOTICE` and `THIRD_PARTY_LICENSES.md`; `VERSION`; release tooling in `tools/release/`.
+- A standalone [Apache-2.0 license](LICENSE), [copyright and asset notices](NOTICE), [third-party terms](THIRD_PARTY_LICENSES.md), `VERSION` and release tooling in `tools/release/`.
 
 ### Experimental
 
@@ -53,10 +53,9 @@ Off unless their config key is set. What each one showed in real runs is in
 The runs in [docs/RESULTS.md](docs/RESULTS.md) were made on development snapshots before this release. Between
 them and v0.1.0:
 
-- The repository layout was reorganised, with no change of behaviour
-  <!-- VERIFY: to be confirmed by the check of the final tree -->: the programs moved from the root into
+- The repository layout was reorganised. The programs moved from the root into
   folders by what they do (`pool/`, `node/`, `drivers/`, `common/`, `stages/`, `lanework/`, `filmwork/`,
-  `checks/`), and in the last step the root went from 63 files to 18: the documents, `sched.py`, `siteconf.py`,
+  `checks/`). The root retains the documents, license, `sched.py`, `siteconf.py`,
   `c2vtree.py` and the commands an operator types. Every program keeps its flat import name through
   `c2vtree.py`. The commands of the Quick Start, paths inside the sandbox, file names in a run, config keys and
   prompts are unchanged; a program that moved is started by its new path. [docs/MAP.md](docs/MAP.md) has the
@@ -73,6 +72,3 @@ them and v0.1.0:
 See [docs/LIMITATIONS.md](docs/LIMITATIONS.md). In short: results are from one cluster; the picture does not
 yet pass for camera footage; two runs of one config differ more than configs do; a one-shot scene is bound by
 five sessions in series and by locks that render on one GPU.
-
-[Unreleased]: TODO(owner)-compare-link
-[0.1.0]: TODO(owner)-release-link

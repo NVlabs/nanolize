@@ -32,13 +32,16 @@
 
 ## Nano Code2Video
 
-The [Nano Code2Video skill](nano-code2video/) helps agents create films with code, from 3D scenes and shaders to synchronized sound. The [nano code2video harness](nano-code2video/harness/) coordinates agents and renders films with Blender on a Slurm cluster.
+- [Nano Code2Video skill](nano-code2video/) helps a single agent write code to build 3D scenes, animate cameras and sync sound.
+- [nano code2video harness](nano-code2video/harness/) coordinates multiple agents to build Blender scenes, compare shots and render the film on a Slurm cluster.
 
 <table>
   <thead>
     <tr>
-      <th scope="col" align="left" width="360">Film</th>
-      <th scope="col" align="center">Links</th>
+      <th scope="col" align="left" width="230">Film</th>
+      <th scope="col" align="center">X</th>
+      <th scope="col" align="center">Code</th>
+      <th scope="col" align="center">Blog</th>
       <th scope="col" align="right">Length</th>
       <th scope="col" align="right">Agents</th>
       <th scope="col" align="right">Tokens<br>(M)</th>
@@ -49,7 +52,9 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
   <tbody>
     <tr>
       <th scope="row" align="left">Apollo 11</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135771460216168536">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a>&nbsp;·&nbsp;<a href="https://nanolize.github.io/nano-apollo-11/">Blog</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135771460216168536">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
+      <td align="center"><a href="https://nanolize.github.io/nano-apollo-11/">Read</a></td>
       <td align="right">232.42s</td>
       <td align="right">14,271</td>
       <td align="right">23,381</td>
@@ -57,8 +62,10 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
       <td align="right">500.43</td>
     </tr>
     <tr>
-      <th scope="row" align="left">Rally in the Rain</th>
-      <td align="center"></td>
+      <th scope="row" align="left"><a href="nano-code2video/harness/docs/RESULTS.md#rally-a-40-second-take-in-rain">Rally in the Rain</a></th>
+      <td align="center">—</td>
+      <td align="center">—</td>
+      <td align="center">—</td>
       <td align="right">40s</td>
       <td align="right">515</td>
       <td align="right">6,281</td>
@@ -67,7 +74,9 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
     </tr>
     <tr>
       <th scope="row" align="left">Space Elevator</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-space-elevator">Code</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-space-elevator">Code</a></td>
+      <td align="center">—</td>
       <td align="right">28.17s</td>
       <td align="right">1,103</td>
       <td align="right">1,833</td>
@@ -76,7 +85,9 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
     </tr>
     <tr>
       <th scope="row" align="left">Nano Interstellar</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole">Code</a>&nbsp;·&nbsp;<a href="https://nanolize.github.io/nano-interstellar/">Blog</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole">Code</a></td>
+      <td align="center"><a href="https://nanolize.github.io/nano-interstellar/">Read</a></td>
       <td align="right">30s</td>
       <td align="right">761</td>
       <td align="right">1,039</td>
@@ -85,7 +96,9 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
     </tr>
     <tr>
       <th scope="row" align="left">The Last Bowl</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-last-bowl">Code</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-last-bowl">Code</a></td>
+      <td align="center">—</td>
       <td align="right">30s</td>
       <td align="right">364</td>
       <td align="right">1,088</td>
@@ -94,7 +107,9 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
     </tr>
     <tr>
       <th scope="row" align="left">Relay Station</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-relay-station">Code</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-relay-station">Code</a></td>
+      <td align="center">—</td>
       <td align="right">15s</td>
       <td align="right">172</td>
       <td align="right">598</td>
@@ -103,7 +118,9 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
     </tr>
     <tr>
       <th scope="row" align="left">The Watchmaker</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-watchmaker">Code</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-watchmaker">Code</a></td>
+      <td align="center">—</td>
       <td align="right">15s</td>
       <td align="right">181</td>
       <td align="right">548</td>
@@ -112,6 +129,8 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
     </tr>
   </tbody>
 </table>
+
+These figures describe individual productions. **Agents** counts sessions with recorded usage across a production. **Model cost** uses historical rates and excludes GPU charges. **GPU hours** count allocated capacity, including time between renders. The [harness results](nano-code2video/harness/docs/RESULTS.md#showcase-films) break down individual runs, revisions and manual edits.
 
 ## 💡 Start nano. Stay nano.
 
@@ -213,6 +232,7 @@ mkdir -p ~/.local/bin && ln -sf ~/.local/share/nanolize/venv/bin/nanolize ~/.loc
 | [Docs Home](https://nvlabs.github.io/nanolize/doc) | Full documentation, concepts, verification model, FAQ, and other agents (e.g. `pi`) |
 | [Options & CLI](https://nvlabs.github.io/nanolize/doc/reference/options/) | Run flags (`scope`, `parallel`, `pair`, `carry`, `untested`, `performance`) and CLI reference |
 | [Guides](https://nvlabs.github.io/nanolize/doc/guides/run-page/) | Live run page, unattended runs, keeping code unchanged, and Slurm clusters |
+| [nano code2video harness](nano-code2video/harness/docs/QUICKSTART.md) | Configure a cluster, run a smoke test and estimate the cost of a first scene |
 | [Product Mode (Code2Video)](docs/product-mode.md) | Video-verified rewrites (`product=video`), visual/exact acceptance, and trace-based need sets |
 
 ## How to contribute
@@ -225,7 +245,8 @@ node --test tests/*.test.cjs tests/*.test.mjs
 ```
 
 ## License
-- *nanolize* is released under the Apache 2.0 license.
+
+*nanolize* and the [nano code2video harness](nano-code2video/harness/) are licensed under the [Apache License 2.0](LICENSE). The harness includes its own [license file](nano-code2video/harness/LICENSE) for standalone checkouts. Bundled third-party assets retain the terms listed in [NOTICE](nano-code2video/harness/NOTICE).
 
 ## Acknowledgement
 - [REA](https://github.com/morluto/rea): the plugin structure takes inspiration from REA.

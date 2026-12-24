@@ -1,11 +1,9 @@
 # Third-party material and dependencies
 
-DRAFT for v0.1.0 Research Preview. Web pages named here were read on 2026-12-24 unless another day is given.
-
-The project's own code, documents, briefs, test records and rendered pictures are covered by the project's
-licence (not decided yet, see `NOTICE`). This file lists everything else: what lies in the repository
-(section 1), what the harness fetches or expects at run time and does not ship (section 2), the programs and
-libraries it runs with (section 3), and the model services (section 4).
+The nano code2video harness uses the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for the
+copyright statement and third-party attributions. This inventory covers bundled files (section 1),
+material acquired at run time (section 2), external software (section 3) and model services (section 4).
+The review date for web sources is 2026-12-24 unless otherwise noted.
 
 No third-party program code is copied into this repository. The two small web pages (`kit/graphic/page/`,
 `kit/onpicture/page/`) are the project's own and load no library. Formulas taken from standards and papers
@@ -47,9 +45,10 @@ runs or stand-ins written for the tests.
   and I (Bruce) place no additional restrictions on the use of this particular BVH conversion."
 - Acknowledgment the database asks for: "The data used in this project was obtained from mocap.cs.cmu.edu.
   The database was created with funding from NSF EIA-0196217."
-- How the sentences were read: in copies of the two pages kept by the Internet Archive (home page, copy of
-  2026-12-14; FAQ, copy of 2026-12-18). The site itself did not answer a request on 2026-12-24.
-  **Under review:** the pages are to be read once at the site itself before a public release.
+- Official sources for the terms are the [CMU database](https://mocap.cs.cmu.edu/) and
+  [CMU FAQ](https://mocap.cs.cmu.edu/faqs.php). Their indexed text matches the redistribution and resale
+  terms recorded above. The original review used archived copies. Direct access to the live pages still
+  needs confirmation.
 - These clips are not under the project's licence. They may be passed on with the repository; they must not
   be sold as data.
 
@@ -121,7 +120,7 @@ None of these is included in this repository. A site installs them itself.
 
 | dependency | licence | how the harness uses it | consequence |
 |---|---|---|---|
-| Blender 4.5 LTS, with Cycles | GNU GPL, version 3 or later, for Blender itself (`release/license/license.md` of its source); the libraries inside it have licences of their own | called as a program (`blender -b ... -P script.py`) by the scheduler, the job scripts and the tools; the kit's scripts, the scene code that sessions write, and about a fifth of the tests run inside Blender's Python and import `bpy`, `bmesh`, `mathutils`, `bpy_extras`, `blf`, `imbuf` | Blender's licence page: "Blender's Python API is an integral part of the software, used to define the user interface or develop tools for example. The GNU GPL license therefore requires that such scripts (if published) are being shared under a GPL compliant license." (https://www.blender.org/about/license/, read on 2026-12-24 in the Internet Archive's copy of 2026-12-01; the page itself refused automated requests that day). The Free Software Foundation on plug-ins that form one program with a GPL program: "you must license the plug-in under the GPL or a GPL-compatible free software license" (GPL FAQ, "GPLAndPlugins", Internet Archive copy of 2026-11-30). The scripts of `kit/`, the Blender half of `tools/library_fetch.py` and the tests that import `bpy` therefore need the GPL or a licence compatible with it, and whoever passes them on together with Blender does so under the GPL. The programs that only start Blender as a separate process are not bound by this. What Blender produces (saved files, pictures, films) belongs to whoever made it: "What you create with Blender is your sole property." (the same page); "The GPL only applies to the Blender application and not the artwork you create with it." (Blender Manual, "About Free Software and the GPL"). TODO(owner): this row is finished when the project's licence is chosen. |
+| Blender 4.5.17 LTS with Cycles | GNU GPL v3 or later for Blender itself | The scheduler launches Blender in background mode. Some scripts in the kit, tools and tests run inside Blender and import `bpy`. | See the [tested environment](README.md#tested-blender-environment) and [Blender FAQ](https://www.blender.org/support/faq/). The licensing review for distributed scripts that use the Blender Python API remains open. |
 | OpenImageIO, OpenColorIO, OpenVDB (Python modules that ship inside Blender) | Apache-2.0, BSD-3-Clause, Apache-2.0 (OpenVDB before version 12: MPL-2.0) | imported inside Blender's Python (`OpenImageIO` in `kit/lensfilm/lensfilm.py`, `tools/library_fetch.py` and tests; `PyOpenColorIO` in `kit/lensfilm/lensfilm.py`; `openvdb` in `kit/medium/flow.py`) | none beyond Blender's own |
 | Mantaflow (fluid solver inside Blender) | Apache-2.0 | through Blender's fluid modifiers | none beyond Blender's own |
 | NumPy | BSD-3-Clause | imported, in Blender's Python and in the system Python | none for source distribution |

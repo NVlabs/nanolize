@@ -8,8 +8,8 @@ Three ways in, from "does this install work at all" to "a film on as many nodes 
 | [`minimal/`](minimal/README.md) | a complete film of one 4-second shot, with real sessions | one node of 4 GPUs, both model CLIs logged in | about 120 to 160 million input tokens of the author model, a few dollars of Claude seats, 5 to 8 GPU hours, 80 to 105 minutes | the film of the brief `minimal/brief.md` |
 | [`production/`](production/README.md) | the tree's defaults, with the supply options for more nodes | what the cluster offers | grows with the brief and the config, not with the nodes | a scene at 3840 x 2160, or a film of several scenes |
 
-Run them in this order. `smoke` proves the install; `minimal/dry.sh` proves the config of `minimal` on a GPU
-without a model; `minimal/start.sh` is the first thing that costs money.
+The smoke test uses one CPU job. The optional `minimal/dry.sh` uses one GPU. Both use stand-in sessions.
+The minimal launcher prepares a pool without ordering a node. Its printed `supply` command starts paid work.
 
 ## What must be there
 
@@ -24,29 +24,25 @@ without a model; `minimal/start.sh` is the first thing that costs money.
 | bubblewrap (`bwrap`) | the sandbox around every session, every Blender task and every farm worker. The runs here used the one the Codex CLI package brings | site file: `tools.bwrap` |
 | Codex CLI, logged in | the author sessions and the first family of judges | site file: `tools.codex_package`, `logins.codex`, `models.codex` |
 | Claude Code, logged in | the second family of judges, reviewers, the second version of the hero package | site file: `tools.claude`, `logins.claude`, `models.claude` |
-| the folder of the asset library; the library in it is optional | `tools/launch.sh POOL check` says `NOT OK` and exits 1 when the folder is not there, also for a config that uses no library. An empty folder is enough: `mkdir -p ROOT/assets`. What is in it is CC0 material the sessions may use when the config says `"assets": true` | the folder `assets` two levels above the install (`ROOT/assets` for a checkout at `ROOT/exp/c2v`) |
+| the folder of the asset library; the library in it is optional | `tools/launch.sh POOL check` says `NOT OK` and exits 1 when the folder is not there, also for a config that uses no library. An empty folder is enough: `mkdir -p "$ROOT/assets"`. What is in it is CC0 material the sessions may use when the config says `"assets": true` | the folder `assets` two levels above the install (`ROOT/assets` for a checkout at `ROOT/exp/c2v`) |
 
 The site file is one JSON file per cluster and account: [docs/SITE.md](../docs/SITE.md) says what every key is,
 `site/site.example.json` is the template, `python3 siteconf.py` checks the one in force. No example contains an
 account, a partition or a path: the launchers read them from the site file (`examples/site.sh`).
 
-`smoke` and `minimal/dry.sh` need neither model CLI, no login, no library and no library folder (they do not run
-`check`). `minimal` and `production` need the folder `ROOT/assets`, which may be empty, and both CLIs with a login
-each; before a start `tools/launch.sh POOL check` wants the Codex access token to be valid for 8 more hours and
-the Claude login for one more hour, and says `NOT OK` otherwise. A session never gets the real login: each
-session home holds a copy of the Codex login with the refresh token blanked, and the node empties it when the
-session ends.
+The smoke test and `minimal/dry.sh` use no model login. Both read the [site file](../docs/SITE.md)
+and mount the Codex package directory in the sandbox. Use `-p PARTITION` in `slurm.kinds.gpu4.request`
+even for the CPU smoke test. Real sessions require the asset directory and authenticated CLIs.
+Treat session homes as private because the login copies can include active access tokens.
 
 ### The asset library
 
 Off in all three examples (`assets` is false by default); the folder `ROOT/assets` must exist all the same before
 `tools/launch.sh POOL check` passes (see the table above), and nothing creates it for you. To use the library,
-fill `ROOT/assets` with
-`tools/library_fetch.py`, which downloads, converts with Blender and indexes one item at a time and can be started
-again after a stop:
+set `LIST_FILE` to the path of a file with one asset ID per line, then run the library fetcher on a compute node.
 
 ```bash
-python3 tools/library_fetch.py ROOT/assets ph:<id> acg:<Id> ...        # or: --list FILE, one item a line
+python3 tools/library_fetch.py "$ROOT/assets" --list "$LIST_FILE"
 ```
 
 - `ph:<id>` is an item of Poly Haven (a model, a texture set or an HDRI), `acg:<Id>` one of ambientCG (Material,
