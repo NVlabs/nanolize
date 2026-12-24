@@ -44,7 +44,6 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
       <th scope="col" align="right">Tokens<br>(M)</th>
       <th scope="col" align="right">Model<br>cost</th>
       <th scope="col" align="right">GPU<br>hours</th>
-      <th scope="col" align="right">Production<br>time</th>
     </tr>
   </thead>
   <tbody>
@@ -56,57 +55,6 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
       <td align="right">23,381</td>
       <td align="right">$14,660.39</td>
       <td align="right">500.43</td>
-      <td align="right">22h&nbsp;56m</td>
-    </tr>
-    <tr>
-      <th scope="row" align="left">Space Elevator</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-space-elevator">Code</a></td>
-      <td align="right">28.17s</td>
-      <td align="right">1,103</td>
-      <td align="right">1,833</td>
-      <td align="right">$1,211.43</td>
-      <td align="right">39.44</td>
-      <td align="right">2h&nbsp;38m</td>
-    </tr>
-    <tr>
-      <th scope="row" align="left">Nano Interstellar</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole">Code</a>&nbsp;·&nbsp;<a href="https://nanolize.github.io/nano-interstellar/">Blog</a></td>
-      <td align="right">30s</td>
-      <td align="right">761</td>
-      <td align="right">1,039</td>
-      <td align="right">$703.72</td>
-      <td align="right">25.40</td>
-      <td align="right">2h&nbsp;18m</td>
-    </tr>
-    <tr>
-      <th scope="row" align="left">The Watchmaker</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-watchmaker">Code</a></td>
-      <td align="right">15s</td>
-      <td align="right">181</td>
-      <td align="right">548</td>
-      <td align="right">$358.44</td>
-      <td align="right">25.08</td>
-      <td align="right">3h&nbsp;12m</td>
-    </tr>
-    <tr>
-      <th scope="row" align="left">The Last Bowl</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-last-bowl">Code</a></td>
-      <td align="right">30s</td>
-      <td align="right">364</td>
-      <td align="right">1,088</td>
-      <td align="right">$691.30</td>
-      <td align="right">41.18</td>
-      <td align="right">3h&nbsp;22m</td>
-    </tr>
-    <tr>
-      <th scope="row" align="left">Relay Station</th>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-relay-station">Code</a></td>
-      <td align="right">15s</td>
-      <td align="right">172</td>
-      <td align="right">598</td>
-      <td align="right">$376.60</td>
-      <td align="right">22.81</td>
-      <td align="right">3h&nbsp;35m</td>
     </tr>
     <tr>
       <th scope="row" align="left">Rally in the Rain</th>
@@ -116,7 +64,51 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
       <td align="right">6,281</td>
       <td align="right">$4,518.60</td>
       <td align="right">731.30</td>
-      <td align="right">33h&nbsp;02m</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Space Elevator</th>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-space-elevator">Code</a></td>
+      <td align="right">28.17s</td>
+      <td align="right">1,103</td>
+      <td align="right">1,833</td>
+      <td align="right">$1,211.43</td>
+      <td align="right">39.44</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Nano Interstellar</th>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole">Code</a>&nbsp;·&nbsp;<a href="https://nanolize.github.io/nano-interstellar/">Blog</a></td>
+      <td align="right">30s</td>
+      <td align="right">761</td>
+      <td align="right">1,039</td>
+      <td align="right">$703.72</td>
+      <td align="right">25.40</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">The Last Bowl</th>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-last-bowl">Code</a></td>
+      <td align="right">30s</td>
+      <td align="right">364</td>
+      <td align="right">1,088</td>
+      <td align="right">$691.30</td>
+      <td align="right">41.18</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Relay Station</th>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-relay-station">Code</a></td>
+      <td align="right">15s</td>
+      <td align="right">172</td>
+      <td align="right">598</td>
+      <td align="right">$376.60</td>
+      <td align="right">22.81</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">The Watchmaker</th>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-watchmaker">Code</a></td>
+      <td align="right">15s</td>
+      <td align="right">181</td>
+      <td align="right">548</td>
+      <td align="right">$358.44</td>
+      <td align="right">25.08</td>
     </tr>
   </tbody>
 </table>
