@@ -252,7 +252,7 @@ class TestEnvironmentTests(unittest.TestCase):
         state = json.loads((output / te.STATUS).read_text())
         self.assertEqual((state["status"], state["step"], state["id"]), ("ready", "finished", first["id"]))
         self.assertNotIn("installer", state)
-        environment = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+        environment = {**os.environ, "PYTHONPATH": str(ROOT)}
         told = subprocess.run([sys.executable, "-m", "nanolize", "env-prepare", str(self.root), "--output", str(output),
                                "--mode", "status", "--json"], capture_output=True, text=True, env=environment, timeout=60)
         self.assertEqual((told.returncode, json.loads(told.stdout)["id"]), (0, first["id"]), told.stderr)
@@ -280,7 +280,7 @@ class TestEnvironmentTests(unittest.TestCase):
         self.assertEqual(receipt["isolation"]["importable_outside_checkout"], ["demo_pkg"])
 
     def test_cli_proposal_matches_the_core_operation(self):
-        environment = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+        environment = {**os.environ, "PYTHONPATH": str(ROOT)}
         result = subprocess.run([sys.executable, "-m", "nanolize", "env-propose", str(self.root), "--json"],
                                 capture_output=True, text=True, env=environment, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)

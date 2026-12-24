@@ -411,9 +411,9 @@ def problems(classified=None):
             found.append("A text of " + str(row["characters"]) + " characters has no declared reader: " + row["file"]
                          + " line " + str(row["line"]) + " in " + row["name"]
                          + (" under the key " + row["key"] if row["key"] else "") + " (" + first_sentence(row["text"], 60)
-                         + "). Say in src/nanolize/prompt_text_readers.py who reads it")
+                         + "). Say in nanolize/prompt_text_readers.py who reads it")
         elif row["kind"] not in LISTED + UNLISTED or set(row["roles"]) - set(ROLES):
-            found.append("The declaration of " + row["rule"].partition(": ")[2] + " in src/nanolize/prompt_text_readers.py "
+            found.append("The declaration of " + row["rule"].partition(": ")[2] + " in nanolize/prompt_text_readers.py "
                          "names no kind or no role of the list (" + row["file"] + " line " + str(row["line"]) + ")")
     return found + [_unmatched(file, key, declaration, rows) for file, key, declaration in unused]
 
@@ -425,7 +425,7 @@ def _unmatched(file, key, declaration, rows):
     that was reworded, put under another key or into another function is still handed to that reader, and
     without its row it would be taken for what it looks like (an exception's message) and leave every list.
     So the sentence names the texts that stand where the row's text stood, and says that the row follows it."""
-    said = "The declaration of " + file + " " + key + " in src/nanolize/prompt_text_readers.py"
+    said = "The declaration of " + file + " " + key + " in nanolize/prompt_text_readers.py"
     if _parsed(declaration)[0] not in LISTED:
         return said + " (" + declaration + ") matches no text any more: drop this row"
     name, _, words = key.partition("|")
@@ -605,8 +605,7 @@ def search(word, everything=False, skills=None):
 
 
 def skills_directory():
-    """The plugin skills beside this package where it runs from a checkout (src/skills; the wheel does not carry
-    them), or None."""
+    """Return the checkout's plugin skills directory. The wheel omits these files."""
     from importlib.resources import files
     from pathlib import Path
 
@@ -614,5 +613,5 @@ def skills_directory():
         package = Path(str(files(__package__))).resolve()
     except (OSError, IndexError):
         return None
-    found = package.parent / "skills"
-    return found if package.parent.name == "src" and found.is_dir() else None
+    found = package / "skills"
+    return found if found.is_dir() else None

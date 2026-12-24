@@ -207,8 +207,8 @@ def main(argv=None):
                       "docs/examples/structure_index/capabilities.json",
                       "docs/examples/structure_index/delivery/snapshot.py",
                       "docs/examples/structure_index/project/shapes/__init__.py",
-                      "src/skills/simplify-code/references/structure-index.md",
-                      "src/skills/simplify-code/references/graph-rewrite.md",
+                      "nanolize/skills/simplify-code/references/structure-index.md",
+                      "nanolize/skills/simplify-code/references/graph-rewrite.md",
                       "docs/examples/execution_portal/README.md",
                       "docs/examples/execution_portal/worker.mjs",
                       "docs/examples/capability_project/capabilities.json"):
@@ -223,7 +223,7 @@ def main(argv=None):
             == nanolize.__version__ == version,
             "Installed wheel and plugin versions differ")
     declared = pi.get("pi") if isinstance(pi.get("pi"), dict) else {}
-    require(declared.get("skills") == ["./src/skills"] and (plugin / "src" / "skills").is_dir()
+    require(declared.get("skills") == ["./nanolize/skills"] and (plugin / "nanolize" / "skills").is_dir()
             and declared.get("extensions") == ["./.pi/extensions/nanolize.ts"]
             and (plugin / ".pi/extensions/nanolize.ts").is_file(),
             "Packaged Pi package does not declare the plugin's skills and its extension")

@@ -12,9 +12,9 @@
    panel draws on this page), who worked on which capability, where the moment steps to, and a
    record of the job as one line. */
 const assert = require("node:assert/strict"), {test} = require("node:test"), fs = require("node:fs"), path = require("node:path");
-const ui = require("../src/nanolize/assets/trajectory.js");
-const source = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/trajectory.js"), "utf8");
-const style = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/trajectory.css"), "utf8");
+const ui = require("../nanolize/assets/trajectory.js");
+const source = fs.readFileSync(path.join(__dirname, "../nanolize/assets/trajectory.js"), "utf8");
+const style = fs.readFileSync(path.join(__dirname, "../nanolize/assets/trajectory.css"), "utf8");
 
 const at = (minute, second = 0) => Date.parse("2026-11-17T13:00:00+00:00") + (minute * 60 + second) * 1000;
 const iso = (minute, second = 0) => new Date(at(minute, second)).toISOString().replace(".000Z", "+00:00");
@@ -186,7 +186,7 @@ test("a product job's result and settings say no size target, and any other job'
   ui.setLanguage("zh-CN");
   try { assert.deepEqual([ui.sizeBase({strategy: "product"}), ui.sizeBase({strategy: "fixed"})], ["相对渲染所需文件的体积", "相对原版的体积"]); } finally { ui.setLanguage("en"); }
   // The page draws the mark, the row and the meter's words through these alone.
-  const source = require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/trajectory.js"), "utf8");
+  const source = require("node:fs").readFileSync(require.resolve("../nanolize/assets/trajectory.js"), "utf8");
   const section = source.slice(source.indexOf("function resultSection(parts) {"), source.indexOf("// ------------------------------------------------------------ ", source.indexOf("function resultSection(parts) {")));
   assert.ok(section.length > 2000 && section.length < 12000, "the result section");
   assert.doesNotMatch(section, /size\.target_tokens|size\.target_percent|settings\.retain_percent|size_target_policy/);
@@ -441,11 +441,11 @@ test("every word of the page has its Chinese, and no text is written into the pa
   const missing = [...said].filter((text) => !Object.prototype.hasOwnProperty.call(ui.ZH, text));
   assert.deepEqual(missing, []);
   // The names a trajectory's catalog brings (stages, tools, the host agent's steps) and the limits it states.
-  const python = fs.readFileSync(path.join(__dirname, "../src/nanolize/run_flow.py"), "utf8");
+  const python = fs.readFileSync(path.join(__dirname, "../nanolize/run_flow.py"), "utf8");
   const titles = python.slice(python.indexOf("TOOL_TITLES = {"), python.indexOf("TOOL_ACTORS = ")).match(/: "([^"]+)"/g).map((item) => item.slice(3, -1));
   assert.ok(titles.length > 40);
   assert.deepEqual(titles.filter((title) => !Object.prototype.hasOwnProperty.call(ui.ZH, title)), []);
-  const limits = fs.readFileSync(path.join(__dirname, "../src/nanolize/trajectory.py"), "utf8");
+  const limits = fs.readFileSync(path.join(__dirname, "../nanolize/trajectory.py"), "utf8");
   const stated = limits.slice(limits.indexOf("LIMITATIONS = ("), limits.indexOf(")\n", limits.indexOf("LIMITATIONS = ("))).match(/"([^"]+)"/g).map((item) => item.slice(1, -1));
   assert.equal(stated.length, 6);
   assert.deepEqual(stated.filter((text) => !Object.prototype.hasOwnProperty.call(ui.ZH, text)), []);

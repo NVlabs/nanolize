@@ -5,7 +5,7 @@
 // The overview page's sky: the pure parts (tree, quota, both layouts) and the view driven on a canvas that only
 // records what is asked of it.
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const sky = require("../src/nanolize/assets/run-sky.js");
+const sky = require("../nanolize/assets/run-sky.js");
 
 // A repository of `groups` packages with `leaves` capabilities each, every one with `names` public names.
 function plan(groups, leaves, names) {

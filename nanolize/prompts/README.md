@@ -14,7 +14,7 @@ not depend on a checkout or the current working directory.
   then the entries of the catalog that none of those views holds, then the texts the code itself
   gives the role (what it is told of its work, reasons of refusals, notes, next steps, tool
   descriptions), each with its file and line.
-  [`docs/prompts.md`](../../../docs/prompts.md) holds the same texts.
+  [`docs/prompts.md`](../../docs/prompts.md) holds the same texts.
 - `nanolize prompts show ID` prints one entry's own text.
 - `nanolize prompts find WORD` prints reader, place and sentence wherever a word or a phrase
   stands in what an agent can be told: the catalog, the texts of the code and, beside a checkout,
@@ -149,7 +149,7 @@ whoever changes such a sentence on purpose changes its row with it.
 What stays in Python, beside the code it describes: a tool's description
 (MCP tool docstrings, job tool summaries and parameter descriptions), errors, validation rules,
 report limitations and what a controller or a host is told of a job. Each such text of 40
-characters or more has a declared reader in `src/nanolize/prompt_text_readers.py`;
+characters or more has a declared reader in `nanolize/prompt_text_readers.py`;
 `nanolize prompts check` and the tests say when a new text has none and when a declaration's text
 has left the code: then add or drop the row and run `python scripts/sync_prompt_docs.py`. A text of a
 program that an agent gets as a file (`design_static.py`, `design_static_es.py`) stays in the
@@ -159,7 +159,7 @@ too, its forbidden calls, the catalog holds a copy (`test_designer.forbidden_cal
 differs. Such a text has three places: the program, its copy and its row in
 `tests/test_moved_static_texts.py`, which holds the programs' other texts too.
 The host-agent workflow remains in
-[`src/skills/simplify-code/SKILL.md`](../../skills/simplify-code/SKILL.md), and workflow
+[`nanolize/skills/simplify-code/SKILL.md`](../skills/simplify-code/SKILL.md), and workflow
 documentation is generated from `assets/workflow.json`; do not duplicate either here.
 
 - The examiner, solver, judge, the test-design roles, the review chat and the controller append

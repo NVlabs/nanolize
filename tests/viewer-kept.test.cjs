@@ -14,8 +14,8 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const fs = require("node:fs"), path = require("node:path");
 const {openPage} = require("./viewer_page_harness.cjs");
-const planner = require("../src/nanolize/assets/planner.js");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+const planner = require("../nanolize/assets/planner.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
 
 const CARRIED = ["pkg/kernels/fast.cu", "pkg/kernels/fast.h", "pkg/tables.py"];
 /* A plan measured in tokens: a core, device kernels the rule keeps (two files), a table its owner listed
@@ -285,7 +285,7 @@ test("the two pages and the job tools name the same reasons, each in its group",
   assert.deepEqual(Object.keys(planner.KEEP_LABELS), Object.keys(dashboard.KEEP_GROUP_LABELS));
   assert.deepEqual(Object.keys(planner.KEEP_REASONS).filter(reason => !["data_table", "file_choice"].includes(reason)).sort(), Object.keys(dashboard.KEEP_REASONS).sort());
   assert.deepEqual(planner.CARRY_KINDS, dashboard.CARRY_KINDS);
-  const python = fs.readFileSync(path.join(__dirname, "..", "src", "nanolize", "capabilities.py"), "utf8");
+  const python = fs.readFileSync(path.join(__dirname, "..", "nanolize", "capabilities.py"), "utf8");
   const table = Object.fromEntries([.../^REASONS = \{\n([\s\S]*?)^\}/m.exec(python)[1].matchAll(/^\s*"(\w+)": \(("(\w+)"|None), (?:True|False)\),/gm)].map(found => [found[1], found[3] || null]));
   assert.ok(Object.keys(table).length >= 11);
   // A group of the table is the page's, but for two: what the owner chose is two rows here (what was listed, what the

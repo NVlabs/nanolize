@@ -41,7 +41,7 @@ You are running nanolize inside the Pi coding-agent harness.
 - The nanolize MCP server is already registered natively under the "nanolize" namespace; load its tools directly instead of running the CLI in a sandboxed shell.
 - Pi loads nanolize skills from package.json ("/skill:nanolize", "/skill:nanolize-run", "/skill:nanolize-product", "/skill:simplify-code", or by reading their SKILL.md with "read").
 - Pi's built-in coding tools are lowercase: "read", "write", "edit", "bash" (plus "grep", "find", "ls").
-- When running the nanolize skill from Pi without an explicit "agent=" override, default to "agent=pi" using the Pi runner adapters in "nanolize.runners" (pi_author, pi_controller, pi_role) as documented under "With agent=pi" in src/skills/nanolize/SKILL.md.
+- When running the nanolize skill from Pi without an explicit "agent=" override, default to "agent=pi" using the Pi runner adapters in "nanolize.runners" (pi_author, pi_controller, pi_role) as documented under "With agent=pi" in nanolize/skills/nanolize/SKILL.md.
 </NANOLIZE_PI_HARNESS>`;
 }
 

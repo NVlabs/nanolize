@@ -117,7 +117,7 @@ const results = cases.map(({plan,options}) => {
 process.stdout.write(JSON.stringify(results));
 """
         completed = subprocess.run(
-            ["node", "-e", program, str(ROOT / "src/nanolize/assets/planner.js"), json.dumps(KEYS)],
+            ["node", "-e", program, str(ROOT / "nanolize/assets/planner.js"), json.dumps(KEYS)],
             input=json.dumps(cases),
             text=True,
             capture_output=True,

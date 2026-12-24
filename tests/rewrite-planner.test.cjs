@@ -3,8 +3,8 @@
 
 "use strict";
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const planner = require("../src/nanolize/assets/planner.js");
-const execution = require("../src/nanolize/assets/execution.js");
+const planner = require("../nanolize/assets/planner.js");
+const execution = require("../nanolize/assets/execution.js");
 function fixture() {
   return {mode: "rewrite", scope_policy: "explicit", retain_percent: 50, locked: [], excluded: [],
     baseline: {source_lines: 100}, protected_files: ["unmapped"],

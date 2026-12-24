@@ -195,7 +195,7 @@ class SkillTests(unittest.TestCase):
     """What the run skill tells a host, as the code has it."""
 
     def page(self, *parts):
-        return " ".join((ROOT / "src" / "skills" / "nanolize-run").joinpath(*parts).read_text(encoding="utf-8").split())
+        return " ".join((ROOT / "nanolize" / "skills" / "nanolize-run").joinpath(*parts).read_text(encoding="utf-8").split())
 
     def test_a_proposal_without_a_complete_installation_check_is_no_reason_to_submit_without_one(self):
         skill = self.page("SKILL.md")

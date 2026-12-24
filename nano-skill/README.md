@@ -1,8 +1,7 @@
 # nano-skill
 
-Standalone, zero-daemon skills that keep agent-written code lean from the first pass. Copy them into your agent's `skills/` directory:
+The standalone [nano-coding](nano-coding/SKILL.md) skill helps agents write lean code for everyday software projects. It favors simple layouts and direct implementations while preserving existing interfaces.
 
-- **`nano-coding`**: always-on rules for general software (flat layouts, no single-caller wrappers, types and boundaries kept).
-- **`nano-code2video`**: compactness and A/V-parity rules for procedural video, 3D, shaders and synced audio (with `references/` and `assets/`).
+Copy the entire `nano-coding/` folder into your agent’s `skills/` directory.
 
-These are separate from the *nanolize* plugin skills in [`src/skills/`](../src/skills/), which the plugin loads for repository rewrites.
+For video projects, see [Nano Code2Video](../nano-code2video/). The nanolize plugin loads its repository rewrite workflows from [`nanolize/skills/`](../nanolize/skills/).

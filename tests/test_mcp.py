@@ -56,7 +56,7 @@ class MCPIntegrationTests(unittest.IsolatedAsyncioTestCase):
         (self.project / "check.py").write_text(CHECK)
         environment = dict(os.environ)
         environment["PYTHONPATH"] = os.pathsep.join(
-            part for part in [str(ROOT / "src"), environment.get("PYTHONPATH", "")] if part
+            part for part in [str(ROOT), environment.get("PYTHONPATH", "")] if part
         )
         environment["PYTHONDONTWRITEBYTECODE"] = "1"
         self.parameters = StdioServerParameters(

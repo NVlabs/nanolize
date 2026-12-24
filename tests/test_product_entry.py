@@ -26,11 +26,11 @@ from nanolize.cli import main
 from nanolize.operations import OPERATIONS, operation_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "src" / "skills" / "nanolize-product" / "SKILL.md"
+SKILL = ROOT / "nanolize" / "skills" / "nanolize-product" / "SKILL.md"
 GUIDE = ROOT / "docs" / "product-mode.md"
-ENTRY = ROOT / "src" / "skills" / "nanolize" / "SKILL.md"
+ENTRY = ROOT / "nanolize" / "skills" / "nanolize" / "SKILL.md"
 # What the trial answers and what a host does with it: the skill's own reference, read at its step 7.
-TRIAL_ANSWER = ROOT / "src" / "skills" / "nanolize-product" / "references" / "trial-answer.md"
+TRIAL_ANSWER = ROOT / "nanolize" / "skills" / "nanolize-product" / "references" / "trial-answer.md"
 # One client loads only the first 24 KB of a skill: the whole page has to lie inside them.
 WINDOW = 24000
 # What the trial's function is called with, after the repository, the block and the state directory.
@@ -61,7 +61,7 @@ WHY_CODES = ("no_pictures", "pictures_removed", "pictures_outside", "film_joined
 # The name a job keeps the packed pictures of a render under, beside the render's outputs: no output begins with it.
 PICTURES = "@pictures"
 # The reference on what a host writes: the block's rules, with a block of each kind of run.
-HOST_REFERENCE = ROOT / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md"
+HOST_REFERENCE = ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "owner-checks.md"
 # The phases the tools of a product job give their events, by the stage each belongs to.
 PHASES = {"product_reference": "freeze", "product_start": "rewrite", "product_compare": "verify"}
 
@@ -691,7 +691,7 @@ class ProductSkillTests(unittest.TestCase):
         self.assertEqual((answer["status"], answer["runners"]), ("passed", []))
         self.assertIn("author", answer["not_tried"])
         # The store the page says to leave out is the one the entry's settings files hide.
-        self.assertEqual(flat(ROOT / "src" / "skills" / "nanolize" / "SKILL.md").count('"<working root>/state/code-index"'), 3)
+        self.assertEqual(flat(ROOT / "nanolize" / "skills" / "nanolize" / "SKILL.md").count('"<working root>/state/code-index"'), 3)
         # The stage is reported done after its last step, the runners, and not before it.
         self.assertLess(self.skill.index("8. **The runners**"), self.skill.index('Finish the stage with `status="done"`'))
         self.assertLess(self.skill.index('Finish the stage with `status="done"`'), self.skill.index("## Stage 02"))
@@ -712,7 +712,7 @@ class ProductSkillTests(unittest.TestCase):
         self.assertTrue(parallel["strategy"]["parallel"]["enabled"])
         with self.assertRaises(ValueError):
             runner_trial.settings(runner_argv=adapter, strategy="product", controller_policy={"max_rounds": 3})
-        entry = flat(ROOT / "src" / "skills" / "nanolize" / "SKILL.md")
+        entry = flat(ROOT / "nanolize" / "skills" / "nanolize" / "SKILL.md")
         # The sections of the entry that the page sends the host to are there under those names.
         for heading in ("## Defaults", "## With `agent=claude`", "## With `agent=agy`", "## With `agent=pi`"):
             self.assertIn(heading, entry)
@@ -792,7 +792,7 @@ class ProductSkillTests(unittest.TestCase):
             self.assertIn(said, observe)
         self.assertLessEqual({"extra_seconds", "allow_execution"},
                              set(inspect.signature(mcp_server.resume_execution_job).parameters))
-        self.assertIn("## Stages 03–06 — observe", (ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("## Stages 03–06 — observe", (ROOT / "nanolize" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8"))
         # (What the job's mode accepts, not "the same video": in visual mode a delivery may differ within the bounds,
         # as the skill's next bullet says.)
         self.assertIn("A change whose video the job's mode does not accept is repaired or put back: the job chooses no "
@@ -816,7 +816,7 @@ class ProductSkillTests(unittest.TestCase):
                      "it says that no tolerance was used"):
             self.assertIn(said, guide)
         for text in (self.skill, guide, flat(ROOT / "docs" / "job-tools.md"),
-                     flat(ROOT / "src" / "skills" / "nanolize-run" / "references" / "events-and-results.md")):
+                     flat(ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "events-and-results.md")):
             self.assertNotIn("`deliver=True` delivers so", text)
             self.assertNotIn("resumed with `deliver=True`)", text)
             self.assertNotIn("probe command decides nothing", text)
@@ -919,7 +919,7 @@ class ProductSkillTests(unittest.TestCase):
                       "no fault, `stop_execution_review` answers `already_stopped`, and the job stays readable through "
                       "`execution_job_status` and `run_dashboard_status`.", finish)
         self.assertNotIn("the review running unless", finish)
-        run = flat(ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md")
+        run = flat(ROOT / "nanolize" / "skills" / "nanolize-run" / "SKILL.md")
         self.assertIn("The review's service ends by itself once its job needs nothing more of it (nothing left to run, "
                       "resume or clean up): the review's `status` then reads `stopped`, which is no fault and not yours to "
                       "repair, `stop_execution_review` answers `already_stopped`, and the job's status and result stay "
@@ -1505,7 +1505,7 @@ class EntrySkillTests(unittest.TestCase):
                      "(`render_batches`), and `full` is what the `full` commands' renders take with that many at once."):
             self.assertIn(said, answer)
         self.assertIn('unless the `check_executor` says `"render_batches": N` (2 to 64), which lets N of them wait or run at '
-                      "once.", flat(ROOT / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md"))
+                      "once.", flat(ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "owner-checks.md"))
         from nanolize import product_trial
         self.assertEqual(product_trial.QUEUE_SECONDS, 600)
         for described in (mcp_server.prepare_product.__doc__, mcp_server.start_execution_review.__doc__):
@@ -1513,7 +1513,7 @@ class EntrySkillTests(unittest.TestCase):
             self.assertIn("2 to 64", described)
 
     def test_the_entry_hands_a_product_run_over_before_anything_of_the_run_skill(self):
-        self.assertTrue((ROOT / "src" / "skills" / "nanolize-product" / "SKILL.md").is_file())
+        self.assertTrue((ROOT / "nanolize" / "skills" / "nanolize-product" / "SKILL.md").is_file())
         for said in ("With `product=video` follow [nanolize-product](../nanolize-product/SKILL.md) from its first "
                      "section; nothing of nanolize-run's stages 01 and 02 applies.",
                      "nobody selects a scope, the job starts from the original's code and makes it smaller, and there "
@@ -1595,7 +1595,7 @@ class ProductGuideTests(unittest.TestCase):
                      "one the job sealed, and a record of the hidden values that is gone or no longer fits the block.",
                      "nanolize never states that two programs are equivalent."):
             self.assertIn(said, self.guide)
-        self.assertIn("](../src/skills/nanolize-product/SKILL.md)", self.raw)
+        self.assertIn("](../nanolize/skills/nanolize-product/SKILL.md)", self.raw)
 
     def test_the_guide_says_what_changed_and_what_each_mode_holds(self):
         # The default of a product run changed: the page says so plainly, and how to get the earlier behavior.
@@ -1745,15 +1745,15 @@ class ProductGuideTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             product_contract.seal_acceptance("exact", "visual", bounds=1, at="pictures")
         # The reference on results has the same record, the same codes and the keys of a pass within the bounds.
-        results = flat(ROOT / "src" / "skills" / "nanolize-run" / "references" / "events-and-results.md")
+        results = flat(ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "events-and-results.md")
         listed = results[results.index("and `why`, where `visual` was asked and the mode is `exact`:"):
                          results.index("The first line of `result.summary` says the mode")]
         self.assertEqual(plain_words(dict(re.findall(r"`([a-z_]+)` \(([^()]+)\)", listed))), product_contract.WHYS)
         # These two pages are the ones that list the reasons: another that names a code is held to the words here
         # (a page in another language to the codes).
-        naming = sorted(path.relative_to(ROOT).as_posix() for folder in ("docs", "src/skills")
+        naming = sorted(path.relative_to(ROOT).as_posix() for folder in ("docs", "nanolize/skills")
                         for path in (ROOT / folder).rglob("*.md") if "`no_pictures`" in path.read_text(encoding="utf-8"))
-        self.assertEqual(naming, ["docs/product-mode.md", "src/skills/nanolize-run/references/events-and-results.md"])
+        self.assertEqual(naming, ["docs/product-mode.md", "nanolize/skills/nanolize-run/references/events-and-results.md"])
         for said in ("`acceptance` is the record the job sealed of what it holds the film to: `asked` and `mode`, each "
                      "`visual` or `exact`; in the mode `visual`, `bounds` (the version of the bounds, 1) and `at` "
                      "(`pictures`: the bounds are measured on the pictures the encoder reads); and `why`, where "
@@ -1935,7 +1935,7 @@ class ProductDocumentsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.manuals = {name: (ROOT / "docs" / name).read_text(encoding="utf-8") for name in ("manual.md", "manual.zh-CN.md")}
-        cls.workflow = json.loads((ROOT / "src" / "nanolize" / "assets" / "workflow.json").read_text(encoding="utf-8"))
+        cls.workflow = json.loads((ROOT / "nanolize" / "assets" / "workflow.json").read_text(encoding="utf-8"))
 
     def section(self, name, heading):
         text = self.manuals[name]
@@ -1952,7 +1952,7 @@ class ProductDocumentsTests(unittest.TestCase):
             self.assertEqual(re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-"), anchor)
             self.assertIn("](#" + anchor + ")", self.manuals[name].replace(section, ""), name)
             for said in ("`product=video`", '`render="<', "`prepare_product`", "`full`", "`probe`", "`succeeded`",
-                         "](product-mode.md)", "](../src/skills/nanolize-product/SKILL.md)"):
+                         "](product-mode.md)", "](../nanolize/skills/nanolize-product/SKILL.md)"):
                 self.assertIn(said, section, name)
             listed = section[section.index("`scope=`"):section.index("`public=`")]
             self.assertEqual(tuple(re.findall(r"`[a-z]+=(?:on)?`", listed)), REFUSED, name)
@@ -2034,7 +2034,7 @@ class ProductDocumentsTests(unittest.TestCase):
         self.assertIn("](product-mode.md)", (ROOT / "docs" / "other-languages.md").read_text(encoding="utf-8"))
 
     def test_the_host_s_reference_has_the_block_as_the_skill_has_it(self):
-        path = ROOT / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md"
+        path = ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "owner-checks.md"
         raw = path.read_text(encoding="utf-8")
         start = raw.index("## A repository that renders a video: `product` of the manifest")
         section = raw[start:raw.index("\n## ", start + 1)]
@@ -2194,7 +2194,7 @@ class ProductDocumentsTests(unittest.TestCase):
                       "and submits it at once.", stages["scope"]["condition"])
         self.assertIn("产物模式的运行不选择范围，也没有 Submit", stages["scope"]["condition_zh"])
         # The tables generated from it hold the same row.
-        for name in ("docs/manual.md", "docs/manual.zh-CN.md", "src/skills/simplify-code/SKILL.md"):
+        for name in ("docs/manual.md", "docs/manual.zh-CN.md", "nanolize/skills/simplify-code/SKILL.md"):
             table = (ROOT / name).read_text(encoding="utf-8")
             table = table[table.index("<!-- NANOLIZE_WORKFLOW:start -->"):table.index("<!-- NANOLIZE_WORKFLOW:end -->")]
             self.assertIn("`prepare_product`", table, name)
@@ -2321,7 +2321,7 @@ class ProductJobDocumentTests(unittest.TestCase):
     def test_the_reference_on_events_has_the_events_of_a_product_job(self):
         from nanolize import product_contract
         from nanolize.job_tools import product as product_tools, product_shared, product_steps
-        raw = (ROOT / "src" / "skills" / "nanolize-run" / "references" / "events-and-results.md").read_text(encoding="utf-8")
+        raw = (ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "events-and-results.md").read_text(encoding="utf-8")
         table = raw[raw.index("## Events"):raw.index("## What the test design records")]
         rows = {}
         for row in table.splitlines():
@@ -2392,7 +2392,7 @@ class ProductJobDocumentTests(unittest.TestCase):
                      "A product job has no size target: its result has no `budget_status`, and its `size_target_policy` "
                      "is `none`."):
             self.assertIn(said, self.text)
-        events = flat(ROOT / "src" / "skills" / "nanolize-run" / "references" / "events-and-results.md")
+        events = flat(ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "events-and-results.md")
         for said in ("`product_not_identical` (a failure: a declared command, the probe too, is `different`, `not_built` or "
                      "`failed`, or `within_tolerance` or `within_bounds` under a match that is not theirs; the "
                      "delivery is then `delivered_with_failures`)",

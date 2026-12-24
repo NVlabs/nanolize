@@ -6,8 +6,8 @@
    "awaiting_authorization"): both pages say what it waits for and how the owner grants it. */
 const assert = require("node:assert/strict"), {test} = require("node:test");
 const fs = require("node:fs"), path = require("node:path");
-const execution = require("../src/nanolize/assets/execution.js");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+const execution = require("../nanolize/assets/execution.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
 
 const WAITING = {reason: "awaiting_authorization", awaiting: ["revision_request-7"]};
 const SENTENCE = "Paused: the controller waits for the owner to authorize revision_request-7 (nanolize job-authorize). "
@@ -92,7 +92,7 @@ test("a job whose original changed under its first baseline capture says so on b
 });
 
 test("every pause reason the service records has a sentence on both pages", () => {
-  const service = fs.readFileSync(path.join(__dirname, "../src/nanolize/execution.py"), "utf8");
+  const service = fs.readFileSync(path.join(__dirname, "../nanolize/execution.py"), "utf8");
   const pause = /def _pause\(directory\):[\s\S]*?\n\n\n/.exec(service)[0];
   // What a job waits for besides its owner's word (a budget, its compute node, checks it cannot run, an original that
   // changed under its first baseline capture, a runner that failed the trial of the job's first step, a controller
@@ -103,6 +103,6 @@ test("every pause reason the service records has a sentence on both pages", () =
     .concat([...waits.matchAll(/"([a-z_]+)"/g)].map(match => match[1]));
   assert.equal(reasons.length, 12);
   assert.deepEqual([...new Set(reasons)].sort(), Object.keys(execution.pauseReasons).sort());
-  const page = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/run-dashboard.js"), "utf8");
+  const page = fs.readFileSync(path.join(__dirname, "../nanolize/assets/run-dashboard.js"), "utf8");
   for (const reason of reasons) assert.ok(page.includes('pause.reason === "' + reason + '"'), reason);
 });

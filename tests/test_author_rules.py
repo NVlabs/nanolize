@@ -1877,7 +1877,7 @@ class BareCodeTests(unittest.TestCase):
         said = {"the tool's description": description,
                 "the command's help": " ".join(shown.getvalue().split()),
                 "the help of the answer": " ".join(answered.getvalue().split()),
-                "docs/job-tools.md": " ".join((Path(rewrite.__file__).parents[2] / "docs/job-tools.md").read_text().split())}
+                "docs/job-tools.md": " ".join((Path(__file__).resolve().parents[1] / "docs/job-tools.md").read_text().split())}
         for where, text in said.items():
             with self.subTest(where=where):
                 # (the document names the code in other places too: here, where it says what diagnostics are)

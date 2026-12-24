@@ -101,7 +101,7 @@ const ENDED = ["succeeded", "completed_with_gaps", "delivered_with_failures", "f
 
 test("the overview page draws the plan, takes the owner's selection and Submit, and leads to the run page", {skip: !enabled}, async () => {
   const python = process.env.NANOLIZE_BROWSER_PYTHON || path.join(ROOT, ".venv", "bin", "python");
-  const server = spawn(python, ["-c", SERVER], {cwd: ROOT, env: {...process.env, PYTHONPATH: path.join(ROOT, "src")},
+  const server = spawn(python, ["-c", SERVER], {cwd: ROOT, env: {...process.env, PYTHONPATH: ROOT},
     stdio: ["pipe", "pipe", "inherit"]});
   const exited = new Promise(resolve => server.once("exit", resolve));
   const browser = await require(process.env.NANOLIZE_PLAYWRIGHT_MODULE).chromium.launch({headless: true,

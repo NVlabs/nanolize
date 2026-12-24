@@ -502,7 +502,7 @@ class HoldAnswerTests(FrozenJob):
                       " ".join(output.getvalue().split()))
         root = Path(__file__).resolve().parents[1]
         fixed, between = "a fixed job still in its freeze holds once its contract is sealed", "between two steps of its freeze"
-        for name, texts in (("src/skills/simplify-code/SKILL.md", (fixed, between)), ("docs/manual.md", (fixed, between)),
+        for name, texts in (("nanolize/skills/simplify-code/SKILL.md", (fixed, between)), ("docs/manual.md", (fixed, between)),
                             ("docs/manual.zh-CN.md", ("仍在冻结阶段的 fixed 任务要到契约封存后才暂停", "冻结阶段的两个步骤之间也能暂停")),
                             ("docs/job-tools.md", (fixed, between))):
             for said in texts:

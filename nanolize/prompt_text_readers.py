@@ -323,7 +323,7 @@ READERS = {
         # compiled/__init__.py main writes it to standard error: what became of a build or of a run. A designer's
         # session reads it when it builds and runs a draft with .nanolize/run_designed.sh (leaf_test_design.py
         # _draft_script starts this command in its workspace), a host when it tries a build shell with the command
-        # (src/skills/nanolize-run/references/build-shells.md); a person and a test read the same
+        # (nanolize/skills/nanolize-run/references/build-shells.md); a person and a test read the same
         "main": "test_designer,host feedback",
     },
     "compiled/common.py": {

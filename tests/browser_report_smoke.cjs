@@ -6,7 +6,7 @@
 // NANOLIZE_BROWSER_PYTHON settings as the existing graph/tree smoke suites.
 const assert=require("node:assert/strict"),fs=require("node:fs"),os=require("node:os"),path=require("node:path");
 const {test}=require("node:test"),{spawnSync}=require("node:child_process"),{pathToFileURL}=require("node:url");
-const planner=require("../src/nanolize/assets/planner.js");
+const planner=require("../nanolize/assets/planner.js");
 const {expandAll,settleCamera}=require("./browser_tree_smoke.cjs");
 const ROOT=path.resolve(__dirname,".."),enabled=Boolean(process.env.NANOLIZE_PLAYWRIGHT_MODULE&&process.env.NANOLIZE_CHROMIUM_PATH);
 
@@ -41,7 +41,7 @@ test("post-nanolize report preserves native graph browsing and frozen evidence",
   report.summary.evidence_counts={failed:1,direct_passed:2,direct_partial:0,related_passed:0,related_only:0,unverified:1,retired:0};
   report.summary.structure_index={state:"none",reason:null};  // the job ran without a structure index
   const script="import json,sys\nfrom nanolize.viewer import write_capability_view\nx=json.load(sys.stdin)\nwrite_capability_view(x['plan'],sys.argv[1],report=x['report'])";
-  const rendered=spawnSync(process.env.NANOLIZE_BROWSER_PYTHON||path.join(ROOT,".venv/bin/python"),["-c",script,path.join(dir,"index.html")],{cwd:ROOT,env:{...process.env,PYTHONPATH:path.join(ROOT,"src")},input:JSON.stringify({plan,report}),encoding:"utf8"});
+  const rendered=spawnSync(process.env.NANOLIZE_BROWSER_PYTHON||path.join(ROOT,".venv/bin/python"),["-c",script,path.join(dir,"index.html")],{cwd:ROOT,env:{...process.env,PYTHONPATH:ROOT},input:JSON.stringify({plan,report}),encoding:"utf8"});
   assert.equal(rendered.status,0,rendered.stderr);
   const {chromium}=require(process.env.NANOLIZE_PLAYWRIGHT_MODULE),browser=await chromium.launch({headless:true,executablePath:process.env.NANOLIZE_CHROMIUM_PATH,args:["--no-sandbox"]});
   const page=await browser.newPage({viewport:{width:1512,height:1120},acceptDownloads:true,reducedMotion:"reduce"}),errors=[],requests=[];

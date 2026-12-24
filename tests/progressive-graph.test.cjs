@@ -4,9 +4,9 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
-const graph = require("../src/nanolize/assets/progressive-graph.js");
-const planner = require("../src/nanolize/assets/planner.js");
-const {buildNodes} = require("../src/nanolize/assets/function-tree.js");
+const graph = require("../nanolize/assets/progressive-graph.js");
+const planner = require("../nanolize/assets/planner.js");
+const {buildNodes} = require("../nanolize/assets/function-tree.js");
 
 function fixture() {
   const capabilities = [
@@ -271,7 +271,7 @@ test("historical plans and function details cannot become independent group choi
 test("semantic zoom source tokens deduplicate shared files and exclude global configuration",()=>{
   const nodes=[{id:"app",parent:null,files:[]},{id:"a",parent:"app",files:["a.py","shared.py"]},{id:"b",parent:"app",files:["shared.py"]}];
   const plan={capabilities:nodes,inventory:{"a.py":{lines:20},"shared.py":{lines:10}},size_measurement:{metric:"tokens",inventory:{"a.py":{tokens:7},"shared.py":{tokens:3},"settings.json":{tokens:99}}}};
-  const api=require("../src/nanolize/assets/progressive-graph.js"),index=api.createIndex(nodes);
+  const api=require("../nanolize/assets/progressive-graph.js"),index=api.createIndex(nodes);
   const summary=api.summarize(plan,index,"app",new Set(["app","a","b"]));
   assert.equal(summary.tokens,10);assert.equal(summary.lines,30);
   assert.equal(api.summarize(plan,index,"a",new Set(["app","a","b"])).tokens,10);

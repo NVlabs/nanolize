@@ -21,7 +21,7 @@
 
    The views are written by hand in the shapes of run-product.test.cjs (which exports nothing to take them from). */
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
 
 // The six stages of a product run as the server's model titles them (run_dashboard.PRODUCT_STAGES).
 const STAGES = [["discover", "Find the product", "verifier"], ["scope", "The product contract", "verifier"], ["freeze", "Freeze the print", "verifier"],
@@ -253,7 +253,7 @@ test("where a visual acceptance was asked and is not used, the contract card, th
   assert.deepEqual(last(exactly).items.map(entry => [entry.label, entry.value || ""]).slice(1, 3),
     [["Declared commands", "exact mode · 1 of 1 declared renders are the reference's"], ["Visual acceptance", "the server's words of why it is not used"]]);
   // The page has no words of its own for a reason: the sentence is the record's.
-  const source = require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/run-dashboard.js"), "utf8");
+  const source = require("node:fs").readFileSync(require.resolve("../nanolize/assets/run-dashboard.js"), "utf8");
   assert.doesNotMatch(source, /visual acceptance was asked|do not reach the encoder|makes the film from the pictures|same film of the same pictures|were not traced, so|16 by 16 block of a picture|picture's pixels/);
   // No item where the mode is the one that was asked, or the record or its sentence is none.
   for (const accepted of [undefined, null, SEEN, {asked: "exact", mode: "exact", bounds: null, at: null, why: null, said: null},

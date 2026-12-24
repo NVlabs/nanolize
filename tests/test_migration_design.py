@@ -1143,7 +1143,7 @@ class JobMigrationTests(unittest.TestCase):
                              ("say in excluded which part you left out and which capability it needs", told[1])):
             self.assertIn(words, entry)
         said = events[events.index("1 of the migrated tests were migrated without"):]
-        page = " ".join((Path(__file__).resolve().parents[1] / "src" / "skills" / "nanolize-run" / "references"
+        page = " ".join((Path(__file__).resolve().parents[1] / "nanolize" / "skills" / "nanolize-run" / "references"
                          / "events-and-results.md").read_text(encoding="utf-8").split())
         for reason in ("it checks internal state only", "it runs only on a device that cannot be had",
                        "it needs a capability the job leaves out"):

@@ -10,7 +10,7 @@ python docs/examples/run_demo.py
 python docs/examples/run_capability_demo.py
 python scripts/sync_workflow_docs.py --check
 python scripts/sync_prompt_docs.py --check
-python -m compileall -q src tests docs/examples
+python -m compileall -q nanolize tests docs/examples
 python scripts/build_distribution.py --output-dir dist/release
 ```
 

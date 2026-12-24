@@ -20,7 +20,7 @@ from unittest.mock import patch
 from nanolize import cli, prompts
 
 ROOT = Path(__file__).resolve().parents[1]
-INSTALLED = ROOT / "src/nanolize/prompts/prompts.json"  # the file itself, whatever a test puts in its place
+INSTALLED = ROOT / "nanolize/prompts/prompts.json"  # the file itself, whatever a test puts in its place
 # Sentences of 40 characters or more that stand in more than one entry. Another one is a second
 # place to change when the wording changes: put it in an entry both texts take as a slot instead.
 KNOWN_REPEATS = {
@@ -527,7 +527,7 @@ class InstalledCatalogTests(unittest.TestCase):
     def test_the_wheel_carries_the_catalog_and_the_directory_holds_no_other_prompt_file(self):
         data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         self.assertEqual(data["tool"]["setuptools"]["package-data"]["nanolize.prompts"], ["README.md", "prompts.json"])
-        held = sorted(path.name for path in (ROOT / "src/nanolize/prompts").iterdir() if path.name != "__pycache__")
+        held = sorted(path.name for path in (ROOT / "nanolize/prompts").iterdir() if path.name != "__pycache__")
         self.assertEqual(held, ["README.md", "__init__.py", "prompts.json"])
 
     def test_list_and_show(self):
@@ -682,7 +682,7 @@ class CatalogScriptTests(unittest.TestCase):
             script.main(["format", "--check"])
 
     def test_a_line_is_cut_only_where_a_sentence_surely_ends(self):
-        sentences = self.script(ROOT / "src/nanolize/prompts/prompts.json").sentences
+        sentences = self.script(ROOT / "nanolize/prompts/prompts.json").sentences
         for line, expected in (
                 ("One sentence. Another one? A third! The last.", ["One sentence.", "Another one?", "A third!", "The last."]),
                 ("role says what the call is for. feedback.rejected_output says why. ${others} Leave them.",

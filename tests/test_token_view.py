@@ -94,7 +94,7 @@ class TokenPublicViewTests(unittest.TestCase):
                     excluded=excluded, size_measurement=plan["size_measurement"])
                 expected.append({key: result[key] for key in fields});cases.append({"plan": _public_plan(plan), "options": options})
         script = "const x=JSON.parse(require('fs').readFileSync(0,'utf8')),p=require(process.argv[1]);process.stdout.write(JSON.stringify(x.cases.map(c=>{const r=p.planCapabilities(c.plan,c.options);return Object.fromEntries(x.fields.map(k=>[k,r[k]]))})))"
-        actual = subprocess.check_output(["node", "-e", script, str(ROOT / "src/nanolize/assets/planner.js")],
+        actual = subprocess.check_output(["node", "-e", script, str(ROOT / "nanolize/assets/planner.js")],
             input=json.dumps({"cases": cases, "fields": fields}), text=True, timeout=30)
         self.assertEqual(json.loads(actual), expected)
 

@@ -142,7 +142,7 @@ class CatalogTests(unittest.TestCase):
         import ast
         import re
         from pathlib import Path
-        source = (Path(__file__).resolve().parents[1] / "src" / "nanolize" / "mcp_server.py").read_text(encoding="utf-8")
+        source = (Path(__file__).resolve().parents[1] / "nanolize" / "mcp_server.py").read_text(encoding="utf-8")
         tool = next(node for node in ast.walk(ast.parse(source))
                     if isinstance(node, ast.FunctionDef) and node.name == "record_run_progress")
         named = re.search(r"ids (.*?) place a step", " ".join(ast.get_docstring(tool).split())).group(1)

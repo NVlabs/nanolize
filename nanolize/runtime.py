@@ -26,13 +26,16 @@ from . import __version__
 PACKAGE = Path(__file__).resolve().parent
 PINNED = "NANOLIZE_RUNTIME"
 KEEP_SECONDS = 30 * 86400  # unused copies are removed after this long
+# Plugin workflows ship separately. A checkout and its wheel must pin the same runtime.
+_EXCLUDED = {"__pycache__", "skills"}
 
 
 @lru_cache(maxsize=1)
 def identity():
     """The running package's version and content digest; jobs record it to stay on it."""
     digest = hashlib.sha256()
-    for path in sorted(item for item in PACKAGE.rglob("*") if item.is_file() and "__pycache__" not in item.parts):
+    for path in sorted(item for item in PACKAGE.rglob("*")
+                       if item.is_file() and _EXCLUDED.isdisjoint(item.relative_to(PACKAGE).parts)):
         digest.update(path.relative_to(PACKAGE).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
     return {"version": __version__, "digest": digest.hexdigest()}
 
@@ -59,7 +62,7 @@ def pin(argv):
     if not (copy / "nanolize").is_dir():
         cache.mkdir(parents=True, exist_ok=True)
         staging = cache / f".staging-{uuid.uuid4().hex}"
-        shutil.copytree(PACKAGE, staging / "nanolize", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(PACKAGE, staging / "nanolize", ignore=shutil.ignore_patterns(*_EXCLUDED))
         try:
             os.rename(staging, copy)
         except OSError:  # another session pinned the same code first
@@ -70,4 +73,5 @@ def pin(argv):
             shutil.rmtree(old, ignore_errors=True)
     environment = {**os.environ, PINNED: str(copy),
                    "PYTHONPATH": os.pathsep.join(filter(None, [str(copy), os.environ.get("PYTHONPATH")]))}
-    os.execve(sys.executable, [sys.executable, "-m", "nanolize", *argv], environment)
+    # At the checkout root, plain -m would import the working tree before the pinned PYTHONPATH.
+    os.execve(sys.executable, [sys.executable, "-P", "-m", "nanolize", *argv], environment)

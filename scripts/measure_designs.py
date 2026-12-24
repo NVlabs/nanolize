@@ -175,7 +175,7 @@ def _nanolize(module):
     """A module of the nanolize beside this script (the one whose job directories it reads best)."""
     import importlib
 
-    source = str(ROOT / "src")
+    source = str(ROOT)
     if source not in sys.path:
         sys.path.insert(0, source)
     return importlib.import_module("nanolize." + module)

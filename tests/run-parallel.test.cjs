@@ -8,8 +8,8 @@
    parallel budgets, of each group's requests, merge and versions and of the first implementation by
    layer (tested in test_parallel_run_page.py), drawn by run-flow.js and run-dashboard.js. */
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const ui = require("../src/nanolize/assets/run-flow.js");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+const ui = require("../nanolize/assets/run-flow.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
 
 const STAGES = [["discover", "Discover", "verifier"], ["scope", "Select scope", "verifier"], ["freeze", "Freeze contract", "verifier"],
   ["rewrite", "Rewrite", "implementer"], ["verify", "Verify & repair", "verifier"], ["deliver", "Deliver", "verifier"]].map(([id, title, role]) => ({id, title, role}));

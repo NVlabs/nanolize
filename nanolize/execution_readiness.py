@@ -817,7 +817,7 @@ def _undesigned(plan, policy=None, root=None):
 # How a job comes by the build shell of a compiled language, by language (_unshelled): what its host writes.
 _BUILD_SHELLS = {
     "cpp": ("C or C++", "For C and C++ the manifest has to name one, as build_shells.cpp: "
-                        "src/skills/nanolize-run/references/build-shells.md says what to write."),
+                        "nanolize/skills/nanolize-run/references/build-shells.md says what to write."),
     "rust": ("Rust", "For Rust it is read from the Cargo.toml at the project's top; where the crate is elsewhere, or "
                      "that file is a workspace without a package of its own, the manifest names it as build_shells.rust "
                      "(crate: the package's name, path: its directory)."),

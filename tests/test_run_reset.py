@@ -213,7 +213,7 @@ class ResetTests(unittest.TestCase):
     def test_cli_dry_run_changes_nothing_and_yes_reports_each_step(self):
         self.user_file()
         (self.base / "nanolize-runs" / "demo" / "notes").mkdir(parents=True)
-        environment = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+        environment = {**os.environ, "PYTHONPATH": str(ROOT)}
         result = subprocess.run([sys.executable, "-m", "nanolize", "reset", str(self.repo)], capture_output=True,
                                 text=True, env=environment, timeout=60)
         self.assertEqual(result.returncode, 0, result.stderr)

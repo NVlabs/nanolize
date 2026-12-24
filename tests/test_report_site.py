@@ -1463,7 +1463,7 @@ class ReportSiteTests(unittest.TestCase):
         # The page says in a few plain words why a claim of the project is not measured (report.js, claimReasons):
         # the codes are the contract's own list, each with its words and none besides.
         from nanolize import performance
-        script = (Path(__file__).resolve().parents[1] / "src" / "nanolize" / "assets" / "report.js").read_text(encoding="utf-8")
+        script = (Path(__file__).resolve().parents[1] / "nanolize" / "assets" / "report.js").read_text(encoding="utf-8")
         worded = re.search(r"const claimReasons = \{(.*?)\};", script, re.S).group(1)
         self.assertEqual(sorted(re.findall(r'\b([a-z_]+):"', worded)), sorted(performance.NOT_MEASURED))
 

@@ -69,7 +69,7 @@ jobs:
         run: python scripts/sync_prompt_docs.py --check
       - name: Check Python compilation
         if: env.ONCE == 'true'
-        run: python -m compileall -q src tests docs/examples
+        run: python -m compileall -q nanolize tests docs/examples
   distribution:
     needs: test
     runs-on: ubuntu-latest

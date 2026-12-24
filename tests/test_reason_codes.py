@@ -44,7 +44,7 @@ from unittest.mock import patch
 
 from nanolize import ecosystems, languages, leaf_test_design, performance, prompts
 
-SOURCE = Path(__file__).resolve().parents[1] / "src" / "nanolize"
+SOURCE = Path(__file__).resolve().parents[1] / "nanolize"
 # A reason code as the modules write one: lower-case words joined by underscores.
 WORD = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+\Z")
 # Where a string names a field of a record and no code: the name a mapping is asked for, and an attribute's.

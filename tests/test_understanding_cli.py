@@ -39,7 +39,7 @@ class UnderstandingCliTests(unittest.TestCase):
 
     def cli(self, *args):
         environment = {**os.environ, "PYTHONPATH": os.pathsep.join(
-            item for item in (str(ROOT / "src"), os.environ.get("PYTHONPATH", "")) if item)}
+            item for item in (str(ROOT), os.environ.get("PYTHONPATH", "")) if item)}
         process = subprocess.run([sys.executable, "-m", "nanolize", *map(str, args), "--json"],
             capture_output=True, text=True, timeout=120, env=environment)
         self.assertTrue(process.stdout, process.stderr)
@@ -179,12 +179,12 @@ class UnderstandingCliTests(unittest.TestCase):
     def test_the_import_command_is_gone(self):
         process = subprocess.run([sys.executable, "-m", "nanolize", "import-understanding", str(self.root), "--json"],
                                  capture_output=True, text=True, timeout=60,
-                                 env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+                                 env={**os.environ, "PYTHONPATH": str(ROOT)})
         self.assertEqual(process.returncode, 2)
         self.assertIn("invalid choice", process.stderr)
         process = subprocess.run([sys.executable, "-m", "nanolize", "bind-understanding", "--help"],
                                  capture_output=True, text=True, timeout=60,
-                                 env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+                                 env={**os.environ, "PYTHONPATH": str(ROOT)})
         self.assertEqual(process.returncode, 0)
         for option in ("--manifest", "--output", "--state-root"):
             self.assertIn(option, process.stdout)
@@ -194,7 +194,7 @@ class UnderstandingCliTests(unittest.TestCase):
         # The demo is rebuilt on the sample project (docs/examples/run_understanding_demo.py): it binds the
         # reviewed manifest to the recorded index, selects a scope and verifies a smaller edition.
         process = subprocess.run([sys.executable, str(ROOT / "docs/examples/run_understanding_demo.py")],
-            capture_output=True, text=True, timeout=180, env={**os.environ, "PYTHONPATH": str(ROOT / "src")})
+            capture_output=True, text=True, timeout=180, env={**os.environ, "PYTHONPATH": str(ROOT)})
         self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
         result = json.loads(process.stdout)
         self.assertTrue(result["selection_round_trip_preserved"])

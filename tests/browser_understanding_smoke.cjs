@@ -9,7 +9,7 @@ const {test} = require("node:test");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
 const {spawnSync} = require("node:child_process"), {pathToFileURL} = require("node:url");
 const {layoutFixture, expandAll, settleCamera} = require("./browser_tree_smoke.cjs");
-const planner = require("../src/nanolize/assets/planner.js");
+const planner = require("../nanolize/assets/planner.js");
 const ROOT = path.resolve(__dirname, "..");
 const enabled = Boolean(process.env.NANOLIZE_PLAYWRIGHT_MODULE && process.env.NANOLIZE_CHROMIUM_PATH);
 
@@ -57,7 +57,7 @@ test("offline functional graph preserves selection, handles cycles, and exposes 
       hints: {pairs: 2, pairs_without_fact: 1}, unreachable_resources: {files: 157, named: 46, named_by_name: 10}, readiness: {status: "not_run"},
       bind_missing: {holds: false}}};
   const rendered = spawnSync(process.env.NANOLIZE_BROWSER_PYTHON || path.join(ROOT, ".venv/bin/python"), ["-c", script,
-    directory], {cwd: ROOT, env: {...process.env, PYTHONPATH: path.join(ROOT, "src")},
+    directory], {cwd: ROOT, env: {...process.env, PYTHONPATH: ROOT},
     input: JSON.stringify({plan, verification, scope}), encoding: "utf8"});
   assert.equal(rendered.status, 0, rendered.stderr);
   const {chromium} = require(process.env.NANOLIZE_PLAYWRIGHT_MODULE);

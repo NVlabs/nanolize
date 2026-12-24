@@ -3,7 +3,7 @@
 
 "use strict";
 const assert=require("node:assert/strict"),{test}=require("node:test");
-const zoom=require("../src/nanolize/assets/semantic-zoom.js");
+const zoom=require("../nanolize/assets/semantic-zoom.js");
 const near=(actual,expected,message)=>assert(Math.abs(actual-expected)<1e-9,message||`${actual} != ${expected}`);
 
 test("zoom keeps the world point beneath the pointer through scale changes",()=>{
@@ -72,7 +72,7 @@ const fitted=(frame,viewport)=>{
 };
 const READABLE=.65,LEGIBLE=READABLE*14/20;
 const opening=(frame,viewport,first=frame.nodes[0])=>zoom.openingCamera(fitted(frame,viewport),{frame,viewport,first,legible:LEGIBLE,readable:READABLE});
-const branching=(children,options={nodeWidth:254,nodeHeight:220})=>require("../src/nanolize/assets/tree-layout.js").layoutBranchingTree(
+const branching=(children,options={nodeWidth:254,nodeHeight:220})=>require("../nanolize/assets/tree-layout.js").layoutBranchingTree(
   [{id:"root",parent:null},...Array.from({length:children},(_,index)=>({id:"group-"+index,parent:"root"}))],options);
 
 test("a frame too wide to be read whole opens on its root at a zoom that can be read",()=>{

@@ -1219,7 +1219,7 @@ def start_execution_review(path, manifest_path, state_root, base_ref="HEAD", run
         os.chmod(directory / "service.log", 0o600)
         environment = dict(os.environ)
         environment["PYTHONPATH"] = str(Path(__file__).resolve().parent.parent)
-        child = subprocess.Popen([sys.executable, "-m", "nanolize.execution_server", "--worker"],
+        child = subprocess.Popen([sys.executable, "-P", "-m", "nanolize.execution_server", "--worker"],
             stdin=subprocess.PIPE, stdout=log, stderr=log, start_new_session=True, env=environment)
         try:
             child.stdin.write(payload)

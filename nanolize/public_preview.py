@@ -280,7 +280,8 @@ def share_capability_preview(html_path, ttl_seconds=DEFAULT_TTL, cloudflared_pat
     with log.open("xb") as stream:
         os.chmod(log, 0o600)
         worker = subprocess.Popen(
-            [sys.executable, "-m", "nanolize.public_preview", "--worker", str(directory)],
+            [sys.executable, "-P", "-m", "nanolize.public_preview", "--worker", str(directory)],
+            env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parent.parent)},
             stdin=subprocess.DEVNULL,
             stdout=stream,
             stderr=subprocess.STDOUT,

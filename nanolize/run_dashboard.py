@@ -228,7 +228,7 @@ def _spawn(directory, state, run_id, port):
         os.chmod(directory / "service.log", 0o600)
         environment = dict(os.environ)
         environment["PYTHONPATH"] = str(Path(__file__).resolve().parent.parent)
-        child = subprocess.Popen([sys.executable, "-m", "nanolize.run_dashboard", "--worker"],
+        child = subprocess.Popen([sys.executable, "-P", "-m", "nanolize.run_dashboard", "--worker"],
             stdin=subprocess.PIPE, stdout=log, stderr=log, start_new_session=True, env=environment)
         try:
             child.stdin.write(payload)

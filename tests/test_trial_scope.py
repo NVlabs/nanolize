@@ -338,7 +338,7 @@ class TrialScopeTextTests(unittest.TestCase):
         from nanolize import mcp_server
         root = Path(__file__).resolve().parent.parent
         read = lambda name: " ".join((root / name).read_text(encoding="utf-8").split())
-        page = read("src/skills/nanolize-run/references/events-and-results.md")
+        page = read("nanolize/skills/nanolize-run/references/events-and-results.md")
         self.assertIn("`not_tried` with `reason` (`" + "`, `".join((check_trial.NOT_SAMPLED, check_trial.EARLIER_FAILED,
                                                                  check_trial.TIME_ENDED)) + "`)", page)
         for said in ("that passed on the original and failed or showed one of these there has `fails_for_scope`, `missing`",

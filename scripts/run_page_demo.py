@@ -42,7 +42,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "src" / "nanolize" / "assets"
+ASSETS = ROOT / "nanolize" / "assets"
 
 
 def pack(value):

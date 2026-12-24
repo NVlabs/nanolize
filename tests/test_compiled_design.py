@@ -2100,7 +2100,7 @@ class JobRuleTests(Fixture):
         self.assertEqual((note["code"], note["capabilities"], note["languages"]), ("build_shell_missing", ["table"], ["cpp"]))
         self.assertIn("No test file and no benchmark of their own language is designed for the selection's 1 capability "
                       "of C or C++ source (table)", note["detail"])
-        self.assertIn("build_shells.cpp: src/skills/nanolize-run/references/build-shells.md", note["detail"])
+        self.assertIn("build_shells.cpp: nanolize/skills/nanolize-run/references/build-shells.md", note["detail"])
         self.assertNotIn("build_shells.go", note["detail"])
         # It is a note of the audit of a job, beside the others.
         audit = execution_readiness.audit_execution_readiness(self.root, plan, policy=self.config()["check_validation"])
@@ -2201,7 +2201,7 @@ class TrialTests(Fixture):
         bare = leaf_test_design.trial_probes(self.plan(shell=None), self.root)
         cpp, go = leaf_test_design.trial_answer(bare, [passed])["compiled"]
         self.assertEqual((cpp["leaves"], cpp["designed"], cpp["reason"], go["designed"]), (["table"], False, "no_build_shell", True))
-        self.assertIn("build_shells.cpp: src/skills/nanolize-run/references/build-shells.md", cpp["remedy"])
+        self.assertIn("build_shells.cpp: nanolize/skills/nanolize-run/references/build-shells.md", cpp["remedy"])
         # Beside a test runner's question (a selection that also holds leaves of that runner): its runs first, and
         # the file of a compiled language is no place of the runner's.
         place = leaf_test_design.DESIGNED_TESTS

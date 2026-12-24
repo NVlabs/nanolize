@@ -636,7 +636,7 @@ class ClaimTests(unittest.TestCase):
         # knows these two kinds by how they begin, so the beginnings are held here to what a review really sends:
         # a sentence changed in performance_claims.review_notes alone would leave the button without its count,
         # and the owner without a word that a list waits, in silence.
-        script = (Path(__file__).resolve().parents[1] / "src" / "nanolize" / "assets" / "viewer.js").read_text(encoding="utf-8")
+        script = (Path(__file__).resolve().parents[1] / "nanolize" / "assets" / "viewer.js").read_text(encoding="utf-8")
         claim, none = re.search(r'const PERFORMANCE_NOTES = \{claim: "([^"]+)", none: "([^"]+)"\};', script).groups()
 
         def counted(controller):

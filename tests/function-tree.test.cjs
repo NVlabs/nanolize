@@ -4,9 +4,9 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
-const {buildNodes} = require("../src/nanolize/assets/function-tree.js");
-const {layoutTree} = require("../src/nanolize/assets/tree-layout.js");
-const planner = require("../src/nanolize/assets/planner.js");
+const {buildNodes} = require("../nanolize/assets/function-tree.js");
+const {layoutTree} = require("../nanolize/assets/tree-layout.js");
+const planner = require("../nanolize/assets/planner.js");
 
 test("functional leaves have one owning module, no file/API children or independent cost", () => {
   const modules = [

@@ -13,11 +13,13 @@ You’ll find configuration options in the [docs](https://nvlabs.github.io/nanol
   <picture>
     <source media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/repository-tree-compact.svg">
     <source media="(max-width: 1119px)" srcset="docs/assets/readme/repository-tree-medium.svg">
-    <img src="docs/assets/readme/repository-tree.svg" width="100%" alt="Repository Tree. / nanolize contains nano-skill/ and the nanolize/ Python package. nano-coding/ and nano-code2video/ each include SKILL.md. nano-code2video/ also includes references/ and assets/. The core package includes cli.py, mcp_server.py, job_tools/, runners/, strategies/, compiled/ and prompts/.">
+    <img src="docs/assets/readme/repository-tree.svg" width="100%" alt="Repository tree. nanolize/ contains the Python engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the reserved harness/ directory and the video skill in nano-skills/nano-code2video/. nano-skill/ contains nano-coding/ for general software development.">
   </picture>
 </p>
 
 ## Nano Code2Video
+
+The [Nano Code2Video skill](nano-code2video/) helps agents create films with code, from 3D scenes and shaders to synchronized sound.
 
 <table>
   <thead>
@@ -77,20 +79,19 @@ You’ll find configuration options in the [docs](https://nvlabs.github.io/nanol
 
 ## 💡 Start nano. Stay nano.
 
-- [***nano-skill***](nano-skill/) helps agents write lean code from the first pass, for both general software and Code2Video.
-- [***nanolize***](src/nanolize/) simplifies an existing repository and verifies the behaviors you choose to preserve.
+- [***nano-skill***](nano-skill/) helps agents write lean code from the first pass with the general-purpose [nano-coding](nano-skill/nano-coding/) skill.
+- [***nanolize***](nanolize/) simplifies an existing repository and verifies the behaviors you choose to preserve.
 
 ## Quick Start
 
-### Option 1 (*nano-skill*): Start nano - Write nano code from the start
+### Option 1 (standalone skills): Start nano - Write nano code from the start
 
-Copy the zero-daemon skill folders from [`nano-skill/`](nano-skill/)—**`nano-coding`** (general software) and **`nano-code2video`** (procedural video, 3D & shaders)—once into your agent's `skills/` directory; both skills and each stack's `references/` load on demand via progressive disclosure:
+Choose [**nano-coding**](nano-skill/nano-coding/) for general software, [**nano-code2video**](nano-code2video/nano-skills/nano-code2video/) for procedural video, or both. From the repository root, copy each skill you want into your agent’s `skills/` directory. Neither requires a daemon.
 
 ```bash
-git clone --depth 1 https://github.com/NVlabs/nanolize.git /tmp/nanolize-skills && \
-  mkdir -p ~/.claude/skills && \
-  cp -R /tmp/nanolize-skills/nano-skill/nano-* ~/.claude/skills/ && \
-  rm -rf /tmp/nanolize-skills
+mkdir -p ~/.claude/skills
+cp -R nano-skill/nano-coding ~/.claude/skills/
+cp -R nano-code2video/nano-skills/nano-code2video ~/.claude/skills/
 ```
 
 <details>
@@ -165,7 +166,7 @@ mkdir -p ~/.local/bin && ln -sf ~/.local/share/nanolize/venv/bin/nanolize ~/.loc
 ## Examples
 
 - **General repositories**: 23 repositories rewritten by *nanolize* across Python, C++, C, Rust, Go, JavaScript, and TypeScript, averaging **45.3% fewer tokens** across 9 full-repo Python benchmarks and **58.8% fewer source tokens** across 14 multi-language repos, with **1,318/1,318** frozen behavior checks passing. Browse the repos under [`github.com/nanolize`](https://github.com/nanolize) and side-by-side demos on the [project page](https://nvlabs.github.io/nanolize/#repos).
-- **Code2Video**: Across 23 side-by-side procedural video comparisons (without vs. with *nano-skill*), runs average **51.4% smaller code**, **68.7% fewer session tokens**, and **53.2% lower cost**. Browse the source code under [`nanolize/code2video-nano`](https://github.com/nanolize/code2video-nano) and side-by-side videos on the [Code2Video page](https://nanolize.github.io/nanolize-code2video-page/).
+- **Code2Video**: Across 23 side-by-side procedural video comparisons (without vs. with *nano-code2video*), runs average **51.4% smaller code**, **68.7% fewer session tokens**, and **53.2% lower cost**. Browse the source code under [`nanolize/code2video-nano`](https://github.com/nanolize/code2video-nano) and side-by-side videos on the [Code2Video page](https://nanolize.github.io/nanolize-code2video-page/).
 
 ## Documentation
 

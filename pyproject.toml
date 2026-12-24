@@ -24,8 +24,8 @@ nanolize = "nanolize.cli:main"
 include-package-data = false
 
 [tool.setuptools.packages.find]
-where = ["src"]
-include = ["nanolize*"]
+include = ["nanolize", "nanolize.*"]
+exclude = ["nanolize.skills", "nanolize.skills.*"]
 
 [tool.setuptools.package-data]
 nanolize = ["assets/*.html", "assets/*.css", "assets/*.js", "assets/*.json", "assets/*.txt",

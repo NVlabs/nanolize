@@ -74,7 +74,7 @@ const results = JSON.parse(fs.readFileSync(0, 'utf8')).map(({plan, options}) => 
 process.stdout.write(JSON.stringify(results));
 """
             actual = json.loads(subprocess.check_output(["node", "-e", program,
-                str(ROOT / "src/nanolize/assets/planner.js"), json.dumps(KEYS)], input=json.dumps(cases),
+                str(ROOT / "nanolize/assets/planner.js"), json.dumps(KEYS)], input=json.dumps(cases),
                 text=True, timeout=60))
             self.assertEqual(len(actual), 240)
             self.assertTrue(any("error" in item for item in expected) and any("selection" in item for item in expected))

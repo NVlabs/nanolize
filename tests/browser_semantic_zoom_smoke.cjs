@@ -7,7 +7,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), http = require("node:http");
 const {spawnSync} = require("node:child_process"), {test} = require("node:test");
-const planner = require("../src/nanolize/assets/planner.js");
+const planner = require("../nanolize/assets/planner.js");
 const ROOT = path.resolve(__dirname,"..");
 const enabled = Boolean(process.env.NANOLIZE_PLAYWRIGHT_MODULE && process.env.NANOLIZE_CHROMIUM_PATH);
 
@@ -59,7 +59,7 @@ async function setup(t,groupCount=4) {
   const directory=fs.mkdtempSync(path.join(os.tmpdir(),"nanolize-semantic-zoom-")),plan=fixture(groupCount),contract="9".repeat(64),posted=[];
   const script="import json,sys\nfrom pathlib import Path\nfrom nanolize.viewer import write_capability_view\nfrom nanolize.public_view import render_public_preview\nx=json.load(sys.stdin);root=Path(sys.argv[1])\nwrite_capability_view(x['plan'],root/'index.html',execution={'mode':'api','submit_url':'/api/jobs','operation_contract_digest':sys.argv[2]})\n(root/'public.html').write_bytes(render_public_preview(root/'index.html','2030-01-02T03:04:05Z'))\nwrite_capability_view(x['plan'],root/'report.html',report=x['report'])";
   const rendered=spawnSync(process.env.NANOLIZE_BROWSER_PYTHON||path.join(ROOT,".venv/bin/python"),
-    ["-c",script,directory,contract],{cwd:ROOT,env:{...process.env,PYTHONPATH:path.join(ROOT,"src")},input:JSON.stringify({plan,report:reportFor(plan)}),encoding:"utf8",timeout:30000});
+    ["-c",script,directory,contract],{cwd:ROOT,env:{...process.env,PYTHONPATH:ROOT},input:JSON.stringify({plan,report:reportFor(plan)}),encoding:"utf8",timeout:30000});
   assert.equal(rendered.status,0,rendered.stderr);
   const job={job_id:"7".repeat(32),status:"completed_with_gaps",phase:"done",events:[],status_url:"/api/jobs/"+"7".repeat(32),
     result:{summary:"Gesture transport fixture",verification_status:"checks_passed",budget_status:"met"}};

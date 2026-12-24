@@ -4,7 +4,7 @@
 "use strict";
 const assert = require("node:assert/strict"), {test} = require("node:test");
 const fs = require("node:fs"), path = require("node:path");
-const g = require("../src/nanolize/assets/run-graph.js"), d = require("../src/nanolize/assets/run-dashboard.js");
+const g = require("../nanolize/assets/run-graph.js"), d = require("../nanolize/assets/run-dashboard.js");
 
 const graph = {
   nodes: [
@@ -298,7 +298,7 @@ test("the top row is the capabilities with none under them, then the groups, and
   }
   // The styles: the groups stand in rows that wrap and fill, the plain capabilities and a group's cards in grids that
   // fill; no script sets a width. They read no name of their own, since the trajectory page holds them with its theme alone.
-  const css = fs.readFileSync(path.join(__dirname, "..", "src", "nanolize", "assets", "run-dashboard.css"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "..", "nanolize", "assets", "run-dashboard.css"), "utf8");
   const styles = css.slice(css.indexOf("/* Function graph (run-graph.js)"), css.indexOf("/* A table of the stage's detail"));
   assert.match(styles, /\.fgraph \.fg-cols, [^{]*\{ display: flex; flex-wrap: wrap;/);
   assert.match(styles, /\.fgraph \.fg-plain \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 200px\), 1fr\)\);/);
@@ -316,7 +316,7 @@ test("the top row is the capabilities with none under them, then the groups, and
   }
   assert.doesNotMatch(styles, /--[a-z0-9-]+\s*:/, "the graph's styles define no name");
   assert.doesNotMatch(styles, /repeat\(auto-fill, minmax\(230px/);
-  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "..", "src", "nanolize", "assets", "run-graph.js"), "utf8"), /\.style\.(width|flex|grid)/);
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, "..", "nanolize", "assets", "run-graph.js"), "utf8"), /\.style\.(width|flex|grid)/);
 });
 
 test("stage 02 draws everything that was mapped, or only what the selection kept", () => {
@@ -421,7 +421,7 @@ test("Chinese strings fill slots once and fall back to English", () => {
 });
 
 test("every string the panel shows has a Chinese translation", () => {
-  const source = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/run-graph.js"), "utf8");
+  const source = fs.readFileSync(path.join(__dirname, "../nanolize/assets/run-graph.js"), "utf8");
   const keys = new Set();
   for (const match of source.matchAll(/\bT\("((?:[^"\\]|\\.)*)"/g)) keys.add(JSON.parse('"' + match[1] + '"'));
   for (const match of source.matchAll(/counted\([^,]+, "([^"]+)", "([^"]+)"\)/g)) { keys.add(match[1]); keys.add(match[2]); }
@@ -439,6 +439,6 @@ test("every string the panel shows has a Chinese translation", () => {
 test("the panel reuses the dashboard's helpers, states and mode names instead of copies", () => {
   assert.equal(g.STRINGS.MODES, d.MODES);
   assert.equal(g.T, d.T);
-  const source = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/run-graph.js"), "utf8");
+  const source = fs.readFileSync(path.join(__dirname, "../nanolize/assets/run-graph.js"), "utf8");
   for (const copy of ["const TERMINAL", "const MODES", "const text =", "function T(", "Initial rewrite"]) assert.ok(!source.includes(copy), copy);
 });

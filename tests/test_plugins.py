@@ -9,6 +9,7 @@ import importlib.metadata
 import importlib.util
 import io
 import json
+import re
 import sys
 import tomllib
 import unittest
@@ -92,6 +93,7 @@ class PluginLauncherTests(unittest.TestCase):
             sys.executable,
             [
                 sys.executable,
+                "-P",
                 "-m",
                 "nanolize",
                 "plugin-serve",
@@ -101,13 +103,24 @@ class PluginLauncherTests(unittest.TestCase):
         )
         self.assertEqual(stdout.getvalue(), "")
 
-    def test_manifests_bind_both_clients_to_the_same_skill_and_runtime_version(self):
+    def test_standalone_skills_keep_their_names_and_resources(self):
+        coding = ROOT / "nano-skill" / "nano-coding"
+        video = ROOT / "nano-code2video" / "nano-skills" / "nano-code2video"
+        for skill in (coding, video):
+            self.assertIn(f"name: {skill.name}", (skill / "SKILL.md").read_text().splitlines())
+        references = re.findall(r"`(references/[\w-]+\.md)`", (video / "SKILL.md").read_text())
+        self.assertIn("references/threejs.md", references)
+        for name in references + ["assets/capture.cjs"]:
+            self.assertTrue((video / name).is_file(), name)
+
+    def test_manifests_bind_all_clients_to_the_same_skill_and_runtime_version(self):
         antigravity = json.loads((ROOT / ".antigravity-plugin" / "plugin.json").read_text())
         claude = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
         codex = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text())
         self.assertEqual(antigravity["name"], "nanolize")
         pi_pkg = json.loads((ROOT / "package.json").read_text())
         self.assertEqual(claude["skills"], codex["skills"])
+        self.assertEqual(claude["skills"], antigravity["skills"])
         self.assertTrue((ROOT / claude["skills"] / "simplify-code" / "SKILL.md").is_file())
         self.assertEqual(antigravity["version"], "1.1")
         # A manifest that names a license names the project's (pyproject.toml), and no other.
@@ -118,7 +131,8 @@ class PluginLauncherTests(unittest.TestCase):
         self.assertEqual(codex["version"], claude["version"])
         self.assertEqual(pi_pkg["version"], claude["version"])
         self.assertIn("pi-package", pi_pkg["keywords"])
-        self.assertEqual(pi_pkg["pi"]["skills"], ["./src/skills"])
+        self.assertEqual(claude["skills"], "./nanolize/skills")
+        self.assertEqual(pi_pkg["pi"]["skills"], [claude["skills"]])
         self.assertEqual(pi_pkg["pi"]["extensions"], ["./.pi/extensions/nanolize.ts"])
         self.assertTrue((ROOT / ".pi" / "extensions" / "nanolize.ts").is_file())
         self.assertEqual(

@@ -183,7 +183,7 @@ the registry) builds the index of
 two builds are equal, the build with the tool's fallback parser is equal, the
 repository and the home directory are untouched, and a changed source file makes
 the stored index stale. To move the pin, then change `VERSION`, `EXTRACTION_VERSION` and
-`PACKAGES` in `src/nanolize/codegraph_tool.py` and the numbers in this page,
+`PACKAGES` in `nanolize/codegraph_tool.py` and the numbers in this page,
 record the index again when it changed, and run `tests/test_codegraph_tool.py`,
 which holds this page to the constants.
 
@@ -1419,7 +1419,7 @@ installed, run or read any more, and what those versions wrote is not migrated:
 
 nanolize does not follow the tool's releases. The version, the version of its
 extraction rules and the content hashes of the four platform packages are
-constants of `src/nanolize/codegraph_tool.py` (`VERSION`, `EXTRACTION_VERSION`,
+constants of `nanolize/codegraph_tool.py` (`VERSION`, `EXTRACTION_VERSION`,
 `PACKAGES`), and no caller can name another version, package or source. An index
 that another version built is refused, so moving the pin is an ordinary code
 change with a comparison in it:

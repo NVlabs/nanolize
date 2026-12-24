@@ -236,7 +236,7 @@ class PageTests(unittest.TestCase):
 
     def test_the_pages_example_of_a_built_benchmark_is_one_the_code_takes_and_the_skill_names_the_fields(self):
         import re
-        page = (self.ROOT / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8")
+        page = (self.ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8")
         section = page[page.index("## A benchmark program that is built"):]
         section = section[:section.index("\n## ", 1)]
         block, = re.findall(r"\n\n((?:    .+\n)+)", section)
@@ -261,7 +261,7 @@ class PageTests(unittest.TestCase):
             self.assertIn(words, said)
         self.assertEqual((commands.MAX_BUILD_STEPS, commands.MAX_FILES, commands.MAX_FILE_BYTES, commands.BUILD_TIMEOUT,
                           commands.core.MAX_CHECK_TIMEOUT), (4, 8, 64 * 1024, 600, 3600))
-        skill = " ".join((self.ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8").split())
+        skill = " ".join((self.ROOT / "nanolize" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8").split())
         for words in ("A command that is a program the project builds also says how it is built, or the program is in no "
                       "export and the claim ends `not_started`: `build`", "`{env:NAME}` for a path the program takes as an "
                       "argument and `{cpus}` for its threads", "leaves the claim `build_failed_on_original`"):

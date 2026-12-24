@@ -15,7 +15,7 @@
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const {openPage} = require("./viewer_page_harness.cjs");
-const planner = require("../src/nanolize/assets/planner.js");
+const planner = require("../nanolize/assets/planner.js");
 
 // The block beside a public plan, as public_view._public_product writes it for the sample film.
 const BLOCK = {kind: "video", accept: "visual", build_steps: 2, build_network: 1, commands: [

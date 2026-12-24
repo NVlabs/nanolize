@@ -19,7 +19,7 @@ const path = require("node:path");
 const {spawnSync} = require("node:child_process");
 const {pathToFileURL} = require("node:url");
 const {test} = require("node:test");
-const planner = require("../src/nanolize/assets/planner.js");
+const planner = require("../nanolize/assets/planner.js");
 
 const ROOT = path.resolve(__dirname, "..");
 const enabled = Boolean(process.env.NANOLIZE_PLAYWRIGHT_MODULE && process.env.NANOLIZE_CHROMIUM_PATH);
@@ -98,7 +98,7 @@ function makePages(plan, directory) {
     "(root/'public.html').write_bytes(render_public_preview(root/'local.html','2030-01-02T03:04:05Z'))"
   ].join("\n");
   const result = spawnSync(python, ["-c", script, directory], {cwd: ROOT,
-    env: {...process.env, PYTHONPATH: path.join(ROOT, "src") + path.delimiter + (process.env.PYTHONPATH || "")},
+    env: {...process.env, PYTHONPATH: ROOT + path.delimiter + (process.env.PYTHONPATH || "")},
     input: JSON.stringify(plan), encoding: "utf8", timeout: 20000});
   assert.equal(result.status, 0, result.stderr || String(result.error || "Could not render fixture"));
 }

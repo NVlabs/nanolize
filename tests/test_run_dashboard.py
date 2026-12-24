@@ -980,7 +980,7 @@ pathlib.Path(argv[argv.index("--output-last-message") + 1]).write_text(json.dump
             rd.restart_run_dashboard(self.state, "f" * 32)
 
     def test_cli_matches_the_core_operations(self):
-        environment = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+        environment = {**os.environ, "PYTHONPATH": str(ROOT)}
         def cli(*argv):
             result = subprocess.run([sys.executable, "-m", "nanolize", *argv, "--json"], capture_output=True,
                                     text=True, env=environment, timeout=60)
@@ -1030,7 +1030,7 @@ pathlib.Path(argv[argv.index("--output-last-message") + 1]).write_text(json.dump
         self.assertFalse(self.state.exists())
 
     def test_one_page_serves_every_language(self):
-        assets = ROOT / "src" / "nanolize" / "assets"
+        assets = ROOT / "nanolize" / "assets"
         self.assertEqual(sorted(path.name for path in assets.glob("run-dashboard*.html")), ["run-dashboard.html"])
         page = (assets / "run-dashboard.html").read_text(encoding="utf-8")
         self.assertIn('<html lang="en">', page)
@@ -1049,7 +1049,7 @@ pathlib.Path(argv[argv.index("--output-last-message") + 1]).write_text(json.dump
         self.assertLessEqual({"Overview", "Back to the overview of this run"}, set(marked))
 
     def test_cli_cn_flag_selects_the_chinese_page(self):
-        environment = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+        environment = {**os.environ, "PYTHONPATH": str(ROOT)}
         def cli(*argv):
             result = subprocess.run([sys.executable, "-m", "nanolize", *argv, "--json"], capture_output=True,
                                     text=True, env=environment, timeout=60)
@@ -2093,7 +2093,7 @@ class ScopeBaselineTests(unittest.TestCase):
         # Every reason the freeze gives a run that ended without a result is passed on, and the list is the freeze's own.
         for reason in rd._SCOPE_BASELINE_REASONS:
             self.assertEqual(rd._scope_baseline_shown({}, {"status": "unavailable", "reason": reason})["run"], {"status": "unavailable", "reason": reason})
-        source = (ROOT / "src" / "nanolize" / "job_tools" / "freeze.py").read_text()
+        source = (ROOT / "nanolize" / "job_tools" / "freeze.py").read_text()
         given = {code for pair in re.findall(r'_ScopeUnavailable\(\s*"([a-z_]+)"(?: if \w+ else "([a-z_]+)")?', source) for code in pair if code}
         self.assertEqual(given, set(rd._SCOPE_BASELINE_REASONS))
 
@@ -2357,7 +2357,7 @@ class PerformanceProgressTests(unittest.TestCase):
         # The page says in a few plain words why a claim of the project is not measured (run-dashboard.js,
         # CLAIM_REASONS): the codes are the contract's own list, each with its words and none besides.
         from nanolize import performance
-        script = (ROOT / "src" / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
+        script = (ROOT / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
         worded = re.search(r"const CLAIM_REASONS = \{(.*?)\};", script, re.S).group(1)
         self.assertEqual(sorted(re.findall(r'\b([a-z_]+): "', worded)), sorted(performance.NOT_MEASURED))
 
@@ -2365,7 +2365,7 @@ class PerformanceProgressTests(unittest.TestCase):
         # So for the project's own benchmark commands (run-dashboard.js, COMMAND_REASONS): the codes a contract
         # may give for a command claim and its numbers (performance_commands.REASONS), each with its words.
         from nanolize import performance_commands
-        script = (ROOT / "src" / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
+        script = (ROOT / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
         worded = re.search(r"const COMMAND_REASONS = \{(.*?)\};", script, re.S).group(1)
         self.assertEqual(sorted(re.findall(r'\b([a-z_]+): "', worded)), sorted(performance_commands.REASONS))
 
@@ -2376,7 +2376,7 @@ class PerformanceProgressTests(unittest.TestCase):
         # A name is read in the form the page reads one in (its CODE: a digit may stand in it), so that a name with
         # a digit is seen on the page's side as on the report's.
         from nanolize.job_tools import acceptance
-        script = (ROOT / "src" / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
+        script = (ROOT / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
         self.assertIn("const CODE = /^[a-z][a-z0-9_]{0,63}$/;", script)
         worded = re.search(r"const GAPS = \{(.*?)\};", script, re.S).group(1)
         named = set(re.findall(r'(?<![A-Za-z0-9_])([a-z][a-z0-9_]{0,63}): "', worded))
@@ -2431,19 +2431,19 @@ class StageModelTests(unittest.TestCase):
         self.assertEqual([stage["id"] for stage in model["stages"]], rd.STAGE_IDS)
         self.assertEqual(rd.STAGE_IDS, ["discover", "scope", "freeze", "rewrite", "verify", "deliver"])
         self.assertIn("06 Deliver", run_watch.stage_bar(model["states"], run_watch.Style(False)))
-        script = (ROOT / "src" / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
+        script = (ROOT / "nanolize" / "assets" / "run-dashboard.js").read_text(encoding="utf-8")
         for stage in rd.STAGES:  # the page keeps only their translations
             self.assertIn(json.dumps(stage["title"]) + ": ", script)
 
     def test_every_job_phase_reaches_a_stage(self):
         # A phase without a stage would drop its events from the page.
-        source = (ROOT / "src" / "nanolize" / "execution.py").read_text()
+        source = (ROOT / "nanolize" / "execution.py").read_text()
         special = {"resuming"}  # a resume keeps its stage
         for phase in set(re.findall(r'_event\(job_dir, "([a-z_]+)"', source)):
             self.assertTrue(phase in rd.PHASE_STAGE or phase in special, phase)
         self.assertLessEqual(set(rd.PHASE_STAGE.values()), set(rd.STAGE_IDS[1:]))
         # The replay of the left-out original tests is announced by the delivery tool, outside execution.py.
-        deliver = (ROOT / "src" / "nanolize" / "job_tools" / "deliver.py").read_text()
+        deliver = (ROOT / "nanolize" / "job_tools" / "deliver.py").read_text()
         self.assertIn('_event(ctx.job_dir, "original_replay"', deliver)
         self.assertEqual(rd.PHASE_STAGE["original_replay"], "deliver")
         from nanolize import run_flow
@@ -2558,7 +2558,7 @@ class StageModelTests(unittest.TestCase):
         measuring = self.model(job_record("running", ["queued", "refactoring", "verifying", "performance"]))
         self.assertEqual((measuring["current"], measuring["states"][3:5]), (4, ["done", "active"]))
         # The tool announces the comparison, outside execution.py; the page's flow reads the phase as that tool.
-        verify = (ROOT / "src" / "nanolize" / "job_tools" / "verify.py").read_text()
+        verify = (ROOT / "nanolize" / "job_tools" / "verify.py").read_text()
         self.assertIn('ex._event(ctx.job_dir, "performance"', verify)
         from nanolize import run_flow
         self.assertEqual(run_flow.PHASE_TOOLS["performance"], "compare_performance")

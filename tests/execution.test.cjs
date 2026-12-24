@@ -4,7 +4,7 @@
 "use strict";
 const assert = require("node:assert/strict"), {test} = require("node:test");
 const crypto = require("node:crypto").webcrypto;
-const execution = require("../src/nanolize/assets/execution.js");
+const execution = require("../nanolize/assets/execution.js");
 const CONTRACT = "c".repeat(64);
 const selection = () => ({schema_version: 3, manifest_sha256: "a".repeat(64), retain_percent: 50, locked: [], excluded: []});
 const response = (status, value) => ({status, ok: status >= 200 && status < 300, json: async () => value});
@@ -15,7 +15,7 @@ const texts = job => execution.progressLines(job).map(line => line.text || line.
 
 test("every status and repair reason the service records has its own message", () => {
   // The selection page shows the service's own record; before, its copy of the filter turned these into "unknown".
-  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "../src/nanolize/execution.py"), "utf8");
+  const source = require("node:fs").readFileSync(require("node:path").join(__dirname, "../nanolize/execution.py"), "utf8");
   const decision = source.slice(source.indexOf('reason = ("frozen_evidence_changed"'), source.indexOf("def ", source.indexOf('reason = ("frozen_evidence_changed"')));
   const reasons = new Set([...decision.matchAll(/"([a-z]+(?:_[a-z]+)+)"/g)].map(match => match[1]).filter(word => Object.hasOwn(execution.repairReasons, word) || /^(retrying|restoring)_|_(reached|failure|failures|changed|stalled|exhausted)$/.test(word)));
   for (const reason of ["repair_stalled", "restoring_accepted_candidate", "time_exhausted", "inconclusive_checks", "repair_limit_reached"]) reasons.add(reason);
@@ -26,7 +26,7 @@ test("every status and repair reason the service records has its own message", (
     assert.ok(lines.includes("Automatic repair: 3 rounds · 1 remaining failed check groups · 2 unverified check groups"));
   }
   // And the page keeps words for no reason the service names nowhere (the retry after a rejected output is named in job_tools/decide.py).
-  const named = source + require("node:fs").readFileSync(require("node:path").join(__dirname, "../src/nanolize/job_tools/decide.py"), "utf8");
+  const named = source + require("node:fs").readFileSync(require("node:path").join(__dirname, "../nanolize/job_tools/decide.py"), "utf8");
   for (const reason of Object.keys(execution.repairReasons)) assert.ok(named.includes('"' + reason + '"'), reason);
   for (const status of ["queued", "running", "cancel_requested", "cancelling", "cleanup_pending", "succeeded", "completed_with_gaps",
     "delivered_with_failures", "failed", "cancelled"]) assert.ok(Object.hasOwn(execution.statusLabels, status), status);

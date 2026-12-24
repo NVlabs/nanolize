@@ -6,7 +6,7 @@
 
     python scripts/theme_assets.py [--check]
 
-Writes src/nanolize/assets/theme-assets.css and src/nanolize/assets/theme-fonts-LICENSE.txt.
+Writes nanolize/assets/theme-assets.css and nanolize/assets/theme-fonts-LICENSE.txt.
 
 Fonts. Nanolize's type is Source Serif 4 (headlines, big numbers), DM Sans (text, interface) and Geist Mono
 (readouts, labels): open fonts under the SIL Open Font License 1.1, in the Latin files of Fontsource's variable
@@ -45,7 +45,7 @@ from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT_DIR = ROOT / "docs" / "design" / "fonts"
-ASSETS = ROOT / "src" / "nanolize" / "assets"
+ASSETS = ROOT / "nanolize" / "assets"
 SHEET, LICENSE = ASSETS / "theme-assets.css", ASSETS / "theme-fonts-LICENSE.txt"
 # The stylesheet's own license header, as every stylesheet of the assets carries it.
 HEADER = ("/*\n * Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.\n"

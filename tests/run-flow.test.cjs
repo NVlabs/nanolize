@@ -8,9 +8,9 @@
    names a stage, an actor, a layer or a tool: these tests also draw ones the catalog has never
    heard of. */
 const assert = require("node:assert/strict"), {test} = require("node:test"), fs = require("node:fs"), path = require("node:path");
-const ui = require("../src/nanolize/assets/run-flow.js");
-const source = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/run-flow.js"), "utf8");
-const python = fs.readFileSync(path.join(__dirname, "../src/nanolize/run_flow.py"), "utf8");
+const ui = require("../nanolize/assets/run-flow.js");
+const source = fs.readFileSync(path.join(__dirname, "../nanolize/assets/run-flow.js"), "utf8");
+const python = fs.readFileSync(path.join(__dirname, "../nanolize/run_flow.py"), "utf8");
 
 const STAGES = [["discover", "Discover", "verifier"], ["scope", "Select scope", "verifier"], ["freeze", "Freeze contract", "verifier"],
   ["rewrite", "Rewrite", "implementer"], ["verify", "Verify & repair", "verifier"], ["deliver", "Deliver", "verifier"]].map(([id, title, role]) => ({id, title, role}));
@@ -627,7 +627,7 @@ test("the legend explains the dots this run's steps have, and no others", () => 
 });
 
 test("the catalog calls a discovery step what stage 01 calls it", () => {
-  const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+  const dashboard = require("../nanolize/assets/run-dashboard.js");
   const listed = Object.fromEntries([...new RegExp("^HOST_STEPS = \\{([^}]*)\\}", "m").exec(python)[1].matchAll(/"(\w+)": "([^"]+)"/g)]
     .map(found => [found[1], found[2]]));
   assert.deepEqual(listed, Object.fromEntries(dashboard.DISCOVER_STEPS.map(step => [step.id, step.label])));

@@ -10,7 +10,7 @@ project documents. Now a run without further options holds the film to look the 
 verifies one command at one size (`sizes=one`).
 `$nanolize <folder> product=video accept=exact sizes=all` is the earlier behavior.
 
-The host agent follows the skill [nanolize-product](../src/skills/nanolize-product/SKILL.md); this page says
+The host agent follows the skill [nanolize-product](../nanolize/skills/nanolize-product/SKILL.md); this page says
 the same for the owner of the repository.
 
 ## What it guarantees, and what it does not

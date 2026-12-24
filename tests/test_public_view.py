@@ -393,7 +393,7 @@ class PublicViewTests(unittest.TestCase):
     def test_public_preview_uses_the_same_page_assets_as_the_local_view(self):
         # The public page once lacked planner-theme.css; both pages now come from viewer.render_page.
         self.generate()
-        theme = (ROOT / "src" / "nanolize" / "assets" / "planner-theme.css").read_text()
+        theme = (ROOT / "nanolize" / "assets" / "planner-theme.css").read_text()
         local, public = self.path.read_text(), render_public_preview(self.path, EXPIRY).decode()
         style = lambda page: re.search(r"<style>(.*?)</style>", page, re.S).group(1)
         self.assertIn(theme, style(public))
@@ -800,7 +800,7 @@ process.stdout.write(JSON.stringify({summary: graph.summarize(plan, index, 'core
                                      cost: understanding.sourceCost(plan, 'core')}));
 """
         for payload in (plan, published):
-            shown = json.loads(subprocess.check_output(["node", "-e", script, str(ROOT / "src/nanolize/assets")],
+            shown = json.loads(subprocess.check_output(["node", "-e", script, str(ROOT / "nanolize/assets")],
                                                        input=json.dumps(payload), text=True))
             tokens = plan["size_measurement"]["inventory"]["core.py"]["tokens"]
             self.assertEqual((shown["summary"], shown["cost"]["mapped"]), (tokens, tokens))
@@ -825,7 +825,7 @@ const exported = {schema_version:1, manifest_sha256:p.manifest_sha256,
 process.stdout.write(JSON.stringify(exported));
 """
         exported = subprocess.check_output(
-            ["node", "-e", script, str(ROOT / "src/nanolize/assets/planner.js")],
+            ["node", "-e", script, str(ROOT / "nanolize/assets/planner.js")],
             input=json.dumps(data),
             text=True,
             timeout=20,

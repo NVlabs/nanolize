@@ -7,7 +7,7 @@
    every call, the state head joins stages 03 and 05, and where the job is, unfinished operations and
    what waits for the owner are listed. A fixed job has no ledger and keeps its page. */
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
 
 const STAGES = [["discover", "Discover", "verifier"], ["scope", "Select scope", "verifier"], ["freeze", "Freeze contract", "verifier"],
   ["rewrite", "Rewrite", "implementer"], ["verify", "Verify & repair", "verifier"], ["deliver", "Deliver", "verifier"]].map(([id, title, role]) => ({id, title, role}));

@@ -9,8 +9,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "src" / "nanolize" / "assets"
-sys.path.insert(0, str(ROOT / "src"))
+ASSETS = ROOT / "nanolize" / "assets"
+sys.path.insert(0, str(ROOT))
 
 from nanolize import public_preview, run_dashboard, trajectory, trajectory_site, viewer  # noqa: E402
 
