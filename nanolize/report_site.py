@@ -17,7 +17,7 @@ from .capabilities import source_inventory
 from .obligations import STATUSES, build_obligation_ledger
 from .public_view import _public_plan, _public_verification, _relative_path
 from .report_attribution import (EVIDENCE_CATEGORIES, check_attribution, evidence_summary, local_validation,
-                                 side_status)
+                                 ran_no_case, side_status)
 from .records import digest
 from .repository import classify
 from . import product_contract, product_result
@@ -191,6 +191,7 @@ def _check_coverage(plan_checks, observed):
             elif (
                 result.get("baseline_status") == result.get("candidate_status") == "passed"
                 and (result.get("status") == "passed" or why in _BY_EXIT_STATUS)
+                and not ran_no_case(result)
             ):
                 outcome = "passed"
             elif result.get("status") in {"regressed", "failed"}:

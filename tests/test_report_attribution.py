@@ -71,6 +71,23 @@ class ReportAttributionTests(unittest.TestCase):
                 self.assertEqual(evidence["direct"]["passed"], 0)
                 self.assertEqual(evidence["direct"]["inconclusive"], 1)
 
+    def test_a_check_that_executed_no_case_is_inconclusive_and_never_a_direct_pass(self):
+        skipped = {"passed": 0, "failed": 0, "errors": 0, "skipped": 2, "executed": 0}
+        ran = {"passed": 3, "failed": 0, "errors": 0, "skipped": 2, "executed": 3}
+        for sides, category in (
+            ({"baseline_cases": skipped, "candidate_cases": skipped}, "unverified"),
+            ({"baseline_cases": skipped, "candidate_cases": ran}, "unverified"),
+            ({"baseline_cases": ran, "candidate_cases": ran}, "direct_passed"),
+            ({}, "direct_passed"),  # no case report: judged by what it is compared by
+        ):
+            with self.subTest(sides=sides):
+                evidence = evidence_summary({"status": "unknown", "checks": [self.passed(**sides)]})
+                self.assertEqual(evidence["category"], category)
+        # A candidate that skips what the original ran has regressed, and stays a failure.
+        lost = self.passed(status="regressed", baseline_cases=ran, candidate_cases=skipped)
+        self.assertEqual(evidence_summary({"status": "failed", "checks": [lost]})["direct"],
+                         {"total": 1, "passed": 0, "failed": 1, "inconclusive": 0})
+
     def test_check_identity_deduplicates_direct_related_and_aggregate_copies(self):
         direct = self.passed(evidence_id="observation-1")
         related = self.passed("related", evidence_id="observation-2")
