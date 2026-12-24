@@ -71,7 +71,12 @@ Size tokens are static repository content, not the input/output tokens consumed 
 
 ## 1. Install and try the demos
 
-For a standalone skill, copy `nano-skill/nano-coding/` for general programming or `nano-code2video/nano-skills/nano-code2video/` for video into your agent’s `skills/` directory. Keep the video skill’s `references/` and `assets/` alongside `SKILL.md`. The nanolize plugin loads its repository rewrite workflows from `nanolize/skills/`.
+To install a standalone skill, create its folder in your agent’s `skills/` directory.
+
+- For general programming, copy `nano-skill/SKILL.md` into `skills/nano-coding/`.
+- For video, copy the contents of `nano-code2video/skill/` into `skills/nano-code2video/`. Keep `references/` and `assets/` alongside `SKILL.md`.
+
+The nanolize plugin loads its repository rewrite workflows from `nanolize/skills/`.
 
 The nanolize CLI requires Python 3.11+ and Git. Install from the public HTTPS repository (using `uv`, `pipx`, or a local clone):
 

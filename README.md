@@ -1,23 +1,33 @@
 <p align="center">
-  <picture><img src="docs/assets/readme/hero/top.gif" width="100%" align="top"
+  <picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/banner-compact.svg"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/banner-medium.svg"><img
+    src="docs/assets/readme/hero/banner.svg" width="100%" align="top"
     alt="nanolize — Code with Agents. Start nano with nano-skill, or use nanolize to simplify an existing repository."></picture><a href="https://nvlabs.github.io/nanolize/"><picture><source
-    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/project-small.svg" width="26.041%"><img
-    src="docs/assets/readme/hero/nav/project.svg" width="19.687%" align="top" alt="Project page"></picture></a><a href="https://nvlabs.github.io/nanolize/doc"><picture><source
-    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/docs-small.svg" width="18.75%"><img
-    src="docs/assets/readme/hero/nav/docs.svg" width="8.802%" align="top" alt="Documentation"></picture></a><a href="#quick-start"><picture><source
-    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/start-small.svg" width="30%"><img
-    src="docs/assets/readme/hero/nav/start.svg" width="13.385%" align="top" alt="Quick start"></picture></a><a href="https://arxiv.org/abs/2612.10354"><picture><source
-    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/report-small.svg" width="25.208%"><img
-    src="docs/assets/readme/hero/nav/report.svg" width="14.218%" align="top" alt="Technical report"></picture></a><a href="https://youtu.be/xcmsp6PqqwI"><picture><source
-    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/video-small.svg" width="25.937%"><img
-    src="docs/assets/readme/hero/nav/video.svg" width="9.427%" align="top" alt="Watch the overview video on YouTube"></picture></a><a href="https://www.youtube.com/watch?v=M8on5zC0rvE"><picture><source
-    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/tutorial-small.svg" width="26.041%"><img
-    src="docs/assets/readme/hero/nav/tutorial.svg" width="10.781%" align="top" alt="Watch the tutorial on YouTube"></picture></a><a href="#nano-code2video"><picture><source
-    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/films-small.svg" width="48.02%"><img
-    src="docs/assets/readme/hero/nav/films.svg" width="23.697%" align="top" alt="Nano Code2Video films and source code"></picture></a><picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/project-small.svg" width="26.041%"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/project-medium.svg" width="29.814%"><img
+    src="docs/assets/readme/hero/nav/project.svg" width="18.645%" align="top" alt="Project page"></picture></a><a href="https://nvlabs.github.io/nanolize/doc"><picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/docs-small.svg" width="18.541%"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/docs-medium.svg" width="16.944%"><img
+    src="docs/assets/readme/hero/nav/docs.svg" width="9.27%" align="top" alt="Documentation"></picture></a><a href="#quick-start"><picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/start-small.svg" width="30.104%"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/start-medium.svg" width="24.537%"><img
+    src="docs/assets/readme/hero/nav/start.svg" width="13.854%" align="top" alt="Quick start"></picture></a><a href="https://arxiv.org/abs/2612.10354"><picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/report-small.svg" width="25.312%"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/report-medium.svg" width="28.703%"><img
+    src="docs/assets/readme/hero/nav/report.svg" width="14.374%" align="top" alt="Technical report"></picture></a><a href="https://youtu.be/xcmsp6PqqwI"><picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/video-small.svg" width="25.52%"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/video-medium.svg" width="28.611%"><img
+    src="docs/assets/readme/hero/nav/video.svg" width="9.843%" align="top" alt="Watch the overview video on YouTube"></picture></a><a href="https://www.youtube.com/watch?v=M8on5zC0rvE"><picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/tutorial-small.svg" width="25.729%"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/tutorial-medium.svg" width="27.592%"><img
+    src="docs/assets/readme/hero/nav/tutorial.svg" width="11.25%" align="top" alt="Watch the tutorial on YouTube"></picture></a><a href="#nano-code2video"><picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/films-small.svg" width="48.75%"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/films-medium.svg" width="43.796%"><img
+    src="docs/assets/readme/hero/nav/films.svg" width="22.76%" align="top" alt="Nano Code2Video films and source code"></picture></a><picture><source
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/repository-tree-compact.svg"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/repository-tree-medium.svg"><img
-    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. nanolize/ contains the Python engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the reserved harness/ directory and the video skill in nano-skills/nano-code2video/. nano-skill/ contains nano-coding/ for general software development."></picture>
+    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the reserved harness/ and the video skill in skill/. nano-skill/SKILL.md contains the general coding rules."></picture>
 </p>
 
 ## Nano Code2Video
@@ -82,19 +92,21 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
 
 ## 💡 Start nano. Stay nano.
 
-- [***nano-skill***](nano-skill/) helps agents write lean code from the first pass with the general-purpose [nano-coding](nano-skill/nano-coding/) skill.
+- [***nano-skill***](nano-skill/) helps agents write lean code from the first pass with the general-purpose [nano-coding](nano-skill/SKILL.md) skill.
 - [***nanolize***](nanolize/) simplifies an existing repository and verifies the behaviors you choose to preserve.
 
 ## Quick Start
 
 ### Option 1 (standalone skills): Start nano - Write nano code from the start
 
-Choose [**nano-coding**](nano-skill/nano-coding/) for general software, [**nano-code2video**](nano-code2video/nano-skills/nano-code2video/) for procedural video, or both. From the repository root, copy each skill you want into your agent’s `skills/` directory. Neither requires a daemon.
+Choose [**nano-coding**](nano-skill/SKILL.md) for general software, [**nano-code2video**](nano-code2video/skill/SKILL.md) for procedural video, or both. From the repository root, copy each skill you want into your agent’s `skills/` directory. Neither requires a daemon.
 
 ```bash
-mkdir -p ~/.claude/skills
-cp -R nano-skill/nano-coding ~/.claude/skills/
-cp -R nano-code2video/nano-skills/nano-code2video ~/.claude/skills/
+mkdir -p ~/.claude/skills/nano-coding
+cp nano-skill/SKILL.md ~/.claude/skills/nano-coding/
+
+mkdir -p ~/.claude/skills/nano-code2video
+cp -R nano-code2video/skill/. ~/.claude/skills/nano-code2video/
 ```
 
 <details>

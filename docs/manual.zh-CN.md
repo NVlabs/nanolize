@@ -73,7 +73,12 @@ CLI、MCP 和 [simplify-code Skill](../nanolize/skills/simplify-code/SKILL.md) �
 
 ## 1. 安装与快速体验
 
-如果只想使用独立技能，请将通用编程目录 `nano-skill/nano-coding/` 或视频制作目录 `nano-code2video/nano-skills/nano-code2video/` 整体复制到 agent 的 `skills/` 目录下。视频技能的 `references/` 和 `assets/` 需要与 `SKILL.md` 保持在同一级。nanolize 插件从 `nanolize/skills/` 加载仓库重写工作流。
+安装独立技能时，先在 agent 的 `skills/` 下创建对应的目录。
+
+- 使用通用编程技能时，将 `nano-skill/SKILL.md` 复制到 `skills/nano-coding/`。
+- 使用视频制作技能时，将 `nano-code2video/skill/` 中的全部内容复制到 `skills/nano-code2video/`，让 `references/` 和 `assets/` 与 `SKILL.md` 保持在同一级。
+
+nanolize 插件从 `nanolize/skills/` 加载仓库重写工作流。
 
 nanolize 命令行工具需要 Python 3.11+ 和 Git。可直接从公开 HTTPS 仓库安装（支持 `uv`、`pipx` 或本地 clone）：
 

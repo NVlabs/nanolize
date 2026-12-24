@@ -104,10 +104,10 @@ class PluginLauncherTests(unittest.TestCase):
         self.assertEqual(stdout.getvalue(), "")
 
     def test_standalone_skills_keep_their_names_and_resources(self):
-        coding = ROOT / "nano-skill" / "nano-coding"
-        video = ROOT / "nano-code2video" / "nano-skills" / "nano-code2video"
-        for skill in (coding, video):
-            self.assertIn(f"name: {skill.name}", (skill / "SKILL.md").read_text().splitlines())
+        coding = ROOT / "nano-skill"
+        video = ROOT / "nano-code2video" / "skill"
+        for skill, name in ((coding, "nano-coding"), (video, "nano-code2video")):
+            self.assertIn(f"name: {name}", (skill / "SKILL.md").read_text().splitlines())
         references = re.findall(r"`(references/[\w-]+\.md)`", (video / "SKILL.md").read_text())
         self.assertIn("references/threejs.md", references)
         for name in references + ["assets/capture.cjs"]:
