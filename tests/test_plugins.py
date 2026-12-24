@@ -49,7 +49,7 @@ class PluginLauncherTests(unittest.TestCase):
                 execute.assert_not_called()
                 looked.assert_called_once_with("nanolize")
                 self.assertEqual(stdout.getvalue(), "")
-                self.assertIn("nanolize==1.1", stderr.getvalue())
+                self.assertIn("nanolize==1.2", stderr.getvalue())
                 self.assertIn("no `nanolize` command is on PATH", stderr.getvalue())
                 self.assertIn("-m pip install", stderr.getvalue())
 
@@ -73,7 +73,7 @@ class PluginLauncherTests(unittest.TestCase):
                 # The command checks its own version against the plugin's (cli: plugin-serve).
                 execute.assert_called_once_with(
                     "/venv/bin/nanolize",
-                    ["/venv/bin/nanolize", "plugin-serve", "--expected-version", "1.1"],
+                    ["/venv/bin/nanolize", "plugin-serve", "--expected-version", "1.2"],
                 )
                 self.assertEqual((stdout.getvalue(), stderr.getvalue()), ("", ""))
 
@@ -84,7 +84,7 @@ class PluginLauncherTests(unittest.TestCase):
             self.skipTest("Install nanolize's MCP dependency")
         launcher = load_launcher()
         stdout = io.StringIO()
-        with patch.object(launcher, "version", return_value="1.1"), \
+        with patch.object(launcher, "version", return_value="1.2"), \
                 patch.object(launcher.shutil, "which", return_value="/elsewhere/bin/nanolize") as looked:
             with patch.object(launcher.os, "execv") as execute, redirect_stdout(stdout):
                 self.assertEqual(launcher.main(), 0)
@@ -98,7 +98,7 @@ class PluginLauncherTests(unittest.TestCase):
                 "nanolize",
                 "plugin-serve",
                 "--expected-version",
-                "1.1",
+                "1.2",
             ],
         )
         self.assertEqual(stdout.getvalue(), "")
@@ -122,12 +122,12 @@ class PluginLauncherTests(unittest.TestCase):
         self.assertEqual(claude["skills"], codex["skills"])
         self.assertEqual(claude["skills"], antigravity["skills"])
         self.assertTrue((ROOT / claude["skills"] / "simplify-code" / "SKILL.md").is_file())
-        self.assertEqual(antigravity["version"], "1.1")
+        self.assertEqual(antigravity["version"], "1.2")
         # A manifest that names a license names the project's (pyproject.toml), and no other.
         project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["license"]
         for manifest in (antigravity, claude, codex, pi_pkg):
             self.assertEqual(manifest.get("license", project), project)
-        self.assertEqual(claude["version"], "1.1")
+        self.assertEqual(claude["version"], "1.2")
         self.assertEqual(codex["version"], claude["version"])
         self.assertEqual(pi_pkg["version"], claude["version"])
         self.assertIn("pi-package", pi_pkg["keywords"])

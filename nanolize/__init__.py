@@ -3,4 +3,4 @@
 
 """nanolize: evidence-backed code simplification for coding agents."""
 
-__version__ = "1.1"
+__version__ = "1.2"

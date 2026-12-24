@@ -278,7 +278,7 @@ nanolize 有更新之后，重新安装运行时并刷新插件：先 `claude pl
 
    ```bash
    agy plugin install https://github.com/NVlabs/nanolize.git
-   agy plugin list        # nanolize (enabled, 1.1) ... 3 skills, 1 MCP server
+   agy plugin list        # nanolize (enabled, 1.2) ... 3 skills, 1 MCP server
    ```
 
 在目标仓库所在目录启动 `agy` 后输入 `/nanolize tqdm`，支持与上文相同的选项（`model=NAME`、`effort=LEVEL`、`agent=agy|codex|claude`、`unattended=on`、`performance=on`、`parallel=on`、`pair=on`、`account=NAME`、`partition=NAME`、`qos=NAME`、`gpu_partition=NAME`、`gpu_qos=NAME`、`public=on`、`scope=all`、`index=off`、`carry=auto`、`untested=keep`、`--cn`）；`/nanolize stop` 停止遗留进程，另外两个 skill 是 `/nanolize-run` 和 `/simplify-code`。从 Antigravity CLI 启动时，作业 runner 默认使用 `agent=agy`，通过 `nanolize.runners.agy_author`、`agy_controller`、`agy_role` 启动隔离的无头 `agy` 会话（默认模型 `gemini-4-neon`、effort `xhigh`），每次调用使用独立临时 `HOME`、剥离了 `refresh_token` 的登录副本以及禁用插件/MCP/子 agent 委派的受限 agent 配置。Linux 上支持 `bwrap` 沙箱，也支持在无 `bwrap` 环境显式配置 `"sandbox": "none"`。全局卸载运行 `agy plugin uninstall nanolize`。

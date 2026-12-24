@@ -291,7 +291,7 @@ This repository ships a native Antigravity plugin manifest ([.antigravity-plugin
 
    ```bash
    agy plugin install https://github.com/NVlabs/nanolize.git
-   agy plugin list        # nanolize (enabled, 1.1) ... 3 skills, 1 MCP server
+   agy plugin list        # nanolize (enabled, 1.2) ... 3 skills, 1 MCP server
    ```
 
 In an Antigravity CLI conversation started next to the target repository, type `/nanolize tqdm`, followed by the same options (`model=NAME`, `effort=LEVEL`, `agent=agy|codex|claude`, `unattended=on`, `performance=on`, `parallel=on`, `pair=on`, `account=NAME`, `partition=NAME`, `qos=NAME`, `gpu_partition=NAME`, `gpu_qos=NAME`, `public=on`, `scope=all`, `index=off`, `carry=auto`, `untested=keep`, `--cn`); `/nanolize stop` stops leftover runs, and `/nanolize-run` and `/simplify-code` are the other two skills. Started from Antigravity CLI, the job's runners default to `agent=agy`, which launches fresh isolated headless `agy` sessions through `nanolize.runners.agy_author`, `agy_controller`, and `agy_role` (default model `gemini-4-neon`, effort `xhigh`), each with an isolated temporary `HOME`, an access-token-only login copy, and a locked-down non-delegating agent profile (`inheritMcp: false`, `inheritCustomizations: false`). They use `bwrap` when available (or `"sandbox": "none"` when explicitly configured). To remove the global plugin, run `agy plugin uninstall nanolize`.
