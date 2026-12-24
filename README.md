@@ -1,8 +1,8 @@
 <p align="center">
   <picture><source
-    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/banner-compact.svg"><source
-    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/banner-medium.svg"><img
-    src="docs/assets/readme/hero/banner.svg" width="100%" align="top"
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/banner-compact-v2.svg"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/hero/banner-medium-v2.svg"><img
+    src="docs/assets/readme/hero/banner-v2.svg" width="100%" align="top"
     alt="nanolize — Code with Agents. Code2Video turns a written brief into a film. Start nano with nano-skill, or use nanolize to simplify an existing repository."></picture><a href="https://nvlabs.github.io/nanolize/"><picture><source
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/project-small.svg" width="26.041%"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/project-medium.svg" width="29.814%"><img
