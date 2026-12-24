@@ -29,14 +29,61 @@
 
 ## nano Code2Video
 
-| Code2Video films | Google Drive | X (Twitter) | Source | Blog |
-|---|:---:|:---:|:---:|:---:|
-| Apollo 11 | [4K](https://drive.google.com/file/d/1DW38ApL0PU69dqm99T4OlquTJqxGo_gs/view?usp=drivesdk) | [Post](https://x.com/yukangchen_/status/2135771460216168536) | [Code](https://github.com/NVlabs/nanolize/tree/code2video-apollo-11) | [Read](https://nanolize.github.io/nano-apollo-11/) |
-| Space Elevator | [4K](https://drive.google.com/file/d/1VyM_M5OALiigZHlCvnAtmBKsrOHSyH7M/view?usp=drivesdk) | [Post](https://x.com/yukangchen_/status/2135684721850163548) | [Code](https://github.com/NVlabs/nanolize/tree/code2video-space-elevator) | — |
-| Nano Interstellar | [4K](https://drive.google.com/file/d/1Fiuieru_s2ZGkBZeAoKruAmN6ClKtlOy/view?usp=drivesdk) | [Post](https://x.com/yukangchen_/status/2135557197644095621) | [Code](https://github.com/NVlabs/nanolize/tree/code2video-black-hole) | [Read](https://nanolize.github.io/nano-interstellar/) |
-| The Watchmaker | [4K](https://drive.google.com/file/d/1KzHmXiTbbhg-rTtgQUoTNKeg_1saBWh_/view?usp=drivesdk) | [Post](https://x.com/yukangchen_/status/2135405053049725358) | [Code](https://github.com/NVlabs/nanolize/tree/code2video-watchmaker) | — |
-| The Last Bowl | [4K](https://drive.google.com/file/d/1GaIF0oBFZfzgeVXixqf-ZvgqdcKxVb05/view?usp=drivesdk) | [Post](https://x.com/yukangchen_/status/2135234778836381697) | [Code](https://github.com/NVlabs/nanolize/tree/code2video-last-bowl) | — |
-| Relay Station | [4K](https://drive.google.com/file/d/1kIx7Hi4EYEJduqyxwv7TiDxwuEiu7HHE/view?usp=drivesdk) | [Post](https://x.com/yukangchen_/status/2135055694537884013) | [Code](https://github.com/NVlabs/nanolize/tree/code2video-relay-station) | — |
+<table>
+  <thead>
+    <tr>
+      <th scope="col" align="left" width="420">Code2Video films</th>
+      <th scope="col" align="center" width="320">Google Drive</th>
+      <th scope="col" align="center" width="222">X (Twitter)</th>
+      <th scope="col" align="center" width="157">Source</th>
+      <th scope="col" align="center" width="131">Blog</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row" align="left">Apollo 11</th>
+      <td align="center"><a href="https://drive.google.com/file/d/1DW38ApL0PU69dqm99T4OlquTJqxGo_gs/view?usp=drivesdk">4K</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135771460216168536">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
+      <td align="center"><a href="https://nanolize.github.io/nano-apollo-11/">Read</a></td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Space Elevator</th>
+      <td align="center"><a href="https://drive.google.com/file/d/1VyM_M5OALiigZHlCvnAtmBKsrOHSyH7M/view?usp=drivesdk">4K</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-space-elevator">Code</a></td>
+      <td align="center">—</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Nano Interstellar</th>
+      <td align="center"><a href="https://drive.google.com/file/d/1Fiuieru_s2ZGkBZeAoKruAmN6ClKtlOy/view?usp=drivesdk">4K</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole">Code</a></td>
+      <td align="center"><a href="https://nanolize.github.io/nano-interstellar/">Read</a></td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">The Watchmaker</th>
+      <td align="center"><a href="https://drive.google.com/file/d/1KzHmXiTbbhg-rTtgQUoTNKeg_1saBWh_/view?usp=drivesdk">4K</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-watchmaker">Code</a></td>
+      <td align="center">—</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">The Last Bowl</th>
+      <td align="center"><a href="https://drive.google.com/file/d/1GaIF0oBFZfzgeVXixqf-ZvgqdcKxVb05/view?usp=drivesdk">4K</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-last-bowl">Code</a></td>
+      <td align="center">—</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Relay Station</th>
+      <td align="center"><a href="https://drive.google.com/file/d/1kIx7Hi4EYEJduqyxwv7TiDxwuEiu7HHE/view?usp=drivesdk">4K</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">Post</a></td>
+      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-relay-station">Code</a></td>
+      <td align="center">—</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Quick Start
 
