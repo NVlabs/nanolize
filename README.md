@@ -61,7 +61,7 @@
     </tr>
     <tr>
       <th scope="row" align="left">Rally in the Rain</th>
-      <td align="left"></td>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2136144236978610311">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-rally">Code</a></td>
       <td align="left">40s</td>
       <td align="left">515</td>
