@@ -60,7 +60,7 @@
       <td align="right">500.43</td>
     </tr>
     <tr>
-      <th scope="row" align="left"><a href="nano-code2video/harness/docs/RESULTS.md#rally-a-40-second-take-in-rain">Rally in the Rain</a></th>
+      <th scope="row" align="left">Rally in the Rain</th>
       <td align="center"></td>
       <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-rally">Code</a></td>
       <td align="right">40s</td>
