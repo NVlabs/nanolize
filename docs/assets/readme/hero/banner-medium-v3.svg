@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="540" height="341" viewBox="0 0 540 341" role="img" aria-labelledby="title desc">
   <title id="title">nanolize — Code with Agents</title>
-  <desc id="desc">Code2Video turns a written brief into a film with the harness. Start nano with +nano-skill to write lean code from the start. Stay nano with /nanolize to simplify an existing repository. Examples cycle through Claude, Codex, Gemini and DeepSeek.</desc>
+  <desc id="desc">Code2Video pairs seven film briefs with their videos, starting with apollo_11.md and apollo_11.mp4. Start nano with +nano-skill to write lean code from the start. Stay nano with /nanolize to simplify an existing repository. Examples cycle through Claude, Codex, Gemini and DeepSeek.</desc>
   <style>
     text { fill: #eef1f4; text-rendering: geometricPrecision; font-family: Caption, sans-serif }
     .brand { font-family: Brand, Georgia, serif; fill: white }
@@ -11,12 +11,20 @@
     .skill { fill: #a1e827 }
     .dim { fill: #97a5b6 }
     .prompt { fill: #90d91c }
-    .example { opacity: 0 }
+    .film, .example { opacity: 0 }
     .first { opacity: 1 }
     @media (prefers-reduced-motion: no-preference) {
+      /* Seven films and eight agent examples share the same 3.365-second beat. */
+      .film { animation: films 23.555s ease-in-out infinite }
       .example { animation: reel 26.92s ease-in-out infinite }
       .dust { animation: collapse 26.92s ease-in-out infinite }
       .letter { animation: condense 26.92s ease-in-out infinite }
+    }
+    @keyframes films {
+      0%, 12.89% { opacity: 1; transform: translateY(0) }
+      13.57%, 96% { opacity: 0; transform: translateY(-5px) }
+      99.30% { opacity: 0; transform: translateY(5px) }
+      100% { opacity: 1; transform: translateY(0) }
     }
     @keyframes reel {
       0%, 11.28% { opacity: 1; transform: translateY(0) }
@@ -147,8 +155,41 @@
       <path d="M4 .75v13.5M11 .75v13.5M.75 4H4M.75 7.5h13.5M.75 11H4M11 4h3.25M11 11h3.25"/>
     </g>
     <text x="44" y="120">harness</text>
-    <text class="prompt" x="108" y="144">&gt;</text>
-    <text x="126" y="144">film_4k.mp4</text>
+    <g class="film first" style="animation-delay:0.000s">
+      <text class="skill" transform="translate(126 120) skewX(-11)">apollo_11.md</text>
+      <text class="prompt" x="108" y="144">&gt;</text>
+      <text x="126" y="144">apollo_11.mp4</text>
+    </g>
+    <g class="film" style="animation-delay:-20.190s">
+      <text class="skill" transform="translate(126 120) skewX(-11)">rally_in_the_rain.md</text>
+      <text class="prompt" x="108" y="144">&gt;</text>
+      <text x="126" y="144">rally_in_the_rain.mp4</text>
+    </g>
+    <g class="film" style="animation-delay:-16.825s">
+      <text class="skill" transform="translate(126 120) skewX(-11)">space_elevator.md</text>
+      <text class="prompt" x="108" y="144">&gt;</text>
+      <text x="126" y="144">space_elevator.mp4</text>
+    </g>
+    <g class="film" style="animation-delay:-13.460s">
+      <text class="skill" transform="translate(126 120) skewX(-11)">nano_interstellar.md</text>
+      <text class="prompt" x="108" y="144">&gt;</text>
+      <text x="126" y="144">nano_interstellar.mp4</text>
+    </g>
+    <g class="film" style="animation-delay:-10.095s">
+      <text class="skill" transform="translate(126 120) skewX(-11)">the_last_bowl.md</text>
+      <text class="prompt" x="108" y="144">&gt;</text>
+      <text x="126" y="144">the_last_bowl.mp4</text>
+    </g>
+    <g class="film" style="animation-delay:-6.730s">
+      <text class="skill" transform="translate(126 120) skewX(-11)">relay_station.md</text>
+      <text class="prompt" x="108" y="144">&gt;</text>
+      <text x="126" y="144">relay_station.mp4</text>
+    </g>
+    <g class="film" style="animation-delay:-3.365s">
+      <text class="skill" transform="translate(126 120) skewX(-11)">the_watchmaker.md</text>
+      <text class="prompt" x="108" y="144">&gt;</text>
+      <text x="126" y="144">the_watchmaker.mp4</text>
+    </g>
     <text class="skill" transform="translate(126 206) skewX(-11)">+nano-skill</text>
     <text class="prompt" x="108" y="230">&gt;</text>
     <text class="skill" transform="translate(126 292) skewX(-11)">/nanolize</text>
@@ -160,7 +201,6 @@
       <use href="#ag-claude" x="22" y="280.12" width="13.8" height="13.8" fill="#f2f4f5"/>
       <text x="44" y="292">claude</text>
       <text x="126" y="316"><tspan class="dim">tqdm/</tspan>tqdm</text>
-      <text class="skill" transform="translate(126 120) skewX(-11)">scenes/corner.md</text>
     </g>
     <g class="example" style="animation-delay:-23.555s">
       <use href="#ag-codex" x="22" y="194.12" width="13.8" height="13.8" fill="#f2f4f5"/>
@@ -169,7 +209,6 @@
       <use href="#ag-codex" x="22" y="280.12" width="13.8" height="13.8" fill="#f2f4f5"/>
       <text x="44" y="292">codex</text>
       <text x="126" y="316"><tspan class="dim">pallets/</tspan>click</text>
-      <text class="skill" transform="translate(126 120) skewX(-11)">films/elevator.md</text>
     </g>
     <g class="example" style="animation-delay:-20.190s">
       <use href="#ag-gemini" x="22" y="194.12" width="13.8" height="13.8" fill="#f2f4f5"/>
@@ -178,7 +217,6 @@
       <use href="#ag-gemini" x="22" y="280.12" width="13.8" height="13.8" fill="#f2f4f5"/>
       <text x="44" y="292">gemini</text>
       <text x="126" y="316"><tspan class="dim">psf/</tspan>requests</text>
-      <text class="skill" transform="translate(126 120) skewX(-11)">scenes/blackhole.md</text>
     </g>
     <g class="example" style="animation-delay:-16.825s">
       <use href="#ag-deepseek" x="22" y="194.12" width="13.8" height="13.8" fill="#f2f4f5"/>
@@ -187,7 +225,6 @@
       <use href="#ag-deepseek" x="22" y="280.12" width="13.8" height="13.8" fill="#f2f4f5"/>
       <text x="44" y="292">deepseek</text>
       <text x="126" y="316"><tspan class="dim">facebook/</tspan>react</text>
-      <text class="skill" transform="translate(126 120) skewX(-11)">scenes/watchmaker.md</text>
     </g>
     <g class="example" style="animation-delay:-13.460s">
       <use href="#ag-claude" x="22" y="194.12" width="13.8" height="13.8" fill="#f2f4f5"/>
@@ -196,7 +233,6 @@
       <use href="#ag-claude" x="22" y="280.12" width="13.8" height="13.8" fill="#f2f4f5"/>
       <text x="44" y="292">claude</text>
       <text x="126" y="316"><tspan class="dim">lz4/</tspan>lz4</text>
-      <text class="skill" transform="translate(126 120) skewX(-11)">films/lastbowl.md</text>
     </g>
     <g class="example" style="animation-delay:-10.095s">
       <use href="#ag-codex" x="22" y="194.12" width="13.8" height="13.8" fill="#f2f4f5"/>
@@ -205,7 +241,6 @@
       <use href="#ag-codex" x="22" y="280.12" width="13.8" height="13.8" fill="#f2f4f5"/>
       <text x="44" y="292">codex</text>
       <text x="126" y="316"><tspan class="dim">ggml-org/</tspan>llama.cpp</text>
-      <text class="skill" transform="translate(126 120) skewX(-11)">scenes/relay.md</text>
     </g>
     <g class="example" style="animation-delay:-6.730s">
       <use href="#ag-gemini" x="22" y="194.12" width="13.8" height="13.8" fill="#f2f4f5"/>
@@ -214,7 +249,6 @@
       <use href="#ag-gemini" x="22" y="280.12" width="13.8" height="13.8" fill="#f2f4f5"/>
       <text x="44" y="292">gemini</text>
       <text x="126" y="316"><tspan class="dim">NVlabs/</tspan>LongLive</text>
-      <text class="skill" transform="translate(126 120) skewX(-11)">films/concorde.md</text>
     </g>
     <g class="example" style="animation-delay:-3.365s">
       <use href="#ag-deepseek" x="22" y="194.12" width="13.8" height="13.8" fill="#f2f4f5"/>
@@ -223,7 +257,6 @@
       <use href="#ag-deepseek" x="22" y="280.12" width="13.8" height="13.8" fill="#f2f4f5"/>
       <text x="44" y="292">deepseek</text>
       <text x="126" y="316"><tspan class="dim">google/</tspan>uuid</text>
-      <text class="skill" transform="translate(126 120) skewX(-11)">scenes/fishmarket.md</text>
     </g>
   </g>
   <!-- Project font subsets under the SIL Open Font License. Notices in each font and docs/design/fonts/. -->
