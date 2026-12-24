@@ -7,12 +7,12 @@ Deliver `scene.py` (all shots & cameras), `render.sh` (+ `audio.py` if audio is 
 set -euo pipefail
 cd "$(dirname "$0")" && mkdir -p out build
 python3 audio.py   # writes build/audio.wav
-blender -b -P scene.py -a   # scene.py sets the output path to build/f####.png
+blender -b --python-exit-code 1 -P scene.py -a   # scene.py sets the output path to build/f####.png
 ffmpeg -y -framerate 30 -i build/f%04d.png -i build/audio.wav \
   -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k out/final.mp4
 rm -r build
 ```
-Hard-code literals; no muxer stream-truncation flags (frames and audio samples must match `DUR` exactly). Look-dev keyframes: replace `-a` with `-f 30 -f 150 ...` in a one-off command (no committed switch).
+Pass `--python-exit-code 1` to `blender -b` so Python errors fail `render.sh` under `set -euo pipefail` instead of exiting 0 silently. Hard-code literals; no muxer stream-truncation flags (frames and audio samples must match `DUR` exactly). Look-dev keyframes: replace `-a` with `-f 30 -f 150 ...` in a one-off command (no committed switch).
 
 ```python
 import bpy
