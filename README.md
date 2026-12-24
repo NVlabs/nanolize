@@ -21,7 +21,7 @@
     src="docs/assets/readme/hero/nav/video.svg" width="9.843%" align="top" alt="Watch the overview video on YouTube"></picture></a><a href="https://www.youtube.com/watch?v=M8on5zC0rvE"><picture><source
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/tutorial-small.svg" width="25.729%"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/tutorial-medium.svg" width="27.592%"><img
-    src="docs/assets/readme/hero/nav/tutorial.svg" width="11.25%" align="top" alt="Watch the tutorial on YouTube"></picture></a><a href="#nano-code2video"><picture><source
+    src="docs/assets/readme/hero/nav/tutorial.svg" width="11.25%" align="top" alt="Watch the tutorial on YouTube"></picture></a><a href="#-nano-code2video"><picture><source
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/hero/nav/films-small.svg" width="48.75%"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/films-medium.svg" width="43.796%"><img
     src="docs/assets/readme/hero/nav/films.svg" width="22.76%" align="top" alt="Nano Code2Video films and source code"></picture></a><picture><source
@@ -30,7 +30,7 @@
     src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. In nano-code2video/, harness/ coordinates agents, renders Blender scenes on a GPU cluster and checks the resulting film. skill/ contains rendering guides and capture tools. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-skill/SKILL.md contains the general coding rules."></picture>
 </p>
 
-## Nano Code2Video
+## 🎬 Nano Code2Video<a name="nano-code2video"></a>
 
 - [Nano Code2Video skill](nano-code2video/) helps a single agent write code to build 3D scenes, animate cameras and sync sound.
 - [nano code2video harness](nano-code2video/harness/) coordinates multiple agents to build Blender scenes, compare shots and render the film on a Slurm cluster.
@@ -131,7 +131,43 @@ These figures describe individual productions. **Agents** counts sessions with r
 
 ## Quick Start
 
-### Option 1 (standalone skills): Start nano - Write nano code from the start
+### Option 1 (Nano Code2Video harness) — Make a film from a brief
+
+The [Nano Code2Video harness](nano-code2video/harness/) coordinates agents on a Linux Slurm cluster to build, review and render Blender scenes. In [The Marble](nano-code2video/harness/examples/minimal/brief.md), a glass marble rolls across a desk and stops against a book in one four-second shot.
+
+<details>
+<summary>First-time setup on a Slurm cluster</summary>
+
+Check the [requirements](nano-code2video/harness/docs/QUICKSTART.md#1-what-you-need), including Blender 4.5 LTS, FFmpeg and bubblewrap. On the login node, start at the root of a full nanolize checkout. Set `ROOT` to a new directory on shared storage. The harness takes a snapshot of the entire checkout, so give it a standalone copy.
+
+```bash
+ROOT=/path/to/shared/workspace
+mkdir -p "$ROOT/exp" "$ROOT/assets"
+git subtree split --prefix=nano-code2video/harness -b c2v-standalone
+git clone --no-local --single-branch --branch c2v-standalone . "$ROOT/exp/c2v"
+cd "$ROOT/exp/c2v"
+cp site/site.example.json site.json
+```
+
+Fill in the [site settings](nano-code2video/harness/docs/SITE.md) in `site.json`. Keep it private and check which shared paths agents can read. Validate the file and submit a [CPU smoke test](nano-code2video/harness/examples/smoke/README.md) with stand-in agents. It uses no GPUs or model credits.
+
+```bash
+python3 siteconf.py && examples/smoke/start.sh
+```
+
+Wait for `SMOKE PASS` in the log. Open the printed video path to check the two-second test clip.
+
+</details>
+
+Sign in to Codex CLI and Claude Code. From the configured standalone checkout, prepare the [marble scene](nano-code2video/harness/examples/minimal/README.md) with a new pool name such as `first`.
+
+```bash
+examples/minimal/start.sh first
+```
+
+Review the usage estimate, then run the printed `supply` command. **This starts paid model sessions and requests up to four GPUs.** [Monitor the run](nano-code2video/harness/docs/QUICKSTART.md#7-watch-a-run-hold-it-stop-it) and find the 960 × 540 video in `$ROOT/exp/c2vruns/first/marble/film/`.
+
+### Option 2 (standalone skills): Start nano - Write nano code from the start
 
 Choose [**nano-coding**](nano-skill/SKILL.md) for general software, [**nano-code2video**](nano-code2video/skill/SKILL.md) for procedural video, or both. From the repository root, copy each skill you want into your agent’s `skills/` directory. Neither requires a daemon.
 
@@ -154,7 +190,7 @@ Replace `~/.claude/skills` above with your harness's skill directory (keep `refe
 
 </details>
 
-### Option 2 (*nanolize*): Stay nano - Rewrite any repo into a nano one
+### Option 3 (*nanolize*): Stay nano - Rewrite any repo into a nano one
 
 Install the CLI and plugin once, then point your agent at any clean Git checkout:
 
@@ -214,6 +250,7 @@ mkdir -p ~/.local/bin && ln -sf ~/.local/share/nanolize/venv/bin/nanolize ~/.loc
 
 ## Examples
 
+- **Nano Code2Video harness** — The [brief for *Street Corner After Rain*](nano-code2video/harness/scenes/corner.md) calls for three five-second shots in 4K. Start with a wide view of the wet street, move in on a food stall, then cut to a close-up. To try your own scene, copy the [production config](nano-code2video/harness/examples/production/production.json) and set `scene` to the path of your brief. [Review the GPU limit](nano-code2video/harness/docs/QUICKSTART.md#5-production-settings) before launching. The default allows up to 80 GPUs.
 - **General repositories**: 23 repositories rewritten by *nanolize* across Python, C++, C, Rust, Go, JavaScript, and TypeScript, averaging **45.3% fewer tokens** across 9 full-repo Python benchmarks and **58.8% fewer source tokens** across 14 multi-language repos, with **1,318/1,318** frozen behavior checks passing. Browse the repos under [`github.com/nanolize`](https://github.com/nanolize) and side-by-side demos on the [project page](https://nvlabs.github.io/nanolize/#repos).
 - **Code2Video**: Across 23 side-by-side procedural video comparisons (without vs. with *nano-code2video*), runs average **51.4% smaller code**, **68.7% fewer session tokens**, and **53.2% lower cost**. Browse the source code under [`nanolize/code2video-nano`](https://github.com/nanolize/code2video-nano) and side-by-side videos on the [Code2Video page](https://nanolize.github.io/nanolize-code2video-page/).
 
