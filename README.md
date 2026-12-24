@@ -14,15 +14,10 @@
     media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/tutorial-small.svg" width="26.041%"><img
     src="docs/assets/readme/hero/nav/tutorial.svg" width="10.781%" align="top" alt="Watch the tutorial on YouTube"></picture></a><a href="#nano-code2video"><picture><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/hero/nav/films-small.svg" width="48.02%"><img
-    src="docs/assets/readme/hero/nav/films.svg" width="23.697%" align="top" alt="Nano Code2Video films and source code"></picture></a>
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/repository-tree-compact.svg">
-    <source media="(max-width: 1119px)" srcset="docs/assets/readme/repository-tree-medium.svg">
-    <img src="docs/assets/readme/repository-tree.svg" width="100%" alt="Repository tree. nanolize/ contains the Python engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the reserved harness/ directory and the video skill in nano-skills/nano-code2video/. nano-skill/ contains nano-coding/ for general software development.">
-  </picture>
+    src="docs/assets/readme/hero/nav/films.svg" width="23.697%" align="top" alt="Nano Code2Video films and source code"></picture></a><picture><source
+    media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/repository-tree-compact.svg"><source
+    media="(max-width: 1119px)" srcset="docs/assets/readme/repository-tree-medium.svg"><img
+    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. nanolize/ contains the Python engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the reserved harness/ directory and the video skill in nano-skills/nano-code2video/. nano-skill/ contains nano-coding/ for general software development."></picture>
 </p>
 
 ## Nano Code2Video
