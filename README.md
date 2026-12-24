@@ -27,7 +27,7 @@
     src="docs/assets/readme/hero/nav/films.svg" width="22.76%" align="top" alt="Nano Code2Video films and source code"></picture></a><picture><source
     media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/repository-tree-compact.svg"><source
     media="(max-width: 1119px)" srcset="docs/assets/readme/repository-tree-medium.svg"><img
-    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. nano-code2video/ contains the nano code2video harness in harness/ and the video skill in skill/. nano-skill/SKILL.md contains the general coding rules."></picture>
+    src="docs/assets/readme/repository-tree.svg" width="100%" align="top" alt="Repository tree. nanolize/ contains the Python core engine, CLI, MCP server and plugin workflows. In nano-code2video/, harness/ coordinates agents, renders Blender scenes on a GPU cluster and checks the resulting film. skill/ contains rendering guides and capture tools. nano-skill/SKILL.md contains the general coding rules."></picture>
 </p>
 
 ## Nano Code2Video
@@ -37,55 +37,86 @@ The [Nano Code2Video skill](nano-code2video/) helps agents create films with cod
 <table>
   <thead>
     <tr>
-      <th scope="col" align="left" width="420">Code2Video films</th>
-      <th scope="col" align="center" width="320">Google Drive</th>
-      <th scope="col" align="center" width="222">X (Twitter)</th>
-      <th scope="col" align="center" width="157">Source</th>
-      <th scope="col" align="center" width="131">Blog</th>
+      <th scope="col" align="left" width="360">Film</th>
+      <th scope="col" align="center">Links</th>
+      <th scope="col" align="right">Length</th>
+      <th scope="col" align="right">Agents</th>
+      <th scope="col" align="right">Tokens<br>(M)</th>
+      <th scope="col" align="right">Model<br>cost</th>
+      <th scope="col" align="right">GPU<br>hours</th>
+      <th scope="col" align="right">Production<br>time</th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <th scope="row" align="left">Apollo 11</th>
-      <td align="center"><a href="https://drive.google.com/file/d/1DW38ApL0PU69dqm99T4OlquTJqxGo_gs/view?usp=drivesdk">4K</a></td>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135771460216168536">Post</a></td>
-      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
-      <td align="center"><a href="https://nanolize.github.io/nano-apollo-11/">Read</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135771460216168536">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a>&nbsp;·&nbsp;<a href="https://nanolize.github.io/nano-apollo-11/">Blog</a></td>
+      <td align="right">232.42s</td>
+      <td align="right">14,271</td>
+      <td align="right">23,381</td>
+      <td align="right">$14,660.39</td>
+      <td align="right">500.43</td>
+      <td align="right">22h&nbsp;56m</td>
     </tr>
     <tr>
       <th scope="row" align="left">Space Elevator</th>
-      <td align="center"><a href="https://drive.google.com/file/d/1VyM_M5OALiigZHlCvnAtmBKsrOHSyH7M/view?usp=drivesdk">4K</a></td>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">Post</a></td>
-      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-space-elevator">Code</a></td>
-      <td align="center">—</td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135684721850163548">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-space-elevator">Code</a></td>
+      <td align="right">28.17s</td>
+      <td align="right">1,103</td>
+      <td align="right">1,833</td>
+      <td align="right">$1,211.43</td>
+      <td align="right">39.44</td>
+      <td align="right">2h&nbsp;38m</td>
     </tr>
     <tr>
       <th scope="row" align="left">Nano Interstellar</th>
-      <td align="center"><a href="https://drive.google.com/file/d/1Fiuieru_s2ZGkBZeAoKruAmN6ClKtlOy/view?usp=drivesdk">4K</a></td>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">Post</a></td>
-      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole">Code</a></td>
-      <td align="center"><a href="https://nanolize.github.io/nano-interstellar/">Read</a></td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135557197644095621">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-black-hole">Code</a>&nbsp;·&nbsp;<a href="https://nanolize.github.io/nano-interstellar/">Blog</a></td>
+      <td align="right">30s</td>
+      <td align="right">761</td>
+      <td align="right">1,039</td>
+      <td align="right">$703.72</td>
+      <td align="right">25.40</td>
+      <td align="right">2h&nbsp;18m</td>
     </tr>
     <tr>
       <th scope="row" align="left">The Watchmaker</th>
-      <td align="center"><a href="https://drive.google.com/file/d/1KzHmXiTbbhg-rTtgQUoTNKeg_1saBWh_/view?usp=drivesdk">4K</a></td>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">Post</a></td>
-      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-watchmaker">Code</a></td>
-      <td align="center">—</td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135405053049725358">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-watchmaker">Code</a></td>
+      <td align="right">15s</td>
+      <td align="right">181</td>
+      <td align="right">548</td>
+      <td align="right">$358.44</td>
+      <td align="right">25.08</td>
+      <td align="right">3h&nbsp;12m</td>
     </tr>
     <tr>
       <th scope="row" align="left">The Last Bowl</th>
-      <td align="center"><a href="https://drive.google.com/file/d/1GaIF0oBFZfzgeVXixqf-ZvgqdcKxVb05/view?usp=drivesdk">4K</a></td>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">Post</a></td>
-      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-last-bowl">Code</a></td>
-      <td align="center">—</td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135234778836381697">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-last-bowl">Code</a></td>
+      <td align="right">30s</td>
+      <td align="right">364</td>
+      <td align="right">1,088</td>
+      <td align="right">$691.30</td>
+      <td align="right">41.18</td>
+      <td align="right">3h&nbsp;22m</td>
     </tr>
     <tr>
       <th scope="row" align="left">Relay Station</th>
-      <td align="center"><a href="https://drive.google.com/file/d/1kIx7Hi4EYEJduqyxwv7TiDxwuEiu7HHE/view?usp=drivesdk">4K</a></td>
-      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">Post</a></td>
-      <td align="center"><a href="https://github.com/NVlabs/nanolize/tree/code2video-relay-station">Code</a></td>
-      <td align="center">—</td>
+      <td align="center"><a href="https://x.com/yukangchen_/status/2135055694537884013">X</a>&nbsp;·&nbsp;<a href="https://github.com/NVlabs/nanolize/tree/code2video-relay-station">Code</a></td>
+      <td align="right">15s</td>
+      <td align="right">172</td>
+      <td align="right">598</td>
+      <td align="right">$376.60</td>
+      <td align="right">22.81</td>
+      <td align="right">3h&nbsp;35m</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Rally in the Rain</th>
+      <td align="center"></td>
+      <td align="right">40s</td>
+      <td align="right">515</td>
+      <td align="right">6,281</td>
+      <td align="right">$4,518.60</td>
+      <td align="right">731.30</td>
+      <td align="right">33h&nbsp;02m</td>
     </tr>
   </tbody>
 </table>
