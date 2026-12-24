@@ -1,0 +1,3 @@
+{"type":"object","additionalProperties":false,"required":["outcome","reason","render"],
+ "properties":{"outcome":{"type":"string","enum":["cured","still there","worse","unverified"]},
+               "reason":{"type":"string"},"render":{"type":"string","enum":["yes","no"]}}}

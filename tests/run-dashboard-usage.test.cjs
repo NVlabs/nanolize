@@ -6,7 +6,7 @@
    input (strategies.controller records both on each decision line), and the job's totals beside the
    controller's rounds in the verify stage. A round that used no metered agent shows no usage. */
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
 
 const STAGES = ["discover", "scope", "freeze", "rewrite", "verify", "deliver"]
   .map(id => ({id, title: id, role: "verifier"}));

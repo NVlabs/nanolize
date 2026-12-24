@@ -1,0 +1,5 @@
+__pycache__/
+# the site file of this checkout (docs/SITE.md): one per cluster and account, never committed
+/site.json
+# a private list of names that the tree must not hold (tests/more/site_clean.py), beside the site file
+/forbidden_patterns.txt

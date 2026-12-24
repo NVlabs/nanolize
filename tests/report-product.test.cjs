@@ -8,8 +8,8 @@
 // differences, the code size with the units (and no size target), and what is not held.
 const assert=require("node:assert/strict");
 const {test}=require("node:test");
-const report=require("../src/nanolize/assets/report.js");
-const tree=require("../src/nanolize/assets/function-tree.js");
+const report=require("../nanolize/assets/report.js");
+const tree=require("../nanolize/assets/function-tree.js");
 
 const make=(tag,text,className)=>({tag,text:text??null,className:className??null,children:[],dataset:{},append(...nodes){this.children.push(...nodes);}});
 const command=(id,status,fields={})=>({id,tier:"full",status,bytes_equal:status==="identical",frames:96,audio_units:173,seconds:41.25,picture:"384x192",outputs:1,...fields});
@@ -176,7 +176,7 @@ test("the first sentence of a pass within the bounds says the version of the bou
   // What a figure is comes with the data: the page has no words of its own for one, and says one without words by its name.
   const wordless=visual();delete wordless.product.visual.figures.mean_block.what;
   assert.equal(report.productHeadline(wordless),first+"the largest share of a bound that was used is 40% (mean block: 0.8, at most 2 allowed).");
-  const source=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.js"),"utf8");
+  const source=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.js"),"utf8");
   assert.doesNotMatch(source,/16 by 16 block of a picture|picture's pixels|from one picture to the next/);
   // The version of the bounds is the record's; one that is not on record is said to be not on record.
   const later=visual();later.product.visual.bounds=3;
@@ -375,7 +375,7 @@ test("the block of a visual report says what a pass within the bounds used after
     [["p","report-product-headline","report-product-headline"],["p","report-product-acceptance","report-product-acceptance"],["h3","Declared commands",null]]);
   assert.equal(told.children[1].text,"The data's words of why it is not used.");
   assert.equal(report.productAcceptanceText(asked.product),"The data's words of why it is not used.");
-  const source=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.js"),"utf8");
+  const source=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.js"),"utf8");
   assert.doesNotMatch(source,/was asked and is not used|no_pictures|no_encoder_command|encoder_not_repeatable|no_trace/);
   // No line where the mode is the one that was asked, or the report has no such record or no such words.
   for(const accepted of [undefined,null,{asked:"exact",mode:"exact",bounds:null,at:null,why:null,said:null},visual().product.acceptance,
@@ -522,7 +522,7 @@ test("the product block is the sentence, the commands, the code size with the un
   const built=report.productBlock(make,marked);
   assert.equal(built.children.at(-1).children[0].children[0].text,"<img src=x onerror=alert(1)>");
   assert.equal(cells(built.children[2])[0][0],"<b>film</b>");
-  const source=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.js"),"utf8");
+  const source=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.js"),"utf8");
   assert.doesNotMatch(source.slice(source.indexOf("const DASH="),source.indexOf("function mount(payload, view)")),/innerHTML|insertAdjacentHTML|outerHTML/);
 });
 
@@ -546,7 +546,7 @@ test("a product report says no size target and no other size: no target, nothing
     assert.doesNotMatch(stated.join("\n"),/target|budget|\bmet\b|unmet|advisory|10,000|50%|5,900|123|7,777|8,888|44\.4|source|configuration/i);
   }
   // Nothing in the product part of the page's script names a target or a budget status as something to draw.
-  const source=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.js"),"utf8");
+  const source=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.js"),"utf8");
   const own=source.slice(source.indexOf("const DASH="),source.indexOf("function mount(payload, view)"));
   assert.doesNotMatch(own.split("\n").filter(line=>!line.trim().startsWith("//")).join("\n"),
     /target_tokens|target_met|budget_status|size_target_policy|target_percent|size_acceptance|source_tokens|configuration_tokens|baseline_tokens|total_tokens|retained_percent/);
@@ -589,7 +589,7 @@ test("the page of a product job shows the product block under its heading and no
     [["Download JSON","data.json","data.json"],["Download CSV","metrics.csv","metrics.csv"]]);
   // The block stands right under the page's heading, and how it was measured right under the block.
   assert.deepEqual(made.placed,[[".page-heading","report-product"],["report-product","report-methodology"]]);
-  const styles=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.css"),"utf8");
+  const styles=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.css"),"utf8");
   const hidden=styles.split("\n").find(line=>line.startsWith(".report-product-page .scope-presets"));
   assert.match(hidden,/^\.report-product-page \.scope-presets,\.report-product-page #kept-original,\.report-product-page \.editor-grid\{display:none!important\}$/);
 });
@@ -608,7 +608,7 @@ test("the page of a job without a product block is the page it always was",t=>{
     assert.deepEqual(made.read,[".brand-section",".local-badge",".eyebrow","#understanding-controls>span",".trust-note p"]);
   }
   // The one place where the two pages part, before anything of the ordinary page is made.
-  const source=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.js"),"utf8");
+  const source=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.js"),"utf8");
   assert.equal(source.split("if (report.product) return mountProduct(payload);").length,2);
   const ordinary=source.slice(source.indexOf("if (report.product) return mountProduct(payload);"),source.indexOf("  return {replayText,"));
   assert.ok(ordinary.length>10000,"the ordinary page's own part");

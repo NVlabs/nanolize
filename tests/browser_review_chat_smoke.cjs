@@ -71,7 +71,7 @@ with patch.object(effort_runner, "run_agent", side_effect=view_answer if view_fi
 
 test("the chat answers and its selection is applied on the local review page", {skip: !enabled}, async t => {
   const python = process.env.NANOLIZE_BROWSER_PYTHON || path.join(ROOT, ".venv", "bin", "python");
-  const server = spawn(python, ["-c", SERVER], {cwd: ROOT, env: {...process.env, PYTHONPATH: path.join(ROOT, "src")},
+  const server = spawn(python, ["-c", SERVER], {cwd: ROOT, env: {...process.env, PYTHONPATH: ROOT},
     stdio: ["ignore", "pipe", "inherit"]});
   const browser = await require(process.env.NANOLIZE_PLAYWRIGHT_MODULE).chromium.launch({headless: true,
     executablePath: process.env.NANOLIZE_CHROMIUM_PATH});
@@ -517,7 +517,7 @@ test("the chat answers and its selection is applied on the local review page", {
 
 test("chat view targets navigate the graph without changing scope", {skip: !enabled}, async t => {
   const python = process.env.NANOLIZE_BROWSER_PYTHON || path.join(ROOT, ".venv", "bin", "python");
-  const server = spawn(python, ["-c", SERVER, "view"], {cwd: ROOT, env: {...process.env, PYTHONPATH: path.join(ROOT, "src")},
+  const server = spawn(python, ["-c", SERVER, "view"], {cwd: ROOT, env: {...process.env, PYTHONPATH: ROOT},
     stdio: ["ignore", "pipe", "inherit"]});
   const browser = await require(process.env.NANOLIZE_PLAYWRIGHT_MODULE).chromium.launch({headless: true,
     executablePath: process.env.NANOLIZE_CHROMIUM_PATH});

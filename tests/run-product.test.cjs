@@ -10,8 +10,8 @@
    render compared; and no stage of a product run names a size target. A run without a product is drawn as it
    always was (the other tests of the page). */
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
-const flowUI = require("../src/nanolize/assets/run-flow.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
+const flowUI = require("../nanolize/assets/run-flow.js");
 
 const ORDINARY = [["discover", "Discover", "verifier"], ["scope", "Select scope", "verifier"], ["freeze", "Freeze contract", "verifier"],
   ["rewrite", "Rewrite", "implementer"], ["verify", "Verify & repair", "verifier"], ["deliver", "Deliver", "verifier"]].map(([id, title, role]) => ({id, title, role}));
@@ -612,7 +612,7 @@ test("the flow of a product run is drawn under the product's stage names, and an
 });
 
 test("the overview's bar follows a product run's units, and its line says the contract is submitted", () => {
-  const progress = require("../src/nanolize/assets/run-progress.js"), overview = require("../src/nanolize/assets/run-overview.js");
+  const progress = require("../nanolize/assets/run-progress.js"), overview = require("../nanolize/assets/run-overview.js");
   const milestones = accepted => ["mapped", "submitted", "sealed", "candidate", "accepted", "delivered"]
     .map(id => ({id, reached: id === "accepted" ? accepted : id !== "delivered"}));
   const running = (units, accepted = false) => ({...view({product: product({units})}), flow: {milestones: milestones(accepted)}});

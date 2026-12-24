@@ -11,7 +11,7 @@ const zlib = require("node:zlib");
 const test = require("node:test");
 
 const ROOT = path.join(__dirname, "..");
-const ASSETS = path.join(ROOT, "src", "nanolize", "assets");
+const ASSETS = path.join(ROOT, "nanolize", "assets");
 const overview = require(path.join(ASSETS, "run-overview.js"));
 const planner = require(path.join(ASSETS, "planner.js"));
 const groups = require(path.join(ASSETS, "progressive-graph.js"));

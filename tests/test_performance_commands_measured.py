@@ -167,7 +167,7 @@ class MeasuredProjectTests(unittest.TestCase):
 
     def test_the_page_says_how_such_a_number_is_written(self):
         root = Path(__file__).resolve().parents[1]
-        page = " ".join((root / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
+        page = " ".join((root / "nanolize" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
         for words in ('`{"name": "seconds", "measured": "wall_seconds"}` in the place of a pattern',
                       "`wall_seconds`: from the start of the command to the end of the last process it started",
                       "the claim says `over_limit` with the limit `seconds`",

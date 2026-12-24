@@ -183,7 +183,7 @@ const results = JSON.parse(fs.readFileSync(0, 'utf8')).map(({plan, options}) => 
 process.stdout.write(JSON.stringify(results));
 """
         actual = json.loads(subprocess.check_output([
-            "node", "-e", program, str(ROOT / "src/nanolize/assets/planner.js"), json.dumps(fields)
+            "node", "-e", program, str(ROOT / "nanolize/assets/planner.js"), json.dumps(fields)
         ], input=json.dumps(cases), text=True, timeout=30))
         self.assertEqual(expected, actual)
 

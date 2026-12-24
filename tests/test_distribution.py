@@ -44,14 +44,14 @@ class DistributionTests(unittest.TestCase):
                  ".codex-plugin/plugin.json": '{"version":"1.0.0"}',
                  ".codex-plugin/mcp.json": '{"mcpServers":{}}',
                  ".claude-plugin/plugin.json": '{"version":"1.0.0"}',
-                 "src/skills/simplify-code/SKILL.md": "# Public skill\n",
+                 "nanolize/skills/simplify-code/SKILL.md": "# Public skill\n",
                  "scripts/plugin_mcp_launcher.py": "# matching launcher\n",
                  "LICENSE": "MIT\n", "README.md": "# Public installation\n",
                  "docs/reliable-workflows.md": "# Public workflow reference\n",
                  "docs/private-log.json": "Do not package arbitrary documentation state\n",
                  "docs/examples/capability_project/capabilities.json": "{}\n",
                  ".nanolize/private.json": "Do not package local state\n",
-                 "src/private.py": "Do not package development tree\n"}
+                 "nanolize/private.py": "Do not package development tree\n"}
         for name, data in files.items():
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -70,13 +70,13 @@ class DistributionTests(unittest.TestCase):
         self.assertIn(".pi/extensions/nanolize.ts", names)
         self.assertIn(".codex-plugin/plugin.json", names)
         self.assertIn(".claude-plugin/plugin.json", names)
-        self.assertIn("src/skills/simplify-code/SKILL.md", names)
+        self.assertIn("nanolize/skills/simplify-code/SKILL.md", names)
         self.assertIn("scripts/plugin_mcp_launcher.py", names)
         self.assertIn("docs/reliable-workflows.md", names)
         self.assertIn("docs/examples/capability_project/capabilities.json", names)
         self.assertNotIn("docs/private-log.json", names)
         self.assertNotIn(".nanolize/private.json", names)
-        self.assertNotIn("src/private.py", names)
+        self.assertNotIn("nanolize/private.py", names)
         self.assertEqual((self.base / "unpacked/LICENSE").read_text(), "MIT\n")
 
     def test_missing_metadata_mismatched_version_and_linked_inputs_fail(self):
@@ -178,7 +178,7 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("workflow.json", probe.EXPECTED_ASSETS)
         from nanolize.mcp_server import server
         self.assertEqual({tool.name for tool in server._tool_manager.list_tools()}, probe.EXPECTED_TOOLS)
-        assets = Path(__file__).resolve().parents[1] / "src" / "nanolize" / "assets"
+        assets = Path(__file__).resolve().parents[1] / "nanolize" / "assets"
         packaged = {path.name for path in assets.iterdir() if path.is_file()}
         self.assertEqual(packaged, probe.EXPECTED_ASSETS, "every shipped page asset is checked in the built wheel")
 
@@ -189,11 +189,11 @@ class DistributionTests(unittest.TestCase):
         missing = [name for name in builder.PLUGIN_FILES if not (root / name).is_file()]
         self.assertEqual(missing, [])
         # What the installed plugin is probed for is in it.
-        references = re.findall(r'"((?:docs|scripts|examples|src/skills)/[^"]+)"',
+        references = re.findall(r'"((?:docs|scripts|examples|nanolize/skills)/[^"]+)"',
                                 (root / "scripts" / "distribution_probe.py").read_text())
         self.assertIn("docs/structure-index.md", references)
         for name in references:
-            self.assertTrue(name in builder.PLUGIN_FILES or name.startswith("src/skills/"), name)
+            self.assertTrue(name in builder.PLUGIN_FILES or name.startswith("nanolize/skills/"), name)
             self.assertTrue((root / name).is_file(), name)
 
     def test_the_plugin_names_the_structure_index_and_holds_the_sample_project_whole(self):
@@ -230,7 +230,7 @@ class DistributionTests(unittest.TestCase):
         import subprocess
         import sys
         from nanolize.code_size import TOKENIZER
-        tokenizer = Path(__file__).resolve().parents[1] / "src" / "nanolize" / "tokenizer"
+        tokenizer = Path(__file__).resolve().parents[1] / "nanolize" / "tokenizer"
         shipped = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                    for path in tokenizer.iterdir() if path.suffix == ".tiktoken"}
         self.assertEqual(shipped, probe.EXPECTED_VOCABULARY, "every shipped rank file is checked in the built wheel")
@@ -253,11 +253,21 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("docs/node-projects.md", names)
         self.assertIn("docs/other-languages.md", names)
         self.assertIn("docs/product-mode.md", names)
+        self.assertFalse(any(name.startswith(("nano-skill/", "nano-code2video/")) for name in names))
+
+    def test_docs_links_to_plugin_skills_are_checked_even_beside_unshipped_source(self):
+        manual = self.root / "docs/manual.md"
+        manual.write_text("[Code](../nanolize/private.py) [Skill](../nanolize/skills/simplify-code/SKILL.md)\n")
+        unpacked = self.base / "linked"
+        verifier.extract_plugin(self.plugin(), unpacked)
+        (unpacked / "nanolize/skills/simplify-code/SKILL.md").unlink()
+        with self.assertRaisesRegex(ValueError, "broken relative Markdown link"):
+            verifier.check_plugin_links(unpacked)
 
     def test_extract_plugin_rejects_broken_relative_skill_link_and_ignores_code_blocks(self):
         (self.root / ".agents/plugins/NOTES.md").write_text("Unlisted note stays out of plugin ZIP\n")
-        (self.root / "src/skills/simplify-code/my guide.md").write_text("# Guide\n")
-        (self.root / "src/skills/simplify-code/guide(1).md").write_text("# Guide 1\n")
+        (self.root / "nanolize/skills/simplify-code/my guide.md").write_text("# Guide\n")
+        (self.root / "nanolize/skills/simplify-code/guide(1).md").write_text("# Guide 1\n")
         (self.root / "docs/capability-planner.png").write_bytes(b"png")
         (self.root / "docs/manual.md").write_text("# Manual\n")
         (self.root / "docs/prompts.md").write_text(
@@ -267,7 +277,7 @@ class DistributionTests(unittest.TestCase):
             "[Titled](manual.md \"Manual\")\n"
             "![Overview](capability-planner.png \"Overview\")\n"
         )
-        (self.root / "src/skills/simplify-code/SKILL.md").write_text(
+        (self.root / "nanolize/skills/simplify-code/SKILL.md").write_text(
             "[Space](my%20guide.md) and [Parens](guide(1).md)\n"
         )
         archive = self.plugin()
@@ -279,7 +289,7 @@ class DistributionTests(unittest.TestCase):
             "[![Img](../../../docs/capability-planner.png)](missing.md)\n",
             "```text\n[ignore](ignore.md)\n````\n[after](missing.md)\n",
         )):
-            (self.root / "src/skills/simplify-code/SKILL.md").write_text(bad_md)
+            (self.root / "nanolize/skills/simplify-code/SKILL.md").write_text(bad_md)
             broken_archive = builder.build_plugin(self.root, self.base / f"broken-{index}.zip", "1.0.0")
             with self.assertRaisesRegex(ValueError, "broken relative Markdown link"):
                 verifier.extract_plugin(broken_archive, self.base / f"broken-unpacked-{index}")

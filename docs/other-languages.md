@@ -46,7 +46,7 @@ has the rest.
   a benchmark command of the project (`go test -bench`, `cargo bench`, the bench program a C or C++ project
   builds) is a command claim of the manifest (`performance_commands`; one whose program is built first says
   how, with `build`), and a claim of the project names it in its `"command"`:
-  [what a host writes](../src/skills/nanolize-run/references/owner-checks.md) has the fields. Benchmark files
+  [what a host writes](../nanolize/skills/nanolize-run/references/owner-checks.md) has the fields. Benchmark files
   are designed besides for leaves of C/C++, Rust and Go source where the job has a build shell
   ([below](#benchmark-files-and-the-slowdown)). A claim on a leaf of any other language that names no
   command is listed as not measured (`no_exclusive_source`): the review's answer says so before Submit, and
@@ -150,7 +150,7 @@ leaf's own language, and knocks the leaf out under them, as it does for Python a
 ### The build shell
 
 What turns a tree into something a designed file is built against. The manifest names it by language in
-`build_shells`, and [build shells](../src/skills/nanolize-run/references/build-shells.md) says what a host
+`build_shells`, and [build shells](../nanolize/skills/nanolize-run/references/build-shells.md) says what a host
 writes there: the two kinds for C and C++ (`cmake` for a project with a CMake library target, `sources`
 for one without CMake) with what each needs, and the fields of a Rust and of a Go entry.
 

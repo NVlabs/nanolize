@@ -555,9 +555,9 @@ class PagesTests(unittest.TestCase):
 
     def test_the_skill_and_the_list_of_events_say_that_memory_can_narrow_a_group(self):
         self.assertIn("four author sessions at a time, eight with `on`, fewer where memory holds fewer renders.",
-                      self.said("src", "skills", "nanolize-product", "SKILL.md"))
-        events = self.said("src", "skills", "nanolize-run", "references", "events-and-results.md")
-        row = next(line for line in self.ROOT.joinpath("src", "skills", "nanolize-run", "references", "events-and-results.md")
+                      self.said("nanolize", "skills", "nanolize-product", "SKILL.md"))
+        events = self.said("nanolize", "skills", "nanolize-run", "references", "events-and-results.md")
+        row = next(line for line in self.ROOT.joinpath("nanolize", "skills", "nanolize-run", "references", "events-and-results.md")
                    .read_text(encoding="utf-8").splitlines() if line.startswith("| `" + product_steps.NARROWED + "` |"))
         self.assertEqual(row.count(" | "), 3)  # the code, when, what it says, what to do
         _, when, _, do = (cell.strip(" |") for cell in row.split(" | "))

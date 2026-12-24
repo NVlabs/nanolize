@@ -1,0 +1,4 @@
+{"type": "object", "additionalProperties": false, "required": ["more_real", "finer_detail", "reason"],
+ "properties": {"more_real": {"type": "string", "enum": ["L", "R", "tie"]},
+                "finer_detail": {"type": "string", "enum": ["L", "R", "tie"]},
+                "reason": {"type": "string"}}}

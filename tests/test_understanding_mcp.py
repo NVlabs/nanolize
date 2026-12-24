@@ -28,7 +28,7 @@ class UnderstandingMcpTests(unittest.IsolatedAsyncioTestCase):
         self.notes = self.manifest.parent
         environment = dict(os.environ)
         environment["PYTHONPATH"] = os.pathsep.join(
-            p for p in [str(ROOT / "src"), environment.get("PYTHONPATH", "")] if p)
+            p for p in [str(ROOT), environment.get("PYTHONPATH", "")] if p)
         environment["PYTHONDONTWRITEBYTECODE"] = "1"
         self.parameters = StdioServerParameters(command=sys.executable,
             args=["-m", "nanolize.mcp_server"], env=environment, cwd=self.root)

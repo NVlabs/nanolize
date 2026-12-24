@@ -7,7 +7,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const {layoutTree} = require("../src/nanolize/assets/tree-layout.js");
+const {layoutTree} = require("../nanolize/assets/tree-layout.js");
 
 const items = [
   {id: "$project", parent: null},
@@ -158,7 +158,7 @@ test("malformed graphs and invalid dimensions fail instead of hanging", () => {
 
 test("the same zero-dependency module can be loaded directly in a browser", () => {
   const context = vm.createContext({});
-  vm.runInContext(fs.readFileSync(require.resolve("../src/nanolize/assets/tree-layout.js"), "utf8"), context);
+  vm.runInContext(fs.readFileSync(require.resolve("../nanolize/assets/tree-layout.js"), "utf8"), context);
   const layout = context.NanolizeTreeLayout.layoutTree([{id: "$project"}]);
   assert.equal(layout.nodes[0].id, "$project");
   assert.equal(layout.width, 312);

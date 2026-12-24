@@ -1,7 +1,7 @@
 # Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Edit the prompt catalog (src/nanolize/prompts/prompts.json) without writing JSON strings by hand.
+"""Edit the prompt catalog (nanolize/prompts/prompts.json) without writing JSON strings by hand.
 
     python scripts/prompt_catalog.py export author.prompt > author.txt
     python scripts/prompt_catalog.py import author.prompt author.txt
@@ -24,8 +24,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-CATALOG = ROOT / "src/nanolize/prompts/prompts.json"
+sys.path.insert(0, str(ROOT))
+CATALOG = ROOT / "nanolize/prompts/prompts.json"
 _PAIRS = {"(": ")", "[": "]", "{": "}"}
 # A word before a full stop that does not end a sentence, or may not: an abbreviation, initials, one
 # letter, a number (the mark of a list item, or a version).

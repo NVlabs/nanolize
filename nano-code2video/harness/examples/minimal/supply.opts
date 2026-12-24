@@ -1,0 +1,1 @@
+--sess-kind gpu4L:1 --alt-kind gpu4i --max-sess 1 --max-farm 0 --farm-gpus 0 --max-gpus 4 --no-cpu

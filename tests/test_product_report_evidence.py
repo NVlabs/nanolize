@@ -34,7 +34,7 @@ TEXT = ("index.html", "data.json", "evidence.json", "metrics.csv")  # the files 
 # The job's product block, as its manifest declares it.
 MANIFEST = {"kind": "video", "env": {"RENDER_TOKEN": "PRIVATE_ENV_VALUE"}, "commands": [
     {"id": "film", "tier": "full", "argv": ["./render.sh", "PRIVATE_ARGV"], "outputs": [OUTPUT]}]}
-REPORT_JS = Path(__file__).resolve().parents[1] / "src" / "nanolize" / "assets" / "report.js"
+REPORT_JS = Path(__file__).resolve().parents[1] / "nanolize" / "assets" / "report.js"
 # What the report's page makes of a report (the payload's ``report``, on its standard input), run by node with the
 # page's own script: the block of a product job, built with a factory of plain objects as the page's tests build it.
 PAGE = """

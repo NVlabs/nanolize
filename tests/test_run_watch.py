@@ -170,7 +170,7 @@ class RunWatchTests(unittest.TestCase):
         self.assertIn("05 Verify & repair ▶", self.watch())
 
     def test_cli_once_prints_a_snapshot_and_exits(self):
-        environment = {**os.environ, "PYTHONPATH": str(ROOT / "src")}
+        environment = {**os.environ, "PYTHONPATH": str(ROOT)}
         result = subprocess.run([sys.executable, "-m", "nanolize", "run-watch", "--state-root", str(self.state),
                                  "--run-id", RUN, "--once", "--no-color", "--codex-home", str(self.home)],
                                 capture_output=True, text=True, env=environment, timeout=60)

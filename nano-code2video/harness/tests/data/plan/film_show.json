@@ -1,0 +1,77 @@
+{
+"title": "协和逐日",
+"scenes": [
+{
+"file": "scene_1.md",
+"title": "Four windows in the roof",
+"seconds": 18.641,
+"kind": "set"
+},
+{
+"file": "scene_2.md",
+"title": "The trade wind",
+"seconds": 11.65,
+"kind": "set"
+},
+{
+"file": "scene_3.md",
+"title": "The last white cloud",
+"seconds": 16.311,
+"kind": "set"
+},
+{
+"file": "scene_4.md",
+"title": "Four seconds",
+"seconds": 9.32,
+"kind": "set"
+},
+{
+"file": "scene_5.md",
+"title": "Night comes up from behind",
+"seconds": 27.961,
+"kind": "set"
+},
+{
+"file": "scene_6.md",
+"title": "The length of a minute",
+"seconds": 30.292,
+"kind": "set"
+},
+{
+"file": "scene_7.md",
+"title": "The Sun stands still",
+"seconds": 25.631,
+"kind": "set"
+},
+{
+"file": "scene_8.md",
+"title": "One valley on the Moon",
+"seconds": 25.631,
+"kind": "set"
+},
+{
+"file": "scene_9.md",
+"title": "The weight comes back",
+"seconds": 11.65,
+"kind": "set"
+},
+{
+"file": "scene_10.md",
+"title": "The long shadow",
+"seconds": 9.321,
+"kind": "set"
+}
+],
+"runs": [
+"ccd_1",
+"ccd_2",
+"ccd_3",
+"ccd_4",
+"ccd_5",
+"ccd_6",
+"ccd_7",
+"ccd_8",
+"ccd_9",
+"ccd_10"
+]
+}

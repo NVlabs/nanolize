@@ -8,10 +8,10 @@
    timelines), which are what /api/run and /api/graph answered at each moment. */
 const assert = require("node:assert/strict"), {test} = require("node:test");
 const fs = require("node:fs"), path = require("node:path"), zlib = require("node:zlib");
-const P = require("../src/nanolize/assets/run-progress.js");
-const F = require("../src/nanolize/assets/run-flow.js");
-const G = require("../src/nanolize/assets/run-graph.js");
-const D = require("../src/nanolize/assets/run-dashboard.js");
+const P = require("../nanolize/assets/run-progress.js");
+const F = require("../nanolize/assets/run-flow.js");
+const G = require("../nanolize/assets/run-graph.js");
+const D = require("../nanolize/assets/run-dashboard.js");
 
 const STAGES = P.STAGE_IDS.map(id => ({id, title: id, role: "worker"}));
 const MILESTONES = ["mapped", "submitted", "sealed", "candidate", "accepted", "delivered"];

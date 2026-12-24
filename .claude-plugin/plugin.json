@@ -6,7 +6,7 @@
     "name": "nanolize contributors"
   },
   "repository": "https://github.com/NVlabs/nanolize",
-  "skills": "./src/skills",
+  "skills": "./nanolize/skills",
   "mcpServers": {
     "nanolize": {
       "command": "python3",

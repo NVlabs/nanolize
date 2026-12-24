@@ -1,0 +1,6 @@
+{"type": "object", "additionalProperties": false,
+ "required": ["better_film", "clearer", "holds_together", "reason"],
+ "properties": {"better_film": {"type": "string", "enum": ["L", "R", "tie"]},
+                "clearer": {"type": "string", "enum": ["L", "R", "tie"]},
+                "holds_together": {"type": "string", "enum": ["L", "R", "tie"]},
+                "reason": {"type": "string"}}}

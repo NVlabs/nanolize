@@ -62,7 +62,7 @@ class KnowledgeFixture:
 
     def cli(self, *args):
         environment = dict(os.environ)
-        environment["PYTHONPATH"] = str(ROOT / "src")
+        environment["PYTHONPATH"] = str(ROOT)
         process = subprocess.run([sys.executable, "-m", "nanolize", *map(str, args), "--json"],
                                  env=environment, capture_output=True, text=True, timeout=60)
         self.assertTrue(process.stdout, process.stderr)
@@ -189,7 +189,7 @@ class KnowledgeInterfaceTests(KnowledgeFixture, unittest.TestCase):
 class KnowledgeMcpTests(KnowledgeFixture, unittest.IsolatedAsyncioTestCase):
     async def test_real_protocol_shares_build_export_query_and_effect_annotations(self):
         environment = dict(os.environ)
-        environment["PYTHONPATH"] = str(ROOT / "src")
+        environment["PYTHONPATH"] = str(ROOT)
         environment["PYTHONDONTWRITEBYTECODE"] = "1"
         parameters = StdioServerParameters(command=sys.executable,
             args=["-m", "nanolize.mcp_server"], env=environment, cwd=self.workspace)

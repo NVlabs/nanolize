@@ -4,8 +4,8 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
-const graph = require("../src/nanolize/assets/understanding-graph.js");
-const planner = require("../src/nanolize/assets/planner.js");
+const graph = require("../nanolize/assets/understanding-graph.js");
+const planner = require("../nanolize/assets/planner.js");
 
 function fixture() {
   return {capabilities: [
@@ -158,7 +158,7 @@ test("the relationship view is on for a plan with a block, and never by the prov
   assert.equal(graph.blockState({schema_version: 1, earlier_version: true}), "earlier");
   assert.equal(graph.blockState({provider: "graphify", relations: []}), "earlier", "the earlier tool's block, whatever its version says");
   assert.equal(graph.blockState({schema_version: 2, provider: "graphify"}), "earlier");
-  const viewer = require("node:fs").readFileSync(require("node:path").join(__dirname, "../src/nanolize/assets/viewer.js"), "utf8");
+  const viewer = require("node:fs").readFileSync(require("node:path").join(__dirname, "../nanolize/assets/viewer.js"), "utf8");
   assert.match(viewer, /const hasUnderstanding = blockState === "current";/);
   assert.doesNotMatch(viewer, /provider\s*[!=]==/, "the page compares a provider's name again");
 });

@@ -1,0 +1,7 @@
+{"type": "object", "additionalProperties": false, "required": ["view", "basis", "issues"],
+ "properties": {
+   "view": {"type": "string", "enum": ["seen", "unseen"]},
+   "basis": {"type": "string"},
+   "issues": {"type": "array", "items": {"type": "object", "additionalProperties": false,
+              "required": ["where", "evidence", "outcome"],
+              "properties": {"where": {"type": "string"}, "evidence": {"type": "string"}, "outcome": {"type": "string"}}}}}}

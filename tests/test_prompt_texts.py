@@ -136,7 +136,7 @@ class FindingTests(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertIn("A text of " + str(len(SENTENCE)) + " characters has no declared reader: design.py line 3 in "
                       "feedback under the key reason", found[0])
-        self.assertIn("Say in src/nanolize/prompt_text_readers.py who reads it", found[0])
+        self.assertIn("Say in nanolize/prompt_text_readers.py who reads it", found[0])
         declared = classified(source, {"design.py": {"feedback": "test_designer refusal"}})
         self.assertEqual(prompt_texts.problems(declared), [])
         self.assertEqual([(row["kind"], row["roles"], row["rule"]) for row in declared[0]],
@@ -181,14 +181,14 @@ class FindingTests(unittest.TestCase):
         for declaration in ("owner note", "author", "author advice", "author,owner note"):
             found = prompt_texts.problems(classified(source, {"gate.py": {"reasons": declaration}}))
             self.assertEqual(len(found), 1, declaration)
-            self.assertIn("The declaration of gate.py reasons in src/nanolize/prompt_text_readers.py names no kind or "
+            self.assertIn("The declaration of gate.py reasons in nanolize/prompt_text_readers.py names no kind or "
                           "no role of the list (gate.py line 3)", found[0])
         found = prompt_texts.problems(classified(source, {"gate.py": {"reasons": "status", "gone": "status"},
                                                           "gone.py": {"*": "people"}}))
         self.assertEqual(found, [
-            "The declaration of gate.py gone in src/nanolize/prompt_text_readers.py (status) matches no text any more: "
+            "The declaration of gate.py gone in nanolize/prompt_text_readers.py (status) matches no text any more: "
             "drop this row",
-            "The declaration of gone.py * in src/nanolize/prompt_text_readers.py (people) matches no text any more: "
+            "The declaration of gone.py * in nanolize/prompt_text_readers.py (people) matches no text any more: "
             "drop this row"])
 
     def test_a_row_that_listed_a_text_is_not_told_to_be_dropped_when_the_text_is_reworded(self):
@@ -213,7 +213,7 @@ class FindingTests(unittest.TestCase):
         said = prompt_texts.problems((found, unused))
         self.assertEqual(len(said), 1)
         self.assertTrue(said[0].startswith(
-            "The declaration of controller.py parse|arguments_json must encode in src/nanolize/prompt_text_readers.py "
+            "The declaration of controller.py parse|arguments_json must encode in nanolize/prompt_text_readers.py "
             "(controller refusal) matches no text any more. If its text still stands in the code, under other words, "
             "another key or another name, it is still handed to its reader: line 5 reads \"The field arguments_json "
             "has to encode one JSON object, and…\" and is taken for error; change the row so that it matches the text "
@@ -247,7 +247,7 @@ class FindingTests(unittest.TestCase):
         self.assertEqual(kinds(rekeyed, table), ["next step", "status", "status"])
         said = prompt_texts.problems(classified({"tool.py": rekeyed}, {"tool.py": table}))
         self.assertEqual(len(said), 1)
-        self.assertIn("tool.py answer:limitations in src/nanolize/prompt_text_readers.py (host note) matches no text any "
+        self.assertIn("tool.py answer:limitations in nanolize/prompt_text_readers.py (host note) matches no text any "
                       "more.", said[0])
         self.assertIn("line 6 under the key limits reads \"The index was built without the calls of a method on an "
                       "obj…\" and is taken for status; ", said[0])
@@ -411,7 +411,7 @@ class SampleListTests(unittest.TestCase):
         self.assertEqual(prompt_texts.texts("test_designer"), [])
         self.assertEqual(prompt_texts.texts("test_reviewer"), [])
         said = prompt_texts.problems()
-        self.assertEqual([item.partition(" in src/nanolize/prompt_text_readers.py ")[0] for item in said],
+        self.assertEqual([item.partition(" in nanolize/prompt_text_readers.py ")[0] for item in said],
                          ["The declaration of gate.py " + place for place in ("REASONS", "explain", "explain:next_step")])
         # A row that listed nothing for a reader is dropped; one that did says when it may be.
         self.assertTrue(said[1].endswith("(status) matches no text any more: drop this row"), said[1])
@@ -654,7 +654,7 @@ class InstalledTextsTests(unittest.TestCase):
         changed = [role for role in entries if entries[role] != pinned["entries"][role]]
         self.assertEqual(changed, [], "Entries of the catalog changed that these roles read (all: any entry, or the "
                          "order of two): " + ", ".join(changed) + ". Where the catalog's text changed, the difference "
-                         "of src/nanolize/prompts/prompts.json names the entries (a line written in another form shows "
+                         "of nanolize/prompts/prompts.json names the entries (a line written in another form shows "
                          "there too and changes no entry); where that difference shows no changed text, "
                          "tests/prompt_texts.json itself is stale, as after a merge that kept one side of it. " + HOW)
         self.assertEqual(_script().pins(), (ROOT / "tests/prompt_texts.json").read_text(encoding="utf-8"), HOW)
@@ -697,7 +697,7 @@ class InstalledTextsTests(unittest.TestCase):
                 "The summary of the job tool " + tool["name"] + " is not in the list of the texts in code. A summary is "
                 "found by its form where it is written out as the third argument of tool(...), with "
                 + str(prompt_texts.SHORT) + " characters or more; one that a constant holds or that code builds needs a "
-                "row in src/nanolize/prompt_text_readers.py that declares it as: host job-tool summary")
+                "row in nanolize/prompt_text_readers.py that declares it as: host job-tool summary")
         # And every MCP tool's description, under the tool's name, as the server gives it to a host.
         import inspect
         from nanolize.operations import operation_catalog
@@ -867,7 +867,7 @@ class InstalledTextsTests(unittest.TestCase):
             self.assertFalse(row["file"].startswith(("/", "..")), row["file"])
         code, out, _ = run_cli("prompts", "find", "--all", "the")
         self.assertEqual(code, 0)
-        if (ROOT / "src" / "skills").is_dir():
+        if (ROOT / "nanolize" / "skills").is_dir():
             self.assertIn("\nhost | skills/", out)
         code, shown, _ = run_cli("prompts", "show", "--all", "host")
         for place in places:

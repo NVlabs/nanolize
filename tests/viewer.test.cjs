@@ -4,7 +4,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
-const planner = require("../src/nanolize/assets/planner.js");
+const planner = require("../nanolize/assets/planner.js");
 
 function fixture() {
   const capabilities = [

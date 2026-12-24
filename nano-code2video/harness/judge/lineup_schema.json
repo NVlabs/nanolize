@@ -1,0 +1,4 @@
+{"type": "object", "additionalProperties": false, "required": ["pick", "sure", "seen"],
+ "properties": {"pick": {"type": "string", "enum": ["A", "B", "C", "D", "none"]},
+                "sure": {"type": "string", "enum": ["sure", "fairly", "guess"]},
+                "seen": {"type": "string"}}}

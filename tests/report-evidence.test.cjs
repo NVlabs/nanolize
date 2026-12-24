@@ -10,7 +10,7 @@
 // Everything is read from the block the page shows (productBlock), as a reader gets it.
 const assert=require("node:assert/strict");
 const {test}=require("node:test");
-const report=require("../src/nanolize/assets/report.js");
+const report=require("../nanolize/assets/report.js");
 
 const make=(tag,text,className)=>({tag,text:text??null,className:className??null,children:[],dataset:{},append(...nodes){this.children.push(...nodes);}});
 const cells=table=>table.children[1].children.map(row=>row.children.map(cell=>cell.text));

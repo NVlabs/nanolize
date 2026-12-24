@@ -10,7 +10,7 @@ import unittest
 from nanolize import operations
 
 ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = json.loads((ROOT / "src" / "nanolize" / "assets" / "workflow.json").read_text(encoding="utf-8"))
+WORKFLOW = json.loads((ROOT / "nanolize" / "assets" / "workflow.json").read_text(encoding="utf-8"))
 
 
 class WorkflowDefinitionTests(unittest.TestCase):

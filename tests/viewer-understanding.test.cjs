@@ -8,8 +8,8 @@ const assert = require("node:assert/strict");
 const {test} = require("node:test");
 const fs = require("node:fs"), path = require("node:path");
 const {openPage, SCRIPTS} = require("./viewer_page_harness.cjs");
-const planner = require("../src/nanolize/assets/planner.js");
-const ASSETS = path.join(__dirname, "..", "src", "nanolize", "assets");
+const planner = require("../nanolize/assets/planner.js");
+const ASSETS = path.join(__dirname, "..", "nanolize", "assets");
 
 // The block as the public projection writes it for schema_version 2 (public_view._public_understanding).
 function block() {

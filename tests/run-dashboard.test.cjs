@@ -3,7 +3,7 @@
 
 "use strict";
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
 
 /* A /api/run view with the stage model the server computes for it (run_dashboard.stage_model, whose
    states are tested in test_run_dashboard.py). `model` overrides the model's defaults; `states`
@@ -685,7 +685,7 @@ test("the tab's words and its icon are functions the overview page shares", () =
     assert.match(decodeURIComponent(icon), new RegExp('<circle cx="17.6" cy="17.6" r="5" fill="' + color + '"'), String(kind));
   }
   // The page's masthead has the way back to the overview, in both languages.
-  const html = fs.readFileSync(path.join(__dirname, "..", "src", "nanolize", "assets", "run-dashboard.html"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "nanolize", "assets", "run-dashboard.html"), "utf8");
   assert.match(html, /<a class="button masthead-back" href="\/" title="Back to the overview of this run" data-i18n-attr="title" data-i18n>Overview<\/a>/);
   for (const text of ["Overview", "Back to the overview of this run"]) assert.ok(dashboard.PAGE_TEXT.includes(text) && Object.hasOwn(dashboard.ZH, text), text);
 });
@@ -693,7 +693,7 @@ test("the tab's words and its icon are functions the overview page shares", () =
 test("the way back to the overview is a button of the make of the overview's way here, in the same place", () => {
   /* The overview led to this page by a button at the far end of its top bar; this page led back by a small
      underlined word at the end of a row of another height, in the page's column. The two rows are now alike. */
-  const asset = name => fs.readFileSync(path.join(__dirname, "..", "src", "nanolize", "assets", name), "utf8");
+  const asset = name => fs.readFileSync(path.join(__dirname, "..", "nanolize", "assets", name), "utf8");
   const rule = (sheet, selector) => {
     const found = new RegExp("(?:^|\\n)" + selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + " \\{([^}]*)\\}").exec(sheet);
     assert.ok(found, selector);
@@ -996,7 +996,7 @@ test("the end note of a delivery with gaps reads the gaps the delivery recorded,
     stages: [], lanes: [], steps: []};
   const all = node => [node, ...(node.children || []).flatMap(all)];
   const page = fakePage({...unprepared, flow: ended});
-  page.win.NanolizeRunFlow = require("../src/nanolize/assets/run-flow.js");
+  page.win.NanolizeRunFlow = require("../nanolize/assets/run-flow.js");
   page.win.document.getElementById("flow").style.setProperty = () => {};
   const noted = () => all(page.elements.now).filter(node => /\bnow-note\b/.test(node.className || "")).map(node => [node.className, page.text(node)]);
   dashboard.start(page.win);
@@ -1271,7 +1271,7 @@ test("the detail calls a tool what the catalog calls it, and by its id while no 
 
 /* ------------------------------ Chinese page ------------------------------ */
 const fs = require("node:fs"), path = require("node:path");
-const source = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/run-dashboard.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../nanolize/assets/run-dashboard.js"), "utf8");
 function inChinese(run) {
   assert.equal(dashboard.setLocale("zh-CN"), "zh-CN");
   try { return run(); } finally { dashboard.setLocale("en"); }

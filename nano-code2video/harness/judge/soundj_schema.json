@@ -1,0 +1,12 @@
+{"type": "object", "additionalProperties": false,
+ "required": ["pick", "events", "follows", "repeats", "hits", "depth", "balance", "clips", "repair", "reason"],
+ "properties": {"pick": {"type": "integer", "enum": [1, 2, 3]},
+                "events": {"type": "string", "enum": ["all", "most", "few", "cannot tell"]},
+                "follows": {"type": "string", "enum": ["yes", "partly", "no", "nothing to follow"]},
+                "repeats": {"type": "string", "enum": ["no", "a bed that never changes", "a pattern that repeats", "both"]},
+                "hits": {"type": "string", "enum": ["body and tail", "clicks", "mixed", "no hits"]},
+                "depth": {"type": "string", "enum": ["yes", "some", "no"]},
+                "balance": {"type": "string", "enum": ["as a camera there would hear it", "off", "cannot tell"]},
+                "clips": {"type": "string", "enum": ["no", "clips", "pumps", "both"]},
+                "repair": {"type": "array", "items": {"type": "string"}},
+                "reason": {"type": "string"}}}

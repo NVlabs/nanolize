@@ -551,12 +551,12 @@ the ZIP contains plugin manifests, skills, their launcher and referenced public
 documentation and examples.
 
 Workflow tables in the English README, Chinese README and skill are generated
-from `src/nanolize/assets/workflow.json`. Run `scripts/sync_workflow_docs.py` after editing
+from `nanolize/assets/workflow.json`. Run `scripts/sync_workflow_docs.py` after editing
 that definition, and use `--check` to detect stale copies.
 
 [`docs/prompts.md`](prompts.md) shows what each agent reads, made by the code that makes it for
 a job. Run `scripts/prompt_catalog.py format` and `scripts/sync_prompt_docs.py` after editing the
-prompt catalog (`src/nanolize/prompts/prompts.json`), and the second also after changing a tool
+prompt catalog (`nanolize/prompts/prompts.json`), and the second also after changing a tool
 description, a text in the code that an agent is given or the code that builds a prompt;
 `--check` fails when a text an agent reads changed and the page was not written again.
 

@@ -10,7 +10,7 @@
   ],
   "pi": {
     "skills": [
-      "./src/skills"
+      "./nanolize/skills"
     ],
     "extensions": [
       "./.pi/extensions/nanolize.ts"

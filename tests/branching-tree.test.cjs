@@ -4,8 +4,8 @@
 "use strict";
 const {test} = require('node:test');
 const assert = require('node:assert/strict');
-const {layoutBranchingTree} = require('../src/nanolize/assets/tree-layout.js');
-const {createIndex, expandedFrame} = require('../src/nanolize/assets/progressive-graph.js');
+const {layoutBranchingTree} = require('../nanolize/assets/tree-layout.js');
+const {createIndex, expandedFrame} = require('../nanolize/assets/progressive-graph.js');
 const nodes = [
   {id:'project',parent:null}, {id:'a',parent:'project'}, {id:'b',parent:'project'},
   {id:'a1',parent:'a'}, {id:'a2',parent:'a'}, {id:'b1',parent:'b'},

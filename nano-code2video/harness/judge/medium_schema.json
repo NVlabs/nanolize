@@ -1,0 +1,2 @@
+{"type":"object","additionalProperties":false,"required":["bake","reason"],
+ "properties":{"bake":{"type":"string","enum":["accept","change","cannot tell"]},"reason":{"type":"string"}}}

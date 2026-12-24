@@ -30,7 +30,7 @@ from nanolize.job_tools import JOURNAL, ledger
 from test_run_flow import CONTROLLER, FIXED, job, op, session, start, view as flow_view
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "src" / "nanolize" / "assets"
+ASSETS = ROOT / "nanolize" / "assets"
 # What no page may show: a reference's digest, a command's arguments, an environment value, a path outside the tree.
 DIGEST = "d1c0ffee" * 8
 SECRET_ARG, SECRET_ENV, OUTSIDE = "--secret-render-flag", "s3cr3t-env-value", "/private/home/owner/out/film.mp4"
@@ -234,7 +234,7 @@ class TableTests(unittest.TestCase):
         self.assertFalse({phase for phase in run_flow.PHASE_TOOLS if phase.startswith("product_")})
         # Once the modules that register its tools are part of the package, every phase they announce is known.
         for module in sorted(set(run_flow.PRODUCT_TOOLS.values())):
-            path = ROOT / "src" / "nanolize" / "job_tools" / (module + ".py")
+            path = ROOT / "nanolize" / "job_tools" / (module + ".py")
             for phase in set(re.findall(r'_event\([^,]+, "([a-z_]+)"', path.read_text())) if path.is_file() else ():
                 self.assertIn(phase, rd.PHASE_STAGE, module)
 

@@ -1,0 +1,36 @@
+{
+ "scene": "@INSTALL@/trials/scenes/tidepool.md",
+ "free_shots": true,
+ "max_shots": 3,
+ "min_shots": 3,
+ "max_packages": 8,
+ "frames_min": 32,
+ "frames_max": 56,
+ "frames_total": 120,
+ "dp": 3,
+ "shot_cands": 3,
+ "surface": 2,
+ "motion": 2,
+ "look_pass": true,
+ "frame_first": true,
+ "assets": true,
+ "selfcheck": true,
+ "topup": 1,
+ "r2_min": 18,
+ "shot_min": 24,
+ "budget": {
+  "wide": 80,
+  "medium": 90,
+  "close": 150
+ },
+ "hero_second": "claude",
+ "research": true,
+ "ref_min": 12,
+ "must_cards": [
+  "frame.md",
+  "sim.md"
+ ],
+ "plan_review": "report",
+ "pilots": "report",
+ "qc": true
+}

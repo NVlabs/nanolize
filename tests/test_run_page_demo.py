@@ -41,7 +41,7 @@ import trajectory_markdown  # noqa: E402
 
 from nanolize import run_dashboard, run_flow, trajectory, trajectory_site  # noqa: E402
 
-ASSETS = ROOT / "src" / "nanolize" / "assets"
+ASSETS = ROOT / "nanolize" / "assets"
 MAIN, DRAFT = "aaaaaaaa" + "1" * 24, "bbbbbbbb" + "2" * 24
 TRAJECTORY = """# confkit 压缩实验的轨迹：示例
 

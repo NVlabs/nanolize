@@ -35,7 +35,7 @@ MEASUREMENT = ("examiner.", "solver.", "judge.", "shared.")
 
 
 def texts():
-    skills = sorted(path for path in (ROOT / "src" / "skills").rglob("*") if path.suffix in {".md", ".yaml"})
+    skills = sorted(path for path in (ROOT / "nanolize" / "skills").rglob("*") if path.suffix in {".md", ".yaml"})
     return {str(path.relative_to(ROOT)): path.read_text(encoding="utf-8")
             for path in [*(ROOT / name for name in DOCUMENTS), *skills]}
 
@@ -81,9 +81,9 @@ class JobTextTests(unittest.TestCase):
         past = [(name, match.group(0)) for name, text in found.items() for match in numbered.finditer(text)
                 if max(int(number) for number in match.groups() if number) > len(titles)]
         self.assertEqual(past, [])
-        for name in ("src/skills/nanolize/SKILL.md", "src/skills/nanolize-run/SKILL.md"):
+        for name in ("nanolize/skills/nanolize/SKILL.md", "nanolize/skills/nanolize-run/SKILL.md"):
             self.assertIn("stages 03–06", found[name])
-        self.assertIn("## Stages 03–06 — observe", found["src/skills/nanolize-run/SKILL.md"])
+        self.assertIn("## Stages 03–06 — observe", found["nanolize/skills/nanolize-run/SKILL.md"])
 
     def test_the_introduction_links_to_the_section_on_the_tool_that_measures(self):
         # A job measures no task cost; the first paragraph of each README says which tool does, by a link to that
@@ -107,7 +107,7 @@ class JobTextTests(unittest.TestCase):
                 if word in text]
         self.assertEqual(said, [])
         self.assertIn("the job checks more of its knockouts and runs more of its checks at a time. A test design runs "
-                      "one session for each of its leaves with the mode or without.", found["src/skills/nanolize/SKILL.md"])
+                      "one session for each of its leaves with the mode or without.", found["nanolize/skills/nanolize/SKILL.md"])
         self.assertIn("configured wider: the knockouts checked at once and the checks run at once (a test design runs "
                       "one session for each of its targets with the mode or without).", found["docs/manual.md"])
         self.assertIn("同时检查的敲除数和同时运行的检查数（测试设计的会话数不受影响，开不开并行模式都是每个目标一个会话）",

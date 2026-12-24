@@ -49,7 +49,7 @@ def main() -> int:
         return 1
     os.execv(
         sys.executable,
-        [sys.executable, "-m", "nanolize", "plugin-serve", "--expected-version", EXPECTED_VERSION],
+        [sys.executable, "-P", "-m", "nanolize", "plugin-serve", "--expected-version", EXPECTED_VERSION],
     )
     return 0
 

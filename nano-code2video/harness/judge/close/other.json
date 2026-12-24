@@ -1,0 +1,30 @@
+{
+ "kind": "other",
+ "words": [],
+ "items": [
+  {
+   "id": "reads_as",
+   "text": "a viewer can tell at once what it is."
+  },
+  {
+   "id": "whole",
+   "text": "no part of it is missing, doubled or fused with another."
+  },
+  {
+   "id": "proportions",
+   "text": "its parts have believable sizes relative to one another."
+  },
+  {
+   "id": "joins",
+   "text": "parts that belong together join without a gap and without passing through each other."
+  },
+  {
+   "id": "placement",
+   "text": "a viewer can tell where it is in the space, and its size fits the things around it."
+  },
+  {
+   "id": "stable",
+   "text": "through the frames of the shot it keeps its shape; nothing in it jumps or flickers."
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{"type":"object","additionalProperties":false,"required":["ranking","decision","reason"],
+ "properties":{
+  "ranking":{"type":"array","items":{"type":"object","additionalProperties":false,
+    "required":["candidate","shot","frame","observation"],"properties":{
+      "candidate":{"type":"string","enum":["A","B"]},"shot":{"type":"string"},
+      "frame":{"type":"integer"},"observation":{"type":"string"}}}},
+  "decision":{"type":"string","enum":["choose","none","not observed"]},"reason":{"type":"string"}}}

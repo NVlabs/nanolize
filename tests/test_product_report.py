@@ -21,7 +21,7 @@ from nanolize.report_site import (MAX_DIFFERENCE_NUMBERS, MAX_NOT_HELD_SENTENCE,
                                   PRODUCT_STATUSES, PRODUCT_TIERS, PRODUCT_VISUAL_NUMBERS, build_report_data, write_report_site)
 from test_public_view import embedded_payload
 
-ASSETS = Path(__file__).resolve().parents[1] / "src" / "nanolize" / "assets"
+ASSETS = Path(__file__).resolve().parents[1] / "nanolize" / "assets"
 DIGEST = "ab" * 32  # what a reference's digest or a fingerprint looks like
 PRIVATE = ("PRIVATE_ARGV", "PRIVATE_ENV_VALUE", "/srv/private", DIGEST)
 # What a film is held to, as a delivery writes it of its sealed contract (product_contract.seal_acceptance): exact

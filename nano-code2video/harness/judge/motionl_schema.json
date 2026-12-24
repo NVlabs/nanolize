@@ -1,0 +1,4 @@
+{"type": "object", "additionalProperties": false, "required": ["better", "more_alive", "reason"],
+ "properties": {"better": {"type": "string", "enum": ["L", "R", "tie"]},
+                "more_alive": {"type": "string", "enum": ["L", "R", "tie"]},
+                "reason": {"type": "string"}}}

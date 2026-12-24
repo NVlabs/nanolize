@@ -1,0 +1,1 @@
+--sess-kind gpu8i:1,gpu8L:1 --max-sess 2 --farm-gpus 24 --max-farm 6 --max-gpus 40

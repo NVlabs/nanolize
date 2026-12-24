@@ -1,0 +1,35 @@
+# Findings of scan.py that are right to keep in a release. One entry per line:
+#
+#     RULE  PATH-PATTERN  [match=REGEX]  [max=BYTES]  [sha256=HEX]  # why
+#
+# RULE is a rule name of scan.py and PATH-PATTERN a pattern as pathlist.py describes them. match= limits an entry
+# to findings whose matched text the expression is found in; sha256= to one content of the file; max= is the size
+# limit of a binary-file entry. The reason after "#" is required and is printed in every report.
+#
+# Every file that is not text needs an entry here before a snapshot passes: a binary file is let through because
+# somebody looked at it and at its licence, not because of its extension. Keep an entry as narrow as it can be.
+# This list is in the tree and is published with it: no private name belongs in it.
+
+# --- text of the tree itself
+file-type   kit/timeleft   # a shell script that sessions call by this name; it has no extension
+home-path   tests/more/deliver_tasks.py   match=^/home/[x]$   # a stand-in path in the sample output of a test
+cluster-path docs/SITE.md   match=^/(?:shared|scratch)$   # example values in the guide to the site settings; no real cluster
+
+# --- files that are not text: what each is and where it comes from (THIRD_PARTY_LICENSES.md has the terms)
+binary-file kit/flora/thumbs/*.jpg max=400000   # pictures of the kit's own plants, rendered by the project
+binary-file kit/lensing_D.npy sha256=bd473eed8e693a8592847f9be901c7b37e849f84297367efe29b6e14c82d3d98   # a table of light paths that kit/lensing.py computes and can rebuild
+binary-file kit/lensing_G.npy sha256=a299f456e509841940db59ac7ba276f398d127498e6469f16c1f9f8055246a42   # a table of light paths that kit/lensing.py computes and can rebuild
+binary-file kit/lensing_U.npy max=6291584 sha256=6ed460ea7f45136a8367133a24aee47b32447a9493d3dc58ed67c86d76b6d508   # a table of light paths that kit/lensing.py computes and can rebuild
+binary-file kit/people/hm08/body.npz max=1700000 sha256=1532b7045fb2e4cf24e48248ee395f487d245a7658bdfe56d7838dfd72851b5d   # the body of the background figure, made from the MakeHuman base mesh (CC0); see kit/people/hm08/SOURCE.md
+binary-file kit/people/hm08/*.png   # textures of the same figure (CC0); see kit/people/hm08/SOURCE.md
+binary-file kit/people/hm08/*.jpg   # textures of the same figure (CC0); see kit/people/hm08/SOURCE.md
+binary-file tests/data/closeup/hand_hm08_L.npz sha256=3ad93b97351fd38caa2504b95ef9ade1e1565983d767a4dd9c51358805997bc0   # one hand of the MakeHuman base mesh with its rig (CC0), input of the close-up tests
+binary-file tests/data/gfx/fonts/BarlowSemiCondensed-Medium.ttf sha256=4998b693a190b76f2b11315844345a8546c1e2e6a320905507a9eed04edf8b48   # test font under the SIL Open Font License 1.1; its licence text is OFL.txt beside it
+binary-file tests/data/real/pack/img/*.jpg max=100000   # small views cut from CC0 panoramas, input of the real-check tests; see tests/data/real/README.md
+binary-file tests/data/real/pack/img/chart_room_plan.png sha256=4def2a300acea5a78b6c55783e2333fabddb2bfec1bd6eec002b3d8cda0955de   # a plan drawn by the project for the same tests
+binary-file tests/data/votes_ballots.json.gz sha256=696e063761fe957d2584a45622cb5d683596848339ea168ed287ec220738e1fa   # ballots of the project's own finished scenes, input of the vote tests
+
+# --- the motion capture clips and the readme that ships with them as their licence record.
+# Open point of the owner (C3): the terms were read in archive copies; his own reading of the database's site is still open.
+file-type   tests/data/gfx/mocap/bvh/*.bvh   # three motion capture clips of the CMU Graphics Lab database, as text; their terms are in READMEFIRST.txt beside them; owner's point C3 (his own reading of the site) is still open
+email       tests/data/gfx/mocap/bvh/READMEFIRST.txt   match=@(?:cs\.cmu\.edu|io\.com)$   # the readme of the motion capture conversion, kept as its authors wrote it: it is the licence record of the clips; owner's point C3 is still open

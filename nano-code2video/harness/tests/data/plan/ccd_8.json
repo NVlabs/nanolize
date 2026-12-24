@@ -1,0 +1,511 @@
+{
+"source": "p3/ccd_8",
+"contract": {
+"title": "One valley on the Moon",
+"fps": 24,
+"resolution": [
+3840,
+2160
+],
+"hero": "VALLEY",
+"shots": [
+{
+"id": "S1",
+"title": "The other thread",
+"frames": 98,
+"intent": "Resume G on exactly the common 50 mm starboard mount. The white stitch across the lower dark is the eye line. Keep the first frame level and matched, then draw attention to a distant cloud catching light. Hold the gap between wing and copper horizon clear. H1–98.",
+"size": "medium",
+"moves": [
+"FOIL breaks the rising reflection over the curved edge",
+"RIM lifts the blue shoulder in the west",
+"SILK pulls high shredded sheets aft",
+"BANK slides behind the ice and warms along one lip",
+"DUST opens a thin gap under the cloud"
+],
+"must_see": [
+"FOIL",
+"RIM",
+"SILK",
+"BANK"
+],
+"subject": [
+-41.61339,
+1.70173,
+-1.83353
+],
+"camera_zone": [
+[
+-38.1,
+6.74,
+-1.59
+],
+[
+-36.1,
+8.73,
+0.41
+]
+],
+"lens_mm": 50.0,
+"camera_by": "c1"
+},
+{
+"id": "S2",
+"title": "Ahead is still night",
+"frames": 126,
+"intent": "H99–224. Reveal the whole 001 from port, nose left, between a lit bank behind and the brown-black country ahead. The gap opens while she holds straight. Find her before H169. Leave H169–224 (S2 f71–126) as a clean continuation for F’s clock replacement. No clock on set.",
+"size": "wide",
+"moves": [
+"DUNES carries low folds right under the aircraft",
+"DUST slides over the exposed flats",
+"SILK sweeps past the slower banks in loose tatters",
+"BANK catches pale light behind the tail",
+"RIM widens the blue in the aft sky",
+"HULL picks up a travelling horizon reflection"
+],
+"must_see": [
+"HULL",
+"RIM",
+"BANK",
+"SILK",
+"DUST",
+"DUNES"
+],
+"subject": [
+-29.10398,
+7.25643,
+-0.58538
+],
+"camera_zone": [
+[
+171.43,
+207.78,
+20.21
+],
+[
+206.52,
+287.86,
+27.21
+]
+],
+"lens_mm": 110.0,
+"camera_by": "c3"
+},
+{
+"id": "S3",
+"title": "One valley on the Moon",
+"frames": 196,
+"intent": "H225–420. Stay on the unbroken lower right limb through the entire return. A spare rose filament for one bar. The first valley goes white on S3 f57 exactly, film f3636. Let light spread sideways. Keep an expanse of black Moon and individual hairs visible. Zenith up, bead near 4:50. Leave the point near (0.437,0.624) for the cut. This is a virtual colour close view from above the third port. No aircraft in this lens.",
+"size": "close",
+"moves": [
+"VALLEY lets one white point through at f57",
+"VALLEY opens neighbouring points in sequence",
+"CORONA loses contrast in the hairs nearest the growing source",
+"LIFE eases one faint optical ghost off axis"
+],
+"must_see": [
+"VALLEY",
+"CORONA",
+"LIFE"
+],
+"subject": [
+-24795.99609,
+12919.78223,
+96018.27344
+],
+"camera_zone": [
+[
+-37.79619,
+7.99925,
+0.48377
+],
+[
+-35.99619,
+10.39925,
+2.73477
+]
+]
+},
+{
+"id": "S4",
+"title": "Outpaced",
+"frames": 112,
+"intent": "H421–532. Bring the bead across the cut near (0.437,0.624) to give it scale. Two dark shapes part in deep air. From 2.8 km below on the 830 mm, keep the entire ogive and the black Moon separate, with the span about one solar diameter. Retain the 4:50 white bite and black centre, zenith up. The airframe picks up an afterglint as the gap grows, still straight.",
+"size": "wide",
+"moves": [
+"VALLEY finishes opening the outer points",
+"HULL draws the catch forward from the short tail",
+"HULL brings the glint across from port to starboard",
+"LIFE draws a weak ghost away from centre",
+"RIM lifts the high blue behind the delta",
+"CORONA lets the faintest outer brushes subside"
+],
+"must_see": [
+"HULL",
+"VALLEY",
+"CORONA",
+"LIFE"
+],
+"subject": [
+-32.97875,
+8.22252,
+-0.89002
+],
+"camera_zone": [
+[
+637.26,
+-397.64,
+-2691.22
+],
+[
+650.01,
+-369.24,
+-2688.53
+]
+],
+"lens_mm": 830.0,
+"camera_by": "c3"
+},
+{
+"id": "S5",
+"title": "Carried on the sill",
+"frames": 83,
+"intent": "H533–615. Look aft from beside the raised shield. The diamond is now a running fleck on the lower port flight deck window rim. Let the stripe behind it lengthen and recover its red. Leave air for the hiss to build. End on the moving fleck at (0.42,0.56) from top left to meet the hanging strut of I. Keep the nose and visor locked up.",
+"size": "medium",
+"moves": [
+"GLASS slides a hot fleck on the alloy sill",
+"GLASS rolls a paler line over the glazing",
+"HULL recovers the red of the window stripe",
+"RIM lets cool daylight seep back",
+"SILK recedes under the port wing"
+],
+"must_see": [
+"GLASS",
+"HULL",
+"RIM"
+],
+"subject": [
+-6.34514,
+2.6907,
+0.01037
+],
+"camera_zone": [
+[
+-1.9,
+2.08,
+-0.82
+],
+[
+0.88,
+4.25,
+1.26
+]
+],
+"lens_mm": 65.0,
+"camera_by": "c1"
+}
+]
+},
+"regions": [
+{
+"id": "DUNES",
+"title": "The folds that come back",
+"box": [
+[
+-232000,
+-232000,
+-21700
+],
+[
+232000,
+232000,
+-16930
+]
+],
+"moving": [
+"carries low folds right under the aircraft"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no",
+"S5": "far"
+}
+},
+{
+"id": "DUST",
+"title": "Low suspended sand",
+"box": [
+[
+-188000,
+-188000,
+-16500
+],
+[
+188000,
+188000,
+-12400
+]
+],
+"moving": [
+"opens a thin gap under the cloud",
+"slides over the exposed flats"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no",
+"S5": "far"
+}
+},
+{
+"id": "SILK",
+"title": "Riven cirrostratus at 7.5 km",
+"box": [
+[
+-150000,
+-150000,
+-12050
+],
+[
+150000,
+150000,
+-9250
+]
+],
+"moving": [
+"pulls high shredded sheets aft",
+"sweeps past the slower banks in loose tatters",
+"recedes under the port wing"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no",
+"S5": "far"
+}
+},
+{
+"id": "BANK",
+"title": "The one bank behind",
+"box": [
+[
+-208000,
+-231000,
+-11500
+],
+[
+68000,
+-36000,
+-7000
+]
+],
+"moving": [
+"slides behind the ice and warms along one lip",
+"catches pale light behind the tail"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "no",
+"S4": "no",
+"S5": "no"
+}
+},
+{
+"id": "RIM",
+"title": "Blue beyond the footprint",
+"box": [
+[
+-550100,
+-550100,
+-550100
+],
+[
+550100,
+550100,
+550100
+]
+],
+"moving": [
+"lifts the blue shoulder in the west",
+"widens the blue in the aft sky",
+"lifts the high blue behind the delta",
+"lets cool daylight seep back"
+],
+"seen": {
+"S1": "far",
+"S2": "far",
+"S3": "far",
+"S4": "far",
+"S5": "far"
+}
+},
+{
+"id": "FOIL",
+"title": "Starboard reflected thread",
+"box": [
+[
+-48.846,
+-4.981,
+-2.794
+],
+[
+-30.38,
+9.997,
+-0.692
+]
+],
+"moving": [
+"breaks the rising reflection over the curved edge"
+],
+"seen": {
+"S1": "near",
+"S2": "no",
+"S3": "no",
+"S4": "no",
+"S5": "no"
+}
+},
+{
+"id": "HULL",
+"title": "Day returns to 001",
+"box": [
+[
+-57.966,
+-10.553,
+-4.125
+],
+[
+-4.574,
+26.146,
+6.888
+]
+],
+"moving": [
+"picks up a travelling horizon reflection",
+"draws the catch forward from the short tail",
+"brings the glint across from port to starboard",
+"recovers the red of the window stripe"
+],
+"seen": {
+"S1": "no",
+"S2": "far",
+"S3": "no",
+"S4": "far",
+"S5": "mid"
+}
+},
+{
+"id": "GLASS",
+"title": "The moving fleck on the port sill",
+"box": [
+[
+-7.817,
+-0.019,
+-1.63
+],
+[
+0.423,
+3.501,
+1.2
+]
+],
+"moving": [
+"slides a hot fleck on the alloy sill",
+"rolls a paler line over the glazing"
+],
+"seen": {
+"S1": "no",
+"S2": "far",
+"S3": "no",
+"S4": "no",
+"S5": "mid"
+}
+},
+{
+"id": "CORONA",
+"title": "The white hairs and the rose",
+"box": [
+[
+-29390.867,
+7273.635,
+92425.406
+],
+[
+-19116.027,
+17379.086,
+97136.766
+]
+],
+"moving": [
+"loses contrast in the hairs nearest the growing source",
+"lets the faintest outer brushes subside"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "far",
+"S4": "far",
+"S5": "no"
+}
+},
+{
+"id": "VALLEY",
+"title": "A single pass in the lunar limb",
+"box": [
+[
+-24799.225,
+12917.575,
+96017.047
+],
+[
+-24793.443,
+12922.331,
+96022.141
+]
+],
+"moving": [
+"lets one white point through at f57",
+"opens neighbouring points in sequence",
+"finishes opening the outer points"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "far",
+"S4": "far",
+"S5": "no"
+}
+},
+{
+"id": "LIFE",
+"title": "One displaced reflection inside the lens",
+"box": [
+[
+-29387.609,
+7270.202,
+92399.031
+],
+[
+-19109.289,
+17377.428,
+97124.016
+]
+],
+"moving": [
+"eases one faint optical ghost off axis",
+"draws a weak ghost away from centre"
+],
+"seen": {
+"S1": "no",
+"S2": "no",
+"S3": "far",
+"S4": "far",
+"S5": "no"
+}
+}
+]
+}

@@ -936,7 +936,7 @@ class InstallTests(Case):
                 codegraph_tool._argv(bundle, word, copy)
             self.assertFalse(any(word in line for line in codegraph_tool.ARGV.values()), word)
         # No function that starts the tool takes words of its caller: the names are this module's own.
-        source = (ROOT / "src" / "nanolize" / "codegraph_tool.py").read_text(encoding="utf-8")
+        source = (ROOT / "nanolize" / "codegraph_tool.py").read_text(encoding="utf-8")
         self.assertEqual(re.findall(r"_argv\(([^)]*)\)", source), ["bundle, name, target", "bundle, name, target"])
         self.assertEqual(sorted(re.findall(r'_run\(bundle, "(\w+)"', source)), ["init", "status"])
         for word in NEVER:  # nor is one of them a word of the module at all, outside its prose
@@ -2251,7 +2251,7 @@ class DocumentTests(unittest.TestCase):
         for name, value in codegraph_tool.SWITCHES.items():
             self.assertTrue("`%s=%s`" % (name, value) in self.own, name)
         # Every reason the module can give is explained where an owner looks it up, and no other.
-        source = (ROOT / "src" / "nanolize" / "codegraph_tool.py").read_text(encoding="utf-8")
+        source = (ROOT / "nanolize" / "codegraph_tool.py").read_text(encoding="utf-8")
         given = set(re.findall(r'(?:_unavailable\(result, |_Refused\(|_Failed\(|return |else )"([a-z]+(?:_[a-z]+)+)"', source))
         self.assertEqual(given, set(codegraph_tool.REASONS))
         self.assertGreaterEqual(len(given), 21)

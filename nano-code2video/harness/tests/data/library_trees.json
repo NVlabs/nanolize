@@ -1,0 +1,1225 @@
+{
+ "lookups": {
+  "find": {
+   "hdri night street": [
+    "neuer_zollhof",
+    "shanghai_bund",
+    "satara_night_no_lamps",
+    "cobblestone_street_night",
+    "courtyard_night",
+    "street_lamp"
+   ],
+   "hdri overcast": [
+    "abandoned_slipway",
+    "fish_hoek_beach",
+    "kloofendal_misty_morning_puresky",
+    "kloofendal_overcast_puresky",
+    "overcast_soil_puresky",
+    "urban_street_01",
+    "snow_field_puresky",
+    "winter_evening"
+   ],
+   "pbr concrete": [
+    "wall_bricks_plaster",
+    "acg_concrete034",
+    "brushed_concrete",
+    "concrete_floor_damaged_01",
+    "concrete_floor_worn_001",
+    "concrete_moss",
+    "concrete_wall_008",
+    "cracked_concrete",
+    "dirty_concrete",
+    "garage_floor",
+    "painted_concrete",
+    "damaged_plaster",
+    "grey_plaster_02",
+    "red_plaster_weathered",
+    "worn_cracked_plaster",
+    "worn_mossy_plasterwall",
+    "checkered_pavement_tiles"
+   ],
+   "pbr rust": [
+    "painted_brick",
+    "hessian_230",
+    "acg_corrugatedsteel007a",
+    "acg_corrugatedsteel008c",
+    "acg_metal063",
+    "acg_metalwalkway014",
+    "acg_rust009",
+    "corrugated_iron",
+    "green_metal_rust",
+    "metal_grate_rusty",
+    "metal_plate",
+    "rust_coarse_01",
+    "rusty_corrugated_iron",
+    "rusty_metal_02",
+    "rusty_painted_metal",
+    "snow_field_aerial",
+    "wood_cabinet_worn_long",
+    "wood_floor_worn"
+   ],
+   "space moon": [
+    "moon_color_8k",
+    "moon_disp_4k"
+   ]
+  },
+  "info acg_fence007a": {
+   "desc": "Fence 007 A (Fence)",
+   "files": {
+    "color": "pbr/acg_fence007a/color.jpg",
+    "disp": "pbr/acg_fence007a/disp.jpg",
+    "metal": "pbr/acg_fence007a/metal.jpg",
+    "normal": "pbr/acg_fence007a/normal.jpg",
+    "opacity": "pbr/acg_fence007a/opacity.jpg",
+    "rough": "pbr/acg_fence007a/rough.jpg"
+   },
+   "group": "fence",
+   "id": "acg_fence007a",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 0.95,
+   "source": "ambientCG",
+   "tags": [
+    "fence",
+    "grate",
+    "metal"
+   ],
+   "url": "https://ambientcg.com/a/Fence007A"
+  },
+  "info acg_fingerprints009": {
+   "desc": "Fingerprints 009 (Fingerprints)",
+   "files": {
+    "color": "pbr/acg_fingerprints009/color.jpg",
+    "disp": "pbr/acg_fingerprints009/disp.jpg",
+    "normal": "pbr/acg_fingerprints009/normal.jpg",
+    "opacity": "pbr/acg_fingerprints009/opacity.jpg",
+    "rough": "pbr/acg_fingerprints009/rough.jpg"
+   },
+   "group": "imperfection",
+   "id": "acg_fingerprints009",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 0.15,
+   "source": "ambientCG",
+   "tags": [
+    "dirt",
+    "fingerprints",
+    "imperfection",
+    "smear"
+   ],
+   "url": "https://ambientcg.com/a/Fingerprints009"
+  },
+  "info acg_metal009": {
+   "desc": "Metal 009 (Metal)",
+   "files": {
+    "color": "pbr/acg_metal009/color.jpg",
+    "disp": "pbr/acg_metal009/disp.jpg",
+    "metal": "pbr/acg_metal009/metal.jpg",
+    "normal": "pbr/acg_metal009/normal.jpg",
+    "rough": "pbr/acg_metal009/rough.jpg"
+   },
+   "group": "metal",
+   "id": "acg_metal009",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": null,
+   "source": "ambientCG",
+   "tags": [
+    "brushed",
+    "bumpy",
+    "metal",
+    "scratches",
+    "silver",
+    "steel"
+   ],
+   "url": "https://ambientcg.com/a/Metal009"
+  },
+  "info acg_moss002": {
+   "desc": "Moss 002 (Moss)",
+   "files": {
+    "ao": "pbr/acg_moss002/ao.jpg",
+    "color": "pbr/acg_moss002/color.jpg",
+    "disp": "pbr/acg_moss002/disp.jpg",
+    "normal": "pbr/acg_moss002/normal.jpg",
+    "rough": "pbr/acg_moss002/rough.jpg"
+   },
+   "group": "ground",
+   "id": "acg_moss002",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": null,
+   "source": "ambientCG",
+   "tags": [
+    "green",
+    "ground",
+    "moss",
+    "mossy"
+   ],
+   "url": "https://ambientcg.com/a/Moss002"
+  },
+  "info acg_solarpanel003": {
+   "desc": "Solar Panel 003 (Solar Panel)",
+   "files": {
+    "color": "pbr/acg_solarpanel003/color.jpg",
+    "disp": "pbr/acg_solarpanel003/disp.jpg",
+    "metal": "pbr/acg_solarpanel003/metal.jpg",
+    "normal": "pbr/acg_solarpanel003/normal.jpg",
+    "rough": "pbr/acg_solarpanel003/rough.jpg"
+   },
+   "group": "space craft",
+   "id": "acg_solarpanel003",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 1.3,
+   "source": "ambientCG",
+   "tags": [
+    "cell",
+    "craft",
+    "panel",
+    "solar",
+    "space",
+    "sun"
+   ],
+   "url": "https://ambientcg.com/a/SolarPanel003"
+  },
+  "info cobblestone_street_night": {
+   "desc": "24K unclipped HDRI of a narrow German cobblestone street at night - warm lamp-lit, high-contrast pools of light, deep shadows, clear sky and car reflections.",
+   "evs": 18,
+   "files": {
+    "hdri": "hdri/cobblestone_street_night.exr"
+   },
+   "group": "night street lamps",
+   "id": "cobblestone_street_night",
+   "kind": "hdri",
+   "licence": "CC0 1.0",
+   "mb": 98.0,
+   "resolution": [
+    4096,
+    2048
+   ],
+   "source": "Poly Haven",
+   "tags": [
+    "alley",
+    "artificial light",
+    "car",
+    "city",
+    "clear",
+    "cobblestone",
+    "dark",
+    "europe",
+    "germany",
+    "high contrast",
+    "lamp",
+    "lamps",
+    "narrow",
+    "night",
+    "outdoor",
+    "pavement",
+    "road",
+    "street",
+    "urban"
+   ],
+   "url": "https://polyhaven.com/a/cobblestone_street_night",
+   "whitebalance": 2200
+  },
+  "info denim_fabric": {
+   "desc": "8K denim fabric texture with mid-blue indigo, worn fades, pronounced creases, visible stitching and a coarse woven surface with realistic thread detail.",
+   "files": {
+    "ao": "pbr/denim_fabric/ao.jpg",
+    "color": "pbr/denim_fabric/color.jpg",
+    "disp": "pbr/denim_fabric/disp.png",
+    "normal": "pbr/denim_fabric/normal.jpg",
+    "rough": "pbr/denim_fabric/rough.jpg"
+   },
+   "group": "fabric",
+   "id": "denim_fabric",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 0.1,
+   "source": "Poly Haven",
+   "tags": [
+    "cloth",
+    "clothing",
+    "creased",
+    "denim",
+    "fabric",
+    "fashion",
+    "folds",
+    "jeans",
+    "pants",
+    "stitching",
+    "textile"
+   ],
+   "url": "https://polyhaven.com/a/denim_fabric"
+  },
+  "info dirty_concrete": {
+   "desc": "8K texture of dirty concrete: rough, sandy surface with mud stains, embedded twigs and grit, and worn, gritty outdoor floor detail.",
+   "files": {
+    "ao": "pbr/dirty_concrete/ao.jpg",
+    "color": "pbr/dirty_concrete/color.jpg",
+    "disp": "pbr/dirty_concrete/disp.png",
+    "normal": "pbr/dirty_concrete/normal.jpg",
+    "rough": "pbr/dirty_concrete/rough.jpg"
+   },
+   "group": "concrete",
+   "id": "dirty_concrete",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 3.0,
+   "source": "Poly Haven",
+   "tags": [
+    "concrete",
+    "dirty",
+    "floor",
+    "man made",
+    "mud",
+    "outdoor",
+    "plaster-concrete",
+    "rough",
+    "sand"
+   ],
+   "url": "https://polyhaven.com/a/dirty_concrete"
+  },
+  "info earth_day_8k": {
+   "desc": "Blue Marble Next Generation, July 2004, with topography and bathymetry shading, no clouds; equirectangular, reduced from 21600 x 10800.",
+   "files": {
+    "color": "space/earth_day_8k.jpg"
+   },
+   "group": "earth",
+   "id": "earth_day_8k",
+   "kind": "space",
+   "licence": "Public domain (NASA)",
+   "resolution": [
+    8192,
+    4096
+   ],
+   "source": "NASA Earth Observatory",
+   "tags": [
+    "earth",
+    "day",
+    "colour",
+    "land",
+    "ocean",
+    "blue marble"
+   ],
+   "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x10800.jpg"
+  },
+  "info forrest_ground_01": {
+   "desc": "8K texture of forest floor with dry grass, leaf litter, scattered twigs and mossy soil, detailed surface relief and natural earthy tones.",
+   "files": {
+    "ao": "pbr/forrest_ground_01/ao.jpg",
+    "color": "pbr/forrest_ground_01/color.jpg",
+    "disp": "pbr/forrest_ground_01/disp.png",
+    "normal": "pbr/forrest_ground_01/normal.jpg",
+    "rough": "pbr/forrest_ground_01/rough.jpg"
+   },
+   "group": "ground",
+   "id": "forrest_ground_01",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 2.0,
+   "source": "Poly Haven",
+   "tags": [
+    "dead grass",
+    "dry grass",
+    "dry leaves",
+    "foliage",
+    "forest",
+    "grass",
+    "ground",
+    "leaves",
+    "natural",
+    "organic",
+    "outdoor",
+    "plant litter",
+    "sticks",
+    "terrain",
+    "twigs",
+    "underbrush"
+   ],
+   "url": "https://polyhaven.com/a/forrest_ground_01"
+  },
+  "info kloofendal_48d_partly_cloudy_puresky": {
+   "desc": "16K unclipped HDRI - midday partly-cloudy pure sky with bright sun, high-contrast natural light and crisp clouds for realistic outdoor lighting.",
+   "evs": 21,
+   "files": {
+    "hdri": "hdri/kloofendal_48d_partly_cloudy_puresky.exr"
+   },
+   "group": "sky clear day",
+   "id": "kloofendal_48d_partly_cloudy_puresky",
+   "kind": "hdri",
+   "licence": "CC0 1.0",
+   "mb": 75.6,
+   "resolution": [
+    4096,
+    2048
+   ],
+   "source": "Poly Haven",
+   "tags": [
+    "clear",
+    "day",
+    "high contrast",
+    "midday",
+    "natural light",
+    "nature",
+    "outdoor",
+    "partly cloudy",
+    "pure skies",
+    "skies",
+    "sky"
+   ],
+   "url": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+   "whitebalance": 5400
+  },
+  "info mossy_rock": {
+   "desc": "8K texture of weathered, striated rock with uneven, cracked surfaces, mottled lichen and green moss patches, and detailed rough stone grain.",
+   "files": {
+    "ao": "pbr/mossy_rock/ao.jpg",
+    "color": "pbr/mossy_rock/color.jpg",
+    "disp": "pbr/mossy_rock/disp.png",
+    "normal": "pbr/mossy_rock/normal.jpg",
+    "rough": "pbr/mossy_rock/rough.jpg"
+   },
+   "group": "rock",
+   "id": "mossy_rock",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 3.0,
+   "source": "Poly Haven",
+   "tags": [
+    "cracked",
+    "lichen",
+    "moss",
+    "mosscovered",
+    "mossy",
+    "natural",
+    "outdoor",
+    "rock",
+    "rock face",
+    "rough",
+    "striated",
+    "striations",
+    "terrain",
+    "uneven"
+   ],
+   "url": "https://polyhaven.com/a/mossy_rock"
+  },
+  "info overcast_soil_puresky": {
+   "desc": "16K unclipped HDRI: soft, low-contrast overcast sky with diffused natural morning/afternoon light and a subtle warm horizon glow, calm moody lighting.",
+   "evs": 12,
+   "files": {
+    "hdri": "hdri/overcast_soil_puresky.exr"
+   },
+   "group": "sky overcast",
+   "id": "overcast_soil_puresky",
+   "kind": "hdri",
+   "licence": "CC0 1.0",
+   "mb": 69.1,
+   "resolution": [
+    4096,
+    2048
+   ],
+   "source": "Poly Haven",
+   "tags": [
+    "low contrast",
+    "morning-afternoon",
+    "natural light",
+    "nature",
+    "outdoor",
+    "overcast",
+    "pure skies",
+    "skies",
+    "sky"
+   ],
+   "url": "https://polyhaven.com/a/overcast_soil_puresky",
+   "whitebalance": 6900
+  },
+  "info pine_bark": {
+   "desc": "8K pine bark texture with rough, weathered, flaky reddish-brown plates and deep dark fissures, offering a coarse, organic, highly detailed surface.",
+   "files": {
+    "ao": "pbr/pine_bark/ao.jpg",
+    "color": "pbr/pine_bark/color.jpg",
+    "disp": "pbr/pine_bark/disp.png",
+    "normal": "pbr/pine_bark/normal.jpg",
+    "rough": "pbr/pine_bark/rough.jpg"
+   },
+   "group": "bark",
+   "id": "pine_bark",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 2.0,
+   "source": "Poly Haven",
+   "tags": [
+    "bark",
+    "collection: pine_forest",
+    "natural",
+    "organic",
+    "pine",
+    "rough",
+    "tree",
+    "tree bark",
+    "weathered",
+    "wood"
+   ],
+   "url": "https://polyhaven.com/a/pine_bark"
+  },
+  "info qwantani_dusk_2_puresky": {
+   "desc": "24K unclipped HDRI - soft, low-contrast dusk with pure sky and warm sunset glow, thin clouds and calm horizon reflection for gentle outdoor lighting.",
+   "evs": 12,
+   "files": {
+    "hdri": "hdri/qwantani_dusk_2_puresky.exr"
+   },
+   "group": "sky dusk dawn",
+   "id": "qwantani_dusk_2_puresky",
+   "kind": "hdri",
+   "licence": "CC0 1.0",
+   "mb": 70.7,
+   "resolution": [
+    4096,
+    2048
+   ],
+   "source": "Poly Haven",
+   "tags": [
+    "clear",
+    "dawn",
+    "dusk",
+    "low contrast",
+    "natural light",
+    "nature",
+    "outdoor",
+    "partly cloudy",
+    "pure skies",
+    "skies",
+    "sky",
+    "sunrise-sunset"
+   ],
+   "url": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+   "whitebalance": 5303
+  },
+  "info red_brick_03": {
+   "desc": "8K red brick texture with weathered industrial bricks, rough matte surface, defined mortar joints, slight soot and brownish color variation.",
+   "files": {
+    "ao": "pbr/red_brick_03/ao.jpg",
+    "color": "pbr/red_brick_03/color.jpg",
+    "disp": "pbr/red_brick_03/disp.png",
+    "normal": "pbr/red_brick_03/normal.jpg",
+    "rough": "pbr/red_brick_03/rough.jpg"
+   },
+   "group": "brick",
+   "id": "red_brick_03",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 1.0,
+   "source": "Poly Haven",
+   "tags": [
+    "brick",
+    "brown",
+    "clean",
+    "factory",
+    "industrial",
+    "man made",
+    "outdoor",
+    "red",
+    "wall"
+   ],
+   "url": "https://polyhaven.com/a/red_brick_03"
+  },
+  "info rusty_metal_02": {
+   "desc": "8K texture of weathered painted metal with orange-brown rust speckles, flaking paint, subtle pitting and a rough, slightly matte finish.",
+   "files": {
+    "ao": "pbr/rusty_metal_02/ao.jpg",
+    "color": "pbr/rusty_metal_02/color.jpg",
+    "disp": "pbr/rusty_metal_02/disp.png",
+    "normal": "pbr/rusty_metal_02/normal.jpg",
+    "rough": "pbr/rusty_metal_02/rough.jpg"
+   },
+   "group": "metal",
+   "id": "rusty_metal_02",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 1.0,
+   "source": "Poly Haven",
+   "tags": [
+    "dirty",
+    "indoor",
+    "man made",
+    "metal",
+    "old",
+    "outdoor",
+    "painted",
+    "rust",
+    "wall",
+    "weathered"
+   ],
+   "url": "https://polyhaven.com/a/rusty_metal_02"
+  },
+  "info stars_8k": {
+   "desc": "The whole sky, stars and Milky Way, in celestial coordinates (equirectangular, linear, very dark: multiply by a strength of 5 to 50).",
+   "files": {
+    "hdri": "space/stars_8k.exr"
+   },
+   "group": "sky",
+   "id": "stars_8k",
+   "kind": "space",
+   "licence": "Public domain (NASA/Goddard Space Flight Center Scientific Visualization Studio)",
+   "mb": 130.5,
+   "resolution": [
+    8192,
+    4096
+   ],
+   "source": "NASA SVS Deep Star Maps 2020",
+   "tags": [
+    "stars",
+    "milky way",
+    "night sky",
+    "celestial"
+   ],
+   "url": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/starmap_2020_8k.exr"
+  },
+  "info weathered_brown_planks": {
+   "desc": "16K material of weathered brown wooden planks with chipped aged finish, deep grain, dirt and stain marks, worn edges and discolored, aged surfaces.",
+   "files": {
+    "ao": "pbr/weathered_brown_planks/ao.jpg",
+    "color": "pbr/weathered_brown_planks/color.jpg",
+    "disp": "pbr/weathered_brown_planks/disp.png",
+    "normal": "pbr/weathered_brown_planks/normal.jpg",
+    "rough": "pbr/weathered_brown_planks/rough.jpg"
+   },
+   "group": "wood",
+   "id": "weathered_brown_planks",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 1.8,
+   "source": "Poly Haven",
+   "tags": [
+    "aged",
+    "brown",
+    "chipped",
+    "damaged",
+    "dirty",
+    "discolored",
+    "floor",
+    "man made",
+    "maroon",
+    "old",
+    "outdoor",
+    "painted",
+    "planks",
+    "stained",
+    "wall",
+    "wood",
+    "worn"
+   ],
+   "url": "https://polyhaven.com/a/weathered_brown_planks"
+  },
+  "info worn_asphalt": {
+   "desc": "16K worn asphalt texture: coarse, gritty, gravelly surface with cracks, leaf litter, twigs and petals - great for outdoor roads, driveways and ground props.",
+   "files": {
+    "ao": "pbr/worn_asphalt/ao.jpg",
+    "color": "pbr/worn_asphalt/color.jpg",
+    "disp": "pbr/worn_asphalt/disp.png",
+    "normal": "pbr/worn_asphalt/normal.jpg",
+    "rough": "pbr/worn_asphalt/rough.jpg"
+   },
+   "group": "asphalt",
+   "id": "worn_asphalt",
+   "kind": "pbr",
+   "licence": "CC0 1.0",
+   "resolution": [
+    2048,
+    2048
+   ],
+   "size_m": 2.0,
+   "source": "Poly Haven",
+   "tags": [
+    "asphalt",
+    "asphalt road",
+    "coarse",
+    "cracked",
+    "driveway",
+    "floor",
+    "gravelly",
+    "gritty",
+    "leaf litter",
+    "outdoor",
+    "petals",
+    "plant debris",
+    "sticks",
+    "twigs",
+    "worn"
+   ],
+   "url": "https://polyhaven.com/a/worn_asphalt"
+  },
+  "light cobblestone_street_night": {
+   "floor": 0.67638,
+   "max": 61405.38,
+   "mean": 0.78102,
+   "sun_azimuth_deg": 33.0,
+   "sun_elevation_deg": 16.2,
+   "sun_share": 0.912
+  },
+  "light kloofendal_48d_partly_cloudy_puresky": {
+   "floor": 1.52862,
+   "max": 74752.32,
+   "mean": 0.69391,
+   "sun_azimuth_deg": 325.5,
+   "sun_elevation_deg": 48.5,
+   "sun_share": 0.726
+  },
+  "light overcast_soil_puresky": {
+   "floor": 1.49063,
+   "max": 5.3,
+   "mean": 0.9089,
+   "sun_azimuth_deg": 12.0,
+   "sun_elevation_deg": 34.5,
+   "sun_share": 0.016
+  },
+  "light qwantani_dusk_2_puresky": {
+   "floor": 1.13319,
+   "max": 5.63,
+   "mean": 0.9442,
+   "sun_azimuth_deg": 322.7,
+   "sun_elevation_deg": 12.0,
+   "sun_share": 0.019
+  },
+  "names": {
+   "hdri": 57,
+   "pbr": 161,
+   "space": 9
+  },
+  "path acg_fence007a": "pbr/acg_fence007a/color.jpg",
+  "path acg_fingerprints009": "pbr/acg_fingerprints009/color.jpg",
+  "path acg_metal009": "pbr/acg_metal009/color.jpg",
+  "path acg_moss002": "pbr/acg_moss002/color.jpg",
+  "path acg_solarpanel003": "pbr/acg_solarpanel003/color.jpg",
+  "path cobblestone_street_night": "hdri/cobblestone_street_night.exr",
+  "path denim_fabric": "pbr/denim_fabric/color.jpg",
+  "path dirty_concrete": "pbr/dirty_concrete/color.jpg",
+  "path earth_day_8k": "space/earth_day_8k.jpg",
+  "path forrest_ground_01": "pbr/forrest_ground_01/color.jpg",
+  "path kloofendal_48d_partly_cloudy_puresky": "hdri/kloofendal_48d_partly_cloudy_puresky.exr",
+  "path mossy_rock": "pbr/mossy_rock/color.jpg",
+  "path overcast_soil_puresky": "hdri/overcast_soil_puresky.exr",
+  "path pine_bark": "pbr/pine_bark/color.jpg",
+  "path qwantani_dusk_2_puresky": "hdri/qwantani_dusk_2_puresky.exr",
+  "path red_brick_03": "pbr/red_brick_03/color.jpg",
+  "path rusty_metal_02": "pbr/rusty_metal_02/color.jpg",
+  "path stars_8k": "space/stars_8k.exr",
+  "path weathered_brown_planks": "pbr/weathered_brown_planks/color.jpg",
+  "path worn_asphalt": "pbr/worn_asphalt/color.jpg"
+ },
+ "old": {
+  "hdri": [
+   "dry_cracked_lake",
+   "goegap",
+   "pretville_cinema",
+   "warm_restaurant_night",
+   "aircraft_workshop_01",
+   "boiler_room",
+   "empty_warehouse_01",
+   "hangar_interior",
+   "peppermint_powerplant_2",
+   "abandoned_hall_01",
+   "kiara_interior",
+   "old_hall",
+   "old_room",
+   "cyclorama_hard_light",
+   "photo_studio_01",
+   "studio_small_08",
+   "carpentry_shop_02",
+   "industrial_workshop_foundry",
+   "machine_shop_02",
+   "vintage_measuring_lab",
+   "dresden_station_night",
+   "metro_noord",
+   "neuer_zollhof",
+   "rooftop_night",
+   "shanghai_bund",
+   "qwantani_moonrise_puresky",
+   "qwantani_night_puresky",
+   "rogland_clear_night",
+   "rogland_moonlit_night",
+   "satara_night_no_lamps",
+   "cobblestone_street_night",
+   "courtyard_night",
+   "street_lamp",
+   "abandoned_slipway",
+   "approaching_storm",
+   "fish_hoek_beach",
+   "simons_town_harbour",
+   "small_harbor_01",
+   "kloofendal_43d_clear_puresky",
+   "kloofendal_48d_partly_cloudy_puresky",
+   "qwantani_noon_puresky",
+   "table_mountain_1_puresky",
+   "wasteland_clouds_puresky",
+   "aarfontein_dawn",
+   "qwantani_dawn_puresky",
+   "qwantani_dusk_2_puresky",
+   "belfast_sunset_puresky",
+   "industrial_sunset_puresky",
+   "qwantani_sunset_puresky",
+   "the_sky_is_on_fire",
+   "venice_sunset",
+   "kloofendal_misty_morning_puresky",
+   "kloofendal_overcast_puresky",
+   "overcast_soil_puresky",
+   "urban_street_01",
+   "snow_field_puresky",
+   "winter_evening"
+  ],
+  "pbr": [
+   "acg_asphalt031",
+   "acg_road007",
+   "asphalt_01",
+   "asphalt_snow",
+   "cobblestone_embedded_asphalt",
+   "road_damaged",
+   "worn_asphalt",
+   "bark_brown_02",
+   "pine_bark",
+   "brick_moss_001",
+   "broken_brick_wall",
+   "factory_brick",
+   "painted_brick",
+   "red_brick_03",
+   "wall_bricks_plaster",
+   "acg_concrete034",
+   "brushed_concrete",
+   "concrete_floor_damaged_01",
+   "concrete_floor_worn_001",
+   "concrete_moss",
+   "concrete_wall_008",
+   "cracked_concrete",
+   "dirty_concrete",
+   "garage_floor",
+   "painted_concrete",
+   "cotton_jersey",
+   "denim_fabric",
+   "dirty_carpet",
+   "hessian_230",
+   "rough_linen",
+   "terry_cloth",
+   "velour_velvet",
+   "wool_boucle",
+   "acg_fence007a",
+   "acg_ground037",
+   "acg_moss002",
+   "brown_mud_02",
+   "brown_mud_dry",
+   "coast_sand_01",
+   "dirt_floor",
+   "forrest_ground_01",
+   "gravel_floor_02",
+   "mud_cracked_dry_03",
+   "red_laterite_soil_stones",
+   "sand_01",
+   "sandy_gravel",
+   "acg_fingerprints009",
+   "acg_surfaceimperfections003",
+   "acg_leather037",
+   "brown_leather",
+   "leather_red_02",
+   "leather_white",
+   "acg_marble012",
+   "acg_rock058",
+   "acg_travertine009",
+   "granite_tile",
+   "marble_01",
+   "acg_corrugatedsteel005",
+   "acg_corrugatedsteel007a",
+   "acg_corrugatedsteel008c",
+   "acg_diamondplate008c",
+   "acg_metal007",
+   "acg_metal009",
+   "acg_metal011",
+   "acg_metal027",
+   "acg_metal034",
+   "acg_metal035",
+   "acg_metal047b",
+   "acg_metal063",
+   "acg_metalplates006",
+   "acg_metalwalkway014",
+   "acg_paintedmetal004",
+   "acg_rust009",
+   "acg_sheetmetal001",
+   "blue_metal_plate",
+   "container_side",
+   "corrugated_iron",
+   "green_metal_rust",
+   "metal_grate_rusty",
+   "metal_plate",
+   "painted_metal_shutter",
+   "rust_coarse_01",
+   "rusty_corrugated_iron",
+   "rusty_metal_02",
+   "rusty_painted_metal",
+   "moon_01",
+   "moon_dusted_03",
+   "moon_footprints_01",
+   "moon_macro_01",
+   "acg_cardboard002",
+   "acg_paper001",
+   "acg_wallpaper001a",
+   "acg_pavingstones128",
+   "acg_pavingstones138",
+   "cobblestone_floor_04",
+   "mossy_cobblestone",
+   "patterned_cobblestone",
+   "acg_paintedplaster017",
+   "blue_plaster_weathered",
+   "damaged_plaster",
+   "grey_plaster_02",
+   "red_plaster_weathered",
+   "white_stucco",
+   "worn_cracked_plaster",
+   "worn_mossy_plasterwall",
+   "acg_acousticfoam003",
+   "acg_plastic010",
+   "acg_plastic013a",
+   "acg_rubber004",
+   "polystyrene",
+   "castle_wall_slates",
+   "dry_riverbed_rock",
+   "mossy_rock",
+   "rock_boulder_dry",
+   "rock_face_03",
+   "stone_wall",
+   "bitumen",
+   "clay_roof_tiles_02",
+   "roof_slates_03",
+   "acg_bamboo001c",
+   "acg_rope001",
+   "acg_wicker013",
+   "acg_ice003",
+   "acg_snow010a",
+   "snow_02",
+   "snow_field_aerial",
+   "acg_fabric004",
+   "acg_foil002",
+   "acg_solarpanel003",
+   "acg_porcelain001",
+   "acg_terrazzo013",
+   "acg_tiles040",
+   "acg_tiles071",
+   "acg_tiles110",
+   "checkered_pavement_tiles",
+   "dirty_tiles",
+   "interior_tiles",
+   "marble_mosaic_tiles",
+   "rubber_tiles",
+   "terracotta_floor_tiles",
+   "terrazzo_tiles",
+   "worn_tile_floor",
+   "acg_chipboard004",
+   "acg_paintedwood008c",
+   "acg_planks037a",
+   "acg_woodfloor051",
+   "acg_woodsiding008",
+   "blue_painted_planks",
+   "dark_wood",
+   "herringbone_parquet",
+   "oak_veneer_01",
+   "old_planks_02",
+   "old_wood_floor",
+   "plywood",
+   "rough_wood",
+   "weathered_brown_planks",
+   "wood_cabinet_worn_long",
+   "wood_floor_worn",
+   "wood_peeling_paint_weathered",
+   "wood_planks_grey",
+   "wood_table_worn"
+  ],
+  "space": [
+   "earth_clouds_8k",
+   "earth_day_8k",
+   "earth_night_8k",
+   "earth_topo_8k",
+   "earth_water_8k",
+   "moon_color_8k",
+   "moon_disp_4k",
+   "stars_4k",
+   "stars_8k"
+  ]
+ },
+ "trees": {
+  "hdri cobblestone_street_night": {
+   "links": 9,
+   "nodes": 9,
+   "sha256": "4c51e240cf11e51daf2ad4e3ce3517987c9aaad64762d3b84774fbab69542c7f"
+  },
+  "hdri kloofendal_48d_partly_cloudy_puresky": {
+   "links": 4,
+   "nodes": 5,
+   "sha256": "91a94a188aca634f99667fffc6d041b7e18e1d38aa93bf508ee820af52127f12"
+  },
+  "hdri overcast_soil_puresky": {
+   "links": 4,
+   "nodes": 5,
+   "sha256": "e8dbed6070d8c609c7557f55b210c8effc47fd4591dfe852e3b73ec62aa08584"
+  },
+  "hdri qwantani_dusk_2_puresky": {
+   "links": 5,
+   "nodes": 6,
+   "sha256": "89d6dd51e15e8ac94a8acf4d43c0a23a1bd5222a33830051173dc0218469529a"
+  },
+  "imperfect": {
+   "links": 73,
+   "nodes": 61,
+   "sha256": "ba85fc3486265a2f4155f6ab84c24c5820afe6c291e7b37db60dcf4fd91157f8"
+  },
+  "imperfect plain": {
+   "links": 24,
+   "nodes": 23,
+   "sha256": "9c13acebb2d87c843ad4cf0c5fcaf677117fd088948be761109742c4ed6d4470"
+  },
+  "pbr acg_fence007a": {
+   "links": 44,
+   "nodes": 35,
+   "sha256": "c383430bd7c41841d0ae5ce20ba99701db423b84e9119fe9034e94d1900d8919"
+  },
+  "pbr acg_fence007a variant 1": {
+   "links": 47,
+   "nodes": 37,
+   "sha256": "519b859c62ce27624f8caf64b8d904d34bf2c28987792beebe90b5442c4f1d07"
+  },
+  "pbr acg_fence007a variant 4": {
+   "links": 35,
+   "nodes": 29,
+   "sha256": "423436761e08e622207b31c8fbfca3eac1780127246a6f7cd26d81c22816bdbd"
+  },
+  "pbr acg_fingerprints009": {
+   "links": 47,
+   "nodes": 38,
+   "sha256": "89fd2e77abc74fe835a0e1fcc0f6b470f6ce56b798e86d4f6cf4a5184b216984"
+  },
+  "pbr acg_fingerprints009 variant 2": {
+   "links": 49,
+   "nodes": 39,
+   "sha256": "872ed460e93ba2f4374ff35a65dc1d016edbf28fb1ef1136dab94a89535e2d8b"
+  },
+  "pbr acg_fingerprints009 variant 5": {
+   "links": 38,
+   "nodes": 32,
+   "sha256": "bf77c0039e029273ce3f7df4fad8ef4f74f825e2f9a2b239463ab513a8b98cdb"
+  },
+  "pbr acg_metal009": {
+   "links": 47,
+   "nodes": 38,
+   "sha256": "ee6ec46ba133c05f487fe18669318315f874c2c4c9695224774473aef596ee5f"
+  },
+  "pbr acg_metal009 variant 0": {
+   "links": 27,
+   "nodes": 22,
+   "sha256": "44fe6b86176c7882f7f1d68c296878f32f3f4e0bdf0ef33f1aa17a941a2cf7a3"
+  },
+  "pbr acg_metal009 variant 3": {
+   "links": 49,
+   "nodes": 40,
+   "sha256": "4ae090bc4257241c48f90a819160460515d84c7962ad0c5bd5fcc531738e9d57"
+  },
+  "pbr acg_moss002": {
+   "links": 48,
+   "nodes": 39,
+   "sha256": "d599646631a46989c2473aef0e0033b424a3263b2a78e5d7174cdb3ebf117c12"
+  },
+  "pbr acg_moss002 variant 0": {
+   "links": 28,
+   "nodes": 23,
+   "sha256": "d66b9d9575a147e871654992878f3f783ff2ed7542934307c682900048383784"
+  },
+  "pbr acg_moss002 variant 3": {
+   "links": 50,
+   "nodes": 41,
+   "sha256": "8b54ad66a325b8f0bf038c1608fb647e1f5529d5218debbbe17549d214fdf435"
+  },
+  "pbr acg_solarpanel003": {
+   "links": 42,
+   "nodes": 34,
+   "sha256": "9bc8d713ec4141df517172c7d357f595366c048c3444948f2a9083a61073a1bc"
+  },
+  "pbr acg_solarpanel003 variant 1": {
+   "links": 45,
+   "nodes": 36,
+   "sha256": "8054259e7acb9239db081a8071981cdd74ba20935dd09f508398708e6d23be34"
+  },
+  "pbr acg_solarpanel003 variant 4": {
+   "links": 33,
+   "nodes": 28,
+   "sha256": "1140c85b30f248d25f68ca65e04897d1432544c93939f8f98c17b72ee7f8888a"
+  },
+  "pbr denim_fabric": {
+   "links": 48,
+   "nodes": 39,
+   "sha256": "3b612ed6e57a42352d17e463fd055e2ce84123d283d57eae7817e2c14af3135a"
+  },
+  "pbr denim_fabric variant 2": {
+   "links": 50,
+   "nodes": 40,
+   "sha256": "a46f41304daa425defe712ba70e972d8d4b7d0bb242e55bd31f6bc0d46575c15"
+  },
+  "pbr denim_fabric variant 5": {
+   "links": 37,
+   "nodes": 32,
+   "sha256": "acf488639ef084a275c5a1b81fc0a9f1ddfd9baf58de29626b7a59b0f7cefac7"
+  },
+  "pbr dirty_concrete": {
+   "links": 48,
+   "nodes": 39,
+   "sha256": "60bfdb80a1774b6dac46a4a3c852ef74974e514fa106d5fb4c359464b6a14359"
+  },
+  "pbr dirty_concrete variant 1": {
+   "links": 51,
+   "nodes": 41,
+   "sha256": "40dfe33c314d36ee5fb42c303c04ede86bffeafd81b44259f1ad9517e2bc3459"
+  },
+  "pbr forrest_ground_01": {
+   "links": 48,
+   "nodes": 39,
+   "sha256": "1c59d4d05768ec8e43f5bbf339d05a041286be6cb348e51859c27c33c46de1fa"
+  },
+  "pbr forrest_ground_01 variant 2": {
+   "links": 50,
+   "nodes": 40,
+   "sha256": "7c4d2a8470021576859f6fa4d04d75d5eebb1c55d589b7a595af759498ee5868"
+  },
+  "pbr forrest_ground_01 variant 5": {
+   "links": 37,
+   "nodes": 32,
+   "sha256": "caa8294274a415573f3ce6eb150c298f913b3d27ec78ad4056e24b02ab00eccc"
+  },
+  "pbr mossy_rock": {
+   "links": 48,
+   "nodes": 39,
+   "sha256": "46c33f810c8ed827fa16119de369d2ce972eb201044f550b362c2ab9f64edf1b"
+  },
+  "pbr mossy_rock variant 1": {
+   "links": 51,
+   "nodes": 41,
+   "sha256": "99b93345d45937a0e9e709c843c98a7a373008761974649790d3f739a386b184"
+  },
+  "pbr mossy_rock variant 4": {
+   "links": 35,
+   "nodes": 29,
+   "sha256": "722f21b28abb97b1c2dc84138ca311e8e9b65185da81f72e761b974c9571338d"
+  },
+  "pbr pine_bark": {
+   "links": 48,
+   "nodes": 39,
+   "sha256": "486930a3ebfd3bf6a27510b7bdab921d31a253d96e2db646dc1476a9a8f76838"
+  },
+  "pbr pine_bark variant 0": {
+   "links": 28,
+   "nodes": 23,
+   "sha256": "680c8afc0457cec1d5413579da3f5eec3596f4b38ae4ede2923b5390d0b2efb0"
+  },
+  "pbr pine_bark variant 3": {
+   "links": 50,
+   "nodes": 41,
+   "sha256": "2f1fdf9106511bbe754b7969fe9fb540cd98530513586b01208f7a91fd35e3f7"
+  },
+  "pbr red_brick_03": {
+   "links": 43,
+   "nodes": 35,
+   "sha256": "0a351d7535270992bb6e6a2334a41635abcafe419d9cff7d2ff6de0d81a55cf2"
+  },
+  "pbr red_brick_03 variant 0": {
+   "links": 23,
+   "nodes": 19,
+   "sha256": "731c325f8b860ec2ac8b8a70ccc04f4718e9ab4735e93b6353deb1078f296e04"
+  },
+  "pbr rusty_metal_02": {
+   "links": 48,
+   "nodes": 39,
+   "sha256": "733e082af834edf9adecdc994b9f68b8466031719998952cbfe33085b3e4d06b"
+  },
+  "pbr rusty_metal_02 variant 0": {
+   "links": 28,
+   "nodes": 23,
+   "sha256": "0e957bf92faad16577479391c31aadd1d31ee4f5fb29f4fef2b8651676f367cf"
+  },
+  "pbr rusty_metal_02 variant 3": {
+   "links": 50,
+   "nodes": 41,
+   "sha256": "d9f3be43aeb4956008ee8c87b0692dc7ec891eba6582d7f41f58483c4f510f38"
+  },
+  "pbr weathered_brown_planks": {
+   "links": 43,
+   "nodes": 35,
+   "sha256": "b195948150cc1e9a6fa82d23ddd100620d4329add5f9dc3a182ef60b4e52ca47"
+  },
+  "pbr weathered_brown_planks variant 1": {
+   "links": 46,
+   "nodes": 37,
+   "sha256": "a5480d7d7d88ed525392171812a3763d73f505ff17525a64cbcdb0b9b39298f9"
+  },
+  "pbr weathered_brown_planks variant 4": {
+   "links": 35,
+   "nodes": 29,
+   "sha256": "f9c59bb8d8664f4dbdb79abd671603ac023ee8d3760461d40fa40b4549c88d96"
+  },
+  "pbr worn_asphalt": {
+   "links": 48,
+   "nodes": 39,
+   "sha256": "25a8f5c562c914b0d468aebc2ddcfc60dce8cb4156b4c42efd0b736e23533f36"
+  },
+  "pbr worn_asphalt variant 2": {
+   "links": 50,
+   "nodes": 40,
+   "sha256": "8938d79a8f00e9c3f5a75a70074cca80f4e9b27c0a4b155111ebaf380179b779"
+  }
+ }
+}

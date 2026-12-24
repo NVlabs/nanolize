@@ -8,7 +8,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs"), os = require("node:os"), path = require("node:path"), http = require("node:http");
 const {spawnSync} = require("node:child_process");
 const {test} = require("node:test");
-const planner = require("../src/nanolize/assets/planner.js");
+const planner = require("../nanolize/assets/planner.js");
 const ROOT = path.resolve(__dirname, "..");
 const enabled = Boolean(process.env.NANOLIZE_PLAYWRIGHT_MODULE && process.env.NANOLIZE_CHROMIUM_PATH);
 
@@ -62,7 +62,7 @@ test("progressive review selects hidden descendants and submits the full frozen 
   const plan = fixture(), contract = "c".repeat(64), posted = [];
   const render = spawnSync(process.env.NANOLIZE_BROWSER_PYTHON || path.join(ROOT,".venv/bin/python"),
     ["-c","import json,sys\nfrom nanolize.viewer import write_capability_view\nwrite_capability_view(json.load(sys.stdin),sys.argv[1],execution={'mode':'api','submit_url':'/api/jobs','operation_contract_digest':sys.argv[2]})",path.join(directory,"index.html"),contract],
-    {cwd:ROOT,env:{...process.env,PYTHONPATH:path.join(ROOT,"src")},input:JSON.stringify(plan),encoding:"utf8",timeout:30000});
+    {cwd:ROOT,env:{...process.env,PYTHONPATH:ROOT},input:JSON.stringify(plan),encoding:"utf8",timeout:30000});
   assert.equal(render.status,0,render.stderr);
   const job = {job_id:"d".repeat(32),status:"completed_with_gaps",phase:"done",events:[],
     status_url:"/api/jobs/"+"d".repeat(32),result:{verification_status:"checks_passed",budget_status:"met",summary:"Synthetic transport fixture"}};

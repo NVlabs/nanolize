@@ -1,0 +1,1330 @@
+# Task: one scene of a film, @NSHOTS@, built and rendered with Blender by code@BY@
+
+Read `AGENTS.md` first (for a Claude session the same text is in `CLAUDE.md`): it lists the facts about this machine.
+
+## The scene
+
+@SCENE_TEXT@
+
+<!--MEDIUM-->
+**Baked media.** For gas, smoke, flame, grains or liquid read `~/kit/cards/medium.md`. Where transport
+matters, the lead or solo author can request a bake in `contracts.json`. It runs after hand-over, on a
+separate clock. Later builds bring it in by name. The scheduler's pinned sequence counts as motion
+in the file. Say so in `CONTRACT.md` and reserve its prefix. Give it a real source and the surfaces
+it meets, match the scale and light, and inspect the motion. Leave no live solver or private cache in a shot.
+
+<!--/MEDIUM-->
+- People are not required. A living presence that is easy to make believable is welcome (a silhouette behind
+  steam or a curtain, a cat, a moth at a lamp, a bicycle passing); a stiff figure is worse than none. No real brand
+  names or logos. Signs may carry short generic names of your own.
+<!--DENSITY-->
+- The look is photographic and film-grade. Each shot is judged at 4K, on 100 % crops as well as on the whole
+  frame, on four things:
+  1. how much there is to see: the number of distinct, believable things in the frame, at every distance from the
+     camera, and whether the place looks used;
+  2. how fine each thing is: edges, surfaces, wear, small parts, and whether detail holds up at 100 %;
+  3. whether it is alive: how much of the frame moves over the shot, and whether the motion is believable;
+  4. whether it is a good film frame: light with a clear idea, a subject the eye finds at once, depth, mood.
+  The first two decide. Between two versions of a shot, the one that clearly shows more things and finer detail is
+  chosen, even if the other has the moodier light; only when they are close does the fourth point decide.
+<!--TWOVERSIONS-->
+- What reviewers said about the last film made this way, so that you can avoid it: every frame was recognised as a
+  3D render at first sight. Their reasons: everything stood too tidily and in line; colours were too well matched
+  (one teal, one amber); edges and surfaces were too clean, "like a miniature"; the food in the close shot looked
+  like plastic; only 4 % of a frame belonged to things that moved. An empty, toy-like, tidy, motionless or flatly
+  lit frame fails, however correct it is.
+<!--/TWOVERSIONS-->
+<!--VERSIONS-->
+- Inspect the subject at the size it will appear. Repeated shapes, even highlights, implausible contact
+  and movement at a single speed can each give the picture away.
+<!--/VERSIONS-->
+<!--/DENSITY-->
+<!--FRAMEFIRST-->
+- The look is photographic and film-grade. Each shot is judged at 4K, on the whole frame and on 100 % crops, by
+  reviewers who do not know how it was made, in this order:
+  1. is it a good film frame: one subject the eye finds at once, light with an idea, depth, a reason for the shot;
+  2. does it read as a photograph of a real place rather than as a render;
+  3. does every thing hold at 100 %: edges, surfaces, wear, small parts, materials that are what they claim to be;
+  4. is it alive: what moves over the shot, and whether the motion is believable.
+  Between two versions of a shot the better frame wins; finer detail decides only when the frames are equal.
+  A real place is full where it is used and bare where it is not. Make it rich where the camera looks and the
+  story needs it, and leave air around the subject.
+- What reviewers said about the last six films made this way, so that you can avoid it. None of 126 frames was
+  taken for a photograph at first sight. Their reasons, most frequent first: every edge is equally sharp, near
+  and far; things stand too tidily, in rows and at right angles; the frame is filled edge to edge with things of
+  equal weight, so the eye finds no subject (the denser version of a scene lost "the better frame" 8 to 34
+  against a sparser one); soft things are stiff (dough, cloth, cables without sag); steam and smoke look pasted
+  on; wet ground shines too evenly; surfaces look painted rather than worn; colours are too well matched;
+  nothing moves, or everything moves at one even speed.
+- Treat it as a real film, not as a demonstration. That means, concretely: every shot has a reason to exist
+  and one thing it is about; light comes from something in the place (a window, a lamp, a screen, the sky at
+  that hour), never from nowhere; every object has a history of use that shows (worn where hands touch, dirty
+  where water runs, mended, replaced, left behind); soft things sag, hang and crease; nothing starts or stops
+  moving abruptly; and the place goes on beyond the frame. The cost of the model you run on is not a
+  constraint: do not economise on thinking, on test renders or on looking at your own pictures. Your time
+  limit is the only limit.
+<!--/FRAMEFIRST-->
+
+## Rules
+
+<!--OWN-->
+- Everything in the picture is generated by the team's own code: geometry, materials, textures, lighting. Do not
+  download models, textures or HDRIs, do not use external assets, and do not use AI image or 3D generators.
+<!--/OWN-->
+<!--ASSETS-->
+- Geometry and motion are made by the team's own code. External material is allowed from one place only:
+  `~/assets`, a library of CC0 and public-domain environment maps (HDRIs), texture sets and maps of the Earth,
+  the Moon and the stars (`~/assets/README.md`; helpers in `~/kit/assets.py`; the card `assets.md` says when it
+  helps and when it hurts). It also holds scanned models, cut-outs and decals: point 11 of that card says how
+  to choose and place them. Use it where it makes the picture more real, and check on a 1:1 crop that it does:
+  a tiling pattern, a wrong scale or an environment map whose sun fights the lamps of the scene is worse than
+  none. Do not download anything yourself, and do not use AI image, video or 3D generators.
+<!--FIGPLAN-->
+- For a recorded person the prepared CC0 body and clothes in `~/kit/people/hm08` are allowed with the
+  people lane. Use the hand from `~/assets/closeup` under those cuffs. See `~/kit/cards/figure.md`.
+<!--/FIGPLAN-->
+<!--/ASSETS-->
+<!--REF-->
+- `~/work/ref/` is the film's reference pack, made from the web by research sessions just before you started:
+  `FACTS.md` (facts and dimensions, with sources), `LOOK.md` (what the real thing looks like; the photographs are
+  in `ref/img/`, listed in `ref/img/INDEX_*.md`), `CINEMA.md` (how films have shown such subjects), `MEANING.md`
+  (the story around it and the details that people who know it care about). Parts may be missing. Read what
+  your role needs before you plan, open the photographs that show your part, and build from the numbers and
+  the pictures rather than from memory. The pictures are for looking at only: nothing from `ref/` may appear
+  in the film, and no shot or design of another film may be copied.
+<!--/REF-->
+<!--REFFIRST-->
+- This run has a reference pack at `~/work/ref/`. Open its `README.md` first: it says which of its files and
+  pictures matter for your part. Read those before the cards and before you write; look at the pictures it
+  names.
+<!--/REFFIRST-->
+- Blender 4.5.17, Cycles on the GPU.
+- Do not start sub-agents from this session.
+<!--CARDS-->
+- `~/kit/cards/` holds short craft cards (one or two screens each), written from measurements on this machine and
+  from the reviews of earlier films. Your role says which ones you must read; the others are there when your
+  part needs them:
+@CARDS_LIST@@MUST_CARDS@
+  The libraries in `~/kit/` that go with them (@KIT_LIBS@) are small and tested; calling a function from them
+  costs you one line, and what they make stays in the saved file.
+<!--/CARDS-->
+
+<!--TEAM-->
+## The team and the clock
+
+<!--TWOVERSIONS-->
+The scene is made by forty to sixty sessions in stages. Sessions cannot see or talk to each other; a scheduler
+(a program) copies files from one stage to the next and decides nothing else.
+
+<!--/TWOVERSIONS-->
+<!--VERSIONS-->
+A scheduler passes files from one stage to the next. Sessions work independently.
+
+<!--/VERSIONS-->
+| stage | who | what |
+|---|---|---|
+<!--RESEARCH-->
+| 0 | 4 research sessions | the reference pack in `~/work/ref/`: facts, photographs, how films show such subjects, what gives it meaning |
+<!--/RESEARCH-->
+| 1 | 1 lead, @LEAD_MIN@ minutes | story and shot contracts, shared module, blockout with the cameras, work packages |
+| 2 | @NPACK@ builders at the same time, @BUILD_MIN@ minutes, one package each | build their package in full detail |
+| 2 | 2 lighting sessions at the same time as the builders, @LIGHT_MIN@ minutes | each proposes the lighting and look of the scene; a blind comparison picks one |
+<!--DP-->
+| 2 | @NDP@ camera sessions at the same time as the builders | each proposes a camera setup for every shot; a blind comparison picks one per shot |
+<!--/DP-->
+<!--SOUNDAMB-->
+| 2 | 1 sound session | the ambience track |
+<!--/SOUNDAMB-->
+<!--DATA-->
+| 2 | 1 or 2 simulation sessions at the same time as the builders | the program that computes the motion the contract's block `data` asks for; the scheduler runs it again itself and the film uses the data of that run |
+<!--/DATA-->
+| 3 | 1 integrator, @INTEG_MIN@ minutes | makes the packages load together, fixes clashes |
+<!--TWOVERSIONS-->
+| 4 | round 2: one session per package, @R2_MIN@ minutes | each sees its package through the cameras at 4K and makes it finer, less tidy, more alive, and right for the frames it is in; the package of the closest shot gets two sessions and a blind comparison |
+<!--/TWOVERSIONS-->
+<!--VERSIONS-->
+| 4 | round 2, @R2_MIN@ minutes each | one session per visible package, @HARD_N@ each for the hero and packages named by a target with a risk. A blind vote chooses one version per marked package |
+<!--/VERSIONS-->
+<!--LAYERS-->
+| 4 | @NSURF@ material sessions and @NMOT@ motion sessions, at the same time as round 2 | each proposes one pass over the whole set (`surface.py`: the materials of everything the cameras see; `motion.py`: secondary motion that makes the place alive); each pass is used only if it beats the set without it in a blind comparison |
+<!--/LAYERS-->
+| 4 | @NCAND@ shot sessions per shot, at the same time as round 2, @SHOT_MIN@ minutes | camera work, composition, light balance and motion of their shot; a blind comparison picks one per shot |
+| 5 | one fix session per chosen shot, @FIX_MIN@ minutes | repair what the review found |
+<!--LOOKPASS-->
+| 5 | look pass | each chosen shot is rendered with a few finishes (balance of sky and lamps, exposure, depth of field, lens layer); a blind comparison picks one |
+<!--/LOOKPASS-->
+| 6 | render farm | every frame at 3840 x 2160; then sound and encoding |
+<!--SOUNDLATE-->
+| 6 | @SOUND_SEATS@ beside the farm | the sound of the finished picture, in separate tracks, from the scene's data and events; a program measures it |
+<!--/SOUNDLATE-->
+
+<!--/TEAM-->
+`out/build.py` is given and its interface is fixed. From `~/work`:
+
+    blender -b --factory-startup -t 8 -P out/build.py -- [options]
+
+It builds the scene in layers, each from one module in `out/` (or in `out/live/`, where that folder exists; a
+module that does not exist yet is skipped):
+
+1. `base.py`, `build_base()`: render settings, sky and ambient light, the cameras, and stand-in boxes for
+   everything (the blockout). The stand-ins of a package are in a collection `PROXY_<ID>`.
+2. `region_<id in lower case>.py`, `build()`: one per package of `regions.json`. When it has run without an error,
+   `PROXY_<ID>` is deleted. A package whose module is missing or raises keeps its stand-ins, and whatever the
+   failed call created is removed.
+3. `finish.py`, `finish()`: the integrator's fixes to the set.
+4. `look.py`, `apply()`: lighting and look of the scene.
+5. `cams.py`, `apply()`: camera setups that replace the lead's (only where that file exists).
+6. `base.setup_shot("S2")`: makes that shot's camera active and sets its frame range (1 to that shot's `frames`).
+7. `shot_s2.py`, `apply()`: the shot package of S2 (only with `--shot S2`).
+<!--DATA-->
+
+In this scene part of the motion comes from data: the block `data` of `out/contracts.json` names channels of
+`out/data/` (written by the program `out/simulate.py`) and what each one drives. `build.py` keys them into the
+shot right after step 6 and once more after step 7, and prints lines that start with `BUILD data`. Nobody else
+moves a bound thing; `~/kit/cards/data.md` has the rules and shows how to read the data for your own part. A
+camera that rides the data keeps its place on what carries it and gets no motion of its own, also where the
+text of a role asks for a camera's path.
+<!--/DATA-->
+
+Options:
+
+- `--preview`: without `--shot`, render the middle frame of each shot at 960 x 540 to
+  `out/preview/<ID>_f<NNN>.png` where NNN is (1 + frames) // 2, padded to three digits; with `--shot S2`, render the first, middle and last frame of S2.
+- `--shot S2 --frame N --crop X0 Y0 X1 Y1`: render that part of frame N of S2 at full 4K scale (fractions of the
+  frame, origin at the top left). `--shot S2 --frame N --width 1920`: the whole frame, reduced.
+- `--only ID[,ID...]`: build only these packages (the others stay stand-ins). `--no-look`, `--no-cams`,
+  `--no-shot`: leave that layer out. `--samples N`: sample count of these check renders (default 48). `--save`: save the scene.
+- Each successful run lists the pictures it wrote in
+  `out/preview/build_report.json`: per layer and per package whether it loaded, the error text if not, seconds,
+  objects and polygons.
+<!--TAKE-->
+
+A long shot. A shot of @TAKE_FROM@ frames or more is a long take: @TAKE_FROM_S@ seconds or more without a cut.@TAKE_ONE@
+Three stills say little about such a shot, so it is looked at over its whole length, on its reel. Save the shot
+(`--shot S1 --save`), then
+
+    blender -b --disable-autoexec out/scene_s1.blend -t 8 -P ~/kit/reel.py -- --shot S1 [--minutes 3] [--every K]
+
+renders every k-th frame of the saved file 480 pixels wide, with the motion blur the film will have, inside the
+minutes given (it chooses k and the samples to fit, and says what it chose). It writes `out/check/reel/sheet.jpg`
+(twelve moments of the whole shot on one sheet, each with its frame number), `out/check/reel/part1.jpg` and so on
+(the shot in consecutive parts), `out/check/reel.mp4` and `out/check/reel.json`, and prints their paths. The
+sheets show what happens when; frames that far apart cannot show whether a movement is smooth.
+<!--/TAKE-->
+<!--ADVISORY-->
+
+## Plan review and pilots
+
+Two things test the plan and the pictures without deciding anything. They report; they stop nothing, and a
+contract that does not use them is treated exactly as before.
+
+<!--PLANREVIEW-->
+Plan review. Once `contracts.json` exists, the shot list is drawn as an animatic of neutral blocks (boxes with
+their names, in each shot's framing, in order and at length), measured, and read by someone who never saw the
+brief. If `PLANREVIEW.md` is among your files, that is the result: what a first-time viewer understood and could
+not tell, which cuts join two framings that are close, where the picture stands still, and what the reader would
+change. It is advice written before any picture existed. Look at what you now have and decide for yourself; where
+you act on it or decide against it, say so in one line of your notes. You can draw the same animatic of any
+contract yourself, in a few seconds and without a GPU:
+
+    python3 ~/kit/animatic/build.py CONTRACTS.json REGIONS.json FOLDER_FOR_THE_PICTURES
+
+<!--/PLANREVIEW-->
+<!--PILOTS-->
+Optional fields of `contracts.json`. Whoever writes the contract may add any of these to a shot; leave out what
+you do not know, since a missing field only means "no information". Frames count from 1 inside the shot; a box
+is `[x0, y0, x1, y1]` in fractions of the frame from the top left.
+
+- `"hold": true`: the shot is a deliberate still moment. Say why in `intent`. A fixed camera alone is not a hold.
+- `"events"`: what happens when, e.g. `[{"frame": 40, "what": "the lamp goes out"}]`. `[]` means nothing happens
+  at a particular moment.
+- `"targets"`: named things that matter in the frame, each `{"part": "<PACKAGE>_<object name>", ...}` (every
+  object whose name starts with `part`), with `"window": [first, last]` when it matters only for part of the shot.
+<!--TAKE-->
+  In a long take give the window whenever a thing matters at one time of the shot and not at its first, middle
+  or last frame: the shot's check then renders a full-size still inside the window (for four such windows at
+  most), and that still is where the thing is looked at closely.
+<!--/TAKE-->
+  - To have its visibility measured, give `"mode"`: `"direct"` (seen as itself), `"small"` (seen, but small; with
+    `"min_px"`), or `"reflection"`, `"glass"`, `"volume"` (seen by way of something else; name that in `"via"`).
+  - To have it looked at closely, give `"risk"`: the kind of thing that easily comes out wrong when it is large
+    in frame. Kinds with a checklist of their own: `hand`, `face`, `body`, `text`, `optics` (anything that stands
+    in for a reflection or a refraction), `contact` (two things that touch or hold each other); any other word
+    gets a general checklist. Add `"what"` (what it is, in a few words) and, where it is meant to be read as
+    something else than it is built as, `"says"` (what a viewer should take it for). With a `"box"` instead of a
+    `part` the look is taken at that place of the frame.
+<!--MEDIUM-->
+  - Bakes already get targets. For a shaped volume use `"risk":"medium"` with a prefix naming just
+    the medium. Give a window of at least two frames. Use `"mode":"volume"` to measure the contribution
+    directly. This needs no `via`. A medium has its own checklist. A close look at one uses consecutive
+    crops of the same place, which may be reduced together to fit the sheet.
+<!--/MEDIUM-->
+- `"card"` (on a shot, or once at the top of the contract for the scene): facts a judge may be told about the
+  shot, never preferences: `{"light": ..., "time": ..., "subject": ..., "prev": ..., "next": ..., "keep": [...],
+  "numbers": [{"name": ..., "value": ..., "tol": ..., "unit": ...}]}`.
+
+What is done with them: a shot not marked as a hold is measured for visible motion after the render; a target
+with a mode is checked for being visible where and when you said; an element with a risk, and any large element
+of one of the kinds above, is cut out at the size the audience sees it and checked line by line against the
+facts for its kind. What that finds is listed in the review a fix session receives, and recorded.
+
+<!--/PILOTS-->
+<!--/ADVISORY-->
+<!--QCACT-->
+
+## Sudden changes that are planned
+
+Every rendered frame of this scene is compared with its neighbours by a program, and so is the preview of a long
+take. A frame that flashes, a level that jumps and stays, a picture that stands still, a sound that jumps: each is
+listed as a fault unless the contract plans it. So whoever writes `contracts.json` lists what happens suddenly
+in a shot under its `"events"`, e.g. `[{"frame": 40, "what": "the lamp goes out"}]` (frames count from 1 inside
+the shot). What an event shows is read from its words; say it with `"shows"` where the words do not: `"switch"`
+(something changes and stays so: the default), `"flash"` (it lights up and is gone again), `"flicker"` (it keeps
+changing for a while: add `"span": [first, last]`; a span longer than a second explains flicker inside it and a
+single flash or jump only where it begins or ends, so one span over a whole take explains no pop inside it),
+`"impact"` (something hits), `"cut"` (the picture is cut inside the shot; or list the first frame after each such
+cut under `"cuts"` of the shot), `"hold"` (the picture stands still on purpose; `"hold": true` on the shot for a
+whole still shot), `"silence"` (the sound stops on purpose), `"dark"` (the picture goes black on purpose: add the
+span it lasts). An event that makes no sound gets `"sound": false`. An event a program writes into the scene's
+data (`data/events.jsonl`) counts only when it carries `"shows"` or words that say it: a log of hundreds of events
+explains nothing by itself. List what is planned and nothing else: an event that does not happen at its frame
+hides a real fault there.
+
+<!--/QCACT-->
+<!--OPERATOR-->
+## Gates, holds and protected values
+
+This section is for the people who run the harness. No session is given it: the scheduler cuts it out of every prompt.
+
+### When a scene stops and waits
+
+A gate is a check after which the scheduler itself declines to go on. When a gate refuses, the scene has not failed:
+it stops and waits, and it goes on from the same place.
+
+| what happened | exit code | what is left in the run |
+|---|---|---|
+| the scene ended well | 0 | `stop.flag` |
+| something broke (a build, an encode, a farm that makes no progress, an error in the code) | 1 | `failed.flag` with the error |
+| a gate refused | 2 | `blocked.json`, and one line in the pool's `alarm.log` |
+| the code is not the release the run was pinned to | 78 | nothing: a process that runs other code writes nothing into the run; the pool's agent raises the alarm |
+
+The gates of a scene: a shot with fewer successful authors than it needs; a stand-in among the candidates; a shot,
+a lock, an election, a fix or a finish whose evidence is gone or no longer matches its receipt; a farm plan or frame
+list that changed; a shot missing after the farm; a contest in which no judge left a valid ballot; a task that was
+already answered and whose inputs have changed since.
+
+`RUN/blocked.json` (the film driver writes the same file in its own run, with `state` WAITING_FOR_SCENES):
+
+    {"state": "WAITING", "stage": "4-shots", "reason": "shot S2 needs 2 successful authors, got ['S2a']",
+     "at": 1766200000.0, "since": 1766200000.0, "kind": "Refused", "run": "scene_3",
+     "resume": ["to go on with the authors there are: set \"min_shot_authors\" in .../config.json ..., then python3 .../gate.py RUN --resume",
+                "to make the work again from stage 4-shots: python3 .../redo.py RUN --from 4-shots ..."]}
+
+- `stage`: the stage that was running. `reason`: the refusal in the gate's words. `kind`: its name in the code.
+- `at`: when the marker was written, in seconds. `since`: when the same refusal was first written, if it came back
+  after a resume.
+- `resume`: how to go on, the likeliest way first.
+
+The alarm line has the format of the pool's other alarms:
+`2026-12-20 12:00:00 scene_3 BLOCKED 4-shots: shot S2 needs ... | resume: ...`. It goes to the folder above the run
+when that folder has a `runs.txt`, else into the run.
+
+While the marker is there the pool starts no scheduler for the run, the film driver counts the scene as held, and
+`sched.py RUN` leaves at once with 2. To go on: `python3 gate.py RUN --resume` moves the marker to
+`previous-block.json`, and a node of the pool starts the scheduler again by itself (`python3 gate.py RUN` shows the
+marker); `python3 sched.py RUN --resume` does the same and runs the scheduler in that process, for a run without a
+pool; `redo.py RUN --from 4-shots|6-farm` moves the marker when it takes the run back. `gate.py` holds the few
+functions for this (`block`, `waiting`, `resume`).
+
+### How many authors a shot needs
+
+`min_shot_authors` in the config. Without it: two, when the scene asks two or more authors per shot (`shot_cands`);
+one, when it asks one, and in solo mode. Fewer than that is a gate.
+
+### Ballots and proofs
+
+- A ballot counts when it has the form of its schema and the pictures were there before the answer: for a Claude
+  judge the session's own record must show the pictures read before the message that answers; for a Codex judge the
+  pictures are attached to the call. Wording never drops a ballot. A sentence that reads like "I could not see the
+  pictures" is written into `sched.log` (`ballot kept, wording noted`).
+- A proof folder may hold files that are neither pictures nor reports (a note, a log): they are ignored and named
+  once in `sched.log`. An extra `.png`, `.jpg` or `.json` there still refuses the proof, because it could be taken
+  for evidence.
+- The hero comparison of round 2 records its `outcome`: `vote`; `only_version` (one of the two was usable);
+  `no_version`; `no_comparison` (both usable, but the close shot shows no pair of crops of the hero: version a
+  stays; this is not a vote and not a failure, and no judge is asked).
+
+### Versions of hard packages
+
+Set `hard_versions` to 2 through 6 in a team scene (a film's `scene_cfg`). Omitted or 0 leaves the hero
+comparison above as it is. A solo session or revision has no round 2.
+
+The hero is always in. For each other package, name a shot target with a `risk` and a `part` beginning
+with its id and an underscore. For example, a shot can have
+
+    "targets": [{"part": "LEFT_edge", "risk": "contact", "what": "the two edges as they meet",
+                 "window": [17, 21], "moving": true}]
+
+This gives LEFT a vote at frame 19 with a strip of frames 18, 19 and 20. These tags work even with pilots
+off. Box-only targets and a visibility mode alone buy no authors. A package named more than once gets
+one election. The first such target in shot order sets the view. Without a window the still is the middle
+frame. Without `moving` the package's list of movements decides. An untagged hero uses the first close
+shot requiring it in `must_see`, else the last requiring it, else the first close or the last shot.
+
+Each author sees round one. Versions are lettered from a. The second seat follows `hero_second`, the
+next ones balance the two families, starting with Codex on ties. The usual `fable`, `authors` and
+`no_codex` rules apply. The other sessions see the earlier package until the choice. Each trial changes
+just one package on the round-one set. Failed or late work, incomplete trials and failures of the
+round-two guard drop out. The middle views used by the guard stay at the middle even where the vote
+needs another frame.
+
+The first usable version in letter order holds the place. None leaves round one. One goes through
+without a vote. The rest can challenge only with crops against that holder. Every pair with pictures
+is shown both ways round in each judging family. A seat sees one or two matched ranks of 1:1 crops
+and, for motion, one small strip of three consecutive frames (two frames repeat the last, a still
+gets no strip). Equal pictures tie without asking. Both orders must answer for a family's votes to
+count. More real wins, then finer detail. Each win scores one, each loss minus one. Highest score
+wins, with letter order breaking ties. If a pair has no complete vote or any family fails to answer
+`tie` to both questions on its identical control, the entire package keeps the holder. These controls
+are compulsory, separate from `control_share`, and there is no second call for a missing answer.
+
+For N versions, each marked package takes N sessions of `r2_min` minutes, up to N set tasks of
+`set_min` minutes, and at most N × (N − 1) / 2 pairs. Each judging family takes at most N × (N − 1) + 1
+sessions of `judge_min` minutes including the control. They queue in parallel under the usual node
+limits. Check the homes before a large run. With six versions and fourteen marked packages the Codex
+judges alone can take 434 med homes before other stages, above the default 400. A Codex-only run can
+take 84 production homes here alone.
+
+`stage/1-lead.json` records the packages, unknown names, seats and cost in `versions`.
+`stage/4-shots.json` keeps each session, trial and rejection reason under `round2`, the pairs, votes,
+controls and decision under `versions`, and the installed sessions under `accepted`. The trials are
+`s/r2set_<id>_<letter>/work/out`. The pictures are in `views/` (another moment in `views/at/`) and
+`strips/`. The chosen set is built and checked again before locking the shots.
+
+### The round-2 guard
+
+A round-2 version of a package is used when it loads and the id pass does not say that the cameras see less of the
+package than before. Only shots that have a view in both rounds are compared. There are two witnesses: the number of
+pieces of 64 px or more, and the package's share of the frames, each against `r2_keep` (0.8) times its value before.
+`r2_guard` says who must speak: `both` (the default: fewer pieces that cover as much of the picture are a package
+modelled again, not a package emptied), `pieces` (the count alone, the rule of the earlier films) or `off`. What was
+read is in the stage file under `round2.<package>.<version>.seen`.
+
+The guard is there for a session that empties its package by mistake. Where less of a package was asked for (it
+is to be smaller, set back, thinned out), whoever asks says so in the first line of the package's notes,
+`RUN/notes/<ID>.md`: `less: <ID>`, above everything else (the reviewers' notes are appended below it). The version
+of that package is then not refused by the guard: `seen` keeps what was read and adds `asked: less` and
+`guard_would_refuse`, and a session that starts after the line was written is told. The words of a note never do
+this, and a line `less:` below other text is text. Without the line nothing changes (`lessnote.py`,
+`tests/more/lessnote_parts.py`).
+
+### Protected values
+
+What an earlier stage decided and a later stage may not change is a list of names, kept per shot:
+
+- groups: `camera` (position, lens, sensor), `shutter` (motion blur on or off, shutter time and position, shutter
+  curve, rolling shutter, the motion-blur switches of every object), `aperture` (depth of field on or off, f-stop,
+  blades), `focus` (focus distance and target, on the frames where depth of field was on);
+- data paths: `scene.<path>`, `camera.<path>` (from the camera object), `world.<path>`, for anything else.
+
+Where the list comes from: `protect` in the config (without it: `camera`, `shutter`, `focus`), then `protect` in
+the shot's entry of `contracts.json`, then what the fix stage recorded (`aperture`, when an accepted fix changed the
+depth of field). So, unless the config says otherwise, the shutter and the timing of motion blur are always kept,
+and the aperture is kept where the contract or the fix set it.
+
+The look pass gets the list in the spec of each finish. A change that would touch a protected group is not made (the
+report lists it under `look.skipped`): the lens layer leaves the motion blur alone, `dof_stops` leaves a protected
+aperture alone. A finish that protection reduces to an earlier one is not tried. After saving, every protected
+value is read on every frame of the source and of the saved file, from the evaluated scene, so that a change through
+a driver counts; one difference stops that finish. What changed among the values that are not protected is reported
+as `optics_changed`. Of two finishes with the same winning score the first in the list wins.
+
+### The motion blur of a shot
+
+The finish may not change the shutter, so the motion blur of a shot is decided earlier, once, by one rule
+(`kit/shutter.py`). Two things follow from the decision and they are kept apart.
+
+What goes on: the saved file carries the shutter, the time test of the lock runs with it (`timing.motion_blur`), the
+finish and the farm render it.
+
+What is shown for judging: stills, and stills are rendered without motion blur. A still is judged for detail, and a
+blurred still of a shot that moves loses against a sharp one of a shot that stands (measured: 1:7:0 on a shot whose
+camera travels 8.7 mm a frame); judged on blurred stills, the elections would select for shots in which nothing
+moves. So the proofs of the lock, every picture `kit/build.py` renders, the views and the strips switch motion blur
+off for the render only. Motion is judged on the strip. Where the stills of a lock are without the blur its file
+has, the record says `"proofs": "off"`, the judges who see those stills are told in one sentence ("The pictures are
+rendered without motion blur; the film will have it."), and the finish stage does not compare its finishes with the
+lock's stills: it renders the middle frame of the file as it is the same way as a finish (task `lk_<shot>_asis`, an
+empty finish; `look.<shot>.asis` in `5b-look.json`), so both sides of that vote are frames as the farm renders them.
+That is one more finish task for every such shot.
+
+Who decides, in this order:
+- `"shutter": X` in the shot's entry of `contracts.json` (0 to 2; the lead or the solo session writes it). X > 0 is
+  motion blur with the shutter open for X of the frame interval, centred on the frame; 0 is no motion blur. The
+  contract is the earlier decision and holds whatever the shot's author set; where it replaces an author's values,
+  `before` in the record keeps them.
+- Without that entry, a shot whose file has motion blur switched on keeps the author's values untouched.
+- Without either, the shot gets the scene's default: `shutter` in `config.json`, 0.5 without the key (the 180 degree
+  shutter of film). The default never replaces an author's. `"shutter": 0` in the config leaves every shot as
+  authored; nothing is then written into `contracts.json` or into a shot file, the stills are as before and the
+  finish stage has no task more.
+
+Where it is applied: `kit/build.py` when it sets up one shot with its shot module (`--shot SID`), and
+`kit/shotcheck.py` at the lock, which takes the decision of the build over or takes it itself. The lock writes the
+decision to `check/check.json` as `shutter`: `why` (`contract`, `author`, `default` or `none`), `want`, `before`
+and `now` (on, shutter, position), `changed`, `proofs` (`off` or `as_file`), and `notes` (objects with motion blur
+or deformation blur switched off, the largest number of motion steps, a camera whose own switch is off). Only
+`render.use_motion_blur`, `render.motion_blur_shutter` and `render.motion_blur_position` are ever written; the
+switches of single objects are the author's. A decision that changed the file is also kept in it as the scene
+property `c2v_shutter`. A rule that cannot be applied (a driven shutter) is an error of the lock: that candidate is
+not usable.
+Cost, measured earlier on three 4K film shots without a time limit (`kit/filmlook.py`): 1 to 2 % per frame; on
+simple scenes about 2.7 times per sample (`kit/cards/light.md`); more where many fast, deforming objects are stored
+at several moments. The lock's time test now runs with the blur on, so its time limit is the true one: a frame never
+costs more than the budget and reaches fewer samples instead, and a shot in which fewer than 64 samples fit fails
+`time_ok` as before.
+
+### One long unbroken shot
+
+A shot of `take_from` frames or more (config, 240: ten seconds) is a long take (`drivers/take.py`, `kit/reel.py`). The
+hand-over writes `"take": {"from": N}` into `contracts.json` when a shot of the contract is one; a contract without
+it is treated as before in every respect. The config of a scene that is one long take:
+`max_shots: 1, min_shots: 1, frames_min: N, frames_max: N, frames_total: N`.
+
+- **999 frames.** A shot has at most 999 frames: the farm names a picture (shot number) x 1000 + frame. A config
+  that allows more is refused when the scene starts; a contract that asks for more is refused at the lead's (or the
+  solo session's) hand-over, with the name of the shot and before any length is cut down: the scene waits
+  (`blocked.json`), it has not failed.
+- **The lock.** It renders sharp stills at five to nine places along the shot (`kit/reel.grid`: 1, 60, 120, 180, 240
+  for 240 frames; 1, 120, 240 ... 960 for 960), the first, middle and last as before and the others at a quarter of
+  the size; `strip.png` holds all of them in rows of three with their frame numbers. The camera rules are checked at
+  the same places. Three frames (first, middle, last) are timed as the farm renders them; their mean is the price of
+  the shot (`check.json`: `take`), in the forecast, in the farm's plan and at the farm's opening; where a finish of
+  the look pass won, the mean is scaled by what the finish made of the middle frame, and the log says so. A long
+  take whose file was authored for another frame range is not admitted.
+- **The reel.** After the stills the lock renders the whole shot small: every k-th frame and the last, 480 pixels
+  wide, with the shot's motion blur, inside `reel_min` minutes (12). It chooses the samples (16 to 64) and k (4,
+  then 8, 16; `reel_every` names the first k) to fit, and `check/reel.json` says what it chose. Never coarser than a
+  picture a second; a reel that does not fit even so fails, and the lock with it: raise `reel_min`. The time is a
+  real limit (a guard ends the program). The files: `check/reel/f0001.jpg ...`, `check/reel.mp4` (exactly the
+  shot's length, a picture held until the next), `check/reel/sheet.jpg` (twelve moments), `part1.jpg ...`,
+  `pair.jpg` (the middle still above the sheet), and `check/reel.json`, which lists the SHA-256 of every one of
+  them: the lock's evidence is admitted only with a whole, unchanged reel, each time it is read. The lock's clock is
+  `max(lock_min, ((6 + target stills) x budget + 480) / 60) + reel_min + 1` minutes. Up to four target
+  stills can be added. A winning finish of a long shot gets its own reel task, with `reel_min + 1` minutes.
+- **Who sees it.** The checklist reviewers get the sheet in place of the strip; the motion judges compare the two
+  sheets; the pair judges get, for the middle frame, that frame with the sheet under it (one picture each side, as
+  before, 1600 pixels wide and inside `judge_max_px`); the judges of a fix compare the sheets as a fourth view; the
+  fix session finds the sheets in `proof/`. Every text says which frames it shows and that a sheet samples the shot:
+  nobody is told that motion is smooth. The reel of the version that goes on is copied to
+  `RUN/dailies/reel_<shot>.mp4`.
+- **A go-ahead before the farm**: `farm_hold: true`. Before stage 6 the scene stops once:
+
+      {"state": "WAITING", "stage": "6-farm", "kind": "FarmHold", "selection": "<digest>",
+       "reason": "farm_hold: the farm waits for a go-ahead. Watch .../dailies/reel_S1.mp4 (shot S1, version S1a, 960 frames). The farm would render 960 frames in about 10.7 GPU hours (S1: 40.0 s a frame, timed).",
+       "resume": ["to render what was shown: python3 .../gate.py RUN --resume ...",
+                  "to make the shots again: python3 .../redo.py RUN --from 4-shots ..."]}
+
+  The go-ahead belongs to exactly what was shown (`RUN/farm_hold.json`: the versions, the digests of their files and
+  proofs, the reels in `dailies/`, when the stages that chose them ended). A second `--resume` does not stop again;
+  another winner, a fix, a redo or a changed reel in `dailies/` asks again. While it waits no farm forecast is
+  written, so the supply orders no farm node. `redo.py` moves `farm_hold.json` away with the rest (and with
+  `--from 4-shots` the reels in `dailies/`). A solo run can only be resumed or started anew. Not for a scene of a
+  film nor with `adopt`: refused at the start.
+- **Clocks.** There is no clock key of its own. The authors of a long take need more time than those of five
+  seconds: set `shot_min`, `fix_min` and `solo_min` (or `time_scale`, which multiplies every session clock) in the
+  scene's config. The lock's clock grows by itself (above); set, judge and critic clocks do not change. A Claude
+  session needs a login that lasts as long as the time it has left (see "An account that does not work"), and a
+  node that lasts as long: the supply orders a four-hour shape for a session that needs more than about 117
+  minutes, and no shape lasts longer than 240 minutes.
+
+### Set previews
+
+`preview_children` in `config.json` (1 to 32; 4 without the key): how many shots a set preview sets up at a time,
+each in a Blender of its own. The scheduler writes it into `contracts.json`, where `kit/build.py` reads it for the
+scheduler's tasks and for every session's own `--preview`; `--children N` on the command line wins. Lower it when
+several sessions share a GPU and previews run out of memory.
+
+### A candidate that fails
+
+The failure of one candidate removes that candidate, not the scene:
+- a round-2 trial set without a complete report (it does not build, or the view of one shot is missing) takes the
+  versions that only it shows with it; round one stays for those packages, a version both trials carry is judged on
+  the trial that reported, and the stage record lists the trial under `trials_lost`;
+- a material or motion pass that won its vote and whose set then cannot be verified is taken out again
+  (`rejected_layer_*`, the record of the pass gets `dropped` and `why_dropped`); the set without it is used.
+The selected set itself is what every later step depends on: it is built a second time when its first build cannot
+be verified, and then the scene stops and waits (`blocked.json`). Both builds are kept, so `--resume` alone gives
+the same answer; `redo.py RUN --from 4-shots` makes the stage again and recovers it.
+
+## Holds, records and usage
+
+This section is for the people who run the harness. No session is given it: the scheduler cuts it out of every prompt.
+
+### How a judge is asked
+
+- A Claude judge gets its pictures inside its first and only message (`claude -p --input-format stream-json
+  --tools ""`), each under its name, and has no tool. There is no moment before the pictures, so a ballot cast
+  without them cannot happen. The node builds the message from the session's files and keeps a receipt,
+  `log/sent[.N].json` (name, digest and size of each picture, digest of what was sent). `lib.ballot()` counts the
+  ballot only when the receipt names exactly the pictures of the question, the session had no tool but its answer,
+  and the answer is the one in its result line (`ask.delivered`). A Codex judge is asked as before (pictures
+  attached). Measured on 50 real comparisons each way: 3.8 s against 6.1 s, a third of the cost, the same first
+  choice in 47.
+- Pictures over `judge_max_px` on the long side or 3.5 MB are reduced with ffmpeg, every picture of the question
+  the same way; the receipt says so.
+- `judge_inline: false` in a run's `config.json` asks Claude judges the earlier way (a Read tool, checked by the
+  order of events).
+
+### The same picture twice
+
+When the two pictures of a pair differ by less than `same_mean` in the mean and by at most `same_peak` at any pixel
+(absolute difference per channel, weighed to luma, 0 to 255; `python3 common/ask.py diff A B` prints it), nobody is asked.
+Only questions whose schema can say `tie` on every choice are treated this way.
+
+What the scheduler sees, and what it must do with it:
+
+- `lib.judge()` returns `None` for such a seat (no session folder, no task, no home taken).
+- `lib.judged()` returns for it `{"<choice>": "tie", ..., "reason": "identical pictures, not sent to a judge: ...",
+  "identical": true, "measure": {"mean": .., "peak": .., "share": ..}, "model": ".."}`.
+- It is an answer. It is never asked again and never checked by `ballot()`. `votes_for()` puts it in the tie
+  column: a vote for neither side. It counts as a seat that answered (a quorum, "at least one judge of each
+  model"), and it must not count where a rule asks for votes that chose a side.
+- A contest all of whose seats are identical is `[0, 0, n]`: no winner by votes, the first candidate or the
+  holder stays, and that is not a missing ballot. A program that reads `answer["reason"]` as a judge's words should
+  leave out answers with `identical`.
+- The seats are listed in `RUN/reports/identical.json` and as `identical` events.
+
+What the scene scheduler does with it, at every blind comparison (cameras, lighting, layers, hero, shots, fix, finish):
+
+- Its votes carry the seats behind them (`sched.count`): how many there are and how many of them nobody was asked
+  about. A question has no ballot (`sched.empty`) when nobody answered it, and also when seats were asked, none of
+  them answered and only such seats are left: a seat nobody was asked about does not stand in for a judge. A contest
+  of only such seats has its ballot and is decided: nothing differs, so the first candidate or the holder stays.
+- The record of a contest says so, and only then: `identical: n` (so many of its seats were not asked) and, when
+  that is every seat, `outcome: "identical"` in the place of a vote. For the hero that is `outcome: identical`,
+  version a stays; for a shot the election record carries it and the pair's rule is `no difference found: the
+  first` (or the fewer failed rule checks); a fix reads `the same pictures as before the fix: kept the version
+  before the fix`; a finish stays in the table with score 0 and the file as it is goes on; a layer pass does not pass.
+- The text that stands in `reason` is no judge's remark: it is in no review and no note that a session gets, and
+  the lists `fix_reasons` and `reasons` of the records hold `null` in its place.
+- `RUN/reports/identical.json` and `controls.jsonl` are running records of the whole run, like the film's
+  events: `redo.py` leaves them where they are, so a seat is written down once however often its stage is made
+  again, and a seat that is asked after all (its pictures differ after a redo) leaves `identical.json`.
+
+### Control pairs
+
+`control_share` of the pair seats (chosen by the seat's name, so a restart chooses the same) get a twin `NAMEk`:
+the same question, the same model, one of the seat's two pictures on both sides. The twin is waited for with the
+seats inside `judged()` and is in nothing that `judged()` returns, so no decision can see it. Its answer goes to
+`RUN/reports/controls.jsonl`; `python3 common/ask.py controls RUN [RUN ...]` gives, per model, how often a judge chose a
+side although there was none, and which side. A twin takes a prepared Codex home only while twenty are left.
+
+### An account that does not work
+
+A hold (`node/hold.py`) stops one kind of session, codex or claude, over the whole pool: none starts, none is written
+off, the clocks of the waiting tasks stand still, the supply orders no node for them. Nobody has to open it:
+
+| found by | the hold's `auto` | ends |
+|---|---|---|
+| the account's own words (spend cap, usage limit, quota, a login that is not accepted) | none | a probe gets an answer |
+| `PILOT_HOLD_STREAK` different tasks of a kind ended in a row, anywhere in the pool, within `PILOT_HOLD_STREAK_MIN` minutes, without a step of the model (no finished item of a Codex session, no message of the model in a Claude session), whatever was or was not said | `streak` | a probe, sent at once; a second such hold within 30 minutes of one a probe had lifted stays until `node/hold.py POOL close KIND` |
+| the Claude login ends before a session would | `login` | the login is renewed (no probe) |
+| a person (`node/hold.py POOL open KIND "why"`, `tools/launch.sh POOL pause`): the hold says `by: by-hand` | none | a person closes it (`close`, `go`): no probe is sent for it, and neither a probe that finds the account working nor a renewed login lifts it. Opening by hand a hold that is open already makes it the person's. The status lines say which kind is open |
+
+- A session that ended at once waits for its next try on its node; when the hold opens it goes back into the
+  queue without a report, with all of its time. A later pass that is refused leaves the earlier hand-in standing.
+- A GPU node that has had no session, code task or farm worker for `PILOT_HOLD_IDLE_MIN` minutes during such a hold
+  gives its GPUs back (not for a `login` hold; a node that hosts schedulers leaves only when a node without GPUs
+  can take them over). The supply cancels session orders that have not started and orders again when the hold is over.
+- The Claude login: a Claude session starts (and starts again: a new try, a second pass) only while the login
+  covers all the time the session has left, however long its clock is; one that needs longer waits, sessions the
+  login still covers go on, and the hold says what the waiting session needs. The hold ends when the login has
+  been renewed and lasts that long. A login whose expiry time cannot be read covers nothing. `PILOT_CLAUDE_WARN_MIN`
+  minutes before the login ends one warning is written. A session that needs more than a new login lasts (about
+  eight hours) never starts: give it a shorter clock.
+- A hold is never worked around with another account or key.
+- By hand: `python3 node/hold.py POOL status | open KIND "why" | close KIND | probe KIND`.
+
+### A run that waits for a person
+
+`RUN/blocked.json` is read as `stage` (or `state`), `reason`, `at` (or `since`) and `resume` (one way or a list,
+the likeliest first). While it is there no node takes work of the run or starts its scheduler, and the supply
+orders nothing for it and cancels what it had ordered; if every run that is left waits, the supply stays up and
+goes on by itself when the marker is gone (`POOL/stop.flag` ends it).
+
+### Notes to the owner
+
+`pool/supply.py POOL auto` posts them itself (`--no-notify` to switch off, `--notify-quiet SECONDS` between notes that
+can wait); `pool/notify.py POOL` does the same for a pool without a supply. One notifier posts for a pool
+(`POOL/notify.lock`). At once: a hold opened or over, with why and what to do; a run that waits, with stage, reason
+and the way to go on, and its going on; every new line of `POOL/alarm.log`, the same thing from many nodes as one
+line with a count; a failed run; a finished film. A note that could not be posted is tried again at the next round.
+
+### The film's record
+
+`FILM/events.jsonl`: one line per event, only appended to, never moved by `redo.py` (FILM is the film run that
+names the run among its `scene_runs`; a run without a film keeps its own). Each line has `t`, `ev`, `run`, and
+`pass` (1 plus the redos the run has had).
+
+| `ev` | what |
+|---|---|
+| `out`, `start`, `handin`, `retry`, `refused`, `requeue`, `end`, `lost` | a task handed out (`asked`, `paced`: the wait for a start slot), started on a node, each hand-in, a quick retry, a refusal, back to the queue, its record, given up |
+| `stage` | start, end (`why`: `all in` or `clock`, `tasks`, `by_clock`) or stopped (the error) |
+| `identical` | a pair that was not sent to a judge |
+| `chunk`, `workers` | a farm chunk taken (`queued`: since when it waited), done (`seconds`), back (`why`); the farm workers a node has alive, once a minute |
+| `hold`, `hand` | a hold opened or closed; anything done by hand |
+| `block`, `resume` | a run stopped to wait (`stage`, `kind`, `reason`, `since`; the film driver: `state`); its marker was taken away, by `--resume`, `gate.py` or `redo.py` (`by: redo`), and it goes on (`waited_s`) |
+
+`redo.py`, `restart.sh`, `node/hold.py open|close` and `pool/supply.py cancel` write their `hand` line themselves. For
+anything else done by hand: `python3 records.py RUN note "what and why"`. `records.py RUN summary | tail [N]` reads
+the file. Cost: one short append per event and no scheduler request; over `PILOT_EVENTS_MAX_MB` only `stage`, `hold`,
+`hand`, `block` and `resume` lines are written.
+
+GPU use per process: every GPU node writes `POOL/usage/procs/NODE.csv` once a minute from one `nvidia-smi pmon`
+sample: time, GPU, owner (`run/task` or `run/farm:worker`, found through the parents of the process), pid, GPU %,
+memory %, MB, command. The file stops at `PILOT_PROCS_MAX_MB`.
+
+### Usage
+
+    python3 usage.py RUN [RUN ...] [--film FILMRUN] [--out FILE.json] [--procs N] [--prices JSON]
+
+Codex tokens are summed over the `token_usage_record` line of every request in the sessions' own record files; a
+request named twice (`response_id`) counts once. That includes the request that shortens a long history
+(compaction) and the last request of a session that was stopped, which the `token_count` lines of the same files
+leave out (on the film of 2026-12-19: 393 of 115,057 requests, 0.6 % of the input, 380 of them compactions; no
+thread's requests failed to add up to the thread's own total); the tool prints how many those are, and says so
+when a thread's requests do not add up. A record file without such lines is read by its
+`token_count` lines. The `turn.completed` lines of the event files miss every turn that a clock or a refusal cut;
+that sum is printed too. Fable cost is the `total_cost_usd` of each pass. Listed apart from what is kept:
+`redo-<time>` (a pass that was taken back), `replaced` (a session set aside because its question changed),
+`no result`, and `earlier try` (the tries, attempts and failed later passes inside a session that has a result).
+Use `--procs` only on a compute node.
+
+`report.py RUN` counts Codex tokens the same way, with the same reader: the node agent writes the requests of a
+session into its result when it ends (`requests` in `q/done/NAME.json`), and the report reads them there. For a
+run made before that it opens the sessions' record files, which is gigabytes for a scene: run it in a job.
+`report.py RUN --turns` reads only the event files, as the report did before; each session's row names its
+`source` (`requests` or `turns`), and `by_turns` keeps the other number. `--out FILE.json` writes the report
+somewhere else, so that an archived run keeps the report it has.
+
+Fable sessions that are one short call (judges, critics) write their prompt cache at the five-minute price
+(`claude_cache_5m`, on by default): the request is the same, the write is billed lower. Authors, the showrunner,
+the editor and research sessions keep the one-hour price, because a render between two of their requests can
+outlast five minutes. Which price a session paid is in its result: `usage.cache_creation` in `q/done/NAME.json`
+(`ephemeral_5m_input_tokens` or `ephemeral_1h_input_tokens`). Measured on six real judge calls: the same question
+cost $0.061 in place of $0.094 (`tests/more/_bill_tier.py` repeats the measurement; it makes real calls).
+
+### GPUs for a farm: when they are ordered, and which
+
+The supply (`pool/supply.py POOL auto`) orders frames-only jobs ahead of a farm from the run's `farm_forecast.json` (`at`: when the farm is expected to open; `gpu_hours`; `stage` and `source`, if the scheduler gives them, are repeated in the log) and follows `farm_need.json` once the farm is open. A key that is missing is read as absent: without `remaining_gpu_hours` the need is the plan's own figure, as before.
+
+| question | rule |
+|---|---|
+| what does the queue deliver? | The ledger (`POOL/supply.json`) has, for every order, when it was sent and when its node first answered. Of the newest six orders of a kind within `--recent` minutes the supply takes the time within which three of four were up. An order that waited `--patience` minutes or more without starting counts as one that would have taken longer (the Kaplan-Meier estimate); an order that was taken back sooner says nothing. When three of four were never up, the kind is "not starting". A kind without orders of its own goes by the kinds with the same request (same partitions and GPUs, another time limit), then by all kinds that share a partition with it. `pool/supply.py POOL status` prints the figures |
+| how far ahead of a farm? | lead = the time the slowest of the kinds that are tried first took lately + the time until the last order is out (the supply sends `--burst` orders a round, and only `--max-pending` + `--max-pending-long` orders may wait at once, so orders flow no faster than the queue starts them). Never under `--lead-min` (which is `--lead` unless given), never over `--lead-max`; `--lead-max` when the kinds are not starting; `--lead` when the ledger says nothing. The log line of each order names the farm, its expected time, and the lead with its reason |
+| which kind? | For sessions (`--sess-kind`) and for frames (`--farm-shapes`): among the kinds that the limits allow, those that started soonest lately, in steps of `--patience` minutes; within a step the order of the list holds; a kind that is not starting comes last, a kind nobody knows about is tried like a fast one. The limits per kind and per queue stay, and of a session kind that does not start one order stays in the queue |
+| a node that leaves as the farm opens | A node counts for frames with the share of the target farm time (`--farm-minutes`) that it is still there for, counted from the expected opening. A session node whose job time runs out two minutes into the farm counts a sixth; what it would have rendered is ordered as frames-only jobs, with the same lead. Session nodes are not renewed for frames |
+| the need while the farm runs | `remaining_gpu_hours` counts when it is there (if frames have come in more than five minutes after it was written, it can only lower the plan's figure; with no frame left nothing is needed). Inside a band of `--band` of the GPUs wanted nothing is ordered and nothing is taken back, and that is said at most every ten minutes. Under the band orders begin and go on until nothing is missing. Over it the newest orders that have not started go back, as far as the need allows. Frames-only nodes that find no chunk leave after six minutes |
+| what is never ordered ahead | Nothing for a run that waits for a person (`blocked.json`), nothing while an account is held, and nothing for a forecast that is `--overdue` minutes late without a farm, until it is renewed |
+| a frames-only node that came early | It is told the lead it was ordered with (`PILOT_FARM_STAY_MIN`) and waits for a farm that is forecast within that time, or late by no more than `PILOT_FARM_OVERDUE_MIN`, instead of leaving for want of work |
+
+Replay on the long film's pool (`tests/more/_replay_supply.py`, with that production's options: lead 15, patience 4):
+
+| farms | recorded | with these rules |
+|---|---|---|
+| four 30 s films, 12-19 14:28 | first order 7.7 min before the opening; no frames-only GPU up at the opening, the first node 3.3 min after it, the last 8.4 | the queue had taken 21.2 min for three of four orders: lead 30, the order goes out the moment the forecast exists (19.1 min before the opening). If every order waits as long as it did, all 36 GPUs are up at the opening |
+| long film, scenes A to E, 12-19 21:58 | first order 3.6 min before the opening; 2 GPUs up at the opening, the last node 2.6 min after it | the queue started orders within a minute: the lead stays at its floor, nothing changes. The order was late because the forecast said 11 min later than the farm opened |
+| long film, scenes F to J, 12-20 01:22 | first order 8.6 min before the opening; of 16 orders two started, after 14 and 35 min; the first node 11.0 min after the opening, the second 32.7 | one of the last six orders had started: "not starting", lead 30, first order 23.4 min before the opening. With the same waits the first node is up at the opening, the second 17.9 min after it. 20 of the 44 session GPUs alive at the opening were on nodes that ended within the farm target: they are no longer counted on |
+
+The replay moves the recorded orders earlier, each with the wait it really had. It cannot say what the queue would have done with an order sent at another time or in another shape, and nothing about the 14 orders that never started: when the cluster has no GPU of a shape, no lead brings one.
+
+### When a node gives its GPUs back
+
+A node leaves when every run of its pool has ended, when a hold is open and it has had no work for
+`PILOT_HOLD_IDLE_MIN` minutes, and, a frames-only node, after six minutes without work unless a farm is forecast
+within the lead it was ordered with. One case is added (`idle.py`; nothing is taken away, so no node leaves later
+than before, and during a hold or a wait none leaves sooner): a node with GPUs that hosts no scheduler and runs no
+task and no farm worker leaves after `idle_grace_s` seconds (config.json, default 45) in which, without a break,
+nothing in the pool could have been given to it and nothing could come before another node can be had. The node
+looks every ten seconds and once more at the moment of leaving; its log says why it stays, and the pool's record
+gets one line `node` when it goes.
+
+| it stays while | because |
+|---|---|
+| no run of the pool is in work | a pool that is being set up has its first node before its first run; one that has ended lets its nodes go by the rule it had |
+| a hold is open, or ended less than ten minutes ago; a run waits for a person; a run was released, resumed or taken back less than ten minutes ago, or no scheduler has answered for it since | what waited starts at once when it may: the nodes it needs must not have to be ordered again |
+| a run that has not ended has no scheduler that answers | a node is about to start one, and its tasks follow |
+| a GPU task waits that it could take (a frames-only node: a code task), or a CPU task that the nodes without GPUs have left for 30 s | work for it is there |
+| a farm is open | chunks come back when a worker dies, and the last frames are the slow ones |
+| a scene has no forecast that can be read, or one within the time another node takes (the lead the supply ordered this node with or works with now, the longer), or one that is overdue | the farm would open before a node ordered now is up |
+| a scene has chosen its shots (stage `4-shots` done), is the work of one author, or runs under another driver than `sched.py`, and has not opened its farm | from then on the forecast says when the farm opens at the latest: it opens as soon as the last sessions hand in |
+| the supply still wants GPUs for frames (`POOL/supply.view.json`, written every round) | leaving would only make it order again |
+| (a node that takes sessions) a scene has not opened its farm, a film may still register scenes (stage `2-scenes` not done), any other run has not ended | sessions and renders are still to come |
+| (a frames-only node that has not worked yet) a run has not opened its farm | it was ordered for one; the 25 minutes of a node that waits for its farm stay |
+
+Whatever cannot be read is a reason to stay. A node that hosts a scheduler never leaves by this rule (the eight
+GPUs of the node that hosted the long film's driver stayed to the end: moving a scheduler to a node without GPUs in
+the middle of a stage is not done here). `idle_grace_s` is read from every run of the pool that is in work: the
+longest counts, and `off` (or 360 and more) in one of them leaves the pool with the rules it had.
+
+The same question from the supply's side: an order that has not started is not taken back while a run was just
+released. Its scheduler has no node yet, so no task of it waits and the order looked like one too many: the GPU
+order made at a resume was cancelled two minutes later and made again when the tasks came.
+
+Replay on eleven recorded pools, 95 nodes (`tests/more/_replay_idle.py`; the test `idle_replay` repeats it on
+`tests/data/idle_replay.json`): 25 nodes would have left earlier and returned 7.8 GPU hours, all in the pool of
+the long film: 2.6 by 11 frames-only nodes after the farm of a short film that ran there before it, 1.8 by 10
+frames-only nodes after the farm of the long film's first scene, and 3.4 while the long film was cut (two eight-GPU
+session nodes that stood empty for eleven minutes: 2.75; two frames-only nodes: 0.66). In the ten other pools no
+node would have left earlier. None of the 25 was given work afterwards, and the supply ordered no GPU within ten
+minutes of any of them. Held to the rule of the session nodes, the frames-only nodes would have returned 0.6
+instead of 5.0 (`--strict`): what the rule returns comes mostly from letting a frames-only node go between farms
+that are further apart than a node takes to arrive. Two cases were
+wrong in the first versions of the rule and are kept now: the first node of a pool, up five minutes before the first
+run was registered; and a frames-only node whose next farm was forecast 16 minutes off and opened 3 minutes later
+(the scene had chosen its shots). The replay knows the forecasts of that install, which were 2 to 11 minutes late;
+it does not know CPU tasks that waited or the supply's own view, and both can only keep a node longer.
+
+### The values, and what they rest on
+
+| key | where | default | measured on |
+|---|---|---|---|
+| `same_mean`, `same_peak`, `same_pairs` | config.json | 0.10, 2, true | 4,273 archived pairs of twelve films: 84 marked, in two films; 88 of the 91 judges who had those pictures said tie. With a peak of 8: 134 pairs, 12 of 170 judges chose a side |
+| `control_share` | config.json | 0.05 | a cost choice: one extra judge call in twenty |
+| `judge_inline`, `judge_max_px` | config.json | true, 1920 | 50 comparisons each way; 1920 x 1080 is the largest size that was compared |
+| `PILOT_HOLD_STREAK`, `PILOT_HOLD_STREAK_MIN` | environment of the nodes | 6, 10 | 20,128 archived session endings of two pools, replayed: in the pool that met the spend cap the rule fires once, in the minute of the cap; in the other pool only in the two minutes of a start burst that the service refused (432 starts); never for Claude sessions (4,912 endings, none without work). With 3 in a row it also fires once at a time without a known incident |
+| `PILOT_HOLD_IDLE_MIN` | environment of the nodes | 10 (0: nodes stay) | not measured: longer than a probe round, shorter than a GPU hour is worth |
+| `idle_grace_s` | config.json | 45 (`off`, or 360 and more: as before) | 25 early releases on eleven recorded pools, none of them followed by work; the node looks every 10 s, so four looks and one more before it goes |
+| `PILOT_CLAUDE_WARN_MIN` | environment | 75 | the login lasts about eight hours; a session asks for all the time it has left (most ask for 45 minutes or less; a solo session of 110 minutes waits from 112 minutes before the end on, before this warning) |
+| `--lead`, `--lead-min`, `--lead-max` | supply | 12, = `--lead`, 30 | 14 farms of one pool: the forecast said 2 to 11 min later than the farm opened (once 1.5 min earlier), so a lead shorter than the fixed one would bring the GPUs later than before; of 70 farm orders 26 started, 25 of them within 20 min and one after 35 |
+| `--recent`, the newest six orders | supply | 120 min | the same ledger: orders of one shape started within 1 to 5 min at 21:55 and not within 50 min at 01:14; what the queue did three hours ago says little |
+| `--band` | supply | 0.2 | not measured: wider than the change one finished chunk makes in the re-priced need, narrower than one 8-GPU job in 64 |
+| `--overdue`, `PILOT_FARM_OVERDUE_MIN` | supply, nodes | 20 | not measured: of 14 farms one opened after its forecast, by 1.5 min; shorter than the 25 min a frames-only node waits for its first work |
+| `PILOT_EVENTS_MAX_MB`, `PILOT_PROCS_MAX_MB` | environment | 200, 16 | an estimate, not a measurement: about 1 KB of events per task, so a film of 17,000 sessions stays near 20 MB; a node writes about 0.1 MB of process samples an hour |
+
+To measure again on other runs (a CPU job, read-only): `python3 tests/more/_calibrate.py TREE OUT.json POOL [POOL ...]`.
+
+## Plan review and pilots in a scene
+
+Both are advisory. No call into `animatic.py` or `checks/pilots.py` can stop or fail a scene: an error inside one is a
+line `advisory step ... left out` in `sched.log` and the scene goes on as if that step were off. Nothing of theirs
+is waited for beyond the two bounds in the table.
+
+| key | default | what it does |
+|---|---|---|
+| `plan_review` | `"report"` | `"off"`: no animatic, no reader, no `PLANREVIEW.md`, no `plan` entry in the record of stage 1-lead, and the paragraph about it is cut from every prompt |
+| `pilots` | `"report"` | `"off"`: no shadow judge, no probe, no close look, no motion measure, no `RUN/pilots.json`; the optional contract fields are not read and the text about them is cut from every prompt. `pilot_card`, `pilot_motion`, `pilot_targets`, `pilot_close` switch one of them |
+| `pilot_close_wait_min` | 10 | the fix stage waits for the close look of the elected versions at most until this many minutes have passed since their lock; normally that time is over when the vote ends |
+| `pilot_motion_wait_min` | 2 | after the film is encoded, the motion measure is waited for at most this long |
+
+With `plan_review` and `pilots` both `"off"` a scene hands out the same tasks, writes the same stage records and
+gives its sessions the same prompts as before the two existed (`tests/more/core_hooks.py`).
+
+What happens where:
+
+- 1-lead: when the hand-over is accepted, the animatic is drawn inside the scheduler's process (CPU, seconds) and
+  the readers are asked; state in `RUN/plan`.
+- 2-build, 3-look, 4-shots, 5-fix: at its start each stage puts `PLANREVIEW.md`, as far as the readings have come,
+  into `hand/` and `set/`. A stage gets one version for all its sessions, the same one after a restart.
+- 4-shots, the review: every candidate whose lock was admitted gets a close look of its own (state in
+  `RUN/pilots/SHOT/VERSION/`, a probe task `pilot_probe_VERSION`, which takes a GPU unless `pilot_probe_gpu` is 0,
+  then the judges `close_VERSION_*`). It starts after the judges that decide have been handed out and is moved on
+  while their answers are waited for. With three candidates per shot that is three times the probes and judges of
+  a look at the elected version alone. The shadows of the pair judges (`<judge>_card`) are asked at the same point;
+  with three candidates a shot has one record per pair, `SHOT_01`, `SHOT_02`, `SHOT_12`. A pair seat that was not
+  asked because its two pictures are the same picture has no shadow. When the vote is in, the
+  look at the elected version becomes the shot's (`close`, `targets`, `flagged` in `RUN/pilots.json`); the looks at
+  the others stay under `looks`, and `close_election` lists per shot whether a version that lost had the milder
+  look. None of this takes part in the vote.
+- 5-fix: the text of the shot's look is added to the review its fix session reads. An element that the judges of
+  every family rejected opens a fix session also when the review found nothing else.
+- after 6-farm: `pilot_motion` (CPU) measures the frames while the film is encoded. After 7-film the tally is
+  written to `RUN/pilots.json` and to the log (`pilots: ...`).
+
+Late answers. A shadow, a close-look judge or a motion measure that ends after its bound is not lost: it is counted
+when the scene ends, and after that by `python3 checks/pilots.py RUN`, which asks nobody and starts nothing.
+
+Seats. Advisory Codex judges (readers, shadows, close-look judges) take prepared homes from the same pool as the
+judges that decide, but never one of the last `home_reserve` (20): then the judge is not asked, the log says
+`not asked: NoHome(...)`, and nothing waits for it. They get no control twin. A run that should use the pilots in
+full needs more homes than one without: one for a Codex reader of the plan (asked at the start, before every vote),
+about one per pair judge for the shadows, and three per looked-at element and candidate (`pool/mkrun.py --med`,
+`pool/morehomes.py`). The reserve is counted when the advisory judge is asked: the votes that come after it (each fix,
+each finish) take about six homes per shot each, so a pool that is short for them needs a larger `home_reserve`.
+
+A restart starts no reading, shadow, probe or look a second time (same task names, same questions). A look is
+tied to the locked file: when a version is locked again, the look at the earlier file is put aside in
+`RUN/pilots/SHOT/.old/` and a new one is made. `redo.py --from 4-shots` moves `RUN/pilots` away with the shots, so
+the new versions are looked at anew. In both cases `RUN/pilots.json` drops what it held from the looks that are
+gone.
+
+Two tags for role texts, written like the other tags (`TEAM`, `CARDS`): what stands between the marks of `FILM`
+is kept in a scene that belongs to a film (its config has `shared`), what stands between those of `NOFILM` in a
+scene on its own. One tag belongs to a shot and not to the run: what stands between the marks of `HANDLE` is kept
+in the text of a shot that gets extra frames (`handle` above 0, docs/FARM.md).
+
+## What the report-only checks find is acted on or closed (config key `closure`)
+
+The pilots report. With `closure` off (the default) that is all: a flag stays a flag in `RUN/pilots.json`, and the
+version a fix session delivers is never looked at. With `closure` on, `closure.py` keeps one ledger of every
+finding, `RUN/findings.json`, and none of them is open when the scene ends. A changed question stops a replay.
+Other errors are logged. Check `sched.log` for steps left out.
+
+| key | default | what it does |
+|---|---|---|
+| `closure` | `"off"` | `"report"`: the ledger, one triage seat per shot, every finding settled at the scene's end; no author is handed anything and no version is refused. `"act"`: as `"report"`, and the notes reach the fix session, the fix version is looked at, a fix that made an element worse is not kept, what every family still rejects gets one more round, and a finish of the look pass that made an element worse is not kept. Off in a run that continues a delivered scene (`adopt`), which keeps `revise_close` |
+| `closure_triage_min` | 8 | minutes of a triage seat. The fix stage waits for the seats of its shots at most twice that and a minute, the scene's end the same |
+| `closure_wait_min` | 10 | minutes the look at a fix version is waited for, from its start. Answers that are not in by then count as not given: they can refuse nothing |
+| `closure_rounds` | 1 | rounds of fixing after the first, per shot, for an element the judges of every family still reject |
+| `closure_sessions` | 2 | author sessions closure may start in a scene: a fix session for a shot that would have had none, and the rounds |
+| `closure_drop` | 2 | an element is worse when at least this many judges fewer pass it than before the fix and as many more reject it (a judge who did not answer counts as neither). With 1 a single judge who answers differently about an element that did not change refuses the fix: by an estimate from the looks of ten delivered scenes about one unchanged element in fifteen, a shot with ten elements every second time; with 2 about one in seventy, such a shot one time in eight |
+| `closure_seat` | (none) | the family of the triage seat, `"claude"` or `"codex"`; without it Claude where the run has Claude judges (`fable`) |
+
+A finding ends in one of five states: `note` (it went to the author: `note` holds the words, `after` what the look
+at the delivered version found: `cured`, `still`, `unverified`), `dismissed` (not a fault: by a rule or by the seat,
+with the sentence why), `explained` and `repair` (for other checks that write to the ledger: `closure.add`,
+`closure.settle`), `left` (it stands; `why` names the bound or the reason, `note` the words where a seat wrote
+some). `RUN/pilots.json` stays the pilots' own record; its `confirmed` stays null.
+
+What happens where:
+
+- 5-fix, before the reviews are written: the flags of each elected version enter the ledger. Rules settle what
+  needs no judge: an element that the judges of every family rejected, seen inside the frames the plan gives it,
+  is a note already (the look's text in the review lists it); a flag of the facts card about two versions that
+  both lost, or whose facts speak for the elected version, is dismissed. Everything else of a shot goes to one
+  seat, `triage_SHOT` (role `judge/TRIAGE.md`, the shot's strip and middle frame, the cut-outs the looks kept, the
+  nearest frame of the reel where the lock has one), which answers per finding: fault with a note in the
+  author's words, no fault with a sentence, or cannot tell. A seat that ends without an answer is asked once more
+  (`triage_SHOTr`); one that is not asked (no home to spare), silent twice or late leaves its findings as `left`
+  with that reason. `"act"`: the notes are appended to the shot's review (`RUN/closure/SHOT/notes.md`, written once);
+  a shot that would have had no fix session gets one for them while `closure_sessions` allows.
+- 5-fix, after the vote (`"act"`): every fix that won its vote gets the close look and the target probe of the
+  elected version (`pilot_probe_SHOTfix`, `close_SHOTfix_*`). The look cuts existing proofs. The probe renders ID maps at width 960
+  and optional optical pairs at 256 x 144, using one GPU by default. All elements and targets of the shot are looked at, not only those a note was about. An
+  element that passes fewer judges than before, one that is gone from its frames, or a target that was visible and
+  no longer is: the fix is not kept (`fix: "rejected: the close look at the fix: ..."`), the elected version goes
+  on. Otherwise the look at the fix becomes the shot's, and what that look could not judge (nobody answered in
+  time, no picture could be cut, the probe did not measure, the look has no record of an element the look before
+  had judged) is in the ledger as `unverified:SHOT:...`, `left` with the reason: a fix is never kept in silence on
+  a check that was not made. When the judges answer later, the scene's end takes such an item back.
+- 5-fix, rounds (`"act"`): a delivered version in which an element is still rejected by every family (seen inside
+  its frames) gets a fix session `SHOTfix2` on that version, with the look's text as its review
+  (`reviews/SHOT.r2.md`), then the lock, the rule checks, the vote `fj2_*` and the look, as the first. The record of
+  the shot gets `closure_rounds` and, when the round's version is kept, `version: "SHOTfix2"` and `fix_round: 2`.
+  After the last round, or when `closure_sessions` is used up, the item is `left` with that bound.
+- 5b-look, after the finishes are compared (`"act"`): a finish changes exposure, light balance, depth of field and
+  the lens layer, which is what a judge of a cut-out sees. Every element the look at the delivered version judged
+  inside its frames is looked at again on the frame it was judged on: one task, `closer_VERSION_FINISH`
+  (`kit/closure_frames.py`, one GPU), renders those frames from the file as it was and from the finished file with
+  the same program, as the farm will render them; each element is cut from both at the same place and put to the
+  same number of judges with the question of the first look (`closef_VERSION_FINISH_ELEMENT_*` for the finish,
+  `closea_...` for the file as it was; state `RUN/closure/SHOT/finish_FINISH.json`). An element that passes fewer
+  judges in the finish than in the file as it was: the finish is not kept, the file goes to the farm as it is
+  (`look.SHOT.winner: "asis"`, `refused`, and `closure` with what was looked at, what was skipped and the
+  sentences); the daily of the finish is published only when it is kept. In a finish that is kept, an element
+  that is newly not accepted is a finding (source `finish`) for the seat at the scene's end, and an element nobody
+  judged on one of the two sides is told as not verified. Not looked at (`skipped`): elements the first look saw
+  outside their frames or could not judge. Not repeated under the finish: the target probe. A finish moves no
+  object, but a target seen through light (`pilot_optical`) can cross its threshold with the exposure.
+- after 7-film: what came since (the motion measure, late judges) is taken in; one seat per shot, `triage_SHOT_end`,
+  for what is still open; a fault found here is `left` (no author session follows) with its note. The ledger gets
+  `scene` (the tally, what was spent, the bounds). `report.py` puts `findings` into `report.json` (the tally, the
+  `left` items with shot and frames) and prints them; the report of a film run gathers its scenes'
+  (`scene_runs` that are in the cut, and the film run's own items). The last sweep, the tally and the word that the
+  scene has ended are one step under the ledger's lock; a finding another program adds after it is `left` at once
+  ("it arrived after the scene had ended"), so no reader meets an open item after the end. `python3 checks/pilots.py RUN`
+  after the scene takes in what came late (also judges of a finish look), asks nobody and opens nothing.
+
+Time. Before the fix sessions start: the seats, normally under two minutes, at most 2 x `closure_triage_min` + 1.
+After the fix vote: the look at the fix versions, about what the look at a candidate takes (a probe and the judges
+of each element), at most `closure_wait_min`. Each round: one more fix session, lock, vote and look. After the look pass,
+per shot with a finish: the render task (two frames at the farm's quality per frame an element was judged on; it has
+the minutes of two such frames of the shot's `budget` and seven more) and then the judges, twice as many as the first
+look had for those elements, at most `closure_wait_min`. With `closure_wait_min` 0 neither look is started, with
+`closure_triage_min` 0 no seat is asked; what they would have judged is `left` with that reason. The scene's `scene`
+entry in the ledger and `report.py` say what closure started: sessions, seats, probes, judges, frames, minutes.
+These minutes are wall-clock: `time_scale` and `nolimit` stretch the sessions, not closure's waits
+(`closure_triage_min`, `closure_wait_min`, `pilot_close_wait_min`, `pilot_probe_min`, `judge_min`). What is late is
+not waited for: it counts as not examined, refuses nothing and is told as not verified. A film that may take as
+long as it needs sets these keys higher.
+
+A long take. The look sees an element on the proof frames of the lock only. An element whose frames hold none of
+them is judged on another frame. Such a judgement proves nothing about the element at its moment: closure sends a
+rejection to triage with the frame mismatch, keeps it out of fix vetoes and rounds, lists it in the review as a
+remark (not under "To address in this fix"; not at all when the seat found no fault), and where the element
+passed there, the ledger says that it was not verified inside its frames (`unverified:SHOT:close_ELEMENT`). What
+the look at a fix would have said of such an element refuses nothing and is kept under `unverified` in
+`RUN/closure/SHOT/second_VERSION.json`. The look at a finish renders the frames the elements were judged on, so it
+is not bound to the middle frame.
+With `pilot_close_render` the probe looks for each element inside its own frames and renders its place there at
+the film's size, so that every element is judged where the film shows it and all of the above applies to it: notes,
+refusal, rounds, and the look at a finish on that frame. A frame the lock has at full size is used as it is (the
+middle one, and in a long take the stills of its lock inside the windows of the targets); only what is missing is
+rendered. That costs the probe up to `pilot_render_min` more minutes on its GPU, for every look (each candidate,
+each fix version, each round), and `pilot_close_wait_min` and `closure_wait_min` must be longer than the probe and
+its judges together (the probe alone may take `pilot_probe_min` and `pilot_render_min` minutes before a judge starts).
+A later round of fixing gives a long take what the first fix gives it: the sheets of its reel for the author, the
+reel in its vote, the reel among the dailies (`drivers/take.py`, where the install has it).
+
+Each step keeps its state under `RUN/closure`. Questions are recorded before submission. The review and round
+decisions are saved for replay. With closure on, `redo.py --from 4-shots` archives `RUN/closure`, `RUN/findings.json`
+and the pilots' aggregate with the shots. `--from 6-farm` restores the findings saved in `closure/before_farm.json`
+and archives the end seats and old motion results.
+
+## Quality check and the look after the farm
+
+Two tools of the kit that no session is told about in this round. Both are for whoever runs the pool.
+
+### The quality check (kit/qc, card kit/cards/qc.md)
+
+    python kit/qc/qc.py shot  FRAMES  OUT    one take: a folder of frames, a pattern in quotes, or a film file
+    python kit/qc/qc.py scene RUN     OUT    the farm's frames of a scene (RUN/farm/plan.json, RUN/farm/out)
+    python kit/qc/qc.py film  FILMDIR OUT    a cut film: FILMDIR/seq, edl.json if any, the masters with their sound
+
+Each writes `OUT/qc.json` (plain values first: `use, source, name, created, frames, shots, review, information,
+sheet`; then every finding with its measure and every threshold used), `OUT/qc.md` and `OUT/sheet.jpg`
+(`sheet_2.jpg` ...): one row per finding, the place in the frames before and after, the difference enlarged. Exit
+code 0 whenever it ran. **It is advice for a viewing step and never a gate**: nothing in the scheduler or the film
+stage reads a finding to decide anything. Needs numpy and ffmpeg; about 0.3 s of one core for a 4K frame.
+
+Where it runs by itself (config key `qc`, default true, the same key for both; false: no task, no file, no key in
+any record, and the scheduler hands out exactly the tasks and prompts it hands out without the kit):
+
+| where | call | result |
+|---|---|---|
+| scene, after the farm's frames are admitted | `qcheck.begin(...)` in `sched.py` main(), right after `evidence.farm(...)`: one CPU code task `qc_scene` (`qc_min` minutes, default 30; the frames mounted read-only) | `qcheck.collect(...)` after stage `7-film`: `RUN/qc/qc.json, qc.md, sheet*.jpg, scene.json` and a note under `qc` in `RUN/stage/7-film.json` with `state` `done`, `late` (not ready when the film stage ended: the next start of the scheduler reads it) or `no report` |
+| film, after the cut | `drivers/film.py` quality(): `qc.py film FILMDIR FILMDIR/qc` | `FILMDIR/qc/`, and the exit code with the plain values under `qc` in the cut's record |
+
+Neither call waits for the check or can stop the stage: every error is one line in the log. What the scene check
+finds is handed to nobody in this round; `RUN/qc/sheet.jpg` is there for the next person or session that looks.
+After a redo the report of the earlier frames is renamed `RUN/qc-before-<time>` when the new check is handed out.
+
+**Reading it and acting on it** (config `qc_act`: `"off"`, the default and everything above; `"report"`; `"act"`;
+`qcact.py`, the rules in `qcsort.py`). A finding is set against what the scene planned: the `events` of the shot's
+contract (each shows a switch, a flash, a flicker, an impact, a cut, a hold or a silence, said by `"shows"` or read
+from its words), its `cuts` and `hold`, the film's timeline, the events of the scene's data (one of those explains
+a finding only when it says `"shows"` or its words do, and a jump of the sound also when it says `"sound": true`:
+a simulation writes hundreds, and a switch at each would explain every level that steps near one; an event of
+second t belongs to the frame during which it happens). Within `qc_margin`
+frames (2) of a moment that fits it is `explained` and names the moment; a second finding of the same kind at
+other frames beside the same moment is not explained by it. A flicker span longer than 24 frames explains flicker
+and steps at an interval inside it, and a single flash or step only at its two ends. Black frames are set against
+the moments that show `dark` (they begin at the moment, or lie inside its span) and against nothing else. What the
+rules leave goes to one judge seat for each shot and kind (`judge/QCREAD.md`: three frames, the plan of the shot
+with the 24 planned moments nearest the finding, the finding; planned, fault or cannot tell), `qc_judge` seats at
+most (6; 0: none; a seat that was handed out before a stop counts after it); the rest stays `unexplained`. A
+picture that stands still for twelve frames or more (the kit's `hold` and `still_shot`, which it lists for
+information) is read as a finding in a preview and after the farm; no seat is asked about it. The reading of the
+previews is made once for a fix stage (`RUN/qcact/early.json` keeps it, with the notes it gave): when the stage is
+started again its reviews are the same, also when the check has come since.
+
+| where | `report` | `act` adds |
+|---|---|---|
+| the fix stage, for each elected version with a reel (a long take, `drivers/take.py`): one CPU task `qc_early` with thresholds for a noisy preview (`qcact.EARLY`, `qc_early_set`), waited for `qc_early_wait_min` (3) | `RUN/qcact/early.json`; the ledger | what no plan explains is appended to the shot's review (`RUN/reviews/<shot>.md`) and opens a fix session |
+| stage `6b-qc`, between the farm and the scene's film: the check `qc_scene` is waited for `qc_wait_min` (10) minutes from its hand-out | `RUN/stage/6b-qc.json` (`explained` counts, `explained_by`: each finding a rule explained with the planned moment that explains it, `unexplained` with shot, frames, sentence and a crop in `RUN/qcact/farm/crops/`, `judge`, `left`, `spent`), the same under `qc.act` in `RUN/stage/7-film.json`; the ledger | a frame that is missing, black, unreadable or of the wrong size, and one or two frames that flash with nothing planned, are rendered again once (`qc_again` frames at most, 8; one GPU task `qc_again`, `qc_again_min` 20; `kit/qc/again.py` renders from the farm's file with the worker's settings and compares the picture with the farm's, not the file: a PNG carries the time of its render). The same picture again (no block of it differs by more than 0.75 codes): the fault is the scene's and stays. Another picture: it takes the frame's place (the first render is kept in `farm/qc-before/`), and the check reads the frames again (`qc_scene2`) |
+| stage `3-cut` of a film, after the joins are judged | `qc_read` in the cut's record: `explained` (count, by rule, by kind), `explained_by` (each such finding with its moment) and `unexplained` (time code, scene, shot, frames, sentence, crop in `film/qc/crops/`); `film/qc/READ.md`; the ledger | `RUN/repair/<scene run>.json` for each scene with a picture finding that nothing explains (a row of a revision plan with one note per shot), `revision.json`, `brief.md`, `rev.json`, and the command that starts the repair as a film revision (`qc_read.repair.command`, also in the log). Nothing is started |
+
+A check that is late or lost ends as an entry under `left` with its reason and never stops a scene. A report of
+the farm's frames (the first look, or the second after an exchange) that is there once the scene's film is made
+(or when the scheduler is next started) is still
+read: sorted and listed under `qc.act.late` in `RUN/stage/7-film.json`, in `RUN/qcact/farm/late.json` and in the
+ledger; nothing is rendered again and no seat is asked then, and the record of stage `6b-qc` stays as it was made.
+A check that is still waiting for a node when the scene ends is not carried out (no node takes a task of a scene
+that has ended; the log says so): its findings are read only if the scheduler of the scene is started again after
+the check has ended. What does stop a scene, as every changed input does: a result of a check task that is not
+the one its publisher recorded (`qc_files` in `RUN/q/done/<task>.json`), a second look that does not cover the
+farm's frames earns no repair, and an exchange journal or a first render that changed while the scene was down.
+No frame is rendered again in a scene that continues a delivered one, with `film_look`
+applied or with a graphics lane on. Frames are rendered again as whole findings, the shortest first, as many as
+fit into `qc_again`; a finding that a planned moment explains is not rendered again. The comparison of the two
+renders may be trusted where the samples of a frame do not depend on time (a fixed count, or adaptive sampling
+without a time limit: 0.085 codes at most with the denoiser on two nodes, against the bound of 0.75); with
+adaptive sampling under a time limit a good frame can come back as another picture (1.15 once in eight), which
+costs an exchange and a second look. A stop in the middle is safe: every task is handed out once, and an exchange
+of frames that was interrupted is finished, or taken back as a whole when the farm's check refuses it, before the
+farm's evidence is read (`RUN/qcact/farm/install.json`). All the crops of one reading get 600 s together; a
+finding whose crop is missing is listed without it and `crops` in the record says which. What the ledger's owner
+(`closure.py`) refuses, and a ledger that cannot be read, are told under `left`; nothing is written past them. A
+film's `qc_read.repair.not_ordered` lists what no order covers (the sound, the delivery). A film that reads its
+cut with this key must be made of scenes that ran with it: only then does a scene's handed contract carry what it
+planned (`events` with `shows`, `cuts`, `hold`), and without them every planned change of that scene is listed and,
+with `act`, ordered for repair.
+`redo.py` moves `RUN/qcact` away with the shot stage and `RUN/qcact/farm` with the farm. In the ledger
+(`RUN/findings.json`) a finding of the preview that went to the fix session is a `note`, one a seat calls planned
+is `explained`, one a seat calls a fault after the farm is `left` (nothing in a scene follows the farm), a frame
+that was exchanged and is clean now is a `repair`, a picture finding of the cut with a repair order is a `repair`,
+and what nobody judged is `open`. In a preview of every k-th frame a level that steps shows as two flashes that
+mirror each other; they are read as the one step (`qcsort.mirror`), and the margin grows by k - 1 frames.
+
+Thresholds: `qc.DEFAULTS` in kit/qc/qc.py, each with its meaning; a run changes them with `"qc_set": {"name":
+value}` in its config.json (the scene task gets them as `--set`, the film check reads `FILMDIR/../config.json`).
+No threshold is a fixed picture level: a frame is compared with its neighbours in its own shot, against the
+spread of that place over the shot, against the frames around, and above a floor of a few 8-bit steps; a change
+is not listed where the pattern of the place changed (something moved in) or where the same change appears next
+door a frame earlier or later (it travels).
+
+**Measured before the defaults were fixed**, on every archived film of the production rounds p1 and p3 that still has its
+frames (12 films of different subjects, 9,829 frames, 87 shots; scan `d`). Each picture row
+of each sheet was judged once, by one reader, from the sheet:
+
+| film | frames | shots | picture rows | known defect | real abrupt change, not listed before | meant by the film | false or doubtful | sound rows |
+|---|---|---|---|---|---|---|---|---|
+| p3/ccd (long film) | 4,473 | 42 | 28 | 5 | 15 | 3 | 5 | 9 |
+| p3/elev | 676 | 7 | 3 | 0 | 0 | 1 | 2 | 3 |
+| p3/booth | 720 | 6 | 7 | 0 | 1 | 5 | 1 | 0 |
+| p3/bhole, p1/film1, p1/lb_a, p1/lb_b | 2,160 | 17 | 0 | | | | | 0 |
+| p1/ctl_sc1 | 360 | 3 | 7 | 0 | 2 | 2 | 3 | 0 |
+| p1/ctl_team | 360 | 3 | 5 | 0 | 2 | 2 | 1 | 0 |
+| p1/show_fishmarket | 360 | 3 | 4 | 0 | 4 | 0 | 0 | 1 |
+| p1/show_relay | 360 | 3 | 7 | 0 | 2 | 4 | 1 | 0 |
+| p1/show_watchmaker | 360 | 3 | 3 | 0 | 0 | 1 | 2 | 0 |
+| all | 9,829 | 87 | 64 | 5 | 26 | 18 | 15 | 13 |
+
+So 15 of 64 picture rows (23 %) are false or doubtful and 18 (28 %) show something the film means (a lamp that
+blinks, a projector, a splash, a beacon): about two false rows per minute of film. The check with fixed thresholds
+it replaces gave 81 alarms on the long film alone, 65 of them false. Of that film's listed defects it finds the
+runway pulse, the soft frame, the stepping watch hand, the red reflection and the three faults of the sound. All 13
+sound rows sit at audible places (holes and hard joins at cuts, a level that falls before the end). Every archived
+master is listed twice as `master_untagged`, correctly: the old encode wrote no colour tags. No master differed from
+its frames. The scene runs ccd_1..10, elev_a and elev_b (5,194 frames, the same material before the cut) gave 32
+picture rows and were not judged again; 21 runs have no frames left. "Real abrupt change" includes light that dips
+for one frame and clouds that change shape from frame to frame: visible, though only the film's author knows
+whether it was wanted. The scan was a read-only CPU job over the archived frames; its script and its measures
+were kept with those films and are not part of this tree.
+
+What it does not see: slow faults (a drift over a second, a texture that crawls), faults that are the same in
+every frame of a shot (banding, a wrong colour, a hole in the set), whether a thing is meant, whether the cut works.
+
+### The look after the farm (kit/lensfilm, card kit/cards/lensfilm.md): an optional path, config key `film_look`
+
+`kit/lensfilm/lensfilm.py` applies lens and film effects (scatter, softness, lateral colour, distortion, fall-off,
+halation, tone, grain, weave) to scene-linear EXR frames, the same for every shot of a film, on the CPU. The look
+is a JSON object written by the film from its own bible; the tool holds no look of any period. With the look
+`"none"` a frame gets its shot's display transform and nothing else (against Blender's own conversion of the same
+EXR: at most one 8-bit step apart).
+
+The farm's pictures of today cannot carry a look: they are 8-bit PNG after the view transform, with the scene's
+grade and the compositor's lens nodes in them. Light above display white is gone (a lamp forty times white and a
+white wall are both 255), a tone curve on 8 bits bands in skies, and grain and fringes would be applied twice. So
+the path has two halves, both in `lanework/lookfarm.py`, and both off unless the run's config.json has `film_look` (not
+`look_pass`, `look_judges` or `look_variants`, which belong to the finish stage):
+
+| `film_look` | what happens |
+|---|---|
+| absent, `null`, `false`, `""` | off: the worker writes the PNG bytes it writes today, with the scene's own lens layer; nothing under `farm/exr`; the film is encoded from the same files; no task, no record |
+| `"none"` | on, neutral: each shot's display transform only |
+| a path to LOOK.json, or the look as an object | on, with that look. A film gives it to its scenes in `scene_cfg` |
+
+With the path on:
+
+| where | what |
+|---|---|
+| before the farm opens (`lookfarm.guard`, sched.py main) | room on the run's file system: frames x pixels x `film_look_px_bytes` (default 7: up to 4 for the EXR, up to 3 for the finished picture; 42 GB for 720 4K frames) plus `film_look_margin_gb` (default 10). With less free the scene waits at `6-farm` (`RUN/blocked.json` names the ways on). Every frame the plan will ask for counts, the extra frames of the shots (`handle`, docs/FARM.md) too: before the plan exists from the config's and each shot's `handle`, cut to what the picture numbers leave room for as the plan cuts them. It sees the file system, not a quota |
+| the farm worker (`node/pworker.py`: `lookfarm.open_shot`, `lookfarm.save_exr`) | the compositor nodes `FILM_lens_*` (kit/filmlook.py `lens()`, whoever called it: a session's scene code or kit/lookpass.py) are left out of the render, in the worker's memory only; grade, haze, depth of field and motion blur stay. Per frame `RUN/farm/exr/NNNN.exr` beside `farm/out/NNNN.png`, the same number: RGB, half float, ZIP, scene-linear, published before the PNG and its receipt; an extra frame of a shot is a frame like any other, under its own shot's number, and is judged against the farm's own pictures of its shot (`lookfarm.farm_picture`), not the finished ones. Per shot `RUN/farm/exr/<SID>.json`: `{"shot", "view": {display, view_transform, look, exposure, gamma, use_curve_mapping, use_white_balance}, "seed", "lens_nodes_removed"}`. The PNG is the frame without lens layer and is what the farm's check and the quality check read |
+| after the frames are admitted, before the film (`lookfarm.apply`) | one CPU code task `look_<id>` runs `lensfilm.py run` over the EXR frames that are published at that moment (their list goes with the task: `--frames`), with `film_look_jobs` processes (default 16), bounded by `film_look_min` minutes (default from the number of frames and eight cores: 15 at least, 60 at most, reached at some 530 frames in 4K). Its pictures pass `evidence.farm` like the farm's own and go into `RUN/farm/out`; the farm's pictures go to `RUN/farm/plain`, the pictures of a look applied before to `RUN/farm/was/<id>`. Nothing is deleted |
+| after the film stage (`lookfarm.more`), and at every later start (`lookfarm.apply`) | the frames the farm has published since, which are extra frames of shots: each is moved to `RUN/farm/plain` at once (`lookfarm.aside`, renames only), and those with an EXR get the same look from one more task `look_<id>`, checked like the first. When no node runs that task in time they stay aside: an extra frame may be missing, and `farm/out` never holds two kinds of picture. `lookfarm.note` sets aside once more and counts what waits (`waiting`) |
+| the record | `RUN/farm/look.json`, and under `look` in `RUN/stage/7-film.json`: `state` (`applied`, `failed`, `restored`), the look and its id, frames and first and last frame per shot, seconds of the pass and of one core per frame, `exr_files`, `exr_bytes`, `finished_bytes` |
+
+A pass that fails (no EXR, a look that names an unknown parameter, a shot with view curves, no node in time)
+leaves `farm/out` as it was: the film is encoded from the farm's pictures, which then have neither the scene's
+lens layer nor the look, and the record says so. The pictures the judges saw before the farm had the scene's own
+lens layer; only the farm leaves it out.
+
+The scene's quality check reads `farm/out` after the pass and its note says which pictures those were (`pictures`: the
+farm's own, or finished with the film look); the motion pilot reads them at the same moment and does not say.
+
+Extra frames can still come after the scene has ended (docs/FARM.md), and nothing of the scene runs then. Whoever
+reads extra frames from a scene's `farm/out` later, a film's cut above all, should first call `lookfarm.more` for
+that scene (finishes them; one CPU task) or `lookfarm.aside` (no wait; they are then missing, which the cut allows).
+`python3 lanework/lookfarm.py status RUN` lists both kinds: `not_finished_in_out` and `waiting_in_plain`.
+
+A pass that is stopped (its clock, a node that ends) leaves the pictures it finished: its second try has the whole
+clock again and takes them over. The clock counts on the eight cores of the CPU node the pool orders.
+
+By hand, on a CPU node: `python3 lanework/lookfarm.py status RUN`; `python3 lanework/lookfarm.py restore RUN` puts the farm's
+pictures back; `PY lanework/lookfarm.py apply RUN [--jobs N]` (Blender's Python) finishes the pass the run's config asks for
+after its task failed, for a scene and for a variant of one (`RUN/variants/NAME`), and `gate.py RUN --resume` then goes
+on from it; with `--look LOOK.json|none` it finishes the same EXR frames with another look. Neither makes the scene's
+own film again. A long film's cut and `tools/recut.py` read
+each scene's `farm/out` and check it with `evidence.farm`: they get whatever is there, so to cut a film with another
+look, apply it to each scene run by hand and cut again. `redo.py --from 6-farm` moves the whole `farm` folder,
+EXR frames included.
+
+Measured on existing 4K frames, one core of a CPU node (Xeon Gold 6442Y): 2.6 s a frame for the neutral look
+(read 0.9, transform 0.95, write 0.8), 17.7 s with every effect but the two that resample, 26 s with distortion
+and weave. An EXR frame is 10.5 to 24 MB at 4K, about 17 MB (a farm PNG: about 12 MB): 12 GB for 720 frames, 76 GB
+for 4,473; a frame that was not denoised came to 33 MB. Saving it costs the worker about 0.2 s a frame (16 threads). Unsolved: no finish made a render read as a photograph in either exploration; softness is held to a
+floor (`detail_floor` 0.5) and reported, but whether rivets and small type survive is for a 100 % crop and an
+eye; distortion and weave cost about a tenth of the fine contrast; a shot whose view uses curves or white balance
+cannot be finished (the pass says so and fails).
+
+## A scene that continues a delivered one (config key `adopt`)
+
+A delivered scene can be revised from notes without being made again. A run whose config.json names a delivered
+scene run (`adopt`: its absolute path, a run of this install or of an older one) is the continuation of that scene.
+It writes, builds, lights and elects nothing. Without the key nothing of this section happens: the task lists, the
+prompts and the records of a scene are the ones they were (`tests/more/revise_off.py`).
+
+**Making the run.** The usual way, with two additions:
+
+    python3 drivers/adopt.py --config DELIVERED '{"fix_cands": 2}'      # prints the config: the delivered scene's own
+                                                              # settings, `adopt` set, then the keys given
+    python3 pool/mkrun.py POOL NAME --config "$(...)" --hold
+    mkdir POOL/NAME/notes; write POOL/NAME/notes/S2.md ...      # one file per shot that is to be revised
+    echo NAME >> POOL/runs.txt                                  # the notes are there before the run is registered
+
+A delivered run that was moved since it was made still names the old place in its config (`scene`, `ref`,
+`shared`): give those keys again. `res` must be the size of the delivered frames, and `film_look` must be off (the
+delivered frames carry their look already).
+
+**The note** (`RUN/notes/<SHOT ID>.md`) is free text: what is wrong with the shot, or what it should do. A shot
+without a note file is kept as delivered: no session, no lock, no render; its delivered frames stand. The first
+lines of a note may be hints, `key: value`, one per line:
+
+| hint | meaning |
+|---|---|
+| `candidates: N` | sessions that work on the note at the same time (default config `fix_cands`, 1; never more than `fix_cands_max`, 3). With more than one, each is told another way to read the note. `0`: no session; the delivered version is only locked in this run (for a lane that prints on the shot) |
+| `stage: fix \| motion \| shot` | how far the revision goes: a correction (default), a note about how things move, or the shot staged again as its author would (that session gets the clock `shot_min`, the others `revise_min`, else `fix_min`) |
+| `risk: hand, contact, ...` | the note is about an element of a kind of `judge/close` (hand, contact, face, body, text, optics). The session gets the kit note for it; the close look examines the element in the delivered version (its findings go to the session under the note) and in the revision that would be kept |
+| `part: ID` | the package the element of `risk` belongs to |
+| `unlock: camera, shutter, aperture, focus` | the protected groups the note may change. The only way to unlock one: the words of the text never do |
+| `less: ID, ID` | the note asks that less of these packages be seen in the shot (made smaller, hidden, taken out). The guards against losing things do not count them: their `must_see` rule is released and their pieces are left out of the keep rule (see "The gates and the keep rule"). The only way to say it: the words of the text never do. What is lost of any other package still stops the revision |
+| `people: TEXT` | the note asks for people moved by motion capture in this shot (new figures, or figures of the people kit that should move differently); TEXT says what is asked. Needs `people` on in the scene's config and the baked library (`assets/mocap`); else the hint is refused: the record says why (`people.why`, `read`) and the session is told. See "People in a revision" below |
+
+A line that looks like a hint and cannot be read as one is text, and the record says so (`read`).
+
+**A second attempt** (fallback parts of a note, config `revise_rounds`). A note file may carry fallback parts. Each
+begins after a line `--- fallback ---` and is a note of its own: free text with its own optional first lines
+(`candidates`, `stage`, `risk`, `part`, `unlock`, `less`, `people`); nothing is taken over from the part above it.
+
+    candidates: 2
+
+    The lamp on the desk should flicker.
+
+    --- fallback ---
+    unlock: focus
+
+    Leave the lamp. Pull the focus to the page while the hand writes.
+
+With `revise_rounds` 2 or 3 (default 1; never more than 3) a shot none of whose revisions is kept takes one more
+round from its next fallback part: sessions `<SID>rv2a` ... (a third round `rv3a` ...), from the delivered version
+again, with the part as their note and under it ("Earlier attempts") what each round before was asked and what was
+said against each of its revisions: the result of its gates or its vote, and up to three remarks of judges who
+preferred the delivered shot, cut short. The same gates and the same keep rule against the delivered version
+apply, with the part's own `unlock`; the judges (`rj2a_...`) get the part as the note. A revision that wins its vote
+and cannot carry the delivered finish is not kept either, and the next part is tried. Only the shot concerned takes
+a further round, and it starts at once, beside the finish of what the other shots keep; the farm opens when the
+last round of the scene is through. The record of a shot whose note has fallback parts carries `rounds` (`round`,
+`part`: `note` or `fallback N`, the candidates, `kept`, `why`; from the second round on the part's `hints`, `read`,
+`holds`, `may_change`), `round` in each candidate, and `fallbacks` (`parts`, `tried`, `not_tried`: why a part was
+not tried). With `revise_rounds` 1 a fallback part is never tried, the record says so, and the session of the note
+sees nothing of it. A note without a fallback part is treated exactly as before (`tests/more/revise_rounds.py`,
+`tests/more/revise_off.py`). A restart in or between rounds goes on where the scene was: the note of each round is
+written once (`revise/<SID>/NOTE2.md`).
+
+**The stages.**
+
+| stage | what happens |
+|---|---|
+| `0-adopt` | `adopt.seed`: `hand/` and `set/` are copied (with this install's `build.py`), the modules of each shot's delivered version go to `adopt/shots/<SID>/`, the sound is copied, and every delivered frame is copied into `farm/out` with a receipt in this install's form (`sha256` taken at the copy, `adopted_from`). `adopt/record.json` lists the digests of all of it. `stage/1-lead.json` ... `3-look.json` are markers (`adopted: true`). The contract gets, per shot, `delivered` (version, finish, motion blur) and the delivered protect list. Idempotent; a second start copies what is missing |
+| `5-revise` | for every shot with a note: its delivered version is locked here (`lock_<SID>dl`); the close look at it, if the note or the contract names an element; the sessions `<SID>rva`, `rvb`, `rvc` (role `roles/REVISE.md`: the delivered shot file, the note, the proofs of the lock; they may add helper modules of their shot and may not change the set or another shot); a lock of every revision that changed the shot; the gates; the vote; the delivered finish again |
+| `6-farm`, `7-film` | as always. The plan has one group per shot; the group of a shot whose delivered frames stand carries `adopted` (the fingerprint of its frames from the adoption record), has no chunk and costs nothing. Only the frames of kept revisions are queued. Their delivered frames are moved to `farm/delivered/` first (picture and receipt, nothing is deleted). The film is cut from delivered and new frames together |
+
+**The delivered lock.** The delivered version must lock under this install before anyone works on it. If it does
+not (a rule of the lock's own that the older file breaks, a kit function that is gone), the scene waits at
+`5-revise` with the reason; it is not skipped. Ways on: repair and `--resume`, or move the shot's note away.
+
+**What holds.** The camera, the motion blur, the focus and whatever else was protected when the shot was delivered
+hold in a revision unless the note unlocks them by name, with the line `unlock`. The words of the text unlock
+nothing: whoever writes the note (the revision director, an operator) names what may change, so that an earlier
+decision is not undone by accident ("walk towards the camera" is about a figure). Where the text speaks of a
+protected group that is not unlocked (camera, lens, framing, shake; shutter, motion blur; aperture, depth of field,
+f-stop, bokeh; focus), the group holds, and `sched.log` and the record (`read`) say that the text spoke of it: a
+reader who meant the change adds the line and runs the note again. It is measured on the two locks (`camera_path`,
+`shutter`, `dof` of `check.json`): a revision that changed a group its note does not unlock is thrown away, and
+the record names the group. A delivered run of an older install recorded no motion blur; the shots then stay as
+they were authored unless this run's config sets `shutter`.
+
+**People in a revision** (hint `people`). The session is pointed to the people kit (`~/kit/people`, its card, the
+baked actions of `~/assets/mocap`). It places the figures from its own shot only (`people.add(PEOPLE, shot=...)` in
+the shot module or a helper module; the set, the contract and the other shots are not its to change; figures of
+the kit that the set placed are taken out and placed again inside the shot) and hands in the block as a plain
+literal, `PEOPLE = {...}` in `shot_<id>_people.py`, which is read as data and never run. After the lock of such a
+revision the lane's own check runs on its saved shot (`ppl_<SID>rv<letter>`, a CPU task, `kit/people/people.py
+check`) as one more gate: a problem it reports, a saved shot without a figure of the kit, a block that cannot be
+read or a check that did not run throws that candidate away, never the scene. The record of the shot carries
+`people` (`asked`, `state`, and for a kept revision `version`, `task`, `figures`, `block`: the block as the lane keeps
+a contract's, every role in this shot, the library always the installed one); each candidate carries what its check
+found. The contract stays the delivered scene's: the kept revision's check stands as the shot's row in
+`lanes/record.json` (`revision: true`, with the block), from which `lanes/LICENCES.json` counts the figures and
+names the licence of the clips. A note without the hint is treated exactly as before (`tests/more/revise_people.py`).
+
+**The gates and the keep rule.** A revision is thrown away when its lock is not valid, when it fails a rule the
+delivered version passed, when it shows fewer than `fix_keep` of the delivered version's visible pieces, when it
+changed what holds, or, where the note asked for people, when the people check fails. A note's line `less: ID`
+(`lessnote.py`) takes the packages it names out of the second and the third of these: `must_see:<ID>` is released
+(and `must_see_ok`, when every part the revision no longer shows is a named one; `freed` in the candidate's record,
+as for the rules an `unlock` releases), and the pieces of the named packages are left out of both counts (`less` in
+the record: `parts`, `pieces_left_out`, `pieces_counted`, each delivered then revision). The session is told. What
+is lost of another package still throws the revision away; a note without the line is treated exactly as before
+(`tests/more/lessnote_revise.py`, `lessnote_parts.py`). Each one left is compared with the delivered version, blind, sides swapped, on the three stills
+and the motion strip, by the judges of both families (`judge/REVISEJ.md`: "which does what the note asks", "which
+fits the film"; with `judge_waves` the second family is asked only where it can change the choice). It is kept only
+if it wins the first question and does not lose the second. Both questions need an observed answer.
+Each candidate's `coverage` counts these by view. A judge can answer "cannot tell" independently on each
+question. When neither can be answered the seat gets the usual single retry. A tie means a viewer could
+compare and found no difference, apart from the separately marked identical pictures.
+Of several that pass: the larger margin on the first,
+then on the second, then the earlier letter. None passes: the delivered version stands, nothing of the shot is
+rendered, and the record gives each candidate's reason. The close look at the revision that would be kept is a
+report (config `revise_close: "gate"` makes it a gate: a revision in which every family rejects an element that was
+not rejected in the delivered version is not kept, and the next one that passes is looked at). The delivered finish
+(`look`, `look_spec`) is applied to the kept revision again, without a vote; if it cannot be applied, the delivered
+version stands.
+
+**Evidence.** The adoption record stands in for what a delivered run of an older install lacks (a release pin, the
+question of each task, receipts with digests), for exactly the files it lists; nothing is taken on trust after the
+copy. The delivered modules are used only while their digests match the record; `evidence.farm` admits an adopted
+frame only with a receipt that says so, in a group that says so, and only while the shot's pictures together have the
+fingerprint of the record. A changed frame makes the scene wait at `6-farm`; move the picture and its receipt out of
+`farm/out` and run `python3 drivers/adopt.py RUN`, which copies it again from the delivered scene, then `--resume`.
+`python3 drivers/adopt.py RUN --check` compares everything that was taken over with the record. The delivered run is only
+read.
+
+**The record.** `RUN/revise.json`, and the same under `revise` in `stage/5-revise.json`:
+
+    {"source": DELIVERED, "stage": "6-farm", "revised": ["S2"],
+     "shots": {"S2": {"state": "revised" | "kept as delivered", "why": "...", "version": "S2rva", "frames": 70,
+                      "note": ".../notes/S2.md", "note_sha256": "...", "hints": {...}, "read": [],
+                      "holds": ["camera", "shutter", "focus"], "may_change": [], "protected": [...],
+                      "delivered": {"version": "S2fix", "lock": "lock_S2dl", "proof": "...", "rules_failed": []},
+                      "candidates": [{"name": "S2rva", "modules": [...], "result": "kept", "passes": true,
+                                      "votes": {"asked": {"delivered": 1, "revision": 7, "tie": 0}, "fits": {...}},
+                                      "reasons": ["..."], "proof": "...", "close": {...}}],
+                      "finish": {"look": "dim", "task": "lk_S2_dim", "ok": true}, "rendered": 70,
+                      "pair": {"before": {"mid": ".../lock_S2dl/.../mid_small.jpg", "strip": ".../strip.png"},
+                               "after": {"mid": "...", "strip": "..."},
+                               "frames": {"before": ".../farm/delivered/2035.png", "after": ".../farm/out/2035.png"}}}}}
+
+One line per shot with a note goes to the film's event file (`revise`: shot, state, version, why, votes).
+
+**Lanes.** The lanes work on a continued scene as on any other: their triggers come from the film driver. An entry
+of config `design_info` that names a shot of the scene (`shot`) is written on that shot's `info` at the seed, as a
+lead would have; a shot the design lane is to print on is locked in this run even without a note. The reference
+pack and the archive pack reach the revise sessions as they reach every production session.
+
+**Making it again.** `python3 redo.py RUN --from 5-revise` moves the revise stage, its sessions' results, the farm
+and the film away (the notes stay; the delivered frames are copied again when the farm stage starts);
+`--from 6-farm` only the farm and the film. A scene that waits at `5-revise` is offered both ways in `blocked.json`.
+
+The copy includes each complete pair of spare frames (`handle`) available at adoption. A later pair
+stays in the earlier run. When the farm renders a new version both ends leave with the old shot.
+A new length that would take a neighbour's spare frames stops the farm.
+
+**Other limits.** Frames a lane printed on are not
+taken over (the record lists this under `left`): the lanes of the new run print again, or take over the delivered
+print of a shot that keeps its delivered frames and is asked the same words. A scene made by one session (`mode: solo`), a 2D design sequence
+and a scene that was rendered in part cannot be continued. A revise session cannot add people to a scene whose
+contract has no `people` block. `LICENCES.md` is not written again. All revise sessions are of the first family.
+<!--/OPERATOR-->

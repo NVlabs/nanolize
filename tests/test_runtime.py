@@ -31,7 +31,8 @@ class RuntimeTests(unittest.TestCase):
             self.assertEqual(copy.name, f"{__version__}-{runtime.identity()['digest'][:16]}")
             for name in ("assets/run-dashboard.html", "prompts/prompts.json", "runtime.py"):
                 self.assertTrue((copy / "nanolize" / name).is_file(), name)
-            probe = subprocess.run([sys.executable, "-c", "import json, nanolize.runtime as r; print(json.dumps([str(r.PACKAGE), r.identity()]))"],
+            self.assertFalse((copy / "nanolize" / "skills").exists())
+            probe = subprocess.run([sys.executable, "-P", "-c", "import json, nanolize.runtime as r; print(json.dumps([str(r.PACKAGE), r.identity()]))"],
                                    env={**environment, "PYTHONPATH": str(copy)}, capture_output=True, text=True, timeout=60)
             package, identity = json.loads(probe.stdout)
             self.assertEqual(Path(package), copy / "nanolize")
@@ -55,11 +56,25 @@ class RuntimeTests(unittest.TestCase):
             self.assertIn(__version__, result.stdout)
             [copy] = list((real / "nanolize" / "runtime").iterdir())
             # The pinned process itself, as execve starts it: it must not pin again.
-            again = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60, env={
+            again = subprocess.run([sys.executable, "-P", "-c", code], capture_output=True, text=True, timeout=60, env={
                 **environment, runtime.PINNED: str(link / "nanolize" / "runtime" / copy.name),
                 "PYTHONPATH": str(link / "nanolize" / "runtime" / copy.name)})
             self.assertEqual(again.returncode, 0, again.stderr)
             self.assertIn("pinned at " + str(link / "nanolize" / "runtime" / copy.name), again.stdout)
+
+    def test_pin_prefers_its_copy_over_a_package_in_the_working_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            # A checkout now has an importable nanolize/ in its root.
+            shadow = Path(directory, "nanolize")
+            shadow.mkdir()
+            (shadow / "__init__.py").write_text("raise AssertionError('imported the working tree')")
+            env = {**os.environ, "XDG_CACHE_HOME": directory, "PYTHONPATH": str(runtime.PACKAGE.parent)}
+            env.pop(runtime.PINNED, None)
+            result = subprocess.run(
+                [sys.executable, "-P", "-c", "from nanolize import runtime; runtime.pin(['--version'])"],
+                cwd=directory, env=env, capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(__version__, result.stdout)
 
     def test_a_pinned_process_is_not_pinned_again(self):
         with patch.dict(os.environ, {runtime.PINNED: str(runtime.PACKAGE.parent)}), patch.object(os, "execve") as execve:

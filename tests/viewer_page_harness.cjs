@@ -31,7 +31,7 @@
 // Python test can show a page what the public projection really produced. ``--framed`` as its first
 // argument opens the page framed; the other arguments are capabilities to inspect.
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm"), crypto = require("node:crypto");
-const ASSETS = path.join(__dirname, "..", "src", "nanolize", "assets");
+const ASSETS = path.join(__dirname, "..", "nanolize", "assets");
 // The order of viewer.render_page: the planner, the tree scripts, then the page.
 const SCRIPTS = ["planner.js", "tree-layout.js", "function-tree.js", "progressive-graph.js", "semantic-zoom.js",
   "understanding-graph.js", "wordmark.js", "execution.js", "viewer.js"];

@@ -60,7 +60,7 @@ class OptimizationDefaultTests(unittest.TestCase):
                                  r"historical required-target simplification \(default (\d+)\)"),
             "docs/manual.md": (None, r"\(default \*\*(\d+)\*\*, range 0–20; 0 disables optimization\)"),
             "docs/manual.zh-CN.md": (None, r"`--max-optimization-attempts N` 独立限制[^（]*（默认 (\d+)，范围 0–20"),
-            "src/skills/simplify-code/SKILL.md": (None, r"max_optimization_attempts allowance \(default (\d+), range 0–20\)"),
+            "nanolize/skills/simplify-code/SKILL.md": (None, r"max_optimization_attempts allowance \(default (\d+), range 0–20\)"),
             "docs/reliable-workflows.md": (None, r"`--max-optimization-attempts` allowance \(default (\d+), 0–20\)")}
         for name, (text, pattern) in said.items():
             with self.subTest(place=name):

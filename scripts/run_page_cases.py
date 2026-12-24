@@ -47,7 +47,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT))
 
 T0 = datetime(2026, 11, 23, 2, 0, 0, tzinfo=timezone.utc)  # when the job was submitted
 MAINLINE, CONTROLLER = "strategy:fixed", "strategy:controller"

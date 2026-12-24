@@ -1,0 +1,127 @@
+{
+ "_doc": {
+  "_": "Template of the site file: copy it to site.json at the root of the checkout (or name the copy in C2V_SITE) and replace every <PLACEHOLDER>. docs/SITE.md explains each key. Keys that begin with _ are notes and are not read. Paths may begin with ~.",
+  "slurm.account": "the Slurm account every job is charged to (sbatch -A)",
+  "slurm.cpu_partitions": "partitions for jobs without a GPU, comma-separated (the probe of a hold, the job scripts)",
+  "slurm.clock": "a file on a filesystem the login node sees; every supply of this account takes turns on it so that scheduler requests stay 2.2 s apart",
+  "slurm.job_logs": "folder for the output files of test and dry-start jobs (tools/job.sh)",
+  "slurm.kinds": "the request and the time limit of each kind of node the supply orders",
+  "blender.dir": "the folder of Blender 4.5 LTS: it holds the program `blender` and the folder 4.5/ (its Python, with numpy, runs everything on the nodes)",
+  "blender.gpu_cache": "a writable folder on the shared filesystem for the GPU compute cache of the render workers",
+  "tools.ffmpeg": "a static ffmpeg binary; sessions see it as ~/bin/ffmpeg",
+  "tools.codex_package": "the platform folder inside the Codex CLI npm package (it holds bin/, codex-path/ and codex-resources/); sessions see it as ~/codex",
+  "tools.bwrap": "the bubblewrap binary that makes the sandbox",
+  "tools.claude": "the Claude Code binary (or a link to it); sessions see it as ~/bin/claude",
+  "tools.notes": "optional: a program that posts a note to the pool's owner (called with the text as its one argument, prints ok); empty for none",
+  "logins.codex": "the auth.json of the Codex login the sessions get a copy of",
+  "logins.claude": "the .credentials.json of the Claude login the sessions get a copy of",
+  "home": "the real home folder of the account, as an absolute path: the sandbox hides it from the sessions, and its free space is watched",
+  "box.hide": "folders that sessions must not see, besides /home and the real home (the sandbox hides those two itself): the shared filesystems",
+  "box.aliases": "optional: earlier names of the session's home (folders below /home) under which the sandbox also shows /home/c2v, for scenes of an older install whose code names them; none on a new site",
+  "models.codex": "the model of the Codex sessions when a run names none",
+  "models.claude": "the model of the Claude sessions when a task names none"
+ },
+ "slurm": {
+  "account": "<SLURM_ACCOUNT>",
+  "cpu_partitions": "<CPU_PARTITIONS>",
+  "clock": "<SHARED_FOLDER>/c2v/.last_slurm_request",
+  "job_logs": "<SHARED_FOLDER>/c2v/job-logs",
+  "kinds": {
+   "_doc": "One entry for each of the 17 kinds of node. request: the sbatch options of one node of that kind (partitions, GPUs, CPUs, memory), written for your cluster; minutes: the longest time such a job may ask for. The number in a name is the GPUs the request must ask for (cpu: none).",
+   "gpu8i": {
+    "request": "-p <INTERACTIVE_GPU_PARTITION> --gres=gpu:8 -c 120 --mem=480G",
+    "minutes": 240
+   },
+   "gpu8": {
+    "request": "-p <GPU_PARTITIONS> --gres=gpu:8 -c 120 --mem=480G",
+    "minutes": 120
+   },
+   "gpu4": {
+    "request": "-p <GPU_PARTITIONS> --gres=gpu:4 -c 60 --mem=240G",
+    "minutes": 120
+   },
+   "gpu8L": {
+    "request": "-p <LONG_GPU_PARTITIONS> --gres=gpu:8 -c 120 --mem=480G",
+    "minutes": 240
+   },
+   "gpu4L": {
+    "request": "-p <LONG_GPU_PARTITIONS> --gres=gpu:4 -c 60 --mem=240G",
+    "minutes": 240
+   },
+   "gpu4i": {
+    "request": "-p <INTERACTIVE_GPU_PARTITION> --gres=gpu:4 -c 60 --mem=240G",
+    "minutes": 240
+   },
+   "farm8": {
+    "request": "-p <GPU_PARTITIONS> --gres=gpu:8 -c 120 --mem=480G",
+    "minutes": 100
+   },
+   "farm4": {
+    "request": "-p <GPU_PARTITIONS> --gres=gpu:4 -c 60 --mem=240G",
+    "minutes": 100
+   },
+   "farm2": {
+    "request": "-p <GPU_PARTITIONS> --gres=gpu:2 -c 30 --mem=120G",
+    "minutes": 100
+   },
+   "farmL8": {
+    "request": "-p <LONG_GPU_PARTITIONS> --gres=gpu:8 -c 120 --mem=480G",
+    "minutes": 100
+   },
+   "farmA8": {
+    "request": "-p <GPU_PARTITIONS> --gres=gpu:8 -c 120 --mem=480G",
+    "minutes": 100
+   },
+   "farmA4": {
+    "request": "-p <GPU_PARTITIONS> --gres=gpu:4 -c 60 --mem=240G",
+    "minutes": 100
+   },
+   "farmA2": {
+    "request": "-p <GPU_PARTITIONS> --gres=gpu:2 -c 30 --mem=120G",
+    "minutes": 100
+   },
+   "farmL4": {
+    "request": "-p <LONG_GPU_PARTITIONS> --gres=gpu:4 -c 60 --mem=240G",
+    "minutes": 100
+   },
+   "farmL2": {
+    "request": "-p <LONG_GPU_PARTITIONS> --gres=gpu:2 -c 30 --mem=120G",
+    "minutes": 100
+   },
+   "farmL1": {
+    "request": "-p <LONG_GPU_PARTITIONS> --gres=gpu:1 -c 16 --mem=60G",
+    "minutes": 100
+   },
+   "cpu": {
+    "request": "-p <CPU_PARTITIONS> -c 8 --mem=24G",
+    "minutes": 90
+   }
+  }
+ },
+ "blender": {
+  "dir": "<SHARED_FOLDER>/blender-4.5",
+  "gpu_cache": "<SHARED_FOLDER>/c2v/gpu-cache"
+ },
+ "tools": {
+  "ffmpeg": "<PATH_TO>/ffmpeg",
+  "codex_package": "<NPM_PREFIX>/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl",
+  "bwrap": "<NPM_PREFIX>/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/codex-resources/bwrap",
+  "claude": "~/.local/bin/claude",
+  "notes": ""
+ },
+ "logins": {
+  "codex": "~/.codex/auth.json",
+  "claude": "~/.claude/.credentials.json"
+ },
+ "home": "<YOUR_HOME_FOLDER>",
+ "box": {
+  "hide": [
+   "<SHARED_FILESYSTEM_ROOT>"
+  ],
+  "aliases": []
+ },
+ "models": {
+  "codex": "<CODEX_MODEL_ID>",
+  "claude": "<CLAUDE_MODEL_ID>"
+ }
+}

@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"019b0000-0000-7000-8000-000000000001"}
+{"type":"turn.started"}
+{"type":"error","message":"You hit your spend cap set by the owner of your workspace. Ask an owner to increase your spend cap to continue."}
+{"type":"turn.failed","error":{"message":"You hit your spend cap set by the owner of your workspace. Ask an owner to increase your spend cap to continue."}}

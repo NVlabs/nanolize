@@ -1,0 +1,410 @@
+{
+ "what": "the scene `booth` of round 3, 30 s, 720 frames, 6 shots, 13 packages, kept work only",
+ "sources": [
+  "Per-request token counts and model costs from the usage.py summary",
+  "Stage times, session times and render statistics from report.json"
+ ],
+ "config": {
+  "shots": 6,
+  "cands": 3,
+  "dp": 3,
+  "surface": 2,
+  "motion": 2,
+  "variants": 3,
+  "packages": 13,
+  "research": true,
+  "frames": 720,
+  "samples": 2048,
+  "judge_inline": false
+ },
+ "codex_fields": [
+  "input (cached included)",
+  "cached input",
+  "output (reasoning included)",
+  "reasoning output"
+ ],
+ "totals": {
+  "codex_sessions": 599,
+  "codex_requests": 8687,
+  "codex": [
+   1142845171,
+   1123481984,
+   2260376,
+   666420
+  ],
+  "claude_sessions": 326,
+  "claude_usd": 92.09
+ },
+ "roles": {
+  "lead": {
+   "grows_with": "one",
+   "codex_sessions": 1,
+   "claude_sessions": 0,
+   "codex_requests": 61,
+   "codex": [
+    7573485,
+    7432576,
+    36809,
+    7540
+   ],
+   "claude_calls": 0,
+   "claude_usd": 0.0
+  },
+  "research": {
+   "grows_with": "research",
+   "codex_sessions": 2,
+   "claude_sessions": 2,
+   "codex_requests": 564,
+   "codex": [
+    61941865,
+    59019648,
+    118910,
+    12199
+   ],
+   "claude_calls": 2,
+   "claude_usd": 8.4679
+  },
+  "builder": {
+   "grows_with": "packages",
+   "codex_sessions": 13,
+   "claude_sessions": 0,
+   "codex_requests": 1764,
+   "codex": [
+    263701966,
+    260999040,
+    689460,
+    178708
+   ],
+   "claude_calls": 0,
+   "claude_usd": 0.0
+  },
+  "hero, second version": {
+   "grows_with": "hero_second",
+   "codex_sessions": 0,
+   "claude_sessions": 1,
+   "codex_requests": 0,
+   "codex": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "claude_calls": 2,
+   "claude_usd": 4.2956
+  },
+  "round 2": {
+   "grows_with": "packages",
+   "codex_sessions": 13,
+   "claude_sessions": 0,
+   "codex_requests": 1422,
+   "codex": [
+    210007232,
+    207611520,
+    434891,
+    124954
+   ],
+   "claude_calls": 0,
+   "claude_usd": 0.0
+  },
+  "lighting": {
+   "grows_with": "one",
+   "codex_sessions": 2,
+   "claude_sessions": 0,
+   "codex_requests": 334,
+   "codex": [
+    43780619,
+    43188224,
+    71878,
+    25503
+   ],
+   "claude_calls": 0,
+   "claude_usd": 0.0
+  },
+  "camera": {
+   "grows_with": "dp",
+   "codex_sessions": 2,
+   "claude_sessions": 1,
+   "codex_requests": 320,
+   "codex": [
+    47636214,
+    46795648,
+    58060,
+    22025
+   ],
+   "claude_calls": 2,
+   "claude_usd": 4.5588
+  },
+  "surface pass": {
+   "grows_with": "surface",
+   "codex_sessions": 1,
+   "claude_sessions": 1,
+   "codex_requests": 138,
+   "codex": [
+    17391962,
+    16848256,
+    32237,
+    7072
+   ],
+   "claude_calls": 2,
+   "claude_usd": 2.7025
+  },
+  "motion pass": {
+   "grows_with": "motion",
+   "codex_sessions": 1,
+   "claude_sessions": 1,
+   "codex_requests": 148,
+   "codex": [
+    24535050,
+    24327168,
+    39548,
+    14670
+   ],
+   "claude_calls": 1,
+   "claude_usd": 2.6548
+  },
+  "integrator": {
+   "grows_with": "one",
+   "codex_sessions": 1,
+   "claude_sessions": 0,
+   "codex_requests": 79,
+   "codex": [
+    8177423,
+    8039936,
+    17883,
+    5343
+   ],
+   "claude_calls": 0,
+   "claude_usd": 0.0
+  },
+  "sound": {
+   "grows_with": "one",
+   "codex_sessions": 1,
+   "claude_sessions": 0,
+   "codex_requests": 101,
+   "codex": [
+    8025979,
+    7846272,
+    52864,
+    16560
+   ],
+   "claude_calls": 0,
+   "claude_usd": 0.0
+  },
+  "shot": {
+   "grows_with": "shots*cands",
+   "codex_sessions": 18,
+   "claude_sessions": 0,
+   "codex_requests": 2711,
+   "codex": [
+    382301417,
+    377521792,
+    566475,
+    211593
+   ],
+   "claude_calls": 0,
+   "claude_usd": 0.0
+  },
+  "fix": {
+   "grows_with": "shots",
+   "codex_sessions": 6,
+   "claude_sessions": 0,
+   "codex_requests": 497,
+   "codex": [
+    59381923,
+    58514304,
+    102358,
+    34518
+   ],
+   "claude_calls": 0,
+   "claude_usd": 0.0
+  },
+  "critic": {
+   "grows_with": "shots",
+   "codex_sessions": 0,
+   "claude_sessions": 6,
+   "codex_requests": 0,
+   "codex": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "claude_calls": 6,
+   "claude_usd": 3.792
+  },
+  "checklist": {
+   "grows_with": "shots*cands",
+   "codex_sessions": 18,
+   "claude_sessions": 18,
+   "codex_requests": 18,
+   "codex": [
+    383070,
+    165376,
+    6618,
+    251
+   ],
+   "claude_calls": 18,
+   "claude_usd": 8.6516
+  },
+  "judge: shot pairs": {
+   "grows_with": "shots*pairs(cands)",
+   "codex_sessions": 180,
+   "claude_sessions": 90,
+   "codex_requests": 180,
+   "codex": [
+    2719761,
+    1770752,
+    12340,
+    1784
+   ],
+   "claude_calls": 90,
+   "claude_usd": 16.6067
+  },
+  "judge: cameras": {
+   "grows_with": "shots*pairs(dp)",
+   "codex_sessions": 72,
+   "claude_sessions": 36,
+   "codex_requests": 72,
+   "codex": [
+    1176421,
+    719104,
+    3462,
+    315
+   ],
+   "claude_calls": 36,
+   "claude_usd": 8.8415
+  },
+  "judge: surface pass": {
+   "grows_with": "shots*pairs(surface+1)",
+   "codex_sessions": 54,
+   "claude_sessions": 54,
+   "codex_requests": 54,
+   "codex": [
+    754380,
+    499200,
+    2899,
+    372
+   ],
+   "claude_calls": 54,
+   "claude_usd": 8.6908
+  },
+  "judge: motion pass": {
+   "grows_with": "shots*pairs(motion+1)",
+   "codex_sessions": 36,
+   "claude_sessions": 18,
+   "codex_requests": 36,
+   "codex": [
+    591118,
+    351744,
+    2964,
+    1522
+   ],
+   "claude_calls": 18,
+   "claude_usd": 4.554
+  },
+  "judge: moving shot": {
+   "grows_with": "shots",
+   "codex_sessions": 18,
+   "claude_sessions": 18,
+   "codex_requests": 28,
+   "codex": [
+    435473,
+    329728,
+    3089,
+    1153
+   ],
+   "claude_calls": 18,
+   "claude_usd": 2.8072
+  },
+  "judge: fix": {
+   "grows_with": "shots",
+   "codex_sessions": 36,
+   "claude_sessions": 18,
+   "codex_requests": 36,
+   "codex": [
+    565884,
+    340992,
+    1493,
+    48
+   ],
+   "claude_calls": 18,
+   "claude_usd": 3.6558
+  },
+  "judge: finish": {
+   "grows_with": "shots*variants",
+   "codex_sessions": 108,
+   "claude_sessions": 54,
+   "codex_requests": 108,
+   "codex": [
+    1512540,
+    1027840,
+    5397,
+    244
+   ],
+   "claude_calls": 54,
+   "claude_usd": 9.8461
+  },
+  "judge: lighting": {
+   "grows_with": "shots",
+   "codex_sessions": 12,
+   "claude_sessions": 6,
+   "codex_requests": 12,
+   "codex": [
+    196793,
+    113664,
+    554,
+    46
+   ],
+   "claude_calls": 6,
+   "claude_usd": 1.2649
+  },
+  "judge: hero": {
+   "grows_with": "one",
+   "codex_sessions": 4,
+   "claude_sessions": 2,
+   "codex_requests": 4,
+   "codex": [
+    54596,
+    19200,
+    187,
+    0
+   ],
+   "claude_calls": 2,
+   "claude_usd": 0.695
+  }
+ },
+ "stage_minutes": {
+  "0-ref": 12.0,
+  "1-lead": 15.4,
+  "2-build": 34.5,
+  "3-look": 8.8,
+  "4-shots": 41.9,
+  "5-fix": 18.1,
+  "5b-look": 9.4,
+  "6-farm": 11.0,
+  "7-film": 0.5
+ },
+ "session_minutes": {
+  "claude, gpu": 60,
+  "claude, no gpu": 71,
+  "cmd, gpu": 208,
+  "codex, gpu": 1182,
+  "codex, no gpu": 120
+ },
+ "peak_sessions": 42,
+ "farm": {
+  "frames": 720,
+  "render_gpu_h": 8.37,
+  "wall_min": 10.9,
+  "workers": 71,
+  "nodes": 20,
+  "render_s_per_frame_by_shot": {
+   "S1": 31.1,
+   "S2": 39.3,
+   "S3": 120.2,
+   "S4": 28.4,
+   "S5": 42.0,
+   "S6": 22.3
+  }
+ }
+}

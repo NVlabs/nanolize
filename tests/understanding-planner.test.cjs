@@ -4,7 +4,7 @@
 "use strict";
 const assert = require("node:assert/strict");
 const {test} = require("node:test");
-const planner = require("../src/nanolize/assets/planner.js");
+const planner = require("../nanolize/assets/planner.js");
 
 // A plan with a capability that owns no file and only groups another, as a reviewed manifest may
 // have one. `bound` adds the block a bind writes: every node is a capability, relations are counts.

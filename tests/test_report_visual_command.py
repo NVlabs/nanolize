@@ -9,7 +9,7 @@ import unittest
 from nanolize import product_result
 from nanolize.report_site import PRODUCT_HIDDEN, _visual
 
-ASSETS = Path(__file__).resolve().parents[1] / "src" / "nanolize" / "assets"
+ASSETS = Path(__file__).resolve().parents[1] / "nanolize" / "assets"
 FIRST, SECOND = product_result.VISUAL[0][0], product_result.VISUAL[1][0]
 ROWS = [{"id": "film", "tier": "full", "status": "identical"}, {"id": "film-small", "tier": "probe", "status": "within_bounds"},
         {"id": "hidden-1", "tier": PRODUCT_HIDDEN, "status": "within_bounds"}]

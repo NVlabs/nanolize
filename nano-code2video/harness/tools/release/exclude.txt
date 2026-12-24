@@ -1,0 +1,19 @@
+# Paths that never go into a release snapshot, whatever the commit holds. One pattern per line; the forms are
+# described at the top of pathlist.py. snapshot.py reads this file from the commit it is asked to take.
+#
+# Only generic names are kept here. A list that names private things (material that may not be redistributed,
+# the files of one site) stays outside the tree and is given to snapshot.py with --exclude.
+
+# the settings of one site, and the settings folders of local tools
+/site.json
+.claude/
+.codex/
+.vscode/
+.idea/
+
+# what a run or a job leaves behind
+__pycache__/
+*.pyc
+*.log
+nohup.out
+slurm-*.out

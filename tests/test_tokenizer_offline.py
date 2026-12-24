@@ -68,11 +68,11 @@ class OfflineTokenizerTests(Offline):
 
     def test_git_hands_the_vocabulary_out_byte_for_byte(self):
         attributes = (ROOT / ".gitattributes").read_text().split("\n")
-        self.assertIn("src/nanolize/" + "/".join(code_size.RANKS) + " binary", attributes)
+        self.assertIn("nanolize/" + "/".join(code_size.RANKS) + " binary", attributes)
 
     def test_the_vocabulary_is_declared_package_data(self):
         declared = tomllib.loads((ROOT / "pyproject.toml").read_text())["tool"]["setuptools"]["package-data"]["nanolize"]
-        shipped = {"tokenizer/" + path.name for path in (ROOT / "src/nanolize/tokenizer").iterdir() if path.is_file()}
+        shipped = {"tokenizer/" + path.name for path in (ROOT / "nanolize/tokenizer").iterdir() if path.is_file()}
         self.assertEqual(shipped, {"tokenizer/cl100k_base.tiktoken", "tokenizer/README.md"})
         self.assertLessEqual(shipped, set(declared))
 
@@ -107,7 +107,7 @@ class OfflineTokenizerTests(Offline):
         self.assertEqual((ours.name, ours.n_vocab, ours.max_token_value), (theirs.name, theirs.n_vocab, theirs.max_token_value))
         self.assertEqual((ours._pat_str, ours._special_tokens), (theirs._pat_str, theirs._special_tokens))
         self.assertEqual(ours._mergeable_ranks, theirs._mergeable_ranks)
-        for text in (SAMPLE, (ROOT / "src/nanolize/code_size.py").read_text(), "naïve café 中文 🙂\r\n\tx = 'it''s'  \n\n",
+        for text in (SAMPLE, (ROOT / "nanolize/code_size.py").read_text(), "naïve café 中文 🙂\r\n\tx = 'it''s'  \n\n",
                      "<|endoftext|><|fim_prefix|> 12345678 it's we'll"):
             self.assertEqual(ours.encode_ordinary(text), theirs.encode_ordinary(text))
 

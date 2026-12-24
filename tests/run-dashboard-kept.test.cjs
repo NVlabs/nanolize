@@ -12,8 +12,8 @@
    the codes of the job's events. A record written before them has none: each test of a block holds that such
    a record's page is what it was. */
 const assert = require("node:assert/strict"), {test} = require("node:test");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
-const ui = require("../src/nanolize/assets/run-flow.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
+const ui = require("../nanolize/assets/run-flow.js");
 
 const STAGES = [["discover", "Discover", "verifier"], ["scope", "Select scope", "verifier"], ["freeze", "Freeze contract", "verifier"],
   ["rewrite", "Rewrite", "implementer"], ["verify", "Verify & repair", "verifier"], ["deliver", "Deliver", "verifier"]].map(([id, title, role]) => ({id, title, role}));

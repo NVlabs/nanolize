@@ -195,7 +195,7 @@ process.stdout.write(JSON.stringify(input.cases.map(item => {
 })));
 """
         actual = subprocess.check_output(
-            ["node", "-e", script, str(ROOT / "src/nanolize/assets/planner.js")],
+            ["node", "-e", script, str(ROOT / "nanolize/assets/planner.js")],
             input=json.dumps({"cases": inputs, "fields": fields}), text=True, timeout=20,
         )
         self.assertEqual(json.loads(actual), expected)

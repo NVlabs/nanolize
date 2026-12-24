@@ -1,0 +1,501 @@
+{
+"source": "p1/show_relay",
+"contract": {
+"title": "North Spur 17 — The relay station, in the storm",
+"fps": 24,
+"resolution": [
+3840,
+2160
+],
+"hero": "RACK",
+"shots": [
+{
+"id": "S1",
+"title": "The ridge",
+"frames": 120,
+"intent": "From below the access cut, drift left and climb a little. Find the pool of sodium light between the buried truck and the working mast. Keep its top red blink clear against the sky, the crags in layers and the wind crossing the whole gate.",
+"size": "wide",
+"moves": [
+"LIFE snow streams at three depths through the door light",
+"LIFE spindrift peels off the roof and banks",
+"RIG red obstruction beacons pulse",
+"RIG big dish slews into the wind",
+"MAST guys bow and rebound",
+"MAST loose feeder loop swings",
+"FENCE windsock snaps taut then collapses",
+"FENCE overhead service drop sways",
+"TRUCK loose bed cover flaps"
+],
+"must_see": [
+"RIDGE",
+"YARD",
+"FENCE",
+"TRUCK",
+"PLANT",
+"SHELL",
+"DOOR",
+"MAST",
+"RIG",
+"LIFE"
+],
+"lens_mm": 27.0,
+"subject": [
+0.0,
+0.0,
+2.43
+],
+"camera_zone": [
+[
+3.9,
+-18.5,
+0.35
+],
+[
+6.9,
+-15.0,
+2.1
+]
+]
+},
+{
+"id": "S2",
+"title": "The door",
+"frames": 120,
+"intent": "Creep right and in along the last pair of footprints to the scuffed door. A brief power sag shifts attention across to the live window. Keep lamp, shovel, icicles, cable entry and threshold in the picture.",
+"size": "medium",
+"moves": [
+"LIFE flurries curl through sodium light",
+"DOOR lamp sputters across the wet steel and snow",
+"DOOR inspection tag twists on its chain",
+"FEED hanging cable bight rocks against the wall",
+"YARD powder fills the bootprints",
+"RACK green traffic rows chase and amber warnings pulse",
+"FRAME secondary rack lights blink",
+"LIFE meltwater falls from the eave"
+],
+"must_see": [
+"YARD",
+"SHELL",
+"FEED",
+"DOOR",
+"FRAME",
+"GLASS",
+"RACK",
+"LIFE"
+],
+"lens_mm": 28.5,
+"subject": [
+-0.68,
+0.0,
+1.58
+],
+"camera_zone": [
+[
+-1.72,
+-6.35,
+0.73
+],
+[
+0.59,
+-4.22,
+2.06
+]
+]
+},
+{
+"id": "S3",
+"title": "The window",
+"frames": 120,
+"intent": "Barely drift against the lower-left gasket. Look through real frost fronds into the lit dial, switch legends and LED lenses. Hold both planes legible. A drop passes as the voltage dips, then the needle steadies and traffic resumes.",
+"size": "close",
+"moves": [
+"GLASS melt beads run and join in irregular clear tracks",
+"GLASS thin rivulets catch shifting glints",
+"RACK voltmeter needle dips, rebounds and settles",
+"RACK green traffic rows chase and amber warnings pulse",
+"RACK meter backlight briefly browns down"
+],
+"must_see": [
+"GLASS",
+"RACK",
+"FRAME"
+],
+"lens_mm": 39.0,
+"subject": [
+0.616,
+0.127,
+1.242
+],
+"camera_zone": [
+[
+-0.01,
+-1.23,
+0.84
+],
+[
+1.06,
+-0.202,
+1.9
+]
+]
+}
+]
+},
+"regions": [
+{
+"id": "RIDGE",
+"title": "Approach cut, rock shelf and mountain skyline",
+"box": [
+[
+-420,
+-70,
+-110
+],
+[
+340,
+460,
+185
+]
+],
+"moving": [],
+"seen": {
+"S1": "mid",
+"S2": "far",
+"S3": "no"
+}
+},
+{
+"id": "YARD",
+"title": "Drifts, access apron, tyre scars and disappearing footprints",
+"box": [
+[
+-12,
+-10,
+-1.1
+],
+[
+12,
+10,
+1.28
+]
+],
+"moving": [
+"powder fills the bootprints",
+"wind polishes and partly erases the track edges"
+],
+"seen": {
+"S1": "mid",
+"S2": "near",
+"S3": "no"
+}
+},
+{
+"id": "FENCE",
+"title": "Gate wings, chain link, service pole and windsock",
+"box": [
+[
+-23,
+-13,
+-0.92
+],
+[
+11.1,
+9.85,
+7.18
+]
+],
+"moving": [
+"windsock snaps taut then collapses",
+"overhead service drop sways",
+"loose gate chain sways against post"
+],
+"seen": {
+"S1": "mid",
+"S2": "far",
+"S3": "no"
+}
+},
+{
+"id": "TRUCK",
+"title": "Buried maintenance pickup and loose bed cover",
+"box": [
+[
+-8.35,
+-5.45,
+-0.1
+],
+[
+-2.03,
+-1.15,
+2.59
+]
+],
+"moving": [
+"loose bed cover flaps",
+"free strap end cracks in the wind"
+],
+"seen": {
+"S1": "mid",
+"S2": "near",
+"S3": "no"
+}
+},
+{
+"id": "PLANT",
+"title": "Diesel island, generator and bridge trays",
+"box": [
+[
+3.26,
+-3.56,
+-0.31
+],
+[
+10.34,
+2.69,
+3.1
+]
+],
+"moving": [
+"exhaust rain cap chatters on its hinge",
+"tether on filler cap swings"
+],
+"seen": {
+"S1": "mid",
+"S2": "mid",
+"S3": "no"
+}
+},
+{
+"id": "MAST",
+"title": "Tower steelwork, climbing rail, guys and feeder loop",
+"box": [
+[
+-5.74,
+-7.12,
+-0.42
+],
+[
+10.58,
+8.72,
+10.41
+]
+],
+"moving": [
+"guys bow and rebound",
+"loose feeder loop swings",
+"warning streamers snap on the front stay"
+],
+"seen": {
+"S1": "mid",
+"S2": "mid",
+"S3": "no"
+}
+},
+{
+"id": "RIG",
+"title": "Tracking dish, radomes, aerial arrays and dual beacons",
+"box": [
+[
+2.18,
+0.62,
+3.42
+],
+[
+8.02,
+5.12,
+11.38
+]
+],
+"moving": [
+"red obstruction beacons pulse",
+"big dish slews into the wind",
+"thin whip tips flex out of phase"
+],
+"seen": {
+"S1": "far",
+"S2": "no",
+"S3": "no"
+}
+},
+{
+"id": "SHELL",
+"title": "Concrete envelope, snowy roof, icicle fringe and interior depth",
+"box": [
+[
+-3.85,
+-0.43,
+-0.46
+],
+[
+3.69,
+5.59,
+4.34
+]
+],
+"moving": [],
+"seen": {
+"S1": "far",
+"S2": "mid",
+"S3": "no"
+}
+},
+{
+"id": "FEED",
+"title": "Wall cable entry, isolation boxes and abandoned snow tools",
+"box": [
+[
+-3.46,
+-1.08,
+-0.13
+],
+[
+3.26,
+0.028,
+2.97
+]
+],
+"moving": [
+"hanging cable bight rocks against the wall",
+"a torn identification ribbon shivers on a cable"
+],
+"seen": {
+"S1": "far",
+"S2": "mid",
+"S3": "no"
+}
+},
+{
+"id": "DOOR",
+"title": "Steel entrance, threshold, warnings and failing sodium fixture",
+"box": [
+[
+-1.82,
+-0.83,
+-0.18
+],
+[
+0.055,
+0.255,
+3.01
+]
+],
+"moving": [
+"lamp sputters across the wet steel and snow",
+"inspection tag twists on its chain"
+],
+"seen": {
+"S1": "far",
+"S2": "mid",
+"S3": "no"
+}
+},
+{
+"id": "FRAME",
+"title": "Inspection surround, thawing sill and auxiliary equipment bays",
+"box": [
+[
+0.09,
+-0.23,
+0.76
+],
+[
+2.03,
+0.98,
+2.66
+]
+],
+"moving": [
+"secondary rack lights blink",
+"work strip dips gently on the power sag"
+],
+"seen": {
+"S1": "far",
+"S2": "mid",
+"S3": "near"
+}
+},
+{
+"id": "RACK",
+"title": "Hero DC voltmeter and live receiver bank",
+"box": [
+[
+0.3,
+0.012,
+0.98
+],
+[
+0.914,
+0.88,
+2.365
+]
+],
+"moving": [
+"green traffic rows chase and amber warnings pulse",
+"voltmeter needle dips, rebounds and settles",
+"meter backlight briefly browns down",
+"separate green ladders die back then rebuild"
+],
+"seen": {
+"S1": "far",
+"S2": "mid",
+"S3": "near"
+}
+},
+{
+"id": "GLASS",
+"title": "Heated pane, dendritic frost and mobile melt",
+"box": [
+[
+0.266,
+-0.065,
+1.056
+],
+[
+1.854,
+-0.04,
+2.414
+]
+],
+"moving": [
+"melt beads run and join in irregular clear tracks",
+"thin rivulets catch shifting glints",
+"new fine droplets swell in place before breaking away"
+],
+"seen": {
+"S1": "far",
+"S2": "mid",
+"S3": "near"
+}
+},
+{
+"id": "LIFE",
+"title": "Storm layers, snow streamers, vapor and detached water",
+"box": [
+[
+-48,
+-23,
+-2.2
+],
+[
+39,
+22,
+19
+]
+],
+"moving": [
+"snow streams at three depths through the door light",
+"spindrift peels off the roof and banks",
+"flurries curl through sodium light",
+"meltwater falls from the eave",
+"heated wisps shear away from the vent",
+"exhaust puffs pulse and flatten",
+"gusts pick up powder from the fence"
+],
+"seen": {
+"S1": "near",
+"S2": "near",
+"S3": "no"
+}
+}
+]
+}

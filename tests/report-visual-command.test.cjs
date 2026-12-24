@@ -7,7 +7,7 @@
 // names the command under the rule of the delivery's first line, and the table of visual mode has a column for it.
 const assert=require("node:assert/strict");
 const {test}=require("node:test");
-const report=require("../src/nanolize/assets/report.js");
+const report=require("../nanolize/assets/report.js");
 
 const make=(tag,text,className)=>({tag,text:text??null,className:className??null,children:[],dataset:{},append(...nodes){this.children.push(...nodes);}});
 const command=(id,status,tier="full")=>({id,tier,status,bytes_equal:status==="identical",frames:96,audio_units:173,seconds:41.25,picture:"384x192",outputs:1});

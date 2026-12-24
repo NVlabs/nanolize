@@ -52,7 +52,7 @@ def extract_plugin(archive_path, destination):
         required = {".agents/plugins/marketplace.json", ".antigravity-plugin/plugin.json", "mcp_config.json",
                     "package.json", ".pi/extensions/nanolize.ts",
                     ".codex-plugin/plugin.json", ".codex-plugin/mcp.json",
-                    ".claude-plugin/plugin.json", "src/skills/simplify-code/SKILL.md",
+                    ".claude-plugin/plugin.json", "nanolize/skills/simplify-code/SKILL.md",
                     "scripts/plugin_mcp_launcher.py", "LICENSE"}
         if not required <= names:
             raise ValueError("Plugin archive is missing required metadata, skills or launcher")
@@ -264,7 +264,7 @@ def check_plugin_links(unpacked):
     """Verify relative Markdown links in packaged skills and docs resolve inside the plugin."""
     root = Path(unpacked).resolve()
     missing = []
-    for folder, skip_src in (("src/skills", False), ("docs", True)):
+    for folder in ("nanolize/skills", "docs"):
         base = root / folder
         if not base.is_dir():
             continue
@@ -281,8 +281,9 @@ def check_plugin_links(unpacked):
                 if not resolved.is_relative_to(root):
                     missing.append((md.relative_to(root).as_posix(), target))
                     continue
-                rel = resolved.relative_to(root).as_posix()
-                if skip_src and (rel == "src" or rel.startswith("src/")):
+                # Manuals also link to Python sources, which ship separately in the wheel.
+                if (folder == "docs" and resolved.is_relative_to(root / "nanolize")
+                        and not resolved.is_relative_to(root / "nanolize/skills")):
                     continue
                 if not resolved.exists():
                     missing.append((md.relative_to(root).as_posix(), target))

@@ -8,8 +8,8 @@
 const assert = require("node:assert/strict"), {test} = require("node:test");
 const fs = require("node:fs"), path = require("node:path");
 const crypto = require("node:crypto").webcrypto;
-const execution = require("../src/nanolize/assets/execution.js");
-const dashboard = require("../src/nanolize/assets/run-dashboard.js");
+const execution = require("../nanolize/assets/execution.js");
+const dashboard = require("../nanolize/assets/run-dashboard.js");
 
 const CONTRACT = "c".repeat(64), MANIFEST = "a".repeat(64);
 const selection = () => ({schema_version: 3, manifest_sha256: MANIFEST, retain_percent: 50, locked: [], excluded: []});
@@ -148,12 +148,12 @@ test("a job whose worker was stopped in its freeze says on the run page that not
 });
 
 test("the run page styles the paused state it renders", () => {
-  const css = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/run-dashboard.css"), "utf8");
+  const css = fs.readFileSync(path.join(__dirname, "../nanolize/assets/run-dashboard.css"), "utf8");
   for (const selector of [".pill.paused", ".c-paused", ".chip.paused", '.detail[data-state="paused"] .now']) assert.ok(css.includes(selector), selector);
 });
 
 test("the pages' status sets are the service's, and the graph panel takes only what the run page exports", () => {
-  const service = fs.readFileSync(path.join(__dirname, "../src/nanolize/execution.py"), "utf8");
+  const service = fs.readFileSync(path.join(__dirname, "../nanolize/execution.py"), "utf8");
   const terminal = /^TERMINAL = \{([^}]*)\}/m.exec(service)[1].split(",").map(word => word.trim().replaceAll('"', "")).sort();
   assert.ok(terminal.includes("paused"));
   assert.deepEqual([...dashboard.TERMINAL].sort(), terminal, "no worker runs a job in these statuses");
@@ -163,7 +163,7 @@ test("the pages' status sets are the service's, and the graph panel takes only w
   }
   // Before: run-graph.js took TERMINAL from the run page, which no longer exported it, so the panel
   // failed on the first graph it received.
-  const graph = fs.readFileSync(path.join(__dirname, "../src/nanolize/assets/run-graph.js"), "utf8");
+  const graph = fs.readFileSync(path.join(__dirname, "../nanolize/assets/run-graph.js"), "utf8");
   const taken = /const \{([^}]*)\} = dashboard;/.exec(graph)[1].split(",").map(name => name.trim());
   assert.ok(taken.includes("TERMINAL"));
   for (const name of taken) assert.notEqual(dashboard[name], undefined, name);

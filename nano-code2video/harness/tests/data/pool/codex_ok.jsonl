@@ -1,0 +1,4 @@
+{"type":"thread.started","thread_id":"019b0000-0000-7000-8000-000000000003"}
+{"type":"turn.started"}
+{"type":"item.completed","item":{"id":"item_0","type":"agent_message","text":"{\"better\":\"L\",\"reason\":\"The left frame holds more detail in the shadows.\"}"}}
+{"type":"turn.completed","usage":{"input_tokens":12000,"cached_input_tokens":8000,"output_tokens":300,"reasoning_output_tokens":120}}

@@ -301,7 +301,7 @@ class AgySettingsAndParserTests(unittest.TestCase):
             self.assertTrue(execution._RUNNER_LIMIT.search(auth_parsed["said"]))
 
     def test_skill_with_agent_agy_fits_inside_24kb_body_window(self):
-        raw = (Path(__file__).resolve().parents[1] / "src" / "skills" / "nanolize" / "SKILL.md").read_bytes()
+        raw = (Path(__file__).resolve().parents[1] / "nanolize" / "skills" / "nanolize" / "SKILL.md").read_bytes()
         _, _, rest = raw.split(b"---\n", 2)
         body = rest.lstrip(b"\n")
         start = body.find(b"## With `agent=agy`")

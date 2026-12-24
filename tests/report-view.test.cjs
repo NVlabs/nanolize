@@ -4,8 +4,8 @@
 "use strict";
 const assert=require("node:assert/strict");
 const {test}=require("node:test");
-const report=require("../src/nanolize/assets/report.js");
-const tree=require("../src/nanolize/assets/function-tree.js");
+const report=require("../nanolize/assets/report.js");
+const tree=require("../nanolize/assets/function-tree.js");
 
 test("unknown code mapping is never displayed as zero or a reduction",()=>{
   assert.equal(report.lines(null),"Unmapped");
@@ -756,7 +756,7 @@ test("a project that declares no performance is told so in one sentence, never a
   // The other outcomes keep their labels, and the page's headline reads this list.
   assert.deepEqual([report.performanceAcceptance.passed,report.performanceAcceptance.not_preserved,report.performanceAcceptance.not_established],
     ["Performance preserved","Performance not preserved","Performance not established"]);
-  const source=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.js"),"utf8");
+  const source=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.js"),"utf8");
   assert.equal(source.split("const speed=performanceAcceptance[progress.performance_acceptance];").length,2);
   // No table of claims, and no performance repair counted in the history: nothing was to be repaired.
   assert.equal(report.performanceClaimsBlock(element,undeclared),null);
@@ -785,7 +785,7 @@ test("what a claim says reaches the page as text",()=>{
   const markup="<img src=x onerror=alert(1)>";
   const table=report.performanceClaimsBlock(element,{...declared,claims:[{...claimed[0],source:{file:"README.md",line:1,quote:markup},measures:markup}]});
   assert.deepEqual(table.children[1].children[0].children.map(cell=>cell.text).slice(1,3),["“"+markup+"” (README.md, line 1)",markup]);
-  const source=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.js"),"utf8");
+  const source=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.js"),"utf8");
   assert.doesNotMatch(source,/innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
 });
 
@@ -879,7 +879,7 @@ test("a report says in one sentence that its job went without a structure index,
   // An unbound job's check read the index and lost nothing: its sentence does not change.
   assert.equal(report.structureIndexText({state:"unbound",reason:"bind_missing",without_index:cost}),skipped);
   // The classes are named as the selection page names them.
-  const graph=require("../src/nanolize/assets/understanding-graph.js");
+  const graph=require("../nanolize/assets/understanding-graph.js");
   assert.deepEqual(report.scopeClassLabels,Object.fromEntries(Object.entries(graph.SCOPE_LABELS).map(([name,label])=>[name,label.toLowerCase()])));
   assert.deepEqual(Object.keys(report.scopeClassLabels),graph.SCOPE_CLASSES);
   // The note the page puts above the graph: one paragraph with an id of its own, and none where there is nothing to say.
@@ -913,7 +913,7 @@ test("a report says in one line that the delivered code holds files of left-out 
   assert.deepEqual(ids({scope_drift:{files:3,capabilities:2}}),["report-scope-drift"]);
   assert.deepEqual(ids({structure_index:{state:"unbound",reason:"bind_missing"}}),["report-structure-index"]);
   assert.deepEqual([ids({structure_index:{state:"bound",reason:null}}),ids({}),ids(undefined)],[[],[],[]]);
-  const source=require("node:fs").readFileSync(require.resolve("../src/nanolize/assets/report.js"),"utf8");
+  const source=require("node:fs").readFileSync(require.resolve("../nanolize/assets/report.js"),"utf8");
   assert.equal(source.split("overview.after(...summaryNotes(make,report.summary));").length,2);
   assert.doesNotMatch(source,/overview\.after\(indexNote\)|editor\.before\(driftNote\)/);
 });

@@ -29,7 +29,7 @@ test compares with its scenario's record) and review its diff:
 The golden holds for the environment it was recorded in (see ``environment``); elsewhere the
 comparison is skipped rather than failed, so record it locally to use it on another machine.
 
-A line added to, or taken from, ``src/nanolize/runtime_guard.py`` above its launcher changes what
+A line added to, or taken from, ``nanolize/runtime_guard.py`` above its launcher changes what
 the golden holds for every failed check: a check runs through that launcher, whose source is the
 guard's own, and its traceback (kept in ``attempts/<n>/verification.json``, and so in
 ``feedback.json``, ``verification.json`` and ``result.html``) names the launcher's line numbers.

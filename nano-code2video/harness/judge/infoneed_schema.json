@@ -1,0 +1,1 @@
+{"type": "object", "additionalProperties": false, "required": ["need", "says", "reason"], "properties": {"need": {"type": "string", "enum": ["no", "label"]}, "says": {"type": "string"}, "reason": {"type": "string"}}}

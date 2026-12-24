@@ -1,0 +1,37 @@
+{
+ "kind": "face",
+ "words": [
+  "face",
+  "faces"
+ ],
+ "items": [
+  {
+   "id": "features",
+   "text": "every feature that should be visible from this side is there once and in its place (eyes, brows, nose, mouth, ears); none is doubled, missing or fused."
+  },
+  {
+   "id": "proportions",
+   "text": "the eyes sit about halfway down the head and level with each other, and nose, mouth and ears have human sizes and distances."
+  },
+  {
+   "id": "eyes",
+   "text": "each eye has lids, a round iris and pupil of the same size as the other, and both look at one point."
+  },
+  {
+   "id": "mouth",
+   "text": "the lips meet or part the way lips can; teeth and the inside of the mouth do not show through the skin."
+  },
+  {
+   "id": "joins",
+   "text": "hairline, ears, jaw and neck join the head without a seam, a gap or one surface passing through another."
+  },
+  {
+   "id": "agreement",
+   "text": "the parts of the face agree with one another: brows, eyes and mouth belong to the same expression."
+  },
+  {
+   "id": "placement",
+   "text": "the head sits on its neck at a size that fits the body and the things around it, in the light of the place."
+  }
+ ]
+}

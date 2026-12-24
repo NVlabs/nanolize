@@ -25,7 +25,7 @@ from nanolize.public_view import _read_payload
 from nanolize.viewer import write_capability_view
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS = ROOT / "src" / "nanolize" / "assets"
+ASSETS = ROOT / "nanolize" / "assets"
 SECRET = "SECRET-OUTPUT"
 PRIVATE = "/private/runner/path"
 DIGEST, REPLANNED, CONTRACT = "1" * 64, "3" * 64, "2" * 64

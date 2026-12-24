@@ -24,10 +24,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    stages = json.loads((ROOT / "src/nanolize/assets/workflow.json").read_text())["stages"]
+    stages = json.loads((ROOT / "nanolize/assets/workflow.json").read_text())["stages"]
     stale = []
     for name, language in [("docs/manual.md", "en"), ("docs/manual.zh-CN.md", "zh"),
-                           ("src/skills/simplify-code/SKILL.md", "en")]:
+                           ("nanolize/skills/simplify-code/SKILL.md", "en")]:
         path = ROOT / name
         text = path.read_text()
         if text.count(START) != 1 or text.count(END) != 1:

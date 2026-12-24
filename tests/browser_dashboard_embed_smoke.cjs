@@ -68,7 +68,7 @@ finally:
 
 test("the embedded selection page keeps a steady height and a chat the window's height", {skip: !enabled}, async t => {
   const python = process.env.NANOLIZE_BROWSER_PYTHON || path.join(ROOT, ".venv", "bin", "python");
-  const server = spawn(python, ["-c", SERVER], {cwd: ROOT, env: {...process.env, PYTHONPATH: path.join(ROOT, "src")},
+  const server = spawn(python, ["-c", SERVER], {cwd: ROOT, env: {...process.env, PYTHONPATH: ROOT},
     stdio: ["pipe", "pipe", "inherit"]});
   const exited = new Promise(resolve => server.once("exit", resolve));
   const browser = await require(process.env.NANOLIZE_PLAYWRIGHT_MODULE).chromium.launch({headless: true,

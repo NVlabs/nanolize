@@ -1,0 +1,4 @@
+#!/bin/bash
+# Minutes left until the deadline of this task.
+d=$(cat ~/work/DEADLINE); n=$(date +%s)
+echo "$(( (d - n) / 60 )) minutes left (deadline $(date -d @"$d" +%H:%M:%S), now $(date +%H:%M:%S))"

@@ -687,7 +687,7 @@ class ConvertedFilesTests(unittest.TestCase):
 
 class NameTests(unittest.TestCase):
     def test_the_page_states_the_form_of_a_numbers_name_and_of_a_claims_id_as_the_plan_holds_them(self):
-        page = " ".join((Path(__file__).resolve().parents[1] / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md")
+        page = " ".join((Path(__file__).resolve().parents[1] / "nanolize" / "skills" / "nanolize-run" / "references" / "owner-checks.md")
                         .read_text(encoding="utf-8").split())
         for words in ("A number's `name` is 1 to 40 of the characters a-z, 0-9 and `_`, starts with a letter and is not `peak_memory`",
                       "a claim's `id` is 1 to 40 of a-z, 0-9 and `-` and does not start with `-`",
@@ -712,7 +712,7 @@ class SkillTests(unittest.TestCase):
     ROOT = Path(__file__).resolve().parents[1]
 
     def test_the_skill_has_the_host_read_the_trials_command_claims_and_correct_them_before_the_submit(self):
-        skill = " ".join((self.ROOT / "src" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8").split())
+        skill = " ".join((self.ROOT / "nanolize" / "skills" / "nanolize-run" / "SKILL.md").read_text(encoding="utf-8").split())
         for words in ("The manifest's command claims are run last and have their own time limits",
                       "`performance_commands` (beside `summary`, only where the manifest declares command claims, step 10)",
                       "A side is `passed` (it built, it ran, every number was found: `numbers`), `failed` with the `reason` "
@@ -725,7 +725,7 @@ class SkillTests(unittest.TestCase):
                       "The review's receipt repeats it in brief (`trial.performance_commands`)",
                       "`reduced.status` `not_needed`: the selection removes no source"):
             self.assertIn(words, skill)
-        page = " ".join((self.ROOT / "src" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
+        page = " ".join((self.ROOT / "nanolize" / "skills" / "nanolize-run" / "references" / "owner-checks.md").read_text(encoding="utf-8").split())
         self.assertIn("The trial before the review (step 11 of the skill) runs every command claim once, with its build, on the "
                       "original and in the reduced tree of the selection", page)
         # The reasons the skill names are the ones a side says.

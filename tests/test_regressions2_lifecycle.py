@@ -263,18 +263,18 @@ class StopWordsTests(unittest.TestCase):
 
     def test_the_documentation_says_stop_cancels_jobs(self):
         texts = {name: (ROOT / name).read_text(encoding="utf-8")
-                 for name in ("docs/manual.md", "docs/manual.zh-CN.md", "src/skills/nanolize-run/SKILL.md", "docs/job-tools.md",
-                              "src/nanolize/mcp_server.py", "src/nanolize/cli_workflow.py",
+                 for name in ("docs/manual.md", "docs/manual.zh-CN.md", "nanolize/skills/nanolize-run/SKILL.md", "docs/job-tools.md",
+                              "nanolize/mcp_server.py", "nanolize/cli_workflow.py",
                               # The short entry point's own section on stop still said "It pauses running jobs
                               # (they stay resumable)" and told the host to report "what it paused".
-                              "src/skills/nanolize/SKILL.md")}
+                              "nanolize/skills/nanolize/SKILL.md")}
         for name, text in texts.items():
             for wrong in ("pause jobs (resumable)", "is paused and can be resumed", "is paused (it can be resumed)",
                           "cancels jobs resumably", "Paused jobs stay resumable", "Pause running", "暂停 job（可恢复）",
                           "会被暂停，之后可以恢复", "已取消、可恢复", "pauses running jobs", "what it paused",
                           "resume a paused job"):
                 self.assertNotIn(wrong, " ".join(text.split()), name)
-        for name in ("docs/manual.md", "docs/manual.zh-CN.md", "src/skills/nanolize-run/SKILL.md", "src/skills/nanolize/SKILL.md"):
+        for name in ("docs/manual.md", "docs/manual.zh-CN.md", "nanolize/skills/nanolize-run/SKILL.md", "nanolize/skills/nanolize/SKILL.md"):
             self.assertRegex(texts[name], r"first checkpoint|第一个检查点", name)
 
 
