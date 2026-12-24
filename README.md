@@ -1,32 +1,33 @@
-<p>
-<picture><img src="docs/assets/readme/hero/top.gif" width="100%" align="top"
-  alt="nanolize Code with Agents. One coding agent (claude, codex, gemini, deepseek) branching into nanolize for existing repositories and nano-skill for writing lean code and Code2Video from scratch."></picture><picture><img src="docs/assets/readme/hero/row-left.png" width="6.77%" align="top"
-  alt=""></picture><a href="https://nvlabs.github.io/nanolize/"><picture><img src="docs/assets/readme/hero/project-page.png" width="15%" align="top"
-  alt="Project page"></picture></a><picture><img src="docs/assets/readme/hero/gap-1.png" width="1.041%" align="top"
-  alt=""></picture><a href="https://nvlabs.github.io/nanolize/doc"><picture><img src="docs/assets/readme/hero/document.png" width="13.229%" align="top"
-  alt="Document"></picture></a><picture><img src="docs/assets/readme/hero/gap-2.png" width="1.041%" align="top"
-  alt=""></picture><a href="#quick-start"><picture><img src="docs/assets/readme/hero/quick-start.png" width="13.75%" align="top"
-  alt="Quick start"></picture></a><picture><img src="docs/assets/readme/hero/gap-3.png" width="1.041%" align="top"
-  alt=""></picture><a href="https://arxiv.org/abs/2612.10354"><picture><img src="docs/assets/readme/hero/tech-report.png" width="14.479%" align="top"
-  alt="Tech Report"></picture></a><picture><img src="docs/assets/readme/hero/gap-4.png" width="1.041%" align="top"
-  alt=""></picture><a href="https://discord.gg/dfVuTAB4GD"><picture><img src="docs/assets/readme/hero/discord.png" width="11.145%" align="top"
-  alt="Discord"></picture></a><picture><img src="docs/assets/readme/hero/gap-5.png" width="1.041%" align="top"
-  alt=""></picture><picture><img src="docs/assets/readme/hero/wechat.png" width="11.458%" align="top"
-  alt="WeChat"></picture><picture><img src="docs/assets/readme/hero/row-right.png" width="8.95%" align="top"
-  alt=""></picture><picture><img src="docs/assets/readme/hero/bottom.png" width="100%" align="top"
-  alt="Join the nanolize community to ask questions, share nano repositories, and discuss ideas."></picture>
+<p align="center">
+  <picture><img src="docs/assets/readme/hero/top.gif" width="100%" alt="nanolize — Code with Agents. Start nano with nano-skill, or use nanolize to simplify an existing repository."></picture>
+</p>
+
+<p align="center">
+  <a href="https://nvlabs.github.io/nanolize/">Project&nbsp;Page</a> ·
+  <a href="https://nvlabs.github.io/nanolize/doc" title="Documentation">Docs</a> ·
+  <a href="https://youtu.be/xcmsp6PqqwI" title="Watch the nanolize video on YouTube">🎬&nbsp;Video</a> ·
+  <a href="https://www.youtube.com/watch?v=M8on5zC0rvE" title="Watch the nanolize tutorial on YouTube">🎓&nbsp;Tutorial</a>
+  <br>
+  <sub>
+    <a href="#quick-start">Quick Start</a> ·
+    <a href="#nano-code2video">nano Code2Video</a> ·
+    <a href="https://arxiv.org/abs/2612.10354">Tech Report</a>
+  </sub>
 </p>
 
 ## 💡 Start nano. Stay nano.
 
-Write nano code from the start, or rewrite any repo into a nano one.
+- [***nano-skill***](nano-skill/) helps agents write lean code from the first pass, for both general software and Code2Video.
+- [***nanolize***](src/nanolize/) simplifies an existing repository and verifies the behaviors you choose to preserve.
 
-- ***nano-skill*** is an always-on skill that keeps agent-written code lean from the first pass—across **general software** and **Code2Video** (GLSL, Three.js, Blender, C++).
-- ***nanolize*** rewrites any existing repository into a compact nano repo while preserving every behavior you select.
+<p align="center">
+  <picture>
+    <source media="(max-width: 620px)" srcset="docs/assets/readme/repository-tree-compact.svg">
+    <img src="docs/assets/readme/repository-tree.svg" width="100%" alt="Repository tree. nano-skill/ contains nano-coding/ and nano-code2video/. The nanolize/ Python package contains cli.py, mcp_server.py, and runners/.">
+  </picture>
+</p>
 
-🎬 Watch the *nanolize* video on **[YouTube](https://youtu.be/xcmsp6PqqwI)**.
-
-🎓 Watch the *nanolize* tutorial video on **[YouTube](https://www.youtube.com/watch?v=M8on5zC0rvE)**.
+## nano Code2Video
 
 | Code2Video films | Google Drive | X (Twitter) | Source | Blog |
 |---|:---:|:---:|:---:|:---:|
@@ -133,6 +134,14 @@ mkdir -p ~/.local/bin && ln -sf ~/.local/share/nanolize/venv/bin/nanolize ~/.loc
 | [Guides](https://nvlabs.github.io/nanolize/doc/guides/run-page/) | Live run page, unattended runs, keeping code unchanged, and Slurm clusters |
 | [Product Mode (Code2Video)](docs/product-mode.md) | Video-verified rewrites (`product=video`), visual/exact acceptance, and trace-based need sets |
 | [中文手册](docs/manual.zh-CN.md) | Complete Chinese user manual |
+
+## Community
+
+[Join us on Discord](https://discord.gg/dfVuTAB4GD) or scan the QR code on the right for WeChat.
+
+<p align="center">
+  <img src="docs/assets/readme/hero/bottom.png" width="100%" alt="Join the nanolize community. Scan the left QR code for Discord or the right one for WeChat.">
+</p>
 
 ## How to contribute
 

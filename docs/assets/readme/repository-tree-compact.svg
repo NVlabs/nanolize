@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="426" viewBox="0 0 552 426" role="img" aria-labelledby="title desc">
+  <title id="title">nanolize Repository Tree</title>
+  <desc id="desc">Two standalone skills in nano-skill/ and three entry points in the nanolize/ Python package.</desc>
+  <defs>
+    <linearGradient id="panel" x2="1" y2="1">
+      <stop stop-color="#0b0e11"/>
+      <stop offset="1" stop-color="#101703"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="550" height="424" rx="22" fill="url(#panel)" stroke="#222628" stroke-width="2"/>
+  <text x="27" y="57" font-family="Georgia, 'Times New Roman', serif" font-size="35" fill="#f3f5f7"><tspan font-style="italic" font-weight="700">nanolize</tspan> Repository Tree</text>
+  <path d="M465 64V26M465 44a18 18 0 0 1 36 0v20" stroke="#80bc00" stroke-width="5" fill="none"/>
+  <g fill="#c8f36b">
+    <circle cx="465" cy="26" r="4"/><circle cx="465" cy="64" r="4"/>
+    <circle cx="501" cy="44" r="4"/><circle cx="501" cy="64" r="4"/>
+    <path d="M494 18Q495 27 504 29Q495 30 494 40Q493 30 484 29Q493 27 494 18Z"/>
+  </g>
+  <path d="M26 85H526" stroke="#343938" stroke-width="2"/>
+  <g fill="none" stroke="#5b656d" stroke-width="2">
+    <path d="M28 86V255H49M28 122H49"/>
+    <path d="M65 141V202H87M65 162H87"/>
+    <path d="M65 274V375H87M65 295H87M65 335H87"/>
+  </g>
+  <g font-family="SFMono-Regular, Consolas, Liberation Mono, DejaVu Sans Mono, monospace" font-size="22" fill="#c3f768">
+    <text x="60" y="130" font-weight="bold">nano-skill/</text>
+    <text x="96" y="170">nano-coding/</text>
+    <text x="96" y="210">nano-code2video/</text>
+    <text x="60" y="263" font-weight="bold">nanolize/</text>
+    <text x="96" y="303" fill="#d5dce3">cli.py</text>
+    <text x="96" y="343" fill="#d5dce3">mcp_server.py</text>
+    <text x="96" y="383">runners/</text>
+  </g>
+  <g font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="21" fill="#a6aeb9">
+    <text x="326" y="130" font-weight="bold" fill="#b6f52f">Start nano</text>
+    <text x="326" y="170">General software</text>
+    <text x="326" y="210">Video and 3D</text>
+    <text x="326" y="263" font-weight="bold" fill="#b6f52f">Stay nano</text>
+    <text x="326" y="303">Command line</text>
+    <text x="326" y="343">MCP server</text>
+    <text x="326" y="383">Agent runners</text>
+  </g>
+</svg>
