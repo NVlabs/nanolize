@@ -1,19 +1,13 @@
 <p align="center">
-  <picture><img src="docs/assets/readme/hero/top.gif" width="100%" alt="nanolize — Code with Agents. Start nano with nano-skill, or use nanolize to simplify an existing repository."></picture>
+  <picture>
+    <source type="image/svg+xml" srcset="docs/assets/readme/hero/top-rounded.svg">
+    <img src="docs/assets/readme/hero/top.gif" width="100%" alt="nanolize — Code with Agents. Start nano with nano-skill, or use nanolize to simplify an existing repository.">
+  </picture>
 </p>
 
-<p align="center">
-  <strong><a href="https://nvlabs.github.io/nanolize/">Project&nbsp;Page</a></strong> ·
-  <strong><a href="https://nvlabs.github.io/nanolize/doc" title="Documentation">Docs</a></strong> ·
-  <a href="https://youtu.be/xcmsp6PqqwI" title="Watch the nanolize video on YouTube">🎬&nbsp;Video</a> ·
-  <a href="https://www.youtube.com/watch?v=M8on5zC0rvE" title="Watch the nanolize tutorial on YouTube">🎓&nbsp;Tutorial</a>
-  <br>
-  <sub>
-    <a href="#quick-start">Quick Start</a> &nbsp;·&nbsp;
-    <a href="#nano-code2video">nano Code2Video</a> &nbsp;·&nbsp;
-    <a href="https://arxiv.org/abs/2612.10354">Tech Report</a>
-  </sub>
-</p>
+Watch the [overview&nbsp;video](https://youtu.be/xcmsp6PqqwI) to see how nanolize works, or compare code side by side on the [project&nbsp;page](https://nvlabs.github.io/nanolize/).
+Try it with the [quick&nbsp;start](#quick-start) or [video&nbsp;tutorial](https://www.youtube.com/watch?v=M8on5zC0rvE).
+You’ll find configuration options in the [docs](https://nvlabs.github.io/nanolize/doc), benchmarks in the [technical&nbsp;report](https://arxiv.org/abs/2612.10354), and films with their source code in [Nano&nbsp;Code2Video](#nano-code2video).
 
 ## 💡 Start nano. Stay nano.
 
@@ -27,7 +21,7 @@
   </picture>
 </p>
 
-## nano Code2Video
+## Nano Code2Video
 
 <table>
   <thead>
@@ -180,15 +174,6 @@ mkdir -p ~/.local/bin && ln -sf ~/.local/share/nanolize/venv/bin/nanolize ~/.loc
 | [Options & CLI](https://nvlabs.github.io/nanolize/doc/reference/options/) | Run flags (`scope`, `parallel`, `pair`, `carry`, `untested`, `performance`) and CLI reference |
 | [Guides](https://nvlabs.github.io/nanolize/doc/guides/run-page/) | Live run page, unattended runs, keeping code unchanged, and Slurm clusters |
 | [Product Mode (Code2Video)](docs/product-mode.md) | Video-verified rewrites (`product=video`), visual/exact acceptance, and trace-based need sets |
-| [中文手册](docs/manual.zh-CN.md) | Complete Chinese user manual |
-
-## Community
-
-[Join us on Discord](https://discord.gg/dfVuTAB4GD) or scan the QR code on the right for WeChat.
-
-<p align="center">
-  <img src="docs/assets/readme/hero/bottom.png" width="100%" alt="Join the nanolize community. Scan the left QR code for Discord or the right one for WeChat.">
-</p>
 
 ## How to contribute
 

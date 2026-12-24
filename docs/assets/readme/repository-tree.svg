@@ -1,6 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="330" viewBox="0 0 1020 330" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="330" viewBox="0 0 1020 330" role="img" aria-labelledby="title desc"
+     font-family="'Mona Sans VF', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+     font-size="19.5" font-weight="400">
   <title id="title">Repository Tree</title>
   <desc id="desc">nano-skill/ contains nano-coding/ and nano-code2video/. nanolize/ contains cli.py, mcp_server.py, and runners/.</desc>
+  <style>
+    /* Keep labels close to 16 CSS pixels as the diagram scales. */
+    svg { font-size: clamp(18px, 46px - 3.16vw, 26px) }
+  </style>
   <defs>
     <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0b0e11"/>
@@ -14,7 +20,7 @@
 
   <!-- Starry panel -->
   <rect x="1" y="1" width="1018" height="328" rx="20" fill="url(#panel)"/>
-  <rect x="1" y="1" width="1018" height="328" rx="20" fill="url(#glow)" stroke="#222628" stroke-width="2"/>
+  <rect x="1" y="1" width="1018" height="328" rx="20" fill="url(#glow)" stroke="#222628" vector-effect="non-scaling-stroke"/>
   <g fill="none" stroke="#dfeed6" stroke-linecap="round" transform="scale(1.13333 1)">
     <path stroke-width="1.6" opacity=".4" d="M22 118h.01M28 250h.01M98 19h.01M243 16h.01M392 22h.01M543 17h.01M688 25h.01M835 17h.01
       M575 54h.01M642 46h.01M783 51h.01M879 93h.01M875 233h.01M700 240h.01M790 258h.01M660 282h.01
@@ -23,27 +29,26 @@
       M32 308h.01M208 321h.01M375 318h.01M533 320h.01M683 315h.01M833 318h.01"/>
   </g>
 
-  <!-- Heading and fine rules -->
-  <text x="48" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="31" fill="#f3f5f7">Repository Tree</text>
-  <path d="M48 71.5H972" stroke="#e4f0da" stroke-opacity=".34"/>
-  <path d="M48 75.5H972" stroke="#e4f0da" stroke-opacity=".14"/>
+  <!-- Heading and rule -->
+  <text x="48" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#f3f5f7">Repository Tree</text>
+  <path d="M48 73H972" stroke="#484e51" vector-effect="non-scaling-stroke"/>
 
   <!-- Tree -->
-  <g fill="none" stroke="#505960" stroke-width="2" stroke-linejoin="round">
-    <path d="M49 76V203H70M49 100H70"/>
-    <path d="M87 116V162H109M87 131H109"/>
-    <path d="M87 219V296H109M87 234H109M87 265H109"/>
+  <g fill="none" stroke="#616a73" stroke-linejoin="round">
+    <path d="M49 73V203H70M49 100H70" vector-effect="non-scaling-stroke"/>
+    <path d="M87 116V162H109M87 131H109" vector-effect="non-scaling-stroke"/>
+    <path d="M87 219V296H109M87 234H109M87 265H109" vector-effect="non-scaling-stroke"/>
   </g>
-  <g font-family="SFMono-Regular, Consolas, Liberation Mono, DejaVu Sans Mono, monospace" font-size="21" fill="#c3f768">
-    <text x="80" y="107" font-weight="700">nano-skill/</text>
+  <g fill="#c3f768">
+    <text x="80" y="107">nano-skill/</text>
     <text x="119" y="138">nano-coding/</text>
     <text x="119" y="169">nano-code2video/</text>
-    <text x="80" y="210" font-weight="700">nanolize/</text>
+    <text x="80" y="210">nanolize/</text>
     <text x="119" y="241" fill="#d5dce3">cli.py</text>
     <text x="119" y="272" fill="#d5dce3">mcp_server.py</text>
     <text x="119" y="303">runners/</text>
   </g>
-  <g font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#a6aeb9">
+  <g fill="#a6aeb9">
     <text x="460" y="107">Standalone skills</text>
     <text x="460" y="138">General software</text>
     <text x="460" y="169">GLSL, Three.js, Blender, C++</text>
@@ -54,12 +59,12 @@
   </g>
 
   <!-- Badges -->
-  <g fill="#a3e635" fill-opacity=".07" stroke="#4f6e14" stroke-width="1.5">
-    <rect x="850" y="86" width="122" height="28" rx="14"/>
-    <rect x="850" y="189" width="122" height="28" rx="14"/>
+  <g fill="#a3e635" fill-opacity=".07" stroke="#4f6e14">
+    <rect x="850" y="86" width="122" height="28" rx="14" vector-effect="non-scaling-stroke"/>
+    <rect x="850" y="189" width="122" height="28" rx="14" vector-effect="non-scaling-stroke"/>
   </g>
-  <g font-family="Consolas, Liberation Mono, monospace" font-size="16" font-weight="bold" text-anchor="middle" fill="#b6f52f">
-    <text x="911" y="105">Start nano</text>
-    <text x="911" y="208">Stay nano</text>
+  <g font-size="18" text-anchor="middle" fill="#b6f52f">
+    <text x="911" y="106">Start nano</text>
+    <text x="911" y="209">Stay nano</text>
   </g>
 </svg>

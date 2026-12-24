@@ -1,36 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="552" height="386" viewBox="0 0 552 386" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="552" height="386" viewBox="0 0 552 386" role="img" aria-labelledby="title desc"
+     font-family="'Mona Sans VF', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif"
+     font-size="26" font-weight="400">
   <title id="title">Repository Tree</title>
   <desc id="desc">Two standalone skills in nano-skill/ and three entry points in nanolize/.</desc>
+  <style>
+    /* Keep labels close to 16 CSS pixels as the diagram scales. */
+    svg { font-size: clamp(16px, 44px - 5.4vw, 26px) }
+  </style>
   <defs>
     <linearGradient id="panel" x2="1" y2="1">
       <stop stop-color="#0b0e11"/>
       <stop offset="1" stop-color="#101703"/>
     </linearGradient>
   </defs>
-  <rect x="1" y="1" width="550" height="384" rx="22" fill="url(#panel)" stroke="#222628" stroke-width="2"/>
-  <text x="27" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="31" fill="#f3f5f7">Repository Tree</text>
-  <path d="M26 73H526" stroke="#343938" stroke-width="2"/>
-  <g fill="none" stroke="#5b656d" stroke-width="2">
-    <path d="M28 74V227H49M28 104H49"/>
-    <path d="M65 123V178H87M65 141H87"/>
-    <path d="M65 246V338H87M65 264H87M65 301H87"/>
+  <rect x="1" y="1" width="550" height="384" rx="22" fill="url(#panel)" stroke="#222628" vector-effect="non-scaling-stroke"/>
+  <text x="27" y="50" font-family="Georgia, 'Times New Roman', serif" font-size="1.18em" fill="#f3f5f7">Repository Tree</text>
+  <path d="M26 73H526" stroke="#484e51" vector-effect="non-scaling-stroke"/>
+  <g fill="none" stroke="#5b656d">
+    <path d="M28 73V227H49M28 104H49" vector-effect="non-scaling-stroke"/>
+    <path d="M65 123V178H87M65 141H87" vector-effect="non-scaling-stroke"/>
+    <path d="M65 246V338H87M65 264H87M65 301H87" vector-effect="non-scaling-stroke"/>
   </g>
-  <g font-family="SFMono-Regular, Consolas, Liberation Mono, DejaVu Sans Mono, monospace" font-size="21" fill="#c3f768">
-    <text x="60" y="112" font-weight="bold">nano-skill/</text>
+  <g fill="#c3f768">
+    <text x="60" y="112">nano-skill/</text>
     <text x="96" y="149">nano-coding/</text>
     <text x="96" y="186">nano-code2video/</text>
-    <text x="60" y="235" font-weight="bold">nanolize/</text>
+    <text x="60" y="235">nanolize/</text>
     <text x="96" y="272" fill="#d5dce3">cli.py</text>
     <text x="96" y="309" fill="#d5dce3">mcp_server.py</text>
     <text x="96" y="346">runners/</text>
   </g>
-  <g font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="20" fill="#a6aeb9">
-    <text x="326" y="112" font-weight="bold" fill="#b6f52f">Start nano</text>
-    <text x="326" y="149">General software</text>
-    <text x="326" y="186">Video and 3D</text>
-    <text x="326" y="235" font-weight="bold" fill="#b6f52f">Stay nano</text>
-    <text x="326" y="272">Command line</text>
-    <text x="326" y="309">MCP server</text>
-    <text x="326" y="346">Agent runners</text>
+  <g fill="#a6aeb9">
+    <text x="333" y="112" fill="#b6f52f">Start nano</text>
+    <text x="333" y="149">General software</text>
+    <text x="333" y="186">Video and 3D</text>
+    <text x="333" y="235" fill="#b6f52f">Stay nano</text>
+    <text x="333" y="272">Command line</text>
+    <text x="333" y="309">MCP server</text>
+    <text x="333" y="346">Agent runners</text>
   </g>
 </svg>
