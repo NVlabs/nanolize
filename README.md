@@ -9,11 +9,6 @@ Watch the [overview&nbsp;video](https://youtu.be/xcmsp6PqqwI) to see how nanoliz
 Try it with the [quick&nbsp;start](#quick-start) or [video&nbsp;tutorial](https://www.youtube.com/watch?v=M8on5zC0rvE).
 You’ll find configuration options in the [docs](https://nvlabs.github.io/nanolize/doc), benchmarks in the [technical&nbsp;report](https://arxiv.org/abs/2612.10354), and films with their source code in [Nano&nbsp;Code2Video](#nano-code2video).
 
-## 💡 Start nano. Stay nano.
-
-- [***nano-skill***](nano-skill/) helps agents write lean code from the first pass, for both general software and Code2Video.
-- [***nanolize***](src/nanolize/) simplifies an existing repository and verifies the behaviors you choose to preserve.
-
 <p align="center">
   <picture>
     <source media="(max-width: 515px), (min-width: 768px) and (max-width: 811px)" srcset="docs/assets/readme/repository-tree-compact.svg">
@@ -79,6 +74,11 @@ You’ll find configuration options in the [docs](https://nvlabs.github.io/nanol
     </tr>
   </tbody>
 </table>
+
+## 💡 Start nano. Stay nano.
+
+- [***nano-skill***](nano-skill/) helps agents write lean code from the first pass, for both general software and Code2Video.
+- [***nanolize***](src/nanolize/) simplifies an existing repository and verifies the behaviors you choose to preserve.
 
 ## Quick Start
 
