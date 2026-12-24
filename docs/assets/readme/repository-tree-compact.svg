@@ -1,12 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="440" height="577" viewBox="0 0 440 577" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="547" viewBox="0 0 440 547" role="img" aria-labelledby="title desc">
   <title id="title">Repository Tree</title>
   <desc id="desc">Repository Tree. / nanolize contains nano-skill/ and the nanolize/ Python package. nano-coding/ and nano-code2video/ each include SKILL.md. nano-code2video/ also includes references/ and assets/. The core package includes cli.py, mcp_server.py, job_tools/, runners/, strategies/, compiled/ and prompts/.</desc>
   <style>
     text { font-family: 'DM Sans', system-ui, sans-serif; fill: #9ba1aa; font-weight: 400 }
     .headline { font-family: 'Source Serif 4', Georgia, serif; fill: #f3f5f7; letter-spacing: -.025em }
-    .code, .label, .url, .file { font-family: 'Geist Mono', ui-monospace, monospace }
-    .label { fill: #969ca3; letter-spacing: .16em }
-    .url, .root-tag { fill: #9199a3 }
+    .code, .file { font-family: 'Geist Mono', ui-monospace, monospace }
+    .root-tag { fill: #9199a3 }
     .root, .folder, .tag { font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 575 }
     .root { fill: white }
     .folder, .slash { fill: #93e21d }
@@ -41,70 +40,64 @@
       <stop offset=".22" stop-color="#a1b1c4" stop-opacity=".28"/><stop offset="1" stop-color="#8494a9" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect x=".7" y=".7" width="438.6" height="575.6" rx="17" fill="url(#night)"/>
-  <rect x=".7" y=".7" width="438.6" height="575.6" rx="17" fill="url(#glow)" stroke="#1b1e20"/>
+  <rect x=".7" y=".7" width="438.6" height="545.6" rx="17" fill="url(#night)"/>
+  <rect x=".7" y=".7" width="438.6" height="545.6" rx="17" fill="url(#glow)" stroke="#1b1e20"/>
   <g aria-hidden="true" fill="url(#star)">
-    <circle cx="11" cy="84" r="5"/>
-    <circle cx="234" cy="23" r="6"/>
-    <circle cx="423" cy="418" r="6"/>
-    <circle cx="41" cy="530" r="5"/>
+    <circle cx="11" cy="54" r="5"/>
+    <circle cx="308" cy="23" r="6"/>
+    <circle cx="423" cy="388" r="6"/>
+    <circle cx="41" cy="500" r="5"/>
   </g>
   <g aria-hidden="true" fill="#c4d2db" opacity=".43">
-    <circle cx="9" cy="163" r="0.65"/>
+    <circle cx="9" cy="133" r="0.65"/>
     <circle cx="101" cy="15" r="0.93"/>
     <circle cx="414" cy="18" r="0.77"/>
-    <circle cx="229" cy="99" r="0.65"/>
-    <circle cx="389" cy="88" r="0.93"/>
-    <circle cx="371" cy="204" r="0.77"/>
-    <circle cx="380" cy="275" r="0.65"/>
-    <circle cx="245" cy="348" r="0.93"/>
-    <circle cx="16" cy="532" r="0.77"/>
-    <circle cx="285" cy="547" r="0.65"/>
-    <circle cx="400" cy="530" r="0.93"/>
-    <circle cx="363" cy="518" r="0.77"/>
-    <circle cx="345" cy="485" r="0.65"/>
-    <circle cx="414" cy="556" r="0.93"/>
-    <circle cx="196" cy="557" r="0.77"/>
+    <circle cx="229" cy="69" r="0.65"/>
+    <circle cx="389" cy="46" r="0.93"/>
+    <circle cx="371" cy="174" r="0.77"/>
+    <circle cx="380" cy="245" r="0.65"/>
+    <circle cx="245" cy="318" r="0.93"/>
+    <circle cx="16" cy="502" r="0.77"/>
+    <circle cx="285" cy="517" r="0.65"/>
+    <circle cx="400" cy="500" r="0.93"/>
+    <circle cx="363" cy="488" r="0.77"/>
+    <circle cx="345" cy="455" r="0.65"/>
+    <circle cx="414" cy="526" r="0.93"/>
+    <circle cx="196" cy="527" r="0.77"/>
   </g>
-  <g aria-label="Codebase structure">
-    <path fill="#c4f06e" d="M27 21Q28 27 34 28Q28 29 27 35Q26 29 20 28Q26 27 27 21Z"/>
-    <text x="42" y="32" class="label" font-size="12.5">CODEBASE STRUCTURE</text>
-    <text x="19" y="74" class="headline" font-size="32">Repository Tree</text>
-    <rect x="267" y="48" width="153" height="28" rx="14" fill="#0f1010" stroke="#232526"/>
-    <text x="343.5" y="67" class="code engine" text-anchor="middle" font-size="14">NVlabs/nanolize</text>
-    <path d="M20 95H420" stroke="url(#rule)"/>
-  </g>
+  <text x="19" y="44" class="headline" font-size="32">Repository Tree</text>
+  <path d="M20 65H420" stroke="url(#rule)"/>
   <g aria-label="Repository root">
-    <text x="20" y="128" class="root" font-size="21"><tspan class="slash">/</tspan> nanolize</text>
-    <rect x="299" y="108" width="121" height="26" rx="7" class="neutral"/>
-    <text x="359.5" y="126" text-anchor="middle" class="code root-tag" font-size="15">repo root</text>
+    <text x="20" y="98" class="root" font-size="21"><tspan class="slash">/</tspan> nanolize</text>
+    <rect x="299" y="78" width="121" height="26" rx="7" class="neutral"/>
+    <text x="359.5" y="96" text-anchor="middle" class="code root-tag" font-size="15">repo root</text>
   </g>
-  <path d="M26 142V365" class="main"/>
-  <path d="M26 163H43M26 365H43M59 212V288H77M59 228H77M59 412V428H77" class="branch"/>
+  <path d="M26 112V335" class="main"/>
+  <path d="M26 133H43M26 335H43M59 182V258H77M59 198H77M59 382V398H77" class="branch"/>
   <g aria-label="Standalone skills">
-    <text class="folder" font-size="21" transform="translate(52 170) skewX(-12)">nano-skill/</text>
-    <rect x="299" y="149" width="121" height="28" rx="14" class="badge"/>
-    <text x="359.5" y="169" class="tag" font-size="16">Start nano</text>
-    <text x="52" y="198" font-size="18.5">Standalone zero-daemon skills</text>
-    <text x="86" y="235" class="code subdir" font-size="18.5">nano-coding/</text>
-    <text x="419" y="235" class="file" font-size="16.5" text-anchor="end">SKILL.md</text>
-    <text x="86" y="261" font-size="18">Always-on lean coding rules</text>
-    <text x="86" y="295" class="code subdir" font-size="18.5">nano-code2video/</text>
-    <text x="419" y="295" class="file" font-size="16.5" text-anchor="end">SKILL.md</text>
-    <text x="86" y="321" class="file" font-size="17">references/<tspan class="sep"> · </tspan>assets/</text>
+    <text class="folder" font-size="21" transform="translate(52 140) skewX(-12)">nano-skill/</text>
+    <rect x="299" y="119" width="121" height="28" rx="14" class="badge"/>
+    <text x="359.5" y="139" class="tag" font-size="16">Start nano</text>
+    <text x="52" y="168" font-size="18.5">Standalone zero-daemon skills</text>
+    <text x="86" y="205" class="code subdir" font-size="18.5">nano-coding/</text>
+    <text x="419" y="205" class="file" font-size="16.5" text-anchor="end">SKILL.md</text>
+    <text x="86" y="231" font-size="18">Always-on lean coding rules</text>
+    <text x="86" y="265" class="code subdir" font-size="18.5">nano-code2video/</text>
+    <text x="419" y="265" class="file" font-size="16.5" text-anchor="end">SKILL.md</text>
+    <text x="86" y="291" class="file" font-size="17">references/<tspan class="sep"> · </tspan>assets/</text>
   </g>
-  <path d="M43 341H420" stroke="url(#rule)" opacity=".75"/>
+  <path d="M43 311H420" stroke="url(#rule)" opacity=".75"/>
   <g aria-label="Python package">
-    <text class="folder" font-size="21" transform="translate(52 372) skewX(-12)">nanolize/</text>
-    <rect x="299" y="351" width="121" height="28" rx="14" class="badge"/>
-    <text x="359.5" y="371" class="tag" font-size="16">Stay nano</text>
-    <text x="52" y="400" font-size="18.5">Core rewriter &amp; plugin skills</text>
-    <text x="86" y="435" font-size="18.5" class="engine">Python core engine</text>
-    <text x="86" y="461" font-size="18">CLI, MCP &amp; verification</text>
+    <text class="folder" font-size="21" transform="translate(52 342) skewX(-12)">nanolize/</text>
+    <rect x="299" y="321" width="121" height="28" rx="14" class="badge"/>
+    <text x="359.5" y="341" class="tag" font-size="16">Stay nano</text>
+    <text x="52" y="370" font-size="18.5">Core rewriter &amp; plugin skills</text>
+    <text x="86" y="405" font-size="18.5" class="engine">Python core engine</text>
+    <text x="86" y="431" font-size="18">CLI, MCP &amp; verification</text>
     <g font-size="16">
-      <text x="86" y="495" class="code pale">cli.py<tspan class="sep"> · </tspan>mcp_server.py</text>
-      <text x="86" y="522" textLength="330" lengthAdjust="spacing" class="code muted">job_tools/<tspan class="sep"> · </tspan>runners/<tspan class="sep"> · </tspan>strategies/</text>
-      <text x="86" y="549" class="code muted">compiled/<tspan class="sep"> · </tspan>prompts/</text>
+      <text x="86" y="465" class="code pale">cli.py<tspan class="sep"> · </tspan>mcp_server.py</text>
+      <text x="86" y="492" textLength="330" lengthAdjust="spacing" class="code muted">job_tools/<tspan class="sep"> · </tspan>runners/<tspan class="sep"> · </tspan>strategies/</text>
+      <text x="86" y="519" class="code muted">compiled/<tspan class="sep"> · </tspan>prompts/</text>
     </g>
   </g>
   <!-- Subsets of the project fonts. SIL Open Font License 1.1. Notices are included in each font and in docs/design/fonts/. -->
