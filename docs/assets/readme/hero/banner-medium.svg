@@ -147,7 +147,7 @@
       <path d="M4 .75v13.5M11 .75v13.5M.75 4H4M.75 7.5h13.5M.75 11H4M11 4h3.25M11 11h3.25"/>
     </g>
     <text x="44" y="120">harness</text>
-    <path d="M105 138.9h13m-5-5 5 5-5 5" stroke="#90d91c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text class="prompt" x="108" y="144">&gt;</text>
     <text x="126" y="144">film_4k.mp4</text>
     <text class="skill" transform="translate(126 206) skewX(-11)">+nano-skill</text>
     <text class="prompt" x="108" y="230">&gt;</text>

@@ -147,20 +147,20 @@
       <path d="M4 .75v13.5M11 .75v13.5M.75 4H4M.75 7.5h13.5M.75 11H4M11 4h3.25M11 11h3.25"/>
     </g>
     <text x="58" y="144">harness</text>
-    <path d="M353 138.56h13m-5-5 5 5-5 5" stroke="#90d91c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <text x="378" y="144">film_4k.mp4</text>
     <text class="skill" transform="translate(146 221) skewX(-11)">+nano-skill</text>
     <text class="prompt" x="266" y="221">&gt;</text>
     <text class="skill" transform="translate(146 298) skewX(-11)">/nanolize</text>
-    <text class="prompt" x="266" y="298">&gt;</text>
+    <text class="prompt" x="246.8" y="298">&gt;</text>
     <g class="example first" style="animation-delay:0.000s">
       <use href="#ag-claude" x="34" y="208.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="221">claude</text>
       <text x="286" y="221">make an aurora video</text>
       <use href="#ag-claude" x="34" y="285.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="298">claude</text>
-      <text x="286" y="298"><tspan class="dim">tqdm/</tspan>tqdm</text>
+      <text x="266.8" y="298"><tspan class="dim">tqdm/</tspan>tqdm</text>
       <text class="skill" transform="translate(146 144) skewX(-11)">scenes/corner.md</text>
+      <text class="prompt" x="314" y="144">&gt;</text>
+      <text x="334" y="144">film_4k.mp4</text>
     </g>
     <g class="example" style="animation-delay:-23.555s">
       <use href="#ag-codex" x="34" y="208.328" width="14.72" height="14.72" fill="#f2f4f5"/>
@@ -168,8 +168,10 @@
       <text x="286" y="221">render a 3D city</text>
       <use href="#ag-codex" x="34" y="285.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="298">codex</text>
-      <text x="286" y="298"><tspan class="dim">pallets/</tspan>click</text>
+      <text x="266.8" y="298"><tspan class="dim">pallets/</tspan>click</text>
       <text class="skill" transform="translate(146 144) skewX(-11)">films/elevator.md</text>
+      <text class="prompt" x="323.6" y="144">&gt;</text>
+      <text x="343.6" y="144">film_4k.mp4</text>
     </g>
     <g class="example" style="animation-delay:-20.190s">
       <use href="#ag-gemini" x="34" y="208.328" width="14.72" height="14.72" fill="#f2f4f5"/>
@@ -177,8 +179,10 @@
       <text x="286" y="221">animate a shader film</text>
       <use href="#ag-gemini" x="34" y="285.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="298">gemini</text>
-      <text x="286" y="298"><tspan class="dim">psf/</tspan>requests</text>
+      <text x="266.8" y="298"><tspan class="dim">psf/</tspan>requests</text>
       <text class="skill" transform="translate(146 144) skewX(-11)">scenes/blackhole.md</text>
+      <text class="prompt" x="342.8" y="144">&gt;</text>
+      <text x="362.8" y="144">film_4k.mp4</text>
     </g>
     <g class="example" style="animation-delay:-16.825s">
       <use href="#ag-deepseek" x="34" y="208.328" width="14.72" height="14.72" fill="#f2f4f5"/>
@@ -186,8 +190,10 @@
       <text x="286" y="221">make a math video</text>
       <use href="#ag-deepseek" x="34" y="285.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="298">deepseek</text>
-      <text x="286" y="298"><tspan class="dim">facebook/</tspan>react</text>
+      <text x="266.8" y="298"><tspan class="dim">facebook/</tspan>react</text>
       <text class="skill" transform="translate(146 144) skewX(-11)">scenes/watchmaker.md</text>
+      <text class="prompt" x="352.4" y="144">&gt;</text>
+      <text x="372.4" y="144">film_4k.mp4</text>
     </g>
     <g class="example" style="animation-delay:-13.460s">
       <use href="#ag-claude" x="34" y="208.328" width="14.72" height="14.72" fill="#f2f4f5"/>
@@ -195,8 +201,10 @@
       <text x="286" y="221">build a CLI tool</text>
       <use href="#ag-claude" x="34" y="285.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="298">claude</text>
-      <text x="286" y="298"><tspan class="dim">lz4/</tspan>lz4</text>
+      <text x="266.8" y="298"><tspan class="dim">lz4/</tspan>lz4</text>
       <text class="skill" transform="translate(146 144) skewX(-11)">films/lastbowl.md</text>
+      <text class="prompt" x="323.6" y="144">&gt;</text>
+      <text x="343.6" y="144">film_4k.mp4</text>
     </g>
     <g class="example" style="animation-delay:-10.095s">
       <use href="#ag-codex" x="34" y="208.328" width="14.72" height="14.72" fill="#f2f4f5"/>
@@ -204,8 +212,10 @@
       <text x="286" y="221">render a Blender film</text>
       <use href="#ag-codex" x="34" y="285.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="298">codex</text>
-      <text x="286" y="298"><tspan class="dim">ggml-org/</tspan>llama.cpp</text>
+      <text x="266.8" y="298"><tspan class="dim">ggml-org/</tspan>llama.cpp</text>
       <text class="skill" transform="translate(146 144) skewX(-11)">scenes/relay.md</text>
+      <text class="prompt" x="304.4" y="144">&gt;</text>
+      <text x="324.4" y="144">film_4k.mp4</text>
     </g>
     <g class="example" style="animation-delay:-6.730s">
       <use href="#ag-gemini" x="34" y="208.328" width="14.72" height="14.72" fill="#f2f4f5"/>
@@ -213,8 +223,10 @@
       <text x="286" y="221">make a space flyby</text>
       <use href="#ag-gemini" x="34" y="285.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="298">gemini</text>
-      <text x="286" y="298"><tspan class="dim">NVlabs/</tspan>LongLive</text>
+      <text x="266.8" y="298"><tspan class="dim">NVlabs/</tspan>LongLive</text>
       <text class="skill" transform="translate(146 144) skewX(-11)">films/concorde.md</text>
+      <text class="prompt" x="323.6" y="144">&gt;</text>
+      <text x="343.6" y="144">film_4k.mp4</text>
     </g>
     <g class="example" style="animation-delay:-3.365s">
       <use href="#ag-deepseek" x="34" y="208.328" width="14.72" height="14.72" fill="#f2f4f5"/>
@@ -222,8 +234,10 @@
       <text x="286" y="221">write an HTTP server</text>
       <use href="#ag-deepseek" x="34" y="285.328" width="14.72" height="14.72" fill="#f2f4f5"/>
       <text x="58" y="298">deepseek</text>
-      <text x="286" y="298"><tspan class="dim">google/</tspan>uuid</text>
+      <text x="266.8" y="298"><tspan class="dim">google/</tspan>uuid</text>
       <text class="skill" transform="translate(146 144) skewX(-11)">scenes/fishmarket.md</text>
+      <text class="prompt" x="352.4" y="144">&gt;</text>
+      <text x="372.4" y="144">film_4k.mp4</text>
     </g>
   </g>
   <!-- Project font subsets under the SIL Open Font License. Notices in each font and docs/design/fonts/. -->
