@@ -17,7 +17,7 @@ You’ll find configuration options in the [docs](https://nvlabs.github.io/nanol
 <p align="center">
   <picture>
     <source media="(max-width: 620px), (min-width: 768px) and (max-width: 960px)" srcset="docs/assets/readme/repository-tree-compact.svg">
-    <img src="docs/assets/readme/repository-tree.svg" width="100%" alt="Repository tree. nano-skill/ contains nano-coding/ and nano-code2video/. nanolize/ contains cli.py, mcp_server.py, and runners/.">
+    <img src="docs/assets/readme/repository-tree.svg" width="100%" alt="Repository Tree. / nanolize contains nano-skill/ and the nanolize/ Python package. nano-coding/ and nano-code2video/ each include SKILL.md. nano-code2video/ also includes references/ and assets/. The core package includes cli.py, mcp_server.py, job_tools/, runners/, strategies/, compiled/ and prompts/.">
   </picture>
 </p>
 
