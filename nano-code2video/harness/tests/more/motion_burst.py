@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The burst of a locked shot and its motion view, with real Blender on a CPU (the fixture of tests/core), no model,
 no GPU.
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a contest did not hear is on its record and in the log (sched.same_note, sched.silent). The shot is a hall
 before a concert, rows of seats, locked in two versions.
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The receipt of a step that stops: what stopped, at which limit, what it measured against what it was allowed.
 
 A task of the harness is a chain of steps (a build, a check, a reel, a proof). When one of them stops because a

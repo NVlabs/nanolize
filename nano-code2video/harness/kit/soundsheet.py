@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Pictures of a sound, for whoever has to judge it and cannot hear. numpy, zlib and the standard library only.
 
 kit/soundcheck.py writes them next to its report (`--sheets DIR`):

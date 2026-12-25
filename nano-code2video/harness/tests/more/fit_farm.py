@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One rule says whether a chunk of frames fits the time its taker has left (farmfit.py), and the queue, the render
 worker's claim, the node agent and the supply's count of capacity all go by it. The subject is a farm of two shots:
 a dear one (two frames a chunk, 300 s a frame) and a cheap one (2 s a frame). No Blender, no session.

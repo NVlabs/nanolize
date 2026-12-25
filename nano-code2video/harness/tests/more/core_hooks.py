@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The plan review and the pilots inside the scene scheduler, on a CPU with stand-in sessions (_scene.py with the
 stand-ins of _hooks_scene.py: a contract that uses the optional fields, answers for the readers and judges).
 

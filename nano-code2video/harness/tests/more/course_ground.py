@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One ground for every reader (kit/course.py): what the second review found (B1, M1, M6, M8 of that review) and what
 the decision on one ground asks of the course: the water it reports and refuses, the keys a feature reads, a closed
 lap, the paving's block and what a paving writes back (ruts whose depth and width change, an edge by a line, a

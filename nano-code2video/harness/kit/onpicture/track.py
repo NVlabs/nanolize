@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """track.py: where points of the scene land in the picture, frame by frame, from the saved shot file. No rendering.
 
     blender -b SHOT.blend --disable-autoexec --python-exit-code 1 -P ~/kit/onpicture/track.py -- SPEC.json TRACK.json

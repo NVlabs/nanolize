@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """`qc_act` off is the scene as it was: a whole stand-in scene (_scene.py) without the key, with "off", and with
 "act" beside `qc: false`.
 

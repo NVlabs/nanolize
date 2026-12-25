@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Extra tree cases. Blender gets a clean data set for each group, no render."""
 from pathlib import Path
 import sys

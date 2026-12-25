@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // overlay.js: paints frame ?f=N of a layout that onpic.py computed. It decides nothing: places, exposure and the
 // end of every line come from layout.js. The background stays clear; the picture carries straight alpha.
 (function () {

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """In Blender, on a CPU, one small picture: a block with a modifier is counted (kit/idpass.py), then counted again
 under another label. The dependency graph says what it made again for the block between the two counts: the object
 (its label), not its geometry.

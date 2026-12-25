@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Where the data, a camera that rides it, a read-out and a line meet, on a box that travels (the cab of a hoist):
 a save after the shutter changed keeps the read-out's parts and passes the lock; a line asked to move before the
 carrier does goes with it, its end clip too, and is not aged while it waits; a ride of a kilometre with fast

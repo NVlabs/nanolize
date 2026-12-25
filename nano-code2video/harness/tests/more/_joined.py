@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared by all_joined.py, all_joined_solo.py and all_ladder.py: the joined stand-in scene, which no package ran
 alone. One long take of 240 frames led by data, with the keys of the packages switched on together, made by the
 scheduler of the tree in one process on a CPU with stand-in sessions (_scene.py, _all_plug.py), to its film. Not a

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Where the data puts the picture: the screen path of regions of a saved shot, once as the file moves them and once
 as the data alone moves them. No render is needed for the paths.
 

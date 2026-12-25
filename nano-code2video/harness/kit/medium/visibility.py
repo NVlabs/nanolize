@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Measure the contribution of local media before the surface ID render changes the scene.
 
 A volume's container covers no surface. Count the places in the picture that change when its contents are

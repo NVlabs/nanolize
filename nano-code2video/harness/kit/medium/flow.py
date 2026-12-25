@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One job in a fresh Blender. Keep pictures of the fields or surfaces, never a solver in a shot."""
 import gzip
 import struct

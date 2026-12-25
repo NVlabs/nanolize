@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A scene made by one session (mode "solo"): what the author's modules read travels to the lock. On a CPU with the
 stand-in scene (_scene.py) and a stand-in author who keeps the words, the masks and the typeface of a title card
 in folders beside its modules (_carry_plug.py).

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The late sound and the film's clock (config sound "follow"): a film that went out silent because its sound was
 not there in time is cut again with its sound, without a frame being rendered (redo.py --from 7-film); the sound is
 moved on while the scheduler waits for the look pass after the farm; events outside the picture are asked of nobody;

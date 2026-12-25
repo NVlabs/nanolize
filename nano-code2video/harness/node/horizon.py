@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A login whose end is known is compared with the sessions still to come, when a stage starts.
 
 A node asks before every start of a Claude session whether the login covers the time the session has left

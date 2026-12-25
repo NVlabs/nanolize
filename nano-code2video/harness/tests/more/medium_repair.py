@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A medium whose coarse motion is refused goes to a small author session before the plan is thrown away.
 Use the scheduler journal, CPU solves, the stand-in seat and the stand-in repair session. The seat refuses
 "stand-in: refuse" always and "stand-in: repair" until it has eddies. The session adds some each round.

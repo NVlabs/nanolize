@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Switch Cycles to the GPU (CUDA) in headless Blender. Call once the scene exists:
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import cuda_setup

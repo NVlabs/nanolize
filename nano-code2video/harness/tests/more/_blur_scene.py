@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The stand-in scene of _scene.py with two more things a render task can leave.
 
     python _blur_scene.py TREE RUN            environment: LOSE="task task ...", BLUR=1

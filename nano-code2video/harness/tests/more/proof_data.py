@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The proof on a scene of the data lane itself: the stand-in scene of the data package (its lead, its simulation
 session and the scheduler's own runs of the program, tests/more/_data_scene.py) with `proof` on, to the end; then
 the proof task's own command on that run, and the operator's proofrun.py on it. What is read here was written by

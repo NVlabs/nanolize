@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for the lock of a long take in the fake scene (PLUG of _scene.py). Used by take_gate.py only.
 
 task_done() is called when a task of the fake scene has been carried out, before its result is published. The fake

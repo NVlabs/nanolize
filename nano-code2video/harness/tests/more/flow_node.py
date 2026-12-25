@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """An idle device takes the pictures of a live lock, ahead of final frames. An old attempt cannot
 buy another worker. Exercise the node's actual choice and command line without starting Blender."""
 import os

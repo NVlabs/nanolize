@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A camera of kit/camlike.py that moves inside one exposure (a mount keyed several times a frame, a hard hit)
 shows that movement in the picture: the renderer is told to read the camera often enough. At Cycles' default it
 reads a camera at shutter open, centre and close only, and whatever happens between them is not in the frame.

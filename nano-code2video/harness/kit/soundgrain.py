@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Very many small impacts as sound, without a loop over them. numpy and the standard library only.
 
 A simulation that knows every stone on a floor, every hailstone on a roof, every spark of a cut, every drop on a

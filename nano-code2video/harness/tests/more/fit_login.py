@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A login whose end is known is compared with the sessions of the stages to come when a stage starts: the alarm
 names the stage the login does not cover, with the minutes needed and left, before any session of it is due. A
 login that covers everything, a kind of session whose login tells no end, a pool of stand-in sessions and the

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The materials of a working place and the age they carry. Blender 4.5, bpy only, Cycles.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); from fitout import wear

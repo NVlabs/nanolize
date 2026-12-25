@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The lock's box is given the code of the queue as single files (box.sh, BOX_PROOF): the box hides the install,
 so they must import with nothing else of the harness beside them. fq.py asks farmfit.py since the farm has one
 rule of fit; a box without that file ends every queued lock at `import lockqueue`. No Blender, no sandbox."""

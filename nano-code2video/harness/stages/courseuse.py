@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """courseuse.py: what the scene scheduler does for a scene that travels along a route (kit/course.py).
 
 A scene asks for it by naming the card in its config: `must_cards: ["course.md"]`, or by listing the card with

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Run inside Blender by flora_trees.py.
   build KIT KIND ...   make the kinds and check what every tree must be; prints HASH lines for the caller
   save KIT FILE        a few trees with wind, saved

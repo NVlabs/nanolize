@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Put a piece of music on a finished cut, outside the pool, without encoding the picture again.
 
     python3 tools/addmusic.py MUSIC OUT TAG=FILMDIR [TAG=FILMDIR ...] [--tempo BPM] [--offset S] [--ambience-db DB]

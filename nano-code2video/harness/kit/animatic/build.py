@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The animatic of a plan: every shot as neutral blocks in its own framing, in order and at its own length.
 
     python3 build.py CONTRACTS.json REGIONS.json OUT [--no-reel] [--ffmpeg FILE]     one scene

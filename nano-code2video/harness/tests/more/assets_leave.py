@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run whose config has `assets` gives its sessions and code tasks leave to take from the library of external
 material: the node sets C2V_ASSETS_ALLOWED=1 in their environment and the sandbox passes it on (agent.py `leaves`
 and `launch`, box.sh). A run without the key gets nothing, also on a node that has the variable itself. A library of

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Seeding a run from a delivered scene (adopt.py), on a CPU with a stand-in scene (see _revise.py).
 
 A delivered scene is taken over by hand (`python3 adopt.py RUN`): the contract, the set, the delivered version of

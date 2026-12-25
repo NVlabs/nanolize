@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """lensing.py: a black hole with an accretion disc, computed from the physics, as the world of a Cycles scene.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import lensing

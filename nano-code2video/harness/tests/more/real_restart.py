@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The check against real photographs is replayed from its files: a scene that is killed seven times ends as the
 scene that was never killed, and `redo.py --from 4-shots` takes the checks of the shots' versions back with their stages.
 

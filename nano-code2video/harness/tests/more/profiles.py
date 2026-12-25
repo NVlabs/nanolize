@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Launch defaults, including the boundary between a film and its scenes. No worker or login."""
 import json
 import runpy

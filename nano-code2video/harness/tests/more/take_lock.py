@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A long take through the real lock, its reel and its evidence. Real Blender on a CPU (the fixture of tests/core),
 no model, no GPU. The scene is the stand-in scene of kit/fake.py, written by the stand-in solo session from the
 prompt of a run whose one shot has 48 frames and is a long take from 24 frames on; frames of 256 x 144.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """With owner_rounds omitted or zero, compare two complete scenes made by the stand-ins.
 Set OWNER_BEFORE to a checkout from before the change to include its own scheduler and stand-ins."""
 import os

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Pull queue on a shared filesystem. Standard library only, so it runs inside Blender's Python.
 
 Layout of a farm directory:

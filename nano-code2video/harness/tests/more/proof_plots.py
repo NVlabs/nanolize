@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The drawing of kit/telemetry.py and the telemetry film, on a CPU node with the kit's Python.
 
     python proof_plots.py TREE        exit 0 = pass        (numpy; ffmpeg for the films)

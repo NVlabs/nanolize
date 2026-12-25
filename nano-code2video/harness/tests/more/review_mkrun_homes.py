@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The homes mkrun.py gives a run by default cover what a scene of the default shape takes: one pass and one redo
 from the shot stage, with the advisory seats. The numbers are measured (scenes lb_a, show_watchmaker and
 show_fishmarket of pool p1, 2026-12-18: 3 shots, 2 candidates, 13-14 packages, the same defaults for the judges):

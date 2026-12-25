@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The sound of a scene at its last step.
 
 A scene that was to have sound and is encoded silent says so with ONE row (`sound`) in its record and one sentence

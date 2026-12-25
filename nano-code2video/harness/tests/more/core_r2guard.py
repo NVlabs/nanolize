@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The round-2 guard, replayed on every round-2 version of every archived scene.
 
 tests/data/r2guard.json holds, for the 35 archived scenes that have a shot stage (several films and the

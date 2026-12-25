@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A mesh view of a saved shot: the same file, the same camera, the same motion, every surface drawn as its mesh.
 
     blender -b --disable-autoexec SHOT.blend --python-exit-code 1 -P meshview.py -- OUT.blend [SPEC]

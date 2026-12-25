@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The pictures of a sound, for judges who cannot hear (kit/soundsheet.py, written by kit/soundcheck.py --sheets):
 that they are whole and the same every time, and that faults planted in a sound can be seen in them.
 

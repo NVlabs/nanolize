@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A photographed surface can keep both sides of its patch from the source to the picture: the fetch records the
 two sides the source gives (tools/library_fetch.py, `extent_m`), and `assets.shaped(mat)` lays one copy of the
 picture out over scale_m across and scale_m * aspect up, on a flat projection and on all three sides of the box

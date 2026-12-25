@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for the joined scene (PLUG of _scene.py): one long take led by data with the packages switched on
 together. Used by all_joined.py, all_joined_solo.py and all_ladder.py only.
 

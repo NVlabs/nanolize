@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """closeup.perform and closeup.contact: each layer does what it says, can be switched off, leaves the authored
 action alone, and pinned contacts hold after the layers (measured in the scene, also after saving)."""
 import os

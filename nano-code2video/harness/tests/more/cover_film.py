@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The comparison of a revised film with the delivered one as two contact sheets (revfilm.check_film) says what it
 looked at, and a comparison that nobody saw is no vote. A delivered film of four scenes; one shot is revised (the
 flame of a stove) and a sequence of two bars goes in.

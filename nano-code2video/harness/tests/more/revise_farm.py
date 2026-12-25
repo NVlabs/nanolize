@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The farm of a scene that continues a delivered one, on a CPU with stand-in sessions (see _revise.py).
 
 The plan keeps one group per shot, so that the pictures keep their numbers and the film is cut as always; only a

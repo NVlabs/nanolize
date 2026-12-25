@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Farm two elected shots during a fix round. Real locks, queue workers and election checks.
 Stand-in authors and votes. A winning fix, a losing fix, a damaged EXR and an interrupted import.
 """

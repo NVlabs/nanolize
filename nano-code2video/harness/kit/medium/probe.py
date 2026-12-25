@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Measure named media while the saved camera is intact. For a close look, render the same place on
 consecutive frames. The scheduler verifies the frames and assembles one numbered sheet for the judges."""
 import json

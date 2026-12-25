@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A real delivered film, revised on a small copy with stand-in sessions. Not a test of the suite: it needs the
 film's folder, so it runs in its own CPU job (tests/revreal.sh), outside the sandbox of the tests.
 

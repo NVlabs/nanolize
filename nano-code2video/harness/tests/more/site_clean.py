@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The tree names no cluster and no person: what belongs to one site is in the site file, outside the tree.
 
 Read from the text of every tracked file (the files `git ls-files` names; in a copy without .git, every file but the

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Replay while the node puts a claim back. An attempt that ran must never become a fresh attempt."""
 from _clock import *
 import fcntl

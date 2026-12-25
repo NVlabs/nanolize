@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Judge seats that nobody is asked about, because their two pictures are the same picture (lib.judge, ask.py).
 
 Such a seat gets "tie" on every question, marked identical. What the scheduler makes of it:

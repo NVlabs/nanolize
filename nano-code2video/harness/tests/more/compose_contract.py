@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A contract must keep the relations it asks for or explain precisely what was unusable."""
 from copy import deepcopy
 from pathlib import Path

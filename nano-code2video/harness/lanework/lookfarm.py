@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The look after the farm (config key `film_look`): scene-linear EXR frames beside the farm's pictures, and one pass of
 kit/lensfilm over them before the scene's film is encoded. An optional path: without the key nothing here runs,
 the farm writes the pictures it writes today and the film is encoded from them.

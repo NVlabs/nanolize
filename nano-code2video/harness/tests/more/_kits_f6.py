@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # kits.py as it was before the operate kit (branch f6, 0aba9d2), kept unchanged below this line: operator_wire.py holds the
 # reader of today against it. Not used by the harness.
 """Optional kits: kits made for one kind of element, named only to the sessions that work on such an element.

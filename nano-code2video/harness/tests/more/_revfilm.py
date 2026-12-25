@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared by the revision tests (revfilm_*.py): a small delivered film in the form an older install left it (no
 digests in its receipts, no `sources`, no slate), the run of its revision with stand-in sessions, and stand-in
 scene schedulers that leave what the scene level leaves. Not a test itself."""

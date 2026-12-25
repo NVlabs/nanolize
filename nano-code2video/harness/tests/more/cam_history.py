@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The first camera pass survives an interruption with exactly its original inputs, and a failed one stops the scene."""
 import sys
 from pathlib import Path

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Giving the objects their labels for a count (kit/idpass.py) does not make their geometry again: the label is a
 property of the object, and the evaluated copy takes it with a tag of the object alone. A tag of everything runs
 the modifiers of every relabelled object at every count. In Blender on a CPU, one small picture (the checks are in

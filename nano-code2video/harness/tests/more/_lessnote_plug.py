@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins of lessnote_scene.py (see _scene.py: PLUG). The trial sets of round 2 show much less of the package CC
 than round one did, as a session that thinned its package out would leave it; with `note` in LESSNOTE_PLUG the
 package's notes begin with that text before the scene starts."""

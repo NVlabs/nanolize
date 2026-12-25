@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """External material from the library in ~/assets: environment light, photographed surfaces, maps, scanned
 models and sheets of cut-outs (leaves, blades, twigs).
 

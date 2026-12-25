@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Session homes. A run that has used up its prepared homes stops and waits instead of failing; advisory seats (a
 pilot's shadow judges and close looks, the readers of the plan) leave the last homes to the seats that count; and
 morehomes.py adds homes to a run that exists, made as mkrun.py makes them."""

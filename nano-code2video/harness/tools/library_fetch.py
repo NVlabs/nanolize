@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Bring CC0 items into the material library: download, convert, index, contact sheets. One item at a time; what
 is already there is not done again, so a run that stopped can be started once more.
 

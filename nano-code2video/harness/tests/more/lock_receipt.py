@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A lock that failed says what failed, on the records a real failure leaves. No Blender, no session: the node's
 own code ends the tasks (agent.finish and agent.publish, as tests/core/01-evidence.py runs them), and the reel is the
 kit's own program on a clock the test controls (_take_stub.py). The subject is a loom: one shot of 48 frames that

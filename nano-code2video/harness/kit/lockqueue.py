@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Pull the pictures of one lock. The controller runs inside shotcheck and then reel.
 Each may do all the work itself. A helper runs inside pworker on one other free device.
 

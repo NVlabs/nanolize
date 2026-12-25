@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Checks at the boundaries of a field, a camera path and a saved file (from the review of 3d326f6). CPU only."""
 import sys
 from pathlib import Path

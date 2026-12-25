@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Read-outs that follow data (kit/fitout/panels.py): what the file shows is what the data says, on every frame.
 
 A scene gives a read-out a channel of numbers; panels writes keys into the file and the farm renders the file

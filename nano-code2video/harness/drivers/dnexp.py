@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Sampling and denoise check on finished shots: is the painted look of close views made by the denoiser working
 on too few samples? One frame of each chosen shot is rendered again from its locked file with other settings, and
 judges who see only two pictures choose between the frame as it was shipped and each variant.

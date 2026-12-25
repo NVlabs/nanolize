@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The rule of the close look that "judges of every family (at least two) reject it" counts families by the kind
 of session that answered, not by the name of the seats (pilots.outcome, pilots.sat). The element is the hands of a
 potter on the wheel.

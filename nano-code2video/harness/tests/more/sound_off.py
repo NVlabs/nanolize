@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Without config `sound`, and with "ambience", a scene is byte for byte the scene it was before the sound that
 follows the picture existed; and what that sound cannot do yet is refused with a sentence when the scheduler starts.
 

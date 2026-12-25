@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """fitout: what the inside of a working place is made of. A cockpit, a cab, a workshop, a lab, a ship's bridge, a
 kitchen, a machine room: all of them are bought and fitted things, and it is the small ones that make the place
 real. Read `~/kit/cards/fitout.md` first; it says how much small detail a real place has and which call makes it.

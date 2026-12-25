@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A finishing task of a scene that fails: the print of a caption, and the painting of a design sequence.
 
 The fault as it happened: the director asked that a shot carry a caption; the design session wrote the spec; the

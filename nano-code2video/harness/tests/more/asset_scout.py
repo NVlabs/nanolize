@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A workbench and a planting bench receive different lists. The three stand-in builders answer theirs."""
 import json
 import shutil

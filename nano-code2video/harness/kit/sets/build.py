@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """out/build.py of a scene with settings. Given; its interface is fixed.
 
 It is the build script of the kit (~/kit/build.py: read its header for the options, they are all here) with one

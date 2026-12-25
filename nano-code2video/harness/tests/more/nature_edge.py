@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The edge and the far side of a wood, twins on the ground, and keep for another module's fields (kit/flora/scatter.py).
 
 Without Blender:

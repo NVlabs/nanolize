@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The picture against the data on made-up frames: a texture moved by known amounts (kit/proofs.py shift, measure,
 compare, picture).
 

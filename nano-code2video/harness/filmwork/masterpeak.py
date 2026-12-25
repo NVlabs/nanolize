@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """masterpeak.py: the sound of a master, measured after it was encoded.
 
 A lossy encode changes the peaks of a sound: a mix that peaks at -0.2 dBFS can come back from the AAC encoder at

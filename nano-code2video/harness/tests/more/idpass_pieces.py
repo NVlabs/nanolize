@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Two copies of one tile. The names come from a 96 by 96 grid on Blender 4.5.17: Object Info Random
 gave 0.03534930 and 0.03534933, equal at the six places of the ID count. Each owner has one visible tile."""
 import sys

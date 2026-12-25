@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """blendcheck.py: which outside files does a saved .blend load, and may the film use them? Runs in Blender.
 
     blender -b SHOT.blend --disable-autoexec --python-exit-code 1 -P ~/kit/archive/blendcheck.py -- \

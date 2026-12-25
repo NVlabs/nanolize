@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The metering of a build (kit/camlike.py expose() on small renders) is bounded by time, not by a count that grows
 with the shot: a small render of a heavy animated scene costs the scene's whole change of frame. A take of 960
 frames whose light changes on one frame: as a light scene it is metered four times a second as before; with a

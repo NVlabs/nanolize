@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """PLUG of _scene.py for sound_again.py: _sound_plug.py, and what AGAIN_CASE (environment) asks for:
   look      a stand-in for the look pass that runs between the farm's close and the film (lookfarm.apply, config
             film_look). As the real one it hands out one CPU task and waits for it with the `wait` the scheduler

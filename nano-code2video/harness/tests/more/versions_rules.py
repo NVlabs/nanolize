@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The bounds, routing and prices of the plan, and votes that may not replace the holder."""
 import json
 from pathlib import Path

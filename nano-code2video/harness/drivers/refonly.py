@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Only the research stage of a scene: one reference pack that several runs of the same scene can share.
 
     python3 drivers/refonly.py RUN [--term N]

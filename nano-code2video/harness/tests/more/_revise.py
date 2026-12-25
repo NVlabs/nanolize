@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Helpers of the revise tests: a delivered stand-in scene, a run that continues it, and what to compare.
 
 The delivered scene is a whole stand-in scene (_scene.py) with a full farm and a film. A run that continues it is

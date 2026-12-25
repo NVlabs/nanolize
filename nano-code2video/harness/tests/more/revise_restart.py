@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Restart safety of a scene that continues a delivered one, on a CPU with stand-in sessions (see _revise.py).
 
 The scene is killed six times: before the seed's stage file, after the lock of the delivered version, after a

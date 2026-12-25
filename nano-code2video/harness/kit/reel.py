@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The reel of a long take: the whole shot as a small film, and the one plan of what a lock proves along its length.
 
     blender -b --disable-autoexec out/scene_s1.blend -t 8 -P ~/kit/reel.py -- --shot S1 [--minutes 3] [--every K]

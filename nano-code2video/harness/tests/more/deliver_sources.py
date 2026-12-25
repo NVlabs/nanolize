@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """An unplaced request, the last attempt of a command, and changes to a voted print."""
 import unittest
 from unittest.mock import patch

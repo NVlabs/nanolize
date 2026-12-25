@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The election stays on record. Only verified edits to the owning packages can move the set on."""
 import shutil
 import tempfile

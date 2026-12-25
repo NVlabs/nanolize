@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A panel in a saved file (kit/fitout/panels.py): the farm opens it with scripts off and has nothing but the file.
 
 A small panel is built: a plate with a toggle, a rocker, a push button, a breaker, a rotary switch, a knob, a

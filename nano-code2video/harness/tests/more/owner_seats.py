@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Two families on the boxes. Their repeated calls ask for a change of method.
 A different close look remains a shot fault even after an accepted package repair."""
 import json

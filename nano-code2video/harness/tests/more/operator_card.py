@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The card of kit/operate (its README) as a session follows it, in Blender on the CPU.
 
 1. The example of the card runs as it stands: nothing in it needs another kit or a file that is not there.

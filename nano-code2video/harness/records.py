@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a film keeps of its own making.
 
 One file per film, FILM/events.jsonl, one JSON object per line, only ever appended to. FILM is the run folder of the

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Sound against the events of the picture (kit/soundcheck.py): each event matched to one onset of the track that
 is made from its kind, with the lag and its sign; events without an onset, onsets without an event, sound outside
 the times the events allow, the same grain used twice, and a track's level against the data channel it follows.

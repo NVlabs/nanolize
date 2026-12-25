@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A simulation may name its table region_taps. Only the modules arrive through live/."""
 import sys
 from pathlib import Path

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The meter of kit/soundcheck.py against known answers: sines, steps of level that the gates must cut, pink noise
 against a plain second computation, peaks between the samples, and twenty signals a second, independent meter was
 run on (dev/astra/meter: only its formulas and its numbers are here, not its code).

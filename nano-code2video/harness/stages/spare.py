@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A question whose answer cannot change a decision, or a text that is handed on, is not asked.
 
 Three places of a scene use this (config `checks_for`, `election_short`, `judge_waves`; see docs/CONFIG.md):

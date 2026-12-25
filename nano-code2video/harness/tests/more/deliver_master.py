@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The encode of a master passes one place (deliver.master): the sound of the encoded file is measured and kept
 under the ceiling (config master_peak "report" | "fix"), and an encode that fails is made once more.
 

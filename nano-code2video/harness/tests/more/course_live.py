@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The route beside the builders' modules (courseuse.live). The light, the layers and the shots run the builders'
 region modules from the read-only folder `out/live`; a module there that opens `course.json` beside itself found
 nothing, and its region was missing from every shot. The card now sends a module to the folder of `base.py`; the

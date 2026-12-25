@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A scene whose motion comes from data and whose film is asked for a proof (`data` and `proof`) tells the sessions
 that write the simulation program to give it `make(rate=480.0, **changes)`, the one function the proof drives the
 program through, and names the command that runs the proof's tests (roles/SIM.md, SOLO.md, TAKESOLO.md, the

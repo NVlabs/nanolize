@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What grows and lies on the ground (kit/flora/under.py), on a CPU and without a render.
 
 1. Every kind: three levels of detail, each within its triangle budget and lighter than the one before; the same

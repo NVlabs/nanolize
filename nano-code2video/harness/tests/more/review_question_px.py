@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The size limit of a judge's pictures (judge_max_px) is part of the question. Before, a seat that had been asked
 with one limit was taken as answered when the limit changed: the cached ballot of a judge who saw the pictures at
 another size was counted as if it had seen the new ones."""

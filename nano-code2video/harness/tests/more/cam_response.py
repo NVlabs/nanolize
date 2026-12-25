@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The exposure of a small camera (kit/camlike.py) answers a change of the picture as the kit says: with the stated
 time constants (quicker when the picture gets brighter), inside its range of stops, without hunting after a
 flicker, in steps no larger than a real camera shows; the meter rests where it says; the shutter rule keeps the

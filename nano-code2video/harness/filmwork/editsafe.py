@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Sources that stand still, and readings that run. Called by film.py and sched.py; every call is empty for a
 film without spare frames and without readings.
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A mounted pane must affect visible pixels. An ordinary panoramic camera keeps its existing tremble path."""
 from pathlib import Path
 import sys

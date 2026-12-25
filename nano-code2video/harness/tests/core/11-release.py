@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 from fixture import *
 private=root/'programs'
 shutil.copytree(tree,private,ignore=shutil.ignore_patterns('.git','__pycache__'))

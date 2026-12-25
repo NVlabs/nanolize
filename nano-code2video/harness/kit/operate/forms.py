@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The shapes the figure is made of, as arrays: tubes, rounded lumps, the folds of cloth, the weights that tie
 a surface to the bones. Only numpy; `build.py` turns them into meshes."""
 import numpy as np

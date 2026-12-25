@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """With motion review off, two admissible simulations still go on in declaration order.
 
 Run the full CPU stand-in scene with the switches absent and explicitly off. Set TIME_BASE to an unpacked

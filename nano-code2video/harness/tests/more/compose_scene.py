@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Two shots, two passes, a bad candidate and an election, fixes and finishes through the real scheduler."""
 import json
 import os

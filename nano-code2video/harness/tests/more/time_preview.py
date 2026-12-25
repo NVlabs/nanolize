@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A swinging bob through the saved shutter, the film stock and an automatic camera, on a CPU."""
 import sys
 import zlib

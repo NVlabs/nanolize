@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A fixed lens cannot pull focus between lock samples. Counting gain keys misses muted curves."""
 import sys
 from pathlib import Path

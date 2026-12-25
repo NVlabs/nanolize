@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # The minimal example: one complete film of one short shot with real model sessions, on ONE node of 4 GPUs.
 #
 #   examples/minimal/start.sh NAME [--go]
@@ -14,7 +17,7 @@
 # Light enough for the login node. It never deletes anything; a pool that exists already is refused.
 set -eu
 I=$(dirname "$(dirname "$(dirname "$(readlink -f "$0")")")")
-[ $# -ge 1 ] || { sed -n '2,13p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '5,16p' "$0"; exit 2; }
 NAME=$1; MODE=${2:-}
 case "$MODE" in ''|--go) ;; *) echo "the second word is --go or nothing"; exit 2 ;; esac
 POOL=$(dirname "$I")/$(basename "$I")runs/$NAME

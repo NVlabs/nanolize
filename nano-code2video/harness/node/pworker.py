@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Farm worker of the pilot: one Blender process on one GPU that pulls chunks of frames from the queue.
 
   blender -b --factory-startup -t 12 -P node/pworker.py -- --farm DIR --wid ID --deadline EPOCH

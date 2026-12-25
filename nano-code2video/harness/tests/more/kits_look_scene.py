@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The look after the farm in a whole stand-in scene (_scene.py; lookfarm.py and its lines in sched.py).
 
 1. Off. A scene without the key and a scene with `film_look: null` hand out the same tasks with the same prompts and

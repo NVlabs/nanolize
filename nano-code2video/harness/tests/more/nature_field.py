@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Fields of nature as Blender holds them (kit/flora/scatter.py), on a CPU, nothing rendered.
 
 A field is one object of points with one Geometry Nodes modifier; what it shows must be what was asked, what the

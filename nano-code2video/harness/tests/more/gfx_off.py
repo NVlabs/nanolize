@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """With every lane off, the scene scheduler hands out exactly the tasks and prompts of a tree without the lanes.
 
 The fake scene (_scene.py, the healthy case) runs on four trees or ways, each in a fresh interpreter:

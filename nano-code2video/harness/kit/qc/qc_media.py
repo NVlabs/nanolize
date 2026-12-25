@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Reading pictures and sound for the quality check. Everything goes through one ffmpeg binary and pipes: no other
 library is needed than numpy, so the check runs wherever the harness runs (a session's sandbox, a farm node)."""
 import os

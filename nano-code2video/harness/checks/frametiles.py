@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A reader for every part of the elected middle proof. Never reduce a tile to get a reading."""
 import subprocess
 from pathlib import Path

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Only the fix and what depends on it run again. The old election and its evidence still count."""
 import os
 import subprocess

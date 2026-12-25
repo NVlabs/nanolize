@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The motion measure on made-up frames: stills, grain, a moving thing, a camera move, a hold, a broken frame."""
 import json
 import struct

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The picture against the data on a rendered scene: does the check tell a picture that the data moves from one that
 something else shakes (kit/proofs.py frames_check, kit/prooftrack.py; Blender on the CPU, no GPU).
 

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """How the small fixtures in tests/data/films/ were made: the numbers of archived films that the film tests
 replay (which scenes, which shots of how many frames, the editor's cut, the cut that was encoded, the beat grid).
 No picture, no sound, no text of any film, and no name of any music file.

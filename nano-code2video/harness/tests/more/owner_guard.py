@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A change to a loom must keep its cloth, all passes and the other packages of this shot."""
 import sys
 import tempfile

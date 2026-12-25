@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Make a release snapshot: one commit of a repository as a new repository with a single commit and no history.
 
     python3 tools/release/snapshot.py SOURCE_REPO COMMIT OUT_DIR [--exclude FILE ...] [--map FILE]

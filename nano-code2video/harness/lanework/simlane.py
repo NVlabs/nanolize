@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Motion that comes from data: the scheduler's side. Off unless the config says `data`; then nothing here is optional.
 
 A scene may take the motion of what it shows from a simulation the team writes (a pendulum, a crane and its load,

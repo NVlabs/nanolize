@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Driver of the close-shot experiment: the same shot (a bowl of wonton soup, close) made by single sessions that
 differ in model, reasoning effort and in whether they get the craft cards and library; then blind judging.
 

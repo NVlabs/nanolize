@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A workbench with two small impacts. The recordings here are numerical test vectors in WAV containers.
 Check the licence boundary, the controlled substitution and the existing election and publication path.
 """

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A page of a screen is painted in the order it is written (kit/fitout/panels.py).
 
 A screen's page may put a figure on a field that follows a channel: a large white digit on a band that comes on

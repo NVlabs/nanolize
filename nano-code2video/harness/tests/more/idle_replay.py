@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The rule by which a node leaves early, on the pools that were recorded (tests/data/idle_replay.json, written by
 `_replay_idle.py TREE collect` from eleven archived pools: 95 nodes, 79 runs). The replay asks idle.keep(), the
 function the node agent calls, at every moment at which a node ran nothing. What must hold: no node is let go that

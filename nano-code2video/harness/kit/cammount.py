@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """cammount.py: how a camera moves against what it is fixed to, in the units a camera person uses.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import cammount

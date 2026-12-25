@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Small CPU locks through the scheduler: a material that Cycles compiled to black cannot be a valid proof.
 
   S1a  a deck of glass fibre with ten years on it and three footprints (nine effects) compiles and locks; a line

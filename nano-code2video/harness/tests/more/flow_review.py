@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A repair gets another attempt and the same bytes. Only its own look may be reused."""
 from pathlib import Path
 import sys

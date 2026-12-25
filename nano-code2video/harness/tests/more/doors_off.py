@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """With no request to intervene, compare the whole stand-in scene and a normal shot redo.
 DOORS_BEFORE may point at an archive of the release before these commands were added.
 """

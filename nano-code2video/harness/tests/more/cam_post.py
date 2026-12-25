@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """After the farm a shot that is filmed by a small camera (kit/camlike.py) gets that camera's exposure, metered on
 its scene-linear frames, and that camera's processing; every other shot, and every look that names no camera, is
 finished exactly as before and keeps its look id.

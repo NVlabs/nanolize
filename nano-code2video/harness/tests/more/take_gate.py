@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The go-ahead before the farm (config farm_hold), and a scene with long takes from its hand-over to its film.
 No model, no Blender, no GPU.
 

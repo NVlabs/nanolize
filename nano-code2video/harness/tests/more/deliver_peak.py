@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The measure of a sound (masterpeak.py) on signals whose answer is known: the true peak, the loudness, the
 samples at full scale; and the copies of the true-peak taps (the check of finished films, and the kit's measuring
 program for a scene's own sound where the tree has one) say the same.

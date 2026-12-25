@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """No new switch, or the switches off even with the library present. Compare through round two's first task."""
 import os
 import subprocess

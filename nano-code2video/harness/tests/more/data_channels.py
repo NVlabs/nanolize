@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/channels.py: the data folder (save, load, the same bytes twice, the clock), the fixed-step loop, thinning, the
 contract block, the program runner, and, inside Blender on the CPU, baking, readback, binding a shot and the three
 rules of the lock (_data_blend.py). No model session, no GPU, nothing rendered."""

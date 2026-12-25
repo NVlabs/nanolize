@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """library.py: the motion-capture library that figures.py reads. numpy only, no bpy, no network.
 
     python3.11 library.py bake LIB [NAME ...]     # LIB/recipes.json + clips -> LIB/actions/NAME.npz and LIB/actions.json

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The named form of take.py RUN --locks. Keep the old question until the scheduler asks it again."""
 import argparse
 import fcntl

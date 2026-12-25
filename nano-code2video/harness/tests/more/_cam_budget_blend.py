@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Inside Blender, for cam_budget.py: the metering of a build (camlike.expose on small renders) is bounded by time.
 A take of 960 frames whose light changes on one frame; first as a light scene, then with a change of frame that is
 slow on purpose (a handler that sleeps on every change of frame, as a heavy deforming set does). CPU, small pictures.

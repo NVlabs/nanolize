@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Contact locking for any rig: pin a point of a body to a target over a frame range, report the largest error.
 
     from closeup import contact

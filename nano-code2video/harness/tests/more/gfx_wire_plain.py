@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Graphics on the picture, wired into the scene scheduler: whenever a design session fails, leaves nothing usable or
 is late, or the print does not pass, the scene goes on with its plain frames and the record says why; a film that
 permits graphics and is asked for none gets not one task more. A print that fails is made once more (deliver.py:

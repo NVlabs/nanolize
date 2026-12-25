@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The extra files of a simulation and its notes: written, compared, pinned, carried (kit/channels.py, simlane.py).
 No Blender, no model: numpy and the fixture of tests/core.
 

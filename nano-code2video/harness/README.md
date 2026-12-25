@@ -191,6 +191,8 @@ Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 
 The nano code2video harness is licensed under the [Apache License 2.0](LICENSE). Bundled assets retain their own terms. See [NOTICE](NOTICE) for attribution and [third-party licenses](THIRD_PARTY_LICENSES.md) for details about assets and external software, including Blender.
 
+Every source file carries the copyright line above and `SPDX-License-Identifier: Apache-2.0` at its head. A new source file starts with the same two lines.
+
 ## Acknowledgements
 
 The harness uses Blender and Cycles for rendering, FFmpeg for encoding, bubblewrap for isolation, and Codex CLI and Claude Code for model sessions. [Poly Haven](https://polyhaven.com/) and [ambientCG](https://ambientcg.com/) provide assets for the optional library.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The clock of panels: a read-out shows its channel at every frame of a long take whenever it was built, across a cut
 and inside an open shutter; where it has no data it is off and says so. No render, no model, no network.
 

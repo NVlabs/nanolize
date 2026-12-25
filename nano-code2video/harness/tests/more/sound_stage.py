@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The sound that is made after the picture (config sound "follow"), through whole fake scenes: the stage runs beside
 the farm with stand-in sessions, its two code tasks are carried out for real (the program twice, then the check).
 

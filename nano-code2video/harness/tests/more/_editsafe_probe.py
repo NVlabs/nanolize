@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Run by editsafe_off.py in a fresh interpreter, on a tree with or without editsafe. Writes down everything a
 driver hands out and decides. Not a test itself.
 

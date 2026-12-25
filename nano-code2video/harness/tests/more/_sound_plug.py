@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for the sound that is made after the picture, in the fake scene (PLUG of _scene.py). Used by sound_*.py.
 
 The two code tasks of the late sound are carried out for real, the way the sandbox of a node would: `sndgen_*` runs

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """lanerun.py: what the scene scheduler and the film driver do for the optional lanes (lanes.py): graphics on the
 picture, 2D design sequences, archive material, people in the distance.
 

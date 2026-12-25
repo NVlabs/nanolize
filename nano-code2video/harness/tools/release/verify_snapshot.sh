@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # Light checks that a fresh clone of a release snapshot is whole.
 #
 #   bash tools/release/verify_snapshot.sh DIR [--no-tree-checks]

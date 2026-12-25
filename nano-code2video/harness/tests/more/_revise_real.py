@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The revise path on real delivered scenes, on a CPU. Not a test of the suite (its name begins with _): it needs
 the delivered scene runs of a film, which _revise_real.sh shows read-only inside the sandbox.
 

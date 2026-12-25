@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run may start no Codex session at all (`no_codex`). Every session that would be one is a Claude session.
 
 1. The rule (lib.codex_off, lib.seat, lib.models_cfg): off unless the run's config says so; a film passes it on.

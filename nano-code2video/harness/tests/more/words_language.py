@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film may name the language of the words it shows (`words_language`). Then one line says so in every text
 whose session decides or makes such words; without the key that line is cut with its marks, and every text is
 byte for byte what it is without the line.

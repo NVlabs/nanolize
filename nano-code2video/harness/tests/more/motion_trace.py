@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The movement of a shot over all its frames (kit/motionview.py whole(), say(); kit/track.py makes the paths).
 
 A burst of nine frames cannot tell a vibration of one fixed frequency from the irregular tremble of air; six such

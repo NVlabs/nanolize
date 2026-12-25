@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Plan review: test the plan cheaply before the expensive work.
 
 Once the shot list exists (a scene: the lead's contract; a film: the showrunner's plan and the contracts of its

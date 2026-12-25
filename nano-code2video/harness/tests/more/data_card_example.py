@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The example of the data card is a whole program, and it gives the lead's example contract what that asks for
 (kit/cards/data.md, roles/LEAD.md, kit/channels.py, kit/proofs.py). No Blender, no model: numpy and the fixture.
 

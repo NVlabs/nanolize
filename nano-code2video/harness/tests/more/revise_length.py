@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A note may give its shot another length (the line `frames: N`): the scene level, on a CPU with stand-in sessions
 (see _revise.py). First the rules by themselves: which lengths a note can ask for, how the camera of two versions
 of different length is compared, and how the scene's sound is laid against the new lengths. Then three runs that

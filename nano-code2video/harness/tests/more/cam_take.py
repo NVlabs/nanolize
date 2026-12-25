@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The exposure of a take filmed by a small camera is one history, however the farm delivers the take.
 
 A take of 48 frames (dark, bright, dark; something moves in every frame) is finished after the farm

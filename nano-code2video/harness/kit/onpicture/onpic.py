@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """onpic.py: graphics on the picture. Labels that follow a point of the scene and captions, laid over the
 finished frames of a shot after the farm. The plain frames are never changed: the printed ones go to another
 folder, so that the two versions can be compared and the plain one kept.

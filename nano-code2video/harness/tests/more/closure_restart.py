@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """`closure: "act"` and a scheduler that is killed and started again (_scene.py, _closure_scene.py): in the middle of
 the triage, in the middle of the look at a fix version (after its probe, after one of its judges), in the middle of
 the round of fixing (after its session), with the whole fix stage done and its record not yet written, in the middle

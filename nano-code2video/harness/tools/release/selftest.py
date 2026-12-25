@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Self-test of the release tools: python3 tools/release/selftest.py
 
 In a temporary folder (TMPDIR, else the system's):

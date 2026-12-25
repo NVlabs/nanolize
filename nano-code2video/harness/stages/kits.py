@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Optional kits: kits made for one kind of element, named only to the sessions that work on such an element.
 
 A kit of this sort lives in a folder of its own under kit/ and declares itself in a `kit.json` there:

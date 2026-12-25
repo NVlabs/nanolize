@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A small flame beside a falling drop. Move the cache after the lock and render the saved file out of order."""
 import sys
 from pathlib import Path

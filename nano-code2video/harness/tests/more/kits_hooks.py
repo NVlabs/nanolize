@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The scene's quality check as the scheduler calls it (qcheck.py), against the real queue code and the real kit.
 
 1. Off (`qc: false`): no task, no file, nothing in any record.

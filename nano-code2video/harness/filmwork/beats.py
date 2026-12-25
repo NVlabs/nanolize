@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The beat grid of a piece of music, for cutting a film to it. numpy and ffmpeg only.
 
     python3 filmwork/beats.py MUSIC_FILE OUT_FOLDER [TEMPO]    analyse a file (anything ffmpeg reads); a tempo that is known

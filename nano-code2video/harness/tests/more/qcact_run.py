@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A whole stand-in scene (_scene.py: the real scheduler from its first stage to its film, with stand-in sessions and
 render tasks) with `qc_act: "act"`, and the same scene stopped twice in the middle of the reading and started again.
 

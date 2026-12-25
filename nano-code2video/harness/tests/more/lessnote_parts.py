@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A loss that a revision's note asked for (lessnote.py, the hint `less: ID, ID`), bare: the parts and their wiring.
 
 - the hint is read as the other hints of a revision's note are, per part of the note; a note without it is the

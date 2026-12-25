@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Measure the pictures of one lock or the admitted pictures of a whole farm.
 
     python3 ~/kit/timeaudit.py preview       after timepreview.py, in the same task

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """variant.py without a render: what a request means for a finished run, what is refused, the folder it makes, the
 job it would submit, what is left to do, and the film and the side by side from frames that are already there.
 

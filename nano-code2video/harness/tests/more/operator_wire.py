@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """How kit/operate reaches a session (its kit.json, read by kits.py).
 
 1. Off unless the run sets `operator_kit`: with the switch off, every note is byte for byte what a tree without the

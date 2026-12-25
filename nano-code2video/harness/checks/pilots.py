@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Four pilots that only report. None of them stops, fails or delays a stage beyond a stated, bounded wait.
 
     card      the facts of a shot (never preferences) shown to shadow judges; the binding vote stays the one made

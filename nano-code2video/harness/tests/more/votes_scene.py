@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A whole scene with and without the questions that cannot change anything (spare.py), on the stand-in scene.
 
 The stand-in scene (_scene.py, the healthy case: two shots, three authors per shot, frame_first) runs four times:

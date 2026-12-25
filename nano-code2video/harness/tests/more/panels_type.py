@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Type on things (kit/fitout/panels.py): sharp enough for where the camera goes, never mirrored or stretched,
 the same every time it is built.
 

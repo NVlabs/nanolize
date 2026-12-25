@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Water (kit/wet.py): two things a short proof does not show and the long shot does (from the second review of
 ab45936, where both fail).
 

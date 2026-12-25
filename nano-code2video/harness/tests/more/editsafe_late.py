@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Spare frames that arrive after their scene has ended, as it happened to a film of ten scenes: its scenes ended,
 the film took its list of sources, and while it looked and while its editor worked the farms went on publishing
 the spare frames of shots. The list before the edit was not the list the edit was made on, the film stopped

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A pool-wide hold on one kind of session (codex or claude) while its account refuses work.
 
 An account can refuse every new session when it reaches its spending limit. If each refusal counts as a failed

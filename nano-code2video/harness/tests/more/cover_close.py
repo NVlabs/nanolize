@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A close look at an element that its judges could not see is `not observed`, not a pass and not a rejection
 (pilots.outcome, looked.void). The element is a glass vase on a window sill; the card is the general one.
 

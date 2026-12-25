@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Multi-region ground, coverage in the saved ID pass and one production-sized layer (CPU)."""
 import sys
 from pathlib import Path

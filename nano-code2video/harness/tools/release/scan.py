@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The gate of a release snapshot: look through a folder for what must not be published.
 
     python3 tools/release/scan.py DIR [--patterns FILE ...] [--allow FILE ...] [--json OUT] [--checkout] [--quiet]

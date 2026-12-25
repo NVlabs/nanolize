@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run without `real_check` is the run it was before frames could be checked against real photographs.
 
 The stand-in scene (two shots, three candidates each, a fix, a look pass, plan review and pilots as they are by

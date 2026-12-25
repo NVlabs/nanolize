@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Motion that comes from data: a simulation the team wrote, a measurement, a table. Blender 4.5. numpy at import,
 `bpy` only inside the functions that touch a scene, so a program without Blender can use the first half.
 

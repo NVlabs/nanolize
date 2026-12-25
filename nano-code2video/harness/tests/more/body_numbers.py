@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """closeup.hand without Blender: proportions, joint limits, grips fitted to objects, contact error, obstacles."""
 import os
 import sys

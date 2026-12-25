@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The switch off, including a scene that already uses people. Pass a second tree to compare with a baseline."""
 import json
 import os

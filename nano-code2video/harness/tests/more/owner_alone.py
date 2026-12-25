@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """`owner_rounds` without `compose`: the scene of the owner tests is what it was before the owner stage learned to
 have its trial lock measured (see _owner_compose.alone for what is compared, and with which tree)."""
 from _owner_compose import QUIET, alone, rj

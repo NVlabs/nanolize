@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The price of the prompt cache: a Claude task that is one short call writes it at the five-minute price, a long
 session never does; the mark is not part of the task's question; the sandbox passes the variable on and nothing else."""
 import sys

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The count of what a camera sees (kit/idpass.py) looks through an object its maker marked as clear (the object
 property `c2v_clear`, or a layer of water on a pane): the things behind it get the pixels, and the result says
 which clear things the view passes through and over what share of the picture. Without a mark a pane is a surface

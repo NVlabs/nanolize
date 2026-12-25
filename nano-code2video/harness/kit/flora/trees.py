@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Trees made by code, for where no scanned model fits: any height and age, any number of individuals.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); from flora import trees, wind

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Render one frame of a locked shot file with other sampling and denoise settings, as the farm would render it.
 
     blender -b --disable-autoexec SHOT.blend -P dnexp_job.py -- '{"time_x": 4, "denoise": false}' OUTDIR NAME '{"crop_c.png": [x0, y0, x1, y1]}'

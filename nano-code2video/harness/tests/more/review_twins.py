@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Control twins and the votes that count. judged() waits for the twins of its own seats, not for every twin asked
 so far: the twin of an advisory seat (a pilot's shadow judge, which nobody passes through judged) or of another
 contest must not hold a binding vote back, and its line in the report must not be written without a look at it."""

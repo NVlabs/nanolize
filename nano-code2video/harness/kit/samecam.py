@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Is this the same shot through the same camera? Reads, frame by frame, what a view or a version of a shot must
 not change, and compares two readings.
 

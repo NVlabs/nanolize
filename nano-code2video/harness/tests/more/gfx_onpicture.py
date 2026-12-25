@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Graphics on the picture: positions from the saved camera agree with rendered pixels, also behind the film
 look's lens; a cue that cannot be read is refused; printing changes the plate only where the graphics are."""
 import math

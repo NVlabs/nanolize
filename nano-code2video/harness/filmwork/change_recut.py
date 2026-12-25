@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Choose and account for the changes shown in a revision's advisory film comparison."""
 from difflib import SequenceMatcher
 from pathlib import Path

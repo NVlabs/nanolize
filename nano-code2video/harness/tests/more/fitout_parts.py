@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """fitout.parts, the rest: frames, sheet, soft goods and bought things build, stay under their triangle budgets,
 have the size asked for, give every real material its own named slot, and a strap goes through each kind of buckle.
 The card is short enough and points to its two neighbours."""

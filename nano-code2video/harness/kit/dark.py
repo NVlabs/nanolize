@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A picture that is dark on purpose is not a failed render (the rule `not_black` of kit/shotcheck.py).
 
 The lock looks at a few stills of a shot and refuses a version whose render came out empty: no light, a camera

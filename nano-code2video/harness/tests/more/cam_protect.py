@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A shot that the contract films with a small camera (`camera_kind`), through the lock and the finish.
 Real Blender on a CPU (the fixture of tests/core), no model, no GPU.
 

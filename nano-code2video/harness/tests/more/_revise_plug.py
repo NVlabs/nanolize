@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Plug of _scene.py for the revise tests (see _revise.py). Settings in the environment, REVISE_PLUG = {json}:
 
   notes    {shot: text}     written to RUN/notes/<shot>.md when the run is made, before the scheduler starts

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The count of what a camera sees (kit/idpass.py) counts an instance for the object of the scene that places it:
 a collection instance, Geometry Nodes instances of an object or a collection, nested instances and particles,
 also when the source is outside the scene or is placed by two owners. The known answer is the same wall built of

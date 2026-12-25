@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """An edit that is made again keeps what did not change.
 
 As it happened: an accepted edit was set aside because of its sources, a second editor was asked as if the film had never

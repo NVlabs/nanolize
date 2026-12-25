@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a dry start has left on disk (tools/drystart_job.sh calls this twice).
 
     python3 tools/drystart.py POOL RUN waiting     the scene has stopped at its gate and waits for a person

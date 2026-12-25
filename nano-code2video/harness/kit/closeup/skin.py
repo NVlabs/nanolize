@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the skin of the shared hand carries at close range, computed as three small maps (numpy only).
 
 A correct skeleton with smooth skin reads as a mannequin. The maps add what a real hand shows at arm's length:

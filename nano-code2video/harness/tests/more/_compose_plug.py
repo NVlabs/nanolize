@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand in for the machine checks in _scene. Force both layers to win so the combined set must be measured."""
 import shlex
 import lib

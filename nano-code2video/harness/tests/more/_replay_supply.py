@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Replay of an archived pool against the supply's rules for ordering ahead of a farm. Reads only: the pool's ledger
 (supply.json: when each order was sent, when its node first answered, when it was gone) and, of each run, its
 farm_forecast.json, farm/open and farm/closed. Nothing is ordered and nothing is written but the result.

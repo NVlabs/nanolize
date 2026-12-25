@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """How judges are asked: pictures inside the first message, the same picture twice, control twins."""
 import sys
 from pathlib import Path

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Make one run folder in a pool and register it, so that the pool's nodes start working on it.
 
     mkrun.py POOL NAME [--config JSON] [--hi 80] [--med 400] [--effort high] [--script sched.py] [--no-auth] [--hold]

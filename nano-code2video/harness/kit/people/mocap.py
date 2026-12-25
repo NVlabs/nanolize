@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """mocap.py: motion-capture clips (BVH) -> retargeted, foot-locked, loopable actions for figures.py. numpy only, no bpy.
 
     ~/blender/4.5/python/bin/python3.11 mocap.py describe CLIP.bvh      # what a clip does, second by second

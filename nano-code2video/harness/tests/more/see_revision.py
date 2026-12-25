@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The comparison of a new drum pattern can answer one question and leave the other open."""
 from pathlib import Path
 import sys

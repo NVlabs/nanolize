@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The time a run waits for a person does not count against its tasks. A task that sat in the queue when the run
 stopped to wait kept its deadline: at the release no node took it (its time was over) and the scheduler reported it
 lost at once. Now the wait is added to the deadline on both sides, like a hold on an account, and time that is both

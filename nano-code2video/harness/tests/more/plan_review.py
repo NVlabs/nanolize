@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The plan review around the animatic: asked once, handed on per stage, repeated on a restart, never in the way.
 The reader is a fake: no model is called."""
 import json

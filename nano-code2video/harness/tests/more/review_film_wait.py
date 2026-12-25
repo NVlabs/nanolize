@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film whose scenes start in waves, and one scene of the first wave stops to wait (gate.py): the other scenes
 stay in work, the scenes of the later waves are still registered, and the film stops to wait only when nothing
 else is left to go on. A clock that redo.py --film starts again while the driver runs is kept."""

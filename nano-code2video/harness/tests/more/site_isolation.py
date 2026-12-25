@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the harness builds comes from the site file in force and from nowhere else.
 
 The test writes a site file of made-up values into a temporary folder (tests/more/_site_made.py), names it in

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The revision of a delivered film, from the brief to the scenes, without a model. The delivered film is in the
 form an older install left it (receipts without digests, a show record without `sources`). The stand-in director
 writes a plan with a note, two lane triggers, two sequences (one more than the film has room for) and entries

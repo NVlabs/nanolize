@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A few bright things on black are a picture: a title card does not fail the lock's rule `not_black`.
 
 The rule asked every still for a mean above 0.02 of full scale. White lettering on a black card covers two or

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film that is itself the result of a revision is revised again: a revision is a film like any other, and
 nothing may depend on the delivered film having been made from a showrunner's plan. A delivered film of four
 scenes is revised once (a shot of scene B, a sequence of two bars, the film two bars longer; scenes A, C and D

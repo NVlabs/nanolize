@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Negative tests for admission, replay and file playback. Run with a harness tree argument."""
 import json
 from pathlib import Path

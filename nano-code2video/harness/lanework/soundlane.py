@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The late sound of a scene: made after the picture is final, from what the picture does (config `sound: "follow"`).
 
 With `sound` absent or "ambience" nothing here does anything: every method returns at once, and the scene has its

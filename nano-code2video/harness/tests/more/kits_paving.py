@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Worn road surfaces (kit/paving.py). The same seed gives the same history; a layer can be switched off and the
 others stay exactly as they were, in the numbers and in the material; everything a wheel can feel is given to a
 course in the course's words, and the description that travels in the course's spec makes the same surface again;

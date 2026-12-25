@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The contract and receipts of a simulated medium. Plain Python in both the scheduler and Blender.
 
 A cache entry is named by the digest of its manifest. That binds the solver request, every frame of

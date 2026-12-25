@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The proof package as the scheduler calls it (the hooks in sched.py, proofrun.py), in whole stand-in scenes
 (_scene.py: no model, no Blender, no GPU).
 

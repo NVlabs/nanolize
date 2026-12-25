@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The seated figure as numbers: body measures, joints, arms that reach, gloved hands that hold, a torso and a
 head that answer to accelerations. Only numpy is needed here, so all of it can be checked without Blender
 (`python body.py` runs the self-test). `build.py` turns the same data into meshes, bones and keys.

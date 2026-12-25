@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The timeline of a film: named moments that its showrunner declares, and the check of a cut against them.
 
 A moment is one frame of one scene (the frame is counted from the scene's first frame over all its shots, so it

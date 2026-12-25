@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # The minimal example's config with stand-in sessions on one GPU: every stage, the farm on the GPU, the film.
 # No model, no login, no token; about 0.1 GPU hours (7 minutes of one GPU when measured). It shows that examples/minimal/minimal.json is taken by this
 # install (every key is read by a program) and that a scene of this shape runs to its film on a single GPU.

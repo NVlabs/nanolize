@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Change the look of a locked shot file without touching what is in it, and save a copy.
 
     blender -b --disable-autoexec SHOT.blend -P relook_job.py -- '{"ambient": 0.35, "exposure": 0.4, "lens": true}' OUT.blend

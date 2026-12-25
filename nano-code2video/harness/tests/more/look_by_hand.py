@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The pass after the farm, stopped and taken up again. The frames are a loom's: coloured threads and a bright shuttle
 that crosses them, written here as the farm writes them (EXR, picture, receipt); no Blender scene.
 

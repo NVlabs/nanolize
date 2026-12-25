@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Check failure paths beyond deliver_master. All encodes are small CPU fixtures."""
 import argparse
 import unittest

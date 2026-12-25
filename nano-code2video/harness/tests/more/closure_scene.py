@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """`closure` on a whole scene: what the report-only checks find is acted on or closed (closure.py), on the stand-in
 scene with both judge families (_scene.py, _closure_scene.py). The play is the fault as it happened, with made-up
 things: S1 has an element that every judge rejects in every version and a named thing that is never visible; the

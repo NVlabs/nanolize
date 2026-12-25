@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Measure a tap on a table. The no-render checks agree with the lock, including a missed subject.
 The four rules about rendered frames get no verdict and the lock's evidence stays untouched."""
 import sys

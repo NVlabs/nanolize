@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for the check against real photographs in the fake scene (PLUG of _scene.py). Used by real_*.py only.
 
 When this file is loaded, lib.code_task is wrapped: the first measure task of realcheck.py (zr_ref, zr_m_*) makes the

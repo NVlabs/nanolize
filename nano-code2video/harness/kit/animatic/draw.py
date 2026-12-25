@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A small raster in plain Python: filled boxes, lines, a 5x7 letter set and a PNG writer.
 
 Nothing but the standard library, so that the animatic builds anywhere (a scheduler node, a sandbox, a laptop)

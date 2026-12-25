@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The beat analysis called without naming an ffmpeg uses the binary the install itself uses (lib.FF). It used to
 call `ffmpeg` from the PATH, which the compute nodes do not have: an analysis started by hand there failed, while
 the film driver, which names the binary, worked. A binary that is named is still the one used, and an install

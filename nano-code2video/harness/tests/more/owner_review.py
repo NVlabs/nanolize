@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Find the cause of a loose thread and a jam in a loom. Two witnesses must be distinct."""
 import json
 import sys

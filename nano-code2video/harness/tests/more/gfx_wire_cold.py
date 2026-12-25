@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Graphics on the picture, wired into the scene scheduler: the cold read of the plan as the occasion for the
 director's question (judge/INFONEED.md), asked once for each shot the reader could not follow and the director did
 not name; default answer no.

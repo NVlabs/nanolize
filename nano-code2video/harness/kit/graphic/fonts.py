@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """fonts.py: read a font file (.ttf / .otf) well enough to answer two questions before anything is painted:
 does it have every character the film puts on screen, and how wide will a line be. Standard library only.
 

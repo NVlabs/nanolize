@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The count of what a camera sees (kit/idpass.py) credits a package's clear things where the view meets them,
 also behind another package's clear thing, and also when there are more clear things than it reports by name:
 `clear_share` is what must_see and the set view read. In Blender on a CPU, small pictures (the checks are in

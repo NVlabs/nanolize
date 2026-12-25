@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The round-2 guard in a whole stand-in scene, with and without the line that asks for less (lessnote.py).
 
 Two scenes run to the end of the shot stage. In both, the trial sets of round 2 show much less of the package CC

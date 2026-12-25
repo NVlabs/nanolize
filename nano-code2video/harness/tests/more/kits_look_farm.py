@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The look after the farm, on the CPU: what the farm worker writes with the key off and on, and the pass that
 finishes the EXR frames before the film (lookfarm.py, the hunks in pworker.py, kit/lensfilm run).
 

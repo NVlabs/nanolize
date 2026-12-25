@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One still, alone. Before showing a shot, ask the same question of known photographs and renders."""
 import subprocess
 from collections import Counter

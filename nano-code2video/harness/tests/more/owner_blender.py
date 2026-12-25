@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The stud left of the box belongs to S1 alone. Real builds, proofs and ID pixels on the CPU."""
 import sys
 from pathlib import Path

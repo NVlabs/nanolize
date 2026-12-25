@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # The loop of tests/ck.sh, run inside its sandbox:   bash ~/work/tree/tests/ckloop.sh ["TEST TEST ..."]
 # One line per test (NAME PASS|FAIL SECONDS s; a test stopped at its time limit is a FAIL that says so), the end of
 # the log of a test that did not pass, and a last line that is the verdict of the whole run:

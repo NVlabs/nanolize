@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """When a node has nothing left to do in its pool, and when capacity that was asked for must not be given up yet.
 
 Until now a node gave its GPUs back in three cases: every run of the pool had ended; an account refused work and the

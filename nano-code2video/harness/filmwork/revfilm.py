@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The revision of a delivered film, film level: film.py with the config key `adopt` (docs/FILM.md).
 
 A film that was delivered is taken up again from a revision brief: free text, in the client's words. Nothing of

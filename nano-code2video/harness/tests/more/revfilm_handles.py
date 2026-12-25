@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A pedal at the edge of a recital shot. The played cut borrows pictures from both sides."""
 from _revfilm import *
 import c2vtree  # noqa: E402,F401

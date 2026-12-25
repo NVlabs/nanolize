@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Helpers of the tests of `compose` and `owner_rounds` together (owner_compose.py) and of each alone
 (owner_alone.py, compose_alone.py)."""
 import json

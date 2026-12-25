@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Acting on the quality check (config `qc_act`): its findings are read while something can still be done.
 
 Without the key (or with "off") nothing in this file runs: the check is handed out and noted as before (qcheck.py,

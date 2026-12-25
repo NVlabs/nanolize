@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the sessions of a run or a film used: Codex tokens and Fable cost, kept work and void work listed apart.
 
     python3 usage.py RUN [RUN ...] [--film FILMRUN] [--out FILE.json] [--procs N] [--prices JSON]

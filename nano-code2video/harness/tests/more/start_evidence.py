@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A result that is not there yet is not a rejected one. evidence.admit is asked every few seconds by stages that
 wait for a task (the readers of a plan, for one); while the task still ran, every such look wrote "rejecting
 evidence NAME ... No such file ... q/done/NAME.json" to the run's log: 120 lines for a reader of ten minutes.

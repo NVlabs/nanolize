@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The answer arrives while a workbench is being built. Recheck the files in the kit on another build."""
 import json
 import os

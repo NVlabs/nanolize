@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A person's pause holds until a person lifts it (hold.py). A hold that was opened by hand (tools/launch.sh POOL
 pause) was lifted by the supply's next probe, ten minutes later, as if the account's recovery had ended it. Now:
 a probe that finds the account working lifts an automatic hold and leaves a person's; the supply sends no probe for

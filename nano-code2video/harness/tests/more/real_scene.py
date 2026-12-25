@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A whole stand-in scene with `real_check: "notes"`: what is asked, what is counted, and where the findings arrive.
 
 The scene of _scene.py (two shots, three candidates each, a fix, a look pass) is made on a CPU with the small pack of

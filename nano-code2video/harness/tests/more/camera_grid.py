@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The proposed camera follows a shuttle across a loom. It crosses the centre on each of the three ordinary
 proofs. Its two turns, where the camera is far outside the box of those three places, are on the long take's
 grid. Build the proposal, elect it, then have Blender check the actual saved file. No sessions or GPU."""

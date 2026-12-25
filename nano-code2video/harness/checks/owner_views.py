@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Keep the original evidence for a finding, in the coordinates of its lock.
 
 Both locks must have passed sched.locked. Frames here are individual samples. A box is

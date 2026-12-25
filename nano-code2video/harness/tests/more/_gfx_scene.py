@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The fake scene (_scene.py) with the optional lanes. For plumbing tests only.
 
     python _gfx_scene.py TREE RUN        environment: GFX (a JSON object), and what _scene.py reads (CASE, KILL)

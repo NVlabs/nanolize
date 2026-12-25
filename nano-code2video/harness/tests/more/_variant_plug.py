@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A stand-in lead that declares settings (PLUG of _scene.py). Used by variant_scene.py only.
 
 task_done() is called when a task of the fake scene has been carried out, before its result is published: the lead's

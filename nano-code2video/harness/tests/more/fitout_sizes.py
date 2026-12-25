@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """fitout.parts, fasteners: the built parts have the sizes of the table, the same part is one mesh however often it
 is used, a row on a panel is one object of instances, and no part costs more triangles than its budget."""
 import sys

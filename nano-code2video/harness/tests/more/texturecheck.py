@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Planted checks for the texture report and a small CPU set view of two notebooks on a desk.
 
     python texturecheck.py TREE        exit 0 = pass

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """In Blender, on a CPU, small pictures: the share of the picture in which the view meets a package's clear things
 (kit/idpass.py, `clear_share`). A fridge: a glass door of one package, three bottles of clear glass of another
 behind it, a shelf behind those. A curtain: 40 clear beads of one package before a wall.

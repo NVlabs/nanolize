@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """sky.py: skies, weather, sea and space. Blender 4.5, Cycles.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import sky

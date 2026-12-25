@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Smoke test of the judge call that carries its pictures in the message. Real Claude (Fable) sessions: not one of
 the tests, and never run by tests/ck.sh.
 

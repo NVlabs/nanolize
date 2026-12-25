@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """How kit/closeup reaches a session (kits.py and its one call in the scheduler's role texts).
 
 1. The scheduler's own role(): with a contract that tags nothing, every role text is byte for byte what it is with

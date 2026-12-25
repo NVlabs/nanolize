@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared by the editsafe tests: a small film (_film.py) that runs through film.main() with a stand-in editor, and
 the spare pictures of a shot taken out of a farm and put back. Not a test itself."""
 from _film import *  # noqa: F401,F403

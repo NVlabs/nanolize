@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Notes to the owner about a pool, posted with the owner's own notes tool (site file: `tools.notes`; a program that takes
 the text as its one argument and prints `ok`. Without one, nothing is posted).
 

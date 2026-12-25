@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Which settings the programs of this install read, found by reading the programs, and the reference that lists them.
 
     python3 configref.py                 check docs/CONFIG.md against the code (exit 1 when a setting is missing, is

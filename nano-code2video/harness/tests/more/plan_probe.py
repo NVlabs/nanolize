@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The probe on a small scene, on the CPU: where an element is, whether named targets can be seen."""
 import json
 import subprocess

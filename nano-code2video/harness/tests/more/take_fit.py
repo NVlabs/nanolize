@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a lock that ran out of its clock is told to do is something the config accepts. No Blender, no session:
 the reel is the kit's own program on a clock the test controls (_take_stub.py), the node's own code ends the task
 (agent.finish). The subject is a loom: one shot of 48 frames that follows the shuttle, a long take.

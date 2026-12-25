@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The measure (kit/photostats.py) is quiet on photographs and speaks on pictures made without a lens or a sensor.
 
 THE RECORD OF ITS VALIDATION (CPU jobs outside this tree, on material that is not in it: the photographs of three

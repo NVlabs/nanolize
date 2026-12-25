@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Collect the ballots of finished scenes for tests/more/votes_replay.py.
 
     python3 -B votes_collect.py POOL OUT.json.gz RUN [RUN ...]     on a compute node: it reads many small files

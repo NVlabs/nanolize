@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The kit's tremble (kit/tremble.py): irregular by construction, and in the file without Python.
 
 1. The series, measured here with numpy and not with the kit's own measure: for every preset, three lengths of

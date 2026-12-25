@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A whole scene in one process on a CPU, with stand-in sessions and stand-in render tasks. For plumbing tests only.
 
     python _scene.py TREE RUN [--resume]          environment: CASE, KILL, CONFIG, PLUG

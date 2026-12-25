@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a plan says about its own pictures, in numbers, from the contract alone.
 
 A piece is a list of sections (one scene each; a scene run has one). A section with a contract gives shots with a

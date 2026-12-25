@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The look after the farm changes nothing unless a film asks: without a look, and with the look "none", a frame is
 the display transform of its EXR and nothing else (checked against two direct conversions of the same file: one by
 OpenImageIO, one by Blender itself). A look touches only what it names, is the same for a given seed and frame, and

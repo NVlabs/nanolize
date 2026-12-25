@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Session starts are paced on the account's side. The slots of two pools that work on the same account come from
 one folder (PILOT_STARTS, hold.starts_dir), so together they start no faster than one pool; without the variable
 each pool paces alone, as before. Both sides are tried: the nodes' starts (agent.start_slot) and what the

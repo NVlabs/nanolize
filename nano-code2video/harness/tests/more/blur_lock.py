@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The motion blur of a shot is decided at the lock, and the number of children of a set preview is a setting.
 Real Blender on a CPU (the fixture of tests/core), no model, no GPU.
 

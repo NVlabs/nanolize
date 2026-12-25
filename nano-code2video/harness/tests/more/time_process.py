@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The same moving edge can reveal a bright area or a shadow. Judge only phases that the pictures support."""
 import sys
 from pathlib import Path

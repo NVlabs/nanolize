@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Two lengths of fabric. The subject crop moves to the blue one after a loose thread
 on the red one is fixed. The second look must still see the red one."""
 import json

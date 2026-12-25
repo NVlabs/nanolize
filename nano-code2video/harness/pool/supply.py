@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Node supply for a pool: which Slurm jobs to ask for, and when. Runs on the login node as ONE light process
 (no threads; a few scheduler requests per minute at most, never two within two seconds, also not from two copies of
 this program: the requests of all copies pass one lock). The nodes themselves are all alike (head.sh -> agent.py);

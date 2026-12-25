@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Two redos of one run within the same second. The folder of a redo is named by the second: the second redo moved
 its things into the folder of the first, wrote over its flags and stopped halfway at the first folder that was
 already there, leaving a run that was neither before nor after. Each redo has its own folder now."""

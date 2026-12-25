@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Small, tested helpers for the three things reviews of earlier runs found weakest: surfaces that look too clean,
 frames in which too little moves, and food that looks like plastic. Blender 4.5, bpy only.
 

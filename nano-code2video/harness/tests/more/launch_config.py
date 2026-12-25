@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The reference of the settings (docs/CONFIG.md) agrees with the programs, it can be refreshed after a merge without
 losing what was written by hand, and a run cannot be made with a config key that no program reads.
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a camera sees, counted from a one-sample ID render. Used by shotcheck.py (one shot version) and setview.py
 (the set as each shot's camera sees it). Changes render settings of the open file: call it last, never save after."""
 import os

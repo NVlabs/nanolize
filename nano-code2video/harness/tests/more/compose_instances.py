@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A visible instance of a hidden pattern changes in one version. Compare the sweep to all pairs."""
 from _body_util import blender
 

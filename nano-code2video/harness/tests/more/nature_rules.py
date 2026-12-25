@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Where nature stands (kit/flora/scatter.py), without Blender: the rules, the spacing, the zones, the culling.
 
 A forest must be the same forest in every session and on every node, two builders must get the two halves of

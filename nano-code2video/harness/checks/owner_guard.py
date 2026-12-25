@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A saved shot can pass the lock even when a package or a pass failed to load."""
 from pathlib import Path
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Path lists of the release tools: which paths of a tree a list names.
 
 A list is a text file with one pattern per line. Blank lines and lines that start with "#" are skipped. Paths are

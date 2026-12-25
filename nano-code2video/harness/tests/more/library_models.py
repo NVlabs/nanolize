@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Scanned models and cut-outs of the library through kit/assets.py (interface 6 of the second wave).
 
 A copy of one model and one atlas of ~/assets is made in a temporary folder and the kit is pointed at it, so that

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Publish the second author first and the first one a poll later. A failed author has the
 same files as a successful one. Only the real completion records may launch a lock."""
 from pathlib import Path

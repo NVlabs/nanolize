@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # The kit of an experiment arm that gets no craft cards and no craft libraries: the same tools, nothing else.
 set -euo pipefail
 P=$(dirname "$(dirname "$(readlink -f "$0")")")

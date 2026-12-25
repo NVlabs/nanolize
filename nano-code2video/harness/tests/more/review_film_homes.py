@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film driver whose own sessions (the showrunner, the editor, the judges of the cut) find no prepared home left
 stops and waits like a scene, and morehomes.py lets it go on. Before, the film failed."""
 import sys

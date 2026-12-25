@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A note about movement is judged on movement, and a change between the stills is put before judges: on a CPU with
 stand-in sessions (see _revise.py).
 

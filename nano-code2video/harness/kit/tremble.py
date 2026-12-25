@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The trembling of a camera or a vehicle: air, a rough surface, a hand. Irregular by construction, never a machine.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import tremble

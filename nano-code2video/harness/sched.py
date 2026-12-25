@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Scheduler of one scene, version 2 (with the stages of round 3): from the scene text to the finished clip.
 
     python3 sched.py RUN [--term N]

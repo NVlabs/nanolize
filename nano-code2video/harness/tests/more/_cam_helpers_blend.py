@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Inside Blender, for cam_helpers.py: the kit's helpers that say where a thing is in the picture, with a straight
 lens (as before, without the camera kit) and with a bent one (where the render has it). CPU, one small picture.
 

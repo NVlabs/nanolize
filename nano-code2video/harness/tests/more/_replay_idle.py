@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The rule by which a node leaves early (idle.py), tried on the pools that were recorded.
 
     python3 _replay_idle.py TREE collect OUT.json POOL [POOL ...]     read the records of pools (needs the archive; run it in a job)

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A note that asks for people moved by motion capture (the hint `people`), on a CPU.
 
 1. The kit itself, with the three test clips (tests/data/gfx/mocap, baked here): a revision's modules place people

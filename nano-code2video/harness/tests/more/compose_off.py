@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """No compose key and compose false. Compare complete stand-in scenes, including every prompt and
 the build script the scheduler actually hands out. Also compare an unpacked base tree when given:
 

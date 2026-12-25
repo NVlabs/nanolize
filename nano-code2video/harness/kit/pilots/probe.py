@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Where named things are in a locked shot, and whether they can be seen there. Report only.
 
     blender -b scene_SID.blend --python-exit-code 1 -P ~/kit/pilots/probe.py -- SPEC.json OUT_DIR

@@ -2,7 +2,7 @@ diff --git a/kit/cuda_setup.py b/kit/cuda_setup.py
 index bffd926..de4c49c 100644
 --- a/kit/cuda_setup.py
 +++ b/kit/cuda_setup.py
-@@ -18,7 +18,12 @@ def enable_cuda(scene=None):
+@@ -21,7 +21,12 @@ def enable_cuda(scene=None):
          if d.use:
              names.append(d.name)
      if not names:

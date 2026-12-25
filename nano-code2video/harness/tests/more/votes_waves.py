@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """`judge_waves` on a whole scene: the second family's judges are asked only where a vote of theirs can still change
 a contest (spare.py), on the stand-in scene with Claude taking part (_scene.py, _votes_plug.py).
 

@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # One pool, from its own frozen copy of the install. Everything here is light enough for the login node: it writes
 # small files and starts at most one process (the supply). No session, no node and no model is started by `init`,
 # `check`, `scene`, `film`; nodes are ordered only by `supply`.
@@ -36,7 +39,7 @@
 # runs of a film are made in seconds whatever the numbers are (--prepared after CONFIG.json makes them all at once).
 set -eu
 SRC=$(dirname "$(dirname "$(readlink -f "$0")")")
-[ $# -ge 2 ] || { sed -n '2,15p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '5,18p' "$0"; exit 2; }
 POOL=$(readlink -m "$1"); CMD=$2; shift 2
 I=$POOL/install
 need_install() {
@@ -199,5 +202,5 @@ PY
     echo "pool stopped: no node is ordered, the pool's jobs are cancelled, what ran went back to the queue."
     echo "to go on later: move $POOL/stop.flag aside and start the supply again; the runs continue where they were."
     ;;
-  *) sed -n '2,15p' "$0"; exit 2 ;;
+  *) sed -n '5,18p' "$0"; exit 2 ;;
 esac

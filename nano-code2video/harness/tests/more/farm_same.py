@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The farm stage on the stand-in scene (see _scene.py): no model, no Blender, no GPU.
 
 1. No `handle` and no new config key: farm/plan.json and the chunks in farm/todo are, key for key and byte for byte,

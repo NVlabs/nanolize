@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A job without a GPU is offered to both CPU queues at once, as the frame kinds are offered to theirs: the CPU node
 of a pool (judges, reviewers, sound, schedulers) and the probe that asks an account whether a hold can be lifted.
 Both named the short queue alone; on a day when that queue was backed up for hours a probe would not have

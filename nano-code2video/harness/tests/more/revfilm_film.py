@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A revision from the brief to the delivery, on a delivered film of four scenes in this install's own form
 (receipts with digests), with music that arrives as a file: a shot is revised, a sequence of two bars goes in
 and the film may grow by two bars (`revise_grow`), so nothing is trimmed. Checked: the grid of the delivered

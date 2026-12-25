@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Settings of a scene: named values the same scene can be built again with (the weather, the time of day, a prop
 that is there or not), so that a second film differs from the first in that one thing and in nothing else.
 

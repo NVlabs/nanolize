@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """capture.py: a page drawn frame by frame by a headless browser, on CPU. One browser process per frame.
 
     python3.11 capture.py PAGE.html OUT --frames 1-96 --size 3840x2160 [--jobs 12] [--transparent]

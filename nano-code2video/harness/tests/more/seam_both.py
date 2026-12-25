@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Both packages on in one stand-in scene: lock_queue (review/J) and owner_rounds (review/O).
 
 The scene of owner_seats (the owner repairs the boxes, the close look of S1 stays a shot fault) with lock_queue: the

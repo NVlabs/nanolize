@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Which figure can show this action at this size? No Blender or rendering needed.
 
     python3 routing.py '{"action":"wave_a","px":510,"visible":["hands","cloth"]}'

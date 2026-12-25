@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A revision whose note unlocked the camera is not thrown away by the rules that describe the delivered camera.
 
 The contract of a delivered shot says where its camera stood (a zone, a lens) and what had to be seen. A note that

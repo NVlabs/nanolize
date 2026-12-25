@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a revision does not name keeps its frames, or the revision stops and says what it would change. The
 delivered film (a journey in three scenes) was cut with extra frames of two shots (`handle`): one part begins
 four frames before its shot, one ends two frames after it. First the rule by itself (revfilm.revised_cut): with

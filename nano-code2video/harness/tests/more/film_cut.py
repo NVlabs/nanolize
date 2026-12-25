@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The cut of a film, end to end on a small fake film (pictures and sound as the farm leaves them, no session):
 the masters and their check, a film planned on a tempo whose music file arrives before the cut, the mix and
 what fails it, the timeline in the cut's record, the quality-check hook and shots with extra frames."""

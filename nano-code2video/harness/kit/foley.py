@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A cleared pack of one-shot effects for sound "follow". See docs/FOLEY.md.
 
 The author writes synthesis and names takes. The kit, after the program exits, puts the recordings on the

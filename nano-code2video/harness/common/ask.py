@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """How judges are asked. Used on both sides: by lib.py (the schedulers) and by agent.py (the nodes).
 
 1. Pictures inside the message. A Claude judge used to open its pictures with a Read tool, and the model sometimes

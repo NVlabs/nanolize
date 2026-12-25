@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A data-led shot through the real build, lock and finish. Real Blender on a CPU (the fixture of tests/core), no
 model, no GPU. The example: an arm that swings (a pose channel on an empty that carries the box) and a sun whose
 strength follows the data (a value channel on a light), written by a small simulate.py.

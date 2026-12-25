@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Try a layout before anyone builds it. Metres in the seat frame (right, forward, up).
 
     from operate.feasible import feasible

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The price of a farm's frames and the queue of extra frames, on small folders: no scheduler, no Blender.
 
 1. Where a price comes from, which frames may be averaged, what is left of a frame in flight.

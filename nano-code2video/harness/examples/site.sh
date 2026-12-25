@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # Sourced by the launchers of the examples: the few values of the site that a launcher needs.
 #
 #   . examples/site.sh TREE

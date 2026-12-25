@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Builds the close shot from hero.py and renders check pictures. Given; do not edit.
 
     blender -b --factory-startup -t 8 -P out/herobuild.py -- [--preview] [--crop X0 Y0 X1 Y1] [--frame N] [--samples N] [--save]

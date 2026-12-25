@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """For the tests of a lock that stops: the reel's own program (kit/reel.main) run in a task's work folder without
 Blender, on a clock the test controls, as tests/more/take_clock.py runs it. Every render costs `cost` seconds of that
 clock; the task's clock is the DEADLINE file the node wrote into the work folder, and the reel is asked as a lock

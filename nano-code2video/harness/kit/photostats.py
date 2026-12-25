@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a camera gives a picture and a render lacks or overdoes, as numbers; and a picture set against photographs.
 
     ~/blender/4.5/python/bin/python3.11 ~/kit/photostats.py out/check/proof_f060.png --ref ~/work/ref/img

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the figure does over time, from targets: which hand holds what from when, how a hand travels from one
 hold to the next, how the trunk and the head answer to the seat's accelerations. Only numpy.
 

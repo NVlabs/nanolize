@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The quality check finds planted defects of every kind it names, stays silent on clean takes (a calm one, a
 busy one, a slow change of light), keeps its three uses and its output contract, and never fails a run.
 

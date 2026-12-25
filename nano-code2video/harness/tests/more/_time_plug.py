@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Replace only the GPU preview of a stand-in lock. Use the real temporal check and receipts."""
 import json
 import os

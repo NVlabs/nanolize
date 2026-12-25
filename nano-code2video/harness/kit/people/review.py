@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Native event crops and a tally of a blind reading. Advisory only. See REVIEW.md."""
 import json
 import sys

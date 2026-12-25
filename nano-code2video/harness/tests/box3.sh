@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # Sandbox for the fix-exploration sessions (a variant of the harness's box.sh; the harness's own file is not used
 # and not changed). Inside, only these are visible:
 #   ~/work        <- WORKDIR (read-write)

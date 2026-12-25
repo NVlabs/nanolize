@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Return the chunks of dead render workers to the queue, for every open farm of a pool.
 
     python3 node/farmjanitor.py POOL [--every 60] [--once]

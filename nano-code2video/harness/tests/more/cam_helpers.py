@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The kit's helpers that say where a thing is in the picture know a bent lens: `kit/track.py`, `kit/onpicture/track.py`,
 the box of `kit/closeup/look.py` and the figure height of `kit/people/figures.py` ask kit/camlike.py for the true
 projection when the camera has one of its bent lenses, and a target 4 % from a corner is then where a render has it

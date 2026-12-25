@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Two outcomes of the shot stage that are neither a vote nor a stop, on a CPU with stand-in sessions (see _scene.py).
 
 1. Round-2 views without a crop of the hero: no judge is asked and the scene does not stop; version a stays and the

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The proof run of a scene on a made-up finished run (proofrun.py, kit/proofs.py `all`), with Blender on the CPU.
 
     python proof_run.py TREE        exit 0 = pass

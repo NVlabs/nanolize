@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A route through a ground that a simulation, every builder and a sound program share.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import course

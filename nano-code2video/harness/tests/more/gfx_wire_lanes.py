@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """People, archive material and 2D design sequences, wired into the scene scheduler and the film driver.
 
 Fake scenes (see _gfx_scene.py) with stand-ins for the lanes' tasks, then the film driver's functions on small

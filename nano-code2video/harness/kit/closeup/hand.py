@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The shared hand as numbers: skeleton, joint limits, proportions, poses, grips fitted to an object, contact error.
 
 Only numpy is needed here, so everything in this file can be checked without Blender (`python hand.py` runs the

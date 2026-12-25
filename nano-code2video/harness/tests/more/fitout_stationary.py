@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Region construction may run before the shot applies motion. Do not fake animation on a static mesh."""
 import sys
 from pathlib import Path

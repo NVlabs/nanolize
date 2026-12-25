@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A setting changes a moving tile. The elected shot needs a reel. Its unvoted clip keeps
 the full proof grid, target, timings and walk, and compares the camera over the clip."""
 from pathlib import Path

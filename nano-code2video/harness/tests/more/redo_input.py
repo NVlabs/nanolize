@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A redo starts the shot authors from set_r1. A restart replays the input of that pass."""
 import sys
 from pathlib import Path

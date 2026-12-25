@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Cut the hand and a forearm stub out of the MakeHuman base body and write the library file the kit reads.
 
 This runs once, when the library is made (plain Python with numpy, no Blender):

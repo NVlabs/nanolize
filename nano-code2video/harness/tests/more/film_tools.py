@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The two tools that work on a film outside the pool, run as programs: cut it again with the driver's own code
 (tools/recut.py), then put music on the finished cut without encoding the picture again (tools/addmusic.py)."""
 import tempfile

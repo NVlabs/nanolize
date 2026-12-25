@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a film used: Codex tokens by the requests of the sessions' own records, Fable cost by pass; work that is in
 the film and work that is not are listed apart."""
 import json

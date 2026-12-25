@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The supply and the queue: what the ledger says the queue delivered lately, the lead of a farm that is forecast,
 the kinds in the order of what starts, nodes that leave as a farm opens, the need as the scheduler re-prices it, and
 runs that wait. All on the stand-in cluster, with a clock that the test moves."""

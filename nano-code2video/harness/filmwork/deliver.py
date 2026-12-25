@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """deliver.py: the last steps of a scene and of a film do not fail in silence.
 
 The steps after the farm (the print of graphics over the frames, the checks of the lanes, the painting of a design

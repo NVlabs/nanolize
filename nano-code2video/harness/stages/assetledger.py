@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Join a farm receipt's shot and blend_sha256 to the library report of that very file."""
 from pathlib import Path
 

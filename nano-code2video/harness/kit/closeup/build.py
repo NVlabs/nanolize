@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The shared hand in Blender: skin mesh, armature, skin and nail material, sleeve, keyed poses and grips.
 
     import sys; sys.path.insert(0, "/home/c2v/kit")

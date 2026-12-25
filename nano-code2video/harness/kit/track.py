@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The screen path of points of the scene over every frame of a shot, without a render.
 
   blender -b --disable-autoexec out/scene_s2.blend -P ~/kit/track.py -- S2 [OUT.json]

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Curves, bars and words drawn into numpy pictures, PNG written with zlib, and the telemetry film of a shot.
 
     python3 telemetry.py film DATA_FOLDER --frames A:B --out DIR [--beside FILM.mp4] [--place under|right]

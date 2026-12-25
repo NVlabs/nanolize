@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Water where it lies and where it runs: on a pane seen through it, in the hollows of a ground, in and on
 surfaces, in the air in front of a camera that moves. Blender 4.5, bpy + numpy (numpy alone for the simulations).
 

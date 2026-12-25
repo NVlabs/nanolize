@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # One node of a pool (version 2). Every node is the same: it pulls sessions, code tasks and frames of all runs of
 # the pool, and hosts the scheduler of any run that has none.
 #   sbatch -A ACCOUNT -p PARTITIONS --gres=gpu:N -c CPUS --mem=.. -t MIN -o POOL/log/node-%j.log \

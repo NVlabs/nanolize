@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Inside Blender (CPU, no render): kit/channels.py keys data into a file and the lock's rules read it back.
 Run by data_channels.py:  blender -b --factory-startup --python-exit-code 1 -P _data_blend.py -- KIT TMP
 Every check prints one line; the last line is BLEND OK."""

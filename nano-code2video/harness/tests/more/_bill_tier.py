@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """At which price a judge's cache write is billed, measured with real Claude (Fable) calls: not one of the tests,
 and never run by tests/ck.sh.
 

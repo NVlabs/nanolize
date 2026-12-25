@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Files shared by the schedulers, tools and workers. Standard library only.
 
 Keep the readers' different error policies. The versions ending in _p also

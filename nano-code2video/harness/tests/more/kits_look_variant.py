@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The pass after the farm made by hand in the folder of a variant (`lookfarm.py apply RUN/variants/NAME`), which is
 the command a failed pass advises. A variant has no contract and no `res` in its config: the size of its frames is in
 its own plan.json, and it may be smaller than the scene it was made from.

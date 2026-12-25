@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The sound of a cut: the ambience joined at the cuts without a hole or a bump, the report of the level at each
 cut, the film's own fades, the mix under music with its default level."""
 from _film import *

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Run a queued lock locally, with a private attempt and the CPU adapter of the core tests."""
 import subprocess
 import time

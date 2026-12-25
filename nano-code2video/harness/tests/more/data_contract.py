@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The contract block `data` in the scheduler, without a scene: what norm_contracts keeps, refuses and drops, what a
 hand-over takes and refuses, the build.py of a data-led scene, the texts, the values the config may have, and the
 answers of the hooks that hold a lock and a finish to the chosen data (simlane.py). No Blender, no session.

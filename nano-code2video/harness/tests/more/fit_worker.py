@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The render worker at the end of its node's life, with a real Blender on a CPU (the sandbox's copy of the harness,
 as tests/more/farm_worker.py runs it). One shot; a chunk of one frame and a chunk of four thousand; a frame is priced
 at 120 s, so one frame asks for 216 s of the node's time (farmfit.py) and the long chunk for far more.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A scene's clock in its film stands still through a hold on either account and through the scene's own wait for
 a person. Before, only holds on the Codex account were taken off: a film whose Claude sessions were held for a
 while (the login, the account) found its scenes LATE."""

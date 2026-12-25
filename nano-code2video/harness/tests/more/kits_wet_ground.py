@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One water on a ground that something else owns: the wet kit takes where water stands and how deep from a depth
 function, uses the owner's flat objects as the surface, finds the pieces of a ground by `ob["part"]` (also one
 that was cut out of another after the list was made), tells a hollow's level function where the hollow is,

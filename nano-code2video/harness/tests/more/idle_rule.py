@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """When nothing is left for a node (idle.py): the rule on the files of a pool. One case in which everything holds
 and the node may leave, then every single reason to stay, each alone; the grace a pool asks for."""
 import os

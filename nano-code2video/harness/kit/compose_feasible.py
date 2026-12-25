@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Try the lead's layout before handing it to builders. Also run by the lead with Blender's Python:
 
     python ~/kit/compose_feasible.py out/contracts.json out/regions.json

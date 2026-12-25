@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Blind comparison of finished runs of the same scene (arms of an experiment), on their final rendered frames.
 
     python3 drivers/compare.py RUN [--term N]

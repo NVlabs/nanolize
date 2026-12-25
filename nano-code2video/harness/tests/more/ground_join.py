@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The ground of a course with everything on it that the land's libraries put there, in the order of a build: a
 hollow that holds water across a wheel's rut, a small wet pothole, a window of fine road, the paving with its
 close-up and its loose pieces, the floor and the cover of the land (the joined review's test of the ground).

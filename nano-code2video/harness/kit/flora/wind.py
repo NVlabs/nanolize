@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Wind in trees and other plants: movement that lives in the file (Geometry Nodes that read the scene's time).
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); from flora import trees, wind

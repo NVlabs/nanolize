@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Other views of a finished scene: the film again as a mesh view, with one setting changed, a part of it only,
 and side by side with the film. Nothing is written into the run's own folders: a variant is a small run of its
 own at RUN/variants/NAME, made by the same machinery as the scene (code tasks in the sandbox, the frame farm, the

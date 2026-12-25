@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Run by revfilm_off.py in a fresh interpreter: a film that is not a revision, from the showrunner to the cut,
 with stand-in sessions. Writes down everything the film driver hands out and decides. Not a test itself.
 

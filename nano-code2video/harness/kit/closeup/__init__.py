@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """closeup: people seen close. One shared hand that every scene of a film reuses, performance layers on top of
 authored animation, and contact locking. Optional: a film uses it only when a contract has a close-up of a hand
 or a body. Read `~/kit/closeup/README.md` first.

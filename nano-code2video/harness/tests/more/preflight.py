@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A refused launch makes no run, a launch with waivers repeats just those at delivery."""
 import json
 import subprocess

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A part of the cut without sound of its own (a drawn sequence, a title, a scene whose track is missing) is no
 hole in the film's ambience: the sound of the part before runs on under it, at the head of the film the sound
 of the part after starts early; nothing else in the film changes, and a film without such a part is mixed as

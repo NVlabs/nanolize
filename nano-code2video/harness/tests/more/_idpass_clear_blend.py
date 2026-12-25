@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """In Blender, on a CPU, small pictures: the count of what a camera sees (kit/idpass.py) looks through what its
 maker marked as clear, says which clear things the view passes through, and counts a file without a mark as it
 always did. Two subjects: a shop window with a shelf behind it and a house across the street; a tank with a

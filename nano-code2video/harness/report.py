@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Numbers of one run of harness v2 (a scene, a film driver or an experiment), gathered from what the scheduler,
 the agents and the sessions left behind.
 

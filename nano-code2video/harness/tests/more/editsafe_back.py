@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A clock that runs backwards in the finished film, as it happened: every scene was made by its own team, each
 shot showed the clock at the value its story had reached, and the editor moved a later shot in front of an
 earlier one. Nothing knew what the shots read, so the cut was taken and the film was delivered with the clock

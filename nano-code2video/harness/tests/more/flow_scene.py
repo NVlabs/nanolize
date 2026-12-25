@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A whole scene with `lock_queue` on, in one process with stand-in sessions (_scene.py, whose stand-in lock hands
 in a receipt for each of its stills). No Blender: the queue itself is tested by flow_lock, flow_queue and flow_node.
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The stand-in for a solo author who keeps what its modules read in folders beside them (PLUG of _scene.py). Used
 by solo_carry.py only: a title card whose words, masks and typeface lie in out/design, out/masks and out/fonts."""
 import json

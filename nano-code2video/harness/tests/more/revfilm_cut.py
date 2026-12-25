@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The cut of a revision. First the rule by itself (revfilm.revised_cut) on a film of six parts at 120 beats a
 minute (one bar is 48 frames): the delivered cut comes back unchanged; a sequence goes in on a bar line and whole
 bars come off the parts next to it, so that the film keeps its length; with `revise_grow` the film grows instead;

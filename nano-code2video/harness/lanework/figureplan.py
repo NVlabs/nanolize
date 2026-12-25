@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The optional figure question at hand-over and when a revision asks for a person.
 
 The library and kit are checked where the scheduler sees them. Inside a production session

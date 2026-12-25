@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // frame.js: the small frame of a design page. It knows the frame number and nothing about any subject.
 //
 //   K.f, K.shot         frame number (1 ...) and shot id, from the address: index.html?f=37&shot=S1
