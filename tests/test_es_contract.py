@@ -3,6 +3,7 @@
 
 """The evidence a conversion reads of an ES-module project: what its tests take and what its package.json names."""
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -286,6 +287,69 @@ class EvidenceTests(unittest.TestCase):
                 self.assertEqual(es_contract.source_of(path, inventory), expected)
         self.assertEqual(es_contract.entry_points(self.root, self.inventory),
                          (["src/index.ts", "src/text.ts", "src/types.ts"], ["./dist/*.js", "./dist/missing.js"]))
+
+    def test_aliases_rejects_outside_extends_and_symlinks(self):
+        sibling = self.root.parent / (self.root.name + "-outside")
+        sibling.mkdir()
+        self.addCleanup(shutil.rmtree, sibling, True)
+        (sibling / "secret.json").write_text('{"compilerOptions": {"paths": {"@leaked/*": ["src/*"]}}}', encoding="utf-8")
+        self.write({"tsconfig.json": json.dumps({"extends": "../" + sibling.name + "/secret.json"})})
+        self.assertEqual(es_contract.aliases(self.root), {})
+        self.write({"tsconfig.json": json.dumps({"extends": "./sub/../../" + sibling.name + "/secret.json"})})
+        self.assertEqual(es_contract.aliases(self.root), {})
+        (self.root / "tsconfig.json").unlink()
+        (self.root / "tsconfig.json").symlink_to(sibling / "secret.json")
+        self.assertEqual(es_contract.aliases(self.root), {})
+        (self.root / "tsconfig.json").unlink()
+        (self.root / "cfg").symlink_to(sibling, target_is_directory=True)
+        self.write({"tsconfig.json": '{"extends": "./cfg/secret.json"}'})
+        self.assertEqual(es_contract.aliases(self.root), {})
+        self.write({"tsconfig.json": '{"extends": "./a.json"}', "a.json": '{"extends": "./b.json"}',
+                    "b.json": '{"extends": "./a.json"}'})
+        self.assertEqual(es_contract.aliases(self.root), {})
+        self.write({"tsconfig.json": '{"compilerOptions": {"paths": {"@/*": ["src/*"]}}}'})
+        with patch.object(es_contract, "MAX_SOURCE_BYTES", 10):
+            self.assertEqual(es_contract.aliases(self.root), {})
+
+    def test_aliases_supports_bom_array_extends_and_inherited_base_url(self):
+        (self.root / "tsconfig.json").write_bytes(b'\xef\xbb\xbf{"compilerOptions": {"paths": {"@/*": ["src/*"]}}}')
+        self.assertEqual(es_contract.aliases(self.root), {"@/*": ["src/*"]})
+        self.write({
+            "config/a.json": '{"compilerOptions": {"paths": {"@/*": ["src/a/*"]}}}',
+            "config/b.json": '{"compilerOptions": {"paths": {"@/*": ["src/b/*"]}}}',
+            "tsconfig.json": '{"extends": ["./config/a.json", "./config/b.json"]}',
+        })
+        self.assertEqual(es_contract.aliases(self.root), {"@/*": ["config/src/b/*"]})
+        self.write({
+            "config/b.json": '{"compilerOptions": {"strict": true}}',
+        })
+        self.assertEqual(es_contract.aliases(self.root), {"@/*": ["config/src/a/*"]})
+        self.write({
+            "config/base.json": '{"compilerOptions": {"paths": {"@/*": ["*"]}}}',
+            "tsconfig.json": '{"extends": "./config/base.json", "compilerOptions": {"baseUrl": "./src"}}',
+        })
+        self.assertEqual(es_contract.aliases(self.root), {"@/*": ["src/*"]})
+        self.write({
+            "config/base.json": '{"compilerOptions": {"baseUrl": "../src"}}',
+            "tsconfig.json": '{"extends": "./config/base.json", "compilerOptions": {"paths": {"@/*": ["*"]}}}',
+        })
+        self.assertEqual(es_contract.aliases(self.root), {"@/*": ["src/*"]})
+
+    def test_package_json_and_source_reads_enforce_containment_and_bom(self):
+        outside = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, outside, True)
+        (outside / "pkg.json").write_text('{"main": "./src/index.ts"}', encoding="utf-8")
+        (outside / "evil.ts").write_text("export const leaked = 1;\n", encoding="utf-8")
+        (self.root / "package.json").unlink()
+        (self.root / "package.json").symlink_to(outside / "pkg.json")
+        self.assertEqual(es_contract.entry_points(self.root, self.inventory), ([], []))
+        (self.root / "package.json").unlink()
+        (self.root / "package.json").write_bytes(b'\xef\xbb\xbf{"main": "./dist/index.js"}')
+        self.assertEqual(es_contract.entry_points(self.root, self.inventory), (["src/index.ts"], []))
+        (self.root / "src" / "linked").symlink_to(outside, target_is_directory=True)
+        files = es_contract._Files(self.root, self.every | {"src/linked/evil.ts"}, self.inventory | {"src/linked/evil.ts"})
+        self.assertIsNone(files.record("src/linked/evil.ts"))
+        self.assertIn("src/linked/evil.ts", files.unreadable)
 
 
 if __name__ == "__main__":

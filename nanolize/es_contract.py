@@ -40,12 +40,13 @@ Nothing is run, and nothing is concluded from a file that could not be read: it 
 
 import json
 import posixpath
+import stat
 from pathlib import Path, PurePosixPath
 
 from . import ecosystems, es_modules
-from .records import read_object
 
 MAX_SOURCE_BYTES = 2 * 1024 * 1024  # of one file that is read
+MAX_EXTENDS = 16  # maximum tsconfig files followed through relative extends
 MAX_LISTED = 100  # what a report names of one kind; more is counted
 BUILT = ("dist", "build", "lib", "out", "esm", "cjs", "es")  # where a package's entry points lie once it is built
 ENTRY_FIELDS = ("main", "module", "browser", "types", "typings")
@@ -68,6 +69,42 @@ BUILTIN = frozenset("assert async_hooks buffer child_process cluster console con
                     "zlib test sqlite sea".split())
 
 
+def _read_text(root, relative, *, encoding="utf-8"):
+    """Text of a regular file contained under ``root`` (no symlinks along the path, bounded by
+    MAX_SOURCE_BYTES); None where the path escapes ``root``, crosses a link, or cannot be read."""
+    if not isinstance(relative, str) or not relative or "\x00" in relative:
+        return None
+    norm = posixpath.normpath(relative.replace("\\", "/"))
+    if norm in (".", "..") or norm.startswith(("../", "/")) or (len(norm) >= 2 and norm[1] == ":"):
+        return None
+    try:
+        root_path = Path(root)
+        current = root_path
+        for part in PurePosixPath(norm).parts:
+            current = current / part
+            if current.is_symlink():
+                return None
+        resolved = current.resolve(strict=True)
+        if not resolved.is_relative_to(root_path.resolve(strict=True)):
+            return None
+        info = resolved.stat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_SOURCE_BYTES:
+            return None
+        return resolved.read_text(encoding=encoding)
+    except (OSError, RuntimeError, UnicodeError, ValueError):
+        return None
+
+
+def _read_package(root):
+    """The root ``package.json`` as a dict when contained, regular, bounded and valid JSON; {} otherwise."""
+    text = _read_text(root, "package.json", encoding="utf-8-sig")
+    try:
+        value = json.loads(text) if text is not None else {}
+    except (ValueError, RecursionError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
 class _Files:
     """The project's files as the reader has them, each read once, and what each exports."""
 
@@ -79,12 +116,9 @@ class _Files:
         if path not in self.records:
             found = None
             if ecosystems.of_path(path) == ecosystems.NODE:
-                target = self.root / path
-                try:
-                    if not target.is_symlink() and target.stat().st_size <= MAX_SOURCE_BYTES:
-                        found = es_modules.read(target.read_text(encoding="utf-8"), path)
-                except (OSError, UnicodeError):
-                    found = None
+                text = _read_text(self.root, path)
+                if text is not None:
+                    found = es_modules.read(text, path)
                 if found is None:
                     self.unreadable.append(path)
             self.records[path] = found
@@ -192,7 +226,7 @@ def source_of(path, inventory):
 def entry_points(root, inventory):
     """(the source files of ``inventory`` that the package.json at ``root`` names as entry points, the paths it
     names of which none was found), both sorted."""
-    package = read_object(Path(root) / "package.json", {})
+    package = _read_package(root)
     written = [*_strings(package.get("exports")), *(package[field] for field in ENTRY_FIELDS if isinstance(package.get(field), str))]
     points = {path: source_of(path, inventory) for path in written}
     return sorted({source for source in points.values() if source}), sorted(path for path, source in points.items() if source is None)
@@ -228,22 +262,44 @@ def _commented(text):
 
 def aliases(root, name="tsconfig.json", depth=0):
     """{pattern: the paths from the root it stands for} of the ``paths`` of the tsconfig.json at ``root``, under
-    its ``baseUrl``, or of the file it extends by a relative path where it has none of its own; {} where there
-    is none, or the file cannot be read."""
-    try:
-        data = _commented((Path(root) / name).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    its ``baseUrl``, or of the files it extends by a relative path inside ``root``; {} where there is none, or
+    the file cannot be read."""
+    if depth >= MAX_EXTENDS:
         return {}
-    options = data.get("compilerOptions") if isinstance(data, dict) and isinstance(data.get("compilerOptions"), dict) else {}
-    if isinstance(options.get("paths"), dict):
-        base = posixpath.join(posixpath.dirname(name), options["baseUrl"] if isinstance(options.get("baseUrl"), str) else ".")
-        return {key: [posixpath.normpath(posixpath.join(base, target)) for target in targets if isinstance(target, str)]
-                for key, targets in options["paths"].items() if isinstance(key, str) and isinstance(targets, list)}
-    extended = data.get("extends") if isinstance(data, dict) else None
-    if isinstance(extended, str) and extended.startswith(".") and depth < 4:
-        above = posixpath.normpath(posixpath.join(posixpath.dirname(name), extended))
-        return aliases(root, above if PurePosixPath(above).suffix == ".json" else above + ".json", depth + 1)
-    return {}
+    chain, seen, stack = [], set(), [name]
+    while stack and len(seen) < MAX_EXTENDS - depth:
+        current = posixpath.normpath(stack.pop().replace("\\", "/"))
+        if current in seen:
+            continue
+        seen.add(current)
+        text = _read_text(root, current, encoding="utf-8-sig")
+        if text is None:
+            continue
+        try:
+            data = _commented(text)
+        except (ValueError, RecursionError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        directory = posixpath.dirname(current)
+        if isinstance(data.get("compilerOptions"), dict):
+            chain.append((directory, data["compilerOptions"]))
+        extended = data.get("extends")
+        entries = [extended] if isinstance(extended, str) else extended if isinstance(extended, list) else ()
+        for entry in entries:
+            rel = entry.replace("\\", "/") if isinstance(entry, str) else ""
+            if es_modules.is_relative(rel):
+                above = posixpath.normpath(posixpath.join(directory, rel))
+                if above not in (".", "..") and not above.startswith(("../", "/")):
+                    stack.append(above if PurePosixPath(above).suffix == ".json" else above + ".json")
+    base_dir, base_val = next(((d, o["baseUrl"]) for d, o in chain if isinstance(o.get("baseUrl"), str)), (None, None))
+    paths_dir, paths_val = next(((d, o["paths"]) for d, o in chain if isinstance(o.get("paths"), dict)), (None, None))
+    if not isinstance(paths_val, dict):
+        return {}
+    base = posixpath.normpath(posixpath.join(base_dir or ".", base_val.replace("\\", "/") or ".")) if base_val is not None else (paths_dir or ".")
+    return {key: [posixpath.normpath(posixpath.join(base, target.replace("\\", "/")))
+                  for target in targets if isinstance(target, str)]
+            for key, targets in paths_val.items() if isinstance(key, str) and isinstance(targets, list)}
 
 
 def _mapped(specifier, table):
@@ -328,7 +384,7 @@ def evidence(root, every, inventory, owner):
 
     from . import es_imports
 
-    files, package, paths = _Files(root, every, inventory), read_object(Path(root) / "package.json", {}), aliases(root)
+    files, package, paths = _Files(root, every, inventory), _read_package(root), aliases(root)
     project = es_imports.Project(root, every)  # what a name that is no path leads to, as the import table has it
     taken, effects, unfollowed, kept = {}, [], [], {}
 
