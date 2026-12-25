@@ -156,10 +156,12 @@ h2 { font-size: var(--text-8); line-height: 1.2; letter-spacing: var(--tracking-
 .masthead-back { flex: none; margin-left: auto; white-space: nowrap; }
 .top { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: flex-end; justify-content: space-between; padding: 20px 0 6px; }
 h1 { margin: 0; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.08; overflow-wrap: anywhere; }
-.top > .jobmeta { margin-left: auto; }
-.jobmeta .ran { font-variant-numeric: tabular-nums; }
+.run-status { display: flex; align-items: center; gap: 18px; margin-left: auto; max-width: 100%; }
+.jobmeta .ran, .jobmeta .live { font-variant-numeric: tabular-nums; }
+/* Some fallback fonts ignore tabular numerals. */
+.live .second-digit { display: inline-block; width: .75em; text-align: center; }
 .jobmeta b { color: var(--ink); font-weight: 600; }
-.notify { align-self: flex-end; }
+.notify { flex: none; }
 .notify[aria-pressed="true"] { color: var(--ok-text); }
 .jobmeta { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; color: var(--ink-2); font-size: var(--text-3); }
 /* A state: a soft ground, a border, the state's text, and nothing solid. */
@@ -309,6 +311,7 @@ h3.sub { margin: 20px 0 8px; font-family: var(--mono); font-size: var(--text-1);
 @media (max-width: 560px) {
   .wrap { padding: 0 16px 48px; }
   .masthead { height: 56px; }
+  .run-status { flex-wrap: wrap; justify-content: flex-end; row-gap: 8px; }
   .flow-status { margin-left: 0; }
   .detail { padding: 16px 14px; }
   .detail::before { left: 14px; }
@@ -582,8 +585,8 @@ h3.sub { margin: 20px 0 8px; font-family: var(--mono); font-size: var(--text-1);
 .flow-head { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; margin-bottom: 12px; }
 .flow-head h2 { margin: 0; }
 .flow-note { margin: 0; color: var(--ink-3); font-size: var(--text-2); }
-.flow-scroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px 4px; }
-.fgrid { min-width: calc(86px + var(--cols, 6) * 128px); }
+.flow-scroll { overflow-x: auto; margin: -4px -4px 0; padding: 4px; }
+.fgrid { min-width: calc(78px + var(--cols, 6) * 124px); }
 .frow { display: grid; grid-template-columns: 78px repeat(var(--cols, 6), minmax(0, 1fr)); column-gap: 8px; }
 .frow.flap { margin-top: 8px; align-items: stretch; }
 .fgutter { display: flex; flex-direction: column; justify-content: center; gap: 1px; font-size: var(--text-2); color: var(--ink-3); min-width: 0; }
@@ -891,8 +894,10 @@ h3.sub { margin: 20px 0 8px; font-family: var(--mono); font-size: var(--text-1);
   </div>
   <header class="top">
     <h1 id="title" data-i18n>nanolize run</h1>
-    <div class="jobmeta" id="jobmeta" aria-live="polite"></div>
-    <button type="button" class="text-button notify" id="notify" hidden></button>
+    <div class="run-status">
+      <div class="jobmeta" id="jobmeta" aria-live="polite"></div>
+      <button type="button" class="text-button notify" id="notify" hidden></button>
+    </div>
   </header>
   <p class="notice" id="notice" hidden></p>
 
@@ -7036,7 +7041,10 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"single","title":"pair off \u00b7 par
       if (terminal) { node.textContent = T("Final"); return; }
       const seconds = Math.max(0, Math.round((Date.now() - lastOk) / 1000));
       live.classList.toggle("lost", failures > 2);
-      node.textContent = failures > 2 ? T("Connection lost · retrying") : T("Live · updated {s}s ago", {s: seconds});
+      if (failures > 2) { node.textContent = T("Connection lost · retrying"); return; }
+      const [before, after] = T("Live · updated {s}s ago").split("{s}");
+      const digits = Array.from(String(seconds), digit => h("span", "second-digit", digit));
+      node.replaceChildren(before, ...digits, after);
     }
 
     /* The owner's answer to a question of the job's controller, sent to the job's review as its controls are
