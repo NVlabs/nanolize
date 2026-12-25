@@ -13,13 +13,21 @@ EVIDENCE_CATEGORIES = (
 )
 
 
+def ran_no_case(check):
+    """Whether a report's check has a case report, of the original or of the candidate, that says no case
+    was executed (every test skipped). Its commands ended with success and showed nothing: the obligation
+    ledger leaves such a check ``unknown`` (obligations._ran_nothing), and a report counts it as no pass."""
+    return any((check.get(side + "_cases") or {}).get("executed") == 0 for side in ("baseline", "candidate"))
+
+
 def _check_evidence(check):
     if check.get("scope") != "retained":
         return "inconclusive"
     if check.get("baseline_status") == "passed" and check.get("status") in {"regressed", "failed"}:
         return "failed"
     if (check.get("status") == "passed"
-            and check.get("baseline_status") == check.get("candidate_status") == "passed"):
+            and check.get("baseline_status") == check.get("candidate_status") == "passed"
+            and not ran_no_case(check)):
         return "passed"
     return "inconclusive"
 

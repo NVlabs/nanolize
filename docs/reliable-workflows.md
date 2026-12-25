@@ -173,7 +173,8 @@ has `verified`, `failed`, `partial` or `unknown` evidence; removed capabilities 
 `retired`. Empty evidence, missing cases and unresolved mixed checks are not passes.
 Neither is a check whose case report says that no case was executed on the original
 or on the candidate (every test skipped): its obligation is `unknown` with the reason
-`no_case_executed`. A selected leaf that the baseline found without a valid test
+`no_case_executed`, and a report counts it as inconclusive.
+A selected leaf that the baseline found without a valid test
 (`leaf_coverage.missing`) because its checks passed with the leaf knocked out, or
 only broke importing, keeps an open `coverage` obligation with the reason
 `no_valid_leaf_test`: its capability is not `verified` by checks that were shown
