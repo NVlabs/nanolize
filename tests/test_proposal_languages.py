@@ -66,6 +66,31 @@ class ProposalLanguageTests(unittest.TestCase):
             {"name": "swift", "manifest": "Packages/Kit/Package.swift"}])
         self.assertEqual(proposal["suggested_requirements"], [])
 
+    def test_terraform_modules_and_lockfiles_are_listed_without_duplicates(self):
+        proposal = self.proposal({
+            "versions.tf": "terraform {}\n",
+            "main.tf": "resource \"aws_s3_bucket\" \"b\" {}\n",
+            "variables.tf": "variable \"name\" {}\n",
+            "modules/warehouse/main.tf": "resource \"snowflake_warehouse\" \"w\" {}\n",
+            "live/prod/.terraform.lock.hcl": "# lock\n",
+            "live/prod/versions.tf": "terraform {}\n",
+            "live/prod/terragrunt.hcl": "include {}\n",
+            ".terraform/providers/cached.tf": "// ignored\n",
+        })
+        self.assertEqual(proposal["languages"], {
+            "python_project": False,
+            "python_source_files": 0,
+            "other_source_files": 6,
+            "by_suffix": {".tf": 5, ".hcl": 1},
+        })
+        self.assertEqual(proposal["other_ecosystems"], [
+            {"name": "terraform", "manifest": "versions.tf"},
+            {"name": "terraform", "manifest": "live/prod/.terraform.lock.hcl"},
+            {"name": "terragrunt", "manifest": "live/prod/terragrunt.hcl"},
+            {"name": "terraform", "manifest": "modules/warehouse/main.tf"},
+        ])
+        self.assertEqual(proposal["suggested_requirements"], [])
+
     def test_the_language_is_decided_by_the_source_and_not_by_a_metadata_file(self):
         node = {"package.json": json.dumps({"name": "tool"}), "src/index.ts": "export const a = 1;\n",
                 "src/util.ts": "export const b = 2;\n", "scripts/release.py": "print('release')\n"}

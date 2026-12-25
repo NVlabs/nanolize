@@ -231,7 +231,9 @@ def _top_level_modules(root, project_name):
 # Python files a proposal reads, and looked for at the root and up to MANIFEST_DEPTH directories below it.
 _MANIFESTS = {"package.json": "node", "Cargo.toml": "rust", "go.mod": "go", "pom.xml": "java",
               "Package.swift": "swift", "project.pbxproj": "xcode",
+              ".terraform.lock.hcl": "terraform", "terragrunt.hcl": "terragrunt",
               "build.gradle": "java", "build.gradle.kts": "java", "CMakeLists.txt": "cmake"}
+_TERRAFORM_MODULE_ENTRY_FILES = ("versions.tf", "terraform.tf", "providers.tf", "main.tf")
 _NODE_LOCKS = (("pnpm", "pnpm-lock.yaml"), ("yarn", "yarn.lock"), ("npm", "package-lock.json"),
                ("npm", "npm-shrinkwrap.json"), ("bun", "bun.lockb"), ("bun", "bun.lock"))
 _NODE_VERSION_FILES = (".nvmrc", ".node-version")
@@ -357,13 +359,31 @@ def _other_ecosystems(root, names):
     that says so (``manifest``). A Node project also says how it is installed and tested (_node_project)."""
     from .repository import in_test_directory
 
-    manifests = sorted((name for name in names
-                        if Path(name).name in _MANIFESTS and len(Path(name).parts) <= MANIFEST_DEPTH + 1
-                        and not in_test_directory(name)),
-                       key=lambda name: (len(Path(name).parts), name))
+    candidates = [name for name in names
+                  if Path(name).name in _MANIFESTS and len(Path(name).parts) <= MANIFEST_DEPTH + 1
+                  and not in_test_directory(name)]
+    tf_locked_dirs = {Path(name).parent for name in candidates if _MANIFESTS[Path(name).name] == "terraform"}
+    tf_by_dir = {}
+    for name in names:
+        p = Path(name)
+        if (p.suffix.lower() == ".tf" and len(p.parts) <= MANIFEST_DEPTH + 1
+                and p.parent not in tf_locked_dirs and not in_test_directory(name)):
+            tf_by_dir.setdefault(p.parent, []).append(name)
+    tf_entries = {}
+    for directory, tf_files in tf_by_dir.items():
+        ranked = sorted(
+            tf_files,
+            key=lambda n: (_TERRAFORM_MODULE_ENTRY_FILES.index(Path(n).name)
+                           if Path(n).name in _TERRAFORM_MODULE_ENTRY_FILES
+                           else len(_TERRAFORM_MODULE_ENTRY_FILES), n),
+        )
+        tf_entries[ranked[0]] = "terraform"
+
+    manifests = sorted([*candidates, *tf_entries], key=lambda name: (len(Path(name).parts), name))
     found = []
     for manifest in manifests[:MAX_ECOSYSTEMS]:
-        entry = {"name": _MANIFESTS[Path(manifest).name], "manifest": manifest}
+        kind = _MANIFESTS.get(Path(manifest).name) or tf_entries[manifest]
+        entry = {"name": kind, "manifest": manifest}
         if entry["name"] == "node":
             above = next((other for other in found if other["name"] == "node" and other.get("workspaces")
                           and Path(manifest).parent.is_relative_to(Path(other["manifest"]).parent)), None)

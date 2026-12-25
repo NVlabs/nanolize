@@ -100,6 +100,22 @@ class TokenCountTests(Offline):
                           "Sources/Lib.swift": "source"})
         self.assertEqual(counted["left_out"], [".build/"])
 
+    def test_terraform_sources_tfvars_and_lockfiles_count_in_separate_categories(self):
+        root = self.top / "tf-module"
+        write(root, {
+            ".terraform.lock.hcl": "# provider lock\n",
+            ".tflint.hcl": "config {}\n",
+            "main.tf": "resource \"aws_s3_bucket\" \"b\" {}\n",
+            "terragrunt.hcl": "terraform {}\n",
+            "prod.tfvars": "bucket = \"demo\"\n",
+            ".terraform/providers/aws/x.tf": "# cached\n",
+        })
+        counted = token_count.count(root)
+        self.assertEqual({name: row["category"] for name, row in counted["files"].items()},
+                         {".terraform.lock.hcl": "configuration", ".tflint.hcl": "configuration",
+                          "prod.tfvars": "configuration", "main.tf": "source", "terragrunt.hcl": "source"})
+        self.assertEqual(counted["left_out"], [".terraform/"])
+
     def test_a_skipped_directory_that_holds_tracked_files_is_named_by_the_snapshot(self):
         root = self.top / "tracked"
         write(root, {"pkg/venv/core.py": CORE, "pkg/vendor/lib.py": CORE,

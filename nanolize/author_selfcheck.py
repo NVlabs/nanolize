@@ -102,7 +102,8 @@ UNDELIVERED = r'''
 # The directories from which the save takes no file, by the names and the rule it reads them with.
 NOT_COPIED = {".git", ".nanolize", ".lma", "graphify-out", ".codegraph", ".ua", ".understand-anything", ".venv", "venv",
               "env", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "dist", "build",
-              ".build", "DerivedData", "vendor", ".next", ".tox", ".nox", "site-packages", "target", ".nanolize-rewrite"}
+              ".build", "DerivedData", ".terraform", ".terragrunt-cache", "vendor", ".next", ".tox", ".nox",
+              "site-packages", "target", ".nanolize-rewrite"}
 UNMEASURED = {"build", "dist", "env", "target", "vendor", ".next"}  # of those, the ones that may hold real source
 TOP_LEVEL_OUTPUT = {"build", "dist", "target", ".next"}             # at the top of the workspace: build output
 

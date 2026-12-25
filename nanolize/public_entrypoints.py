@@ -30,7 +30,6 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import ecosystems, es_contract, es_imports, es_modules, graph_contract
-from .records import read_object
 
 _TYPE_ONLY_CONDITIONS = frozenset({"types", "typings"})
 _PROBE_VIRTUAL_PATH = ".nanolize_diff_probe/probe.test.mjs"
@@ -763,6 +762,32 @@ def resolve_public_entrypoints(
             "es_entries": [],
         }
 
+    if language == "swift":
+        from . import differential_adapters
+
+        sw_info = differential_adapters._parse_swiftpm_manifest_details(orig_root)
+        if sw_info:
+            allowed_mods = set((sw_info.get("library_targets") or {}).keys())
+            for _, tgts in (sw_info.get("library_products") or ()):
+                allowed_mods.update(tgts)
+            disallowed_mods = (
+                set(sw_info.get("executable_targets") or ())
+                | set(sw_info.get("internal_targets") or ())
+                | set((sw_info.get("test_targets") or {}).keys())
+            ) - allowed_mods
+        else:
+            allowed_mods, disallowed_mods = set(), set()
+        return {
+            "language": "swift",
+            "strict_boundary": bool(allowed_mods),
+            "allowed_entrypoints": allowed_mods,
+            "disallowed_modules": disallowed_mods,
+            "subpath_to_sources": {},
+            "reexport_map": {},
+            "contract_warning": decl_check["warning"],
+            "es_entries": [],
+        }
+
     if language != "node":
         return {
             "language": language,
@@ -775,7 +800,7 @@ def resolve_public_entrypoints(
         }
 
     every, inventory = _collect_node_inventory(orig_root, eff_plan)
-    package = read_object(orig_root / "package.json", {}) if (orig_root / "package.json").is_file() else {}
+    package = es_contract._read_package(orig_root)
     pkg_name = package.get("name") if isinstance(package.get("name"), str) else ""
     exports_table = _normalize_exports_table(package.get("exports")) if "exports" in package else None
     files_helper = es_contract._Files(orig_root, every, inventory)
@@ -997,7 +1022,7 @@ def extract_node_repo_imports(
         items.append({"kind": "unparseable_module", "resolved": None, "line": 1})
     all_files = every or set()
     inv_files = inventory or all_files
-    pkg = read_object(original_root / "package.json", {}) if (original_root and (original_root / "package.json").is_file()) else {}
+    pkg = es_contract._read_package(original_root) if original_root else {}
     ts_paths = es_contract.aliases(original_root) if original_root else {}
     proj = es_imports.Project(original_root, all_files) if (original_root and all_files) else None
 
@@ -1050,7 +1075,7 @@ def validate_and_salvage_probe_imports(
         exports_table = info.get("exports_table")
         runner_cond = info.get("runner_conditions") or resolve_node_runner_conditions(plan)
         pkg_name = info.get("package_name") or ""
-        pkg = read_object(orig_root / "package.json", {}) if (orig_root / "package.json").is_file() else {}
+        pkg = es_contract._read_package(orig_root)
         every: set[str] = set(info.get("every") or ())
         inventory: set[str] = set(info.get("inventory") or ())
         identity_reexport_map: dict[tuple[str, str], tuple[str, str]] = info.get("identity_reexport_map") or {}
@@ -1442,6 +1467,37 @@ def validate_and_salvage_probe_imports(
                         "reason": "uncontracted_internal_import",
                         "detail": "ambiguous_public_private_header" if pub_hits else "private_header_include",
                         "include": inc,
+                    })
+        if violations:
+            return {
+                "ok": False,
+                "test_code": test_code,
+                "salvaged": False,
+                "veto_reasons": ["uncontracted_internal_import"],
+                "details": violations,
+            }
+
+    if language == "swift":
+        from . import differential_adapters
+
+        sw_ep = entrypoint_info or resolve_public_entrypoints(orig_root, plan, "swift")
+        no_comments_sw = differential_adapters._mask_swift_source(test_code, mask_literals=False)
+        masked_sw = differential_adapters._mask_swift_source(test_code, mask_literals=True)
+        violations = []
+        if re.search(r"@testable\s+import\b", no_comments_sw):
+            violations.append({"reason": "uncontracted_internal_import", "detail": "testable_import_forbidden"})
+        disallowed_sw = set(sw_ep.get("disallowed_modules") or ())
+        if disallowed_sw:
+            for m_imp in re.finditer(
+                r"^\s*import\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?([A-Za-z_][A-Za-z0-9_]*)\b",
+                masked_sw,
+                re.M,
+            ):
+                if m_imp.group(1) in disallowed_sw:
+                    violations.append({
+                        "reason": "uncontracted_internal_import",
+                        "detail": "non_library_target_import",
+                        "module": m_imp.group(1),
                     })
         if violations:
             return {

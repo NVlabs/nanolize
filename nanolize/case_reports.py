@@ -25,8 +25,10 @@ import re
 from pathlib import Path
 
 GO = "go_test_json"  # ``go test ... -json``: the events of test2json on the command's output
+TERRAFORM = "terraform_test_json"  # ``terraform test -json`` / ``tofu test -json`` UI JSON stream
 _PROGRAM = re.compile(r"(?i)\.exe$")
 _ENDS = {"pass": "passed", "fail": "failed", "skip": "skipped"}  # the action that ends a test, and what it says
+_TF_ENDS = {"pass": "passed", "fail": "failed", "error": "errors", "skip": "skipped"}
 _BENCHMARK = "Benchmark"  # how the name of a benchmark begins, and of nothing else that go test runs
 _CUT = "output_cut_at_"  # how the reason begins of a report that was lost with the end of the run's output (cut)
 
@@ -55,16 +57,105 @@ def cut_said():
 def kind(argv):
     """Which runner's own case report the command ``argv`` prints, or None: GO for ``go test``
     with ``-json`` among its flags (before ``-args``, after which words are the test binary's
-    own). The program is ``go`` by its name, wherever it lies; a directory to change to first
-    (``go -C dir test``) is allowed."""
+    own), and TERRAFORM for ``terraform test -json`` or ``tofu test -json`` (allowing a leading
+    ``-chdir=...`` or ``-chdir <dir>``). The program is matched by its name, wherever it lies; a
+    directory to change to first (``go -C dir test``) is allowed."""
     words = [word for word in argv if isinstance(word, str)]
-    if not words or _PROGRAM.sub("", Path(words[0]).name) != "go":
+    if not words:
         return None
-    rest = words[3:] if words[1:2] == ["-C"] else words[1:]
-    if rest[:1] != ["test"]:
+    program = _PROGRAM.sub("", Path(words[0]).name).lower()
+    if program == "go":
+        rest = words[3:] if words[1:2] == ["-C"] else words[1:]
+        if rest[:1] != ["test"]:
+            return None
+        flags = rest[1:rest.index("-args")] if "-args" in rest else rest[1:]
+        return GO if any(word in ("-json", "--json", "-json=true", "--json=true") for word in flags) else None
+    if program in ("terraform", "tofu"):
+        rest = words[1:]
+        while rest and (rest[0].startswith(("-chdir=", "--chdir=")) or rest[0] in ("-chdir", "--chdir") and len(rest) >= 2):
+            rest = rest[2:] if rest[0] in ("-chdir", "--chdir") else rest[1:]
+        if rest[:1] != ["test"]:
+            return None
+        return TERRAFORM if any(word in ("-json", "--json", "-json=true", "--json=true") for word in rest[1:]) else None
+    return None
+
+
+def iter_terraform_test_events(raw_text: str):
+    """Yield normalized NDJSON event dicts from `terraform test -json` / `tofu test -json` output."""
+    for line in str(raw_text or "").splitlines():
+        s = line.strip()
+        if not s.startswith("{"):
+            continue
+        try:
+            event = json.loads(s)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(event, dict) and isinstance(event.get("type"), str):
+            yield event
+
+
+def _read_terraform(result):
+    from .leaf_test_validity import IDENTITIES_TOO_LARGE, INVALID_REPORT, MAX_CASE_BYTES, MAX_CASES, TOO_MANY_CASES
+    if result.get("output_truncated"):
+        return {"case_evidence": "unavailable", "case_evidence_reason": cut_reason()}
+    statuses, seen, size, files_with_runs = {}, False, 0, set()
+
+    def register(identity):
+        nonlocal size
+        if identity not in statuses:
+            size += len(identity.encode())
+            if len(statuses) >= MAX_CASES:
+                return TOO_MANY_CASES
+            if size > MAX_CASE_BYTES:
+                return IDENTITIES_TOO_LARGE
+            statuses[identity] = "errors"
         return None
-    flags = rest[1:rest.index("-args")] if "-args" in rest else rest[1:]
-    return GO if any(word in ("-json", "--json", "-json=true", "--json=true") for word in flags) else None
+
+    for event in iter_terraform_test_events(result.get("stdout") or ""):
+        etype = event.get("type")
+        if etype == "test_abstract" and isinstance(event.get("test_abstract"), dict):
+            seen = True
+            for tf_path, runs in event["test_abstract"].items():
+                if isinstance(tf_path, str) and tf_path and isinstance(runs, list):
+                    norm_path = tf_path.replace("\\", "/")
+                    for run_name in runs:
+                        if isinstance(run_name, str) and run_name:
+                            files_with_runs.add(norm_path)
+                            err = register(norm_path + "::" + run_name)
+                            if err:
+                                return {"case_evidence": "unavailable", "case_evidence_reason": err}
+        elif etype == "test_run" and isinstance(event.get("test_run"), dict):
+            seen = True
+            tr = event["test_run"]
+            tf_path, run_name, st = tr.get("path"), tr.get("run"), tr.get("status")
+            if isinstance(tf_path, str) and tf_path and isinstance(run_name, str) and run_name:
+                norm_path = tf_path.replace("\\", "/")
+                files_with_runs.add(norm_path)
+                identity = norm_path + "::" + run_name
+                err = register(identity)
+                if err:
+                    return {"case_evidence": "unavailable", "case_evidence_reason": err}
+                if st in _TF_ENDS:
+                    statuses[identity] = _TF_ENDS[st]
+        elif etype == "test_file" and isinstance(event.get("test_file"), dict):
+            seen = True
+            tf = event["test_file"]
+            tf_path, st = tf.get("path"), tf.get("status")
+            if isinstance(tf_path, str) and tf_path and st in ("fail", "error"):
+                norm_path = tf_path.replace("\\", "/")
+                if norm_path not in files_with_runs:
+                    identity = norm_path + "::" + JEST_FILE
+                    err = register(identity)
+                    if err:
+                        return {"case_evidence": "unavailable", "case_evidence_reason": err}
+                    statuses[identity] = _TF_ENDS[st]
+        elif etype == "test_summary" and isinstance(event.get("test_summary"), dict):
+            seen = True
+    if not seen:
+        return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+    cases = {key: sum(value == key for value in statuses.values()) for key in ("passed", "failed", "errors", "skipped")}
+    cases["executed"] = len(statuses) - cases["skipped"]
+    return {"case_evidence": "available", "cases": cases, "case_status": statuses}
 
 
 def read(argv, result):
@@ -85,7 +176,10 @@ def read(argv, result):
     An output that was cut at its bound may lack events, so it is no report, and the reason names
     the bound (cut_reason: a JUnit file may be larger than a check's output, so this is not its
     REPORT_TOO_LARGE); one with no event of a test run in it is none either (INVALID_REPORT)."""
-    if kind(argv) != GO:
+    runner_kind = kind(argv)
+    if runner_kind == TERRAFORM:
+        return _read_terraform(result)
+    if runner_kind != GO:
         return {}
     from .leaf_test_validity import IDENTITIES_TOO_LARGE, INVALID_REPORT, MAX_CASE_BYTES, MAX_CASES, TOO_MANY_CASES
     if result.get("output_truncated"):

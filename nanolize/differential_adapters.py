@@ -21,13 +21,16 @@ import json
 import os
 import re
 import shutil
+import stat
 import threading
 import time
 import tomllib
+import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import differential_testing
+from . import es_contract
 from . import languages
 from . import ref_oracle_multilang
 
@@ -56,6 +59,14 @@ RUST_ALLOWED_ERRORS = frozenset({
 CPP_ALLOWED_ERRORS = frozenset({
     "AssertionFailed", "CompileError", "LinkError", "RuntimeError", "SegFault",
     "Abort", "TestFailure", "Timeout",
+}) | _REF_MISMATCH_SET
+
+SWIFT = "swift"
+TERRAFORM = "terraform"
+
+SWIFT_ALLOWED_ERRORS = frozenset({
+    "AssertionFailed", "CompileError", "BuildFailure", "ThrownError", "FatalError",
+    "SignalCrash", "TestFailure", "Timeout", "RuntimeError",
 }) | _REF_MISMATCH_SET
 
 _VALID_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\Z")
@@ -161,6 +172,7 @@ def _plan_removed_files(plan: dict | None) -> set[str]:
 
 _COMMON_WALK_SKIP_DIRS = frozenset({
     ".git", "node_modules", "__pycache__", ".pytest_cache", "target", "build",
+    ".build", "DerivedData", ".terraform", ".terragrunt-cache",
     "dist", "vendor", ".venv", "venv", ".tox", ".mypy_cache", ".ruff_cache",
 })
 
@@ -194,6 +206,111 @@ def _walk_repo_files(
     return found
 
 
+def _plan_rewritable_files(plan: dict | None, files: list[str]) -> list[str]:
+    """Filter ``files`` down to the candidate's rewritable implementation scope (excluding frozen ``carried`` / verifier-readonly support scripts)."""
+    if not isinstance(plan, dict) or not files:
+        return files
+    excluded = ((plan.get("size_measurement") or {}).get("excluded_files") or {})
+    if not isinstance(excluded, dict):
+        excluded = {}
+    readonly: set[str] = set()
+    try:
+        from . import capabilities
+
+        for rel in capabilities.carried_paths(plan, measured=True):
+            nf = differential_testing._normalize_plan_rel(rel)
+            if nf:
+                readonly.add(nf)
+    except Exception:
+        pass
+    for rel in (plan.get("_verifier_readonly_files") or ()):
+        if isinstance(rel, str):
+            nf = differential_testing._normalize_plan_rel(rel)
+            if nf:
+                readonly.add(nf)
+    try:
+        readonly.update(differential_testing._verifier_readonly_files(plan))
+    except Exception:
+        pass
+    selected: list[str] = []
+    for f in files:
+        meta = excluded.get(f)
+        cat = meta.get("category") if isinstance(meta, dict) else None
+        if cat in ("carried", "verifier_configuration", "test"):
+            continue
+        norm_f = differential_testing._normalize_plan_rel(f)
+        if norm_f and norm_f in readonly:
+            continue
+        selected.append(f)
+    return selected
+
+
+def _detect_adapter_language_from_files(
+    files: list[str],
+    *,
+    all_files: list[str] | None = None,
+    original_root: Path | None = None,
+) -> str | None:
+    """Detect adapter language across Python, Node, Go, Rust, C/C++, and Swift."""
+    from . import repository
+
+    manifest_scan = all_files if all_files is not None else files
+    has_swift_manifest = False
+    has_py_manifest = False
+    for f in manifest_scan:
+        p = PurePosixPath(str(f))
+        if p.name == "Package.swift" or (p.name.startswith("Package@swift-") and p.name.endswith(".swift")):
+            has_swift_manifest = True
+        elif p.name in ("pyproject.toml", "setup.py", "setup.cfg"):
+            has_py_manifest = True
+    if original_root is not None and Path(original_root).is_dir():
+        rp = Path(original_root)
+        if (rp / "Package.swift").is_file() or any(rp.glob("Package@swift-*.swift")):
+            has_swift_manifest = True
+        if any((rp / m).is_file() for m in ("pyproject.toml", "setup.py", "setup.cfg")):
+            has_py_manifest = True
+
+    counts: dict[str, int] = {}
+    other_source_count = 0
+    for f in files:
+        p = PurePosixPath(str(f))
+        lang = languages.of_path(f)
+        if lang in ADAPTER_REGISTRY:
+            counts[lang] = counts.get(lang, 0) + 1
+            continue
+        if (
+            p.suffix.lower() == ".swift"
+            and p.name != "Package.swift"
+            and not (p.name.startswith("Package@swift-") and p.name.endswith(".swift"))
+            and repository.classify(str(f)) == "source"
+        ):
+            counts[SWIFT] = counts.get(SWIFT, 0) + 1
+            continue
+        if (
+            (str(f).lower().endswith(".tf") or str(f).lower().endswith(".tf.json"))
+            and repository.classify(str(f)) == "source"
+        ):
+            counts[TERRAFORM] = counts.get(TERRAFORM, 0) + 1
+            continue
+        if repository.classify(str(f)) == "source":
+            other_source_count += 1
+    supported_total = sum(counts.values())
+    total = supported_total + other_source_count
+    if supported_total <= 0 or other_source_count > supported_total:
+        return None
+    if (
+        counts.get(SWIFT, 0) > counts.get(languages.PYTHON, 0)
+        and has_swift_manifest
+        and not has_py_manifest
+    ):
+        others = {k: v for k, v in counts.items() if k != languages.PYTHON}
+        return min(others, key=lambda k: (-others[k], k))
+    if counts.get(languages.PYTHON, 0) / total >= languages.PYTHON_FLOOR:
+        return languages.PYTHON
+    others = {k: v for k, v in counts.items() if k != languages.PYTHON}
+    return min(others, key=lambda k: (-others[k], k)) if others else languages.PYTHON
+
+
 def detect_differential_language(
     plan: dict | None,
     original_root: Path | None = None,
@@ -210,8 +327,51 @@ def detect_differential_language(
         files = _walk_repo_files(Path(original_root), _COMMON_WALK_SKIP_DIRS, max_files=400)
     if not files:
         return languages.PYTHON
-    detected = languages.leaf_language(files)
+    selected = _plan_rewritable_files(plan, files)
+    detected = _detect_adapter_language_from_files(
+        selected or files,
+        all_files=files,
+        original_root=original_root,
+    )
     return detected if detected in ADAPTER_REGISTRY else languages.PYTHON
+
+
+def detect_supported_differential_language(
+    plan: dict | None,
+    original_root: Path | None = None,
+    configured: str = "auto",
+) -> str | None:
+    """Return the supported ``DifferentialLanguageAdapter`` key for a job, or ``None`` when
+    ``configured == 'auto'`` and the repository contains only source files of ecosystems
+    without a differential adapter (for example Terraform)."""
+    if isinstance(configured, str) and configured != "auto":
+        if configured in ADAPTER_REGISTRY:
+            return configured
+        raise ValueError(f"Unsupported differential testing language: {configured!r}")
+
+    files = _plan_kept_files(plan)
+    if not files and original_root is not None and Path(original_root).is_dir():
+        files = _walk_repo_files(Path(original_root), _COMMON_WALK_SKIP_DIRS, max_files=400)
+    if not files:
+        return languages.PYTHON
+    selected = _plan_rewritable_files(plan, files)
+    from . import repository
+    if not selected:
+        if any(repository.classify(f) == "source" for f in files):
+            return None
+        return languages.PYTHON
+    detected = _detect_adapter_language_from_files(
+        selected,
+        all_files=files,
+        original_root=original_root,
+    )
+    if detected in ADAPTER_REGISTRY:
+        return detected
+    if any(repository.classify(f) == "source" for f in selected):
+        return None
+    if any(repository.classify(f) == "source" for f in files):
+        return None
+    return languages.PYTHON
 
 
 _RUST_CHAR_LIT_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^'\\\n])'")
@@ -3919,38 +4079,214 @@ def _count_js_params(param_str: str | None) -> int | None:
     return len([seg for seg in cleaned.split(",") if seg.strip()])
 
 
-def _resolve_ts_sibling(base_dir: Path, spec: str) -> Path | None:
-    if not (spec.startswith("./") or spec.startswith("../")):
+def _contained_js_source_path(cand_path: Path, *, root: Path | None = None) -> Path | None:
+    """Validate that ``cand_path`` is a regular file <= ``es_contract.MAX_SOURCE_BYTES`` with no symlink
+    traversal and, when ``root`` is provided, strictly contained inside ``root``."""
+    max_bytes = es_contract.MAX_SOURCE_BYTES
+    try:
+        if root is None:
+            if cand_path.is_symlink():
+                return None
+            resolved = cand_path.resolve(strict=True)
+            info = resolved.stat()
+            if not stat.S_ISREG(info.st_mode) or info.st_size > max_bytes:
+                return None
+            return resolved
+        root_p = Path(root)
+        root_real = root_p.resolve(strict=True)
+        cand_abs = os.path.abspath(cand_path)
+        rel = os.path.relpath(cand_abs, os.path.abspath(root_p)).replace("\\", "/")
+        if rel in (".", "..") or rel.startswith("../"):
+            rel = os.path.relpath(cand_abs, str(root_real)).replace("\\", "/")
+        if not rel or "\x00" in rel or rel in (".", "..") or rel.startswith(("../", "/")):
+            return None
+        cur = root_real
+        for part in PurePosixPath(rel).parts:
+            cur = cur / part
+            if cur.is_symlink():
+                return None
+        resolved = cur.resolve(strict=True)
+        if not resolved.is_relative_to(root_real):
+            return None
+        info = resolved.stat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > max_bytes:
+            return None
+        return resolved
+    except (OSError, RuntimeError, ValueError):
         return None
-    direct = (base_dir / spec).resolve()
-    if direct.is_file():
-        return direct
+
+
+def _read_contained_js_source(cand_path: Path, *, root: Path | None = None) -> tuple[Path, str] | None:
+    """Return ``(resolved_path, text)`` for a contained, regular, size-bounded JS/TS file, or ``None``."""
+    resolved = _contained_js_source_path(cand_path, root=root)
+    if resolved is None:
+        return None
+    try:
+        return resolved, resolved.read_text(encoding="utf-8-sig", errors="replace")
+    except (OSError, UnicodeError):
+        return None
+
+
+def _resolve_ts_sibling(base_dir: Path, spec: str, *, root: Path | None = None) -> Path | None:
+    if not isinstance(spec, str) or not (spec.startswith("./") or spec.startswith("../")):
+        return None
+    candidates: list[Path] = [base_dir / spec]
     m = re.match(r"^(.*)\.(?:m?js|cjs)\Z", spec)
     if m:
         for ext in (".ts", ".mts", ".cts"):
-            cand = (base_dir / (m.group(1) + ext)).resolve()
-            if cand.is_file():
-                return cand
+            candidates.append(base_dir / (m.group(1) + ext))
     for sfx in (".ts", ".mts", "/index.ts", "/index.mts"):
-        cand = (base_dir / (spec + sfx)).resolve()
-        if cand.is_file():
-            return cand
+        candidates.append(base_dir / (spec + sfx))
+    for cand in candidates:
+        hit = _contained_js_source_path(cand, root=root)
+        if hit is not None:
+            return hit
     return None
+
+
+def _resolve_js_runtime_sibling(base_dir: Path, spec: str, *, root: Path | None = None) -> Path | None:
+    """Resolve an in-repo relative JS/TS runtime module specifier (excluding `.d.ts` declaration-only files)."""
+    if not isinstance(spec, str) or not (spec in (".", "..") or spec.startswith(("./", "../"))):
+        return None
+
+    def _accept(cand_path: Path) -> Path | None:
+        resolved_c = _contained_js_source_path(cand_path, root=root)
+        if resolved_c is None:
+            return None
+        low_nm = resolved_c.name.lower()
+        if low_nm.endswith((".d.ts", ".d.mts", ".d.cts")):
+            return None
+        return resolved_c
+
+    candidates: list[Path] = []
+    if not spec.endswith("/"):
+        candidates.append(base_dir / spec)
+        m_ext = re.match(r"^(.*)\.(m?js|cjs|jsx)\Z", spec)
+        if m_ext:
+            stem, written_ext = m_ext.group(1), m_ext.group(2)
+            mapped = {
+                "js": (".ts", ".tsx"),
+                "jsx": (".tsx",),
+                "mjs": (".mts",),
+                "cjs": (".cts",),
+            }.get(written_ext, ())
+            for ext in mapped:
+                candidates.append(base_dir / (stem + ext))
+        for ext in (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"):
+            candidates.append(base_dir / (spec + ext))
+    for ext in (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"):
+        candidates.append(base_dir / spec / ("index" + ext))
+    for cand in candidates:
+        hit = _accept(cand)
+        if hit is not None:
+            return hit
+    return None
+
+
+def _extract_nested_js_pattern_names(tokens: list, close_map: dict[int, int], open_idx: int) -> list[str]:
+    """Recursively extract bound identifier names from an object `{...}` or array `[...]` destructuring pattern."""
+    end_idx = close_map.get(open_idx)
+    if end_idx is None or end_idx <= open_idx:
+        return []
+    is_obj = tokens[open_idx][1] == "{"
+    out: list[str] = []
+    cur = open_idx + 1
+    while cur < end_idx:
+        item_start = cur
+        eq_idx: int | None = None
+        colon_idx: int | None = None
+        scan = cur
+        while scan < end_idx:
+            tk = tokens[scan]
+            if tk[0] == "punct" and tk[1] in ("(", "[", "{") and scan in close_map:
+                scan = close_map[scan] + 1
+                continue
+            if tk[0] == "punct" and tk[1] == ",":
+                break
+            if tk[0] == "punct" and tk[1] == ":" and colon_idx is None and eq_idx is None:
+                colon_idx = scan
+            elif tk[0] == "punct" and tk[1] == "=" and eq_idx is None:
+                eq_idx = scan
+            scan += 1
+        item_end = eq_idx if eq_idx is not None else scan
+        if item_start < item_end:
+            p_idx = item_start
+            is_rest = tokens[p_idx][:2] == ("punct", "...")
+            if is_rest:
+                p_idx += 1
+            if p_idx < item_end:
+                if not is_obj or is_rest:
+                    if tokens[p_idx][0] == "punct" and tokens[p_idx][1] in ("{", "[") and p_idx in close_map:
+                        out.extend(_extract_nested_js_pattern_names(tokens, close_map, p_idx))
+                    elif tokens[p_idx][0] == "name":
+                        out.append(tokens[p_idx][1])
+                elif colon_idx is not None and colon_idx + 1 < item_end:
+                    t_idx = colon_idx + 1
+                    if tokens[t_idx][0] == "punct" and tokens[t_idx][1] in ("{", "[") and t_idx in close_map:
+                        out.extend(_extract_nested_js_pattern_names(tokens, close_map, t_idx))
+                    elif tokens[t_idx][0] == "name":
+                        out.append(tokens[t_idx][1])
+                elif tokens[p_idx][0] == "name":
+                    out.append(tokens[p_idx][1])
+        cur = scan + 1
+    return out
+
+
+def _extract_nested_js_destructuring_exports(mod: Any) -> list[str]:
+    """Recover exported bindings from nested `export const/let/var {...} = ...` or `[...] = ...` declarations."""
+    tokens = mod.tokens
+    close_map = mod.close
+    size = len(tokens)
+    names: list[str] = []
+    for idx in range(size):
+        if mod.depth[idx] != 0 or tokens[idx][:2] != ("name", "export"):
+            continue
+        if idx > 0 and tokens[idx - 1][0] == "punct" and tokens[idx - 1][1] in (".", "?."):
+            continue
+        j = idx + 1
+        while j < size and tokens[j][0] == "name" and tokens[j][1] == "declare":
+            j += 1
+        if j >= size or tokens[j][0] != "name" or tokens[j][1] not in ("const", "let", "var"):
+            continue
+        cur = j + 1
+        while cur < size:
+            if tokens[cur][0] == "name":
+                cur += 1
+            elif tokens[cur][0] == "punct" and tokens[cur][1] in ("{", "[") and cur in close_map:
+                names.extend(_extract_nested_js_pattern_names(tokens, close_map, cur))
+                cur = close_map[cur] + 1
+            else:
+                break
+            if cur < size and tokens[cur][:2] == ("punct", "!"):
+                cur += 1
+            if cur < size and tokens[cur][:2] == ("punct", ":"):
+                next_cur = mod._type(cur + 1)
+                cur = next_cur if next_cur is not None else cur + 1
+            if cur < size and tokens[cur][:2] == ("punct", "="):
+                cur = mod._expression(cur + 1)
+            if cur >= size or tokens[cur][:2] != ("punct", ","):
+                break
+            cur += 1
+    return names
 
 
 def _collect_ts_pure_types(
     path: Path,
     _visited: set[Path] | None = None,
+    *,
+    root: Path | None = None,
 ) -> tuple[set[str], set[str]]:
     """Return ``(exported_or_declared_pure_types, local_scope_pure_types)`` for a TS/JS module."""
-    resolved = path.resolve()
     visited = set() if _visited is None else _visited
-    if resolved in visited or not resolved.is_file():
+    if len(visited) > 64:
+        return set(), set()
+    resolved = _contained_js_source_path(path, root=root)
+    if resolved is None or resolved in visited:
         return set(), set()
     visited.add(resolved)
     try:
-        src = _strip_c_style_comments(resolved.read_text(encoding="utf-8", errors="replace"))
-    except OSError:
+        src = _strip_c_style_comments(resolved.read_text(encoding="utf-8-sig", errors="replace"))
+    except (OSError, UnicodeError):
         return set(), set()
     type_decls = {
         m.group(1)
@@ -3980,8 +4316,8 @@ def _collect_ts_pure_types(
         src,
         re.M,
     ):
-        dep = _resolve_ts_sibling(resolved.parent, m.group(2).strip())
-        dep_pure = _collect_ts_pure_types(dep, visited)[0] if dep is not None else set()
+        dep = _resolve_ts_sibling(resolved.parent, m.group(2).strip(), root=root)
+        dep_pure = _collect_ts_pure_types(dep, visited, root=root)[0] if dep is not None else set()
         for part in m.group(1).split(","):
             seg = part.strip()
             if not seg:
@@ -3995,8 +4331,8 @@ def _collect_ts_pure_types(
                 local_types.add(pieces[-1])
     for m in _JS_EXPORT_LIST_RE.finditer(src):
         from_spec = (m.group(2) or "").strip()
-        dep = _resolve_ts_sibling(resolved.parent, from_spec) if from_spec else None
-        ref_pure = (_collect_ts_pure_types(dep, visited)[0] if dep is not None else set()) if from_spec else local_types
+        dep = _resolve_ts_sibling(resolved.parent, from_spec, root=root) if from_spec else None
+        ref_pure = (_collect_ts_pure_types(dep, visited, root=root)[0] if dep is not None else set()) if from_spec else local_types
         for part in m.group(1).split(","):
             seg = part.strip()
             if not seg:
@@ -4009,62 +4345,388 @@ def _collect_ts_pure_types(
             if pieces[0] in ref_pure:
                 type_decls.add(pieces[-1])
     for m in re.finditer(r"^\s*export\s*\*\s*from\s*['\"]([^'\"]+)['\"]", src, re.M):
-        dep = _resolve_ts_sibling(resolved.parent, m.group(1).strip())
+        dep = _resolve_ts_sibling(resolved.parent, m.group(1).strip(), root=root)
         if dep is not None:
-            type_decls |= _collect_ts_pure_types(dep, visited)[0]
+            type_decls |= _collect_ts_pure_types(dep, visited, root=root)[0]
     return (type_decls - val_decls), ((local_types | type_decls) - val_decls)
 
 
-def _parse_js_surface(path: Path) -> dict[str, dict]:
+def _count_es_fn_arity(mod: Any, fn_rec: dict) -> int | None:
+    """Count top-level runtime parameters of an ``es_modules`` function record with balanced brackets/types."""
+    import bisect
+
+    j = bisect.bisect_left(mod.starts, int(fn_rec["start"]))
+    if j >= mod.size:
+        return None
+    if mod.N(j, "async"):
+        j += 1
+    if mod.N(j, "function"):
+        j += 1
+        if mod.P(j, "*"):
+            j += 1
+        if mod.kind(j) == "name" and mod.P(j + 1, "(", "<"):
+            j += 1
+        if mod.P(j, "<"):
+            j = mod._angle(j)
+            if j is None:
+                return None
+    else:
+        if mod.P(j, "<"):
+            j = mod._angle(j)
+            if j is None:
+                return None
+        if mod.kind(j) == "name" and mod.P(j + 1, "=>"):
+            return 1
+    if j is None or not mod.P(j, "(") or j not in mod.close:
+        return None
+    p_end = mod.close[j]
+    if j + 1 >= p_end:
+        return 0
+    count = 0
+    cur = j + 1
+    first_item = True
+    while cur < p_end:
+        if mod.P(cur, ","):
+            cur += 1
+            continue
+        item_start = cur
+        if mod.P(item_start, "..."):
+            return 999
+        is_ts_this = first_item and mod.N(item_start, "this") and mod.P(item_start + 1, ":")
+        first_item = False
+        seen_eq = False
+        scan = cur
+        while scan < p_end:
+            if mod.P(scan, "(", "[", "{") and scan in mod.close:
+                scan = mod.close[scan] + 1
+                continue
+            if mod.P(scan, ","):
+                break
+            if not seen_eq and mod.P(scan, ":"):
+                next_scan = mod._type(scan + 1)
+                if next_scan is not None and next_scan > scan:
+                    scan = min(next_scan, p_end)
+                    continue
+            elif mod.P(scan, "="):
+                seen_eq = True
+            scan += 1
+        if not is_ts_this:
+            count += 1
+        cur = scan + 1
+    return count
+
+
+def _parse_js_surface_impl(
+    path: Path,
+    *,
+    root: Path | None,
+    ancestors: frozenset[Path],
+    memo: dict[Path, dict[str, Any]],
+) -> tuple[dict[str, Any], bool]:
+    """Parse an ES/TS/CJS module's public export surface with ECMAScript §16.2.1.6.3 `ResolveExport` semantics.
+
+    Separates explicit exports (local declarations, `export { ... }`, `export * as ns`, destructured exports)
+    from wildcard `export * from "./..."` re-exports while tracking each symbol's canonical underlying binding
+    origin `(origin_file, origin_binding)`:
+    - Explicit exports of the current module always override `export *` re-exports;
+    - Multiple `export *` paths reaching the same `(origin_file, origin_binding)` (diamond re-exports) keep the symbol;
+    - Multiple `export *` paths reaching distinct underlying bindings without a local explicit override mark the symbol
+      `ambiguous` and omit it from the module's valid exported surface (matching V8/Node ESM runtime linking).
+    """
+    empty_entry: dict[str, Any] = {"exports": {}, "origins": {}, "ambiguous": frozenset(), "has_default": False}
+    resolved = _contained_js_source_path(path, root=root)
+    if resolved is None:
+        return empty_entry, False
+    if resolved in memo:
+        return memo[resolved], False
+    if resolved in ancestors:
+        return empty_entry, True
+    if len(ancestors) > 32:
+        return empty_entry, False
+    next_ancestors = ancestors | {resolved}
+    hit_cycle = False
+    self_id = str(resolved)
     try:
-        src = _strip_c_style_comments(path.read_text(encoding="utf-8", errors="replace"))
-    except OSError:
-        return {}
-    is_ts = path.suffix.lower() in (".ts", ".mts", ".cts", ".tsx")
-    _, local_pure_types = _collect_ts_pure_types(path) if is_ts else (set(), set())
-    exports: dict[str, dict] = {}
+        raw_text = resolved.read_text(encoding="utf-8-sig", errors="replace")
+        src = _strip_c_style_comments(raw_text)
+    except (OSError, UnicodeError):
+        return empty_entry, False
+    is_ts = resolved.suffix.lower() in (".ts", ".mts", ".cts", ".tsx")
+    _, local_pure_types = _collect_ts_pure_types(resolved, root=root) if is_ts else (set(), set())
+
+    explicit_exports: dict[str, dict] = {}
+    explicit_origins: dict[str, tuple[str, str]] = {}
+    explicit_ambiguous: set[str] = set()
+    has_default = bool(re.search(r"^\s*export\s+default\b", src, re.M))
+
     for m in _JS_EXPORT_FUNC_RE.finditer(src):
         name, params = m.group(1), m.group(2)
         if not name.startswith("_"):
-            exports[name] = {"kind": "function", "max_params": _count_js_params(params)}
+            explicit_exports[name] = {"kind": "function", "max_params": _count_js_params(params)}
+            explicit_origins[name] = (self_id, name)
     for m in _JS_EXPORT_CLASS_RE.finditer(src):
         name = m.group(1)
         if not name.startswith("_"):
-            exports[name] = {"kind": "class", "max_params": None}
+            explicit_exports[name] = {"kind": "class", "max_params": None}
+            explicit_origins[name] = (self_id, name)
     for m in _JS_EXPORT_CONST_RE.finditer(src):
         name = m.group(1)
         params = m.group(2) if m.group(2) is not None else m.group(3)
-        if not name.startswith("_") and name not in exports:
-            exports[name] = {
+        if not name.startswith("_") and name not in explicit_exports:
+            explicit_exports[name] = {
                 "kind": "function" if params is not None else "value",
                 "max_params": _count_js_params(params) if params is not None else None,
             }
+            explicit_origins[name] = (self_id, name)
     for m in _JS_EXPORT_LIST_RE.finditer(src):
         from_spec = (m.group(2) or "").strip()
         dep_pure: set[str] = set()
         if is_ts and from_spec:
-            dep = _resolve_ts_sibling(path.parent, from_spec)
+            dep = _resolve_ts_sibling(resolved.parent, from_spec, root=root)
             if dep is not None:
-                dep_pure = _collect_ts_pure_types(dep)[0]
+                dep_pure = _collect_ts_pure_types(dep, root=root)[0]
         for part in m.group(1).split(","):
             seg = part.strip()
             if not seg or re.match(r"^type\s+", seg):
                 continue
             pieces = [p.strip() for p in re.split(r"\s+as\s+", seg)]
             orig_name, exported_name = pieces[0], pieces[-1]
+            if exported_name == "default":
+                has_default = True
+                continue
             if is_ts and (orig_name in (dep_pure if from_spec else local_pure_types)):
                 continue
             if exported_name and _VALID_IDENT_RE.fullmatch(exported_name) and not exported_name.startswith("_"):
-                exports.setdefault(exported_name, {"kind": "export", "max_params": None})
+                explicit_exports.setdefault(exported_name, {"kind": "export", "max_params": None})
+                explicit_origins.setdefault(
+                    exported_name,
+                    (f"ext:{from_spec}", orig_name) if from_spec else (self_id, orig_name),
+                )
     for m in _JS_CJS_EXPORT_RE.finditer(src):
         name = m.group(1)
         params = m.group(2) if m.group(2) is not None else m.group(3)
-        if not name.startswith("_") and name not in exports:
-            exports[name] = {
+        if not name.startswith("_") and name not in explicit_exports:
+            explicit_exports[name] = {
                 "kind": "function" if params is not None else "value",
                 "max_params": _count_js_params(params) if params is not None else None,
             }
-    return exports
+            explicit_origins[name] = (self_id, name)
+
+    # Full token-level ES/TS export pass: recursive `export * from "./..."` barrels with §16.2.1.6.3
+    # ambiguity resolution, `export * as ns`, single-param arrows, multi-declarators, and nested destructuring.
+    from . import es_modules
+
+    mod = es_modules._Module(raw_text, resolved.name)
+    es_rec = mod.read()
+    fn_arity_by_name: dict[str, int | None] = {}
+    for fn in es_rec.get("functions") or ():
+        if fn.get("kind") == "function" and fn.get("exported") and isinstance(fn.get("name"), str):
+            fn_nm = fn["name"]
+            arity = _count_es_fn_arity(mod, fn)
+            prev_arity = fn_arity_by_name.get(fn_nm)
+            if prev_arity is None:
+                fn_arity_by_name[fn_nm] = arity
+            elif arity is not None:
+                fn_arity_by_name[fn_nm] = max(prev_arity, arity)
+
+    dep_entry_cache: dict[Path, dict[str, Any]] = {}
+
+    def _get_dep_entry(dep_path: Path) -> dict[str, Any]:
+        nonlocal hit_cycle
+        cached = dep_entry_cache.get(dep_path)
+        if cached is not None:
+            return cached
+        sub_entry, sub_cycle = _parse_js_surface_impl(
+            dep_path,
+            root=root,
+            ancestors=next_ancestors,
+            memo=memo,
+        )
+        if sub_cycle:
+            hit_cycle = True
+        dep_entry_cache[dep_path] = sub_entry
+        return sub_entry
+
+    imported_bindings: dict[str, tuple[str, str]] = {}
+    for imp in es_rec.get("imports") or ():
+        if imp.get("form") != "static" or imp.get("type_only"):
+            continue
+        spec = imp.get("specifier")
+        if not isinstance(spec, str) or not spec.strip():
+            continue
+        for item in imp.get("names") or ():
+            if not isinstance(item, dict) or item.get("type_only"):
+                continue
+            imp_orig = item.get("name")
+            imp_local = item.get("as") or imp_orig
+            if isinstance(imp_orig, str) and isinstance(imp_local, str) and imp_local:
+                imported_bindings[imp_local] = (spec.strip(), imp_orig)
+
+    def _resolve_reexport_binding(spec_clean: str, orig_nm: str, exp_nm: str) -> None:
+        nonlocal hit_cycle
+        if is_ts:
+            ts_dep = _resolve_ts_sibling(resolved.parent, spec_clean, root=root)
+            if ts_dep is not None and orig_nm in _collect_ts_pure_types(ts_dep, root=root)[0]:
+                explicit_exports.pop(exp_nm, None)
+                explicit_origins.pop(exp_nm, None)
+                return
+        rt_dep = _resolve_js_runtime_sibling(resolved.parent, spec_clean, root=root)
+        if rt_dep is None:
+            explicit_exports.setdefault(exp_nm, {"kind": "export", "max_params": None})
+            explicit_origins[exp_nm] = (f"ext:{spec_clean}", orig_nm)
+            explicit_ambiguous.discard(exp_nm)
+            return
+        if rt_dep in next_ancestors:
+            hit_cycle = True
+            explicit_exports.setdefault(exp_nm, {"kind": "export", "max_params": None})
+            explicit_origins[exp_nm] = (str(rt_dep), orig_nm)
+            explicit_ambiguous.discard(exp_nm)
+            return
+        dep_entry = _get_dep_entry(rt_dep)
+        if orig_nm in dep_entry["ambiguous"]:
+            explicit_exports.pop(exp_nm, None)
+            explicit_origins.pop(exp_nm, None)
+            explicit_ambiguous.add(exp_nm)
+            return
+        sub_exports = dep_entry["exports"]
+        if orig_nm in sub_exports:
+            prev_meta = explicit_exports.get(exp_nm)
+            if prev_meta is None or prev_meta.get("kind") == "export":
+                explicit_exports[exp_nm] = dict(sub_exports[orig_nm])
+            explicit_origins[exp_nm] = dep_entry["origins"].get(orig_nm, (str(rt_dep), orig_nm))
+            explicit_ambiguous.discard(exp_nm)
+            return
+        if orig_nm == "default" and dep_entry.get("has_default"):
+            explicit_exports.setdefault(exp_nm, {"kind": "export", "max_params": None})
+            explicit_origins[exp_nm] = (str(rt_dep), "default")
+            explicit_ambiguous.discard(exp_nm)
+            return
+        explicit_exports.setdefault(exp_nm, {"kind": "export", "max_params": None})
+        explicit_origins[exp_nm] = (str(rt_dep), orig_nm)
+        explicit_ambiguous.discard(exp_nm)
+
+    star_specs: list[str] = []
+    for exp in es_rec.get("exports") or ():
+        if exp.get("type_only"):
+            continue
+        exp_name = exp.get("name")
+        exp_kind = exp.get("kind")
+        from_spec = exp.get("from")
+        if exp_name == "*" and exp_kind == "reexport" and isinstance(from_spec, str):
+            star_specs.append(from_spec.strip())
+            continue
+        if exp_name == "default":
+            has_default = True
+            continue
+        if not isinstance(exp_name, str) or exp_name in ("*", "=") or exp_name.startswith("_"):
+            continue
+        if not _VALID_IDENT_RE.fullmatch(exp_name):
+            continue
+        if isinstance(from_spec, str) and from_spec.strip():
+            local_nm = exp.get("local") or exp_name
+            if local_nm == "*":
+                explicit_exports[exp_name] = {"kind": "value", "max_params": None}
+                explicit_origins[exp_name] = (self_id, f"*ns:{exp_name}")
+                explicit_ambiguous.discard(exp_name)
+                continue
+            _resolve_reexport_binding(from_spec.strip(), local_nm, exp_name)
+            continue
+        local_ref = exp.get("local") or exp_name
+        if is_ts and local_ref in local_pure_types:
+            explicit_exports.pop(exp_name, None)
+            explicit_origins.pop(exp_name, None)
+            continue
+        if exp_kind == "name" and local_ref in imported_bindings:
+            imp_spec, imp_orig = imported_bindings[local_ref]
+            if imp_orig == "*":
+                explicit_exports[exp_name] = {"kind": "value", "max_params": None}
+                explicit_origins[exp_name] = (self_id, f"*ns:{local_ref}")
+                explicit_ambiguous.discard(exp_name)
+            else:
+                _resolve_reexport_binding(imp_spec, imp_orig, exp_name)
+            continue
+        if exp_kind == "function" or local_ref in fn_arity_by_name or exp_name in fn_arity_by_name:
+            arity = fn_arity_by_name.get(local_ref)
+            if arity is None:
+                arity = fn_arity_by_name.get(exp_name)
+            prev = explicit_exports.get(exp_name)
+            if prev is None or prev.get("kind") in ("value", "export") or arity is not None:
+                explicit_exports[exp_name] = {
+                    "kind": "function",
+                    "max_params": arity if arity is not None else (prev.get("max_params") if prev else None),
+                }
+        elif exp_kind == "class":
+            explicit_exports.setdefault(exp_name, {"kind": "class", "max_params": None})
+        else:
+            explicit_exports.setdefault(exp_name, {"kind": "value", "max_params": None})
+        explicit_origins[exp_name] = (self_id, local_ref)
+        explicit_ambiguous.discard(exp_name)
+
+    if any(u.get("what") == "pattern" for u in (es_rec.get("undecided") or ())):
+        for bound_nm in _extract_nested_js_destructuring_exports(mod):
+            if bound_nm and _VALID_IDENT_RE.fullmatch(bound_nm) and not bound_nm.startswith("_"):
+                if not (is_ts and bound_nm in local_pure_types):
+                    explicit_exports.setdefault(bound_nm, {"kind": "value", "max_params": None})
+                    explicit_origins.setdefault(bound_nm, (self_id, bound_nm))
+                    explicit_ambiguous.discard(bound_nm)
+
+    # Resolve wildcard `export * from "./..."` clauses per V8/ECMAScript §16.2.1.6.3 Steps 9–10.
+    star_exports: dict[str, dict] = {}
+    star_origins: dict[str, tuple[str, str]] = {}
+    star_ambiguous: set[str] = set()
+    for spec_clean in star_specs:
+        dep = _resolve_js_runtime_sibling(resolved.parent, spec_clean, root=root)
+        if dep is None:
+            continue
+        if dep in next_ancestors:
+            hit_cycle = True
+            continue
+        dep_entry = _get_dep_entry(dep)
+        for sub_nm, sub_meta in dep_entry["exports"].items():
+            if sub_nm == "default" or sub_nm.startswith("_") or sub_nm in star_ambiguous:
+                continue
+            sub_orig = dep_entry["origins"].get(sub_nm, (str(dep), sub_nm))
+            if sub_nm not in star_origins:
+                star_origins[sub_nm] = sub_orig
+                star_exports[sub_nm] = dict(sub_meta)
+            elif star_origins[sub_nm] != sub_orig:
+                star_ambiguous.add(sub_nm)
+                star_exports.pop(sub_nm, None)
+                star_origins.pop(sub_nm, None)
+
+    final_exports = dict(explicit_exports)
+    final_origins = dict(explicit_origins)
+    final_ambiguous = set(explicit_ambiguous)
+    for amb_nm in star_ambiguous:
+        if amb_nm not in final_exports:
+            final_ambiguous.add(amb_nm)
+    for sub_nm, sub_meta in star_exports.items():
+        if sub_nm not in final_exports and sub_nm not in final_ambiguous:
+            final_exports[sub_nm] = sub_meta
+            final_origins[sub_nm] = star_origins[sub_nm]
+
+    result_entry: dict[str, Any] = {
+        "exports": final_exports,
+        "origins": final_origins,
+        "ambiguous": frozenset(final_ambiguous),
+        "has_default": has_default,
+    }
+    if not hit_cycle or not ancestors:
+        memo[resolved] = result_entry
+    return result_entry, (hit_cycle and bool(ancestors))
+
+
+def _parse_js_surface(
+    path: Path,
+    *,
+    root: Path | None = None,
+    _visited: set[Path] | None = None,
+    _memo: dict[Path, dict[str, Any]] | None = None,
+) -> dict[str, dict]:
+    ancestors = frozenset(_visited) if _visited else frozenset()
+    memo: dict[Path, dict[str, Any]] = {} if _memo is None else _memo
+    entry, _ = _parse_js_surface_impl(path, root=root, ancestors=ancestors, memo=memo)
+    return entry["exports"]
 
 
 _NODE_TS_FLAGS_CACHE: dict[tuple[str, str], tuple[str, ...]] = {}
@@ -4271,15 +4933,20 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                     for rel in _walk_repo_files(orig_root, _JS_SKIP_DIRS | _COMMON_WALK_SKIP_DIRS, exts=_JS_EXTENSIONS)
                     if rel not in removed_set and _is_public_js_file(rel, orig_root)
                 ]
+        orig_js_memo: dict[Path, dict[str, dict]] = {}
+        cand_js_memo: dict[Path, dict[str, dict]] = {}
         for rel in kept_files:
             orig_p = orig_root / rel
-            if not orig_p.is_file():
+            orig_hit = _read_contained_js_source(orig_p, root=orig_root)
+            if orig_hit is None:
                 continue
+            _, orig_src = orig_hit
             cap_id = f2cap.get(rel, default_cap)
             mod_name = rel
             cand_p = cand_root / rel
-            orig_exports = _parse_js_surface(orig_p)
-            if not cand_p.is_file():
+            orig_exports = _parse_js_surface(orig_p, root=orig_root, _memo=orig_js_memo)
+            cand_hit = _read_contained_js_source(cand_p, root=cand_root)
+            if cand_hit is None:
                 if orig_exports:
                     diff["missing_public_modules"].append({
                         "module": mod_name,
@@ -4287,7 +4954,8 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                         "capability": cap_id,
                     })
                 continue
-            cand_exports = _parse_js_surface(cand_p)
+            _, cand_src = cand_hit
+            cand_exports = _parse_js_surface(cand_p, root=cand_root, _memo=cand_js_memo)
             for sym, ometa in sorted(orig_exports.items()):
                 qual = f"{mod_name}:{sym}"
                 if sym not in cand_exports:
@@ -4312,8 +4980,6 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                             "orig_max_params": omax,
                             "cand_max_params": cmax,
                         })
-            orig_src = orig_p.read_text(encoding="utf-8", errors="replace")
-            cand_src = cand_p.read_text(encoding="utf-8", errors="replace")
             orig_callables = _extract_js_callables(orig_src, exported_names=set(orig_exports))
             cand_callables = _extract_js_callables(cand_src, exported_names=set(cand_exports))
             added_js = _append_callable_branch_reductions(
@@ -7038,19 +7704,2053 @@ class CppDifferentialAdapter(DifferentialLanguageAdapter):
             shutil.rmtree(tmp_base, ignore_errors=True)
 
 
+# ---------------------------------------------------------------------------
+# 6. Swift / SwiftPM Adapter (external consumer package + public symbol diff)
+# ---------------------------------------------------------------------------
+
+def _mask_swift_source(raw: str, *, mask_literals: bool = True) -> str:
+    """Strip Swift ``//`` and nested ``/* ... */`` comments while preserving exact byte/char offsets and newlines.
+
+    When ``mask_literals=True``, string and raw-string literal contents are masked with spaces while
+    recursively keeping Swift ``\\(...)`` / ``#"...\\#(...)..."#`` interpolation expressions unmasked
+    so Gate 1 vetoes and identifier scanners inspect interpolated code accurately.
+    """
+    n = len(raw)
+
+    def _mask_seg(seg: str) -> str:
+        return "".join("\n" if c == "\n" else " " for c in seg)
+
+    def _scan_code(start: int, stop_on_rparen: bool) -> tuple[str, int]:
+        buf: list[str] = []
+        i = start
+        paren_depth = 0
+        while i < n:
+            ch = raw[i]
+            if stop_on_rparen:
+                if ch == "(":
+                    paren_depth += 1
+                    buf.append(ch)
+                    i += 1
+                    continue
+                if ch == ")":
+                    if paren_depth == 0:
+                        return "".join(buf), i
+                    paren_depth -= 1
+                    buf.append(ch)
+                    i += 1
+                    continue
+            if ch == "/" and i + 1 < n and raw[i + 1] == "/":
+                k = raw.find("\n", i + 2)
+                if k == -1:
+                    buf.append(" " * (n - i))
+                    return "".join(buf), n
+                buf.append(" " * (k - i))
+                i = k
+                continue
+            if ch == "/" and i + 1 < n and raw[i + 1] == "*":
+                depth = 1
+                k = i + 2
+                while k < n and depth > 0:
+                    if raw[k] == "/" and k + 1 < n and raw[k + 1] == "*":
+                        depth += 1
+                        k += 2
+                    elif raw[k] == "*" and k + 1 < n and raw[k + 1] == "/":
+                        depth -= 1
+                        k += 2
+                    else:
+                        k += 1
+                buf.append(_mask_seg(raw[i:k]))
+                i = k
+                continue
+            hashes = 0
+            if ch == "#":
+                j = i
+                while j < n and raw[j] == "#":
+                    j += 1
+                if j < n and raw[j] == '"':
+                    hashes = j - i
+            if ch == '"' or hashes > 0:
+                q_pos = i + hashes
+                triple = raw.startswith('"""', q_pos)
+                open_len = hashes + (3 if triple else 1)
+                close_tok = ('"""' if triple else '"') + ("#" * hashes)
+                interp_tok = "\\" + ("#" * hashes) + "("
+                esc_prefix = "\\" + ("#" * hashes)
+                if mask_literals:
+                    buf.append(" " * (open_len - 1) + '"')
+                else:
+                    buf.append(raw[i : i + open_len])
+                k = i + open_len
+                closed = False
+                while k < n:
+                    if not triple and raw[k] == "\n":
+                        break
+                    if raw.startswith(close_tok, k):
+                        if mask_literals:
+                            buf.append('"' + " " * (len(close_tok) - 1))
+                        else:
+                            buf.append(close_tok)
+                        k += len(close_tok)
+                        closed = True
+                        break
+                    if raw.startswith(interp_tok, k):
+                        buf.append(" " * (len(interp_tok) - 1) + "(" if mask_literals else interp_tok)
+                        inner_str, end_p = _scan_code(k + len(interp_tok), True)
+                        buf.append(inner_str)
+                        if end_p < n and raw[end_p] == ")":
+                            buf.append(")")
+                            k = end_p + 1
+                        else:
+                            k = end_p
+                        continue
+                    if raw.startswith(esc_prefix, k) and k + len(esc_prefix) < n:
+                        step = len(esc_prefix) + 1
+                        seg_e = raw[k : k + step]
+                        buf.append(_mask_seg(seg_e) if mask_literals else seg_e)
+                        k += step
+                        continue
+                    c_lit = raw[k]
+                    buf.append(("\n" if c_lit == "\n" else " ") if mask_literals else c_lit)
+                    k += 1
+                i = k
+                _ = closed
+                continue
+            buf.append(ch)
+            i += 1
+        return "".join(buf), n
+
+    res, _ = _scan_code(0, False)
+    return res
+
+
+def _resolve_authorized_swift(plan: dict | None) -> tuple[str | None, dict]:
+    """Resolve an authorized ``swift`` binary and environment strictly from ``plan["manifest"]["checks"]``."""
+    exe, env = _resolve_authorized_executable(plan, ("swift",))
+    if exe:
+        return exe, env
+    manifest = plan.get("manifest") if isinstance(plan, dict) else None
+    checks = manifest.get("checks") if isinstance(manifest, dict) else None
+    if not isinstance(checks, list):
+        return None, {}
+    for chk in checks:
+        if not isinstance(chk, dict):
+            continue
+        argv = [str(a) for a in (chk.get("argv") or []) if isinstance(a, str)]
+        if not argv:
+            continue
+        chk_env = dict(chk.get("env") or {})
+        a0 = Path(argv[0])
+        if a0.name.lower() == "swift":
+            if a0.is_absolute() and a0.is_file() and os.access(a0, os.X_OK):
+                return str(a0), chk_env
+            for pdir in str(chk_env.get("PATH") or "").split(os.pathsep):
+                if pdir:
+                    cand = Path(pdir) / "swift"
+                    if cand.is_file() and os.access(cand, os.X_OK):
+                        return str(cand), chk_env
+        if any(re.search(r"\bswift\b", tok) for tok in argv):
+            for pdir in str(chk_env.get("PATH") or "").split(os.pathsep):
+                if pdir:
+                    cand = Path(pdir) / "swift"
+                    if cand.is_file() and os.access(cand, os.X_OK):
+                        return str(cand), chk_env
+    return None, {}
+
+
+def _build_swift_sandbox_env(swift_bin: str, base_env: dict | None) -> dict:
+    run_env = dict(base_env or {})
+    swift_dir = str(Path(os.path.abspath(swift_bin)).parent)
+    cur_path = str(run_env.get("PATH") or os.environ.get("PATH") or "/usr/bin:/bin")
+    path_parts = [p for p in cur_path.split(os.pathsep) if p]
+    if swift_dir not in path_parts:
+        run_env["PATH"] = os.pathsep.join([swift_dir, *path_parts])
+    run_env.setdefault("CLANG_MODULE_CACHE_PATH", "/tmp/clang-module-cache")
+    run_env.setdefault("SWIFTPM_MODULECACHE_OVERRIDE", "/tmp/swiftpm-module-cache")
+    return run_env
+
+
+def _parse_swiftpm_manifest_details(pkg_root: Path) -> dict | None:
+    """Parse ``Package@swift-*.swift`` / ``Package.swift`` for library products and target directories."""
+    from . import repository
+
+    root_p = Path(pkg_root)
+
+    def _ver_key(p: Path) -> tuple[int, ...]:
+        nums = [int(x) for x in re.findall(r"\d+", p.stem)]
+        return tuple(nums) if nums else (0,)
+
+    manifests: list[Path] = [
+        p for p in sorted(root_p.glob("Package@swift-*.swift"), key=_ver_key, reverse=True)
+        if p.is_file()
+    ]
+    if (root_p / "Package.swift").is_file():
+        manifests.append(root_p / "Package.swift")
+    if not manifests:
+        return None
+
+    for mf in manifests:
+        try:
+            text = mf.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        cleaned = _mask_swift_source(text, mask_literals=False)
+        masked = _mask_swift_source(text, mask_literals=True)
+        pkg_name = ""
+        m_pkg = re.search(r"\bPackage\s*\(", masked)
+        if m_pkg:
+            cp = _find_matching_delim(masked, m_pkg.end() - 1, "(", ")")
+            if cp != -1:
+                for arg in repository._swift_split_top_args(cleaned[m_pkg.end() : cp]):
+                    colon = arg.find(":")
+                    if colon > 0 and arg[:colon].strip() == "name":
+                        dec = repository._decode_swift_plain_string(arg[colon + 1 :])
+                        if dec:
+                            pkg_name = dec
+                            break
+
+        lib_products: list[tuple[str, tuple[str, ...]]] = []
+        exe_product_targets: set[str] = set()
+        for m_prod in re.finditer(r"\.\s*(library|executable)\s*\(", masked):
+            pkind = m_prod.group(1)
+            cp = _find_matching_delim(masked, m_prod.end() - 1, "(", ")")
+            if cp == -1:
+                continue
+            labeled: dict[str, str] = {}
+            for arg in repository._swift_split_top_args(cleaned[m_prod.end() : cp]):
+                colon = arg.find(":")
+                if colon > 0 and arg[:colon].strip().isidentifier():
+                    labeled[arg[:colon].strip()] = arg[colon + 1 :].strip()
+            p_name = repository._decode_swift_plain_string(labeled["name"]) if "name" in labeled else None
+            p_tgts = repository._decode_swift_string_array(labeled["targets"]) if "targets" in labeled else None
+            if not p_name:
+                continue
+            eff_tgts = p_tgts if p_tgts else (p_name,)
+            if pkind == "library":
+                lib_products.append((p_name, eff_tgts))
+            else:
+                exe_product_targets.update(eff_tgts)
+
+        reg_targets: dict[str, str] = {}
+        exe_targets: set[str] = set(exe_product_targets)
+        test_targets: dict[str, str] = {}
+        for m_tgt in re.finditer(r"\.\s*(target|executableTarget|testTarget)\s*\(", masked):
+            tkind = m_tgt.group(1)
+            cp = _find_matching_delim(masked, m_tgt.end() - 1, "(", ")")
+            if cp == -1:
+                continue
+            labeled = {}
+            for arg in repository._swift_split_top_args(cleaned[m_tgt.end() : cp]):
+                colon = arg.find(":")
+                if colon > 0 and arg[:colon].strip().isidentifier():
+                    labeled[arg[:colon].strip()] = arg[colon + 1 :].strip()
+            t_name = repository._decode_swift_plain_string(labeled["name"]) if "name" in labeled else None
+            if not t_name:
+                continue
+            t_path = repository._decode_swift_plain_string(labeled["path"]) if "path" in labeled else None
+            default_dir = f"Tests/{t_name}" if tkind == "testTarget" else f"Sources/{t_name}"
+            rel_dir = (t_path.strip().strip("/") if t_path else default_dir).replace("\\", "/")
+            if tkind == "testTarget":
+                test_targets[t_name] = rel_dir
+            elif tkind == "executableTarget":
+                exe_targets.add(t_name)
+                reg_targets[t_name] = rel_dir
+            else:
+                reg_targets[t_name] = rel_dir
+
+        if len(reg_targets) == 1:
+            only_name, only_dir = next(iter(reg_targets.items()))
+            if not (root_p / only_dir).is_dir() and (root_p / "Sources").is_dir():
+                reg_targets[only_name] = "Sources"
+
+        lib_product_target_set = {t for _, tgts in lib_products for t in tgts}
+        lib_targets: dict[str, str] = {}
+        internal_targets: set[str] = set()
+        for t_name, rel_dir in reg_targets.items():
+            if lib_products:
+                if t_name in lib_product_target_set:
+                    lib_targets[t_name] = rel_dir
+                elif t_name not in exe_targets:
+                    t_dir = root_p / rel_dir
+                    if (t_dir / "main.swift").is_file():
+                        exe_targets.add(t_name)
+                    else:
+                        internal_targets.add(t_name)
+                continue
+            if t_name in exe_targets:
+                continue
+            t_dir = root_p / rel_dir
+            if (t_dir / "main.swift").is_file():
+                exe_targets.add(t_name)
+                continue
+            lib_targets[t_name] = rel_dir
+
+        importable_products = list(lib_products)
+
+        if lib_targets or importable_products or exe_targets or test_targets:
+            return {
+                "package_name": pkg_name or root_p.name,
+                "library_products": importable_products,
+                "library_targets": lib_targets,
+                "internal_targets": sorted(internal_targets),
+                "executable_targets": sorted(exe_targets),
+                "test_targets": test_targets,
+            }
+    return None
+
+
+def _prepare_swift_harness(
+    copy_root: Path,
+    *,
+    batch_targets: list[str] | None = None,
+) -> tuple[Path | None, list[str]]:
+    """Create an isolated external-consumer SwiftPM harness inside ``copy_root/.nanolize_diff_harness``."""
+    info = _parse_swiftpm_manifest_details(copy_root)
+    if not info or not info["library_products"]:
+        return None, []
+    pkg_identity = os.path.basename(os.path.realpath(copy_root)).lower()
+    harness_pkg_name = (
+        "NanolizeDiffConsumer"
+        if pkg_identity == "nanolizediffharness"
+        else "NanolizeDiffHarness"
+    )
+    dep_items: list[str] = []
+    imported_modules: list[str] = []
+    for prod_name, tgts in info["library_products"]:
+        dep_items.append(f".product(name: {json.dumps(prod_name)}, package: {json.dumps(pkg_identity)})")
+        for t in tgts:
+            if t not in imported_modules:
+                imported_modules.append(t)
+    deps_expr = "[" + ", ".join(dep_items) + "]"
+    target_names = list(batch_targets) if batch_targets else ["DiffProbeTests"]
+    harness_dir = Path(copy_root) / ".nanolize_diff_harness"
+    target_decls: list[str] = []
+    for t_name in target_names:
+        (harness_dir / "Tests" / t_name).mkdir(parents=True, exist_ok=True)
+        target_decls.append(
+            f"        .testTarget(\n"
+            f"            name: {json.dumps(t_name)},\n"
+            f"            dependencies: {deps_expr},\n"
+            f"            path: {json.dumps('Tests/' + t_name)}\n"
+            f"        )"
+        )
+    targets_joined = ",\n".join(target_decls)
+    manifest_src = (
+        "// swift-tools-version: 5.9\n"
+        "import PackageDescription\n\n"
+        "let package = Package(\n"
+        f"    name: {json.dumps(harness_pkg_name)},\n"
+        '    dependencies: [\n        .package(path: "..")\n    ],\n'
+        "    targets: [\n"
+        f"{targets_joined}\n"
+        "    ]\n"
+        ")\n"
+    )
+    (harness_dir / "Package.swift").write_text(manifest_src, encoding="utf-8")
+    resolved_src = Path(copy_root) / "Package.resolved"
+    if resolved_src.is_file():
+        shutil.copy2(resolved_src, harness_dir / "Package.resolved")
+    return harness_dir, imported_modules
+
+
+_SWIFT_SETTER_ACCESS_RE = re.compile(r"\b(?:public|package|internal|fileprivate|private)\s*\(\s*set\s*\)")
+_SWIFT_RESTRICTED_SETTER_RE = re.compile(r"\b(?:package|internal|fileprivate|private)\s*\(\s*set\s*\)")
+_SWIFT_EXPLICIT_PUB_RE = re.compile(r"\b(?:public|open)\b")
+_SWIFT_EXPLICIT_NONPUB_RE = re.compile(r"\b(?:internal|fileprivate|private|package)\b")
+_SWIFT_TYPE_HEADER_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"(?P<kind>struct|class|enum|actor|protocol)\s+"
+    r"(?!func\b|var\b|let\b|subscript\b)"
+    r"(?P<name>`?[A-Za-z_][A-Za-z0-9_]*`?)\b"
+)
+_SWIFT_EXT_HEADER_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"extension\s+(?P<name>[A-Za-z_][A-Za-z0-9_.]*)\b"
+)
+_SWIFT_TYPEALIAS_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"(?:typealias|associatedtype)\s+(?P<name>`?[A-Za-z_][A-Za-z0-9_]*`?)\b"
+)
+_SWIFT_FUNC_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"func\s+(?P<name>`?[A-Za-z_][A-Za-z0-9_]*`?|[+\-*/%=!<>&|^~?]+)\s*(?:<[^>{;]*>)?\s*\("
+)
+_SWIFT_INIT_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"init\s*[?!]?\s*(?:<[^>{;]*>)?\s*\("
+)
+_SWIFT_SUBSCRIPT_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"subscript\s*(?:<[^>{;]*>)?\s*\("
+)
+_SWIFT_VAR_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"(?P<kw>var|let)\s+(?P<name>`?[A-Za-z_][A-Za-z0-9_]*`?)\b"
+)
+_SWIFT_ENUM_CASE_RE = re.compile(
+    r"^(?P<mods>(?:indirect\s+)?)"
+    r"case\s+(?P<rest>[^;{]+)"
+)
+_SWIFT_DECL_LINE_START_RE = re.compile(
+    r"(?:@[A-Za-z_]|#[A-Za-z_]|"
+    r"(?:public|open|internal|fileprivate|private|package|static|class|final|override|"
+    r"mutating|nonmutating|convenience|required|lazy|weak|unowned|indirect|nonisolated|"
+    r"func|init|deinit|subscript|var|let|case|typealias|associatedtype|"
+    r"struct|enum|actor|protocol|extension|import|precedencegroup|infix|prefix|postfix)\b)"
+)
+
+
+def _find_swift_body_brace(
+    block: str,
+    start_idx: int,
+    *,
+    allow_bodyless: bool,
+    limit: int | None = None,
+) -> int:
+    """Locate the opening ``{`` of a Swift declaration body across optional multi-line headers."""
+    end = len(block) if limit is None else min(len(block), limit)
+    k = start_idx
+    while k < end:
+        ch = block[k]
+        if ch == "{":
+            return k
+        if ch in "};":
+            return -1
+        if ch == "(":
+            cp = _find_matching_delim(block, k, "(", ")")
+            if cp == -1 or cp >= end:
+                return -1
+            k = cp + 1
+            continue
+        if ch == "[":
+            cp = _find_matching_delim(block, k, "[", "]")
+            if cp == -1 or cp >= end:
+                return -1
+            k = cp + 1
+            continue
+        if allow_bodyless and ch == "\n":
+            nxt = k + 1
+            while nxt < end and block[nxt] in (" ", "\t", "\r", "\n"):
+                nxt += 1
+            if nxt < end and _SWIFT_DECL_LINE_START_RE.match(block, nxt, end):
+                return -1
+        k += 1
+    return -1
+
+
+def _swift_strip_leading_attrs_with_offset(stmt: str) -> tuple[str, int]:
+    """Strip leading ``@attr(...)`` attributes and ``private(set)`` setter modifiers, returning ``(cleaned, start_offset_of_first_post_attr_token)``."""
+    n = len(stmt)
+    pos = 0
+    while pos < n and stmt[pos].isspace():
+        pos += 1
+    while pos < n and stmt[pos] == "@":
+        m = re.match(r"@[A-Za-z_][A-Za-z0-9_.]*", stmt[pos:])
+        if not m:
+            break
+        pos += m.end()
+        while pos < n and stmt[pos] in (" ", "\t"):
+            pos += 1
+        if pos < n and stmt[pos] == "(":
+            cp = _find_matching_delim(stmt, pos, "(", ")")
+            if cp == -1:
+                break
+            pos = cp + 1
+        while pos < n and stmt[pos].isspace():
+            pos += 1
+    tail = stmt[pos:]
+    # Preserve character length when masking `private(set)` so offsets inside `tail` match `stmt[pos:]`.
+    cleaned_tail = _SWIFT_SETTER_ACCESS_RE.sub(lambda m: " " * len(m.group(0)), tail)
+    lead_ws = len(cleaned_tail) - len(cleaned_tail.lstrip())
+    return cleaned_tail[lead_ws:], pos + lead_ws
+
+
+def _swift_strip_leading_attrs(stmt: str) -> str:
+    cleaned, _ = _swift_strip_leading_attrs_with_offset(stmt)
+    return cleaned
+
+
+def _swift_member_is_public(mods: str, scope_mode: str) -> bool:
+    """Determine whether a Swift declaration with ``mods`` is public in ``scope_mode``."""
+    if _SWIFT_EXPLICIT_NONPUB_RE.search(mods):
+        return False
+    if _SWIFT_EXPLICIT_PUB_RE.search(mods):
+        return True
+    return scope_mode in ("public_protocol", "public_extension")
+
+
+def _swift_parse_param_specs(param_inner: str, *, is_subscript: bool = False) -> list[tuple[str, bool]]:
+    """Parse ``[(label_with_colon, has_default), ...]`` from a Swift parameter list."""
+    from . import repository
+
+    raw_params = repository._swift_split_top_args(param_inner)
+    if not raw_params:
+        return []
+    parsed: list[tuple[str, bool]] = []
+    for rp in raw_params:
+        depth = 0
+        colon_pos = -1
+        eq_pos = -1
+        for idx, ch in enumerate(rp):
+            if ch in "([{<":
+                depth += 1
+            elif ch in ")]}>":
+                depth = max(0, depth - 1)
+            elif ch == ":" and depth == 0 and colon_pos == -1:
+                colon_pos = idx
+            elif ch == "=" and depth == 0 and colon_pos != -1 and eq_pos == -1:
+                eq_pos = idx
+        head = (rp[:colon_pos] if colon_pos != -1 else rp).strip()
+        head = _swift_strip_leading_attrs(head)
+        words = [
+            w.strip("`")
+            for w in head.split()
+            if w not in ("inout", "borrowing", "consuming", "isolated", "_const")
+        ]
+        if not words:
+            ext_lbl = "_"
+        elif is_subscript and len(words) == 1:
+            ext_lbl = "_"
+        else:
+            ext_lbl = words[0]
+        has_default = eq_pos != -1
+        parsed.append((f"{ext_lbl}:", has_default))
+    return parsed
+
+
+def _swift_selector_labels(selector: str) -> tuple[str, ...]:
+    """Split ``'(a:_:b:)'`` into ``('a:', '_:', 'b:')`` (empty tuple for ``'()'``)."""
+    inner = selector.strip()
+    if inner.startswith("(") and inner.endswith(")"):
+        inner = inner[1:-1]
+    if not inner:
+        return ()
+    return tuple(part + ":" for part in inner.split(":") if part)
+
+
+def _swift_selector_satisfied_by_specs(
+    selector: str,
+    specs_list: list[list[tuple[str, bool]]],
+) -> bool:
+    """Return True if ``selector`` (e.g. ``'(_:source:)'``) is a valid call-site label sequence for any overload in ``specs_list``."""
+    want = _swift_selector_labels(selector)
+    for specs in specs_list:
+        m = len(want)
+        k = len(specs)
+        if m > k:
+            continue
+        # dp[j] = True iff want[:i] can match specs[:j]
+        dp = [False] * (k + 1)
+        dp[0] = True
+        for j in range(1, k + 1):
+            if specs[j - 1][1] and dp[j - 1]:
+                dp[j] = True
+        for i in range(1, m + 1):
+            nxt = [False] * (k + 1)
+            for j in range(1, k + 1):
+                lbl, has_def = specs[j - 1]
+                if lbl == want[i - 1] and dp[j - 1]:
+                    nxt[j] = True
+                elif has_def and nxt[j - 1]:
+                    nxt[j] = True
+            dp = nxt
+        if dp[k]:
+            return True
+    return False
+
+
+def _swift_param_selector_variants(param_inner: str, *, is_subscript: bool = False) -> list[str]:
+    """Return valid external call-site argument label selectors ``(a:b:)`` including defaulted omissions."""
+    parsed = _swift_parse_param_specs(param_inner, is_subscript=is_subscript)
+    if not parsed:
+        return ["()"]
+    default_indices = [i for i, (_, has_def) in enumerate(parsed) if has_def]
+    if not default_indices or len(default_indices) > 8:
+        return ["(" + "".join(lbl for lbl, _ in parsed) + ")"]
+
+    variants: set[str] = set()
+    for mask in range(1 << len(default_indices)):
+        omitted = {default_indices[bit] for bit in range(len(default_indices)) if (mask & (1 << bit))}
+        kept = [lbl for idx, (lbl, _) in enumerate(parsed) if idx not in omitted]
+        variants.add("(" + "".join(kept) + ")")
+    return sorted(variants)
+
+
+def _project_swift_conditional_compilation(masked: str, policy: str) -> str:
+    """Project Swift ``#if ... #elseif ... #else ... #endif`` blocks preserving exact character offsets.
+
+    - ``policy == 'union'``: keep all arms (masking only directive lines).
+    - ``policy == 'first'``: keep the ``#if`` arm and mask ``#elseif`` / ``#else`` arms.
+    - ``policy == 'last'``: keep the ``#else`` arm if present (masking ``#if`` / ``#elseif`` arms).
+    """
+    if policy == "union":
+        return masked
+    lines = masked.splitlines(keepends=True)
+    if not any(ln.lstrip().startswith("#") for ln in lines):
+        return masked
+
+    dir_re = re.compile(r"^[ \t]*#(if|elseif|else|endif)\b")
+    # Pass 1: match each `#if` line index with whether its chain has an `#else`.
+    stack: list[int] = []
+    has_else: dict[int, bool] = {}
+    arm_of_if: list[tuple[int, str]] = []  # stack of (root_if_line, current_arm: 'first'|'mid'|'else')
+    for idx, ln in enumerate(lines):
+        m = dir_re.match(ln)
+        if not m:
+            continue
+        kw = m.group(1)
+        if kw == "if":
+            stack.append(idx)
+            has_else[idx] = False
+        elif kw == "else" and stack:
+            has_else[stack[-1]] = True
+        elif kw == "endif" and stack:
+            stack.pop()
+
+    out_lines: list[str] = []
+    for idx, ln in enumerate(lines):
+        m = dir_re.match(ln)
+        if m:
+            kw = m.group(1)
+            if kw == "if":
+                arm_of_if.append((idx, "first"))
+            elif kw == "elseif" and arm_of_if:
+                arm_of_if[-1] = (arm_of_if[-1][0], "mid")
+            elif kw == "else" and arm_of_if:
+                arm_of_if[-1] = (arm_of_if[-1][0], "else")
+            elif kw == "endif" and arm_of_if:
+                arm_of_if.pop()
+            out_lines.append("".join("\n" if c == "\n" else " " for c in ln))
+            continue
+        active = True
+        for root_if, arm in arm_of_if:
+            if policy == "first":
+                if arm != "first":
+                    active = False
+                    break
+            elif policy == "last":
+                if has_else.get(root_if, False):
+                    if arm != "else":
+                        active = False
+                        break
+                else:
+                    active = False
+                    break
+        if active:
+            out_lines.append(ln)
+        else:
+            out_lines.append("".join("\n" if c == "\n" else " " for c in ln))
+    return "".join(out_lines)
+
+
+def _extract_swift_type_conformances(header_to_brace: str, after_name_offset: int) -> set[str]:
+    """Extract inherited protocol/class identifiers from ``: ProtoA, ProtoB where ...`` before ``{``."""
+    tail = header_to_brace[after_name_offset:]
+    # Skip optional generic parameter list `<...>` right after type name.
+    idx = 0
+    n = len(tail)
+    while idx < n and tail[idx].isspace():
+        idx += 1
+    if idx < n and tail[idx] == "<":
+        eg = _find_matching_delim(tail, idx, "<", ">")
+        if eg == -1:
+            return set()
+        idx = eg + 1
+    colon = tail.find(":", idx)
+    if colon == -1:
+        return set()
+    clause = tail[colon + 1 :]
+    clause = re.split(r"\bwhere\b", clause, maxsplit=1)[0]
+    from . import repository
+    parents: set[str] = set()
+    for part in repository._swift_split_top_args(clause):
+        cleaned = re.sub(r"<[^>]*>", "", part).strip()
+        cleaned = re.sub(r"^@[A-Za-z_][A-Za-z0-9_.]*\s*", "", cleaned).strip()
+        cleaned = re.sub(r"^~?\s*", "", cleaned)
+        m = re.match(r"([A-Za-z_][A-Za-z0-9_.]*)", cleaned)
+        if m:
+            parents.add(m.group(1).split(".")[-1])
+    return parents
+
+
+def _extract_swift_return_type(after_params_to_brace: str) -> str:
+    """Normalize a Swift callable return type ``-> RetType`` before ``where``/``{`` (``'Void'`` if omitted)."""
+    s = re.split(r"\bwhere\b", after_params_to_brace, maxsplit=1)[0]
+    arrow = s.find("->")
+    if arrow == -1:
+        return "Void"
+    ret = "".join(s[arrow + 2 :].split())
+    if not ret or ret in ("()", "Void", "Swift.Void"):
+        return "Void"
+    return ret
+
+
+def _swift_var_is_publicly_writable(raw_hdr: str, var_kw: str, body_text: str | None) -> bool:
+    """Return True if a public Swift ``var``/``let`` declaration exposes a public setter."""
+    if var_kw != "var":
+        return False
+    if _SWIFT_RESTRICTED_SETTER_RE.search(raw_hdr):
+        return False
+    if body_text is None:
+        return True
+    inner = body_text.strip()
+    if not inner:
+        return True
+    # Stored property observers (`willSet` / `didSet`) keep the property writable;
+    # protocol `{ get set }` or computed `{ get { ... } set { ... } }` require `set`.
+    if re.search(r"\b(?:willSet|didSet)\b", inner):
+        return True
+    if re.search(r"\bset\b", inner):
+        return True
+    return False
+
+
+def _extract_swift_module_surface(
+    sources_by_rel: dict[str, str],
+    *,
+    branch_policy: str = "union",
+) -> dict[str, Any]:
+    """Extract public Swift API symbols, origins, parameter specs, return types, writable properties, and conformances."""
+    known_pub_types: set[str] = set()
+    masked_by_rel = {
+        rel: _project_swift_conditional_compilation(
+            _mask_swift_source(src, mask_literals=True),
+            branch_policy,
+        )
+        for rel, src in sources_by_rel.items()
+    }
+
+    def _collect_pub_types(block: str, prefix: str, parent_pub: bool, scope_mode: str) -> None:
+        i = 0
+        n = len(block)
+        while i < n:
+            while i < n and block[i] in " \t\r\n;":
+                i += 1
+            if i >= n:
+                break
+            if block[i] == "#":
+                nl = block.find("\n", i)
+                i = (nl + 1) if nl != -1 else n
+                continue
+            stmt_end = i
+            while stmt_end < n and block[stmt_end] not in "{\n;":
+                if block[stmt_end] == "(":
+                    cp = _find_matching_delim(block, stmt_end, "(", ")")
+                    if cp != -1:
+                        stmt_end = cp + 1
+                        continue
+                stmt_end += 1
+            hdr = _swift_strip_leading_attrs(block[i:stmt_end])
+            mt = _SWIFT_TYPE_HEADER_RE.match(hdr)
+            me = _SWIFT_EXT_HEADER_RE.match(hdr) if not mt else None
+            may_have_body = bool(
+                mt
+                or me
+                or _SWIFT_FUNC_RE.match(hdr)
+                or _SWIFT_INIT_RE.match(hdr)
+                or _SWIFT_SUBSCRIPT_RE.match(hdr)
+                or _SWIFT_VAR_RE.match(hdr)
+            )
+            if may_have_body:
+                b_open = _find_swift_body_brace(
+                    block,
+                    stmt_end,
+                    allow_bodyless=not (mt or me),
+                )
+            else:
+                b_open = stmt_end if (stmt_end < n and block[stmt_end] == "{") else -1
+            if mt and b_open != -1:
+                b_close = _find_matching_delim(block, b_open, "{", "}")
+                if b_close != -1:
+                    tname = mt.group("name").strip("`")
+                    qname = f"{prefix}.{tname}" if prefix else tname
+                    is_pub = parent_pub and _swift_member_is_public(mt.group("mods") or "", scope_mode)
+                    if is_pub:
+                        known_pub_types.add(qname)
+                        sub_mode = "public_protocol" if mt.group("kind") == "protocol" else "public_nominal"
+                        _collect_pub_types(block[b_open + 1 : b_close], qname, True, sub_mode)
+                    i = b_close + 1
+                    continue
+            if me and b_open != -1:
+                b_close = _find_matching_delim(block, b_open, "{", "}")
+                if b_close != -1:
+                    ename = me.group("name").strip("`")
+                    mods = me.group("mods") or ""
+                    if not _SWIFT_EXPLICIT_NONPUB_RE.search(mods):
+                        ext_pub = bool(_SWIFT_EXPLICIT_PUB_RE.search(mods))
+                        if ext_pub:
+                            known_pub_types.add(ename)
+                        _collect_pub_types(
+                            block[b_open + 1 : b_close],
+                            ename,
+                            ext_pub or (ename in known_pub_types),
+                            "public_extension" if ext_pub else "nominal_extension",
+                        )
+                    i = b_close + 1
+                    continue
+            if b_open != -1:
+                b_close = _find_matching_delim(block, b_open, "{", "}")
+                i = (b_close + 1) if b_close != -1 else (b_open + 1)
+            else:
+                i = max(i + 1, stmt_end + 1)
+
+    for m_src in masked_by_rel.values():
+        _collect_pub_types(m_src, "", True, "top")
+
+    pub_symbols: set[str] = set(known_pub_types)
+    origins: dict[str, set[str]] = {}
+    type_decl_origins: dict[str, set[str]] = {}
+    call_specs: dict[str, list[list[tuple[str, bool]]]] = {}
+    return_types: dict[str, set[str]] = {}
+    writable_vars: set[str] = set()
+    conformances: dict[str, set[str]] = {}
+
+    def _add_sym(sym: str, rel: str) -> None:
+        pub_symbols.add(sym)
+        origins.setdefault(sym, set()).add(rel)
+
+    def _scan_block(
+        block: str,
+        rel: str,
+        prefix: str,
+        parent_pub: bool,
+        scope_mode: str,
+        is_enum: bool = False,
+    ) -> None:
+        i = 0
+        n = len(block)
+        while i < n:
+            while i < n and block[i] in " \t\r\n;":
+                i += 1
+            if i >= n:
+                break
+            if block[i] == "#":
+                nl = block.find("\n", i)
+                i = (nl + 1) if nl != -1 else n
+                continue
+            stmt_start = i
+            while i < n and block[i] not in "{\n;":
+                if block[i] == "(":
+                    cp = _find_matching_delim(block, i, "(", ")")
+                    if cp != -1:
+                        i = cp + 1
+                        continue
+                i += 1
+            raw_hdr = block[stmt_start:i]
+            hdr, attr_off = _swift_strip_leading_attrs_with_offset(raw_hdr)
+            hdr_abs_start = stmt_start + attr_off
+            mt = _SWIFT_TYPE_HEADER_RE.match(hdr)
+            me = _SWIFT_EXT_HEADER_RE.match(hdr) if not mt else None
+            may_have_body = bool(
+                mt
+                or me
+                or _SWIFT_FUNC_RE.match(hdr)
+                or _SWIFT_INIT_RE.match(hdr)
+                or _SWIFT_SUBSCRIPT_RE.match(hdr)
+                or _SWIFT_VAR_RE.match(hdr)
+            )
+            if may_have_body:
+                b_pos = _find_swift_body_brace(
+                    block,
+                    i,
+                    allow_bodyless=not (mt or me),
+                )
+            else:
+                b_pos = i if (i < n and block[i] == "{") else -1
+            has_brace = b_pos != -1
+            b_close = _find_matching_delim(block, b_pos, "{", "}") if has_brace else -1
+
+            if mt and has_brace and b_close != -1:
+                tname = mt.group("name").strip("`")
+                tkind = mt.group("kind")
+                qname = f"{prefix}.{tname}" if prefix else tname
+                is_pub = parent_pub and _swift_member_is_public(mt.group("mods") or "", scope_mode)
+                if is_pub:
+                    _add_sym(qname, rel)
+                    type_decl_origins.setdefault(qname, set()).add(rel)
+                    full_hdr = block[hdr_abs_start:b_pos]
+                    confs = _extract_swift_type_conformances(full_hdr, mt.end("name"))
+                    if confs:
+                        conformances.setdefault(qname, set()).update(confs)
+                    sub_mode = "public_protocol" if tkind == "protocol" else "public_nominal"
+                    _scan_block(block[b_pos + 1 : b_close], rel, qname, True, sub_mode, is_enum=(tkind == "enum"))
+                i = b_close + 1
+                continue
+
+            if me and has_brace and b_close != -1:
+                ename = me.group("name").strip("`")
+                mods = me.group("mods") or ""
+                if not _SWIFT_EXPLICIT_NONPUB_RE.search(mods):
+                    ext_pub = bool(_SWIFT_EXPLICIT_PUB_RE.search(mods))
+                    target_is_pub = ext_pub or (ename in known_pub_types)
+                    if target_is_pub:
+                        origins.setdefault(ename, set()).add(rel)
+                        full_hdr = block[hdr_abs_start:b_pos]
+                        confs = _extract_swift_type_conformances(full_hdr, me.end("name"))
+                        if confs:
+                            conformances.setdefault(ename, set()).update(confs)
+                        _scan_block(
+                            block[b_pos + 1 : b_close],
+                            rel,
+                            ename,
+                            True,
+                            "public_extension" if ext_pub else "nominal_extension",
+                            is_enum=False,
+                        )
+                i = b_close + 1
+                continue
+
+            if parent_pub:
+                mta = _SWIFT_TYPEALIAS_RE.match(hdr)
+                if mta and _swift_member_is_public(mta.group("mods") or "", scope_mode):
+                    aname = mta.group("name").strip("`")
+                    _add_sym(f"{prefix}.{aname}" if prefix else aname, rel)
+
+                mf = _SWIFT_FUNC_RE.match(hdr)
+                if mf and _swift_member_is_public(mf.group("mods") or "", scope_mode):
+                    fname = mf.group("name").strip("`")
+                    open_p_abs = block.find("(", hdr_abs_start + max(0, mf.start("name")))
+                    close_p_abs = _find_matching_delim(block, open_p_abs, "(", ")") if open_p_abs != -1 else -1
+                    qbase = f"{prefix}.{fname}" if prefix else fname
+                    origins.setdefault(qbase, set()).add(rel)
+                    if close_p_abs != -1:
+                        p_inner = block[open_p_abs + 1 : close_p_abs]
+                        specs = _swift_parse_param_specs(p_inner, is_subscript=False)
+                        call_specs.setdefault(qbase, []).append(specs)
+                        sig_end = b_pos if has_brace else block.find("\n", close_p_abs + 1)
+                        if sig_end == -1:
+                            sig_end = n
+                        ret_ty = _extract_swift_return_type(block[close_p_abs + 1 : sig_end])
+                        for sel in _swift_param_selector_variants(p_inner, is_subscript=False):
+                            full_sel = f"{qbase}{sel}"
+                            _add_sym(full_sel, rel)
+                            return_types.setdefault(full_sel, set()).add(ret_ty)
+                    else:
+                        _add_sym(qbase, rel)
+
+                mi = _SWIFT_INIT_RE.match(hdr)
+                if mi and _swift_member_is_public(mi.group("mods") or "", scope_mode):
+                    open_p_abs = block.find("(", hdr_abs_start + max(0, mi.end() - 1))
+                    close_p_abs = _find_matching_delim(block, open_p_abs, "(", ")") if open_p_abs != -1 else -1
+                    qbase = f"{prefix}.init" if prefix else "init"
+                    origins.setdefault(qbase, set()).add(rel)
+                    if close_p_abs != -1:
+                        p_inner = block[open_p_abs + 1 : close_p_abs]
+                        specs = _swift_parse_param_specs(p_inner, is_subscript=False)
+                        call_specs.setdefault(qbase, []).append(specs)
+                        for sel in _swift_param_selector_variants(p_inner, is_subscript=False):
+                            _add_sym(f"{qbase}{sel}", rel)
+                    else:
+                        _add_sym(qbase, rel)
+
+                ms = _SWIFT_SUBSCRIPT_RE.match(hdr)
+                if ms and _swift_member_is_public(ms.group("mods") or "", scope_mode):
+                    open_p_abs = block.find("(", hdr_abs_start + max(0, ms.end() - 1))
+                    close_p_abs = _find_matching_delim(block, open_p_abs, "(", ")") if open_p_abs != -1 else -1
+                    qbase = f"{prefix}.subscript" if prefix else "subscript"
+                    origins.setdefault(qbase, set()).add(rel)
+                    if close_p_abs != -1:
+                        p_inner = block[open_p_abs + 1 : close_p_abs]
+                        specs = _swift_parse_param_specs(p_inner, is_subscript=True)
+                        call_specs.setdefault(qbase, []).append(specs)
+                        sig_end = b_pos if has_brace else block.find("\n", close_p_abs + 1)
+                        if sig_end == -1:
+                            sig_end = n
+                        ret_ty = _extract_swift_return_type(block[close_p_abs + 1 : sig_end])
+                        for sel in _swift_param_selector_variants(p_inner, is_subscript=True):
+                            full_sel = f"{qbase}{sel}"
+                            _add_sym(full_sel, rel)
+                            return_types.setdefault(full_sel, set()).add(ret_ty)
+                    else:
+                        _add_sym(qbase, rel)
+
+                mv = _SWIFT_VAR_RE.match(hdr)
+                if mv and _swift_member_is_public(mv.group("mods") or "", scope_mode):
+                    vname = mv.group("name").strip("`")
+                    qvar = f"{prefix}.{vname}" if prefix else vname
+                    _add_sym(qvar, rel)
+                    vbody = block[b_pos + 1 : b_close] if (has_brace and b_close != -1) else None
+                    if _swift_var_is_publicly_writable(raw_hdr, mv.group("kw"), vbody):
+                        writable_vars.add(qvar)
+
+                if is_enum:
+                    mc = _SWIFT_ENUM_CASE_RE.match(hdr)
+                    if mc:
+                        from . import repository
+                        for part in repository._swift_split_top_args(mc.group("rest")):
+                            cm = re.match(r"`?([A-Za-z_][A-Za-z0-9_]*)`?", part.strip())
+                            if cm:
+                                cname = cm.group(1)
+                                _add_sym(f"{prefix}.{cname}" if prefix else cname, rel)
+
+            if has_brace and b_close != -1:
+                i = b_close + 1
+            else:
+                i = max(stmt_start + 1, i + 1)
+
+    for rel, m_src in sorted(masked_by_rel.items()):
+        _scan_block(m_src, rel, "", True, "top")
+    return {
+        "symbols": pub_symbols,
+        "origins": origins,
+        "type_decl_origins": type_decl_origins,
+        "call_specs": call_specs,
+        "return_types": return_types,
+        "writable_vars": writable_vars,
+        "conformances": conformances,
+    }
+
+
+def _extract_swift_module_public_api(sources_by_rel: dict[str, str]) -> set[str]:
+    """Extract canonical public types, properties, enum cases, and external-label callable selectors for a Swift module."""
+    return _extract_swift_module_surface(sources_by_rel, branch_policy="union")["symbols"]
+
+
+_SWIFT_BRANCH_TOKEN_RE = re.compile(
+    r"\b(?:if|guard|switch|case|for|while|repeat|catch)\b|&&|\|\||\?\?"
+)
+
+
+def _extract_swift_callables(raw_src: str, *, known_pub_types: set[str] | None = None) -> dict[str, tuple[str, int]]:
+    """Extract ``{TypeName.funcName: (granularity, branch_count)}`` for public Swift callables."""
+    masked = _mask_swift_source(raw_src, mask_literals=True)
+    callables: dict[str, tuple[str, int]] = {}
+    pub_types = known_pub_types or set()
+
+    def _walk(block: str, prefix: str, parent_pub: bool, scope_mode: str) -> None:
+        i = 0
+        n = len(block)
+        while i < n:
+            while i < n and block[i] in " \t\r\n;":
+                i += 1
+            if i >= n:
+                break
+            if block[i] == "#":
+                nl = block.find("\n", i)
+                i = (nl + 1) if nl != -1 else n
+                continue
+            stmt_start = i
+            while i < n and block[i] not in "{\n;":
+                if block[i] == "(":
+                    cp = _find_matching_delim(block, i, "(", ")")
+                    if cp != -1:
+                        i = cp + 1
+                        continue
+                i += 1
+            hdr = _swift_strip_leading_attrs(block[stmt_start:i])
+            mt = _SWIFT_TYPE_HEADER_RE.match(hdr)
+            me = _SWIFT_EXT_HEADER_RE.match(hdr) if not mt else None
+            may_have_body = bool(
+                mt
+                or me
+                or _SWIFT_FUNC_RE.match(hdr)
+                or _SWIFT_INIT_RE.match(hdr)
+                or _SWIFT_SUBSCRIPT_RE.match(hdr)
+                or _SWIFT_VAR_RE.match(hdr)
+            )
+            if may_have_body:
+                b_pos = _find_swift_body_brace(
+                    block,
+                    i,
+                    allow_bodyless=not (mt or me),
+                )
+            else:
+                b_pos = i if (i < n and block[i] == "{") else -1
+            has_brace = b_pos != -1
+            b_close = _find_matching_delim(block, b_pos, "{", "}") if has_brace else -1
+
+            if mt and has_brace and b_close != -1:
+                tname = mt.group("name").strip("`")
+                qname = f"{prefix}.{tname}" if prefix else tname
+                is_pub = parent_pub and _swift_member_is_public(mt.group("mods") or "", scope_mode)
+                if is_pub:
+                    sub_mode = "public_protocol" if mt.group("kind") == "protocol" else "public_nominal"
+                    _walk(block[b_pos + 1 : b_close], qname, True, sub_mode)
+                i = b_close + 1
+                continue
+            if me and has_brace and b_close != -1:
+                ename = me.group("name").strip("`")
+                mods = me.group("mods") or ""
+                if not _SWIFT_EXPLICIT_NONPUB_RE.search(mods):
+                    ext_pub = bool(_SWIFT_EXPLICIT_PUB_RE.search(mods))
+                    if ext_pub or ename in pub_types:
+                        _walk(
+                            block[b_pos + 1 : b_close],
+                            ename,
+                            True,
+                            "public_extension" if ext_pub else "nominal_extension",
+                        )
+                i = b_close + 1
+                continue
+
+            mf = _SWIFT_FUNC_RE.match(hdr)
+            mi = _SWIFT_INIT_RE.match(hdr) if not mf else None
+            if parent_pub and (mf or mi) and has_brace and b_close != -1:
+                mods_fn = (mf.group("mods") if mf else mi.group("mods")) or ""
+                if _swift_member_is_public(mods_fn, scope_mode):
+                    cname = mf.group("name").strip("`") if mf else "init"
+                    qname = f"{prefix}.{cname}" if prefix else cname
+                    gran = "method" if prefix else "function"
+                    body = block[b_pos + 1 : b_close]
+                    branches = len(_SWIFT_BRANCH_TOKEN_RE.findall(body))
+                    prev = callables.get(qname)
+                    callables[qname] = (gran, (prev[1] if prev else 0) + branches)
+                i = b_close + 1
+                continue
+
+            if has_brace and b_close != -1:
+                i = b_close + 1
+            else:
+                i = max(stmt_start + 1, i + 1)
+
+    _walk(masked, "", True, "top")
+    return callables
+
+
+_SWIFT_XCTEST_CASE_LINE_RE = re.compile(
+    r"^Test Case '(?:-\[(?:[A-Za-z0-9_]+\.)?(?P<objc_cls>[A-Za-z_][A-Za-z0-9_]*)\s+(?P<objc_fn>[A-Za-z_][A-Za-z0-9_]*)\]"
+    r"|(?P<linux_cls>[A-Za-z_][A-Za-z0-9_.]*)\.(?P<linux_fn>[A-Za-z_][A-Za-z0-9_]*))'\s+(?P<status>passed|failed|skipped)\b",
+    re.M,
+)
+_SWIFT_XCTEST_ERR_LINE_RE = re.compile(
+    r"^[^\n]*?:\d+:\s*error:\s*(?:-\[(?:[A-Za-z0-9_]+\.)?(?P<objc_cls>[A-Za-z_][A-Za-z0-9_]*)\s+[A-Za-z_][A-Za-z0-9_]*\]"
+    r"|(?P<linux_cls>[A-Za-z_][A-Za-z0-9_.]*)\.[A-Za-z_][A-Za-z0-9_]*)\s*:\s*(?P<msg>.+)$",
+    re.M,
+)
+
+
+def _parse_swift_test_results_full(
+    junit_file: Path,
+    raw_output: str,
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Parse ``(passed_names, failed_names, skipped_names, failure_messages)`` from SwiftPM console output or xUnit XML."""
+    passed: list[str] = []
+    failed: list[str] = []
+    skipped: list[str] = []
+    messages: list[str] = []
+    companion = junit_file.with_name(f"{junit_file.stem}-swift-testing{junit_file.suffix}")
+    for xml_p in (junit_file, companion):
+        if not xml_p.is_file():
+            continue
+        try:
+            root = ET.fromstring(xml_p.read_text(encoding="utf-8", errors="replace"))
+        except ET.ParseError:
+            continue
+        for tc in root.iter("testcase"):
+            cls_nm = str(tc.get("classname") or "").strip()
+            t_nm = str(tc.get("name") or "").strip()
+            if not t_nm:
+                continue
+            full = f"{cls_nm}.{t_nm}" if cls_nm else t_nm
+            is_verify_hook = (
+                "ZZZZZZRoVerifyCompleteTests" in full
+                or t_nm == "testZZZZZZRoVerifyComplete"
+            )
+            fail_el = tc.find("failure")
+            err_el = tc.find("error")
+            skip_el = tc.find("skipped")
+            bad_el = fail_el if fail_el is not None else err_el
+            if bad_el is not None:
+                failed.append(full)
+                msg = (bad_el.get("message") or "") + "\n" + (bad_el.text or "")
+                if msg.strip():
+                    messages.append(msg.strip())
+            elif skip_el is not None:
+                if not is_verify_hook:
+                    skipped.append(full)
+            elif not is_verify_hook:
+                passed.append(full)
+    if passed or failed or skipped:
+        return passed, failed, skipped, messages
+
+    for m in _SWIFT_XCTEST_CASE_LINE_RE.finditer(raw_output):
+        cls_nm = m.group("objc_cls") or m.group("linux_cls") or ""
+        fn_nm = m.group("objc_fn") or m.group("linux_fn") or ""
+        status = m.group("status")
+        full = f"{cls_nm}.{fn_nm}" if cls_nm else fn_nm
+        is_verify_hook = (
+            "ZZZZZZRoVerifyCompleteTests" in full
+            or fn_nm == "testZZZZZZRoVerifyComplete"
+        )
+        if status == "failed":
+            failed.append(full)
+        elif status == "skipped":
+            if not is_verify_hook:
+                skipped.append(full)
+        elif not is_verify_hook:
+            passed.append(full)
+    for m_err in _SWIFT_XCTEST_ERR_LINE_RE.finditer(raw_output):
+        msg = (m_err.group("msg") or "").strip()
+        if msg:
+            messages.append(msg)
+    return passed, failed, skipped, messages
+
+
+def _parse_swift_test_results(junit_file: Path, raw_output: str) -> tuple[list[str], list[str], list[str]]:
+    """Parse ``(passed_names, failed_names, failure_messages)`` from SwiftPM console output or xUnit XML."""
+    passed, failed, _skipped, messages = _parse_swift_test_results_full(junit_file, raw_output)
+    return passed, failed, messages
+
+
+def _swift_test_error_types(
+    rc: int | None,
+    raw_diag: str,
+    passed_names: list[str],
+    failed_names: list[str],
+    failure_messages: list[str],
+) -> list[str]:
+    joined_msgs = "\n".join(failure_messages) + "\n" + raw_diag
+    mismatch_hits = [err for err in ref_oracle_multilang.STANDARD_MISMATCH_ERRORS if err in joined_msgs]
+    if mismatch_hits:
+        specific = [m for m in mismatch_hits if m != "ReferenceMismatchError"]
+        return specific or mismatch_hits
+    if failed_names:
+        if "threw error" in joined_msgs:
+            return ["ThrownError"]
+        return ["AssertionFailed"]
+    if rc not in (0, None):
+        if re.search(r":\d+:\d+:\s*error:", raw_diag) or "error: emit-module command failed" in raw_diag:
+            return ["CompileError"]
+        if "Fatal error:" in raw_diag or "Precondition failed" in raw_diag:
+            return ["FatalError"]
+        if "Exited with unexpected signal" in raw_diag or (isinstance(rc, int) and (rc < 0 or rc >= 128)):
+            return ["SignalCrash"]
+        if not passed_names:
+            return ["BuildFailure"]
+        return ["RuntimeError"]
+    return []
+
+
+class SwiftDifferentialAdapter(DifferentialLanguageAdapter):
+    language = SWIFT
+    test_file_suffix = ".swift"
+
+    def scan_surface_diff(self, original_root: Path, candidate_root: Path, plan: dict) -> dict:
+        from . import repository
+
+        orig_root, cand_root = Path(original_root), Path(candidate_root)
+        diff = _empty_surface_diff()
+        f2cap = _file_to_capability(plan)
+        default_cap = _default_capability(plan)
+        kept_set = {
+            f for f in _plan_kept_files(plan)
+            if f.lower().endswith(".swift") and repository.classify(f) == "source"
+        }
+
+        orig_info = _parse_swiftpm_manifest_details(orig_root)
+        cand_info = _parse_swiftpm_manifest_details(cand_root)
+        lib_targets = (orig_info or {}).get("library_targets") or {}
+        cand_lib_targets = (cand_info or {}).get("library_targets") or lib_targets
+
+        orig_products = dict((orig_info or {}).get("library_products") or ())
+        cand_products = dict((cand_info or {}).get("library_products") or ())
+        if orig_products:
+            for prod_name, orig_tgts in sorted(orig_products.items()):
+                if prod_name not in cand_products:
+                    diff["missing_public_modules"].append({
+                        "module": prod_name,
+                        "relpath": "Package.swift",
+                        "capability": default_cap,
+                    })
+                else:
+                    cand_tgts = set(cand_products.get(prod_name) or ())
+                    for tgt in orig_tgts:
+                        if tgt not in cand_tgts:
+                            diff["missing_public_modules"].append({
+                                "module": f"{prod_name}:{tgt}",
+                                "relpath": "Package.swift",
+                                "capability": default_cap,
+                            })
+
+        if not lib_targets:
+            all_orig = [
+                f for f in _walk_repo_files(orig_root, _COMMON_WALK_SKIP_DIRS, exts={".swift"})
+                if repository.classify(f) == "source"
+                and PurePosixPath(f).name != "Package.swift"
+                and not PurePosixPath(f).name.startswith("Package@swift-")
+            ]
+            lib_targets = {"main": "Sources"} if any(f.startswith("Sources/") for f in all_orig) else {"main": "."}
+            cand_lib_targets = dict(lib_targets)
+
+        for mod_name, rel_dir in sorted(lib_targets.items()):
+            orig_mod_dir = orig_root / rel_dir if rel_dir != "." else orig_root
+            if not orig_mod_dir.is_dir():
+                continue
+            orig_files = sorted(
+                p.relative_to(orig_root).as_posix()
+                for p in orig_mod_dir.rglob("*.swift")
+                if p.is_file()
+                and repository.classify(p.relative_to(orig_root).as_posix()) == "source"
+                and p.name != "Package.swift"
+                and not p.name.startswith("Package@swift-")
+            )
+            if kept_set:
+                orig_files = [f for f in orig_files if f in kept_set]
+            if not orig_files:
+                continue
+
+            cap_counts: dict[str, int] = {}
+            for f in orig_files:
+                cid = f2cap.get(f, default_cap)
+                cap_counts[cid] = cap_counts.get(cid, 0) + 1
+            cap_id = min(cap_counts, key=lambda k: (-cap_counts[k], k)) if cap_counts else default_cap
+
+            orig_sources = {f: (orig_root / f).read_text(encoding="utf-8", errors="replace") for f in orig_files}
+            orig_surf = _extract_swift_module_surface(orig_sources, branch_policy="union")
+            orig_pub_api: set[str] = orig_surf["symbols"]
+
+            cand_rel_dir = cand_lib_targets.get(mod_name, rel_dir)
+            cand_mod_dir = cand_root / cand_rel_dir if cand_rel_dir != "." else cand_root
+            cand_files = (
+                sorted(
+                    p.relative_to(cand_root).as_posix()
+                    for p in cand_mod_dir.rglob("*.swift")
+                    if p.is_file()
+                    and repository.classify(p.relative_to(cand_root).as_posix()) == "source"
+                    and p.name != "Package.swift"
+                    and not p.name.startswith("Package@swift-")
+                )
+                if cand_mod_dir.is_dir()
+                else []
+            )
+            if not cand_files:
+                if orig_pub_api and not any(m.get("module") == mod_name for m in diff["missing_public_modules"]):
+                    diff["missing_public_modules"].append({
+                        "module": mod_name,
+                        "relpath": rel_dir,
+                        "capability": cap_id,
+                    })
+                continue
+
+            cand_sources = {f: (cand_root / f).read_text(encoding="utf-8", errors="replace") for f in cand_files}
+            cand_surf = _extract_swift_module_surface(cand_sources, branch_policy="union")
+            cand_pub_api: set[str] = cand_surf["symbols"]
+            orig_origins: dict[str, set[str]] = orig_surf["origins"]
+            cand_origins: dict[str, set[str]] = cand_surf["origins"]
+            cand_type_origins: dict[str, set[str]] = cand_surf["type_decl_origins"]
+            cand_call_specs: dict[str, list[list[tuple[str, bool]]]] = cand_surf["call_specs"]
+
+            rep_cand_rel = cand_files[0]
+
+            def _resolve_cand_relpath(sym: str) -> str:
+                base_s = sym.split("(", 1)[0]
+                enc_type = base_s.rsplit(".", 1)[0] if "." in base_s else ""
+                if base_s in cand_origins:
+                    return sorted(cand_origins[base_s])[0]
+                orig_rels = [f for f in sorted(orig_origins.get(sym) or orig_origins.get(base_s) or ()) if f in cand_sources]
+                if orig_rels:
+                    return orig_rels[0]
+                if enc_type and enc_type in cand_type_origins:
+                    return sorted(cand_type_origins[enc_type])[0]
+                if enc_type and enc_type in cand_origins:
+                    return sorted(cand_origins[enc_type])[0]
+                return rep_cand_rel
+
+            missing_all: set[str] = set(orig_pub_api - cand_pub_api)
+            # Check conditional-compilation arms (`#if` vs `#else`) so dropping a default in the
+            # active `#if` arm is not masked by an untouched `#else` arm.
+            has_cond = any("#if" in s for s in orig_sources.values()) or any("#if" in s for s in cand_sources.values())
+            arm_specs_by_pol: dict[str, dict[str, list[list[tuple[str, bool]]]]] = {}
+            if has_cond:
+                for pol in ("first", "last"):
+                    o_arm = _extract_swift_module_surface(orig_sources, branch_policy=pol)
+                    c_arm = _extract_swift_module_surface(cand_sources, branch_policy=pol)
+                    arm_specs_by_pol[pol] = c_arm["call_specs"]
+                    for m_sym in (o_arm["symbols"] - c_arm["symbols"]):
+                        if "(" in m_sym:
+                            b_s, sel_s = m_sym.split("(", 1)
+                            if _swift_selector_satisfied_by_specs("(" + sel_s, c_arm["call_specs"].get(b_s) or []):
+                                continue
+                        missing_all.add(m_sym)
+
+            seen_narrowed: set[str] = set()
+            for missing_sym in sorted(missing_all):
+                base_sym = missing_sym.split("(", 1)[0] if "(" in missing_sym else ""
+                if base_sym and missing_sym in (orig_pub_api - cand_pub_api):
+                    sel_only = "(" + missing_sym.split("(", 1)[1]
+                    if _swift_selector_satisfied_by_specs(sel_only, cand_call_specs.get(base_sym) or []):
+                        continue
+                decl_rel = _resolve_cand_relpath(missing_sym)
+                decl_cap = f2cap.get(decl_rel, cap_id)
+                if base_sym and (
+                    any(cs == base_sym or cs.startswith(base_sym + "(") for cs in cand_pub_api)
+                    or base_sym in cand_call_specs
+                ):
+                    seen_narrowed.add(missing_sym)
+                    diff["narrowed_signatures"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": missing_sym,
+                        "qualified": f"{mod_name}.{missing_sym}",
+                        "capability": decl_cap,
+                        "detail": f"Original call selector {missing_sym} missing on candidate",
+                    })
+                else:
+                    diff["missing_public_symbols"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": missing_sym,
+                        "qualified": f"{mod_name}.{missing_sym}",
+                        "capability": decl_cap,
+                    })
+
+            # Check return-type narrowing on matching callable selectors (`String` -> `String?`),
+            # normalizing enclosing-scope type qualification (`Logger.Metadata.Value?` == `Metadata.Value?` inside `Logger`).
+            def _norm_swift_ret(sel_s: str, ret_s: str) -> str:
+                r = ret_s.removeprefix("Swift.")
+                if r.startswith(mod_name + "."):
+                    r = r[len(mod_name) + 1 :]
+                base_s = sel_s.split("(", 1)[0]
+                if "." in base_s:
+                    enc_parts = base_s.rsplit(".", 1)[0].split(".")
+                    for k in range(len(enc_parts), 0, -1):
+                        pref_t = ".".join(enc_parts[:k]) + "."
+                        if r.startswith(pref_t):
+                            r = r[len(pref_t) :]
+                            break
+                return r
+
+            orig_rets: dict[str, set[str]] = orig_surf["return_types"]
+            cand_rets: dict[str, set[str]] = cand_surf["return_types"]
+            for sel_sym, o_ret_set in sorted(orig_rets.items()):
+                if sel_sym in seen_narrowed or sel_sym not in cand_rets:
+                    continue
+                norm_o = {_norm_swift_ret(sel_sym, r) for r in o_ret_set}
+                norm_c = {_norm_swift_ret(sel_sym, r) for r in cand_rets[sel_sym]}
+                if not (norm_o <= norm_c):
+                    decl_rel = _resolve_cand_relpath(sel_sym)
+                    seen_narrowed.add(sel_sym)
+                    diff["narrowed_signatures"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": sel_sym,
+                        "qualified": f"{mod_name}.{sel_sym}",
+                        "capability": f2cap.get(decl_rel, cap_id),
+                        "detail": f"Original call selector {sel_sym} changed return type on candidate",
+                    })
+
+            # Check public property writability narrowing (`public var x` -> `public private(set) var x` or `public let x`).
+            for w_var in sorted(orig_surf["writable_vars"] - cand_surf["writable_vars"]):
+                if w_var in cand_pub_api and w_var not in seen_narrowed:
+                    decl_rel = _resolve_cand_relpath(w_var)
+                    seen_narrowed.add(w_var)
+                    diff["narrowed_signatures"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": w_var,
+                        "qualified": f"{mod_name}.{w_var}",
+                        "capability": f2cap.get(decl_rel, cap_id),
+                        "detail": f"Original call selector {w_var} setter restricted on candidate",
+                    })
+
+            # Check dropped protocol/class conformances on public types/protocols (`LogHandler: _SwiftLogSendableLogHandler`),
+            # accounting for Swift standard-library protocol refinement hierarchies (e.g. `ExpressibleByStringInterpolation: ExpressibleByStringLiteral`).
+            stdlib_implied: dict[str, tuple[str, ...]] = {
+                "ExpressibleByStringInterpolation": (
+                    "ExpressibleByStringLiteral",
+                    "ExpressibleByExtendedGraphemeClusterLiteral",
+                    "ExpressibleByUnicodeScalarLiteral",
+                ),
+                "ExpressibleByStringLiteral": (
+                    "ExpressibleByExtendedGraphemeClusterLiteral",
+                    "ExpressibleByUnicodeScalarLiteral",
+                ),
+                "ExpressibleByExtendedGraphemeClusterLiteral": ("ExpressibleByUnicodeScalarLiteral",),
+                "Comparable": ("Equatable",),
+                "Hashable": ("Equatable",),
+                "RandomAccessCollection": ("BidirectionalCollection", "Collection", "Sequence"),
+                "BidirectionalCollection": ("Collection", "Sequence"),
+                "MutableCollection": ("Collection", "Sequence"),
+                "RangeReplaceableCollection": ("Collection", "Sequence"),
+                "Collection": ("Sequence",),
+                "CodingKey": ("CustomStringConvertible", "CustomDebugStringConvertible"),
+                "LocalizedError": ("Error",),
+            }
+
+            def _expand_swift_conformances(raw_confs: set[str]) -> set[str]:
+                expanded = set(raw_confs)
+                stack = list(raw_confs)
+                while stack:
+                    cur_p = stack.pop()
+                    for imp in stdlib_implied.get(cur_p, ()):
+                        if imp not in expanded:
+                            expanded.add(imp)
+                            stack.append(imp)
+                    for imp_intra in cand_surf["conformances"].get(cur_p, ()):
+                        if imp_intra not in expanded:
+                            expanded.add(imp_intra)
+                            stack.append(imp_intra)
+                return expanded
+
+            orig_confs: dict[str, set[str]] = orig_surf["conformances"]
+            cand_confs: dict[str, set[str]] = cand_surf["conformances"]
+            for t_sym, o_parents in sorted(orig_confs.items()):
+                if t_sym not in cand_pub_api:
+                    continue
+                eff_c_parents = _expand_swift_conformances(cand_confs.get(t_sym, set()))
+                dropped_parents = sorted(o_parents - eff_c_parents)
+                if dropped_parents and t_sym not in seen_narrowed:
+                    decl_rel = _resolve_cand_relpath(t_sym)
+                    seen_narrowed.add(t_sym)
+                    diff["narrowed_signatures"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": t_sym,
+                        "qualified": f"{mod_name}.{t_sym}",
+                        "capability": f2cap.get(decl_rel, cap_id),
+                        "detail": f"Original call selector {t_sym} dropped conformance {', '.join(dropped_parents)}",
+                    })
+
+            orig_pub_types = {s for s in orig_pub_api if "(" not in s}
+            cand_pub_types = {s for s in cand_pub_api if "(" not in s}
+            orig_callables: dict[str, tuple[str, int]] = {}
+            for src in orig_sources.values():
+                for k, (gran, v) in _extract_swift_callables(src, known_pub_types=orig_pub_types).items():
+                    prev = orig_callables.get(k)
+                    orig_callables[k] = (gran, (prev[1] if prev else 0) + v)
+            cand_callables: dict[str, tuple[str, int]] = {}
+            for src in cand_sources.values():
+                for k, (gran, v) in _extract_swift_callables(src, known_pub_types=cand_pub_types).items():
+                    prev = cand_callables.get(k)
+                    cand_callables[k] = (gran, (prev[1] if prev else 0) + v)
+
+            _append_callable_branch_reductions(
+                diff,
+                orig_callables,
+                cand_callables,
+                capability=cap_id,
+                module=mod_name,
+                relpath=rep_cand_rel,
+                sep=".",
+            )
+            _append_file_semantic_drifts_and_hardcoding(
+                diff,
+                "\n".join(orig_sources[f] for f in orig_files),
+                "\n".join(cand_sources[f] for f in cand_files),
+                lang="swift",
+                capability=cap_id,
+                module=mod_name,
+                relpath=rep_cand_rel,
+                sep=".",
+                rep_symbol=min((s.split("(", 1)[0] for s in orig_pub_api), default=mod_name),
+            )
+
+        diff["counts"] = {k: len(diff[k]) for k in diff["counts"]}
+        return diff
+
+    def extract_imported_targets(self, test_code: str) -> set[str]:
+        if not isinstance(test_code, str) or not test_code.strip():
+            return set()
+        masked = _mask_swift_source(test_code, mask_literals=True)
+        out: set[str] = set()
+        for m in re.finditer(
+            r"(?:^|[;\n])\s*(?:@[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?\s+)*import\s+"
+            r"(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?([A-Za-z_][A-Za-z0-9_]*)\b",
+            masked,
+        ):
+            mod = m.group(1)
+            if mod not in ("XCTest", "Foundation", "Swift", "Dispatch"):
+                out.add(mod)
+        return out
+
+    def veto_and_salvage(
+        self,
+        test_code: str,
+        excluded_prefixes: set[str],
+        excluded_symbols: dict[str, set[str]] | None = None,
+        *,
+        twin_oracle_mode: str = "auto",
+        allow_sealed: bool | None = None,
+        allow_fuzz: bool | None = None,
+    ) -> tuple[str | None, list[str], list[str]]:
+        if not isinstance(test_code, str) or not test_code.strip():
+            return None, [], ["empty_test_code"]
+        eff_allow_sealed = (twin_oracle_mode != "on") if allow_sealed is None else bool(allow_sealed)
+        no_comments = _mask_swift_source(test_code, mask_literals=False)
+        masked = _mask_swift_source(test_code, mask_literals=True)
+        reasons: list[str] = []
+        uses_ref = ref_oracle_multilang.uses_ref_oracle("swift", masked)
+        has_ref_assert = bool(
+            uses_ref and ref_oracle_multilang.has_ref_oracle_assertion("swift", masked, assume_imported=True)
+        )
+
+        def add(r: str) -> None:
+            if r not in reasons:
+                reasons.append(r)
+
+        if allow_fuzz is False and ref_oracle_multilang.uses_ref_oracle_fuzz("swift", masked):
+            add("fuzz_tool_disabled")
+
+        if not eff_allow_sealed and re.search(
+            r"\b(?:RO_SEALED_STEPS|RoSealedStore|roSealedStore|RoSealedBundleObserver|RoLiveBundleObserver|ZZZZZZRoVerifyCompleteTests|testZZZZZZRoVerifyComplete)\b"
+            r"|\bRefOracle\s*\.\s*verifyComplete\s*\(",
+            masked,
+        ):
+            add("reserved_oracle_identifier")
+
+        if uses_ref and twin_oracle_mode == "off":
+            add("forbidden_import:ref_oracle")
+
+        if re.search(r"@testable\s+import\b", no_comments):
+            add("forbidden_testable_import")
+        if re.search(r"(?:^|[;\n])\s*import\s+Testing\b", masked):
+            add("forbidden_import:Testing")
+        if re.search(r"(?:^|[;\n])\s*import\s+(?:Glibc|Darwin|WinSDK)\b", masked):
+            add("forbidden_import:system_libc")
+        if re.search(r"(?:^|[;\n])\s*import\s+FoundationNetworking\b", masked):
+            add("forbidden_network_access")
+        if re.search(
+            r"\b(?:Process|NSTask)\s*(?:\(|\.)|\b(?:posix_spawn|popen|system|fork|execve|dlopen|dlsym)\s*\(",
+            masked,
+        ):
+            add("forbidden_call:Process")
+        if re.search(r"\b(?:URLSession|CFSocket|NWConnection|NWListener|SocketPort)\b", masked):
+            add("forbidden_network_access")
+        if re.search(
+            r"\bString\s*\(\s*contentsOf(?:File)?\s*:|\bData\s*\(\s*contentsOf\s*:|\bNSData\s*\(\s*contentsOf"
+            r"|\bNSString\s*\(\s*contentsOf|\bFileHandle\s*\(\s*for(?:Reading|Updating)"
+            r"|\bInputStream\s*\(\s*(?:fileAtPath|url)\s*:|\bFileManager\s*\.\s*default\b|\bfopen\s*\(",
+            masked,
+        ):
+            add("source_file_read")
+
+        imported = self.extract_imported_targets(test_code)
+        for ex in (excluded_prefixes or ()):
+            ex_mod = ex.split("/", 1)[-1].split(".", 1)[0]
+            if ex in imported or (ex_mod and ex_mod in imported and ex == ex_mod):
+                add(f"excluded_capability_import:{ex}")
+
+        if not re.search(r"\bfunc\s+test[A-Za-z0-9_]*\s*\(", masked):
+            add("missing_test_func")
+
+        has_xc_assert = bool(
+            re.search(
+                r"\b(?:XCTAssert[A-Za-z]*|XCTUnwrap|XCTFail)\s*\(",
+                masked,
+            )
+        )
+        has_sealed = bool(eff_allow_sealed and re.search(r"\bRO_SEALED_STEPS\b", masked))
+        if not has_xc_assert and not has_ref_assert and not has_sealed:
+            add("missing_assertion")
+        elif twin_oracle_mode == "on" and not has_ref_assert and not has_sealed:
+            add("reference_oracle_required")
+
+        if reasons:
+            return None, [], reasons
+        return test_code, [], []
+
+    def sanitize_error_type(self, raw_error: object) -> str:
+        if not isinstance(raw_error, str):
+            return ""
+        cand = raw_error.strip().split(":", 1)[0].strip()
+        return cand if cand in SWIFT_ALLOWED_ERRORS else ("TestFailure" if cand else "")
+
+    def target_runtime_hint(self, plan: dict, policy: dict) -> str | None:
+        exe, _ = _resolve_authorized_swift(plan)
+        return exe
+
+    def run_counterexample(
+        self,
+        tree_root: Path,
+        test_code: str,
+        *,
+        plan: dict,
+        policy: dict,
+        scratch_dir: Path,
+        prepared: Any = None,
+        dependency_dirs: Any = None,
+        deadline: float | None = None,
+        ref_mode: str | None = None,
+        ref_snapshot_out: Path | None = None,
+        ref_snapshot_in: Path | None = None,
+    ) -> dict:
+        swift_bin, base_env = _resolve_authorized_swift(plan)
+        if not swift_bin or _parse_swiftpm_manifest_details(Path(tree_root)) is None:
+            return {
+                "no_template": True,
+                "exit_code": -1,
+                "timed_out": False,
+                "total": 0,
+                "passed": 0,
+                "failed": 0,
+                "skipped": 0,
+                "error_types": [],
+            }
+        manifest = plan.get("manifest") if isinstance(plan, dict) else None
+        tmp_base, copy_root = differential_testing._make_copy(tree_root, scratch_dir, prepared=prepared)
+        try:
+            harness_dir, _ = _prepare_swift_harness(copy_root)
+            if harness_dir is None:
+                return {
+                    "no_template": True,
+                    "exit_code": -1,
+                    "timed_out": False,
+                    "total": 0,
+                    "passed": 0,
+                    "failed": 0,
+                    "skipped": 0,
+                    "error_types": [],
+                }
+            tests_dir = harness_dir / "Tests" / "DiffProbeTests"
+            test_file = tests_dir / "DiffProbeTests.swift"
+            staged_swift = test_code
+            if ref_mode == "verify" and "ZZZZZZRoVerifyCompleteTests" not in staged_swift:
+                staged_swift = staged_swift.rstrip() + ref_oracle_multilang.SWIFT_COMPLETION_TEST_SNIPPET
+            test_file.write_text(staged_swift, encoding="utf-8")
+
+            swift_env = _build_swift_sandbox_env(swift_bin, base_env)
+            in_snap_rel = ".nanolize_ref_snap.json"
+            snap_file_in_copy = copy_root / in_snap_rel
+            if ref_mode in ("record", "verify", "passthrough"):
+                fuzz_cfg = (
+                    differential_testing.diff_test_config(policy).get("differential_fuzzing")
+                    or differential_testing.DEFAULT_DIFFERENTIAL_FUZZING
+                )
+                f_seeds = int(fuzz_cfg.get("max_seeds", differential_testing.DEFAULT_FUZZ_MAX_SEEDS))
+                f_budget = float(fuzz_cfg.get("time_budget_seconds", differential_testing.DEFAULT_FUZZ_TIME_BUDGET_SECONDS))
+                ref_oracle_multilang.write_live_oracle_files(
+                    "swift", copy_root, probe_dir=tests_dir, fuzz_max_seeds=f_seeds, fuzz_budget_seconds=f_budget
+                )
+                if ref_mode in ("record", "verify"):
+                    swift_env["NANOLIZE_REF_MODE"] = ref_mode
+                    swift_env["NANOLIZE_REF_SNAPSHOT"] = in_snap_rel
+                    swift_env["NANOLIZE_REF_FUZZ_MAX_SEEDS"] = str(f_seeds)
+                    swift_env["NANOLIZE_REF_FUZZ_BUDGET_SECONDS"] = str(f_budget)
+                if ref_mode == "verify" and ref_snapshot_in is not None and Path(ref_snapshot_in).is_file():
+                    shutil.copy2(ref_snapshot_in, snap_file_in_copy)
+
+            junit_rel = ".nanolize_diff_cases.xml"
+            argv = [
+                swift_bin,
+                "test",
+                "--package-path",
+                ".nanolize_diff_harness",
+                "--scratch-path",
+                ".nanolize_diff_spm_build",
+                "-j",
+                "2",
+                "--no-parallel",
+                "--disable-swift-testing",
+            ]
+            res = _run_in_diff_sandbox(
+                copy_root,
+                argv,
+                name="diff-swift-probe",
+                env=swift_env,
+                timeout=150,
+                policy=policy,
+                deadline=deadline,
+                dependency_dirs=dependency_dirs,
+                manifest=manifest,
+            )
+            if ref_mode == "record" and ref_snapshot_out is not None and snap_file_in_copy.is_file():
+                Path(ref_snapshot_out).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(snap_file_in_copy, ref_snapshot_out)
+            if res.get("timed_out"):
+                return {
+                    "exit_code": -1,
+                    "timed_out": True,
+                    "total": 0,
+                    "passed": 0,
+                    "failed": 0,
+                    "skipped": 0,
+                    "passed_names": [],
+                    "failed_names": [],
+                    "error_types": ["Timeout"],
+                }
+
+            rc = res.get("exit_code")
+            out = str(res.get("stdout") or "")
+            err = str(res.get("stderr") or "")
+            raw_diag = out + "\n" + err + "\n"
+            passed_names, failed_names, skipped_names, failure_messages = _parse_swift_test_results_full(
+                copy_root / junit_rel, raw_diag
+            )
+            if failure_messages:
+                raw_diag += "\n".join(failure_messages)
+
+            error_types = _swift_test_error_types(rc, raw_diag, passed_names, failed_names, failure_messages)
+            if rc not in (0, None) and not failed_names:
+                failed_names = ["DiffProbeTests"]
+
+            fseeds = ref_oracle_multilang.extract_failing_fuzz_seeds(raw_diag)
+            cand_locs = (
+                differential_testing.extract_candidate_locations_from_output(
+                    tree_root, copy_root, raw_diag, plan=plan, language=self.language
+                )
+                if (failed_names or rc not in (0, None))
+                else []
+            )
+            mhints = (
+                differential_testing.extract_mismatch_hints_from_output(raw_diag)
+                if (failed_names or rc not in (0, None))
+                else []
+            )
+            ro_step_idx: int | None = None
+            orig_out_hint = ""
+            cand_out_hint = ""
+            cand_raised_type = ""
+            if failed_names or rc not in (0, None):
+                m_rs = re.search(
+                    r"(?:Reference|Return|Metadata|Mutation|Exception|State)MismatchError\s*\[ro_step=(\d+)\]",
+                    raw_diag,
+                )
+                if m_rs:
+                    ro_step_idx = int(m_rs.group(1))
+                m_om = re.search(
+                    r"ExceptionMismatchError\s*\[ro_step=(\d+)\]:\s*outcome mismatch\s*\(original=(returned|threw),\s*candidate=(returned|threw)\)",
+                    raw_diag,
+                )
+                m_te = re.search(
+                    r"ExceptionMismatchError\s*\[ro_step=(\d+)\]:\s*thrown error type mismatch\s+for\s+[^\n]*?\(err:[^\n]*?\s+vs\s+err:([A-Za-z_][A-Za-z0-9_]*)",
+                    raw_diag,
+                )
+                if m_om:
+                    ro_step_idx = int(m_om.group(1))
+                    s_orig, s_cand = m_om.group(2), m_om.group(3)
+                    if s_orig == "threw":
+                        orig_out_hint = "threw error"
+                    if s_cand == "threw":
+                        cand_out_hint = "threw error"
+                    elif s_orig == "threw" and s_cand == "returned":
+                        cand_out_hint = "returned without throwing"
+                elif m_te:
+                    ro_step_idx = int(m_te.group(1))
+                    orig_out_hint = "threw error"
+                    cand_err_head = m_te.group(2).strip()
+                    cand_raised_type = cand_err_head
+                    cand_out_hint = f"threw {cand_err_head}" if cand_err_head else "threw error"
+                elif "FatalError" in error_types:
+                    cand_out_hint = "crashed FatalError"
+                elif "SignalCrash" in error_types:
+                    cand_out_hint = "crashed SignalCrash"
+
+            return {
+                "exit_code": rc,
+                "timed_out": False,
+                "total": len(passed_names) + len(failed_names) + len(skipped_names),
+                "passed": len(passed_names),
+                "failed": len(failed_names),
+                "skipped": len(skipped_names),
+                "passed_names": sorted(passed_names),
+                "failed_names": sorted(failed_names),
+                "skipped_names": sorted(skipped_names),
+                "error_types": error_types,
+                **({"failing_fuzz_seeds": fseeds} if fseeds else {}),
+                **({"candidate_locations": cand_locs} if cand_locs else {}),
+                **({"mismatch_hints": mhints} if mhints else {}),
+                **({"failing_ro_step": ro_step_idx} if ro_step_idx is not None else {}),
+                **({"original_outcome_hint": orig_out_hint} if orig_out_hint else {}),
+                **({"candidate_outcome_hint": cand_out_hint} if cand_out_hint else {}),
+                **({"candidate_raised_type": cand_raised_type} if cand_raised_type else {}),
+            }
+        finally:
+            shutil.rmtree(tmp_base, ignore_errors=True)
+
+    def run_batch(
+        self,
+        tree_root: Path,
+        entries: list[tuple[str, str]],
+        *,
+        plan: dict,
+        policy: dict,
+        scratch_dir: Path,
+        prepared: Any = None,
+        dependency_dirs: Any = None,
+        deadline: float | None = None,
+    ) -> tuple[bool, dict[str, dict]]:
+        swift_bin, base_env = _resolve_authorized_swift(plan)
+        if not swift_bin or not entries or _parse_swiftpm_manifest_details(Path(tree_root)) is None:
+            return False, {}
+        # `#fileID` includes the enclosing test target module name (`DiffProbeTests/...` vs `DiffR000Tests/...`);
+        # run `#fileID`-bearing probes individually in `DiffProbeTests` so module prefixes match 100%.
+        if any("#fileID" in _mask_swift_source(code, mask_literals=False) for _, code in entries):
+            return False, {}
+        manifest = plan.get("manifest") if isinstance(plan, dict) else None
+        tmp_base, copy_root = differential_testing._make_copy(tree_root, scratch_dir, prepared=prepared)
+        try:
+            tag_to_id: dict[str, str] = {}
+            target_names: list[str] = []
+            for idx, (eid, _) in enumerate(entries):
+                t_name = f"DiffR{idx:03d}Tests"
+                tag_to_id[f"__NanolizeBatch{idx:03d}"] = eid
+                target_names.append(t_name)
+            harness_dir, _ = _prepare_swift_harness(copy_root, batch_targets=target_names)
+            if harness_dir is None:
+                return False, {}
+            for idx, (_, code) in enumerate(entries):
+                t_name = target_names[idx]
+                tag = f"__NanolizeBatch{idx:03d}"
+                masked_code = _mask_swift_source(code, mask_literals=True)
+                # Compute transitive closure of XCTestCase subclasses within this entry.
+                class_parents: list[tuple[str, set[str]]] = []
+                for m_cls in re.finditer(r"\bclass\s+(?!func\b|var\b|let\b|subscript\b)`?([A-Za-z_][A-Za-z0-9_]*)`?\s*:\s*([^{]+)", masked_code):
+                    c_nm = m_cls.group(1)
+                    inh = {
+                        p.strip().split(".")[-1]
+                        for p in re.split(r"[,&]", re.split(r"\bwhere\b", m_cls.group(2), maxsplit=1)[0])
+                        if p.strip()
+                    }
+                    class_parents.append((c_nm, inh))
+                xc_set: set[str] = {"XCTestCase"}
+                changed = True
+                while changed:
+                    changed = False
+                    for c_nm, inh in class_parents:
+                        if c_nm not in xc_set and (inh & xc_set):
+                            xc_set.add(c_nm)
+                            changed = True
+                xc_classes = [c_nm for c_nm, _ in class_parents if c_nm != "XCTestCase" and c_nm in xc_set]
+                if not xc_classes:
+                    return False, {}
+                # Replace ONLY non-literal, non-comment, non-member-access, non-arg-label occurrences
+                # using exact character offsets from `masked_code`, keeping string literals untouched!
+                cls_alt = "|".join(re.escape(c) for c in sorted(xc_classes, key=len, reverse=True))
+                repl_spans: list[tuple[int, int, str]] = []
+                for m_id in re.finditer(rf"\b(?:{cls_alt})\b", masked_code):
+                    s_idx, e_idx = m_id.start(), m_id.end()
+                    ident = m_id.group(0)
+                    # Skip member access `expr.ClassName`
+                    prev_i = s_idx - 1
+                    while prev_i >= 0 and masked_code[prev_i] in (" ", "\t"):
+                        prev_i -= 1
+                    if prev_i >= 0 and masked_code[prev_i] == ".":
+                        continue
+                    # Check whether preceded by `class` keyword (declaration site `class ClassName: ...`)
+                    is_class_decl = bool(re.search(r"\bclass\s+$", masked_code[max(0, s_idx - 24) : s_idx]))
+                    if not is_class_decl:
+                        nxt_i = e_idx
+                        while nxt_i < len(masked_code) and masked_code[nxt_i] in (" ", "\t"):
+                            nxt_i += 1
+                        # Skip argument label `foo(ClassName: val)`
+                        if nxt_i < len(masked_code) and masked_code[nxt_i] == ":":
+                            continue
+                    repl_spans.append((s_idx, e_idx, f"{ident}{tag}"))
+                pieces: list[str] = []
+                last_off = 0
+                for s_idx, e_idx, rep in repl_spans:
+                    pieces.append(code[last_off:s_idx])
+                    pieces.append(rep)
+                    last_off = e_idx
+                pieces.append(code[last_off:])
+                tagged_code = "".join(pieces)
+                (harness_dir / "Tests" / t_name / "DiffProbeTests.swift").write_text(tagged_code, encoding="utf-8")
+
+            swift_env = _build_swift_sandbox_env(swift_bin, base_env)
+            argv = [
+                swift_bin,
+                "test",
+                "--package-path",
+                ".nanolize_diff_harness",
+                "--scratch-path",
+                ".nanolize_diff_spm_build",
+                "-j",
+                "2",
+                "--no-parallel",
+                "--disable-swift-testing",
+            ]
+            res = _run_in_diff_sandbox(
+                copy_root,
+                argv,
+                name="diff-swift-ratchet-batch",
+                env=swift_env,
+                timeout=min(max(120, 20 * len(entries)), 240),
+                policy=policy,
+                deadline=deadline,
+                dependency_dirs=dependency_dirs,
+                manifest=manifest,
+            )
+            if res.get("timed_out"):
+                return True, {}
+            rc = res.get("exit_code")
+            raw_out = str(res.get("stdout") or "") + "\n" + str(res.get("stderr") or "")
+
+            mapped: dict[str, dict] = {
+                eid: {"total": 0, "passed": 0, "failed": 0, "skipped": 0, "error_types": []}
+                for eid in tag_to_id.values()
+            }
+            err_msgs_by_eid: dict[str, list[str]] = {eid: [] for eid in tag_to_id.values()}
+            unattributed_error = False
+            for m_err in _SWIFT_XCTEST_ERR_LINE_RE.finditer(raw_out):
+                cls_nm = (m_err.group("objc_cls") or m_err.group("linux_cls") or "").split(".")[-1]
+                matched_eid = None
+                for tag, eid in tag_to_id.items():
+                    if cls_nm.endswith(tag):
+                        matched_eid = eid
+                        err_msgs_by_eid[eid].append((m_err.group("msg") or "").strip())
+                        break
+                if matched_eid is None:
+                    unattributed_error = True
+
+            unattributed_case = False
+            for m_tc in _SWIFT_XCTEST_CASE_LINE_RE.finditer(raw_out):
+                cls_nm = (m_tc.group("objc_cls") or m_tc.group("linux_cls") or "").split(".")[-1]
+                fn_nm = m_tc.group("objc_fn") or m_tc.group("linux_fn") or ""
+                status = m_tc.group("status")
+                is_verify_hook = (
+                    "ZZZZZZRoVerifyCompleteTests" in cls_nm
+                    or fn_nm == "testZZZZZZRoVerifyComplete"
+                )
+                eid = next((e for tag, e in tag_to_id.items() if cls_nm.endswith(tag)), None)
+                if eid is None or not fn_nm:
+                    if not is_verify_hook:
+                        unattributed_case = True
+                    continue
+                b = mapped[eid]
+                if status == "failed":
+                    b["total"] += 1
+                    b["failed"] += 1
+                    joined_msg = "\n".join(err_msgs_by_eid.get(eid) or ())
+                    mm = [
+                        e for e in ref_oracle_multilang.STANDARD_MISMATCH_ERRORS
+                        if e in joined_msg and e != "ReferenceMismatchError"
+                    ]
+                    if not mm and "ReferenceMismatchError" in joined_msg:
+                        mm = ["ReferenceMismatchError"]
+                    b["error_types"] = mm or ["AssertionFailed"]
+                elif status == "skipped":
+                    if not is_verify_hook:
+                        b["total"] += 1
+                        b["skipped"] += 1
+                elif not is_verify_hook:
+                    b["total"] += 1
+                    b["passed"] += 1
+
+            if unattributed_case or unattributed_error:
+                return False, {}
+            if rc != 0 and not any(b["failed"] > 0 for b in mapped.values()):
+                return False, {}
+            if any(b["total"] == 0 for b in mapped.values()):
+                return False, {}
+            return False, mapped
+        finally:
+            shutil.rmtree(tmp_base, ignore_errors=True)
+
+
+from . import differential_terraform as _differential_terraform
+
+
+class TerraformDifferentialAdapter(_differential_terraform.TerraformDifferentialAdapter, DifferentialLanguageAdapter):
+    """Registered Terraform/OpenTofu HCL2 differential adapter."""
+
+
 ADAPTER_REGISTRY: dict[str, type[DifferentialLanguageAdapter]] = {
     languages.PYTHON: PythonDifferentialAdapter,
     languages.NODE: NodeTSDifferentialAdapter,
     languages.GO: GoDifferentialAdapter,
     languages.RUST: RustDifferentialAdapter,
     languages.CPP: CppDifferentialAdapter,
+    SWIFT: SwiftDifferentialAdapter,
+    TERRAFORM: TerraformDifferentialAdapter,
 }
 
 
 def find_nonpython_symbol_span(file_path: Path, symbol_tail: str, language: str) -> tuple[int, int] | None:
-    """Locate ``(start_line, end_line)`` of ``symbol_tail`` in a candidate JS/TS, Go, Rust, or C/C++ file."""
+    """Locate ``(start_line, end_line)`` of ``symbol_tail`` in a candidate JS/TS, Go, Rust, C/C++, Swift, or Terraform file."""
     if not symbol_tail or not file_path.is_file():
         return None
+    if language == "terraform":
+        from . import differential_terraform
+        return differential_terraform.find_hcl_symbol_span(file_path, symbol_tail)
     try:
         raw = file_path.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -7059,13 +9759,16 @@ def find_nonpython_symbol_span(file_path: Path, symbol_tail: str, language: str)
     total_lines = len(lines)
     if total_lines <= 0:
         return None
-    masked = _strip_c_style_comments(
-        raw,
-        allow_backtick_strings=(language in ("node", "go")),
-        lang=language,
-        mask_literals=True,
-        preserve_offsets=True,
-    )
+    if language == "swift":
+        masked = _mask_swift_source(raw, mask_literals=True)
+    else:
+        masked = _strip_c_style_comments(
+            raw,
+            allow_backtick_strings=(language in ("node", "go")),
+            lang=language,
+            mask_literals=True,
+            preserve_offsets=True,
+        )
     if language == "rust":
         masked = _mask_rust_cfg_test_blocks(masked)
 
@@ -7497,6 +10200,51 @@ def find_nonpython_symbol_span(file_path: Path, symbol_tail: str, language: str)
                 if sp is not None:
                     return sp
         return None
+    if language == "swift":
+        sym_clean = symbol_tail.split("(", 1)[0].strip()
+        if "." in sym_clean:
+            tname, mname = sym_clean.rsplit(".", 1)
+            first_type_span: tuple[int, int] | None = None
+            for m_ty in re.finditer(
+                rf"\b(?:struct|class|enum|actor|protocol|extension)\s+(?!func\b|var\b|let\b|subscript\b)`?{re.escape(tname)}`?\b",
+                masked,
+            ):
+                b_open = _find_swift_body_brace(masked, m_ty.end(), allow_bodyless=False)
+                if b_open == -1:
+                    continue
+                b_close = _find_matching_delim(masked, b_open, "{", "}")
+                if b_close == -1:
+                    continue
+                if first_type_span is None:
+                    first_type_span = _to_span(m_ty.start(), b_close)
+                tbody = masked[b_open + 1 : b_close]
+                if mname == "init":
+                    pat_m = r"\binit\s*[?!]?\s*(?:<[^>{;]*>)?\s*\("
+                elif mname == "subscript":
+                    pat_m = r"\bsubscript\s*(?:<[^>{;]*>)?\s*\("
+                else:
+                    pat_m = rf"\b(?:func|var|let|case|typealias|associatedtype)\s+`?{re.escape(mname)}`?\b"
+                mm = re.search(pat_m, tbody)
+                if mm:
+                    abs_s = b_open + 1 + mm.start()
+                    abs_e = b_open + 1 + mm.end()
+                    b_mem = _find_swift_body_brace(masked, abs_e, allow_bodyless=True, limit=b_close)
+                    if b_mem != -1:
+                        bc_mem = _find_matching_delim(masked, b_mem, "{", "}")
+                        return _to_span(abs_s, bc_mem if bc_mem != -1 else b_mem)
+                    nl = masked.find("\n", abs_e, b_close)
+                    return _to_span(abs_s, nl if nl != -1 else abs_e)
+            # Do NOT fall back to matching an unrelated member name in a file that never declares/extends `tname`.
+            return first_type_span
+        for pat in (
+            r"\binit\s*[?!]?\s*(?:<[^>{;]*>)?\s*\(" if sym_clean == "init" else rf"\bfunc\s+`?{re.escape(sym_clean)}`?\b",
+            rf"\b(?:struct|class|enum|actor|protocol|typealias|var|let)\s+(?!func\b|var\b|let\b|subscript\b)`?{re.escape(sym_clean)}`?\b",
+        ):
+            m = re.search(pat, masked)
+            if m:
+                sp = _brace_span(m.start(), m.end())
+                return sp if sp is not None else _to_span(m.start(), m.end())
+        return None
     return None
 
 
@@ -7547,8 +10295,13 @@ def is_rust_test_line(file_path: Path, line_no: int) -> bool:
 
 
 def find_enclosing_callable_at_line(file_path: Path, line_no: int, language: str) -> str:
-    """Return the innermost enclosing callable name at 1-based ``line_no`` in a candidate JS/TS, Go, Rust, or C/C++ file."""
-    if line_no < 1 or not file_path.is_file() or language not in ("node", "go", "rust", "cpp"):
+    """Return the innermost enclosing callable name at 1-based ``line_no`` in a candidate JS/TS, Go, Rust, C/C++, Swift, or Terraform file."""
+    if line_no < 1 or not file_path.is_file():
+        return ""
+    if language == "terraform":
+        from . import differential_terraform
+        return differential_terraform.enclosing_hcl_symbol_name(file_path, line_no) or ""
+    if language not in ("node", "go", "rust", "cpp", "swift"):
         return ""
     try:
         raw = file_path.read_text(encoding="utf-8", errors="replace")
@@ -7557,13 +10310,16 @@ def find_enclosing_callable_at_line(file_path: Path, line_no: int, language: str
     total_lines = len(raw.splitlines())
     if total_lines <= 0 or line_no > total_lines:
         return ""
-    masked = _strip_c_style_comments(
-        raw,
-        allow_backtick_strings=(language in ("node", "go")),
-        lang=language,
-        mask_literals=True,
-        preserve_offsets=True,
-    )
+    if language == "swift":
+        masked = _mask_swift_source(raw, mask_literals=True)
+    else:
+        masked = _strip_c_style_comments(
+            raw,
+            allow_backtick_strings=(language in ("node", "go")),
+            lang=language,
+            mask_literals=True,
+            preserve_offsets=True,
+        )
     if language == "rust":
         masked = _mask_rust_cfg_test_blocks(masked)
     elif language == "cpp":
@@ -7981,6 +10737,50 @@ def find_enclosing_callable_at_line(file_path: Path, line_no: int, language: str
         _walk_cpp(0, len(masked), "", in_class=False)
         return best_name
 
+    if language == "swift":
+        ty_re = re.compile(
+            r"\b(?:struct|class|enum|actor|protocol|extension)\s+(?!func\b|var\b|let\b|subscript\b)`?([A-Za-z_][A-Za-z0-9_.]*)`?\b"
+        )
+        fn_re = re.compile(r"\bfunc\s+`?([A-Za-z_][A-Za-z0-9_]*)`?\s*(?:<[^>{;]*>)?\s*\(")
+        init_re = re.compile(r"\b(init|subscript)\s*[?!]?\s*(?:<[^>{;]*>)?\s*\(")
+
+        def _walk_sw(base_off: int, end_off: int, prefix: str) -> None:
+            i_s = base_off
+            while i_s < end_off:
+                ch_s = masked[i_s]
+                if ch_s == "{":
+                    cb = _find_matching_delim(masked, i_s, "{", "}")
+                    i_s = (cb + 1) if cb != -1 else (i_s + 1)
+                    continue
+                if ch_s.isalpha() and (i_s == base_off or not (masked[i_s - 1].isalnum() or masked[i_s - 1] == "_")):
+                    mt = ty_re.match(masked, i_s, end_off)
+                    if mt:
+                        bo = _find_swift_body_brace(masked, mt.end(), allow_bodyless=False, limit=end_off)
+                        if bo != -1:
+                            cb = _find_matching_delim(masked, bo, "{", "}")
+                            if cb != -1 and cb <= end_off:
+                                sub_p = f"{prefix}.{mt.group(1)}" if (prefix and "." not in mt.group(1)) else mt.group(1)
+                                _record(sub_p, i_s, cb)
+                                _walk_sw(bo + 1, cb, sub_p)
+                                i_s = cb + 1
+                                continue
+                    mf = fn_re.match(masked, i_s, end_off) or init_re.match(masked, i_s, end_off)
+                    if mf:
+                        cp = _find_matching_delim(masked, mf.end() - 1, "(", ")")
+                        if cp != -1 and cp < end_off:
+                            bo = _find_swift_body_brace(masked, cp + 1, allow_bodyless=True, limit=end_off)
+                            if bo != -1:
+                                cb = _find_matching_delim(masked, bo, "{", "}")
+                                if cb != -1 and cb <= end_off:
+                                    qname = f"{prefix}.{mf.group(1)}" if prefix else mf.group(1)
+                                    _record(qname, i_s, cb)
+                                    i_s = cb + 1
+                                    continue
+                i_s += 1
+
+        _walk_sw(0, len(masked), "")
+        return best_name
+
     return ""
 
 
@@ -8043,5 +10843,12 @@ def collect_production_type_identifiers(
         elif language == "cpp":
             masked = _strip_c_style_comments(raw, allow_backtick_strings=False, lang="cpp", mask_literals=True)
             for m in re.finditer(r"\b(?:class|struct|enum|using)\s+([A-Za-z_][A-Za-z0-9_]{0,63})\b", masked):
+                found.add(m.group(1))
+        elif language == "swift":
+            masked = _mask_swift_source(raw, mask_literals=True)
+            for m in re.finditer(
+                r"\b(?:struct|class|enum|actor|protocol|typealias)\s+(?!func\b|var\b|let\b|subscript\b)`?([A-Za-z_][A-Za-z0-9_]{0,63})`?\b",
+                masked,
+            ):
                 found.add(m.group(1))
     return frozenset(found)

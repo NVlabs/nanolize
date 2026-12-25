@@ -951,7 +951,7 @@ def closable(config, name, detail, *, sealed=True):
         if _spent(detail.get("differential_repairs")) or _spent(detail.get("behavior_repairs")):
             return False
         st = detail.get("status")
-        if st in ("oracle_unavailable", "challenger_unavailable"):
+        if st in ("oracle_unavailable", "challenger_unavailable", "unsupported_language"):
             return False
         if st == "not_run" and detail.get("reason") == "repair_budget_exhausted":
             return False

@@ -2,7 +2,7 @@
  "texts": {
   "author": {
    "texts": 244,
-   "sha256": "2f3d5f872c4efe361dbe38e2aee128ecf434bfefad5084570b113bda09666e01"
+   "sha256": "9a5c2de7f0064708464f5ae2daea542bfe77ece4270bed569a118618f5e792a8"
   },
   "controller": {
    "texts": 327,
@@ -21,8 +21,8 @@
    "sha256": "d89a19a8779349d662c6d71de908bb7e2a0a7bcf4d5259a68ca04aee6034d71d"
   },
   "test_challenger": {
-   "texts": 53,
-   "sha256": "609dcd351ee31505318d32cec813e360e2996ea34b6af0a26981a0fa5fedbb51"
+   "texts": 59,
+   "sha256": "6709c8f294ae3dde156a81ae2fa856a6b97c5f6cc9ffd28f0ad63b2d16f79b25"
   },
   "test_designer": {
    "texts": 155,
@@ -48,7 +48,7 @@
  "entries": {
   "author": {
    "entries": 249,
-   "sha256": "aa8d6603b256a082ce5dc49f94ed566c7451bc474e19884b4ea2ca0639817c2e"
+   "sha256": "05b1be1565018d68390ef9d9fba8fafad2a7e8aeddcaf7ecf423e28804661f66"
   },
   "controller": {
    "entries": 12,
@@ -68,7 +68,7 @@
   },
   "test_challenger": {
    "entries": 5,
-   "sha256": "c8260acb9c32ae8377a6bdd5983cf15c2b874d5f751e9e15f82309c1ad20ad21"
+   "sha256": "251a16aaa0b9a11c7a84c964c50b0ba1ccea3f665afff4013f19bdf628216c61"
   },
   "test_designer": {
    "entries": 234,
@@ -88,7 +88,7 @@
   },
   "all": {
    "entries": 518,
-   "sha256": "70963512cb943a78106fadeeeb65e901cbdbb83da4b22f80d184daeaed6a1a0a"
+   "sha256": "cee323b009915047b4a3a1eb1f406a92311ae007bee50423f465e6f1db72534c"
   }
  }
 }

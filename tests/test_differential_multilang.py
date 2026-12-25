@@ -340,7 +340,61 @@ class MultiLanguageDifferentialAdapterTests(unittest.TestCase):
         self.assertEqual(differential_adapters.detect_differential_language({"files": ["pkg/calc.go"]}), "go")
         self.assertEqual(differential_adapters.detect_differential_language({"files": ["src/lib.rs"]}), "rust")
         self.assertEqual(differential_adapters.detect_differential_language({"files": ["include/vec.hpp", "src/vec.cpp"]}), "cpp")
+        self.assertEqual(differential_adapters.detect_differential_language({"files": ["Sources/Ink/Ink.swift"]}), "swift")
         self.assertEqual(differential_adapters.detect_differential_language({"files": ["pkg/a.py"]}, configured="go"), "go")
+        self.assertEqual(differential_adapters.detect_differential_language({"files": ["pkg/a.py"]}, configured="swift"), "swift")
+        self.assertEqual(
+            differential_adapters.detect_supported_differential_language({"files": ["Sources/Logging/Logger.swift"]}),
+            "swift",
+        )
+        self.assertEqual(
+            differential_adapters.detect_supported_differential_language({"files": ["main.tf", "variables.tf"]}),
+            "terraform",
+        )
+        self.assertIsNone(
+            differential_adapters.detect_supported_differential_language({"files": ["lib/app.rb", "src/Main.java"]})
+        )
+
+    def test_unsupported_ecosystem_language_does_not_false_converge_as_python(self):
+        from nanolize import differential_testing
+        for rel_file in ("src/Main.java", "lib/app.rb"):
+            with tempfile.TemporaryDirectory() as td:
+                base = Path(td)
+                orig = base / "orig"
+                cand = base / "cand"
+                job = base / "job"
+                for root in (orig, cand):
+                    p = root / rel_file
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text("// stub\n", encoding="utf-8")
+                job.mkdir()
+                called = False
+
+                def should_not_run(_payload):
+                    nonlocal called
+                    called = True
+                    return {"counterexamples": []}
+
+                res = differential_testing.run_differential_round(
+                    job_dir=job,
+                    original_root=orig,
+                    candidate_root=cand,
+                    candidate_id="cand-1",
+                    plan={"files": [rel_file]},
+                    policy={"differential_testing": {"enabled": True}},
+                    challenger_fn=should_not_run,
+                )
+                self.assertFalse(called, f"Challenger must not run for unsupported language file {rel_file}")
+                self.assertEqual(res["outcome"], "unsupported_language")
+                self.assertEqual(res["completeness"], "not_run")
+                self.assertFalse(differential_testing.is_differential_cleared(res))
+                gap = differential_testing.acceptance_gap(
+                    {"strategy": "controller", "check_validation": {"differential_testing": {"enabled": True}}},
+                    res,
+                )
+                self.assertIsNotNone(gap)
+                self.assertEqual(gap[1]["status"], "unsupported_language")
+                self.assertEqual(gap[1]["completeness"], "not_run")
 
     def test_comment_stripper_is_string_aware_and_blocks_gate1_smuggling(self):
         adapter = differential_adapters.get_adapter("node")
@@ -2504,6 +2558,394 @@ class MultiLanguageDifferentialAdapterTests(unittest.TestCase):
             self.assertGreaterEqual(len(surf_drifts), 4)
             # Highest drift_score (`inplace_mutation_added` + `copy_guard_dropped` = 9) ranks first!
             self.assertEqual(surf_drifts[0]["symbol"], "render_dict")
+
+    def test_node_surface_scanner_expands_star_barrels_cycles_and_destructured_exports(self):
+        """Verify JS/TS static surface scanner expands recursive `export * from "./..."` barrels
+        (with diamond DAGs, mutual cycle protection, `default` exclusion, `export * as ns`, and TS
+        pure-type filtering) plus flat and nested destructured `export const/let/var` bindings."""
+        adapter = differential_adapters.get_adapter("node")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            orig, cand = root / "orig", root / "cand"
+            _write_tree(orig, {
+                "package.json": '{"name": "demo-gfx", "type": "module", "exports": "./src/index.js"}\n',
+                "src/index.js": (
+                    "export { Vec2, clamp, lerp } from './math.js';\n"
+                    "export { WHITE, BLACK, INK, PATCH, THEME_PRIMARY, NESTED_A, NESTED_B, REST_COLORS } from './palette.js';\n"
+                    "export { cycA, cycB } from './cycle_a.js';\n"
+                    "export * as geom from './geom/index.js';\n"
+                    "export { makeBox } from './ts_mod.js';\n"
+                ),
+                "src/math.js": (
+                    "export class Vec2 {}\n"
+                    "export function clamp(v, lo = 0, hi = 1) { return v < lo ? lo : v > hi ? hi : v; }\n"
+                    "export const lerp = (a, b, t) => a + (b - a) * t;\n"
+                    "export default function hiddenDefault() { return 0; }\n"
+                ),
+                "src/palette.js": (
+                    "export const WHITE = 1;\n"
+                    "export const BLACK = 2;\n"
+                    "export const INK = 3;\n"
+                    "export const PATCH = 4;\n"
+                    "export const THEME_PRIMARY = 5;\n"
+                    "export const NESTED_A = 6;\n"
+                    "export const NESTED_B = 7;\n"
+                    "export const REST_COLORS = [];\n"
+                ),
+                "src/cycle_a.js": (
+                    "export const cycA = 1;\n"
+                    "export * from './cycle_b.js';\n"
+                ),
+                "src/cycle_b.js": (
+                    "export const cycB = 2;\n"
+                    "export * from './cycle_a.js';\n"
+                ),
+                "src/geom/index.js": "export const ORIGIN = [0, 0];\n",
+                "src/ts_mod.ts": (
+                    "export interface BoxSpec { w: number; h: number; }\n"
+                    "export type BoxTag = 'rect' | 'oval';\n"
+                    "export function makeBox(spec: Map<string, number>, scale = Math.max(1, 2)): number { return scale; }\n"
+                ),
+            })
+            # Candidate consolidates explicit barrel re-exports into `export * from './...'`,
+            # uses array & nested object destructuring exports, single-param arrow syntax, and multi-declarators.
+            _write_tree(cand, {
+                "package.json": '{"name": "demo-gfx", "type": "module", "exports": "./src/index.js"}\n',
+                "src/index.js": (
+                    "export * from './math_subbarrel.js';\n"
+                    "export * from './palette.js';\n"
+                    "export * from './cycle_a.js';\n"
+                    "export * as geom from './geom';\n"
+                    "export * from './ts_mod.js';\n"
+                ),
+                "src/math_subbarrel.js": "export * from './math.js';\n",
+                "src/math.js": (
+                    "export class Vec2 {}\n"
+                    "export const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);\n"
+                    "export function lerp(a, b, t) { return a + (b - a) * t; }\n"
+                    "export default function candDefault() { return 0; }\n"
+                ),
+                "src/palette.js": (
+                    "const ramp = () => [1, 2, 99, 3, 4, 8, 9];\n"
+                    "export const [WHITE, BLACK, , INK = 3, PATCH, ...REST_COLORS] = ramp();\n"
+                    "const cfg = { primary: 5, deep: { a: 6, pair: [7] } };\n"
+                    "export const { primary: THEME_PRIMARY, deep: { a: NESTED_A, pair: [NESTED_B] } } = cfg;\n"
+                ),
+                "src/cycle_a.js": (
+                    "export const cycA = 1;\n"
+                    "export * from './cycle_b.js';\n"
+                ),
+                "src/cycle_b.js": (
+                    "export const cycB = 2;\n"
+                    "export * from './cycle_a.js';\n"
+                ),
+                "src/geom/index.js": "export const ORIGIN = [0, 0];\n",
+                "src/ts_mod.ts": (
+                    "export interface BoxSpec { w: number; h: number; }\n"
+                    "export type BoxTag = 'rect' | 'oval';\n"
+                    "export function makeBox(spec: Map<string, number>, scale = Math.max(1, 2)): number { return scale; }\n"
+                ),
+            })
+            files = [
+                "src/index.js",
+                "src/math.js",
+                "src/palette.js",
+                "src/cycle_a.js",
+                "src/cycle_b.js",
+                "src/geom/index.js",
+                "src/ts_mod.ts",
+            ]
+            plan = {
+                "capabilities": [{"id": "core", "files": files}],
+                "selection": {"kept": ["core"], "removed": [], "retained_files": files},
+            }
+            diff = adapter.scan_surface_diff(orig, cand, plan)
+            self.assertEqual(diff["missing_public_modules"], [])
+            self.assertEqual(diff["missing_public_symbols"], [])
+            self.assertEqual(diff["narrowed_signatures"], [])
+
+            cand_index_surface = differential_adapters._parse_js_surface(cand / "src/index.js", root=cand)
+            self.assertNotIn("default", cand_index_surface)
+            self.assertNotIn("BoxSpec", cand_index_surface)
+            self.assertNotIn("BoxTag", cand_index_surface)
+            self.assertEqual(cand_index_surface["makeBox"]["max_params"], 2)
+
+            cand_targets = differential._candidate_existing_public_targets(cand, plan, "node")
+            for sym in ("Vec2", "clamp", "lerp", "WHITE", "BLACK", "INK", "PATCH", "THEME_PRIMARY", "NESTED_A", "NESTED_B", "REST_COLORS", "cycA", "cycB", "geom", "makeBox"):
+                self.assertIn(f"src/index.js:{sym}", cand_targets)
+
+            # Genuinely dropping one destructured export or narrowing arity is still caught!
+            (cand / "src/palette.js").write_text(
+                "const ramp = () => [1, 2, 3];\n"
+                "export const [WHITE, BLACK, INK] = ramp();\n"
+                "export const { primary: THEME_PRIMARY, deep: { a: NESTED_A, pair: [NESTED_B] } } = { primary: 5, deep: { a: 6, pair: [7] } };\n"
+                "export const REST_COLORS = [];\n",
+                encoding="utf-8",
+            )
+            (cand / "src/math.js").write_text(
+                "export class Vec2 {}\n"
+                "export const clamp = v => v;\n"
+                "export function lerp(a, b, t) { return a + (b - a) * t; }\n",
+                encoding="utf-8",
+            )
+            diff_broken = adapter.scan_surface_diff(orig, cand, plan)
+            missing_quals = {item["qualified"] for item in diff_broken["missing_public_symbols"]}
+            self.assertEqual(missing_quals, {"src/index.js:PATCH"})
+            narrowed_quals = {item["qualified"]: item for item in diff_broken["narrowed_signatures"]}
+            self.assertIn("src/index.js:clamp", narrowed_quals)
+            self.assertEqual(narrowed_quals["src/index.js:clamp"]["orig_max_params"], 3)
+            self.assertEqual(narrowed_quals["src/index.js:clamp"]["cand_max_params"], 1)
+
+            # With wildcard subpath exports, both the leaf module and the barrel report the missing symbol.
+            for tree in (orig, cand):
+                (tree / "package.json").write_text(
+                    '{"name": "demo-gfx", "type": "module", "exports": {".": "./src/index.js", "./*": "./src/*"}}\n',
+                    encoding="utf-8",
+                )
+            diff_subpaths = adapter.scan_surface_diff(orig, cand, plan)
+            missing_subpath_quals = {item["qualified"] for item in diff_subpaths["missing_public_symbols"]}
+            self.assertIn("src/palette.js:PATCH", missing_subpath_quals)
+            self.assertIn("src/index.js:PATCH", missing_subpath_quals)
+
+    def test_node_surface_scanner_matches_node_runtime_on_ambiguous_star_reexports(self):
+        """Verify `_parse_js_surface` and `scan_surface_diff` match real Node.js ECMAScript §16.2.1.6.3
+        `ResolveExport` semantics across all three multi-`export *` cases:
+        1. Conflicting `export *` from distinct underlying bindings -> ambiguous -> omitted from exports (caught as missing!);
+        2. Diamond `export *` (and `import + export`) reaching the same underlying binding -> kept unambiguously;
+        3. Explicit export (`export { scale } from './color.mjs'` or local `export const`) in barrel -> overrides `export *` ambiguity."""
+        import json
+        import shutil
+        import subprocess
+
+        node_bin = shutil.which("node")
+        self.assertIsNotNone(node_bin, "node runtime is required for ESM ResolveExport parity test")
+        adapter = differential_adapters.get_adapter("node")
+
+        def _node_runtime_exports(entry_file: Path) -> set[str]:
+            url = entry_file.resolve().as_uri()
+            out = subprocess.check_output(
+                [
+                    node_bin,
+                    "--input-type=module",
+                    "-e",
+                    f"const ns = await import({json.dumps(url)}); console.log(JSON.stringify(Object.keys(ns).filter(k => k !== 'default').sort()));",
+                ],
+                text=True,
+            )
+            return set(json.loads(out.strip()))
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            orig, cand = root / "orig", root / "cand"
+            base_files = {
+                "package.json": '{"name": "esm-ambig", "type": "module", "exports": "./src/index.mjs"}\n',
+                "src/shared.mjs": "export const diamondShared = 42;\nexport const viaImportReexport = 7;\n",
+                "src/left.mjs": (
+                    "export * from './shared.mjs';\n"
+                    "export const leftOnly = 1;\n"
+                ),
+                "src/right.mjs": (
+                    "import { viaImportReexport } from './shared.mjs';\n"
+                    "export { diamondShared } from './shared.mjs';\n"
+                    "export { viaImportReexport };\n"
+                    "export const rightOnly = 2;\n"
+                ),
+                "src/color.mjs": (
+                    "export function scale(c, f) { return c * f; }\n"
+                    "export const tint = 0xff;\n"
+                ),
+                "src/fx.mjs": (
+                    "export function createFrame(w, h) { return w * h; }\n"
+                    "export function scale(img, ratio) { return img; }\n"
+                ),
+            }
+            # Original uses explicit named re-export from `./fx.mjs`, so `scale` from `./color.mjs` is unambiguous.
+            _write_tree(orig, {
+                **base_files,
+                "src/index.mjs": (
+                    "export * from './left.mjs';\n"
+                    "export * from './right.mjs';\n"
+                    "export * from './color.mjs';\n"
+                    "export { createFrame } from './fx.mjs';\n"
+                ),
+            })
+
+            # Case 1: Candidate replaces `export { createFrame } from './fx.mjs'` with `export * from './fx.mjs'`.
+            # Both `./color.mjs` and `./fx.mjs` define distinct `scale` bindings -> Node drops `scale` as Ambiguous!
+            # Meanwhile `diamondShared` & `viaImportReexport` come from the SAME `./shared.mjs` binding -> Node keeps both!
+            _write_tree(cand, {
+                **base_files,
+                "src/index.mjs": (
+                    "export * from './left.mjs';\n"
+                    "export * from './right.mjs';\n"
+                    "export * from './color.mjs';\n"
+                    "export * from './fx.mjs';\n"
+                ),
+            })
+
+            orig_rt = _node_runtime_exports(orig / "src/index.mjs")
+            cand_rt_ambig = _node_runtime_exports(cand / "src/index.mjs")
+            self.assertIn("scale", orig_rt)
+            self.assertNotIn("scale", cand_rt_ambig)
+            self.assertIn("diamondShared", cand_rt_ambig)
+            self.assertIn("viaImportReexport", cand_rt_ambig)
+
+            orig_static = set(differential_adapters._parse_js_surface(orig / "src/index.mjs", root=orig))
+            cand_static_ambig = set(differential_adapters._parse_js_surface(cand / "src/index.mjs", root=cand))
+            self.assertEqual(orig_static, orig_rt)
+            self.assertEqual(cand_static_ambig, cand_rt_ambig)
+
+            files = sorted(k for k in base_files if k.endswith(".mjs")) + ["src/index.mjs"]
+            plan = {
+                "capabilities": [{"id": "core", "files": files}],
+                "selection": {"kept": ["core"], "removed": [], "retained_files": files},
+            }
+            diff_ambig = adapter.scan_surface_diff(orig, cand, plan)
+            missing_quals = {it["qualified"] for it in diff_ambig["missing_public_symbols"]}
+            self.assertEqual(missing_quals, {"src/index.mjs:scale"})
+
+            # Transitive barrel & direct named re-export of ambiguous star export:
+            # (a) `only_index.mjs` (`export * from './index.mjs'`) omits `scale` in both Node and static scanner;
+            # (b) `reexp_ambig.mjs` (`export { scale } from './index.mjs'`) fails ESM link with SyntaxError and is omitted statically;
+            # (c) `top.mjs` (`export * from './index.mjs'; export * from './color.mjs'`) provides `scale` from `./color.mjs` in Node and statically.
+            (cand / "src/only_index.mjs").write_text("export * from './index.mjs';\n", encoding="utf-8")
+            self.assertEqual(
+                set(differential_adapters._parse_js_surface(cand / "src/only_index.mjs", root=cand)),
+                _node_runtime_exports(cand / "src/only_index.mjs"),
+            )
+            self.assertNotIn("scale", differential_adapters._parse_js_surface(cand / "src/only_index.mjs", root=cand))
+
+            (cand / "src/reexp_ambig.mjs").write_text("export { scale } from './index.mjs';\n", encoding="utf-8")
+            proc_reexp = subprocess.run(
+                [
+                    node_bin,
+                    "--input-type=module",
+                    "-e",
+                    f"await import({json.dumps((cand / 'src/reexp_ambig.mjs').resolve().as_uri())});",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc_reexp.returncode, 0)
+            self.assertIn("SyntaxError", proc_reexp.stderr)
+            self.assertNotIn("scale", differential_adapters._parse_js_surface(cand / "src/reexp_ambig.mjs", root=cand))
+
+            (cand / "src/top.mjs").write_text(
+                "export * from './index.mjs';\nexport * from './color.mjs';\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                set(differential_adapters._parse_js_surface(cand / "src/top.mjs", root=cand)),
+                _node_runtime_exports(cand / "src/top.mjs"),
+            )
+            self.assertIn("scale", differential_adapters._parse_js_surface(cand / "src/top.mjs", root=cand))
+
+            # Case 3: Adding an explicit `export { scale } from './color.mjs'` in `cand/src/index.mjs` resolves the
+            # ambiguity in both real Node ESM and our static surface scanner!
+            (cand / "src/index.mjs").write_text(
+                "export * from './left.mjs';\n"
+                "export * from './right.mjs';\n"
+                "export * from './color.mjs';\n"
+                "export * from './fx.mjs';\n"
+                "export { scale } from './color.mjs';\n",
+                encoding="utf-8",
+            )
+            cand_rt_resolved = _node_runtime_exports(cand / "src/index.mjs")
+            cand_static_resolved = set(differential_adapters._parse_js_surface(cand / "src/index.mjs", root=cand))
+            self.assertIn("scale", cand_rt_resolved)
+            self.assertEqual(cand_static_resolved, cand_rt_resolved)
+
+            diff_resolved = adapter.scan_surface_diff(orig, cand, plan)
+            self.assertEqual(diff_resolved["missing_public_symbols"], [])
+
+    def test_node_surface_and_entrypoints_enforce_containment_symlinks_size_and_bom(self):
+        from unittest.mock import patch
+        from nanolize import es_contract, public_entrypoints
+
+        adapter = differential_adapters.get_adapter("node")
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            orig = base / "orig"
+            cand = base / "cand"
+            outside = base / "outside"
+            outside.mkdir()
+            (outside / "pkg.json").write_text(
+                '{"name": "outside-pkg", "type": "module", "exports": "./src/leaked.mjs"}\n',
+                encoding="utf-8",
+            )
+            (outside / "outside_mod.mjs").write_text("export const leakedValue = 1;\n", encoding="utf-8")
+            (outside / "outside_types.ts").write_text(
+                "export type OutsideType = string;\nexport const leakedTsVal = 2;\n",
+                encoding="utf-8",
+            )
+
+            _write_tree(orig, {
+                "src/real.mjs": "export const realSym = 10;\n",
+                "src/bom.mjs": "\ufeffexport function bomFn(a, b) { return a + b; }\n",
+                "src/index.ts": (
+                    "export * from './real.mjs';\n"
+                    "export * from './bom.mjs';\n"
+                    "export * from '../../outside/outside_mod.mjs';\n"
+                    "export * from './linked_dir/outside_mod.mjs';\n"
+                    "export * from './file_sym.mjs';\n"
+                    "export * from './intra_sym.mjs';\n"
+                    "export { OutsideType } from '../../outside/outside_types.ts';\n"
+                ),
+                "src/hidden.mjs": "export const intraSecret = 99;\n",
+            })
+            # Symlinked package.json must be rejected; UTF-8 BOM package.json must be honored.
+            (orig / "package.json").symlink_to(outside / "pkg.json")
+            ep_sym_pkg = public_entrypoints.resolve_public_entrypoints(
+                orig,
+                {"inventory": ["src/index.ts", "src/real.mjs", "src/bom.mjs"]},
+                "node",
+            )
+            self.assertFalse(ep_sym_pkg["has_exports_field"])
+            self.assertEqual(ep_sym_pkg["package_name"], "")
+
+            (orig / "package.json").unlink()
+            (orig / "package.json").write_bytes(
+                b'\xef\xbb\xbf{"name": "contained-pkg", "type": "module", "exports": "./src/index.ts"}\n'
+            )
+            ep_bom_pkg = public_entrypoints.resolve_public_entrypoints(
+                orig,
+                {"inventory": ["src/index.ts", "src/real.mjs", "src/bom.mjs"]},
+                "node",
+            )
+            self.assertTrue(ep_bom_pkg["has_exports_field"])
+            self.assertEqual(ep_bom_pkg["package_name"], "contained-pkg")
+            self.assertEqual(ep_bom_pkg["allowed_entrypoints"], {"src/index.ts"})
+
+            # Add symlinks inside orig/src: directory symlink, external file symlink, and intra-repo file symlink.
+            (orig / "src" / "linked_dir").symlink_to(outside, target_is_directory=True)
+            (orig / "src" / "file_sym.mjs").symlink_to(outside / "outside_mod.mjs")
+            (orig / "src" / "intra_sym.mjs").symlink_to(orig / "src" / "hidden.mjs")
+
+            surf = differential_adapters._parse_js_surface(orig / "src/index.ts", root=orig)
+            self.assertIn("realSym", surf)
+            self.assertIn("bomFn", surf)
+            self.assertNotIn("leakedValue", surf)
+            self.assertNotIn("intraSecret", surf)
+            self.assertEqual(differential_adapters._parse_js_surface(orig / "src/file_sym.mjs", root=orig), {})
+            self.assertEqual(differential_adapters._parse_js_surface(orig / "src/intra_sym.mjs", root=orig), {})
+
+            # Candidate replacing an entrypoint with a symlink must be treated as missing, never read.
+            _write_tree(cand, {
+                "package.json": '{"name": "contained-pkg", "type": "module", "exports": "./src/index.ts"}\n',
+                "src/real.mjs": "export const realSym = 10;\n",
+                "src/bom.mjs": "export function bomFn(a, b) { return a + b; }\n",
+            })
+            (cand / "src" / "index.ts").symlink_to(outside / "outside_mod.mjs")
+            plan = {
+                "capabilities": [{"id": "core", "files": ["src/index.ts", "src/real.mjs", "src/bom.mjs"]}],
+                "selection": {"kept": ["core"], "removed": [], "retained_files": ["src/index.ts", "src/real.mjs", "src/bom.mjs"]},
+            }
+            diff_sym_cand = adapter.scan_surface_diff(orig, cand, plan)
+            self.assertEqual([m["relpath"] for m in diff_sym_cand["missing_public_modules"]], ["src/index.ts"])
+
+            # Size cap honors es_contract.MAX_SOURCE_BYTES dynamically.
+            with patch.object(es_contract, "MAX_SOURCE_BYTES", 12):
+                self.assertEqual(differential_adapters._parse_js_surface(orig / "src/real.mjs", root=orig), {})
 
 
 if __name__ == "__main__":

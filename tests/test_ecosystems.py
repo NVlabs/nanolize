@@ -18,7 +18,7 @@ from nanolize import ecosystems, execution, repository, runtime_guard, verificat
 
 class TableTests(unittest.TestCase):
     def test_every_ecosystem_has_every_field(self):
-        self.assertEqual(ecosystems.names(), ("python", "node", "go", "swift"))
+        self.assertEqual(ecosystems.names(), ("python", "node", "go", "swift", "terraform"))
         for name in ecosystems.names():
             entry = ecosystems.get(name)
             self.assertEqual(entry.name, name)
@@ -100,6 +100,35 @@ class TableTests(unittest.TestCase):
         self.assertIsNone(ecosystems.lent_to_authors("Kit/Package.resolved"))
         self.assertFalse(ecosystems.designable(files) or ecosystems.knockable(files))
         self.assertFalse(ecosystems.forms("swift"))
+
+    def test_terraform_identifies_files_locks_and_native_tests(self):
+        files = ["main.tf", "variables.tf", "outputs.tf", "terragrunt.hcl"]
+        self.assertEqual(ecosystems.of_files(files), "terraform")
+        self.assertEqual(ecosystems.of_path("modules/s3/main.tf"), "terraform")
+        self.assertEqual(ecosystems.of_path("live/prod/terragrunt.hcl"), "terraform")
+        self.assertTrue(ecosystems.is_test_name("s3.tftest.hcl"))
+        self.assertTrue(ecosystems.is_test_name("s3.tofutest.hcl"))
+        self.assertEqual(repository.classify("s3.tftest.hcl"), "test")
+        self.assertEqual(repository.classify("S3.TFTEST.HCL"), "test")
+        self.assertEqual(repository.classify("s3.tofutest.json"), "test")
+        self.assertEqual(repository.classify(".terraform.lock.hcl"), "dependency")
+        self.assertEqual(repository.classify(".tflint.hcl"), "dependency")
+        self.assertEqual(repository.classify(".terraform-version"), "dependency")
+        self.assertEqual(repository.classify(".opentofu-version"), "dependency")
+        self.assertFalse(ecosystems.is_source(".terraform.lock.hcl", "terraform"))
+        self.assertFalse(repository.is_source(".terraform.lock.hcl"))
+        self.assertFalse(repository.is_source(".tflint.hcl"))
+        self.assertTrue(repository.is_source("versions.tf"))
+        self.assertTrue(repository.is_source("terragrunt.hcl"))
+        self.assertEqual(ecosystems.declared(["versions.tf", "README.md"]), ("terraform",))
+        self.assertEqual(ecosystems.declared([".terraform.lock.hcl"]), ("terraform",))
+        self.assertEqual(ecosystems.interpreter_of("/usr/local/bin/terraform"), "terraform")
+        self.assertEqual(ecosystems.interpreter_of("tofu"), "terraform")
+        self.assertEqual(ecosystems.launcher_of("terragrunt"), "terraform")
+        self.assertEqual(ecosystems.lent_to_authors(".terraform.lock.hcl"), "terraform")
+        self.assertIsNone(ecosystems.lent_to_authors(".tflint.hcl"))
+        self.assertFalse(ecosystems.designable(files) or ecosystems.knockable(files))
+        self.assertFalse(ecosystems.forms("terraform"))
 
     def test_only_verifier_owned_manifests_override_a_source_suffix(self):
         manifests = ["Kit/Package.swift", "Kit/Package@swift-6.0.swift"]
@@ -295,7 +324,8 @@ class QuestionTests(unittest.TestCase):
                                                            "pnpm-lock.yaml", "bun.lock", "bun.lockb"))
         self.assertIn("uv.lock", ecosystems.lock_files())
         self.assertEqual(ecosystems.version_files(["node"]), (".nvmrc", ".node-version", ".tool-versions"))
-        self.assertEqual(ecosystems.version_files(), (".python-version", ".tool-versions", ".nvmrc", ".node-version"))
+        self.assertEqual(ecosystems.version_files(), (".python-version", ".tool-versions", ".nvmrc", ".node-version",
+                                                      ".swift-version", ".terraform-version", ".opentofu-version"))
         # One name is one ecosystem, not its letters.
         self.assertEqual(ecosystems.lock_files("node"), ecosystems.lock_files(["node"]))
         self.assertEqual(ecosystems.dependency_directories("node"), ("node_modules",))

@@ -4496,6 +4496,13 @@ def uses_ref_oracle(language: str, test_code: str) -> bool:
             return True
         masked = _mask_c_comments_and_dquotes(test_code)
         return bool(re.search(r"\bref_oracle::(?:check|state|fuzz|sweep|Rng)\b", masked))
+    if language == "swift":
+        from . import differential_adapters
+        masked = differential_adapters._mask_swift_source(test_code, mask_literals=True)
+        return bool(re.search(r"\bRefOracle\s*\.\s*(?:check|state|fuzz|sweep|Rng)\b", masked))
+    if language == "terraform":
+        from . import differential_terraform
+        return differential_terraform.uses_hcl_ref_oracle(test_code)
     return False
 
 
@@ -4555,6 +4562,10 @@ def uses_ref_oracle_fuzz(language: str, test_code: str) -> bool:
         if re.search(r"\busing\s+(?:namespace\s+ref_oracle|ref_oracle::(?:fuzz|sweep))\b", masked):
             return bool(re.search(r"\b(?:fuzz|sweep)\s*\(", masked))
         return False
+    if language == "swift":
+        from . import differential_adapters
+        masked = differential_adapters._mask_swift_source(test_code, mask_literals=True)
+        return bool(re.search(r"\bRefOracle\s*\.\s*(?:fuzz|sweep)\s*\(", masked))
     return False
 
 
@@ -4634,6 +4645,13 @@ def has_ref_oracle_assertion(language: str, test_code: str, *, assume_imported: 
         if re.search(r"\busing\s+(?:namespace\s+ref_oracle|ref_oracle::(?:check|state|fuzz|sweep))\b", masked):
             return bool(re.search(r"\b(?:check|state|fuzz|sweep)\s*\(", masked))
         return False
+    if language == "swift":
+        from . import differential_adapters
+        masked = differential_adapters._mask_swift_source(test_code, mask_literals=True)
+        return bool(re.search(r"\bRefOracle\s*\.\s*(?:check|state|fuzz|sweep)\s*\(", masked))
+    if language == "terraform":
+        from . import differential_terraform
+        return differential_terraform.uses_hcl_ref_oracle(test_code)
     return False
 
 
@@ -4898,6 +4916,33 @@ def write_live_oracle_files(
             t.parent.mkdir(parents=True, exist_ok=True)
             t.write_text(cpp_src, encoding="utf-8")
             written.append(t)
+    elif language == "swift":
+        swift_src = (
+            SWIFT_LIVE_ORACLE_SOURCE
+            .replace("let RO_DEFAULT_FUZZ_MAX_SEEDS: Int = 256", f"let RO_DEFAULT_FUZZ_MAX_SEEDS: Int = {eff_seeds}", 1)
+            .replace("let RO_DEFAULT_FUZZ_BUDGET_SECONDS: Double = 1.5", f"let RO_DEFAULT_FUZZ_BUDGET_SECONDS: Double = {eff_budget}", 1)
+        )
+        if probe_dir is not None:
+            tdir = Path(probe_dir)
+            tdir.mkdir(parents=True, exist_ok=True)
+            f_out = tdir / "NanolizeRefOracle.swift"
+            f_out.write_text(swift_src, encoding="utf-8")
+            written.append(f_out)
+        else:
+            from . import differential_adapters
+            h_dir, _ = differential_adapters._prepare_swift_harness(root)
+            if h_dir is not None:
+                tdir = h_dir / "Tests" / "DiffProbeTests"
+                tdir.mkdir(parents=True, exist_ok=True)
+                f_out = tdir / "NanolizeRefOracle.swift"
+                f_out.write_text(swift_src, encoding="utf-8")
+                written.append(f_out)
+    elif language == "terraform":
+        from . import differential_terraform
+        target_f = (Path(probe_dir) if probe_dir is not None else root) / "ref_oracle_tf.py"
+        target_f.parent.mkdir(parents=True, exist_ok=True)
+        target_f.write_text(differential_terraform.LIVE_TF_ORACLE_HELPER_SOURCE, encoding="utf-8")
+        written.append(target_f)
     return written
 
 
@@ -4960,6 +5005,11 @@ def compile_standalone_test(language: str, test_code: str, snapshot: dict) -> st
         return _compile_standalone_rust(test_code, steps)
     if language == "cpp":
         return _compile_standalone_cpp(test_code, steps)
+    if language == "swift":
+        return _compile_standalone_swift(test_code, steps)
+    if language == "terraform":
+        from . import differential_terraform
+        return differential_terraform.compile_standalone_hcl_test(test_code, snapshot)
     raise ValueError(f"Unsupported multilang ref_oracle compile language: {language!r}")
 
 
@@ -5140,3 +5190,1048 @@ def _compile_standalone_cpp(test_code: str, steps: list[dict]) -> str:
         .replace("__SEALED_CPP_COUNT__", str(len(steps)))
     )
     return preamble + "\n" + cleaned.lstrip()
+
+
+# ===========================================================================
+# 5. Swift Reference Execution Oracle (NanolizeRefOracle.swift)
+# ===========================================================================
+
+SHARED_SWIFT_CORE = r'''import Foundation
+import XCTest
+
+fileprivate let roDefaultFuzzMaxSeedsValue: Int = {
+    if let raw = ProcessInfo.processInfo.environment["NANOLIZE_REF_FUZZ_MAX_SEEDS"],
+       let n = Int(raw), n > 0 {
+        return min(n, 5000)
+    }
+    return RO_DEFAULT_FUZZ_MAX_SEEDS
+}()
+
+fileprivate let roDefaultFuzzBudgetValue: Double = {
+    if let raw = ProcessInfo.processInfo.environment["NANOLIZE_REF_FUZZ_BUDGET_SECONDS"],
+       let d = Double(raw), d >= 0.05 {
+        return d
+    }
+    return RO_DEFAULT_FUZZ_BUDGET_SECONDS
+}()
+
+fileprivate func roJsonQuote(_ s: String) -> String {
+    var out = "\""
+    for scalar in s.unicodeScalars {
+        switch scalar.value {
+        case 0x22: out += "\\\""
+        case 0x5C: out += "\\\\"
+        case 0x0A: out += "\\n"
+        case 0x0D: out += "\\r"
+        case 0x09: out += "\\t"
+        case 0x00..<0x20:
+            out += String(format: "\\u%04x", scalar.value)
+        default:
+            out.unicodeScalars.append(scalar)
+        }
+    }
+    out += "\""
+    return out
+}
+
+fileprivate func roNormTypeName(_ raw: String) -> String {
+    var s = raw
+    if let regex = try? NSRegularExpression(pattern: "\\b[A-Za-z_][A-Za-z0-9_]*\\.") {
+        let range = NSRange(s.startIndex..<s.endIndex, in: s)
+        s = regex.stringByReplacingMatches(in: s, options: [], range: range, withTemplate: "")
+    }
+    return s.replacingOccurrences(of: " ", with: "")
+}
+
+fileprivate func roStripHexPointers(_ raw: String) -> String {
+    guard let regex = try? NSRegularExpression(pattern: "0x[0-9a-fA-F]{6,}") else {
+        return raw
+    }
+    let range = NSRange(raw.startIndex..<raw.endIndex, in: raw)
+    return regex.stringByReplacingMatches(in: raw, options: [], range: range, withTemplate: "0xPTR")
+}
+
+fileprivate func roEncDouble(_ d: Double) -> String {
+    if d.isNaN { return "f64:nan" }
+    if d.isInfinite { return d > 0 ? "f64:+inf" : "f64:-inf" }
+    if d == 0.0 && d.sign == .minus { return "f64:-0.0" }
+    return String(format: "f64:%.15g", d)
+}
+
+fileprivate func roEncodeAny(_ value: Any, depth: Int = 0) -> String {
+    if depth >= 8 { return "<max_depth>" }
+    if let b = value as? Bool { return b ? "bool:true" : "bool:false" }
+    if let i = value as? Int { return "int:\(i)" }
+    if let i = value as? Int64 { return "int:\(i)" }
+    if let i = value as? Int32 { return "int:\(i)" }
+    if let i = value as? Int16 { return "int:\(i)" }
+    if let i = value as? Int8 { return "int:\(i)" }
+    if let u = value as? UInt { return "uint:\(u)" }
+    if let u = value as? UInt64 { return "uint:\(u)" }
+    if let u = value as? UInt32 { return "uint:\(u)" }
+    if let u = value as? UInt16 { return "uint:\(u)" }
+    if let u = value as? UInt8 { return "uint:\(u)" }
+    if let d = value as? Double { return roEncDouble(d) }
+    if let f = value as? Float { return roEncDouble(Double(f)) }
+    if let s = value as? String { return "str:" + roJsonQuote(s) }
+    if let ss = value as? Substring { return "str:" + roJsonQuote(String(ss)) }
+    if let ch = value as? Character { return "str:" + roJsonQuote(String(ch)) }
+    if let data = value as? Data {
+        let prefixLen = min(data.count, 2048)
+        var hex = ""
+        hex.reserveCapacity(prefixLen * 2)
+        for byte in data.prefix(prefixLen) {
+            hex += String(format: "%02x", byte)
+        }
+        if data.count <= prefixLen {
+            return "data:\(data.count):\(hex)"
+        }
+        var fnv: UInt64 = 14695981039346656037
+        for byte in data.dropFirst(prefixLen) {
+            fnv ^= UInt64(byte)
+            fnv &*= 1099511628211
+        }
+        return "data:\(data.count):\(hex):\(String(format: "%016llx", fnv))"
+    }
+    if let url = value as? URL { return "url:" + roJsonQuote(url.absoluteString) }
+    if let uuid = value as? UUID { return "uuid:" + uuid.uuidString.lowercased() }
+    if let dec = value as? Decimal { return "dec:" + NSDecimalNumber(decimal: dec).stringValue }
+
+    let mirror = Mirror(reflecting: value)
+    if let style = mirror.displayStyle {
+        switch style {
+        case .optional:
+            if let child = mirror.children.first {
+                return "opt(" + roEncodeAny(child.value, depth: depth + 1) + ")"
+            }
+            return "nil"
+        case .collection:
+            let parts = mirror.children.map { roEncodeAny($0.value, depth: depth + 1) }
+            return "list[" + parts.joined(separator: ",") + "]"
+        case .set:
+            let parts = mirror.children.map { roEncodeAny($0.value, depth: depth + 1) }.sorted()
+            return "set{" + parts.joined(separator: ",") + "}"
+        case .dictionary:
+            var pairs: [String] = []
+            for entry in mirror.children {
+                let em = Mirror(reflecting: entry.value)
+                let elems = Array(em.children)
+                if elems.count == 2 {
+                    let k = roEncodeAny(elems[0].value, depth: depth + 1)
+                    let v = roEncodeAny(elems[1].value, depth: depth + 1)
+                    pairs.append(k + "=>" + v)
+                } else {
+                    pairs.append(roEncodeAny(entry.value, depth: depth + 1))
+                }
+            }
+            pairs.sort()
+            return "dict{" + pairs.joined(separator: ",") + "}"
+        case .tuple:
+            let parts = mirror.children.map { ($0.label ?? "_") + ":" + roEncodeAny($0.value, depth: depth + 1) }
+            return "tuple(" + parts.joined(separator: ",") + ")"
+        case .enum:
+            if mirror.children.isEmpty {
+                return "enum:" + roStripHexPointers(String(describing: value))
+            }
+            let firstChild = mirror.children.first!
+            let caseLabel = firstChild.label ?? roNormTypeName(String(describing: type(of: value)))
+            let payloadStr = roEncodeAny(firstChild.value, depth: depth + 1)
+            return "enum:" + caseLabel + "(" + payloadStr + ")"
+        case .struct, .class:
+            if !mirror.children.isEmpty {
+                let tname = roNormTypeName(String(describing: type(of: value)))
+                let allChildren = Array(mirror.children)
+                let visible = allChildren.filter { ch in
+                    guard let lbl = ch.label else { return true }
+                    return !lbl.hasPrefix("_") && !lbl.hasPrefix("$")
+                }
+                let chosen = visible.isEmpty ? allChildren : visible
+                let fields = chosen.map { ($0.label ?? "_") + ":" + roEncodeAny($0.value, depth: depth + 1) }
+                return "obj:" + tname + "{" + fields.joined(separator: ",") + "}"
+            }
+        @unknown default:
+            break
+        }
+    }
+    return "desc:" + roStripHexPointers(String(describing: value))
+}
+
+fileprivate func roEncodeError(_ error: any Error) -> String {
+    let tname = roNormTypeName(String(describing: type(of: error)))
+    let mirror = Mirror(reflecting: error)
+    if mirror.displayStyle == .enum {
+        if mirror.children.isEmpty {
+            let caseName = roStripHexPointers(String(describing: error))
+            return "err:\(tname).\(caseName)"
+        }
+        let firstChild = mirror.children.first!
+        let caseName = firstChild.label ?? "case"
+        let payload = roEncodeAny(firstChild.value, depth: 1)
+        return "err:\(tname).\(caseName)(\(payload))"
+    }
+    if tname == "NSError" || tname.contains("ObjCError") {
+        let ns = error as NSError
+        return "err:NSError(\(ns.domain)#\(ns.code))"
+    }
+    return "err:" + tname
+}
+
+fileprivate func roIsCollectionEncoding(_ s: String) -> Bool {
+    return s.hasPrefix("list[") || s.hasPrefix("set{") || s.hasPrefix("dict{")
+}
+
+fileprivate func roMetaCompatible(_ expMeta: String, _ actMeta: String, _ expVal: String, _ actVal: String) -> Bool {
+    if expMeta.isEmpty || expMeta == actMeta { return true }
+    if roIsCollectionEncoding(expVal) && roIsCollectionEncoding(actVal) {
+        return expVal.prefix(4) == actVal.prefix(4)
+    }
+    return false
+}
+
+fileprivate func roSplitTopItems(_ inner: String) -> [String] {
+    if inner.isEmpty { return [] }
+    var items: [String] = []
+    var start = inner.startIndex
+    var i = start
+    var depth = 0
+    var inStr = false
+    var esc = false
+    while i < inner.endIndex {
+        let ch = inner[i]
+        if inStr {
+            if esc {
+                esc = false
+            } else if ch == #"\"# {
+                esc = true
+            } else if ch == #"""# {
+                inStr = false
+            }
+        } else {
+            if ch == #"""# {
+                inStr = true
+            } else if ch == "(" || ch == "[" || ch == "{" {
+                depth += 1
+            } else if ch == ")" || ch == "]" || ch == "}" {
+                depth = max(0, depth - 1)
+            } else if ch == "," && depth == 0 {
+                items.append(String(inner[start..<i]))
+                start = inner.index(after: i)
+            }
+        }
+        i = inner.index(after: i)
+    }
+    items.append(String(inner[start..<inner.endIndex]))
+    return items
+}
+
+fileprivate func roSplitFirstOutsideQuotes(_ s: String, sep: String) -> (String, String)? {
+    var i = s.startIndex
+    var depth = 0
+    var inStr = false
+    var esc = false
+    while i < s.endIndex {
+        let ch = s[i]
+        if inStr {
+            if esc {
+                esc = false
+            } else if ch == #"\"# {
+                esc = true
+            } else if ch == #"""# {
+                inStr = false
+            }
+        } else {
+            if ch == #"""# {
+                inStr = true
+            } else if ch == "(" || ch == "[" || ch == "{" {
+                depth += 1
+            } else if ch == ")" || ch == "]" || ch == "}" {
+                depth = max(0, depth - 1)
+            } else if depth == 0 && s[i...].hasPrefix(sep) {
+                let rhsStart = s.index(i, offsetBy: sep.count)
+                return (String(s[..<i]), String(s[rhsStart...]))
+            }
+        }
+        i = s.index(after: i)
+    }
+    return nil
+}
+
+fileprivate func roValuesMatch(_ exp: String, _ act: String) -> Bool {
+    if exp == act { return true }
+    if exp.hasPrefix("str:") || act.hasPrefix("str:") { return false }
+    if exp.hasPrefix("f64:") && act.hasPrefix("f64:") {
+        let s1 = String(exp.dropFirst(4))
+        let s2 = String(act.dropFirst(4))
+        if s1 == s2 { return true }
+        if s1 == "nan" || s2 == "nan" || s1.contains("inf") || s2.contains("inf") {
+            return false
+        }
+        guard let d1 = Double(s1), let d2 = Double(s2) else { return false }
+        if d1 == 0.0 && d2 == 0.0 {
+            return d1.sign == d2.sign
+        }
+        if (s1 == "-0.0" && d2 != 0.0) || (s2 == "-0.0" && d1 != 0.0) {
+            let tol0 = 1e-6 + 1e-5 * max(abs(d1), abs(d2))
+            return abs(d1 - d2) <= tol0 && d1.sign == d2.sign
+        }
+        let tol = 1e-6 + 1e-5 * max(abs(d1), abs(d2))
+        return abs(d1 - d2) <= tol
+    }
+    for (pref, suf) in [("opt(", ")"), ("list[", "]"), ("set{", "}")] {
+        if exp.hasPrefix(pref) && exp.hasSuffix(suf) && act.hasPrefix(pref) && act.hasSuffix(suf) {
+            let i1 = String(exp.dropFirst(pref.count).dropLast(suf.count))
+            let i2 = String(act.dropFirst(pref.count).dropLast(suf.count))
+            let p1 = roSplitTopItems(i1)
+            let p2 = roSplitTopItems(i2)
+            guard p1.count == p2.count else { return false }
+            for (e1, e2) in zip(p1, p2) {
+                if !roValuesMatch(e1, e2) { return false }
+            }
+            return true
+        }
+    }
+    if exp.hasPrefix("dict{") && exp.hasSuffix("}") && act.hasPrefix("dict{") && act.hasSuffix("}") {
+        let p1 = roSplitTopItems(String(exp.dropFirst(5).dropLast(1)))
+        let p2 = roSplitTopItems(String(act.dropFirst(5).dropLast(1)))
+        guard p1.count == p2.count else { return false }
+        for (e1, e2) in zip(p1, p2) {
+            if let (k1, v1) = roSplitFirstOutsideQuotes(e1, sep: "=>"),
+               let (k2, v2) = roSplitFirstOutsideQuotes(e2, sep: "=>") {
+                if !roValuesMatch(k1, k2) || !roValuesMatch(v1, v2) { return false }
+            } else if !roValuesMatch(e1, e2) {
+                return false
+            }
+        }
+        return true
+    }
+    if exp.hasPrefix("tuple(") && exp.hasSuffix(")") && act.hasPrefix("tuple(") && act.hasSuffix(")") {
+        let p1 = roSplitTopItems(String(exp.dropFirst(6).dropLast(1)))
+        let p2 = roSplitTopItems(String(act.dropFirst(6).dropLast(1)))
+        guard p1.count == p2.count else { return false }
+        for (e1, e2) in zip(p1, p2) {
+            guard let (l1, v1) = roSplitFirstOutsideQuotes(e1, sep: ":"),
+                  let (l2, v2) = roSplitFirstOutsideQuotes(e2, sep: ":"),
+                  l1 == l2, roValuesMatch(v1, v2) else { return false }
+        }
+        return true
+    }
+    if exp.hasPrefix("enum:") && exp.hasSuffix(")") && act.hasPrefix("enum:") && act.hasSuffix(")") {
+        guard let (h1, b1) = roSplitFirstOutsideQuotes(String(exp.dropLast(1)), sep: "("),
+              let (h2, b2) = roSplitFirstOutsideQuotes(String(act.dropLast(1)), sep: "("),
+              h1 == h2 else { return false }
+        return roValuesMatch(b1, b2)
+    }
+    if exp.hasPrefix("obj:") && exp.hasSuffix("}") && act.hasPrefix("obj:") && act.hasSuffix("}") {
+        guard let (h1, b1) = roSplitFirstOutsideQuotes(String(exp.dropLast(1)), sep: "{"),
+              let (h2, b2) = roSplitFirstOutsideQuotes(String(act.dropLast(1)), sep: "{"),
+              h1 == h2 else { return false }
+        let p1 = roSplitTopItems(b1)
+        let p2 = roSplitTopItems(b2)
+        guard p1.count == p2.count else { return false }
+        for (e1, e2) in zip(p1, p2) {
+            guard let (l1, v1) = roSplitFirstOutsideQuotes(e1, sep: ":"),
+                  let (l2, v2) = roSplitFirstOutsideQuotes(e2, sep: ":"),
+                  l1 == l2, roValuesMatch(v1, v2) else { return false }
+        }
+        return true
+    }
+    return false
+}
+
+fileprivate func roParseFuzzSeeds(_ spec: String) -> [Int]? {
+    let raw = spec.hasPrefix("str:\"") && spec.hasSuffix("\"") ? String(spec.dropFirst(5).dropLast(1)) : spec
+    if raw.hasPrefix("@") {
+        let items = raw.dropFirst().split(separator: ",")
+        var out: [Int] = []
+        for it in items {
+            guard let v = Int(it.trimmingCharacters(in: .whitespaces)) else { return nil }
+            out.append(v)
+        }
+        return out
+    }
+    if let count = Int(raw.trimmingCharacters(in: .whitespaces)), count >= 0 {
+        return Array(0..<count)
+    }
+    if raw.hasPrefix("int:"), let count = Int(raw.dropFirst(4)), count >= 0 {
+        return Array(0..<count)
+    }
+    return nil
+}
+
+fileprivate struct RoStepRecord: Codable, Sendable {
+    let kind: String
+    let label: String
+    let outcome: String
+    let meta: String
+    let val: String
+}
+'''
+
+SWIFT_LIVE_ORACLE_SOURCE = (
+    "fileprivate let RO_DEFAULT_FUZZ_MAX_SEEDS: Int = 256\n"
+    "fileprivate let RO_DEFAULT_FUZZ_BUDGET_SECONDS: Double = 1.5\n\n"
+    + SHARED_SWIFT_CORE
+    + r'''
+fileprivate let RO_MAX_FUZZ_BYTES: Int = 262144
+
+fileprivate final class RoLiveStore: @unchecked Sendable {
+    let lock = NSLock()
+    let mode: String
+    let snapshotPath: String
+    var loaded = false
+    var failed = false
+    var observerArmed = false
+    var inFuzzBatch = 0
+    var approxBytes = 0
+    var steps: [RoStepRecord] = []
+    var cursor: Int = 0
+    var seedPrefix: String = ""
+    var hookClassName: String = "ZZZZZZRoVerifyCompleteTests"
+
+    init() {
+        let env = ProcessInfo.processInfo.environment
+        self.mode = (env["NANOLIZE_REF_MODE"] ?? "passthrough").lowercased()
+        let rawSnap = env["NANOLIZE_REF_SNAPSHOT"] ?? ""
+        if !rawSnap.isEmpty && !rawSnap.hasPrefix("/") && FileManager.default.currentDirectoryPath.hasSuffix("/.nanolize_diff_harness") {
+            self.snapshotPath = "../" + rawSnap
+        } else {
+            self.snapshotPath = rawSnap
+        }
+    }
+
+    func ensureLoadedLocked() {
+        guard mode == "verify", !loaded else { return }
+        loaded = true
+        guard !snapshotPath.isEmpty,
+              let data = try? Data(contentsOf: URL(fileURLWithPath: snapshotPath)),
+              let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let arr = obj["steps"] as? [[String: Any]] else {
+            failed = true
+            XCTFail("ReferenceMismatchError: unable to load reference snapshot")
+            return
+        }
+        steps = arr.map { item in
+            RoStepRecord(
+                kind: item["kind"] as? String ?? "",
+                label: item["label"] as? String ?? "",
+                outcome: item["outcome"] as? String ?? "",
+                meta: item["meta"] as? String ?? "",
+                val: item["val"] as? String ?? ""
+            )
+        }
+    }
+
+    func flushLocked() {
+        guard mode == "record", inFuzzBatch == 0, !snapshotPath.isEmpty else { return }
+        let arr: [[String: String]] = steps.map { st in
+            ["kind": st.kind, "label": st.label, "outcome": st.outcome, "meta": st.meta, "val": st.val]
+        }
+        let payload: [String: Any] = ["steps": arr]
+        if let data = try? JSONSerialization.data(withJSONObject: payload, options: []) {
+            try? data.write(to: URL(fileURLWithPath: snapshotPath), options: .atomic)
+        }
+    }
+
+    func armObserverLocked(hookClass: String? = nil) {
+        if let hc = hookClass, !hc.isEmpty {
+            hookClassName = hc
+        }
+        guard mode == "verify", !observerArmed else { return }
+        observerArmed = true
+        let obs = RoLiveBundleObserver()
+        DispatchQueue.main.async {
+            _ = obs
+        }
+        XCTestObservationCenter.shared.addTestObserver(obs)
+    }
+
+    func failLocked(_ msg: String) {
+        failed = true
+        let suffix = seedPrefix.isEmpty ? "" : " \(seedPrefix)"
+        XCTFail(msg + suffix)
+    }
+}
+
+fileprivate final class RoLiveBundleObserver: NSObject, XCTestObservation, @unchecked Sendable {
+    func testBundleDidFinish(_ testBundle: Bundle) {
+        roLiveStore.lock.lock()
+        guard roLiveStore.mode == "verify" else {
+            roLiveStore.lock.unlock()
+            return
+        }
+        roLiveStore.ensureLoadedLocked()
+        let isTrunc = !roLiveStore.failed && roLiveStore.cursor != roLiveStore.steps.count
+        let expCount = roLiveStore.steps.count
+        let curCount = roLiveStore.cursor
+        let clsName = roLiveStore.hookClassName
+        if isTrunc {
+            roLiveStore.failed = true
+        }
+        roLiveStore.lock.unlock()
+        if isTrunc {
+            let msg = "ReferenceMismatchError: step trace truncated (expected \(expCount) steps, executed \(curCount))"
+            let out = "DiffProbeTests.swift:1: error: \(clsName).testZZZZZZRoVerifyComplete : failed - \(msg)\nTest Case '\(clsName).testZZZZZZRoVerifyComplete' failed (0.001 seconds)\n"
+            FileHandle.standardOutput.write(Data(out.utf8))
+            FileHandle.standardError.write(Data((msg + "\n").utf8))
+            fflush(nil)
+            _exit(1)
+        }
+    }
+}
+
+fileprivate let roLiveStore = RoLiveStore()
+
+public enum RefOracle {
+    public struct Rng: Sendable {
+        private var state: UInt64
+        public init(_ seed: Int = 0) {
+            self.state = UInt64(bitPattern: Int64(seed))
+        }
+        public mutating func nextU64() -> UInt64 {
+            state &+= 0x9E3779B97F4A7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+            z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+            return z ^ (z >> 31)
+        }
+        public mutating func int(_ lo: Int, _ hi: Int) -> Int {
+            let a = min(lo, hi)
+            let b = max(lo, hi)
+            let span = UInt64(bitPattern: Int64(b) &- Int64(a)) &+ 1
+            let off = span == 0 ? nextU64() : (nextU64() % span)
+            return Int(truncatingIfNeeded: Int64(a) &+ Int64(bitPattern: off))
+        }
+        public mutating func double(_ lo: Double = 0.0, _ hi: Double = 1.0) -> Double {
+            let unit = Double(nextU64() >> 11) / 9007199254740992.0
+            return lo + (hi - lo) * unit
+        }
+        public mutating func bool() -> Bool {
+            return (nextU64() & 1) != 0
+        }
+        public mutating func bytes(_ count: Int) -> [UInt8] {
+            let n = max(0, count)
+            var out: [UInt8] = []
+            out.reserveCapacity(n)
+            for _ in 0..<n {
+                out.append(UInt8(truncatingIfNeeded: nextU64() & 0xFF))
+            }
+            return out
+        }
+        public mutating func ascii(_ count: Int) -> String {
+            let alpha = Array("abcdefghijklmnopqrstuvwxyz0123456789_- ")
+            let n = max(0, count)
+            var chars: [Character] = []
+            chars.reserveCapacity(n)
+            for _ in 0..<n {
+                let idx = Int(nextU64() % UInt64(alpha.count))
+                chars.append(alpha[idx])
+            }
+            return String(chars)
+        }
+    }
+
+    @discardableResult
+    public static func check<T>(_ label: String, _ body: () throws -> T) -> T? {
+        let meta = roNormTypeName(String(describing: T.self))
+        let outcome: String
+        let valStr: String
+        let retVal: T?
+        do {
+            let v = try body()
+            outcome = "returned"
+            valStr = roEncodeAny(v)
+            retVal = v
+        } catch {
+            outcome = "threw"
+            valStr = roEncodeError(error)
+            retVal = nil
+        }
+        roLiveStore.lock.lock()
+        defer { roLiveStore.lock.unlock() }
+        if roLiveStore.mode == "passthrough" {
+            return retVal
+        }
+        if roLiveStore.mode == "record" {
+            roLiveStore.steps.append(RoStepRecord(kind: "call", label: label, outcome: outcome, meta: meta, val: valStr))
+            roLiveStore.approxBytes += label.utf8.count + meta.utf8.count + valStr.utf8.count + 32
+            roLiveStore.flushLocked()
+            return retVal
+        }
+        roLiveStore.armObserverLocked()
+        roLiveStore.ensureLoadedLocked()
+        if roLiveStore.failed { return retVal }
+        guard roLiveStore.cursor < roLiveStore.steps.count else {
+            roLiveStore.failLocked("ReferenceMismatchError: step trace desynchronized for \(label) (\(roLiveStore.cursor))")
+            return retVal
+        }
+        let idx = roLiveStore.cursor
+        roLiveStore.cursor += 1
+        let exp = roLiveStore.steps[idx]
+        if exp.kind != "call" || exp.label != label {
+            roLiveStore.failLocked("ReferenceMismatchError [ro_step=\(idx)]: call label mismatch (\(exp.label) vs \(label))")
+            return retVal
+        }
+        if exp.outcome != outcome {
+            roLiveStore.failLocked("ExceptionMismatchError [ro_step=\(idx)]: outcome mismatch (original=\(exp.outcome), candidate=\(outcome)) for \(label)")
+            return retVal
+        }
+        if outcome == "returned" {
+            if !roMetaCompatible(exp.meta, meta, exp.val, valStr) {
+                roLiveStore.failLocked("MetadataMismatchError [ro_step=\(idx)]: return type mismatch for \(label) (\(exp.meta) vs \(meta))")
+                return retVal
+            }
+            if !roValuesMatch(exp.val, valStr) {
+                roLiveStore.failLocked("ReturnMismatchError [ro_step=\(idx)]: return value mismatch for \(label)")
+                return retVal
+            }
+        } else if exp.val != valStr {
+            roLiveStore.failLocked("ExceptionMismatchError [ro_step=\(idx)]: thrown error type mismatch for \(label) (\(exp.val) vs \(valStr))")
+            return retVal
+        }
+        return retVal
+    }
+
+    public static func state<T>(_ label: String, _ value: T) {
+        let meta = roNormTypeName(String(describing: T.self))
+        let valStr = roEncodeAny(value)
+        roLiveStore.lock.lock()
+        defer { roLiveStore.lock.unlock() }
+        if roLiveStore.mode == "passthrough" { return }
+        if roLiveStore.mode == "record" {
+            roLiveStore.steps.append(RoStepRecord(kind: "state", label: label, outcome: "state", meta: meta, val: valStr))
+            roLiveStore.approxBytes += label.utf8.count + meta.utf8.count + valStr.utf8.count + 32
+            roLiveStore.flushLocked()
+            return
+        }
+        roLiveStore.armObserverLocked()
+        roLiveStore.ensureLoadedLocked()
+        if roLiveStore.failed { return }
+        guard roLiveStore.cursor < roLiveStore.steps.count else {
+            roLiveStore.failLocked("ReferenceMismatchError: step trace desynchronized for \(label) (\(roLiveStore.cursor))")
+            return
+        }
+        let idx = roLiveStore.cursor
+        roLiveStore.cursor += 1
+        let exp = roLiveStore.steps[idx]
+        if exp.kind != "state" || exp.label != label {
+            roLiveStore.failLocked("StateMismatchError [ro_step=\(idx)]: state label mismatch (\(exp.label) vs \(label))")
+            return
+        }
+        if !roMetaCompatible(exp.meta, meta, exp.val, valStr) {
+            roLiveStore.failLocked("MetadataMismatchError [ro_step=\(idx)]: state type mismatch for \(label)")
+            return
+        }
+        if !roValuesMatch(exp.val, valStr) {
+            roLiveStore.failLocked("StateMismatchError [ro_step=\(idx)]: state value mismatch for \(label)")
+        }
+    }
+
+    @discardableResult
+    public static func fuzz<T>(_ label: String, seeds maxSeeds: Int? = nil, _ body: (inout Rng) throws -> T) -> Int {
+        let cap = max(1, min(maxSeeds ?? roDefaultFuzzMaxSeedsValue, 5000))
+        let hdrLabel = "__fuzz_n__:\(label)"
+        if roLiveStore.mode == "passthrough" {
+            for seed in 0..<cap {
+                var rng = Rng(seed)
+                _ = try? body(&rng)
+            }
+            return cap
+        }
+        if roLiveStore.mode == "record" {
+            roLiveStore.lock.lock()
+            let hdrIdx = roLiveStore.steps.count
+            roLiveStore.steps.append(RoStepRecord(kind: "state", label: hdrLabel, outcome: "state", meta: "Int", val: "0"))
+            roLiveStore.inFuzzBatch += 1
+            roLiveStore.lock.unlock()
+            let deadline = Date().timeIntervalSinceReferenceDate + roDefaultFuzzBudgetValue
+            var executed = 0
+            for seed in 0..<cap {
+                if seed > 0 && Date().timeIntervalSinceReferenceDate >= deadline { break }
+                roLiveStore.lock.lock()
+                let overBytes = roLiveStore.approxBytes >= RO_MAX_FUZZ_BYTES
+                roLiveStore.lock.unlock()
+                if seed > 0 && overBytes { break }
+                var rng = Rng(seed)
+                _ = check("\(label)#seed=\(seed)") { try body(&rng) }
+                executed += 1
+            }
+            roLiveStore.lock.lock()
+            roLiveStore.inFuzzBatch = max(0, roLiveStore.inFuzzBatch - 1)
+            roLiveStore.steps[hdrIdx] = RoStepRecord(kind: "state", label: hdrLabel, outcome: "state", meta: "Int", val: "\(executed)")
+            roLiveStore.flushLocked()
+            roLiveStore.lock.unlock()
+            return executed
+        }
+        roLiveStore.lock.lock()
+        roLiveStore.armObserverLocked()
+        roLiveStore.ensureLoadedLocked()
+        if roLiveStore.failed {
+            roLiveStore.lock.unlock()
+            return 0
+        }
+        guard roLiveStore.cursor < roLiveStore.steps.count else {
+            roLiveStore.failLocked("ReferenceMismatchError: sealed fuzz header missing for \(label)")
+            roLiveStore.lock.unlock()
+            return 0
+        }
+        let expHdr = roLiveStore.steps[roLiveStore.cursor]
+        roLiveStore.cursor += 1
+        guard expHdr.label == hdrLabel, let seedList = roParseFuzzSeeds(expHdr.val) else {
+            roLiveStore.failLocked("ReferenceMismatchError: invalid sealed fuzz header for \(label)")
+            roLiveStore.lock.unlock()
+            return 0
+        }
+        roLiveStore.lock.unlock()
+        for seed in seedList {
+            roLiveStore.lock.lock()
+            roLiveStore.seedPrefix = "[fuzz seed=\(seed)]"
+            roLiveStore.lock.unlock()
+            var rng = Rng(seed)
+            _ = check("\(label)#seed=\(seed)") { try body(&rng) }
+            roLiveStore.lock.lock()
+            let hadFail = roLiveStore.failed
+            roLiveStore.seedPrefix = ""
+            roLiveStore.lock.unlock()
+            if hadFail { break }
+        }
+        return seedList.count
+    }
+
+    @discardableResult
+    public static func fuzz<T>(_ label: String, _ maxSeeds: Int, _ body: (inout Rng) throws -> T) -> Int {
+        return fuzz(label, seeds: maxSeeds, body)
+    }
+
+    @discardableResult
+    public static func sweep<T>(_ label: String, seeds maxSeeds: Int? = nil, _ body: (inout Rng) throws -> T) -> Int {
+        return fuzz(label, seeds: maxSeeds, body)
+    }
+
+    @discardableResult
+    public static func sweep<T>(_ label: String, _ maxSeeds: Int, _ body: (inout Rng) throws -> T) -> Int {
+        return fuzz(label, seeds: maxSeeds, body)
+    }
+
+    public static func armCompletionObserver(hookClass: String = "ZZZZZZRoVerifyCompleteTests") {
+        roLiveStore.lock.lock()
+        defer { roLiveStore.lock.unlock() }
+        roLiveStore.armObserverLocked(hookClass: hookClass)
+    }
+
+    public static func verifyComplete() {
+        roLiveStore.lock.lock()
+        defer { roLiveStore.lock.unlock() }
+        guard roLiveStore.mode == "verify" else { return }
+        roLiveStore.ensureLoadedLocked()
+        if !roLiveStore.failed && roLiveStore.cursor != roLiveStore.steps.count {
+            roLiveStore.failLocked("ReferenceMismatchError: step trace truncated (expected \(roLiveStore.steps.count) steps, executed \(roLiveStore.cursor))")
+        }
+    }
+}
+'''
+)
+
+SWIFT_SEALED_PREAMBLE_TEMPLATE = (
+    "fileprivate let RO_DEFAULT_FUZZ_MAX_SEEDS: Int = 256\n"
+    "fileprivate let RO_DEFAULT_FUZZ_BUDGET_SECONDS: Double = 1.5\n\n"
+    + SHARED_SWIFT_CORE
+    + r'''
+fileprivate let RO_SEALED_STEPS: [RoStepRecord] = [
+__SEALED_SWIFT_STEPS__
+]
+
+fileprivate final class RoSealedStore: @unchecked Sendable {
+    let lock = NSLock()
+    var failed = false
+    var observerArmed = false
+    var cursor = 0
+    var seedPrefix = ""
+    var hookClassName: String = "ZZZZZZRoVerifyCompleteTests"
+
+    func armObserverLocked(hookClass: String? = nil) {
+        if let hc = hookClass, !hc.isEmpty {
+            hookClassName = hc
+        }
+        guard !observerArmed else { return }
+        observerArmed = true
+        let obs = RoSealedBundleObserver()
+        DispatchQueue.main.async {
+            _ = obs
+        }
+        XCTestObservationCenter.shared.addTestObserver(obs)
+    }
+
+    func failLocked(_ msg: String) {
+        failed = true
+        let suffix = seedPrefix.isEmpty ? "" : " \(seedPrefix)"
+        XCTFail(msg + suffix)
+    }
+}
+
+fileprivate final class RoSealedBundleObserver: NSObject, XCTestObservation, @unchecked Sendable {
+    func testBundleDidFinish(_ testBundle: Bundle) {
+        roSealedStore.lock.lock()
+        let isTrunc = !roSealedStore.failed && roSealedStore.cursor != RO_SEALED_STEPS.count
+        let expCount = RO_SEALED_STEPS.count
+        let curCount = roSealedStore.cursor
+        let clsName = roSealedStore.hookClassName
+        if isTrunc {
+            roSealedStore.failed = true
+        }
+        roSealedStore.lock.unlock()
+        if isTrunc {
+            let msg = "ReferenceMismatchError: step trace truncated (expected \(expCount) steps, executed \(curCount))"
+            let out = "DiffProbeTests.swift:1: error: \(clsName).testZZZZZZRoVerifyComplete : failed - \(msg)\nTest Case '\(clsName).testZZZZZZRoVerifyComplete' failed (0.001 seconds)\n"
+            FileHandle.standardOutput.write(Data(out.utf8))
+            FileHandle.standardError.write(Data((msg + "\n").utf8))
+            fflush(nil)
+            _exit(1)
+        }
+    }
+}
+
+fileprivate let roSealedStore = RoSealedStore()
+
+public enum RefOracle {
+    public struct Rng: Sendable {
+        private var state: UInt64
+        public init(_ seed: Int = 0) {
+            self.state = UInt64(bitPattern: Int64(seed))
+        }
+        public mutating func nextU64() -> UInt64 {
+            state &+= 0x9E3779B97F4A7C15
+            var z = state
+            z = (z ^ (z >> 30)) &* 0xBF58476D1CE4E5B9
+            z = (z ^ (z >> 27)) &* 0x94D049BB133111EB
+            return z ^ (z >> 31)
+        }
+        public mutating func int(_ lo: Int, _ hi: Int) -> Int {
+            let a = min(lo, hi)
+            let b = max(lo, hi)
+            let span = UInt64(bitPattern: Int64(b) &- Int64(a)) &+ 1
+            let off = span == 0 ? nextU64() : (nextU64() % span)
+            return Int(truncatingIfNeeded: Int64(a) &+ Int64(bitPattern: off))
+        }
+        public mutating func double(_ lo: Double = 0.0, _ hi: Double = 1.0) -> Double {
+            let unit = Double(nextU64() >> 11) / 9007199254740992.0
+            return lo + (hi - lo) * unit
+        }
+        public mutating func bool() -> Bool {
+            return (nextU64() & 1) != 0
+        }
+        public mutating func bytes(_ count: Int) -> [UInt8] {
+            let n = max(0, count)
+            var out: [UInt8] = []
+            out.reserveCapacity(n)
+            for _ in 0..<n {
+                out.append(UInt8(truncatingIfNeeded: nextU64() & 0xFF))
+            }
+            return out
+        }
+        public mutating func ascii(_ count: Int) -> String {
+            let alpha = Array("abcdefghijklmnopqrstuvwxyz0123456789_- ")
+            let n = max(0, count)
+            var chars: [Character] = []
+            chars.reserveCapacity(n)
+            for _ in 0..<n {
+                let idx = Int(nextU64() % UInt64(alpha.count))
+                chars.append(alpha[idx])
+            }
+            return String(chars)
+        }
+    }
+
+    @discardableResult
+    public static func check<T>(_ label: String, _ body: () throws -> T) -> T? {
+        let meta = roNormTypeName(String(describing: T.self))
+        let outcome: String
+        let valStr: String
+        let retVal: T?
+        do {
+            let v = try body()
+            outcome = "returned"
+            valStr = roEncodeAny(v)
+            retVal = v
+        } catch {
+            outcome = "threw"
+            valStr = roEncodeError(error)
+            retVal = nil
+        }
+        roSealedStore.lock.lock()
+        defer { roSealedStore.lock.unlock() }
+        roSealedStore.armObserverLocked()
+        if roSealedStore.failed { return retVal }
+        guard roSealedStore.cursor < RO_SEALED_STEPS.count else {
+            roSealedStore.failLocked("ReferenceMismatchError: step trace desynchronized for \(label) (\(roSealedStore.cursor))")
+            return retVal
+        }
+        let idx = roSealedStore.cursor
+        roSealedStore.cursor += 1
+        let exp = RO_SEALED_STEPS[idx]
+        if exp.kind != "call" || exp.label != label {
+            roSealedStore.failLocked("ReferenceMismatchError [ro_step=\(idx)]: call label mismatch (\(exp.label) vs \(label))")
+            return retVal
+        }
+        if exp.outcome != outcome {
+            roSealedStore.failLocked("ExceptionMismatchError [ro_step=\(idx)]: outcome mismatch (original=\(exp.outcome), candidate=\(outcome)) for \(label)")
+            return retVal
+        }
+        if outcome == "returned" {
+            if !roMetaCompatible(exp.meta, meta, exp.val, valStr) {
+                roSealedStore.failLocked("MetadataMismatchError [ro_step=\(idx)]: return type mismatch for \(label) (\(exp.meta) vs \(meta))")
+                return retVal
+            }
+            if !roValuesMatch(exp.val, valStr) {
+                roSealedStore.failLocked("ReturnMismatchError [ro_step=\(idx)]: return value mismatch for \(label)")
+                return retVal
+            }
+        } else if exp.val != valStr {
+            roSealedStore.failLocked("ExceptionMismatchError [ro_step=\(idx)]: thrown error type mismatch for \(label) (\(exp.val) vs \(valStr))")
+            return retVal
+        }
+        return retVal
+    }
+
+    public static func state<T>(_ label: String, _ value: T) {
+        let meta = roNormTypeName(String(describing: T.self))
+        let valStr = roEncodeAny(value)
+        roSealedStore.lock.lock()
+        defer { roSealedStore.lock.unlock() }
+        roSealedStore.armObserverLocked()
+        if roSealedStore.failed { return }
+        guard roSealedStore.cursor < RO_SEALED_STEPS.count else {
+            roSealedStore.failLocked("ReferenceMismatchError: step trace desynchronized for \(label) (\(roSealedStore.cursor))")
+            return
+        }
+        let idx = roSealedStore.cursor
+        roSealedStore.cursor += 1
+        let exp = RO_SEALED_STEPS[idx]
+        if exp.kind != "state" || exp.label != label {
+            roSealedStore.failLocked("StateMismatchError [ro_step=\(idx)]: state label mismatch (\(exp.label) vs \(label))")
+            return
+        }
+        if !roMetaCompatible(exp.meta, meta, exp.val, valStr) {
+            roSealedStore.failLocked("MetadataMismatchError [ro_step=\(idx)]: state type mismatch for \(label)")
+            return
+        }
+        if !roValuesMatch(exp.val, valStr) {
+            roSealedStore.failLocked("StateMismatchError [ro_step=\(idx)]: state value mismatch for \(label)")
+        }
+    }
+
+    @discardableResult
+    public static func fuzz<T>(_ label: String, seeds _maxSeeds: Int? = nil, _ body: (inout Rng) throws -> T) -> Int {
+        let hdrLabel = "__fuzz_n__:\(label)"
+        roSealedStore.lock.lock()
+        roSealedStore.armObserverLocked()
+        if roSealedStore.failed {
+            roSealedStore.lock.unlock()
+            return 0
+        }
+        guard roSealedStore.cursor < RO_SEALED_STEPS.count else {
+            roSealedStore.failLocked("ReferenceMismatchError: sealed fuzz header missing for \(label)")
+            roSealedStore.lock.unlock()
+            return 0
+        }
+        let expHdr = RO_SEALED_STEPS[roSealedStore.cursor]
+        roSealedStore.cursor += 1
+        guard expHdr.label == hdrLabel, let seedList = roParseFuzzSeeds(expHdr.val) else {
+            roSealedStore.failLocked("ReferenceMismatchError: invalid sealed fuzz header for \(label)")
+            roSealedStore.lock.unlock()
+            return 0
+        }
+        roSealedStore.lock.unlock()
+        for seed in seedList {
+            roSealedStore.lock.lock()
+            roSealedStore.seedPrefix = "[fuzz seed=\(seed)]"
+            roSealedStore.lock.unlock()
+            var rng = Rng(seed)
+            _ = check("\(label)#seed=\(seed)") { try body(&rng) }
+            roSealedStore.lock.lock()
+            let hadFail = roSealedStore.failed
+            roSealedStore.seedPrefix = ""
+            roSealedStore.lock.unlock()
+            if hadFail { break }
+        }
+        return seedList.count
+    }
+
+    @discardableResult
+    public static func fuzz<T>(_ label: String, _ maxSeeds: Int, _ body: (inout Rng) throws -> T) -> Int {
+        return fuzz(label, seeds: maxSeeds, body)
+    }
+
+    @discardableResult
+    public static func sweep<T>(_ label: String, seeds maxSeeds: Int? = nil, _ body: (inout Rng) throws -> T) -> Int {
+        return fuzz(label, seeds: maxSeeds, body)
+    }
+
+    @discardableResult
+    public static func sweep<T>(_ label: String, _ maxSeeds: Int, _ body: (inout Rng) throws -> T) -> Int {
+        return fuzz(label, seeds: maxSeeds, body)
+    }
+
+    public static func armCompletionObserver(hookClass: String = "ZZZZZZRoVerifyCompleteTests") {
+        roSealedStore.lock.lock()
+        defer { roSealedStore.lock.unlock() }
+        roSealedStore.armObserverLocked(hookClass: hookClass)
+    }
+
+    public static func verifyComplete() {
+        roSealedStore.lock.lock()
+        defer { roSealedStore.lock.unlock() }
+        if !roSealedStore.failed && roSealedStore.cursor != RO_SEALED_STEPS.count {
+            roSealedStore.failLocked("ReferenceMismatchError: step trace truncated (expected \(RO_SEALED_STEPS.count) steps, executed \(roSealedStore.cursor))")
+        }
+    }
+}
+'''
+)
+
+SWIFT_COMPLETION_TEST_SNIPPET = (
+    "\n\nfinal class ZZZZZZRoVerifyCompleteTests: XCTestCase {\n"
+    "    func testZZZZZZRoVerifyComplete() {\n"
+    "        RefOracle.armCompletionObserver(hookClass: String(describing: Self.self))\n"
+    "    }\n"
+    "}\n"
+)
+
+
+def _swift_string_literal(s: str) -> str:
+    out = ['"']
+    for ch in s:
+        code = ord(ch)
+        if ch == '"':
+            out.append('\\"')
+        elif ch == "\\":
+            out.append("\\\\")
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ch == "\t":
+            out.append("\\t")
+        elif code < 0x20:
+            out.append(f"\\u{{{code:04x}}}")
+        else:
+            out.append(ch)
+    out.append('"')
+    return "".join(out)
+
+
+def _compile_standalone_swift(test_code: str, steps: list[dict]) -> str:
+    rows: list[str] = []
+    for st in steps:
+        rows.append(
+            "    RoStepRecord("
+            f"kind: {_swift_string_literal(str(st.get('kind', '')))}, "
+            f"label: {_swift_string_literal(str(st.get('label', '')))}, "
+            f"outcome: {_swift_string_literal(str(st.get('outcome', '')))}, "
+            f"meta: {_swift_string_literal(str(st.get('meta', '')))}, "
+            f"val: {_swift_string_literal(str(st.get('val', '')))}"
+            "),"
+        )
+    preamble = SWIFT_SEALED_PREAMBLE_TEMPLATE.replace("__SEALED_SWIFT_STEPS__", "\n".join(rows))
+    # Keep test_code verbatim at line 1 so compile-time #line/#column magic literals never shift!
+    sep = "\n" if test_code.endswith("\n") else "\n\n"
+    return test_code + sep + preamble + SWIFT_COMPLETION_TEST_SNIPPET

@@ -3564,12 +3564,27 @@ def _run_check(root: Path, check: dict) -> dict:
 
 
 _RAN = re.compile(r"^Ran (\d{1,9}) tests? in \d+(?:\.\d+)?s\s*$", re.M)  # unittest's summary of a run, and its relatives'
+_SWIFT_XCTEST_CASE_RAN_RE = re.compile(
+    r"^Test Case '[^'\n]+' (?:passed|failed|skipped)\b",
+    re.M,
+)
+_SWIFT_TESTING_RUN_SUMMARY_RE = re.compile(
+    r"\bTest run with (\d{1,9}) tests?\b",
+)
+
+
+def _swift_console_tests_ran(text: str) -> tuple[int, int]:
+    """Return ``(xctest_case_count, swift_testing_case_count)`` printed on SwiftPM console output."""
+    xc = len(_SWIFT_XCTEST_CASE_RAN_RE.findall(text))
+    st = sum(int(n) for n in _SWIFT_TESTING_RUN_SUMMARY_RE.findall(text))
+    return xc, st
 
 
 def _tests_ran(result: dict) -> int | None:
     """How many tests a run without a case report says it ran: the sum of the summary lines its
     runner printed (unittest's "Ran 935 tests in 1.2s", which nose2 and Django's runner print
-    alike), or None without such a line or with output that was cut.
+    alike, or SwiftPM's XCTest and Swift Testing case execution lines), or None without such a
+    line or with output that was cut.
 
     A check that discovers its cases while it runs (doctests in the docstrings of the code under
     test, tests made from the project's own tables) runs fewer of them on a candidate that lost
@@ -3577,8 +3592,14 @@ def _tests_ran(result: dict) -> int | None:
     all that shows it (compare_result)."""
     if result.get("output_truncated"):
         return None
-    found = _RAN.findall(str(result.get("stderr") or "") + "\n" + str(result.get("stdout") or ""))
-    return sum(map(int, found)) if found else None
+    joined = str(result.get("stderr") or "") + "\n" + str(result.get("stdout") or "")
+    found = _RAN.findall(joined)
+    if found:
+        return sum(map(int, found))
+    xc, st = _swift_console_tests_ran(joined)
+    if xc > 0 or (st > 0 and "Test run with " in joined):
+        return xc + st
+    return None
 
 
 # Checks (by name and command) whose runs do not show the verifier's own cases as they must come
@@ -3646,7 +3667,20 @@ def _run_check_once(root: Path, check: dict, started: float | None = None, track
             def run(command, **more):
                 result = _run_check_once(root, {**check, "argv": command, "_junit_report": report, **more}, started, tracked)
                 runs.append(result)
-                return result, parse_junit(report, root=root, started=started, tracked=tracked, runner=form)
+                parsed_j = parse_junit(report, root=root, started=started, tracked=tracked, runner=form)
+                if (
+                    parsed_j.get("case_evidence") == "available"
+                    and not os.path.lexists(report)
+                    and command
+                    and Path(str(command[0])).name.lower() == "swift"
+                    and "test" in command[1:]
+                ):
+                    raw_sw = str(result.get("stderr") or "") + "\n" + str(result.get("stdout") or "")
+                    xc_ran, _ = _swift_console_tests_ran(raw_sw)
+                    if xc_ran > 0:
+                        from .leaf_test_validity import INVALID_REPORT
+                        parsed_j = {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+                return result, parsed_j
 
             # The cases a check is judged by are read from a report that the process under test writes.
             # A pytest run carries two cases of the verifier's own, which show a report that turns

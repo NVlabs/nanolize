@@ -79,7 +79,7 @@ NORMAL = {"create_workspace": ("created",), "prepare_environment": ("passed",),
           # nothing, ask the controller: the performance repair that may follow is its decision, as any repair.
           # not_declared: the project declares no performance, so there was nothing to measure and nothing to decide.
           "compare_performance": ("passed", "no_criteria", "not_declared"),
-          "challenge_candidate": ("converged", "disabled", "budget_exhausted", "oracle_unavailable", "challenger_unavailable"),
+          "challenge_candidate": ("converged", "disabled", "budget_exhausted", "oracle_unavailable", "challenger_unavailable", "unsupported_language"),
           # A split of the parallel mainline (_parallel_step) that made its candidate: done, or partial (a request
           # failed, saved nothing or lost a path): the mainline goes on with the requests to write again or with
           # the comparison. rejected and no_candidate made none (controller._made_none ends a batch there too).

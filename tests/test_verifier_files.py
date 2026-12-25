@@ -180,6 +180,48 @@ class SwiftTreeTests(Trees):
                          [("test_runner_config_changed", ["Base.xcconfig", "Local.xcconfig"])])
 
 
+class TerraformTreeTests(Trees):
+    def test_terraform_locks_and_runner_configs_are_frozen_while_tf_remains_source(self):
+        settings = {".terraform.lock.hcl", ".tflint.hcl", ".terraformrc", ".tofurc",
+                    ".terraform-version", ".opentofu-version"}
+        sources = {"main.tf", "variables.tf", "outputs.tf", "versions.tf", "terragrunt.hcl"}
+        tests = {"tests/bucket.tftest.hcl", "root_check.tofutest.hcl"}
+        root = self.tree("tf", {
+            **dict.fromkeys(settings, "provider \"registry.terraform.io/hashicorp/aws\" {}\n"),
+            **{name: "variable \"x\" {}\n" for name in sources},
+            **{name: "run \"plan\" { command = plan }\n" for name in tests},
+            ".terraform/providers/aws/plugin.tf": "ignored\n",
+            ".terragrunt-cache/x/main.tf": "ignored\n",
+            "prod.tfvars": "x = 1\n",
+        })
+        snapshot = repository.collect_snapshot(root)
+        self.assertEqual(set(source_inventory(root)), sources)
+        self.assertEqual(verification.declared_ecosystems(snapshot["files"]), frozenset({"terraform"}))
+        measured = code_size.measure_code_size(root, snapshot=snapshot)
+        self.assertEqual(set(measured["inventory"]), sources | {"prod.tfvars"})
+        self.assertEqual({name: row["category"] for name, row in measured["excluded_files"].items()},
+                         {**dict.fromkeys(tests, "test"),
+                          **dict.fromkeys(settings, "verifier_configuration")})
+        code_size.validate_measurement(measured, snapshot=snapshot)
+        recorded = verification.test_runner_config(root, snapshot)
+        self.assertEqual(set(recorded["files"]), settings)
+        protected = rewrite.protected_files(root, None, source_inventory(root), original={
+            "snapshot": snapshot, "checks": [], "verification_inputs": {}})
+        self.assertLessEqual(settings, set(protected))
+        drafts = self.write(self.base / "tf-drafts", {
+            ".terraform.lock.hcl": "tampered\n",
+            ".tflint.hcl": "disabled\n",
+            "main.tf": "variable \"x\" { default = 1 }\n",
+        })
+        integrated = rewrite.integrate(drafts, root, set())
+        self.assertLessEqual({".terraform.lock.hcl", ".tflint.hcl"}, set(integrated["ignored_generated_files"]))
+        self.assertNotEqual((root / ".terraform.lock.hcl").read_text(), "tampered\n")
+
+    def test_lockfile_and_cache_alone_without_tf_source_do_not_declare_terraform(self):
+        files = [".terraform.lock.hcl", ".tflint.hcl", ".terraform/modules/m/main.tf", "app.py"]
+        self.assertFalse(verification.declared_ecosystems(files))
+
+
 class NodeTreeTests(Trees):
     def setUp(self):
         super().setUp()

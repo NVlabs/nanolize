@@ -588,11 +588,16 @@ def parse_junit(path, root=None, started=None, tracked=None, runner=None):
     own = case_reports.read_file(path, root=root, started=started, tracked=tracked, runner=runner)
     if own is not None:
         return own
+    p_obj = Path(str(path))
+    companion = p_obj.with_name(f"{p_obj.stem}-swift-testing{p_obj.suffix}")
+    has_primary = os.path.lexists(path)
+    has_companion = bool(p_obj.suffix.lower() == ".xml" and companion != p_obj and os.path.lexists(companion))
+    xml_paths = (
+        [path, str(companion)]
+        if (has_primary and has_companion)
+        else ([str(companion)] if (not has_primary and has_companion) else [path])
+    )
     try:
-        descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0))
-        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
-            os.close(descriptor)  # here: os.fdopen refuses a directory and leaves its descriptor open
-            raise ValueError("non-regular report")
         statuses, importing, errors, assertions = {}, {}, {}, {}  # importing: its keys, in the order they were found
         messages = {}  # of a vitest case: the message of an error the candidate's own tree raised
         asked = {}     # of a vitest case: the module that could not be found, and who asked for it
@@ -601,108 +606,124 @@ def parse_junit(path, root=None, started=None, tracked=None, runner=None):
         seeded = set()  # the cases of vitest (their class name is a TypeScript or JavaScript file): see below
         from .es_imports import reads
         wholes = set()  # of those cases, the ones that are a test module skipped as a whole
-        opened, inside, size = [], 0, 0  # the open elements, how many of them are cases, bytes of the identifiers
-        with os.fdopen(descriptor, "rb") as stream:
-            for event, case in _report_events(stream):
-                if event == "start":
-                    if not opened and case.tag not in {"testsuite", "testsuites"}:
-                        raise ValueError("not a JUnit report")
-                    opened.append(case)
-                    inside += case.tag == "testcase"
-                    continue
-                opened.pop()
-                inside -= case.tag == "testcase"
-                if case.tag == "testcase":
-                    identity = _case_identity(case, opened, root)
-                    if not case.get("name"):
-                        raise ValueError("invalid case identities")
-                    if case.get("classname", "") != NODE_CLASS and reads(case.get("classname", "")):
-                        seeded.add(identity)
-                    if identity not in statuses:
-                        size += len(identity.encode())
-                        if len(statuses) >= MAX_CASES:
-                            raise _Unread(TOO_MANY_CASES)
-                        if size > MAX_CASE_BYTES:
-                            raise _Unread(IDENTITIES_TOO_LARGE)
-                    tags = {child.tag for child in case}
-                    outcome = ("errors" if "error" in tags else "failed" if "failure" in tags
-                               else "skipped" if "skipped" in tags else "passed")
-                    failure = case.find("error") if outcome == "errors" else case.find("failure")
-                    if failure is not None and identity not in importing \
-                            and _module_frames((failure.text or "") + "\n" + failure.get("message", "")):
-                        importing[identity] = None
-                    if _SEVERITY[outcome] >= _SEVERITY[statuses.get(identity, "passed")]:
-                        statuses[identity] = outcome
-                        if outcome == "skipped":
-                            from .failure_digest import sanitize
-                            stated, whole = _skip_reason(case.find("skipped"))
-                            reason = sanitize(stated, MAX_SKIP_REASON)
-                            if reason and (reason in reasons or len(reasons) < MAX_SKIP_REASONS):
-                                if reason not in reasons:
-                                    reasons.append(reason)
-                                skips[identity] = reasons.index(reason)
-                                if whole:
-                                    wholes.add(identity)
-                        if failure is not None and root is not None and (identity in errors or len(errors) < MAX_FAILED_CASES):
-                            from .failure_digest import describe
-                            error = describe(failure.get("message", ""), failure.text or "", root, failure.get("type"),
-                                             started=started, tracked=tracked)
-                            # A test that failed and then had an error in its teardown is reported twice. What
-                            # the test itself showed stays: the teardown's error is the case's only where it
-                            # has no other.
-                            if error and not (identity in errors and error.get("phase") == "teardown"):
-                                errors[identity] = error
-                            from .assertion_feedback import compared
-                            said = (compared(failure.get("message", ""), failure.text or "")
-                                    if outcome == "failed" and error and error["type"] == "AssertionError" else None)
-                            if said:
-                                assertions[identity] = said
-                            else:  # the worse outcome of a case reported twice is no assertion
-                                assertions.pop(identity, None)
-                            # A vitest case that ended in an error raised by a source file of the tree: its
-                            # message and that file (assertion_feedback states when; a report is vitest's by
-                            # the check's own command, so a Python report is never read this way).
-                            thrown = None
-                            if not said and outcome == "failed" and error and runner == "vitest":
-                                from .assertion_feedback import apart, raised
-                                from .failure_digest import raising_file
-                                found = apart(failure.get("message", ""), failure.text or "")
-                                raiser = raising_file(found[1], root, started, tracked) if found else None
-                                # The message as the body holds it, with its lines and the error's name.
-                                lines = raised(found[0].splitlines()) if raiser else None
-                                if lines and raiser != (case.get("file") or case.get("classname")):
-                                    thrown = {"lines": lines, "from": raiser}
-                            if thrown:
-                                messages[identity] = thrown
-                            else:
-                                messages.pop(identity, None)
-                            # A module that could not be found, as vitest says it (a test file that does not
-                            # load is a case of its own): what was asked for, and who asked. The message is
-                            # the report's own attribute.
-                            module = None
-                            if error and runner == "vitest":
-                                from .case_reports import asked_module
-                                module = asked_module(failure.get("message", ""), root, started, tracked)
-                            if module:
-                                asked[identity] = module
-                            else:
-                                asked.pop(identity, None)
-                            # And a file that vitest's transform refused, by the same reading of the body.
-                            refused = None
-                            if error and runner == "vitest" and not module:
-                                from .case_reports import asked_transform
-                                refused = asked_transform(failure.text or "", root, started, tracked)
-                            if refused:
-                                transforms[identity] = refused
-                            else:
-                                transforms.pop(identity, None)
-                if opened and not inside:
-                    # Nothing reads it again: not a case that has been read, and nothing else outside a case.
-                    # What stands inside a case stays until that case ends, which reads its children.
-                    opened[-1].remove(case)
+        size = 0  # bytes of the identifiers across all merged framework XML shards
+        primary_identities: set[str] = set()
+        open_flags = os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0)
+        for report_idx, cur_xml_path in enumerate(xml_paths):
+            descriptor = os.open(cur_xml_path, open_flags)
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                os.close(descriptor)  # here: os.fdopen refuses a directory and leaves its descriptor open
+                raise ValueError("non-regular report")
+            opened, inside = [], 0  # the open elements, how many of them are cases
+            with os.fdopen(descriptor, "rb") as stream:
+                for event, case in _report_events(stream):
+                    if event == "start":
+                        if not opened and case.tag not in {"testsuite", "testsuites"}:
+                            raise ValueError("not a JUnit report")
+                        opened.append(case)
+                        inside += case.tag == "testcase"
+                        continue
+                    opened.pop()
+                    inside -= case.tag == "testcase"
+                    if case.tag == "testcase":
+                        identity = _case_identity(case, opened, root)
+                        if not case.get("name"):
+                            raise ValueError("invalid case identities")
+                        if report_idx > 0 and identity in primary_identities:
+                            identity = "swift-testing::" + identity
+                        elif report_idx == 0:
+                            primary_identities.add(identity)
+                        if case.get("classname", "") != NODE_CLASS and reads(case.get("classname", "")):
+                            seeded.add(identity)
+                        if identity not in statuses:
+                            size += len(identity.encode())
+                            if len(statuses) >= MAX_CASES:
+                                raise _Unread(TOO_MANY_CASES)
+                            if size > MAX_CASE_BYTES:
+                                raise _Unread(IDENTITIES_TOO_LARGE)
+                        tags = {child.tag for child in case}
+                        outcome = ("errors" if "error" in tags else "failed" if "failure" in tags
+                                   else "skipped" if "skipped" in tags else "passed")
+                        failure = case.find("error") if outcome == "errors" else case.find("failure")
+                        if failure is not None and identity not in importing \
+                                and _module_frames((failure.text or "") + "\n" + failure.get("message", "")):
+                            importing[identity] = None
+                        if _SEVERITY[outcome] >= _SEVERITY[statuses.get(identity, "passed")]:
+                            statuses[identity] = outcome
+                            if outcome == "skipped":
+                                from .failure_digest import sanitize
+                                stated, whole = _skip_reason(case.find("skipped"))
+                                reason = sanitize(stated, MAX_SKIP_REASON)
+                                if reason and (reason in reasons or len(reasons) < MAX_SKIP_REASONS):
+                                    if reason not in reasons:
+                                        reasons.append(reason)
+                                    skips[identity] = reasons.index(reason)
+                                    if whole:
+                                        wholes.add(identity)
+                            if failure is not None and root is not None and (identity in errors or len(errors) < MAX_FAILED_CASES):
+                                from .failure_digest import describe
+                                error = describe(failure.get("message", ""), failure.text or "", root, failure.get("type"),
+                                                 started=started, tracked=tracked)
+                                # A test that failed and then had an error in its teardown is reported twice. What
+                                # the test itself showed stays: the teardown's error is the case's only where it
+                                # has no other.
+                                if error and not (identity in errors and error.get("phase") == "teardown"):
+                                    errors[identity] = error
+                                from .assertion_feedback import compared
+                                said = (compared(failure.get("message", ""), failure.text or "")
+                                        if outcome == "failed" and error and error["type"] == "AssertionError" else None)
+                                if said:
+                                    assertions[identity] = said
+                                else:  # the worse outcome of a case reported twice is no assertion
+                                    assertions.pop(identity, None)
+                                # A vitest case that ended in an error raised by a source file of the tree: its
+                                # message and that file (assertion_feedback states when; a report is vitest's by
+                                # the check's own command, so a Python report is never read this way).
+                                thrown = None
+                                if not said and outcome == "failed" and error and runner == "vitest":
+                                    from .assertion_feedback import apart, raised
+                                    from .failure_digest import raising_file
+                                    found = apart(failure.get("message", ""), failure.text or "")
+                                    raiser = raising_file(found[1], root, started, tracked) if found else None
+                                    # The message as the body holds it, with its lines and the error's name.
+                                    lines = raised(found[0].splitlines()) if raiser else None
+                                    if lines and raiser != (case.get("file") or case.get("classname")):
+                                        thrown = {"lines": lines, "from": raiser}
+                                if thrown:
+                                    messages[identity] = thrown
+                                else:
+                                    messages.pop(identity, None)
+                                # A module that could not be found, as vitest says it (a test file that does not
+                                # load is a case of its own): what was asked for, and who asked. The message is
+                                # the report's own attribute.
+                                module = None
+                                if error and runner == "vitest":
+                                    from .case_reports import asked_module
+                                    module = asked_module(failure.get("message", ""), root, started, tracked)
+                                if module:
+                                    asked[identity] = module
+                                else:
+                                    asked.pop(identity, None)
+                                # And a file that vitest's transform refused, by the same reading of the body.
+                                refused = None
+                                if error and runner == "vitest" and not module:
+                                    from .case_reports import asked_transform
+                                    refused = asked_transform(failure.text or "", root, started, tracked)
+                                if refused:
+                                    transforms[identity] = refused
+                                else:
+                                    transforms.pop(identity, None)
+                    if opened and not inside:
+                        # Nothing reads it again: not a case that has been read, and nothing else outside a case.
+                        # What stands inside a case stays until that case ends, which reads its children.
+                        opened[-1].remove(case)
     except _Unread as unread:
         return {"case_evidence": "unavailable", "case_evidence_reason": unread.args[0]}
     except (OSError, UnicodeError, ValueError, ET.ParseError):
+        return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+    if not has_primary and has_companion and not statuses:
+        # SwiftPM serial `swift test --xunit-output` writes an empty 0-case `*-swift-testing.xml`
+        # without writing the primary XCTest report; an empty companion alone is not case evidence.
         return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
     # A property test of ``@fast-check/vitest`` is named with the seed its run drew, ``label (with
     # seed=<number>)``: another name in every run of the original itself, so its cases were lost and new in

@@ -29,7 +29,7 @@ from .records import read_object
 from .repository import (AGENT_DIRECTORIES, DEPENDENCY_FILES, SKIP_DIRS, UNMEASURED_DIRS, classify,
                          collected_as_test, collected_name, fingerprint, git_directory,
                          is_private_state, is_skipped_dir, pytest_collection, pytest_naming, run_git,
-                         setup_test, submodule_entries)
+                         setup_test, submodule_entries, swift_test_target_file, swiftpm_test_target_paths)
 from .repository import node_packages as repository_node_packages
 from .rewrite_policy import author_budget, policy_instructions, rewrite_policy
 
@@ -2585,6 +2585,7 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
     # Where the original declares a Node package, what its test run loads beside the tests is a test by its
     # name at or below that package (repository.setup_test): an author's file of such a name is refused.
     node_packages = repository_node_packages(held)
+    swift_test_targets = () if plain else swiftpm_test_target_paths(target, held)
     # Frozen verifier inputs are kept byte-for-byte and never merged into; nor is a file that is the
     # verifier's whole (a Node project's package.json: its scripts are no section to restore).
     sections = {name: text for name, text in sections.items()
@@ -2681,7 +2682,9 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
                 problems["kept_file"].append(item)  # the original's, kept: said as that, and not as a test
                 continue
             if product is None and (
-                    classify(item) == "test" and item not in production or setup_test(item, node_packages)
+                    classify(item) == "test" and item not in production
+                    or setup_test(item, node_packages)
+                    or swift_test_target_file(item, swift_test_targets)
                     or collected_name(item, collection) and collected_as_test(item, path.read_bytes(), collection, naming)):
                 problems["verifier_owned"].append(item)
                 continue

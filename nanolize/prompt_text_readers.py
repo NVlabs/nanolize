@@ -2388,6 +2388,8 @@ READERS = {
     "differential_adapters.py": {
         "_NODE_BATCH_REPORTER_SOURCE": "code",  # Node custom test reporter emitting per-file JSON verdicts in batch runs
         "_prepare_rust_harness": "code",  # temporary Cargo.toml manifest written for isolated Rust public-API probes
+        "_prepare_swift_harness": "code",  # temporary Package.swift manifest written for isolated SwiftPM public-API probes
+        "SwiftDifferentialAdapter.scan_surface_diff|Original call selector": "status",  # runtime diagnostic of a missing Swift selector
     },
     "ref_oracle_runtime.py": {
         "*": "code",  # standalone Python reference execution oracle module written into Verifier and generator sandboxes
@@ -2397,6 +2399,12 @@ READERS = {
     },
     "differential_codegraph.py": {
         "*": "code",  # verifier-only retained-source codegraph SQLite alignment and call-cone slicer
+    },
+    "differential_terraform.py": {
+        "*": "code",  # native Terraform/OpenTofu HCL2 differential adapter and standalone .tftest.hcl oracle compiler
+    },
+    "hcl_oracle.py": {
+        "*": "code",  # pure HCL2 and .tf.json lexer, contract surface extractor, and RefOracle compiler/helper builder
     },
     "test_environment.py": {
         # test_environment.py _next_step: next_step of what the propose_test_environment tool returns (mcp_server.py)

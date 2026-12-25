@@ -807,7 +807,7 @@ def _command_invokes_runtime(cmd: str, *, extra_runtime_basename: str = "", _dep
         tokens = re.findall(r"&&|\|\||[;|&()\n]|[^\s;|&()\n]+", cleaned)
 
     py_re = re.compile(r"^(?:python\d*(?:\.\d+)?|pypy\d*|pytest)(?:\.exe)?$", re.I)
-    direct_rts = {"cargo", "rustc", "node", "npm", "pnpm", "yarn", "tsx", "g++", "clang++", "c++"}
+    direct_rts = {"cargo", "rustc", "node", "npm", "pnpm", "yarn", "tsx", "g++", "clang++", "c++", "swift", "swiftc", "tofu", "terraform"}
     if extra_runtime_basename:
         direct_rts.add(extra_runtime_basename.lower())
     go_subcmds = {"test", "run", "build", "vet"}
@@ -920,13 +920,15 @@ def _command_invokes_runtime(cmd: str, *, extra_runtime_basename: str = "", _dep
     return False
 
 
-def _count_challenger_commands(run_dir, *, target_runtime: str | None = None) -> tuple[int | None, int | None]:
+def _count_challenger_commands(
+    run_dir, *, target_runtime: str | None = None
+) -> tuple[int | None, int | None]:
     """Count executed sandbox shell commands in a Challenger session's ``stdout.ndjson``.
 
     Reuses ``session_commands._stream_commands`` and ``_adapter_commands`` so Codex sessions count
     each ``item.completed`` once (never double-counting ``item.started``) and adapter event
-    streams are recognized accurately. Returns ``(total_commands, runtime_commands)`` or
-    ``(None, None)`` if the stream format is absent or unrecognized.
+    streams are recognized accurately. Returns ``(total_commands, runtime_commands)``
+    or ``(None, None)`` if the stream format is absent or unrecognized.
     """
     from pathlib import Path
     import json
@@ -1159,8 +1161,9 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
             ws.mkdir(parents=True, exist_ok=True)
             ignore = shutil.ignore_patterns(
                 ".git", "__pycache__", ".pytest_cache", ".nanolize*",
-                "tests", "test", "__tests__", "*_test.go", "*.test.*", "*.spec.*",
-                "node_modules", "target", "build", "dist",
+                "tests", "test", "Tests", "__tests__", "*_test.go", "*.test.*", "*.spec.*", "*Tests.swift",
+                "*.tftest.hcl", "*.tftest.json", "*.tofutest.hcl", "*.tofutest.json",
+                "node_modules", ".terraform", "target", "build", ".build", "DerivedData", "dist",
             )
             shutil.copytree(original_root, ws / "original", ignore=ignore)
             shutil.copytree(candidate_root, ws / "candidate", ignore=ignore)
@@ -1224,6 +1227,18 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
                         if cleaned_rs != raw_rs:
                             rs_file.write_text(cleaned_rs, encoding="utf-8")
             pay_ref_mode = (payload or {}).get("reference_oracle_mode", "auto")
+            if pay_lang == "swift":
+                from .. import differential_adapters as _da_sw_stage
+                _da_sw_stage._prepare_swift_harness(ws / "original")
+                _da_sw_stage._prepare_swift_harness(ws / "candidate")
+            elif pay_lang == "terraform":
+                from .. import differential_terraform as _dtf_stage
+                for tf_src_root in (Path(original_root), Path(candidate_root)):
+                    if (tf_src_root / ".terraform" / "providers").is_dir():
+                        _dtf_stage.stage_terraform_providers(tf_src_root, ws / "original")
+                        _dtf_stage.stage_terraform_providers(tf_src_root, ws / "candidate")
+                        break
+                (ws / "ref_oracle_tf.py").write_text(_dtf_stage.LIVE_TF_ORACLE_HELPER_SOURCE, encoding="utf-8")
             if pay_ref_mode != "off":
                 pay_fuzz = (payload or {}).get("differential_fuzzing")
                 if isinstance(pay_fuzz, dict):
@@ -1248,7 +1263,7 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
                         ),
                         encoding="utf-8",
                     )
-                elif pay_lang in ("node", "go", "rust", "cpp"):
+                elif pay_lang in ("node", "go", "rust", "cpp", "swift"):
                     from .. import ref_oracle_multilang
                     if pay_lang == "node":
                         ref_oracle_multilang.write_live_oracle_files(
@@ -1273,19 +1288,40 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
             else:
                 run_dir = tmp / "scratch"
             eff_runner_cfg = runner_cfg
+            if pay_lang == "swift":
+                (ws / ".nanolize_diff_probe").mkdir(parents=True, exist_ok=True)
+                eff_runner_cfg = {
+                    **eff_runner_cfg,
+                    "extra_env": {
+                        **(eff_runner_cfg.get("extra_env") or {}),
+                        "CLANG_MODULE_CACHE_PATH": "{tmpdir}/clang-cache",
+                        "SWIFTPM_MODULECACHE_OVERRIDE": "{tmpdir}/spm-mod-cache",
+                        "XDG_CACHE_HOME": "{tmpdir}/xdg-cache",
+                    },
+                }
+            elif pay_lang == "terraform":
+                (ws / ".nanolize_diff_probe").mkdir(parents=True, exist_ok=True)
+                eff_runner_cfg = {
+                    **eff_runner_cfg,
+                    "extra_env": {
+                        **(eff_runner_cfg.get("extra_env") or {}),
+                        "TF_IN_AUTOMATION": "1",
+                        "CHECKPOINT_DISABLE": "1",
+                    },
+                }
             if (
                 cfg.get("challenger_low_risk_high_effort") is True
                 and isinstance(payload, dict)
                 and payload.get("is_low_risk_rotation_shard") is True
-                and runner_cfg.get("reasoning_effort") in (None, "xhigh")
+                and eff_runner_cfg.get("reasoning_effort") in (None, "xhigh")
             ):
                 downgraded_argv = differential_testing.downgrade_codex_runner_argv_effort(
-                    runner_cfg.get("runner_argv") or (),
+                    eff_runner_cfg.get("runner_argv") or (),
                     "high",
                 )
                 if downgraded_argv is not None:
                     eff_runner_cfg = {
-                        **runner_cfg,
+                        **eff_runner_cfg,
                         "runner_argv": downgraded_argv,
                         "reasoning_effort": "high",
                     }
@@ -1349,6 +1385,9 @@ def _original_tree_for_differential(ctx, plan):
         exported = tmp_dir / "original"
         exported.mkdir(parents=True, exist_ok=True)
         write_commit_tree(ctx.worktree, base_commit, exported, project_only=True)
+        if (Path(ctx.worktree) / ".terraform" / "providers").is_dir():
+            from .. import differential_terraform as _dtf_orig
+            _dtf_orig.stage_terraform_providers(Path(ctx.worktree), exported)
         yield exported
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)

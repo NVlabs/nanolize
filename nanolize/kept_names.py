@@ -64,6 +64,7 @@ _SLASHES = frozenset({".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", 
                       ".cl", ".metal", ".php", ".dart", ".zig", ".v", ".sv", ".jsonc", ".json5"})
 _NO_COMMENTS = frozenset({".json"})
 _DASHES = frozenset({".lua", ".sql", ".hs", ".ada", ".vhd", ".vhdl"})
+_HCL = frozenset({".tf", ".hcl"})
 # A word that can be a path or a dotted name: what a path is written with, as one run of characters.
 _WORD = re.compile(r"[A-Za-z0-9_.\-+@~/\\]+")
 _DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")
@@ -420,6 +421,8 @@ def _comment_marks(path):
     suffix = "." + name.rsplit(".", 1)[1] if "." in name else ""
     if suffix in _NO_COMMENTS:
         return ()
+    if suffix in _HCL:
+        return ("#", "//")
     if suffix in _SLASHES:
         return ("//",)
     if suffix in _DASHES:

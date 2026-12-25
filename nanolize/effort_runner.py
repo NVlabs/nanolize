@@ -130,12 +130,19 @@ def default_runner(config=None):
 def normalize_runner_config(config=None):
     """Normalize runner options while permitting engine-owned options in config."""
     config = dict(config or {})
+    extra_env = config.get("extra_env")
+    clean_extra_env = (
+        {str(k): str(v) for k, v in extra_env.items() if isinstance(k, str) and k and isinstance(v, str) and "\x00" not in v}
+        if isinstance(extra_env, dict)
+        else {}
+    )
     result = {
         "model": config.get("model"),
         "reasoning_effort": config.get("reasoning_effort"),
         "run_timeout": float(_positive(config.get("run_timeout", 900), "run_timeout", 604800)),
         "max_output_bytes": config.get("max_output_bytes", MAX_OUTPUT_BYTES),
         "synthetic": config.get("synthetic", False),
+        **({"extra_env": clean_extra_env} if clean_extra_env else {}),
     }
     for name in ("model", "reasoning_effort"):
         value = result[name]
@@ -696,6 +703,11 @@ def run_agent(role, workspace, prompt, schema, run_dir, *, config=None, guard=No
         temporary = directory / "tmp"
         temporary.mkdir(mode=0o700)
         passed["TMPDIR"] = str(temporary)
+        for env_k, env_v in (config.get("extra_env") or {}).items():
+            resolved_v = str(env_v).replace("{tmpdir}", str(temporary))
+            if resolved_v.startswith(str(temporary) + os.sep):
+                Path(resolved_v).mkdir(mode=0o700, parents=True, exist_ok=True)
+            passed[env_k] = resolved_v
     # A call of a job of a local pair: how the pair keeps its sessions' processes apart, or None. A call
     # whose record lies outside its job's directory (a job's trial of its runners) is told by its caller.
     beside = beside or codex_boundary.local_pair(directory)
