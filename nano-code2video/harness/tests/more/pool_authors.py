@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Who writes and who reviews can be set apart (`authors`, `review_effort`, mkrun.py --med-effort).
 
 1. The rule (lib.seat): without the key every seat is what its caller names; with `authors: "claude"` a seat that

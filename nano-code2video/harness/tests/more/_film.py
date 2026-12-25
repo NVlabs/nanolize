@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared by the film tests: a small fake film (scene runs with rendered pictures and sound, as the farm leaves
 them), synthetic sound, and the fixtures of archived films in tests/data/films/. Not a test itself."""
 import hashlib

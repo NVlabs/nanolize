@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Manufactured detail for any working interior, as one-line calls that look right at 30 cm. Blender 4.5, bpy + numpy.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); from fitout import parts

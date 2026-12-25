@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Words that are fixed on the screen do not need a camera the tracker can follow. The shot here (a loom, seen
 through a panoramic lens that is none of the kit's) cannot be tracked: no point of the scene can be placed in its
 picture. A caption names no point of the scene, so the two steps of the lane's print task (`onpic.py track`, then

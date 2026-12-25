@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A second, informed attempt for a note whose revision is not kept, on a CPU with stand-in sessions (see _revise.py).
 
 A note file may carry fallback parts, each after a line `--- fallback ---`: a note of its own with its own first

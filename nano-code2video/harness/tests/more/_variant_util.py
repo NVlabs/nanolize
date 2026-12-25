@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared by the tests of the variant package: Blender with room for a small scene, and a look inside a saved file."""
 import json
 import shutil

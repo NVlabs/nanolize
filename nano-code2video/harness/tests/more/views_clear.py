@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A package whose things are clear (a pane the camera looks through) is not "not visible": the set view
 (kit/setview.py) records over what share of the frame the view passes through them, and the text round 2 gives
 the package's author (sched.views_text) says so and counts the package as seen. A package without a clear thing

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Private runs. The CPU adapter is copied to temporary test kits only."""
 import importlib.util
 import json

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Water in the air (kit/wet.py, veil): no rain is drawn inside a closed thing that travels with the camera in it.
 
 A cabin is a closed black box on a carrier that data moves: twenty keys in every frame, a way at speed with a

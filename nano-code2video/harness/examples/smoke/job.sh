@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 #SBATCH -c 24
 #SBATCH --mem=48G
 #SBATCH -t 70
@@ -29,7 +32,7 @@
 #
 # The last line is `SMOKE PASS: ...` or `SMOKE FAIL: ...`, and the exit code agrees with it.
 set -u
-[ $# -ge 2 ] || { sed -n '6,13p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '9,16p' "$0"; exit 2; }
 TREE=$(readlink -f "$1"); OUT=$(readlink -m "$2"); CONFIG=${3:-$TREE/examples/smoke/smoke.json}; LIMIT=${4:-45}; NAME=${5:-smoke}
 [ -f "$CONFIG" ] || CONFIG=$TREE/$CONFIG
 [ -f "$CONFIG" ] || { echo "SMOKE FAIL: no config $CONFIG"; exit 1; }

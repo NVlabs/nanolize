@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The picture and the sound of a master file: how it is encoded, how its sound is joined, and the check that
 what was written is what was meant. Used by the scene scheduler (a scene's own film), the film driver (the cut
 of several scenes) and the tools that cut a film again outside the pool. No run folder is read here.

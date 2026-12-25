@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # The smoke example in one command: one scene from its lead to its film with stand-in sessions, on one CPU node.
 # No GPU, no model, no login, no token. Light enough for the login node: it only submits one job.
 #

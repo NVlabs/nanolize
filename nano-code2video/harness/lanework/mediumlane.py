@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run's media. A lead declares a shot in metres. CPU tasks solve it, a seat sees the coarse motion,
 and only a passing full bake goes to the builders. A refused medium first goes to a small author session
 that may change its solver inputs. The journal reuses a solve after a scheduler restart.

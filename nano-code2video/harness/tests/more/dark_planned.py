@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A still that is black where the plan says so does not fail the lock, and such a frame does not fail the farm.
 
 The lock's rule `not_black` asked every still it judges to be lit, and a farm worker refuses every frame that is

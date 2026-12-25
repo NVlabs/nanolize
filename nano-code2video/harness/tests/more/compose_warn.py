@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Warnings from a small assembly. Run its build unchanged with and without the contract field.
 The cable goes through the box, the planner cannot reach a wheel and the latch module raises.
 Even the planner that was never baked and the scatter report with its log off must say what went wrong.

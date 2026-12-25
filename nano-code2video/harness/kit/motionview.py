@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Small fast movement of one version of a shot, made visible and measured from a burst of consecutive frames.
 
 Used where a revision is compared with the delivered version and what the note asks for is movement (revise.py): a

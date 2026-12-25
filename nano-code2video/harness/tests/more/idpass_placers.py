@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The sides of a hall put down the same square seat. The left uses collection instances, one nested,
 and the right uses Geometry Nodes. Each square is exactly 16 pixels on a side in the overhead view.
 Then the source stands in the scene under a third name, is linked from a library, and the copies are

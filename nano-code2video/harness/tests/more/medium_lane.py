@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A vent blows dark smoke across a light panel. Use the scheduler journal, CPU tasks, stand-in seat,
 real build, lock, finish and worker. A refusal must preclude the full bake. Replaying it costs no solves.
 """

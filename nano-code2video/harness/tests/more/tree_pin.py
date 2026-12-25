@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The pin of a release reads every program of the install, wherever the program is (release.programs, c2vtree.py).
 
 A program that is moved into a folder the pin does not read leaves the pin, and nothing says so: the run is still

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Render another locked version of one shot in a new scene run. See docs/SECOND.md.
 
     ~/blender/4.5/python/bin/python3.11 drivers/second.py RUN NAME --version S1b --by NAME [--hold] [--no-auth]

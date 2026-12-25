@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A failed set preview has a private build log. A later, unrelated attempt cannot replace its diagnosis."""
 import sys
 from pathlib import Path

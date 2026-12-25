@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The joined scene of all_joined.py made by ONE session (mode "solo"): the solo text of a long take
 (roles/TAKESOLO.md) is the place where take, data, sound, the settings, the small cameras and the operator kit all
 have to meet, and no package ran it with another. The same keys, the same checks (_joined.py); the run is kept in

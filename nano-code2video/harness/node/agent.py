@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Node agent, version 2. One per Slurm job; it runs on a compute node (with or without GPUs) and pulls work.
 
     python3 node/agent.py POOL MINUTES

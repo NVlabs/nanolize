@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """fitout.parts, lines: a cable, hose, loom or pipe goes through its clips and never through their solids, keeps
 its least bend radius, and stays above a floor; a line whose end follows an object reaches both ends at every frame;
 the file saved with it moves the same when opened with scripts switched off, and holds no driver and no text."""

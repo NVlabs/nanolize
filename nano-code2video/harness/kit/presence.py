@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A presence rule read over the shot (`must_see` of the contract), for the lock (shotcheck.py).
 
 `must_see` holds for the whole shot, and the lock asked one frame, the middle one. A part that is behind something

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """shutter.py: the motion blur of a shot is decided once, when the shot is set up, and the file carries it from then on.
 
     import shutter

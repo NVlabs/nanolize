@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The supply's side of "when may capacity be given up" (idle.py). A run that was just released has no scheduler
 yet, so none of its tasks waits: the order made for it must stay (it was taken back two minutes after every resume
 and made again when the tasks came). And every round says what it wants, for the nodes to read before they leave.

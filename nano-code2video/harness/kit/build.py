@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Assembles the scene for one shot: base + packages (+ finish) (+ surface) (+ motion) (+ look) (+ cams) (+ shot).
 Given; its interface is fixed.
 

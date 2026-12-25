@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """figures.py: distant and middle-distance people that move like people (Blender 4.5, Cycles).
 
 For figures between about 40 and 250 pixels tall on a 2160-line frame (2 % to 12 % of the frame height): backs,

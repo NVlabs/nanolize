@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Every module of a group folder is found where the install has it, in a process that has done nothing else.
 
 For each .py file of the group folders (c2vtree.GROUPS; the libraries and the programs that live there), in a fresh

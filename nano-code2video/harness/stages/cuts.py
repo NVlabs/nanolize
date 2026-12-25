@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What of a lead's plan was not taken as it was written.
 
 A plan has limits: `max_packages`, `max_shots`, the lengths a shot and the scene may have, the fields a shot may

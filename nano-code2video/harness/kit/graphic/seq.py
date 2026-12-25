@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """seq.py: a 2D design sequence from a page to delivered frames. CPU only; the browser paints, this file checks.
 
     python3.11 seq.py new DIR [--size 3840x2160] [--fps 24]      # a starting folder: page, design.json, texts.json

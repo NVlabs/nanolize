@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The animatic: built from contract data alone, on CPU, the same bytes each time, for several films."""
 import copy
 import json

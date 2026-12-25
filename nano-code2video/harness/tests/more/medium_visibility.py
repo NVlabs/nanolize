@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A mist patch, an empty container and an obscured patch. Test the saved file on a CPU through both
 setview and the shot lock. The early crop and must_see must agree, including for a keyed hide_render."""
 import os

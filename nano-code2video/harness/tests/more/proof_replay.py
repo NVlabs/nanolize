@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The proof run in a scene, where a report could speak for another question (review of 035aea5, B2, M2, M3, M4).
 
     python proof_replay.py TREE        exit 0 = pass        (the scheduler's own functions on a made-up run; no session, no Blender)

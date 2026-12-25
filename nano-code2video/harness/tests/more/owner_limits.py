@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Replay a single two-shot election with a coupled repair, a regression, a late vote and a bad build."""
 import json
 import os

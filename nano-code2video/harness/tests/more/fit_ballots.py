@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """No new judges for a decision that is closed. The candidates of a shot are looked at closely while they are
 compared (pilots.py); a candidate whose probe comes in after the election has lost before its judges were asked.
 The collection at the end of the scene (pilots.finish) and the poll after the election count what was asked and

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The scene's quality check, read in time and acted on (qcact.py, config qc_act), against the real queue code and
 the real kit. A private run; every task is carried out on the spot by this file (the kit for the checks, a stand-in
 for the one render), or held back to play a check that is late.

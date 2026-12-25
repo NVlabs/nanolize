@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Frame-by-frame figure diagnostics. A captured walker and one planted fault per measurement."""
 import shutil
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film that turns no lane on gets exactly the prompts and the scene list of a tree without the lanes.
 
 The same probe runs twice in fresh interpreters: on this tree, and on a copy from which every file of the

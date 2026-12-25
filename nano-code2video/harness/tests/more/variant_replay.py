@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A variant at the places where one goes wrong quietly: a folder half made, a queue half written, a request that
 arrives while the variant ends, a scheduler started again over files that are no longer what it left, a scene that
 was changed or taken back, a build that failed inside and saved a file all the same, a request that could never be

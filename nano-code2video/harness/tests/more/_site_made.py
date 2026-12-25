@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A site file of made-up values for the tests of the site settings (site_isolation.py, site_missing.py).
 
 made(folder) gives the content: every path lies below `folder`, every name says that it is made up, and no value

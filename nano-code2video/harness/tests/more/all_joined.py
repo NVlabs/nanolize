@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The joined scene: every package of the harness switched on in one scene that no package ran alone, on a CPU with
 stand-in sessions (_scene.py with _all_plug.py), from its lead to its film.
 

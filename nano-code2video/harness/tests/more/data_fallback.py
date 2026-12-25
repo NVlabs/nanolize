@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A data-led scene when things go wrong, on a CPU with stand-in sessions (_scene.py, the faults of _data_scene.py).
 
 1. Two simulation sessions, the first one's program depends on the clock: the second is taken (the first that passes

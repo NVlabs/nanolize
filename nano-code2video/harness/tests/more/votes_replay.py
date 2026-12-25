@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The ballots of fourteen finished scenes, decided again by this tree with and without the questions that cannot
 change anything (spare.py). No decision may change.
 

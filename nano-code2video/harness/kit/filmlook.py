@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """filmlook.py: what air, a real lens and a real camera add to a rendered frame. Blender 4.5, Cycles.
 
 Call these on a scene that is already built, from look.py (whole scene) or shot_<id>.py (one shot):

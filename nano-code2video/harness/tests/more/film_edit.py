@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The timeline from the showrunner's file to the editor's cut, without a model: stand-in sessions. The
 showrunner writes a timeline with one moment that cannot be read; the valid ones are published and each scene is
 told its own. The first editor writes a cut that breaks a hard pin; it is refused, and the second is told why,

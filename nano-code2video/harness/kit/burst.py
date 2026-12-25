@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A burst of consecutive frames of one locked version of a shot, as the farm will render it, and what moves in it.
 
   blender -b --disable-autoexec src/scene_s2.blend -t 8 -P ~/kit/burst.py -- S2 RES_X RES_Y [FRAMES] [PERCENT]

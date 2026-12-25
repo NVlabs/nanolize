@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare a whole stand-in film with an omitted switch, explicit false and a tree without the package.
 MEDIUM_BASE_TREE may name the unmodified checkout, to compare against that exact version too.
 """

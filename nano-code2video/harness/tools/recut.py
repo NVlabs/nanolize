@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Cut a film again, outside the pool, with the film driver's own code.
 
     python3 tools/recut.py POOL FILM OUT [--edit edit.json] [--music FILE] [--tempo BPM] [--no-conform]

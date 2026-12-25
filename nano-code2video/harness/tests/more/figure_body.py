@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A dressed walker, from the licensed test clips through to the saved meshes with scripts off."""
 import shutil
 

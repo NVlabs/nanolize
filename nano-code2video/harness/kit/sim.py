@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Simulate once while the scene is built, keep only the result. Blender 4.5, bpy + numpy.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import sim

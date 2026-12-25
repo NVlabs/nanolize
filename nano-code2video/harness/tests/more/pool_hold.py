@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """An account that does not work: found by its words, by sessions that end without a step of work, by the end of
 the login. The hold, the probe, the nodes, the notes to the owner, and a run that waits for a person."""
 import os

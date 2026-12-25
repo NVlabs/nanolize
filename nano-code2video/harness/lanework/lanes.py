@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """lanes.py: the optional lanes of a film. Every one is off unless the film's own config turns it on.
 
 Two things must both be there before any design work starts: the film permits it, and a scene or a shot

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A scene whose motion comes from data, through the whole scheduler, on a CPU with stand-in sessions (_scene.py with
 the stand-ins of _data_scene.py: the lead of kit/fake.py writes the block, a rig and a first plain version of a
 pendulum; the simulation session writes the program with its dynamics; the scheduler's own runs of a program are

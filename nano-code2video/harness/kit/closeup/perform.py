@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Performance layers: small, physical movements added on top of the keys an author wrote, on any rig.
 
 An authored move is usually correct and dead: the body does not shift its weight before the hand goes, nothing

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Advisory posture and motion checks on a saved people rig. In Blender, with kit/people on sys.path:
 
     import measure

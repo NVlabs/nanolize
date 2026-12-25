@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """failure.py: why a task failed, kept where the scheduler reads it.
 
 A node publishes the folder a task worked in only when the task ended well (agent.publish points `work` at the

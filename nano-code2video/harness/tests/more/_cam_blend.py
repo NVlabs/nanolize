@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Inside Blender, for cam_presets.py: what kit/camlike.py sets on a camera and what it leaves alone. CPU, small pictures.
 
     blender -b --factory-startup -P _cam_blend.py -- TREE WORKDIR

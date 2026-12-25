@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The one more render of a doubtful frame (kit/qc/again.py), with a real Blender on a CPU, after the real farm worker.
 
 Two small shots of 8 frames (a lamp room: a cube that travels under a lamp) are rendered by one farm worker

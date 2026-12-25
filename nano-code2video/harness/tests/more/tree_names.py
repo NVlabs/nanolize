@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One flat name space: the root of the install, its group folders (c2vtree.GROUPS) and the top of kit/.
 
 The root holds the scheduler, the commands an operator types, c2vtree.py and siteconf.py. Everything else is in the

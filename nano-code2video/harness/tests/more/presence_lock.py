@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The lock reads `must_see` over the shot (kit/shotcheck.py with kit/presence.py), in Blender on a small scene: a
 box under a camera that slides out of the picture and back.
 

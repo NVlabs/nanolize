@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Things with real type, controls, and read-outs that follow data. Blender 4.5; numpy at import, `bpy` only
 inside the functions that make something in a scene. Read `CARD_panels.md` beside this file first.
 

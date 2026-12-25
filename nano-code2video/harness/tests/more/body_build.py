@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """closeup.build in Blender: the hand is built for both sides with the contract's parameters, a grip is fitted to
 a scene object and follows it, the skin does not enter the object in the evaluated scene, and the saved file
 plays the same with scripts off."""

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared by the gfx_* tests: a private folder, Blender, ffmpeg, and whether a headless browser is there."""
 import json
 import os

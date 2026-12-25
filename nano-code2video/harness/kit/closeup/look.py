@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A small studio that renders the shared hand alone, in a grip on a plain object, to look at it before it goes
 into a scene (and to try a skin tone, a sleeve or a size from the contract).
 

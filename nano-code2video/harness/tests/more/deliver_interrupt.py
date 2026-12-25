@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A local encode interrupted before its stage is saved. Built-in solo roles request sound too."""
 import contextlib
 import io

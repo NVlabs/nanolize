@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for the proof run in the fake scene (PLUG of _scene.py). Used by proof_hooks.py only.
 
 PROOF_DATA=1    the contract the scheduler hands on gets a block `data`, as the contract of a scene led by data

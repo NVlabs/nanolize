@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A revision through the film driver's own main(), with scenes in waves of one. A scene that the revision
 continues stops to wait (gate.py): the scene of the next wave is still registered and ends, the delivered scene
 without a note takes no place in a wave and is never registered, and the film stops with WAITING_FOR_SCENES,

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Numbers of a whole pool: every run in it, the nodes that served it and how busy their GPUs were.
 
     poolreport.py POOL [--refresh]     -> POOL/pool_report.json, and a readable summary on stdout

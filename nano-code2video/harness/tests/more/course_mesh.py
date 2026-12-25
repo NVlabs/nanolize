@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The shared ground as mesh (kit/course.py: pieces, mesh).
 
 1. (numpy) The pieces of the made ground of a lane with a bend, and of hairpins: every vertex lies, to the last

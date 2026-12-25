@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a trial scene will use, worked out from what an archived scene used, with the arithmetic shown.
 
     python3 trials/estimate.py CONFIG.json [CONFIG.json ...] [--packages N] [--prices JSON] [--gpu-usd 3.29]

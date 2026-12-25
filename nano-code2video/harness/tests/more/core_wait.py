@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stop and wait, on a CPU with stand-in sessions (see _scene.py).
 
 1. A shot with one successful author out of three: the scene stops and waits (exit 2, RUN/blocked.json, one line in

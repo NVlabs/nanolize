@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Measure the sound of a scene, because nobody can listen to it. numpy and the standard library only.
 
     P=~/blender/4.5/python/bin/python3.11

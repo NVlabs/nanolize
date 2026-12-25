@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The closer body for people.add. One wardrobe, two cuts. See cards/figure.md for limits.
 
     import dressed, figures                       # kit/people on sys.path

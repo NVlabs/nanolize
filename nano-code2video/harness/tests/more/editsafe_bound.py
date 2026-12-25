@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The film waits for spare frames a bounded time, and then goes on with what is there.
 
 1. A scene has ended, a worker stays on its farm and never finishes the spare frames: one shot has one of its

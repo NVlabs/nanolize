@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The shared ground (kit/course.py): relief that something rolling on it feels. Numpy only, no Blender.
 
 1. Relief by wavelength: a band of waves has the RMS asked for and its waves lie inside the band; 'sides' gives left

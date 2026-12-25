@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """2D design sequences: what may be shown, what the font file can paint, and frames delivered as the farm delivers them."""
 import shutil
 import sys

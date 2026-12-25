@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Known stills first. Stand-ins test the question and error accounting, not model accuracy."""
 import json
 from pathlib import Path

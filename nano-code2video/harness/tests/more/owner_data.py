@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A pendulum behind the piles. A repair and a redo both keep the motion chosen in stage 2."""
 import json
 import os

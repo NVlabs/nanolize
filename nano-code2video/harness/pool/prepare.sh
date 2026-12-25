@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # Prepare one pilot run:  prepare.sh RUN [N_HI=50] [N_MED=110]
 #   RUN/homes/hi/NNN   CODEX_HOMEs for production sessions (effort high), one per session
 #   RUN/homes/med/NNN  CODEX_HOMEs for review sessions (effort medium)

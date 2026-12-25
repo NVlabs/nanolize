@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-in scheduler plugin. Synthesize linear files for its stand-in farm, run lensfilm locally, kill at a specified rename."""
 import json,sys,os,signal
 from pathlib import Path

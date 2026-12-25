@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/flora/trees.py and wind.py without a render: every kind builds its three levels under their triangle
 budgets and with the measures it reports, every mesh has its materials, the same arguments give the same tree
 (in another process too) and another seed another tree, copies share one mesh, a spruce at an edge is green

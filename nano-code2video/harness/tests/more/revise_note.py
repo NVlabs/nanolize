@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The author of a revised shot and its judges read the same note, and the author the guide of the film that is made now.
 
 A delivered stand-in scene of a film is continued with a note whose condition stands at its end, behind more than 1500

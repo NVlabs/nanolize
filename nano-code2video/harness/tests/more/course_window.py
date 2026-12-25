@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The window of fine road follows the camera that was taken (course.window). course.mesh keys the window when
 the ground is built; where a scene's motion is data, the ground's builder has an earlier motion than the one that
 is taken, and nothing keyed the window again: the camera rode over the coarse twin wherever the two differ.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The start of a pool, as far as it goes without a node: which install a node runs, the frozen copy of the install,
 a scene made from a trial config and pinned to that copy, the orders of the supply, hold, resume and stop.
 

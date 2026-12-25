@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/samecam.py: the comparison that refuses a version of a shot whose camera is not the film's.
 
 A copy of the shot is the same shot. A copy whose camera stands a millimetre elsewhere, whose lens is

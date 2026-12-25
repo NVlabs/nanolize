@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A long session and the node it sits on. The supply on its stand-in cluster, with the default list of session kinds
 (gpu8 for two hours, then gpu8L and one gpu8i for four): a session as lib.submit writes it (its clock counts from
 the hand-out, grace 75 s, no `clock` field) is ordered a node that lasts for its whole clock.

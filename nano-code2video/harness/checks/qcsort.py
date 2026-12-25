@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the quality check found, set against what the scene planned (config `qc_act`; qcact.py calls this).
 
 The kit (kit/qc) reports whatever leaves the course of a shot: a frame that flashes, a level that steps and stays,

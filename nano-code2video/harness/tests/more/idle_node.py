@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A node that has nothing left to do gives its GPUs back after the short grace (agent.spare, idle.py). First the
 agent's own function with a clock the test moves: the grace, what the node itself carries, the last look before
 leaving, the two kinds of node, the setting. Then two real agents on two small pools, in real time: one leaves by

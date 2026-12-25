@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The film's timeline: what a showrunner may declare, and the check of a cut against it. The cuts of the
 archived films are replayed: without a timeline every one of them is read as before; with moments declared on
 frames that their editor kept, the cut passes, and each way of breaking a pin is caught."""

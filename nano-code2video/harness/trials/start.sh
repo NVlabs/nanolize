@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # The short-scene trial, from nothing to a running pool, in one command (docs/TRIAL.md).
 #
 #   trials/start.sh NAME [a|b|ab] [--go | --dry]
@@ -18,7 +21,7 @@
 # Light enough for the login node. It never deletes anything; a pool that exists already is refused.
 set -eu
 I=$(dirname "$(dirname "$(readlink -f "$0")")")
-[ $# -ge 1 ] || { sed -n '2,19p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '5,22p' "$0"; exit 2; }
 NAME=$1; WHICH=${2:-b}; MODE=${3:-}
 case "$WHICH" in a|b|ab) ;; *) echo "which scene: a, b or ab"; exit 2 ;; esac
 case "$MODE" in ''|--go|--dry) ;; *) echo "the third word is --go or --dry"; exit 2 ;; esac

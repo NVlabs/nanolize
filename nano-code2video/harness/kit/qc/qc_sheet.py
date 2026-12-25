@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The contact sheet of the quality check: one row per finding, so that whoever looks decides with their eyes.
 
 A picture row shows the whole flagged frame with the place marked, then that place enlarged in the frame before,

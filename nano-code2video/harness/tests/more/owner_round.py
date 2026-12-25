@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The owner of a pile of boxes gets the assembled scene. Only S1 gets a new lock.
 Interrupt the stage after it replaces the module, then use the normal finish and farm."""
 import signal

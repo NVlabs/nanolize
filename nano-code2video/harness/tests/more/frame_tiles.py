@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Every pixel once, no scaling. Distinguish a silent reader from a clean tile."""
 import os
 import signal

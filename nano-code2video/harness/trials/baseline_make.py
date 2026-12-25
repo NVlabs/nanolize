@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The small per-role table of one archived scene, the baseline of trials/estimate.py.
 
     python3 usage.py RUN --out USAGE.json                      (what the sessions of the scene used)

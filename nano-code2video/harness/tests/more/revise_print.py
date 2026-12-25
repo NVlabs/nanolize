@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A scene that continues a delivered one, and words that a lane printed on a shot of the delivered film. On a CPU
 with stand-in sessions (see _revise.py). The delivered scene has two shots; its S2 (a harbour at dusk) carries a
 caption that a blind vote kept, and the revision has a note for S1 only.

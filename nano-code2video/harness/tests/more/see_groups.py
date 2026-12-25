@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A part does not explain the whole (qcsort.py): the quality check gathers the flashes of one place into one finding,
 and a planned moment explains the flashes it covers and no other. A ferry at night: a signal lamp blinks at a planned
 moment, and the same corner of the picture flashes three more times later in the shot. The gathered finding is made by

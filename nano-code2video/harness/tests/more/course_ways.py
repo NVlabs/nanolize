@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The shared ground (kit/course.py) under ways that are no road: a towpath beside a canal, a footpath that zigzags
 up a hillside, a ski run and a taxiway. The paths the two reviews had repaired on roads are walked again here:
 water that stands under its rim, one height between legs that pass close, rows that do not fold in a tight turn,

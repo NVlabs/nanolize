@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film that stops because its sources changed names what changed, and a plain resume goes on.
 
 1. The stop. A frame of scene B is rendered again between the film's look at its sources and its editor's: the

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The joined scene of all_joined.py, built up one package at a time: where does it break when it breaks?
 
 Five scenes side by side, each one long take of 240 frames led by data with a go-ahead before the farm, and each

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A stopped scheduler can leave a set between renames or a prepared session just short of submission."""
 import sys
 from pathlib import Path

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/fitout/wear.py: what a review found stays repaired. Two Blender runs on the CPU, no model, no network.
 
   controls (nothing rendered but the questions the module asks Cycles itself):

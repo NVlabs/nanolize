@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A setting the film's config asks for keeps what the lead's contract says about the data (`"data": true`: this
 setting changes the simulation, so a variant with another value gets data of its own) where the config's entry
 does not name that key (variant.settings_contract). In the pilot the config's entry replaced the lead's whole

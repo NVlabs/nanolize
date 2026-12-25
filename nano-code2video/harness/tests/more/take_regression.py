@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """CPU regressions for the farm question, contract, and prompts. Argument is the tree to exercise."""
 import os
 import signal

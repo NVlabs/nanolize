@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Closure where a check could not be made, where time is nought, at the scene's last word, and at a finish. No
 session, no render: the judges' answers and the rendered frames are given by the test.
 

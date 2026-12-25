@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Blender side of tests/more/library_same.py: what kit/assets.py makes for names the library had before the
 models and atlases came (2026-12-19), written down so that two versions of the kit can be compared.
 

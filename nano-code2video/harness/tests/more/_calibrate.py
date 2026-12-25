@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Where the defaults of the pool package come from. Not a test (the test job skips files that start with "_"):
 it reads archived pools, read-only, on a compute node, and prints two tables.
 

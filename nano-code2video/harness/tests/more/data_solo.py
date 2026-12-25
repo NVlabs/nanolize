@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A data-led scene written by one session (mode solo), on a CPU with the stand-in session (_scene.py, _data_scene.py).
 
 1. The session writes the block, the rig, the program and its data. The scheduler runs the program again in a clean

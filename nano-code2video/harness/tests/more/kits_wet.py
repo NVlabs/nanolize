@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Water on a pane and on the ground (kit/wet.py).
 
 Without Blender, with numpy alone: the same call gives the same drops and the same table (one digest), another

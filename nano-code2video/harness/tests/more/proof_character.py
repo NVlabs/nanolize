@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The character of the picture's motion (kit/proofs.py: character, compare_character, camera_track,
 reference_tracks, picture_character and the command `character`), on tracks whose answers are known.
 

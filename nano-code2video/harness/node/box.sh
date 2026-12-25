@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # Run a command on a compute node inside an isolated view of the machine (one session or one code task):
 #   real /dev (GPU) and network (the model API); every real home under /home, the account's real home wherever it
 #   is and the shared filesystems of the site file (box.hide) are hidden; the session's home is /home/c2v, with only

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The walk through every frame of a long take (kit/reel.odd_steps, kit/reel.walk): what the reel's pictures cannot
 show, because it falls between them. The subject is a pendulum in front of a camera on a dolly, 240 frames.
 

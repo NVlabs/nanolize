@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Session homes made when a session takes one (homes.py). Before, mkrun.py wrote every home of a run in advance:
 4,980 small files for 160 + 1,500 homes, which on the shared filesystem took 5 seconds a run in a quiet minute and
 up to 7 minutes in a busy one (10.5 and 20.4 minutes for the runs of two films on 2026-12-20, before anything

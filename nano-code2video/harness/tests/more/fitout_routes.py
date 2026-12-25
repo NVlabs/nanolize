@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Impossible routes must be reported. Check the actual coil envelope against the floor."""
 import sys
 from pathlib import Path

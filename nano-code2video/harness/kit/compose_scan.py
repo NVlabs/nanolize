@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Compare a shard of two saved scenes on the CPU, scripts disabled.
 
     blender -b --factory-startup --disable-autoexec -t 8 --python-exit-code 1 -P ~/kit/compose_scan.py -- \

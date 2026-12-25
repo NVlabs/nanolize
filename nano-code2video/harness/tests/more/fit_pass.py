@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A further pass of a session is started only when it fits the time its task has left, with the session's own
 hand-in window kept free, and a review pass is told the true clock (passfit.py; the node agent's reap). The subject
 is an author of one module of a loom; the session is a stand-in that has just ended. No model session, no GPU.

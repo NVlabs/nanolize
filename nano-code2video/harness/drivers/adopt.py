@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run that continues a delivered scene (config key `adopt`): what it takes over, and the record of it.
 
     python3 drivers/adopt.py RUN             seed RUN from the delivered scene its config.json names (`adopt`)

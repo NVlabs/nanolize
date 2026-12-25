@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The kit's motion helpers on datablocks that share one action (kit/craft.py, kit/sim.py).
 
 In Blender 4.4 and later an object and its data, or a material and its node tree, can get one action with a slot

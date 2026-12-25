@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The close look with pictures of its own (config pilot_close_render), on a small scene, on the CPU: the real probe
 (kit/pilots/probe.py in Blender) and the real pilots.py around it.
 

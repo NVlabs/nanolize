@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run without `camera_kind` is the run it was before a shot could be filmed by a small camera, on a CPU with
 stand-in sessions; and a run with the key asks for the camera in the right places and adds no task.
 

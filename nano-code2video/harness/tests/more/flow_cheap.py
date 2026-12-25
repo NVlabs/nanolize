@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A bad range, a cut between grid frames and a dark extra still all stop a real queued lock before its reel."""
 import os
 import sys

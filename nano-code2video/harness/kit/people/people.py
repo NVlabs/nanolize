@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """people.py: place the people a scene's contract asks for, and check them in the saved shot. Runs in Blender.
 
 In a scene's own code (a region module or setup_shot), after the set and the lamps exist:

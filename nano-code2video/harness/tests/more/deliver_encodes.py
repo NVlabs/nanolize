@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The repair of a hot master (master_peak "fix") on real encodes of harsh sounds: what it may cost, and that it says so.
 
 An encoder's peaks do not move with the track dB for dB. A review ran eleven sounds of ten seconds through six bit

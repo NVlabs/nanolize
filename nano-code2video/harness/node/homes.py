@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Session homes of a run: how many are left, and taking one.
 
 Every Codex session takes one home, the folder that becomes its CODEX_HOME: a copy of the login of the second

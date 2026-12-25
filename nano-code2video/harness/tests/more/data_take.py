@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One long take through the real build and lock (kit/shotcheck.py): real Blender on a CPU (the fixture of
 tests/core), no model, no GPU. S1 is one shot of 960 frames (40 s at 24 frames a second) led by data at 480 steps
 a second; its camera rides a carrier the data drives (the lead's rig parents it; the contract says nothing).

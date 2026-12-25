@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Scripted ballots in the stand-in scene. The controls are recognised by image contents alone."""
 import json
 import os

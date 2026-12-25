@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared by the gfx_wire_* tests: fake scenes with the lanes (see _gfx_scene.py) and what they left behind."""
 import hashlib
 import json

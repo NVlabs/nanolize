@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One finish of a locked shot file: the same picture content with another balance of light and another lens.
 
     blender -b --disable-autoexec src/scene_s2.blend -t 8 -P ~/kit/lookpass.py -- SPEC_JSON OUT.blend SID RES_X RES_Y

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What holds a bound thing other than its keys, through the real build and lock (kit/shotcheck.py). Real Blender on a
 CPU (the fixture of tests/core), no model, no GPU.
 

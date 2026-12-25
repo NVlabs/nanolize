@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Does a piece of farm work fit the time its taker has left? One rule for everyone who admits such work. Standard
 library only: the render worker reads it inside Blender's Python.
 

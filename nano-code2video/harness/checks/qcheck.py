@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The quality check of a scene: the kit (kit/qc) looks at the farm's frames while the scene's film is made.
 
 Advice only. begin() hands one CPU code task to the nodes and returns at once. collect() reads the report if it is

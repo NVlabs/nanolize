@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # Make the scheduler of a run start again from the code and config.json on disk (sessions keep running).
 # It works through the lease: a newer term file makes the running scheduler stop within 5 s; when its heartbeat is
 # 45 s old a node starts a new one, which replays the journal and continues the stage it was in.

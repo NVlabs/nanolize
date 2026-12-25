@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A finishing code task that fails (deliver.finish): the second try, the reason, the record, the bounds.
 
 The fault as it happened: the print of a caption ended after 8.5 s with exit 1. Its command sends all it says into

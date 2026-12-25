@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The two shots, tasks, prompts as bytes, stage records and farm with the switches absent and off.
 Set PHOTO_BASE to an unpacked git archive of base-int to compare to it too."""
 import os

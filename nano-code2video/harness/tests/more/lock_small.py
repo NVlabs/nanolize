@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The lock's reading of a proof picture (kit/shotcheck.py picture_stats) takes a picture of any size: one smaller
 than its tile of 32 pixels (the reduced proof of a small lock, 27 x 48 of a 108 x 192 picture) is read as tiles of
 its own size instead of failing the lock, and a picture of 32 pixels or more reads exactly as before. No Blender:

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The frames of the look at a finish, rendered: real Blender on a CPU (the fixture of tests/core), no model, no GPU.
 
 The scheduler's own hook (sched.CLOSURE) starts the look at a finish, its task is run as a node runs it (the

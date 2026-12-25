@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A look pass on a finished scene run: the same locked shot files with a different balance of light and with the
 lens layer, rendered by the pool's farm at a few chosen frames, laid out so that compare.py can judge each
 variant against the original as one more arm.

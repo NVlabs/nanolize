@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Plays for the owner tests. Change hand-ins only before the stand-in publishes them."""
 import os
 import sys

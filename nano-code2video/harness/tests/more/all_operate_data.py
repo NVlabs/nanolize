@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Two hands on a rim that the scene's data turns further and faster than a wrist follows: 200 degrees at 400
 degrees a second. The angle is written and read as a scene's data is (kit/channels.py: save, load), the hands are
 planned with the operate kit (kit/operate) at the data's own rate. In the pilot a build raised `Unreachable` at

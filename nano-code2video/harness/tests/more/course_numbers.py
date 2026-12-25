@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The shared ground (kit/course.py): its numbers. Numpy only, no Blender.
 
 1. The same description gives the same ground: built twice it answers to the last bit, and a digest of the ground

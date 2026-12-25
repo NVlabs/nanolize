@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Partial or malformed evidence must not manufacture a clean version. Use the scheduler's own parser."""
 from copy import deepcopy
 import json

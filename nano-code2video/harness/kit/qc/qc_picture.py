@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Picture measures of the quality check: what is read from every frame, and what is looked for in a shot.
 
 Nothing here knows a film. Every test compares a frame with its own neighbours and scales the difference twice:

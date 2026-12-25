@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """archive.py: the record of every outside file a film may use (photographs, scans, footage, sound, fonts,
 motion-capture clips), and the checks that keep everything else out. Standard library only; no network.
 

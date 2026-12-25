@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The encode of a master and the check that reads it back: pictures, sound to the sample, BT.709 and its tags.
 Also the scene scheduler's own film (sched.stage_film), which uses the same two functions."""
 from _film import *

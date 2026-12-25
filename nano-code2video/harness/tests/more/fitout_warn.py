@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """fitout.parts says so when it could not do what was asked, and does it where it can: fasten() on a sheet that
 stands up finds its face (and prints FITOUT WARNING naming `face` when it puts nothing on a panel); a line led
 straight through a thing it was to avoid goes round it, also round an outside corner between two clips, and where

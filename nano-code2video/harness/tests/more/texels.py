@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A workbench of four boards seen at 64 pixels per metre. Measure their actual image mapping, including one
 shaped patch, an override, one unmeasured source, and UVs with an intentional repeat. In Blender on the CPU."""
 import json

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The names the library had before the models and atlases came give what they gave before.
 
 `tests/data/library_trees.json` was written by `_library_trees.py` with the kit of the base tree (0aba9d2) on

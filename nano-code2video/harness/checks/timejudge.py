@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Opt-in evidence in time. Render the admitted file, then read the same measures on the farm pictures."""
 import json
 import math

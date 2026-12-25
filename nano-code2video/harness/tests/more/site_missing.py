@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Without its site settings a program stops and says so: nothing falls back to a value built into the tree.
 
 The site file is the one named by C2V_SITE, else site.json at the root of the checkout (siteconf.py, docs/SITE.md).

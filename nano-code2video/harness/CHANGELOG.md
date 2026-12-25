@@ -34,6 +34,8 @@ See the [draft release notes](docs/releases/v0.1.0.md) for scope, known issues a
   it is given, one after another; the whole suite needs several jobs side by side), and
   the dry start, which rehearses the real start path with stand-in sessions (`tools/drystart_job.sh`).
 - A standalone [Apache-2.0 license](LICENSE), [copyright and asset notices](NOTICE), [third-party terms](THIRD_PARTY_LICENSES.md), `VERSION` and release tooling in `tools/release/`.
+- The NVIDIA copyright line and `SPDX-License-Identifier: Apache-2.0` at the head of every source file: the
+  Python and shell programs, the scripts of the two pages and the pages themselves.
 
 ### Experimental
 

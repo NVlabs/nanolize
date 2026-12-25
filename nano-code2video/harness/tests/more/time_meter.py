@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Temporal QC on a small lamp, a moving pendulum and two lights fading against one another."""
 import json
 import sys

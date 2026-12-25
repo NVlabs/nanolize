@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """fitout.parts, a followed line in a place that itself moves: the trolley of an overhead crane travels 20 m in 96
 frames and trembles all the way, its pendant control nods under it; a cable goes from a connector and a P-clip on
 the trolley to a plug on the pendant with `follow=`. The line must live on the trolley: its fixed end, its clip and

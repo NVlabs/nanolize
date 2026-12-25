@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """gfxlib.py: what the design tools share: where the browser and ffmpeg are, PNG headers, pixels, digests.
 Standard library, plus numpy only inside the functions that return pixels."""
 import hashlib

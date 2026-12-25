@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """An unseen package still matters. Only an explicit exclusion removes its code from a shot."""
 import sys
 from pathlib import Path

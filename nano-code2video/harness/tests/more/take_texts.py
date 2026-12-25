@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The texts of a long take, and the texts of every other scene byte for byte as before. No Blender, no session.
 
 1. Before. Sixteen texts (lead, solo, shot author, fix session, and the judges of motion, of a pair, of the

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One gloved hand moving between two tools at a bench, before any meshes exist."""
 import json
 from pathlib import Path

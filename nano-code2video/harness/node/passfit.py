@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Does a further pass of a session fit the time its task has left? Asked by the node agent when a session has handed
 in and may be given another pass (agent.reap), and when the pass is told its clock.
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A note that gives its shot another length, at the film level. First the rule of the cut by itself
 (revfilm.revised_cut with `was`, the delivered lengths) on a film of six parts at 120 beats a minute (one bar is 48
 frames): a shot that is longer now plays its new length where it played and the film keeps its length, the frames

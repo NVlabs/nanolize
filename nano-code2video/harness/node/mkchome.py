@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Make or refresh the config folder of one Claude (Fable) session of the harness.
 
   node/mkchome.py HOME_DIR [--min-minutes 45]

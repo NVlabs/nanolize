@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The cards and kit libraries that came with the packages are named only where a key of the run asks for them
 (sched.py, the table KIT_NEW). No session, no Blender: the scheduler is loaded and its scene text is read.
 

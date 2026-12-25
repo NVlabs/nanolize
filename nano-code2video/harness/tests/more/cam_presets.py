@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The kinds of kit/camlike.py set on a camera what they say, each piece can be given, what an earlier decision
 fixed is left alone, a bent lens is projected where the render puts it, the exposure is in the file as plain keys
 that a render without Python follows, and the camera's own position and move are never touched. In Blender on a

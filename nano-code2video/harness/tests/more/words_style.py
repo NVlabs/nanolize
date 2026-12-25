@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film may have one scheme for the words it lays on its pictures and draws in its sequences (`words_style`):
 which typeface, how large, where, how words come and go. It is given in the film's config, or written once by
 whoever plans the film's words (the showrunner of a film with the design lane on; the director of a revision),

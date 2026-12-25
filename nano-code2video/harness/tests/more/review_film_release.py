@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film that stopped to wait for scenes says so like a scene does (marker with stage, reason and ways to go on,
 one line in the pool's alarm log), and it goes on by itself when the scene it waited for is released with gate.py
 or taken back with redo.py. Before, the scene ended and the film was never cut until somebody released it too."""

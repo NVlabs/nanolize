@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The set as one shot's camera sees it: a full-size picture of the middle frame, what each package shows in it,
 and 1:1 crops of the places where each package fills the frame.
 

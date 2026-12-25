@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The names that more than one program needs. Keep the different policies separate."""
 
 # The scheduler and kit notes agree on these contract writers. Camera notes also go to the graphic designer.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The contract of a chosen camera is written from the frames at which the lock checks it.
 
 The scheduler lets the contract follow a camera that won its comparison (sched.py use_cams): the shot's

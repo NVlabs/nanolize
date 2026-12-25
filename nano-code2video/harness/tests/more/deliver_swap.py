@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """An interrupted neutral look pass can leave only the old receipt in farm/out."""
 from _film import *
 import lookfarm

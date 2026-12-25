@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Read the same frozen simulation in a set preview, a lock and the farm.
 
 Only the VDB sequence stays external. Blender 4.5 packs its first frame only. The farm worker changes

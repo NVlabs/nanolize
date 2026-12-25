@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """camkind.py: the scheduler's side of a shot that is filmed by a small camera (kit/camlike.py).
 
 Config `camera_kind`. Absent: none of this exists; a `camera_kind` in a lead's contract is dropped, no text is

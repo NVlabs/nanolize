@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A shot filmed by a small camera whose keyed exposure is far from zero, through the real build, lock, farm worker
 and pass after the farm, on a CPU: the worker's own check sees the frame at the exposure the file keys (at -3 stops
 the stripped frame is white all over, and the worker threw every frame away before it wrote an EXR), the EXR stays

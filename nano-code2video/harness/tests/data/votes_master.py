@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Not part of the suite: this tree with the three switches of the votes package off (checks_for: all, election_short:
 false, judge_waves: false) against the tree it was cut from, on the plain stand-in scene and on the one with the plan
 review and the pilots (facts card, shadows, close looks). Task records, prompts, input files, reviews, stage records

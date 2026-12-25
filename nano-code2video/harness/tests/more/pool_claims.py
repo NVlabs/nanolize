@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The supply and the node count a waiting session by the same rules. The supply on its stand-in cluster, a made-up
 pool, no session.
 

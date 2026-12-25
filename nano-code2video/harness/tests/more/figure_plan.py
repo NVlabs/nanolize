@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Ask through the lead and the revision path. Unsupported work is refused before a candidate is built."""
 import json
 import os

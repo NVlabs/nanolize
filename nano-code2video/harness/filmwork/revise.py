@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Revising a delivered scene from notes: what a scene run does when its config names a delivered scene (`adopt`).
 
 A run made with `adopt` is the continuation of that scene. Its scheduler does not write, build, light or elect

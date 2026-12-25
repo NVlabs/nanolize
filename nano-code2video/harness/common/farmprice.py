@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the frames of a farm cost. Standard library only: the render worker reads the prices inside Blender's Python.
 
 The plan of a farm (farm/plan.json) and its chunks are laid out as they always were. The price is kept beside them:

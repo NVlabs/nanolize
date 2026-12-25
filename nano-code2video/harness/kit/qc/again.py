@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Render frames of a farm once more, exactly as the farm renders them (config qc_act, qcact.py).
 
     blender -b --factory-startup -t 12 --python-exit-code 1 -P ~/kit/qc/again.py -- SPEC.json OUT

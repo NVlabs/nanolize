@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The door other modules use to say what a scene goes without (deliver.told, deliver.lack, deliver.have).
 
 A proof that is late or failed, a variant that could not be made, findings a settlement leaves open, a check that

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Delivery strips and an exposure reversal in a stand-in scene, from the locks through fixes to the farm."""
 import json
 import os

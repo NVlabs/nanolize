@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The settings of a scene (kit/sets/settings.py and kit/sets/build.py, the scheduler's side in variant.py).
 
 1. The block of a contract: the long form, the two short forms, and what is wrong with a block said and left out;

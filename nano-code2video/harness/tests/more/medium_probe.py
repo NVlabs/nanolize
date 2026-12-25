@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A short-lived wisp crosses the frame before the middle proof. Inspect the saved shot with scripts
 off and a CPU. Neither a named target nor a close look can use the middle still in its place."""
 import os

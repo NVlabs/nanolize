@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The saved shot in time, beside the same moments rendered as sharp stills.
 
     blender -b --disable-autoexec src/scene_s1.blend -t 8 --python-exit-code 1 -P ~/kit/timepreview.py -- SPEC_JSON

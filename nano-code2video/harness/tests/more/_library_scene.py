@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Blender side of tests/more/library_models.py: builds a small scene from library models and cut-outs, saves it,
 and in a second run opens the saved file and says what it still has.
 

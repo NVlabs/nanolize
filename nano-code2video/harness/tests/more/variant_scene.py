@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Settings and variants inside the scene scheduler, on a CPU with stand-in sessions (_scene.py).
 
 1. A scene whose config has neither `settings` nor `variants`: nothing of them appears. No text about settings in

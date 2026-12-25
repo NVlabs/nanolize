@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Everybody who works on a revision or judges it reads the same words: the client's, the director's and the guide's.
 
 The film shows a potter at the wheel. Its guide forbids words on the picture in its first lines and says how the light

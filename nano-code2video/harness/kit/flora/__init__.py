@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Nature for outdoor sets: trees, what grows under them, and placing both by the kilometre.
 
     import sys; sys.path.insert(0, "/home/c2v/kit")

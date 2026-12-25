@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # One node for a variant of a finished scene (variant.py): the small run RUN/variants/NAME is this node's whole pool.
 # It hosts the variant's scheduler, runs its code tasks in the sandbox and renders its frames on every GPU it has.
 #   sbatch -A ACCOUNT <resources of a kind of supply.py> -t MIN -J c2v-variant -o VDIR/log/node-%j.log \

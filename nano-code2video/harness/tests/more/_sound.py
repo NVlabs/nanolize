@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the tests of the sound made after the picture share: the fake scene (_scene.py) with the plug that carries
 out the sound's two code tasks for real (_sound_plug.py), and small readers."""
 import hashlib

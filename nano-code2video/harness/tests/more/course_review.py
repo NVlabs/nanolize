@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The faults a review found in the course (kit/course.py), one check for each, named as the review named them
 (B2 .. B4, M2 .. M8, S2, S3): each failed on the tree the review read. No GPU; Blender for the mesh.
 

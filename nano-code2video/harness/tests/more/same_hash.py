@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Two builds of the same code are the same scene, also where the code seeds its random numbers with hash() of a name
 or walks a set of names (kit/samehash.py). Real Blender on a CPU, no model, no GPU. The subject is a loom: its
 threads are seeded by their names, and its parts are placed in the order of a set.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The render worker with extra frames ("handles"), with a real Blender on a CPU: three small shots of 8 frames, each
 with `handle: 2`, one worker (the sandbox's copy of the harness, whose kit falls back to the CPU; see tests/ck.sh).
 

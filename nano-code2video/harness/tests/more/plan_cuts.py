@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What of a lead's plan is not taken as it was written is said (cuts.py). No session, no Blender: the scheduler is
 loaded, and its own hand-over reads plans of a kitchen that are written here.
 

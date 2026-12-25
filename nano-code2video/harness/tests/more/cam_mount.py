@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The measure of a camera on a mount (kit/cammount.py) says what is there: the size of the fast part in degrees
 and as a share of the picture, where its power lies, how a mount rings and how fast the ring dies, taken from a
 turning camera against its carrier, from a tracker's shifts and from a data folder on the scene's clock; and it

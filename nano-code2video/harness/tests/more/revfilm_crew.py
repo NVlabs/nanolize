@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Who works in a scene that a revision continues is said by the present order, not by the run the scene came from.
 
 A delivered scene brings its settings along (its render budget, its clocks, its cards), and with them came the crew of

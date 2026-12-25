@@ -1,3 +1,6 @@
+// Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
 // shots.js: what each shot draws at frame K.f. Replace this file; it is the design.
 // One function per shot id. Everything is a function of the frame number.
 K.ready(function (g) {

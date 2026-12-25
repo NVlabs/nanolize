@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Variants made to their end on a CPU: the scheduler of a variant (variant.py --term) with its real tasks, the real
 farm worker, the film and the side by side. No GPU, no session.
 

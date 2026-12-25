@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The rules that set a finding of the quality check against what a scene planned (qcsort.py). No run, no kit:
 made-up findings in the kit's shape and made-up contracts (a keeper's room in a lighthouse: a lamp, a storm, a
 shutter, a door).

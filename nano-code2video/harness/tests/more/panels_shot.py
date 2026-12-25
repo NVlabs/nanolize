@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Read-outs through the real build: a set module makes them before any shot exists, build.py sets up the shot,
 decides its motion blur by the contract and saves; the saved file, opened with scripts off, must show the data on
 every frame of a 960-frame take, on the frames the farm adds at both ends, and in a second shot with earlier

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Worn paved and unpaved ground: a road, a yard, a runway, a path, a quay, seen from a camera that travels low over it.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import paving

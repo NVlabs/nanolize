@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The library on disk (~/assets) agrees with its index, and stays inside what a session can see.
 
 1. index.json: every id once, every kind known, the counts true, every sheet it names is there, every file of

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Take a scene run back to the start of a stage, so that this stage and everything after it are made again.
 
     python3 redo.py RUN --from 4-shots|6-farm [--film FILMRUN] [--dry]

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The proof run of a scene whose motion comes from data: everything that can be checked without a person, in one
 CPU task, written to RUN/proof/.
 

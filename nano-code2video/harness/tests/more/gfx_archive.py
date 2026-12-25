@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Outside material enters only through a manifest that records its licence text; everything else is named and kept out."""
 import shutil
 import sys

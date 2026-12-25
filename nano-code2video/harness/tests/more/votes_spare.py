@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A question that is not asked could not have changed anything (spare.py and its three uses in sched.py).
 
 The proof is the same for each use: whenever the scheduler's rule keeps a seat back for good, the function that

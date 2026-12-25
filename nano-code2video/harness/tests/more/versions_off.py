@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """With hard_versions absent or zero, only the hero gets two sessions, even with another risk.
 
 Use VERSIONS_BASE=/path/to/base-f6 (or show that tree at ~/work/master) to compare both runs with

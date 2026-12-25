@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """`must_see` over the shot (kit/presence.py), bare: no Blender, the count is a table.
 
 - the middle frame shows every part: nothing more is looked at and there is no report (the lock's record is what

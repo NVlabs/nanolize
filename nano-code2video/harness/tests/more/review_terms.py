@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The node agent gives a run up when its scheduler was started twelve times without getting anywhere. Starts that a
 person asked for (a run that stopped to wait and was released, a run taken back with redo.py) and the hand-overs of
 a long run from node to node are not that: before, the twelfth such start failed a healthy run."""

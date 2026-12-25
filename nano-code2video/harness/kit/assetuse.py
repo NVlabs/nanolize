@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Library dependencies of a saved shot. Scan the reopened file, including layers and objects off camera."""
 import hashlib
 import json

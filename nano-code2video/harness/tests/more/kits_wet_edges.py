@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The faults a review found in the wet kit at ab45936, each held by a check that fails there: what binds a saved
 simulation to its table, tables and archives that appear whole or not at all, a simulation made again from the
 events alone, the water balance of hollows, a blade's own history, the last partial step, thrown water as one

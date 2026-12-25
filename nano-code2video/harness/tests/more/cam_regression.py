@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Boundary cases for mount measurements, post configuration and revision protection."""
 import sys
 from pathlib import Path

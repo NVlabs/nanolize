@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Materials and age for a place that is used (kit/fitout/wear.py). In Blender, on a CPU; the only renders are the
 few pixels with which too_big() asks Cycles whether a material fits.
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The thresholds of the preview's check (qcact.EARLY), measured on a reel that a real Blender renders on a CPU as
 kit/reel.py renders one: every fourth frame of a take of 96 frames and its last frame, 480 x 270, Cycles at 16
 samples without a denoiser, with motion blur, JPEG quality 90.

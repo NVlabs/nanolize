@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The test routines of kit/proofs.py on systems whose answers are known in closed form, and on a deliberate fake.
 
     python proof_program.py TREE        exit 0 = pass        (numpy only: no Blender, no ffmpeg)

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """In Blender, on a CPU, small pictures: a camera of kit/camlike.py on a mount that moves between the moments at
 which the renderer reads a camera by default (shutter open, centre, close). The picture shows that movement.
 

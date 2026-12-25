@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run the film declares and no shot registers is said to be unread, where the edit is recorded and to the editor.
 
 A cut is checked for readings that run back only between shots that register what they read. A film can declare

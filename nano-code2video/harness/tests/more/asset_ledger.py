@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A scanned vase and a wood sample through the real lock, a finish, and the elected farm file."""
 import json
 import os

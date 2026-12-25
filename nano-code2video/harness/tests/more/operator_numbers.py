@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/operate without Blender: the body's measures, the arm that reaches, the hands that hold, the answer to
 accelerations, the travel between two holds, the shuffle of a rim.
 

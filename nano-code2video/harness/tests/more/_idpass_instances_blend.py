@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """In Blender, on a CPU, small pictures: the count of what a camera sees (kit/idpass.py) counts an instance for
 the object of the scene that places it. The subject is a workshop wall seen square on: pegs (collection instances
 of a source outside the scene), hooks (Geometry Nodes instances of the same source: one source, two owners), nails

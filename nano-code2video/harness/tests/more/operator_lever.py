@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The glove on a lever and on a ring that is not the plan's, measured on the meshes that render (Blender, CPU).
 
 1. On the stand the right hand holds the lever's knob from 1.6 s: against knob and shaft together no point of

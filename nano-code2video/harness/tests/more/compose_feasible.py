@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The lead tries a clamp that must change holds. Neither Blender nor a session is needed."""
 import json
 import math

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Powder meets a thin lip, then lands. The saved file shows the same grains out of order without its cache."""
 import sys
 from pathlib import Path

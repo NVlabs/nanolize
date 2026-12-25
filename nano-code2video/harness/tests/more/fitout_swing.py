@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """fitout.parts, lines that move: a hanging cable, a coiled lead to a thing that moves by itself and the free tail of
 a strap swing with a keyed, shaking parent. Their held ends stay where they are held at every frame and between
 frames, no stored shape bends tighter than the line may (or the frame is named), shapes stored twice per frame move

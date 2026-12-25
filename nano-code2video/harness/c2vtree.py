@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Where the programs of this install are.
 
 The root of the install holds the documents, the scheduler (sched.py) and the commands an operator types

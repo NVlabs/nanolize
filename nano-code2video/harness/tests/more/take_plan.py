@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One long unbroken shot: the plan, the config, the contract, the lock's command and the price (take.py and the
 plain part of kit/reel.py). No Blender, no session.
 

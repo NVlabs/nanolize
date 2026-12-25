@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Small fixtures from the archived scenes: what the id pass saw of every round-2 package before and after, and what was decided."""
 import glob, json, os, sys
 out = {}

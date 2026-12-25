@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One small preview plus contract shutter and exposure checks on synthetic light."""
 import sys
 from pathlib import Path

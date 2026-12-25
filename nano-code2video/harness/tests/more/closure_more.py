@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """closure.py, what its first tests leave out, on another made-up shot (a lamp room, one take of 720 frames, four
 elements of four kinds): the look at a fix through the hook of the scheduler (Closure.second) when one judge of
 six answers differently, when an element is seen outside its frames and when it is gone there; what the ledger

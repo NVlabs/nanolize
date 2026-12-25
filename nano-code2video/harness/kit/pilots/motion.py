@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """How much a viewer sees move in each shot of a finished render. Report only.
 
     python3 motion.py FRAMES_DIR PLAN.json CONTRACTS.json OUT.json [--pairs 8] [--width 480] [--floor 0.01] [--ffmpeg FILE]

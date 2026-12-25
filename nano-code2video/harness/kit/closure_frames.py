@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Frames of a saved shot file, rendered as the farm will render them (the way kit/lookpass.py renders its middle
 frame: the file's own settings, the film's size, CUDA).
 

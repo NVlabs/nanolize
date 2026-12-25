@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for the quality check in the fake scene (PLUG of _scene.py). Used by qcact_run.py and qcact_off.py only.
 
 The scene is a lighthouse keeper's room in two shots of twelve frames. What this file plays:

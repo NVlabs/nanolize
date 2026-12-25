@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Every request of a Codex session is counted once: the request that shortens a history, the last request of a
 session that was stopped, a request written twice. The run report and the usage tool read with one reader, and a
 turn that was cut off is in both."""

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for tests of closure.py in the fake scene (PLUG of _scene.py). Used by closure_scene.py and
 closure_restart.py. The scene runs with `inject: ["tagged"]`: the stand-in lead (kit/fake.py) names an element and
 targets, its judges and its triage seat play by the words "stand-in: ..." in what they are asked, and its fix

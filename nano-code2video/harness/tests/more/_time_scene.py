@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Planted faults in the stand-in scene. Use the real data checks and render the actual blockouts on CPU."""
 import json
 import os

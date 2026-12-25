@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A shot in order, as rendered. The same measure on a preview and on the farm's pictures.
 
 scan({frame: path}, length, out) returns the timeline, coverage and places to inspect. Numbers count from 1

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The library's converter and a changed label (tools/library_fetch.py). A texture set comes with a map that is dark
 where the stencil paint is; whether that map makes the surface see-through is decided by the set's group, unless the
 list says it. The set is a stencil on a stage box.

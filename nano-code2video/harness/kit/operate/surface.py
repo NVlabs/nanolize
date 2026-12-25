@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the figure's surfaces are made of: woven cloth with stitched seams, leather with grain, the painted shell
 of a helmet, webbing, a buckle's metal, a knitted under-hood. Every pattern is laid in the coordinates a surface
 had when it was modelled (the attribute `rest`), so nothing swims when the figure moves, and the seams are read

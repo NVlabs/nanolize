@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The farm's price on every archived farm that rendered whole shots (tests/data/farm_replay.json: 46 farms,
 12,669 frames, made by tests/data/farm_collect.py from the workers' records).
 

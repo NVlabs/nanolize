@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Names the scene and film drivers lend to other programs, by reader.
 
 Keep this declaration outside the running programs. Neither driver can be imported

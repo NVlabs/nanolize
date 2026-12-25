@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A small stand to look at the figure at work before it goes into a scene: a seat, a rim on a column, a lever
 with a ball on it, a desk, three lamps. It renders what a close shot from behind needs to be judged on:
 

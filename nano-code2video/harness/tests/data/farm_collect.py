@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Collect what the farm-price replay needs from archived runs, as small JSON without pictures.
 
     python3 farm_collect.py RUNS_ROOT OUT_DIR            every RUNS_ROOT/POOL/RUN (and RUN/redo-*) with a farm

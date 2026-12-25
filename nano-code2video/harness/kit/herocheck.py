@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The proof pictures of a close shot, from its saved file (Python in the file is not run):
 
   blender -b --disable-autoexec out/hero.blend -t 8 -P ~/kit/herocheck.py -- BUDGET_SECONDS

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A read-out that panels bakes again for another shutter and other frames a second (kit/fitout/panels.py, settle):
 one of lit cells (seven segments, a dot matrix, a character LCD, an LED bar, a screen, a clock with digits) is
 keyed again where it stands, so what was written on its parts stays, and it then shows on every frame, and holds

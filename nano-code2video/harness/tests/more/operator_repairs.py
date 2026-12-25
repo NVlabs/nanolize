@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Repairs to kit/operate after its second review (2026-12-21), numpy only. Parts 1 to 4 are the reviewer's own
 test; 5 to 8 hold what was repaired beside it. Every part is run, what it measured is printed, and the test
 fails at the end with the list of the parts that did not hold.

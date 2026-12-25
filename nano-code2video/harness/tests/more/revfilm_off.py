@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film that is not a revision (no `adopt` in its config) is made exactly as by a tree without the revision.
 
 The same film (two scenes, a showrunner, scenes in a wave, an editor, the cut with its masters and its judges;

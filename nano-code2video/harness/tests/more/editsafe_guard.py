@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Safety properties of the edit, including what the cut actually plays. No model or GPU."""
 from _editsafe import *
 import c2vtree

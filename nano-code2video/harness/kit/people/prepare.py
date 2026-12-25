@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Make the ready-to-pose body once, offline. See hm08/SOURCE.md. No add-on is run.
 
     python3.11 prepare.py add-on-mpfb-v2.0.18.zip makehuman_system_assets_cc0.zip OUT

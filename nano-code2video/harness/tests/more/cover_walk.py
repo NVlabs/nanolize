@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A lock's walk through every frame of a long take says how far it came, and the scheduler reads that (take.note,
 looked.py). The subject is a loom whose shuttle is followed over 960 frames.
 

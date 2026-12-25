@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film without a beat grid may grow by `revise_grow` too: seconds, as the settings and the director's text say.
 
 The cut of such a film counts frames, and took the number of seconds for a number of frames: a film that was allowed two

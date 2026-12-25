@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Expand a launch profile once, before checking and pinning the run. A restart reads ordinary settings."""
 import json
 import math

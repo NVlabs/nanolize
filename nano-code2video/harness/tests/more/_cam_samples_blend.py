@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The Blender side of cam_samples.py: a camera on a rail that winds through a workshop, and what kit/build.py
 reports of its path (the functions' own source is run; build.py itself would start a build).
 

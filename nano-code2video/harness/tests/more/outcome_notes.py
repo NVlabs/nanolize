@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A package critic and a shot checker see the same problem. Both pass on the evidence and the desired result."""
 from _revise import root, rj, scene, SMALL
 

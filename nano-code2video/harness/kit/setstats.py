@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Counts what the set contains, per package:  blender -b --disable-autoexec out/scene.blend -P ~/kit/setstats.py
 Writes out/setstats.json. A thing belongs to the package whose id its name starts with."""
 import json

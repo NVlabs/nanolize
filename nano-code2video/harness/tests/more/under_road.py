@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What grows beside a road that is a hole in the ground it was given (kit/flora/under.py), on a CPU, no render.
 
 The land of a course comes without its road: under the road the grid of a Ground finds no ground. The road climbs

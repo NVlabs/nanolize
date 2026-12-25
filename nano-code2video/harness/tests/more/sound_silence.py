@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """When the sound made after the picture is not there in time or cannot be used, the film is cut with silence and
 says why (config sound "follow"); and the film never waits longer than sound_wait_min after the farm first closed.
 

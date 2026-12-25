@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """CPU code task. A single request as JSON, a single bake, no scene files or author code.
 
     blender -b --factory-startup --disable-autoexec -t 8 --python-exit-code 1 -P ~/kit/medium/bake.py -- request.json

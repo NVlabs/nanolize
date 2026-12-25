@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A scene that continues a delivered one and is revised from notes, on a CPU with stand-in sessions (see _revise.py).
 
 Six runs continue the same delivered scene of two shots.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Background people from motion capture: only licensed clips are baked; figures are built from a contract, all or
 nothing; they are keyframes only, lit like the ground they stand on, different from each other, inside the kit's
 size limit, and their feet do not slide. Each of these is also shown to fail when it should."""

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The failure of one candidate removes that candidate, not the scene. Whole scenes on a CPU with stand-in sessions
 (_scene.py through _blur_scene.py); no model, no Blender, no GPU.
 

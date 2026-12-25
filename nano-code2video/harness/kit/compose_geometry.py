@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Distance between two evaluated triangle meshes. Positions are world metres.
 
 For compact convex parts the separating axes give the least translation that

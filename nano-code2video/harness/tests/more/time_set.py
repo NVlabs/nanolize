@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Both shots survive the set preview. Run the scheduler's paired preview and audit command on each saved file."""
 import sys
 from pathlib import Path

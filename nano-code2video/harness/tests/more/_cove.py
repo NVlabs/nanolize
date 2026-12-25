@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A small shot for the tests of the mesh view and of the variant driver: a lighthouse on a
 cove. It has what a mesh view must cope with: a terrain, a scatter of instanced trees (geometry nodes), grass as
 hair, a bank of fog (a volume), panes of glass, water that transmits, a boat the contract would name, and a camera

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Sound measures of the quality check: is there sound, is it as long as the picture, does it clip, does it drop
 out for a moment, does its level jump. As with the picture, a level is judged against the track around it, not
 against a fixed loudness: a quiet film and a loud one are treated alike."""

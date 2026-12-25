@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Config `film_look_camera` is read at the scheduler's start. A value that the pass after the farm would refuse
 (a kind that does not exist, a list, a number) stops the scene there with a sentence, before a session or a frame
 is paid for: found only by the pass, it costs the whole farm and the film is then made from the farm's own

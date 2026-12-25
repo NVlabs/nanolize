@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Restart safety of the scene scheduler, on a CPU with stand-in sessions (see _scene.py).
 
 One scene is killed five times, each time just before a stage would write its file (2-build, 3-look, 4-shots, 5-fix,

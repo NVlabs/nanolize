@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a film keeps of its own making: one event file that a redo does not move, why a stage ended, what was done
 by hand, the chunks of the farm, the GPU use of each process."""
 import os

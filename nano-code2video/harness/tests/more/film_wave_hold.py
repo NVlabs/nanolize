@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The word `hold` in the film's wave.txt registers no scene: a pause to read a plan before its scenes start. A
 number in the file lifts it (and is the wave from then on), the driver says each change once, and what the file
 may say is read as documented: a number below one is one, anything else is the configured wave."""

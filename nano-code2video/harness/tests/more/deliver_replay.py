@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Delivery at a restart, on a farm redo and with changed inputs. No sessions run."""
 import unittest
 from unittest.mock import patch

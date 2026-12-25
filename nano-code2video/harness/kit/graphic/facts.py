@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """facts.py: every number and every name a film puts on screen, checked against the film's own fact sheet.
 
     python3.11 facts.py check TEXTS.json FACTS.md [--out CHECKED.json]      # exit 0 only if every text stands

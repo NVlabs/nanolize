@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The entry points against the real queue code (no agent, no model): the sessions and tasks they declare, what a
 restart does, and the motion task run for real in the task's own environment."""
 import sys

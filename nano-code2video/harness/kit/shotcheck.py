@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Lock step of one shot version: runs on the saved file, the way the farm will render it.
 
   blender -b --disable-autoexec out/scene_s2.blend -t 8 -P ~/kit/shotcheck.py -- S2 BUDGET_S RES_X RES_Y [SIZE] [SAMPLES] [--owner]

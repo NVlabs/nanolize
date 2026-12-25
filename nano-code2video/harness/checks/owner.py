@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One bounded repair of the assembled set after the election, when owner_rounds is positive.
 
 Package visibility helps a reviewer name the cause. It cannot prove that a lock is independent of a package.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """One way for a run to stop and wait.
 
 A scene stops and waits when one of its gates refuses to go on: a shot without enough successful authors, a shot

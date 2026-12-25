@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/meshview.py on a small shot (_cove.py: a lighthouse on a cove with scattered trees, grass
 as hair, a fog bank, glass, water and a boat), on the CPU.
 

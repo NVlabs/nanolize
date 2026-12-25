@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Proof farms. The lock still owns its clock, its attempt, and every file a judge may see.
 
 One temporary entry in q/proofs per live lock. Its farm is private to this attempt, outside both

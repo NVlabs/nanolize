@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A small scene whose motion comes from data, for the tests of the proof package (proof_picture.py, proof_run.py).
 
 A camera sits on a mount that stands on two springs: bumps make the mount bounce and pitch. Beside it a weight

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """`compose` and `owner_rounds` in one stand-in scene, with `lock_queue`: the owner's trial lock is measured.
 
 In the real scene that showed the seam (three owner authors, one trial lock) nobody measured the trial lock, the

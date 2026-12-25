@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """operate: a seated, clothed, gloved figure at work, seen from close behind. Its hands hold and reach for
 controls and its body answers to accelerations; everything it does comes from targets over time and is baked
 into the file as plain keys. Read `~/kit/operate/README.md` first.

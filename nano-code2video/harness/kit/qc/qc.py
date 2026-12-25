@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Quality check of rendered pictures and of a finished film. It reports; it never decides.
 
     python kit/qc/qc.py shot  FRAMES  OUT     one take: a folder of frames, a pattern in quotes, or a film file

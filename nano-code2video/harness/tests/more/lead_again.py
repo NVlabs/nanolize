@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """When the first lead's hand-over is refused, the second lead session is told why (sched.py `stage_lead`,
 `LEAD_AGAIN`). In the pilot the retry got the identical text, made the same contract, and two refusals ended the
 run. The first lead's text is what it always was. No session, no Blender: the scheduler is loaded, the session

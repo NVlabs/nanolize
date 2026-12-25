@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """take.py: one long unbroken shot, the scheduler's side. The kit's side is kit/reel.py, which this file loads, so
 that the lock in the sandbox and the checks out here go by the same plan.
 

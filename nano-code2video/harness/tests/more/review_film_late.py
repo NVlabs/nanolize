@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A required scene that is over its time. While a scheduler works on it the film waits (and says so once in the
 pool's alarm log): a film that stopped would not come back when the scene ends. Without a scheduler it is LATE and
 the film stops to wait. A scene that was released a moment ago is not taken for one without a scheduler."""

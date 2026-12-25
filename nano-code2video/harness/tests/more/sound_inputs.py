@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the sound made after the picture is made from, and how it is decided (soundlane.py), piece by piece and
 without a scheduler: the events a contract keeps, the events on the scene's clock, the data and its pin, the stills
 from a reel, the first close of the farm, the one decision and what is published.

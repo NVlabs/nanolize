@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run that was given a reference pack with a README.md tells every session that writes to open that file first
 and to read what it names for its part before the cards (sched.py `ref_first`, SCENE.md, roles/LEAD.md). No
 session, no Blender: the scheduler is loaded and its texts are read.

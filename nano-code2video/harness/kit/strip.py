@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Three moments of one shot, small, from the saved set: used to see what moves.
 
   blender -b --disable-autoexec out/scene_s2.blend -t 8 -P ~/kit/strip.py -- S2 [WIDTH=960] [SAMPLES=48] [SECONDS=20] [FRAME]

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the tests of the check against real photographs share (real_*.py): the small pack, a fake scene with the
 stand-ins of _real_scene.py, the journal and the picks of a run."""
 import json

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Run the sound branches of the dry-start driver with a local wait stub and an on-disk fixture."""
 from pathlib import Path
 import ast

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Placing nature at the scale of a kilometre: where things grow, what a camera's whole path can see, what it costs.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); from flora import scatter

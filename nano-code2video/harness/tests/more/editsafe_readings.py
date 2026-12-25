@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Readings that run: what a shot shows of something that only goes one way (a clock, a counter, a level), from the
 showrunner's declaration to the editor's cut, without a model.
 

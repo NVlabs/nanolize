@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Optional composition checks for one scene. The scheduler owns the contract, lineage and ledger.
 Blender measures geometry in kit/compose_scan.py. No scene code is executed in this process.
 """

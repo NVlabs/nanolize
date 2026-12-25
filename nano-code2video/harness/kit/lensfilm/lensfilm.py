@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Lens and film effects after the farm: scene-linear EXR frames in, finished 8-bit frames out, on the CPU.
 
     PY=~/blender/4.5/python/bin/python3.11          (Blender's own Python: it has numpy, OpenImageIO, PyOpenColorIO)

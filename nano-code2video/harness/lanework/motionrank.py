@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Review the reproducible simulations on the lead's blockout before Sim.keep fixes the data."""
 import json
 import math

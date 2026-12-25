@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-in for a model session, for plumbing tests only (PILOT_FAKE=1): writes small valid files for its role."""
 import json
 import os

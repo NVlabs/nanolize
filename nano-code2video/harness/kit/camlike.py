@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """camlike.py: a camera that reads as a real small camera (action, dash, phone, security, broadcast). Blender 4.5, Cycles.
 
     import sys; sys.path.insert(0, "/home/c2v/kit"); import camlike

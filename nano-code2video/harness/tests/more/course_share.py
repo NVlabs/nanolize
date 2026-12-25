@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The scheduler's side of the course (courseuse.py): off unless the scene's `must_cards` names course.md, and with it
 the lead's route reaches every later session. The four faults of the review that these checks hold (B5, B1, B1's
 fallback, M1) each failed on the tree the review read. No session, no GPU.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The same code builds the same scene: Python's hash() of a text.
 
 Python salts the hash of a text anew in every process. A package that seeds its random numbers with hash('third shelf'),

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a check looked at, out of what it should have looked at.
 
 A check that is bounded (by a clock, by a number of pictures, by the seats that answered) returns the shape of a

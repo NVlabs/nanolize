@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The figure in Blender: a suit with seams, quilting and folds, gloves or mittens, a helmet (open or with a
 visor), a cap or a hood, a harness with its buckle, a yoke under its straps, the places where labels go, the
 bones under them, and the keys that move it. Everything is made by code from `body.Body`.

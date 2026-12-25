@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the supply orders for sessions, and the limit on the short queue. On the stand-in cluster, with a clock that the
 test moves. The pool of a choir's concert: one node, four sessions.
 

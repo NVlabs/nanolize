@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the report-only checks find is acted on or closed.
 
 The pilots (pilots.py) and other checks report: a close look that the judges of one family or of every family did

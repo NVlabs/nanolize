@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # Submit one of the install's job scripts with this site's Slurm account and CPU partitions. A batch script cannot
 # read the site file in its own #SBATCH lines, so those two are given here, on the command line of sbatch:
 #
@@ -19,7 +22,7 @@ for a in "$@"; do
   case "$a" in -*) continue;; esac
   if [ -f "$a" ] && head -n 1 "$a" | grep -q '^#!'; then JOB=$a; break; fi
 done
-[ -n "$JOB" ] || { sed -n '2,11p' "$0"; exit 2; }
+[ -n "$JOB" ] || { sed -n '5,14p' "$0"; exit 2; }
 cmd=(sbatch -A "$SITE_ACCOUNT" -p "$SITE_CPU_PARTITIONS")
 if ! grep -q '^#SBATCH -o ' "$JOB"; then
   NAME=$(sed -n 's/^#SBATCH -J \(c2v-\)\{0,1\}//p' "$JOB" | head -n 1)

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Where to look for a repeated pattern or a bare patch in a set view. Advice for round 2.
 
 Take the RGB picture and ID map of the same frame. Count only whole blocks assigned to one package,

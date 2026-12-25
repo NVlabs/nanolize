@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """closure.py without a scheduler: the ledger, the rule for "worse than before", what the pilots found on its way into
 the ledger, the triage seat (asked once, asked again, silent, late, no home), the notes, the end of a scene, what
 arrives after it, and the report. Judges are stand-ins; the looks are the real pilots.py on made-up pictures.

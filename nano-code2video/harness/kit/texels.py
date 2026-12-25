@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Texels per pixel in a set view. Call last in the open scene, after idpass.count. Never save it again.
 
 Give each image material an emission of its own texture coordinates and a label. Cycles then sees the actual

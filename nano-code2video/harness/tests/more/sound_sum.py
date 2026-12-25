@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The tracks against the mix and against each other (kit/soundcheck.py): the sum sample by sample with and without
 the limiter, what makes a sound unusable, what is only reported about a track, the targets, two runs of a program,
 and the receipts.

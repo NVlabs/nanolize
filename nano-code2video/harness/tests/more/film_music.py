@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Music: what the analysis tells a showrunner and an editor, and the cut moved from a planned grid onto the
 beats of a real file (beats.conform), on synthetic click tracks faster, slower, late and uneven, and on the
 cuts of the archived films."""

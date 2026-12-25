@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Graphics on the picture, wired into the scene scheduler: the director's trigger in a shot's row, the design
 session beside the farm, the print task, the blind keep vote, the printed frames in the clip.
 

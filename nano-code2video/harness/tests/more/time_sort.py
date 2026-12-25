@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A switch in a planned lamp sequence cannot account for an entire passage of flicker."""
 import sys
 from pathlib import Path

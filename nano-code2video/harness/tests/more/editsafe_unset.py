@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Spare frames that arrive late in a film that has no `edit_wait_min`: the film does not wait for them and does
 not fix their count, and it must not throw a valid edit away for them either.
 

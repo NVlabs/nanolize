@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The sound lane without sound_library and with false. FOLEY_BASE may name a git archive of base-int."""
 import os
 import sys

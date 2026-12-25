@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Independent versions of hard packages in round two (config hard_versions).
 
 Use the same view of the same set for every version of a package. Ask both ways round, and check

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A run without `adopt` is the run it was before a scene could be continued, on a CPU with stand-in sessions.
 
 The same stand-in scene is made three times: twice by this tree and once by a copy of it from which the package is

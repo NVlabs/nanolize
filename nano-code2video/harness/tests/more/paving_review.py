@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What the two reviews of the first paving found (kit/paving.py), each finding as a check that fails on that version
 (the second review's: the same rules give the same road in any order of calls and whatever is switched off; a hole
 written back for a wet road asks the course for water; a window too long for a render is refused with the length

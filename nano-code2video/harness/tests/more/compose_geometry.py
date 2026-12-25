@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A clamp closing on a block. Touch, lost contact and crossing are different."""
 from _body_util import blender
 

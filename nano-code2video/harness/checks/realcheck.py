@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The film's frames against the real photographs of its reference pack (config `real_check`; off by default).
 
 Two instruments, and a way for what they find to reach the people who can repair it:

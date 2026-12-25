@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A pendulum with one backwards step beats the reproducibility gate but loses the blind review."""
 import json
 import os

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A film of many scenes: each of its three masters is measured after the encode and kept under the ceiling (config
 master_peak in the film's config), the check of the finished film names a master that is over it, and the film's
 last line names what the film and its scenes go without.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Judges who see the sound (config sound_judges, with sound "follow"), through whole fake scenes: the seats get the
 pictures the check drew, blind; they pick a candidate and write notes; its author gets the one repair with them;
 they choose between its two versions; and a seat that does not answer never keeps the film waiting.

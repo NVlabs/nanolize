@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """tools/library_fetch.py without the network: a made-up sheet of cut-outs and a made-up model, laid down as a
 download would leave them, go through the tool's converting and indexing into an empty library.
 

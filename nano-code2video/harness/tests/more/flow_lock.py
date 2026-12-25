@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Real Blender, two threads per process. One take goes through the old lock, a lock with a second
 device (a real pworker on the CPU) and a lock with no helper. The worker gets only a saved file.
 Compare every decoded picture, the movie and both reports, including what the walk found.

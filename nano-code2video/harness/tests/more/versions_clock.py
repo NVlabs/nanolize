@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A late second pass may lose. If it fails, the agent restores the on-time first pass and its clock."""
 import os
 from pathlib import Path

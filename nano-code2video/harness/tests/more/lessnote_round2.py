@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Less of a package was asked for in round 2 (lessnote.py and the round-2 guard, sched.seen_less), bare.
 
 - the guard refuses a package that was emptied, as it did;

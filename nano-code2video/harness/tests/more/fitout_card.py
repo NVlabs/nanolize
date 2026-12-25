@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/cards/fitout.md against kit/fitout/parts.py, without Blender: every call the card writes names a function
 that exists, with keywords that function takes; and where the card writes a bare parameter name as a positional
 argument (`strap(path, .05, color, ...)`) that parameter stands at that position, so the call a builder copies

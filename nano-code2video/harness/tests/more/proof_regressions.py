@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Boundary cases for proof, one per finding of the reviews of 035aea5 (each fails there): a report must not read clean
 on the wrong motion, the wrong bytes, another generation or a program that failed.
 

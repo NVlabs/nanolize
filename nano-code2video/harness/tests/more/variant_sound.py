@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The sound under a variant that was built with another value of a setting.
 
 A scene whose sound was delivered as tracks (RUN/sound/SOUND.json with `tracks`, each with `file` and, where it

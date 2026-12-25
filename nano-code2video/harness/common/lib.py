@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Common parts of the version-2 schedulers: sched.py (one scene), film.py (several scenes), hero.py (an experiment).
 
 A scheduler is a program, not an agent. It owns the task graph of one run folder, the hand-over of files between

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Sound from a table of very many impacts (kit/soundgrain.py), and what the check says of a track made from one.
 
     python sound_table.py TREE [KEEP]      exit 0 = pass; KEEP: a folder that gets the pictures of the sound

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The camera's exposure, from a CPU worker's receipts through the farm audit. No look after the farm."""
 import sys
 import time

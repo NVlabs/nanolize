@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """What a session that makes a whole scene alone built with, beside its modules (sched.py, stage_solo).
 
 The author's own builds see every file of `~/work/out/`: a module may read a table, a mask, a font or a texture

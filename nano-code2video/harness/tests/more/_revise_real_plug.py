@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Plug of _scene.py for _revise_real.py: the notes and the judges' answers as _revise_plug.py gives them, and the
 locks and finishes carried out for real: the task's own command line, with Blender on the CPU of this node, in
 the place of the stand-in's files. Sessions, judges and the farm stay stand-ins.

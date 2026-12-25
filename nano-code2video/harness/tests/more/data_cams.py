@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The camera election of a data-led scene, on a CPU with stand-in sessions (_scene.py, the faults of _data_cams.py).
 
 A camera proposal that shakes a camera makes the lock refuse every version of the shot it is elected for

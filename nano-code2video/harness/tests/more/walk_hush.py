@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The walks over a shot's frames (wet._camera_path for wet.veil, scatter._eyes for scatter.keep and check) work
 out only what carries the camera: everything else is hidden from the viewport while they walk and shown again
 after. In a joined scene a step of a frame cost two seconds once the fields sway, and a long shot has thousands.

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Both packages in one process: compose (review/F) and figure_kit (review/G) each brought a reach check of the operate kit.
 
 The layout probe of compose asks the kit for `feasible(sites, **reach)`, a function of ~/kit/operate/__init__.py. The figure

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A proof whose tests could not all give a verdict is not taken as given (proofrun.said, proofrun._note). The
 scene is a crane that lifts a load by its data; the proof has fifteen tests.
 

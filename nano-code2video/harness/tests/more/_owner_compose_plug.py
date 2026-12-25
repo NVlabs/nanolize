@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for a scene with `compose` and `owner_rounds` (owner_compose.py, _owner_compose.py).
 
 The scan of every assembled version reports the declared gap between the piles of AA and CC as kept. OWNER_COMPOSE

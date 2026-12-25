@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A scene whose config has no `data` is the scene it was before motion could come from data, on a CPU with stand-in
 sessions.
 

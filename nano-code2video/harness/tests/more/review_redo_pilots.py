@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """redo.py --from 4-shots and the pilots' looks at the shots. pilots.py keeps what it found on a shot's locked
 version in RUN/pilots/<shot>/ under the name of the lock session, and gives the frozen text to the shot's review.
 The shot's new version has the same lock session name: left in place, the notes on the old pictures went into the

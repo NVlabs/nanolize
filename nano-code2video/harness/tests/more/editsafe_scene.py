@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The scene's side of readings that run (config `shot_readings`). Real Blender on a CPU for the lock (the fixture
 of tests/core), no model, no GPU.
 

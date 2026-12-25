@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """In Blender, on a CPU, small pictures: kit/assets.py `shaped` lays a material of pbr() out at the physical shape of
 its patch, and pbr() alone gives what it gave. The library is made up here: one picture of 64 x 128 pixels with a square pattern that repeats every 32
 pixels both ways, so that on a patch of 1 x 2 m the pattern must repeat every 0.5 m along both sides. The period

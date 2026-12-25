@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The quality check of a cut film is read (qcact.film, config qc_act; row 44 of the list: the film's check listed
 68 findings, nobody sorted the planned ones from the faults, and three faults of one frame went out).
 

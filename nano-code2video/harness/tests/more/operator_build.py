@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/operate in Blender, on the CPU: the figure is built, keyed from a plan, saved, and opened again as the farm
 opens it.
 

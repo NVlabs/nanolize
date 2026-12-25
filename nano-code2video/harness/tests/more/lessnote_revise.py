@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A revision whose note asked for less of a package is not thrown away for showing less of it (lessnote.py).
 
 A note can ask that a thing be made smaller, hidden or taken out of the picture. Measured against the delivered

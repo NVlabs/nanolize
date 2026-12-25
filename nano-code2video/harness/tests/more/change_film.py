@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """A tally light on a test monitor flashes for a single frame. The uniform sheet misses it."""
 from _film import *
 import change_recut

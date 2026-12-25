@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """lessnote.py: a change that was asked for is not a loss.
 
 Two guards stop a version that shows less than the one before it: the gates of a revision (a `must_see` part that

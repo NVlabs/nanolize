@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The test runner tells the truth. tests/ck.sh printed one line per test and ended with the exit code of `date`:
 a run with failed tests, with tests that ran into their limit, with a tree that does not compile, or with a name
 that is no test, ended like a run in which everything passed (rc 0 in log/exit.json). Now its last line is the

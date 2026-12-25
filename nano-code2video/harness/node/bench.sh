@@ -1,4 +1,7 @@
 #!/bin/bash
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 # A work bench on a compute node: runs the shell scripts dropped into BENCH/todo one after another (or several at
 # once with a name that starts with "p_"), so that small tests do not need a job each.
 #   sbatch ... node/bench.sh BENCH MINUTES

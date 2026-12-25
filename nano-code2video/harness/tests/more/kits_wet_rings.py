@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Standing water in rain (kit/wet.py, pond and puddles share the water): the rings of the rain are seen in it.
 
 A sheet of water lies before a wall of lit upright stripes under a black sky; the camera looks level over the

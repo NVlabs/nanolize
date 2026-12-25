@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Stand-ins for data_cams.py (PLUG of _scene.py): those of _data_scene.py, and a camera proposal that shakes a camera.
 
 DATA_CAMS (environment) names the build that says the lock will refuse shot S1 (what kit/channels.py bind_shot puts

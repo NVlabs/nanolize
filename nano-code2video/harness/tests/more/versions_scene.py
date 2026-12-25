@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """Three authors each for a risk and the hero. Kill the scheduler after the vote and before it writes the stage.
 The judges prefer c on both sides. Only the hero's control names a side, so only the hero must keep a."""
 import json

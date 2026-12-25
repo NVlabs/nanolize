@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """kit/motionview.py on made-up bursts: a tremble of a few pixels in part of the picture is measured to a fraction
 of a pixel beside a steady pan, the part that only pans is measured as steady, a version without the tremble as
 steady everywhere, a flat picture as not measurable; the view is written, and the same fixed scales hold for every

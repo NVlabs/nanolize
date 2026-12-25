@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The extra frames of a delivered scene's shots (`handle`) in a run that continues it, on a CPU with stand-in
 sessions (see _revise.py). The delivered scene has two extra frames on each side of both shots; the film that was
 cut from it may play them. The run that continues the scene takes them over with the shots' own frames, each with

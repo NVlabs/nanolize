@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The site settings: everything that belongs to one cluster and one account, read from one JSON file.
 
     python3 siteconf.py              check the site file and say which one it is

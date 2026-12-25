@@ -1,3 +1,6 @@
+# Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
 """The pieces of the check against real photographs (realcheck.py), each on its own, without a scene.
 
 The hooks work here over a run folder of the test; the seats they ask are kept and answered by the test (nothing is
