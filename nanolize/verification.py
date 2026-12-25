@@ -19,6 +19,7 @@ from pathlib import Path, PurePosixPath
 import platform
 import posixpath
 import re
+import shlex
 import shutil
 import signal
 import socket
@@ -1624,10 +1625,45 @@ def compare_result(
         if lost:
             return "regressed", ("baseline_cases_failed" if {"failed", "errors"} & set(lost)
                                  else "baseline_cases_not_executed")
-    ran = previous.get("tests_ran"), current.get("tests_ran")
-    if type(ran[0]) is int and type(ran[1]) is int and ran[1] < ran[0]:
-        # Without case reports: the runner itself says that it ran fewer tests than on the original.
+    swift_candidate = _check_may_be_swift(check)
+    tf_candidate = _check_may_be_terraform(check)
+    prev_recorded_ran = previous.get("tests_ran")
+    prev_ran = (
+        prev_recorded_ran
+        if prev_recorded_ran is not None
+        else (
+            _tests_ran(previous, allow_swift=swift_candidate, allow_terraform=tf_candidate)
+            if not isinstance(expected, dict)
+            else None
+        )
+    )
+    cur_recorded_ran = current.get("tests_ran")
+    cur_ran = (
+        cur_recorded_ran
+        if cur_recorded_ran is not None
+        else (
+            _tests_ran(current, allow_swift=swift_candidate, allow_terraform=tf_candidate)
+            if not isinstance(cases, dict)
+            else None
+        )
+    )
+    if type(cur_ran) is not int and not isinstance(expected, dict) and isinstance(current.get("cases"), dict):
+        exec_cnt = current["cases"].get("executed")
+        if type(exec_cnt) is int:
+            cur_ran = exec_cnt
+    if type(prev_ran) is int and type(cur_ran) is int and cur_ran < prev_ran:
+        # Without case reports on the baseline: the runner or report says that it ran fewer tests than on the original.
         return "regressed", "baseline_cases_not_executed"
+    if (
+        swift_candidate
+        and not (isinstance(expected, dict) and isinstance(cases, dict))
+        and not previous.get("output_truncated")
+        and not current.get("output_truncated")
+    ):
+        prev_def_par, prev_grp_par, prev_par_net = _swift_parallel_xctest_dispatched(previous)
+        if prev_par_net > 0:
+            if _swift_parallel_baseline_regressed(previous, current, prev_def_par, prev_grp_par, prev_par_net):
+                return "regressed", "baseline_cases_not_executed"
     if check["compare"] == "output" and check["name"] in unstable and not judged:
         # The original's own output differed between runs; it is no oracle. Of a scenario that exited as
         # the original did nothing is left to compare: its runner exits 0 whatever the calls did, and none
@@ -1645,7 +1681,7 @@ def compare_result(
         return "regressed", None
     if isinstance(expected, dict) and not isinstance(cases, dict):
         return "unverified", "case_report_missing"  # a conclusive regression above still counts
-    if (type(ran[0]) is int and ran[0] > 0 and type(ran[1]) is not int and not isinstance(cases, dict)
+    if (type(prev_ran) is int and prev_ran > 0 and type(cur_ran) is not int and not isinstance(cases, dict)
             and not current.get("output_truncated")):
         # Without case reports: the original's runner said how many tests it ran, and this run exited as the
         # original did without saying it (it left before its runner ran them). Nothing shows that the
@@ -3535,10 +3571,21 @@ def _run_check(root: Path, check: dict) -> dict:
     # In a job of a local pair a run that ended as a stopping signal ends one is started once more, and the
     # result says that it is a second run (check_executor.twice_if_stopped): a stopped check did not fail.
     result = check_executor.twice_if_stopped(check, lambda again: _run_check_once(root, again, started, tracked))
+    swift_candidate = _check_may_be_swift(check)
+    tf_candidate = _check_may_be_terraform(check)
     if not isinstance(result.get("case_status"), dict):
-        ran = _tests_ran(result)
+        ran = _tests_ran(result, allow_swift=swift_candidate, allow_terraform=tf_candidate)
         if ran is not None:
             result["tests_ran"] = ran
+        if swift_candidate:
+            def_par, grp_par, net_par = _swift_parallel_xctest_dispatched(result)
+            if net_par > 0:
+                result["swift_parallel_xctest"] = {
+                    "count": net_par,
+                    "definite": sorted(def_par),
+                    "groups": {f"{sc}::{fn}": cnt for (sc, fn), cnt in sorted(grp_par.items())},
+                    "swift_testing_ran": _swift_testing_executed_count(result),
+                }
     if result.get("status") != "passed" and result.get("case_evidence") != "available" and "output_errors" not in result:
         from .repair_policy import _text
         errors = [error for error in failure_digest.from_output(_text(result), root, started, tracked=tracked) if error]
@@ -3565,22 +3612,240 @@ def _run_check(root: Path, check: dict) -> dict:
 
 _RAN = re.compile(r"^Ran (\d{1,9}) tests? in \d+(?:\.\d+)?s\s*$", re.M)  # unittest's summary of a run, and its relatives'
 _SWIFT_XCTEST_CASE_RAN_RE = re.compile(
-    r"^Test Case '[^'\n]+' (?:passed|failed|skipped)\b",
+    r"^Test Case '(?:-\[[^\s\]]+\s+[^\s\]]+\]|[^'\s]+\.[^'.\s]+)' (?:passed|failed)\b",
+    re.M,
+)
+_SWIFT_PARALLEL_IDENT_SEG = r"""(?:`[^`/\r\n]+`|[^\s./0-9:'"\[\]()][^\s./:'"\[\]()]*)"""
+_SWIFT_XCTEST_PARALLEL_PROGRESS_RE = re.compile(
+    rf"^\[\d+/\d+\]\s+Testing\s+({_SWIFT_PARALLEL_IDENT_SEG}(?:\.{_SWIFT_PARALLEL_IDENT_SEG})+)/({_SWIFT_PARALLEL_IDENT_SEG})\s*$",
+    re.M,
+)
+_SWIFT_XCTEST_CASE_SKIPPED_RE = re.compile(
+    r"^Test Case '(?:-\[[^\s\]]+\s+[^\s\]]+\]|[^'\s]+\.[^'.\s]+)' skipped\b",
+    re.M,
+)
+_SWIFT_XCTEST_SKIP_DIAG_RE = re.compile(
+    r":\s*Test skipped\b",
     re.M,
 )
 _SWIFT_TESTING_RUN_SUMMARY_RE = re.compile(
-    r"\bTest run with (\d{1,9}) tests?\b",
+    r"^\S+\s+Test run with (\d{1,9}) tests?(?:\s+in\s+\d+\s+suites?)?\s+(?:passed|failed|cancelled)\s+after\b",
+    re.M,
+)
+_SWIFT_TESTING_CASE_SKIPPED_RE = re.compile(
+    r'^\S+\s+Test\s+(?:"(?:\\.|[^"\\])*"|\S+)(?:\s+\(aka\s+\'[^\'\r\n]+\'\))?\s+skipped(?:\.|\s*:.*)?\s*$',
+    re.M,
 )
 
 
-def _swift_console_tests_ran(text: str) -> tuple[int, int]:
-    """Return ``(xctest_case_count, swift_testing_case_count)`` printed on SwiftPM console output."""
-    xc = len(_SWIFT_XCTEST_CASE_RAN_RE.findall(text))
-    st = sum(int(n) for n in _SWIFT_TESTING_RUN_SUMMARY_RE.findall(text))
-    return xc, st
+def _check_may_be_terraform(check: dict | None) -> bool:
+    """Return True only when ``check`` invokes ``terraform test -json`` / ``tofu test -json``."""
+    if not isinstance(check, dict):
+        return False
+    raw_argv = check.get("argv")
+    if not isinstance(raw_argv, list) or not raw_argv:
+        return False
+    from . import case_reports as _cr_chk
+
+    return _cr_chk.kind(raw_argv) == _cr_chk.TERRAFORM
 
 
-def _tests_ran(result: dict) -> int | None:
+def _check_may_be_swift(check: dict | None) -> bool:
+    """Return True if ``check`` invokes Swift/Xcode testing (or omits ``argv`` in direct unit-test comparisons)."""
+    if not isinstance(check, dict) or "argv" not in check:
+        return True
+    raw_argv = check.get("argv")
+    if not isinstance(raw_argv, list) or not raw_argv:
+        return False
+    from . import differential_adapters as _da_sw
+
+    cmd_tok, _ = _da_sw._extract_check_command_and_env(check)
+    if not cmd_tok:
+        return False
+    return Path(cmd_tok).name.lower() in ("swift", "swift.exe", "xcodebuild")
+
+
+def _swift_parallel_xctest_dispatched(
+    result: dict,
+) -> tuple[set[str], dict[tuple[str, str], int], int]:
+    """Return ``(definite_unskipped_targets, group_executed_counts, total_unskipped)`` symmetrically."""
+    if result.get("output_truncated"):
+        return set(), {}, 0
+    meta = result.get("swift_parallel_xctest")
+    if isinstance(meta, dict):
+        cnt = meta.get("count")
+        def_raw = meta.get("definite")
+        grp_raw = meta.get("groups")
+        if (
+            type(cnt) is int
+            and cnt >= 0
+            and isinstance(def_raw, list)
+            and all(isinstance(x, str) for x in def_raw)
+            and isinstance(grp_raw, dict)
+        ):
+            grp_parsed: dict[tuple[str, str], int] = {}
+            ok_grp = True
+            for gk, gv in grp_raw.items():
+                if not isinstance(gk, str) or "::" not in gk or type(gv) is not int or gv < 0:
+                    ok_grp = False
+                    break
+                sc, fn = gk.split("::", 1)
+                grp_parsed[(sc, fn)] = gv
+            if ok_grp:
+                return set(def_raw), grp_parsed, cnt
+    joined = str(result.get("stderr") or "") + "\n" + str(result.get("stdout") or "")
+    matches = _SWIFT_XCTEST_PARALLEL_PROGRESS_RE.findall(joined)
+    if not matches:
+        return set(), {}, 0
+    from .leaf_test_validity import _swift_console_skipped_xctests
+
+    q_sk, u_sk, _ = _swift_console_skipped_xctests(joined)
+    remaining: list[tuple[str, str]] = [pair for pair in matches if pair not in q_sk]
+    by_short: dict[tuple[str, str], list[str]] = {}
+    for mod_cls, fn_nm in remaining:
+        short_cls = mod_cls.rsplit(".", 1)[-1]
+        by_short.setdefault((short_cls, fn_nm), []).append(mod_cls)
+
+    definite_unskipped: set[str] = set()
+    group_exec: dict[tuple[str, str], int] = {}
+    net_unskipped = 0
+    for (short_cls, fn_nm), mod_list in by_short.items():
+        u_cnt = u_sk.get((short_cls, fn_nm), 0)
+        exec_cnt = max(0, len(mod_list) - u_cnt)
+        group_exec[(short_cls, fn_nm)] = exec_cnt
+        net_unskipped += exec_cnt
+        if u_cnt == 0:
+            for mc in mod_list:
+                definite_unskipped.add(f"{mc}::{fn_nm}")
+    return definite_unskipped, group_exec, net_unskipped
+
+
+def _swift_testing_executed_count(result: dict) -> int:
+    """Return executed Swift Testing count from precomputed parallel metadata or console output."""
+    if result.get("output_truncated"):
+        return 0
+    meta = result.get("swift_parallel_xctest")
+    if isinstance(meta, dict):
+        st_cnt = meta.get("swift_testing_ran")
+        if type(st_cnt) is int and st_cnt >= 0:
+            return st_cnt
+    joined = str(result.get("stderr") or "") + "\n" + str(result.get("stdout") or "")
+    st_total = sum(int(n) for n in _SWIFT_TESTING_RUN_SUMMARY_RE.findall(joined))
+    st_skipped = len(_SWIFT_TESTING_CASE_SKIPPED_RE.findall(joined)) if st_total else 0
+    return max(0, st_total - st_skipped)
+
+
+_SWIFT_XCTEST_CONFIRMED_PASS_RE = re.compile(
+    r"^Test Case '(?:-\[(?P<objcCls>[^\s\]]+)\s+(?P<objcFn>[^\s\]]+)\]|(?P<linuxCls>[^'\s]+)\.(?P<linuxFn>[^'.\s]+))' passed\b",
+    re.M,
+)
+
+
+def _swift_parallel_baseline_regressed(
+    previous: dict,
+    current: dict,
+    prev_def_par: set[str],
+    prev_grp_par: dict[tuple[str, str], int],
+    prev_par_net: int,
+) -> bool:
+    """Return True if ``current`` fails to account for any parallel XCTest or Swift Testing execution in ``previous``."""
+    cur_def_par, cur_grp_par, _ = _swift_parallel_xctest_dispatched(current)
+    confirmed_qual: set[str] = set()
+    junit_unqual: dict[tuple[str, str], int] = {}
+    console_unqual: dict[tuple[str, str], int] = {}
+    confirmed_st_passed = 0
+
+    cur_cases = current.get("case_status")
+    if isinstance(cur_cases, dict):
+        for case_id, st_val in cur_cases.items():
+            if st_val != "passed" or not isinstance(case_id, str) or "::" not in case_id:
+                continue
+            cls_part, fn_part = case_id.split("::", 1)
+            if "(" in fn_part:
+                confirmed_st_passed += 1
+            elif "." in cls_part:
+                confirmed_qual.add(f"{cls_part}::{fn_part}")
+            elif cls_part and fn_part:
+                uk = (cls_part, fn_part)
+                junit_unqual[uk] = junit_unqual.get(uk, 0) + 1
+
+    if not current.get("output_truncated"):
+        joined_cur = str(current.get("stderr") or "") + "\n" + str(current.get("stdout") or "")
+        for m_p in _SWIFT_XCTEST_CONFIRMED_PASS_RE.finditer(joined_cur):
+            c_p = m_p.group("objcCls") or m_p.group("linuxCls") or ""
+            f_p = m_p.group("objcFn") or m_p.group("linuxFn") or ""
+            if not (c_p and f_p):
+                continue
+            if "." in c_p:
+                confirmed_qual.add(f"{c_p}::{f_p}")
+            else:
+                uk = (c_p, f_p)
+                console_unqual[uk] = console_unqual.get(uk, 0) + 1
+
+    merged_unqual: dict[tuple[str, str], int] = {}
+    for uk in set(junit_unqual) | set(console_unqual):
+        merged_unqual[uk] = max(junit_unqual.get(uk, 0), console_unqual.get(uk, 0))
+
+    eff_def: set[str] = set(cur_def_par) | confirmed_qual
+    eff_grp: dict[tuple[str, str], int] = dict(cur_grp_par)
+    qual_by_short: dict[tuple[str, str], set[str]] = {}
+    for q_target in eff_def:
+        mc_p, fn_p = q_target.split("::", 1)
+        sc_p = mc_p.rsplit(".", 1)[-1]
+        qual_by_short.setdefault((sc_p, fn_p), set()).add(mc_p)
+    for gk, mod_set in qual_by_short.items():
+        eff_grp[gk] = max(eff_grp.get(gk, 0), len(mod_set))
+    for uk, u_cnt in merged_unqual.items():
+        eff_grp[uk] = max(eff_grp.get(uk, 0), u_cnt)
+    eff_net = sum(eff_grp.values())
+
+    if eff_net < prev_par_net:
+        return True
+    if any(eff_grp.get(gk, 0) < gv for gk, gv in prev_grp_par.items()):
+        return True
+    missing_by_short: dict[tuple[str, str], int] = {}
+    for req_t in prev_def_par:
+        if req_t in eff_def:
+            continue
+        req_mc, req_fn = req_t.split("::", 1)
+        req_sc = req_mc.rsplit(".", 1)[-1]
+        sk = (req_sc, req_fn)
+        missing_by_short[sk] = missing_by_short.get(sk, 0) + 1
+    for sk, miss_cnt in missing_by_short.items():
+        already_qual_here = len(qual_by_short.get(sk, ()))
+        unattributed_unqual = max(0, merged_unqual.get(sk, 0) - already_qual_here)
+        if miss_cnt > unattributed_unqual:
+            return True
+
+    prev_st_ran = _swift_testing_executed_count(previous)
+    cur_st_ran = max(_swift_testing_executed_count(current), confirmed_st_passed)
+    if prev_st_ran > 0 and cur_st_ran < prev_st_ran:
+        return True
+    return False
+
+
+def _swift_console_tests_ran(text: str) -> tuple[int | None, int]:
+    """Return ``(xctest_executed_count_or_None, swift_testing_executed_count)`` printed on SwiftPM console output.
+
+    Non-verbose ``swift test --parallel`` prints ``[k/N] Testing ...`` progress lines while suppressing exit-0
+    worker stdout (including ``XCTSkip``), so unconfirmed parallel XCTest progress lines return ``None`` rather
+    than counting potentially skipped tests as executed.
+    """
+    st_total = sum(int(n) for n in _SWIFT_TESTING_RUN_SUMMARY_RE.findall(text))
+    st_skipped = len(_SWIFT_TESTING_CASE_SKIPPED_RE.findall(text)) if st_total else 0
+    st_exec = max(0, st_total - st_skipped)
+    xc_ran_lines = len(_SWIFT_XCTEST_CASE_RAN_RE.findall(text))
+    xc_prog = len(_SWIFT_XCTEST_PARALLEL_PROGRESS_RE.findall(text))
+    if xc_prog > 0:
+        from .leaf_test_validity import _swift_console_skipped_xctests
+        q_sk, u_sk, _ = _swift_console_skipped_xctests(text)
+        dedup_skipped = len(q_sk) + sum(u_sk.values())
+        if xc_prog > xc_ran_lines + dedup_skipped:
+            return None, st_exec
+    return xc_ran_lines, st_exec
+
+
+def _tests_ran(result: dict, *, allow_swift: bool = True, allow_terraform: bool = False) -> int | None:
     """How many tests a run without a case report says it ran: the sum of the summary lines its
     runner printed (unittest's "Ran 935 tests in 1.2s", which nose2 and Django's runner print
     alike, or SwiftPM's XCTest and Swift Testing case execution lines), or None without such a
@@ -3592,12 +3857,43 @@ def _tests_ran(result: dict) -> int | None:
     all that shows it (compare_result)."""
     if result.get("output_truncated"):
         return None
-    joined = str(result.get("stderr") or "") + "\n" + str(result.get("stdout") or "")
+    raw_stdout = str(result.get("stdout") or "")
+    joined = str(result.get("stderr") or "") + "\n" + raw_stdout
     found = _RAN.findall(joined)
     if found:
         return sum(map(int, found))
+    if allow_terraform and '"test_summary"' in raw_stdout:
+        from . import case_reports as _cr_tf
+
+        tf_sum_exec: int | None = None
+        for ev_tf in _cr_tf.iter_terraform_test_events(raw_stdout):
+            if ev_tf.get("type") == "test_summary" and isinstance(ev_tf.get("test_summary"), dict):
+                ts_tf = ev_tf["test_summary"]
+                vals_tf = [ts_tf.get(k) for k in ("passed", "failed", "errored")]
+                if any(type(v) is int and v >= 0 for v in vals_tf) and all(
+                    v is None or (type(v) is int and v >= 0) for v in (*vals_tf, ts_tf.get("skipped"))
+                ):
+                    tf_sum_exec = sum(v for v in vals_tf if type(v) is int)
+        if tf_sum_exec is not None:
+            return tf_sum_exec
+    if not allow_swift:
+        return None
     xc, st = _swift_console_tests_ran(joined)
-    if xc > 0 or (st > 0 and "Test run with " in joined):
+    if xc is None:
+        if (
+            sum(int(n) for n in _SWIFT_TESTING_RUN_SUMMARY_RE.findall(joined)) > 0
+            or bool(_SWIFT_TESTING_CASE_SKIPPED_RE.search(joined))
+        ):
+            return st
+        return None
+    saw_swift_run = (
+        xc > 0
+        or bool(_SWIFT_XCTEST_CASE_SKIPPED_RE.search(joined))
+        or bool(_SWIFT_XCTEST_SKIP_DIAG_RE.search(joined))
+        or bool(_SWIFT_TESTING_CASE_SKIPPED_RE.search(joined))
+        or bool(_SWIFT_TESTING_RUN_SUMMARY_RE.search(joined))
+    )
+    if saw_swift_run:
         return xc + st
     return None
 
@@ -3664,21 +3960,116 @@ def _run_check_once(root: Path, check: dict, started: float | None = None, track
             from .assertion_feedback import report_form
             form = report_form(check["argv"])
 
+            def _unwrap_env_command(cmd_argv: list) -> list[str]:
+                toks = [str(x) for x in (cmd_argv or ())]
+                if not toks or Path(toks[0]).name.lower() != "env":
+                    return toks
+                rest = list(toks[1:])
+                idx = 0
+                opts_done = False
+                expansions = 0
+                while idx < len(rest):
+                    tk = rest[idx]
+                    if not opts_done:
+                        if tk == "--":
+                            opts_done = True
+                            idx += 1
+                            continue
+                        if tk in ("-", "-i", "--ignore-environment", "-v", "--debug"):
+                            idx += 1
+                            continue
+                        if tk in ("-0", "--null"):
+                            return []
+                        if tk in ("-u", "--unset", "-C", "--chdir"):
+                            if idx + 1 >= len(rest):
+                                return []
+                            idx += 2
+                            continue
+                        if tk.startswith(("--unset=", "--chdir=")) or (tk.startswith(("-u", "-C")) and len(tk) > 2):
+                            idx += 1
+                            continue
+                        if tk in ("-S", "--split-string") or (tk.startswith("-S") and len(tk) > 2) or tk.startswith("--split-string="):
+                            if tk in ("-S", "--split-string"):
+                                if idx + 1 >= len(rest):
+                                    return []
+                                s_arg, after = rest[idx + 1], idx + 2
+                            elif tk.startswith("--split-string="):
+                                s_arg, after = tk.split("=", 1)[1], idx + 1
+                            else:
+                                s_arg, after = tk[2:], idx + 1
+                            expansions += 1
+                            if expansions > 16 or "$" in s_arg or "\\c" in s_arg or "\\_" in s_arg:
+                                return []
+                            try:
+                                split_toks = shlex.split(s_arg, posix=True)
+                            except ValueError:
+                                return []
+                            rest = rest[:idx] + split_toks + rest[after:]
+                            continue
+                        if tk.startswith("-") and len(tk) > 1:
+                            return []
+                    if "=" in tk and tk.split("=", 1)[0]:
+                        opts_done = True
+                        idx += 1
+                        continue
+                    break
+                return rest[idx:]
+
             def run(command, **more):
+                unwrapped_cmd = _unwrap_env_command(command)
+                is_swift_cmd = bool(
+                    unwrapped_cmd
+                    and Path(unwrapped_cmd[0]).name.lower() == "swift"
+                    and "test" in unwrapped_cmd[1:]
+                )
+                eff_runner = form or ("swift" if is_swift_cmd else None)
+                swift_testing_disabled = bool(
+                    is_swift_cmd and "--disable-swift-testing" in unwrapped_cmd[1:]
+                )
+                xctest_disabled = bool(
+                    is_swift_cmd
+                    and "--disable-xctest" in unwrapped_cmd[1:]
+                    and "--enable-xctest" not in unwrapped_cmd[1:]
+                )
                 result = _run_check_once(root, {**check, "argv": command, "_junit_report": report, **more}, started, tracked)
                 runs.append(result)
-                parsed_j = parse_junit(report, root=root, started=started, tracked=tracked, runner=form)
-                if (
-                    parsed_j.get("case_evidence") == "available"
-                    and not os.path.lexists(report)
-                    and command
-                    and Path(str(command[0])).name.lower() == "swift"
-                    and "test" in command[1:]
-                ):
-                    raw_sw = str(result.get("stderr") or "") + "\n" + str(result.get("stdout") or "")
-                    xc_ran, _ = _swift_console_tests_ran(raw_sw)
-                    if xc_ran > 0:
-                        from .leaf_test_validity import INVALID_REPORT
+                raw_sw = (str(result.get("stderr") or "") + "\n" + str(result.get("stdout") or "")) if is_swift_cmd else None
+                parsed_j = parse_junit(
+                    report,
+                    root=root,
+                    started=started,
+                    tracked=tracked,
+                    runner=eff_runner,
+                    console_output=raw_sw,
+                    xctest_disabled=xctest_disabled,
+                )
+                if parsed_j.get("case_evidence") == "available" and is_swift_cmd:
+                    from .leaf_test_validity import INVALID_REPORT
+                    rep_p = Path(report)
+                    comp_p = rep_p.with_name(f"{rep_p.stem}-swift-testing{rep_p.suffix}")
+                    has_primary_xml = os.path.lexists(report)
+                    has_companion_xml = os.path.lexists(comp_p)
+                    xc_ran, st_ran = _swift_console_tests_ran(raw_sw or "")
+                    st_summary_total = sum(int(n) for n in _SWIFT_TESTING_RUN_SUMMARY_RE.findall(raw_sw or ""))
+                    st_active = bool(
+                        st_ran > 0
+                        or st_summary_total > 0
+                        or _SWIFT_TESTING_CASE_SKIPPED_RE.search(raw_sw or "")
+                    )
+                    xc_active = bool(
+                        (xc_ran or 0) > 0
+                        or _SWIFT_XCTEST_CASE_SKIPPED_RE.search(raw_sw or "")
+                        or _SWIFT_XCTEST_SKIP_DIAG_RE.search(raw_sw or "")
+                        or _SWIFT_XCTEST_PARALLEL_PROGRESS_RE.search(raw_sw or "")
+                    )
+                    if result.get("output_truncated"):
+                        parsed_j = {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+                    elif not xctest_disabled and not has_primary_xml and xc_active:
+                        parsed_j = {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+                    elif not swift_testing_disabled and st_active and (
+                        (not has_companion_xml and not xctest_disabled)
+                        or (xctest_disabled and not (has_companion_xml or has_primary_xml))
+                    ):
                         parsed_j = {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
                 return result, parsed_j
 
@@ -4166,10 +4557,13 @@ def _build_errors(root: Path, places: list, designed=(), started=None, tracked=N
 def _without(report) -> None:
     """Remove a run's report before the same command writes its next one, whatever the code under
     test left at that path."""
-    try:
-        Path(report).unlink(missing_ok=True)
-    except OSError:
-        shutil.rmtree(report, ignore_errors=True)
+    p = Path(report)
+    companion = p.with_name(f"{p.stem}-swift-testing{p.suffix}")
+    for target in (p, companion):
+        try:
+            target.unlink(missing_ok=True)
+        except OSError:
+            shutil.rmtree(target, ignore_errors=True)
 
 
 def _failed_without(parsed: dict) -> bool:

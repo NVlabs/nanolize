@@ -249,8 +249,12 @@ def _remaining(deadline) -> float:
 def _run_in_sandbox(copy_root: Path, prepared_check: dict, manifest=None):
     if manifest is not None:
         with check_sandbox.sided("knockout", manifest):
-            return core._run_check(copy_root, prepared_check)
-    return core._run_check(copy_root, prepared_check)
+            res = core._run_check(copy_root, prepared_check)
+    else:
+        res = core._run_check(copy_root, prepared_check)
+    if isinstance(res, dict) and res.get("status") == "timed_out" and not res.get("timed_out"):
+        res = {**res, "timed_out": True}
+    return res
 
 
 def _prepare_check(check: dict, policy: dict, deadline, dependency_dirs=None, manifest=None) -> dict:
@@ -282,17 +286,104 @@ def _hardlink_or_copy(src, dst, *, follow_symlinks=True):
     return shutil.copy2(src, dst, follow_symlinks=follow_symlinks)
 
 
-def _make_copy(tree: Path, scratch_dir: Path, prepared=None, overlay_file=None) -> tuple[Path, Path]:
+def _resolve_relocatable_contained_symlink(
+    root_real: Path,
+    start_dir_real: Path,
+    raw_link: str,
+    *,
+    max_hops: int = 40,
+) -> Path | None:
+    """Simulate step-by-step symlink resolution strictly inside ``root_real`` as a virtual chroot.
+
+    Rejects relative symlinks that traverse an intermediate symlink changing depth and subsequently
+    climb above ``root_real`` (which would escape into the host filesystem once copied to ``copy_root``).
+    """
+    if not raw_link or "\x00" in raw_link or "\\" in raw_link or os.path.isabs(raw_link):
+        return None
+    try:
+        cur_parts = list(start_dir_real.relative_to(root_real).parts)
+    except ValueError:
+        return None
+    pending = [p for p in PurePosixPath(raw_link).parts if p not in ("", ".")]
+    if not pending:
+        return None
+    hops = 0
+    while pending:
+        seg = pending.pop(0)
+        if seg == "..":
+            if not cur_parts:
+                return None
+            cur_parts.pop()
+            continue
+        cur_parts.append(seg)
+        cand_p = root_real.joinpath(*cur_parts)
+        if not os.path.lexists(cand_p):
+            return None
+        if cand_p.is_symlink():
+            hops += 1
+            if hops > max_hops:
+                return None
+            try:
+                sub_link = os.readlink(cand_p)
+            except OSError:
+                return None
+            if not sub_link or "\x00" in sub_link or "\\" in sub_link or os.path.isabs(sub_link):
+                return None
+            cur_parts.pop()
+            sub_parts = [p for p in PurePosixPath(sub_link).parts if p not in ("", ".")]
+            pending = sub_parts + pending
+    final_p = root_real.joinpath(*cur_parts)
+    try:
+        resolved_p = final_p.resolve(strict=True)
+    except (OSError, RuntimeError):
+        return None
+    return resolved_p if resolved_p.is_relative_to(root_real) else None
+
+
+def _make_copy(tree: Path, scratch_dir: Path, prepared=None, overlay_file=None, *, copy_files: bool = False) -> tuple[Path, Path]:
     scratch = Path(scratch_dir)
     scratch.mkdir(parents=True, exist_ok=True)
     holder = Path(tempfile.mkdtemp(prefix="nanolize-challenger-", dir=str(scratch)))
     copy_root = holder / "tree"
+    base_ign = shutil.ignore_patterns(
+        ".git", ".nanolize", ".nanolize*", ".terraform", ".terragrunt-cache", "__pycache__", ".pytest_cache",
+        *((".build", "DerivedData") if copy_files else ()),
+    )
+    try:
+        tree_real = Path(tree).resolve(strict=True)
+    except (OSError, RuntimeError):
+        tree_real = None
+
+    def _contained_ignore(cur_dir: str, names: list[str]) -> set[str]:
+        ignored = set(base_ign(cur_dir, names))
+        if tree_real is None:
+            return set(names)
+        try:
+            cur_real = Path(cur_dir).resolve(strict=True)
+            if not cur_real.is_relative_to(tree_real):
+                return set(names)
+        except (OSError, RuntimeError, ValueError):
+            return set(names)
+        for nm in names:
+            if nm in ignored:
+                continue
+            ep = Path(cur_dir) / nm
+            if ep.is_symlink():
+                try:
+                    raw_link = os.readlink(ep)
+                except OSError:
+                    ignored.add(nm)
+                    continue
+                if _resolve_relocatable_contained_symlink(tree_real, cur_real, raw_link) is None:
+                    ignored.add(nm)
+        return ignored
+
     shutil.copytree(
         tree,
         copy_root,
         symlinks=True,
-        ignore=shutil.ignore_patterns(".git", ".nanolize", ".terraform", "__pycache__", ".pytest_cache"),
-        copy_function=_hardlink_or_copy,
+        ignore=_contained_ignore,
+        copy_function=(shutil.copy2 if copy_files else _hardlink_or_copy),
     )
     leaf_test_validity._lend_built(Path(tree), copy_root, prepared=prepared)
     if overlay_file is not None:
@@ -1116,6 +1207,12 @@ def is_differential_cleared(diff_rec: dict | None) -> bool:
         return False
     if diff_rec.get("challenger_error") or diff_rec.get("challenger_unavailable") or diff_rec.get("oracle_unavailable"):
         return False
+    if diff_rec.get("ratchet_status") == "not_run":
+        return False
+    r_tot = diff_rec.get("ratchet_total")
+    r_pas = diff_rec.get("ratchet_passed")
+    if isinstance(r_tot, int) and isinstance(r_pas, int) and r_pas < r_tot:
+        return False
     comp = diff_rec.get("completeness")
     if comp is not None:
         return comp == "complete"
@@ -1358,26 +1455,69 @@ def _removed_only_files(plan: dict) -> set[str]:
     return out
 
 
-def _excluded_module_prefixes(plan: dict) -> set[str]:
+def _excluded_module_prefixes(plan: dict, *, original_root: Path | None = None) -> set[str]:
     """Module prefixes belonging strictly to removed capabilities (must not be tested)."""
     retained_files = set((plan.get("selection") or {}).get("retained_files") or [])
+    if not retained_files:
+        kept_ids = set((plan.get("selection") or {}).get("kept") or [])
+        if kept_ids:
+            for cap in plan.get("capabilities") or ():
+                if isinstance(cap, dict) and cap.get("id") in kept_ids:
+                    retained_files.update(f for f in (cap.get("files") or ()) if isinstance(f, str))
     retained_mods = {_relpath_to_module(f) for f in retained_files if isinstance(f, str) and f.endswith(".py")}
     retained_stems = {PurePosixPath(f).with_suffix("").as_posix() for f in retained_files if isinstance(f, str) and not f.endswith(".py")}
+    retained_ancestors: set[str] = set()
+    for rf in retained_files:
+        if not isinstance(rf, str):
+            continue
+        cur_parent = PurePosixPath(rf).parent
+        while cur_parent.as_posix() not in ("", "."):
+            retained_ancestors.add(cur_parent.as_posix())
+            cur_parent = cur_parent.parent
+    removed_only = _removed_only_files(plan)
     excluded: set[str] = set()
-    for rel in _removed_only_files(plan):
+    for rel in removed_only:
         if rel.endswith(".py"):
             mod = _relpath_to_module(rel)
             if mod and mod not in retained_mods:
                 excluded.add(mod)
+        elif rel.lower().endswith((".tf", ".tofu", ".tf.json", ".tofu.json", ".hcl")):
+            mod_dir = PurePosixPath(rel).parent.as_posix()
+            if mod_dir not in ("", ".") and mod_dir not in retained_ancestors:
+                excluded.add(mod_dir)
+            stem = PurePosixPath(rel).with_suffix("").as_posix()
+            if stem and stem not in retained_stems and stem not in retained_ancestors:
+                excluded.add(stem)
         else:
             stem = PurePosixPath(rel).with_suffix("").as_posix()
             if stem and stem not in retained_stems:
-                excluded.add(stem)
+                if stem not in retained_ancestors:
+                    excluded.add(stem)
                 parts = PurePosixPath(rel).parts
-                if len(parts) >= 2 and parts[0] not in ("src", "lib", "pkg", "include"):
-                    excluded.add(parts[0])
+                if len(parts) >= 2 and parts[0] not in ("src", "srcs", "lib", "pkg", "include", "Sources", "Source"):
+                    if parts[0] not in retained_ancestors:
+                        excluded.add(parts[0])
+                    elif len(parts) >= 3:
+                        cand_sub = f"{parts[0]}/{parts[1]}"
+                        if parts[1] not in retained_ancestors and cand_sub not in retained_ancestors:
+                            excluded.add(parts[1])
                 elif len(parts) >= 3:
-                    excluded.add(parts[1])
+                    cand_sub = f"{parts[0]}/{parts[1]}"
+                    if parts[1] not in retained_ancestors and cand_sub not in retained_ancestors:
+                        excluded.add(parts[1])
+    if original_root is not None and removed_only:
+        orig_p = Path(original_root)
+        if orig_p.is_dir() and ((orig_p / "Package.swift").is_file() or any(orig_p.glob("Package@swift-*.swift"))):
+            from . import differential_adapters as _da_ex, repository as _repo_ex
+
+            sw_det = _da_ex._parse_swiftpm_manifest_details(orig_p)
+            if isinstance(sw_det, dict):
+                for t_nm, t_rule in (sw_det.get("library_target_rules") or {}).items():
+                    if (
+                        any(_repo_ex._swift_rule_matches_path(rf.strip("/"), t_rule) for rf in removed_only if isinstance(rf, str))
+                        and not any(_repo_ex._swift_rule_matches_path(kf.strip("/"), t_rule) for kf in retained_files if isinstance(kf, str))
+                    ):
+                        excluded.add(t_nm)
     return excluded
 
 
@@ -1661,6 +1801,11 @@ def _build_shard_schema_target_enum(
         pub_key = _sanitize_symbol(f"{pub_ep}:{pub_exp}", language="node")
         if pub_key:
             pub_to_def[pub_key] = (def_f, def_loc)
+    via_local_import_syms = {
+        s_norm
+        for raw_v in (ep_info.get("via_local_import_exports") or ())
+        if (s_norm := _sanitize_symbol(raw_v, language="node"))
+    }
 
     if is_scoped_sharding and not used_cap_manifest:
         scope_files = set(shard_mods)
@@ -1715,6 +1860,8 @@ def _build_shard_schema_target_enum(
         if masked_js is None:
             return None
         mc = re.search(rf"\bclass\s+{re.escape(local_nm)}\b", masked_js)
+        if mc is not None and sym in via_local_import_syms:
+            return None
         if mc is None:
             # Subtraction safeguard: only accept non-class symbols when locally declared as a plain function
             # (never lock enum on unresolved import+export re-exports, class factories, or object namespaces).
@@ -5204,7 +5351,7 @@ def _run_pytest_batch_on_tree(
             manifest=manifest,
         )
         res = _run_in_sandbox(copy_root, prepared_check, manifest=manifest)
-        timed_out = bool(res.get("timed_out"))
+        timed_out = bool(res.get("timed_out") or res.get("status") == "timed_out")
         parsed = _parse_junit_by_stem(junit_path, set(stem_to_id))
         mapped = {entry_id: parsed[stem] for stem, entry_id in stem_to_id.items()}
         return timed_out, mapped
@@ -5811,25 +5958,46 @@ def _run_pytest_on_tree(
             if target is not None and (target.is_file() or target.is_symlink()):
                 target.unlink(missing_ok=True)
 
+        def _write_probe_file(target_p: Path, text_val: str) -> None:
+            if os.path.lexists(target_p):
+                if target_p.is_symlink() or not target_p.is_dir():
+                    target_p.unlink()
+                else:
+                    shutil.rmtree(target_p)
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(target_p, flags, 0o600)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as fp:
+                    fd = -1
+                    fp.write(text_val)
+            finally:
+                if fd >= 0:
+                    os.close(fd)
+
         probe_dir = copy_root / ".nanolize_diff_probe"
-        probe_dir.mkdir(parents=True, exist_ok=True)
+        if os.path.lexists(probe_dir):
+            if probe_dir.is_symlink() or not probe_dir.is_dir():
+                probe_dir.unlink()
+            else:
+                shutil.rmtree(probe_dir)
+        probe_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
         dt_pol_cfg = diff_test_config(policy)
         fuzz_cfg = dt_pol_cfg.get("differential_fuzzing") or DEFAULT_DIFFERENTIAL_FUZZING
         eff_fuzz_en = bool(fuzz_cfg.get("enabled"))
         if twin_mode in ("record", "verify", "passthrough"):
-            (probe_dir / "ref_oracle.py").write_text(
+            _write_probe_file(
+                probe_dir / "ref_oracle.py",
                 ref_oracle_runtime.build_live_runtime_source(
                     fuzz_max_seeds=int(fuzz_cfg.get("max_seeds", DEFAULT_FUZZ_MAX_SEEDS)),
                     fuzz_budget_seconds=float(fuzz_cfg.get("time_budget_seconds", DEFAULT_FUZZ_TIME_BUDGET_SECONDS)),
                     fuzz_progressive=bool(fuzz_cfg.get("progressive_seeds", True)),
                     fuzz_enabled=eff_fuzz_en,
                 ),
-                encoding="utf-8",
             )
 
         rel_test = f".nanolize_diff_probe/{test_filename}"
         test_path = copy_root / rel_test
-        test_path.write_text(test_code, encoding="utf-8")
+        _write_probe_file(test_path, test_code)
 
         snap_rel = ".nanolize_diff_probe/twin_snapshot.json"
         snap_path = copy_root / snap_rel
@@ -5860,7 +6028,7 @@ def _run_pytest_on_tree(
             env["NANOLIZE_TWIN_MODE"] = "record"
             env["NANOLIZE_TWIN_SNAPSHOT"] = snap_rel
         elif twin_mode == "verify" and isinstance(twin_snapshot, dict):
-            snap_path.write_text(json.dumps(twin_snapshot, ensure_ascii=False), encoding="utf-8")
+            _write_probe_file(snap_path, json.dumps(twin_snapshot, ensure_ascii=False))
             env["NANOLIZE_REF_MODE"] = "verify"
             env["NANOLIZE_REF_SNAPSHOT"] = snap_rel
             env["NANOLIZE_TWIN_MODE"] = "verify"
@@ -5959,7 +6127,7 @@ def _run_pytest_on_tree(
         )
         return {
             "exit_code": res.get("exit_code"),
-            "timed_out": bool(res.get("timed_out")),
+            "timed_out": bool(res.get("timed_out") or res.get("status") == "timed_out"),
             "total": total,
             "passed": passed,
             "failed": failed,
@@ -6060,6 +6228,43 @@ class _AdjudicationDeadlineExceeded(Exception):
     pass
 
 
+def _with_trusted_terraform_provider_deps(
+    lang_name: str,
+    original_root: Path | None,
+    dependency_dirs: Any,
+) -> Any:
+    """Attach ``original_root/.terraform/providers`` to ``dependency_dirs`` iff strictly contained and non-symlinked."""
+    if lang_name != "terraform" or original_root is None:
+        return dependency_dirs
+    orig_p = Path(original_root)
+    tf_meta = orig_p / ".terraform"
+    tf_prov = tf_meta / "providers"
+    try:
+        orig_real = orig_p.resolve(strict=True)
+        valid_prov = (
+            not orig_p.is_symlink()
+            and not tf_meta.is_symlink()
+            and tf_meta.is_dir()
+            and not tf_prov.is_symlink()
+            and tf_prov.is_dir()
+            and tf_prov.resolve(strict=True).is_relative_to(orig_real)
+        )
+    except (OSError, RuntimeError):
+        valid_prov = False
+    if not valid_prov:
+        return dependency_dirs
+    prov_dir = str(tf_prov.resolve(strict=True))
+    base_deps = [
+        e
+        for e in (dependency_dirs or ())
+        if not (
+            (isinstance(e, dict) and e.get("directory") == prov_dir)
+            or (isinstance(e, (list, tuple)) and len(e) >= 2 and e[1] == prov_dir)
+        )
+    ]
+    return [{"path": ".terraform/providers", "directory": prov_dir}, *base_deps]
+
+
 def adjudicate_counterexample(
     original_root: Path,
     candidate_root: Path,
@@ -6086,7 +6291,7 @@ def adjudicate_counterexample(
         cfg_lang = cfg.get("language", "auto")
         adapter = differential_adapters.get_adapter(differential_adapters.detect_differential_language(plan, original_root, cfg_lang))
 
-    excluded = _excluded_module_prefixes(plan)
+    excluded = _excluded_module_prefixes(plan, original_root=original_root)
     excl_syms = (
         excluded_symbols
         if excluded_symbols is not None
@@ -6095,6 +6300,7 @@ def adjudicate_counterexample(
     raw_code = proposal.get("test_code") or ""
     lang_name = str(getattr(adapter, "language", "python") or "python")
     is_python = lang_name == "python"
+    dependency_dirs = _with_trusted_terraform_provider_deps(lang_name, original_root, dependency_dirs)
     prop_source = str(proposal.get("source") or "llm_challenger")
     prop_cat = str(proposal.get("category") or "behavior_divergence")
     eff_twin_mode = cfg.get("reference_oracle", DEFAULT_REFERENCE_ORACLE_MODE)
@@ -6148,6 +6354,7 @@ def adjudicate_counterexample(
 
     imports_ref = bool(
         runner_fn is None
+        and eff_twin_mode != "off"
         and (
             _uses_ref_oracle(clean_code)
             if is_python
@@ -6155,7 +6362,8 @@ def adjudicate_counterexample(
         )
     )
     use_twin = bool(
-        imports_ref
+        eff_twin_mode != "off"
+        and imports_ref
         and (
             _has_python_ref_oracle_assertion(clean_code)
             if is_python
@@ -6287,6 +6495,13 @@ def adjudicate_counterexample(
                 "veto_reasons": [],
                 "dropped_functions": dropped_fns,
             }, [], None)
+        if orig_res.get("output_truncated"):
+            return ({
+                "accepted": False,
+                "status": "original_no_cases",
+                "original_result": orig_res,
+                "dropped_functions": dropped_fns,
+            }, [], None)
         if orig_res.get("timed_out") or orig_res.get("exit_code") != 0:
             if not orig_res.get("timed_out") and "ProviderInitError" in (orig_res.get("error_types") or ()):
                 fail_status = "provider_init_failed"
@@ -6302,7 +6517,12 @@ def adjudicate_counterexample(
                 "original_result": orig_res,
                 "dropped_functions": dropped_fns,
             }, [], None)
-        if orig_res.get("passed", 0) <= 0 or orig_res.get("failed", 0) > 0:
+        if (
+            orig_res.get("output_truncated")
+            or orig_res.get("passed", 0) <= 0
+            or orig_res.get("failed", 0) > 0
+            or orig_res.get("skipped", 0) > 0
+        ):
             return ({
                 "accepted": False,
                 "status": "original_no_cases",
@@ -6464,10 +6684,24 @@ def adjudicate_counterexample(
             twin_mode=cand_twin_mode,
             twin_snapshot=recorded_twin_snap if use_twin else None,
         )
+        if cand_res.get("no_template"):
+            return {
+                "accepted": False,
+                "status": "no_pytest_template",
+                "veto_reasons": [],
+                "dropped_functions": dropped_fns,
+            }
         if cand_res.get("timed_out"):
             return {
                 "accepted": False,
                 "status": "candidate_timeout",
+                "candidate_result": cand_res,
+                "dropped_functions": dropped_fns,
+            }
+        if cand_res.get("output_truncated"):
+            return {
+                "accepted": False,
+                "status": "candidate_output_truncated",
                 "candidate_result": cand_res,
                 "dropped_functions": dropped_fns,
             }
@@ -6512,7 +6746,7 @@ def adjudicate_counterexample(
         t_cursor += 1
 
     def _candidate_killed(res_dict: dict) -> bool:
-        if res_dict.get("timed_out"):
+        if res_dict.get("no_template") or res_dict.get("timed_out") or res_dict.get("output_truncated"):
             return False
         return not (
             res_dict.get("exit_code") == 0
@@ -6609,11 +6843,27 @@ def adjudicate_counterexample(
                 twin_mode=cand_twin_mode,
                 twin_snapshot=full_snap,
             )
+            if full_cand_res.get("no_template"):
+                multilang_snap_file.unlink(missing_ok=True)
+                return {
+                    "accepted": False,
+                    "status": "no_pytest_template",
+                    "veto_reasons": [],
+                    "dropped_functions": dropped_fns,
+                }
             if full_cand_res.get("timed_out"):
                 multilang_snap_file.unlink(missing_ok=True)
                 return {
                     "accepted": False,
                     "status": "candidate_timeout",
+                    "candidate_result": full_cand_res,
+                    "dropped_functions": dropped_fns,
+                }
+            if full_cand_res.get("output_truncated"):
+                multilang_snap_file.unlink(missing_ok=True)
+                return {
+                    "accepted": False,
+                    "status": "candidate_output_truncated",
                     "candidate_result": full_cand_res,
                     "dropped_functions": dropped_fns,
                 }
@@ -7074,6 +7324,7 @@ def adjudicate_improvement_guard(
         )
     lang_name = str(getattr(adapter, "language", "python") or "python")
     is_python = lang_name == "python"
+    dependency_dirs = _with_trusted_terraform_provider_deps(lang_name, original_root, dependency_dirs)
 
     imp_check = public_entrypoints.validate_and_salvage_probe_imports(
         raw_code,
@@ -7094,7 +7345,7 @@ def adjudicate_improvement_guard(
         }
     staged_code = imp_check["test_code"] if imp_check.get("salvaged") else raw_code
 
-    excluded = _excluded_module_prefixes(plan)
+    excluded = _excluded_module_prefixes(plan, original_root=original_root)
     excl_syms = (
         excluded_symbols
         if excluded_symbols is not None
@@ -7154,6 +7405,7 @@ def adjudicate_improvement_guard(
     if (
         cand_res.get("no_template")
         or cand_res.get("timed_out")
+        or cand_res.get("output_truncated")
         or cand_res.get("exit_code") != 0
         or cand_res.get("failed", 0) > 0
         or cand_res.get("skipped", 0) > 0
@@ -7165,9 +7417,9 @@ def adjudicate_improvement_guard(
         return {"accepted": False, "status": "deadline_exhausted"}
 
     orig_res = _exec_tree(original_root)
-    if orig_res.get("no_template") or orig_res.get("timed_out"):
+    if orig_res.get("no_template") or orig_res.get("timed_out") or orig_res.get("output_truncated"):
         return {"accepted": False, "status": "original_timed_out"}
-    if orig_res.get("exit_code") == 0 and orig_res.get("failed", 0) == 0:
+    if (orig_res.get("exit_code") == 0 or orig_res.get("skipped", 0) > 0) and orig_res.get("failed", 0) == 0:
         return {"accepted": False, "status": "original_also_passed"}
     orig_errs = {str(e) for e in (orig_res.get("error_types") or ()) if isinstance(e, str) and e}
     if adapter.is_oracle_import_error(orig_errs) or (orig_errs and orig_errs <= _IMPORT_ONLY_ERROR_TYPES):
@@ -7364,18 +7616,8 @@ def verify_ratchet(
             adapter = differential_adapters.get_adapter(resolved_lang)
         else:
             ratchet_not_run = True
-    if getattr(adapter, "language", "") == "terraform":
-        for tf_root in (original_root, candidate_root):
-            if tf_root is not None and (Path(tf_root) / ".terraform" / "providers").is_dir():
-                prov_dir = str((Path(tf_root) / ".terraform" / "providers").resolve())
-                base_deps = list(dependency_dirs or ())
-                if not any(
-                    (isinstance(e, dict) and e.get("directory") == prov_dir)
-                    or (isinstance(e, (list, tuple)) and len(e) >= 2 and e[1] == prov_dir)
-                    for e in base_deps
-                ):
-                    dependency_dirs = [*base_deps, {"path": ".terraform/providers", "directory": prov_dir}]
-                break
+    if getattr(adapter, "language", None) == "terraform" and original_root is not None:
+        dependency_dirs = _with_trusted_terraform_provider_deps("terraform", original_root, dependency_dirs)
     loaded: list[tuple[dict, str]] = []
     passed_ids: list[str] = []
     regressed: list[dict] = []
@@ -7573,8 +7815,12 @@ def verify_ratchet(
         res = _run_one(code)
         if res is None:
             continue
+        if res.get("no_template"):
+            ratchet_not_run = True
+            continue
         if (
             not res.get("timed_out")
+            and not res.get("output_truncated")
             and res.get("exit_code") == 0
             and res.get("failed", 0) == 0
             and res.get("skipped", 0) == 0
@@ -9530,7 +9776,7 @@ def _matches_assigned_module(target: str, assigned_modules: set[str], language: 
                 return True
             if ":" in target and target.split(":", 1)[0] == mod:
                 return True
-            if ":" not in target and (mod == "root" or ("/" not in mod and mod.lower().endswith((".tf", ".tf.json")))):
+            if ":" not in target and (mod == "root" or ("/" not in mod and mod.lower().endswith((".tf", ".tf.json", ".tofu", ".tofu.json")))):
                 if target.startswith(("variable.", "output.", "resource.", "module.", "provider.", "data.")):
                     return True
         else:
@@ -10200,30 +10446,42 @@ def build_challenger_payload(
                 "calling only public APIs (NEVER `@testable import`, zero `Process`/`URLSession`/`FileManager`/source-file reads) and invoking "
                 "`RefOracle.check(\"<unique_case_label>\") { try expr }` and/or `RefOracle.state(\"label\", value)` WITHOUT hand-coding expected outputs "
                 "(both `original/.nanolize_diff_harness` and `candidate/.nanolize_diff_harness` are pre-staged with `NanolizeRefOracle.swift`; "
-                "note `/tmp` and `$HOME/.cache` are not writable in this sandbox so ALWAYS use `$TMPDIR` or `./.nanolize_diff_probe/` for snapshots, module caches, and scratch builds; "
+                "note `/tmp` and `$HOME/.cache` are not writable in this sandbox so ALWAYS use separate per-side directories under `$TMPDIR` or `./.nanolize_diff_probe/` for snapshots, module caches, and scratch builds; "
                 "verify bilaterally in single-process serial mode `--no-parallel` by writing `Tests/DiffProbeTests/DiffProbeTests.swift` and running "
-                "`CLANG_MODULE_CACHE_PATH=\"$TMPDIR/clang-cache\" SWIFTPM_MODULECACHE_OVERRIDE=\"$TMPDIR/spm-cache\" NANOLIZE_REF_MODE=record NANOLIZE_REF_SNAPSHOT=\"$TMPDIR/snap.json\" <target_runtime> test --package-path original/.nanolize_diff_harness --scratch-path \"$TMPDIR/spm-orig\" --cache-path \"$TMPDIR/spm-shared\" --manifest-cache local -j 2 --no-parallel --disable-swift-testing` "
-                "then `CLANG_MODULE_CACHE_PATH=\"$TMPDIR/clang-cache\" SWIFTPM_MODULECACHE_OVERRIDE=\"$TMPDIR/spm-cache\" NANOLIZE_REF_MODE=verify NANOLIZE_REF_SNAPSHOT=\"$TMPDIR/snap.json\" <target_runtime> test --package-path candidate/.nanolize_diff_harness --scratch-path \"$TMPDIR/spm-cand\" --cache-path \"$TMPDIR/spm-shared\" --manifest-cache local -j 2 --no-parallel --disable-swift-testing`)."
+                "`CLANG_MODULE_CACHE_PATH=\"$TMPDIR/clang-orig\" SWIFTPM_MODULECACHE_OVERRIDE=\"$TMPDIR/spm-mod-orig\" NANOLIZE_REF_MODE=record NANOLIZE_REF_SNAPSHOT=\"$TMPDIR/snap.json\" <target_runtime> test --package-path original/.nanolize_diff_harness --scratch-path \"$TMPDIR/spm-orig\" --cache-path \"$TMPDIR/spm-cache-orig\" --manifest-cache local -j 2 --no-parallel --disable-swift-testing` "
+                "then `CLANG_MODULE_CACHE_PATH=\"$TMPDIR/clang-cand\" SWIFTPM_MODULECACHE_OVERRIDE=\"$TMPDIR/spm-mod-cand\" NANOLIZE_REF_MODE=verify NANOLIZE_REF_SNAPSHOT=\"$TMPDIR/snap.json\" <target_runtime> test --package-path candidate/.nanolize_diff_harness --scratch-path \"$TMPDIR/spm-cand\" --cache-path \"$TMPDIR/spm-cache-cand\" --manifest-cache local -j 2 --no-parallel --disable-swift-testing`)."
+            )
+        elif twin_mode == "off":
+            lang_rules.append(
+                "Write standalone external SwiftPM consumer `XCTest` suites (`import XCTest`, `import <PublicModule>`, `final class ProbeTests: XCTestCase`) "
+                "using standard `XCTAssertEqual`/`XCTAssertThrowsError`/`XCTAssertTrue` assertions ONLY (do NOT reference `RefOracle` when `reference_oracle='off'`; "
+                "test via `CLANG_MODULE_CACHE_PATH=\"$TMPDIR/clang-cand\" SWIFTPM_MODULECACHE_OVERRIDE=\"$TMPDIR/spm-mod-cand\" <target_runtime> test --package-path candidate/.nanolize_diff_harness --scratch-path \"$TMPDIR/spm-cand\" --cache-path \"$TMPDIR/spm-cache-cand\" --manifest-cache local -j 2 --no-parallel --disable-swift-testing`; never write to `/tmp`, use per-side `$TMPDIR` directories), "
+                "with NEVER `@testable import` and zero `Process`/`URLSession`/`FileManager`/source-file reads."
             )
         else:
             lang_rules.append(
                 "Write standalone external SwiftPM consumer `XCTest` suites (`import XCTest`, `import <PublicModule>`, `final class ProbeTests: XCTestCase`) "
                 "using `RefOracle.check(\"<unique_case_label>\") { try expr }` or `XCTAssertEqual`/`XCTAssertThrowsError` "
-                "(test via `CLANG_MODULE_CACHE_PATH=\"$TMPDIR/clang-cache\" SWIFTPM_MODULECACHE_OVERRIDE=\"$TMPDIR/spm-cache\" <target_runtime> test --package-path candidate/.nanolize_diff_harness --scratch-path \"$TMPDIR/spm-cand\" --cache-path \"$TMPDIR/spm-shared\" --manifest-cache local -j 2 --no-parallel --disable-swift-testing`; never write to `/tmp`, use `$TMPDIR`), "
+                "(test via `CLANG_MODULE_CACHE_PATH=\"$TMPDIR/clang-cand\" SWIFTPM_MODULECACHE_OVERRIDE=\"$TMPDIR/spm-mod-cand\" <target_runtime> test --package-path candidate/.nanolize_diff_harness --scratch-path \"$TMPDIR/spm-cand\" --cache-path \"$TMPDIR/spm-cache-cand\" --manifest-cache local -j 2 --no-parallel --disable-swift-testing`; never write to `/tmp`, use per-side `$TMPDIR` directories), "
                 "with NEVER `@testable import` and zero `Process`/`URLSession`/`FileManager`/source-file reads."
             )
     elif language == "terraform":
         if twin_mode == "on":
             lang_rules.append(
                 "MANDATORY Reference Execution Oracle (`reference_oracle='on'`): write offline `.tftest.hcl` plan-mode probes "
-                "(`mock_provider \"<provider>\" { mock_data \"...\" { defaults = { ... } } mock_resource \"...\" { defaults = { id = \"...\", arn = \"arn:aws:...\" } } }` — declaring both default and `alias = \"...\"` `mock_provider` blocks when `configuration_aliases` exist, including `mock_data \"aws_iam_policy_document\" { defaults = { json = \"{\\\"Version\\\":\\\"2012-10-17\\\",\\\"Statement\\\":[]}\" } }` whenever the module evaluates `data \"aws_iam_policy_document\"`, and supplying concrete `mock_resource`/`override_resource` defaults whenever probing outputs derived from computed resource IDs/ARNs so planned values do not collapse to `null` — plus independent `run \"<case>\" { command = plan  variables { ... }  ... }` blocks without referencing `run.<prev>.*`) "
-                "using `ro_check(\"<unique_label>\", <output_or_resource_expr>)` (or valid HCL `assert { condition = can(jsonencode(<expr>))  error_message = \"ref_oracle:<unique_label>\" }` "
+                "(`mock_provider \"<provider>\" { mock_data \"...\" { defaults = { ... } } mock_resource \"...\" { defaults = { id = \"...\", arn = \"arn:aws:...\" } } }` — declaring both default and `alias = \"...\"` `mock_provider` blocks when `configuration_aliases` exist, including `mock_data \"aws_iam_policy_document\" { defaults = { json = \"{\\\"Version\\\":\\\"2012-10-17\\\",\\\"Statement\\\":[]}\" } }` whenever the module evaluates `data \"aws_iam_policy_document\"`, and supplying concrete `mock_resource`/`override_resource` defaults whenever probing outputs derived from computed resource IDs/ARNs so planned values do not collapse to `null` — plus independent multi-line `run \"<case>\" {\n  command = plan\n  variables { ... }\n  ...\n}` blocks without referencing `run.<prev>.*`) "
+                "using `ro_check(\"<unique_label>\", <output_or_resource_expr>)` (or multi-line HCL `assert {\n    condition = can(jsonencode(<expr>))\n    error_message = \"ref_oracle:<unique_label>\"\n  }` with each attribute on its own line, "
                 "or `expect_failures = [var.<name>]` for input validation checks) WITHOUT referencing private `local.*`, `command = apply`, `file(...)`, or external network sources "
                 "(always validate via `python3 ref_oracle_tf.py \"$TMPDIR/probe.tftest.hcl\" <target_runtime>`; if `ref_oracle_tf.py` prints `PREFLIGHT=VALID_DEFERRED_TO_HOST_SANDBOX` because inner session seccomp blocks provider plugin IPC sockets, DO NOT discard the probe—submit that preflight-validated `.tftest.hcl` in `counterexamples` with `probed_clean_symbols: []` so the host Verifier's `check_sandbox` runs full bilateral provider planning and `RefOracle` sealing)."
             )
+        elif twin_mode == "off":
+            lang_rules.append(
+                "Write offline `.tftest.hcl` plan-mode probes (`mock_provider \"<provider>\" { ... }` — including `alias = \"...\"` blocks, `mock_data \"aws_iam_policy_document\"` JSON defaults when `data \"aws_iam_policy_document\"` is present, and concrete `mock_data`/`mock_resource` defaults for computed IDs/ARNs — and independent multi-line `run \"<case>\" {\n  command = plan\n  variables { ... }\n  assert {\n    condition = ...\n    error_message = \"...\"\n  }\n}` blocks with one HCL attribute per line, or `expect_failures = [var.<name>]` without referencing `run.<prev>.*`) "
+                "targeting only public `variable.*`, `output.*`, and planned `resource` attributes (do NOT use `ro_check(...)` or `error_message = \"ref_oracle:...\"` macros when `reference_oracle='off'`, NEVER reference private `local.*`, and NEVER use `command = apply`, `file(...)`, or external network sources)."
+            )
         else:
             lang_rules.append(
-                "Write offline `.tftest.hcl` plan-mode probes (`mock_provider \"<provider>\" { ... }` — including `alias = \"...\"` blocks, `mock_data \"aws_iam_policy_document\"` JSON defaults when `data \"aws_iam_policy_document\"` is present, and concrete `mock_data`/`mock_resource` defaults for computed IDs/ARNs — and independent `run \"<case>\" { command = plan  variables { ... }  assert { condition = ...  error_message = \"...\" } }` blocks without referencing `run.<prev>.*`, "
+                "Write offline `.tftest.hcl` plan-mode probes (`mock_provider \"<provider>\" { ... }` — including `alias = \"...\"` blocks, `mock_data \"aws_iam_policy_document\"` JSON defaults when `data \"aws_iam_policy_document\"` is present, and concrete `mock_data`/`mock_resource` defaults for computed IDs/ARNs — and independent multi-line `run \"<case>\" {\n  command = plan\n  variables { ... }\n  assert {\n    condition = ...\n    error_message = \"...\"\n  }\n}` blocks with one HCL attribute per line without referencing `run.<prev>.*`, "
                 "or `ro_check(\"<label>\", <expr>)` / `expect_failures = [var.<name>]`) targeting only public `variable.*`, `output.*`, and planned `resource` attributes "
                 "(NEVER reference private `local.*`, NEVER use `command = apply`, `file(...)`, or external network sources; validate via `python3 ref_oracle_tf.py \"$TMPDIR/probe.tftest.hcl\" <target_runtime>`, and if `ref_oracle_tf.py` outputs `PREFLIGHT=VALID_DEFERRED_TO_HOST_SANDBOX`, submit the preflight-validated `.tftest.hcl` in `counterexamples` with `probed_clean_symbols: []` for host `check_sandbox` execution)."
             )
@@ -10264,11 +10522,18 @@ def build_challenger_payload(
             "The runtime automatically stops at `time_budget_seconds` on heavy/ML targets so sweeps never hang, and records the exact executed seed count for 100% deterministic replay; when a specific `#seed=K` diverges during bilateral exploration, you may either pin that seed (`seeds=[K]` in Python/Node or `Rng(K)` with `check`) or keep the concise `sweep(...)` check."
         )
     runtime_key = "target_python" if language == "python" else "target_runtime"
-    runtime_hint_rule = (
-        "MANDATORY before returning JSON: execute every proposed counterexample in the sandbox against BOTH original/ and candidate/ using target_python (do not assume bare system python has target dependencies) to verify original/ PASSES and candidate/ FAILS; never submit unexecuted paper-only guesses (original/tests is intentionally excluded from this workspace)."
-        if language == "python"
-        else "MANDATORY before returning JSON: execute every proposed counterexample in the sandbox against BOTH original/ and candidate/ using target_runtime (keep cargo/build invocations offline) to verify original/ PASSES and candidate/ FAILS; never submit unexecuted paper-only guesses (original/tests is intentionally excluded from this workspace)."
-    )
+    if language == "python":
+        runtime_hint_rule = (
+            "MANDATORY before returning JSON: execute every proposed counterexample in the sandbox against BOTH original/ and candidate/ using target_python (do not assume bare system python has target dependencies) to verify original/ PASSES and candidate/ FAILS; never submit unexecuted paper-only guesses (original/tests is intentionally excluded from this workspace)."
+        )
+    elif language == "terraform" and twin_mode != "off":
+        runtime_hint_rule = (
+            "MANDATORY before returning JSON: validate every proposed `.tftest.hcl` counterexample in the sandbox via `python3 ref_oracle_tf.py \"$TMPDIR/probe.tftest.hcl\" <target_runtime>` (confirming original/ PASSES and candidate/ FAILS, or confirming `PREFLIGHT=VALID_DEFERRED_TO_HOST_SANDBOX` when inner session seccomp defers provider plugin IPC to the host `check_sandbox`); never submit unvalidated paper-only guesses (original/tests is intentionally excluded from this workspace)."
+        )
+    else:
+        runtime_hint_rule = (
+            "MANDATORY before returning JSON: execute every proposed counterexample in the sandbox against BOTH original/ and candidate/ using target_runtime (keep cargo/build invocations offline) to verify original/ PASSES and candidate/ FAILS; never submit unexecuted paper-only guesses (original/tests is intentionally excluded from this workspace)."
+        )
     retry_block: dict | None = None
     if isinstance(previous_attempt, dict):
         raw_reason_tag = str(previous_attempt.get("reason") or "zero_verified_divergences")
@@ -10289,7 +10554,7 @@ def build_challenger_payload(
         tf_retry_hint = (
             " For Terraform (`language='terraform'`): validate each `.tftest.hcl` probe via `python3 ref_oracle_tf.py \"$TMPDIR/probe.tftest.hcl\" <target_runtime>`; "
             "when `ref_oracle_tf.py` prints `PREFLIGHT=VALID_DEFERRED_TO_HOST_SANDBOX` (inner session seccomp blocking provider plugin IPC), submit that preflight-validated `.tftest.hcl` in `counterexamples` (with `probed_clean_symbols: []`) so the host Verifier's `check_sandbox` runs full bilateral provider planning, and supply concrete `mock_data`/`mock_resource` JSON and ARN defaults (including `mock_data \"aws_iam_policy_document\" { defaults = { json = \"{\\\"Version\\\":\\\"2012-10-17\\\",\\\"Statement\\\":[]}\" } }`) whenever `rejected_statuses` reports `insufficient_provider_mocks`."
-            if language == "terraform"
+            if (language == "terraform" and twin_mode != "off")
             else ""
         )
         mandatory_msg = (
@@ -10297,9 +10562,14 @@ def build_challenger_payload(
             "Rephrase your sandbox tests strictly as ordinary functional public-API input/output checks on logical values and return codes (avoid writing raw pointer-address tracking harnesses or security-oriented wording), verify original/ PASSES and candidate/ FAILS, and return JSON."
             if reason_tag == "provider_policy_rephrase"
             else (
-                "Your previous attempt produced 0 verified bilateral counterexamples. "
-                "You MUST actually run commands in the sandbox using the target runtime to test candidate divergences against BOTH original/ and candidate/ before returning JSON. "
-                "Keep ONLY tests empirically verified to PASS on original/ and FAIL on candidate/, sweep untested branches across the 6 boundary dimensions, and return [] only after empirical probing confirms equivalence."
+                "Your previous attempt produced 0 verified counterexamples. "
+                "You MUST validate each `.tftest.hcl` probe in the sandbox via `python3 ref_oracle_tf.py \"$TMPDIR/probe.tftest.hcl\" <target_runtime>` before returning JSON, keeping probes verified to PASS on original/ and FAIL on candidate/ (or printing `PREFLIGHT=VALID_DEFERRED_TO_HOST_SANDBOX` when inner session seccomp defers provider plugin IPC to host `check_sandbox`), sweeping untested branches across the 6 boundary dimensions, and returning [] only after probing confirms equivalence."
+                if (language == "terraform" and twin_mode != "off")
+                else (
+                    "Your previous attempt produced 0 verified bilateral counterexamples. "
+                    "You MUST actually run commands in the sandbox using the target runtime to test candidate divergences against BOTH original/ and candidate/ before returning JSON. "
+                    "Keep ONLY tests empirically verified to PASS on original/ and FAIL on candidate/, sweep untested branches across the 6 boundary dimensions, and return [] only after empirical probing confirms equivalence."
+                )
             )
         )
         retry_block = {
@@ -11208,18 +11478,8 @@ def run_differential_round(
     else:
         lang = getattr(adapter, "language", "python")
 
-    if lang == "terraform":
-        for tf_root in (original_root, candidate_root):
-            if tf_root is not None and (Path(tf_root) / ".terraform" / "providers").is_dir():
-                prov_dir = str((Path(tf_root) / ".terraform" / "providers").resolve())
-                base_deps = list(dependency_dirs or ())
-                if not any(
-                    (isinstance(e, dict) and e.get("directory") == prov_dir)
-                    or (isinstance(e, (list, tuple)) and len(e) >= 2 and e[1] == prov_dir)
-                    for e in base_deps
-                ):
-                    dependency_dirs = [*base_deps, {"path": ".terraform/providers", "directory": prov_dir}]
-                break
+    if lang == "terraform" and original_root is not None:
+        dependency_dirs = _with_trusted_terraform_provider_deps("terraform", original_root, dependency_dirs)
 
     def _round_result(
         outcome: str,
@@ -11378,6 +11638,24 @@ def run_differential_round(
                 trusted_candidate_sources=trusted_cand_sources,
                 mode="ratchet_replay",
                 **({"unverified_review_signals": prior_improvement_signals} if prior_improvement_signals else {}),
+            )
+
+        if ratchet_check.get("status") == "not_run":
+            seal_info = _commit_ratchet_and_ledger(job_dir, ledger, [])
+            return _round_result(
+                "unavailable",
+                "toolchain_unavailable",
+                rnd=ledger["rounds_run"],
+                r_total=ratchet_check["total"],
+                r_passed=ratchet_check["passed"],
+                ranking_r_passed=ratchet_check["ordinary_passed"],
+                seal=seal_info,
+                completeness="partial",
+                oracle_unavailable=True,
+                ratchet_status="not_run",
+                ratchet_batch_used=ratchet_check.get("batch_used", False),
+                ratchet_isolated_rechecks=ratchet_check.get("isolated_rechecks", 0),
+                mode="not_run",
             )
 
         # Step 2: Check round budget and remaining repair budget before launching a new discovery round.
@@ -13095,13 +13373,20 @@ def run_differential_round(
                 reported_clean_by_shard=self_reported_clean_syms_by_shard,
                 guarded_counts_by_shard=guarded_counts_by_shard,
             )
+            missing_cli_runtime = bool(
+                runner_fn is None
+                and lang != "python"
+                and adapter.target_runtime_hint(eff_plan, policy) is None
+            )
+            if missing_cli_runtime:
+                oracle_globally_broken = True
             any_tf_shard_zero_evidence = bool(
-                lang == "terraform"
+                lang in ("terraform", "swift", "node")
                 and len(shards) > 1
                 and shard_evidence["any_shard_has_evidence"]
                 and shard_evidence["any_healthy_shard_lacks_evidence"]
             )
-            if oracle_globally_broken or all_shards_err or (
+            if oracle_globally_broken or missing_cli_runtime or all_shards_err or (
                 stage_b_no_template_count > 0 and stage_b_accepted_pool_count == 0 and stage_b_valid_clean_count == 0
             ):
                 round_tool_statuses["whitebox_audit"] = "unavailable"
@@ -13121,7 +13406,7 @@ def run_differential_round(
                 (
                     (
                         (stage_b_submitted_total > 0 and not had_clean_execution and approved_preserved_in_round == 0)
-                        or (lang == "terraform" and not shard_evidence["any_shard_has_evidence"] and not had_clean_execution and approved_preserved_in_round == 0)
+                        or (lang in ("terraform", "swift") and not shard_evidence["any_shard_has_evidence"] and not had_clean_execution and approved_preserved_in_round == 0)
                     )
                 )
                 or explicit_zero_cmds
@@ -13467,7 +13752,7 @@ _CANDIDATE_SOURCE_EXTS_BY_LANG: dict[str, frozenset[str]] = {
     "rust": frozenset({".rs"}),
     "cpp": frozenset({".c", ".cc", ".cpp", ".cxx", ".cu", ".h", ".hpp", ".hh", ".hxx", ".cuh"}),
     "swift": frozenset({".swift"}),
-    "terraform": frozenset({".tf", ".json"}),
+    "terraform": frozenset({".tf", ".tofu", ".json"}),
 }
 _ALL_CANDIDATE_SOURCE_EXTS = frozenset().union(*_CANDIDATE_SOURCE_EXTS_BY_LANG.values())
 
@@ -13564,8 +13849,9 @@ def _is_allowed_candidate_relpath(rel_posix: str) -> bool:
         or bname.endswith((
             "_test.py", "_test.go", "_test.rs", "_test.c", "_test.cc", "_test.cpp", ".d.ts",
             ".tftest.hcl", ".tftest.json", ".tofutest.hcl", ".tofutest.json",
+            ".tfmock.hcl", ".tfmock.json", ".tofumock.hcl", ".tofumock.json",
         ))
-        or (bname.endswith(".json") and not bname.endswith(".tf.json"))
+        or (bname.endswith(".json") and not bname.endswith((".tf.json", ".tofu.json")))
         or bool(re.search(r"\.(?:test|spec)\.[a-z0-9]+\Z", bname))
     ):
         return False
@@ -14101,7 +14387,7 @@ def resolve_candidate_symbol_locations(
         "rust": (".rs",),
         "cpp": (".c", ".cc", ".cpp", ".cxx", ".cu", ".h", ".hpp", ".hh", ".hxx", ".cuh"),
         "swift": (".swift",),
-        "terraform": (".tf", ".tf.json"),
+        "terraform": (".tf", ".tf.json", ".tofu", ".tofu.json"),
     }
     exts = ext_map.get(language, ())
     sym_tail = sym

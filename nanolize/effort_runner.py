@@ -702,12 +702,32 @@ def run_agent(role, workspace, prompt, schema, run_dir, *, config=None, guard=No
         # Codex lets a session write its TMPDIR, and that counts before a denied directory above it.
         temporary = directory / "tmp"
         temporary.mkdir(mode=0o700)
+        temp_real = temporary.resolve(strict=True)
         passed["TMPDIR"] = str(temporary)
         for env_k, env_v in (config.get("extra_env") or {}).items():
-            resolved_v = str(env_v).replace("{tmpdir}", str(temporary))
-            if resolved_v.startswith(str(temporary) + os.sep):
-                Path(resolved_v).mkdir(mode=0o700, parents=True, exist_ok=True)
-            passed[env_k] = resolved_v
+            raw_env_v = str(env_v)
+            resolved_v = raw_env_v.replace("{tmpdir}", str(temporary))
+            if "\x00" in resolved_v:
+                raise ValueError("Environment value must not contain NUL bytes")
+            raw_segs = raw_env_v.split(os.pathsep)
+            res_segs = resolved_v.split(os.pathsep)
+            norm_segs: list[str] = []
+            for idx_s, seg in enumerate(res_segs):
+                raw_seg = raw_segs[idx_s] if idx_s < len(raw_segs) else ""
+                if "{tmpdir}" in raw_seg or seg == str(temporary) or seg.startswith(str(temporary) + os.sep):
+                    norm_p = Path(os.path.normpath(seg))
+                    if not (norm_p == temp_real or norm_p.is_relative_to(temp_real)):
+                        raise ValueError("Temporary environment path escapes private run tmpdir")
+                    cur_p = temp_real
+                    for rel_part in norm_p.relative_to(temp_real).parts:
+                        cur_p = cur_p / rel_part
+                        if cur_p.is_symlink():
+                            raise ValueError("Temporary environment path must not traverse symlinks")
+                        cur_p.mkdir(mode=0o700, exist_ok=True)
+                    norm_segs.append(str(norm_p))
+                else:
+                    norm_segs.append(seg)
+            passed[env_k] = os.pathsep.join(norm_segs)
     # A call of a job of a local pair: how the pair keeps its sessions' processes apart, or None. A call
     # whose record lies outside its job's directory (a job's trial of its runners) is told by its caller.
     beside = beside or codex_boundary.local_pair(directory)

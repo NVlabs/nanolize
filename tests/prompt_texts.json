@@ -21,8 +21,8 @@
    "sha256": "d89a19a8779349d662c6d71de908bb7e2a0a7bcf4d5259a68ca04aee6034d71d"
   },
   "test_challenger": {
-   "texts": 59,
-   "sha256": "6709c8f294ae3dde156a81ae2fa856a6b97c5f6cc9ffd28f0ad63b2d16f79b25"
+   "texts": 63,
+   "sha256": "2ed498fd16fe15739f81c467aaa3c0e961ade742cc8c21d5dfd40fe6ec00c5b9"
   },
   "test_designer": {
    "texts": 155,

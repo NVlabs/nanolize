@@ -1159,14 +1159,102 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
         try:
             ws = tmp / "workspace"
             ws.mkdir(parents=True, exist_ok=True)
-            ignore = shutil.ignore_patterns(
+            base_ignore = shutil.ignore_patterns(
                 ".git", "__pycache__", ".pytest_cache", ".nanolize*",
-                "tests", "test", "Tests", "__tests__", "*_test.go", "*.test.*", "*.spec.*", "*Tests.swift",
+                "tests", "test", "Tests", "__tests__", "*Tests", "*_test.go", "*.test.*", "*.spec.*", "*Tests.swift",
                 "*.tftest.hcl", "*.tftest.json", "*.tofutest.hcl", "*.tofutest.json",
-                "node_modules", ".terraform", "target", "build", ".build", "DerivedData", "dist",
+                "*.tfmock.hcl", "*.tfmock.json", "*.tofumock.hcl", "*.tofumock.json",
+                "node_modules", ".terraform", ".terragrunt-cache", "target", "build", ".build", "DerivedData", "dist",
             )
-            shutil.copytree(original_root, ws / "original", ignore=ignore)
-            shutil.copytree(candidate_root, ws / "candidate", ignore=ignore)
+            from .. import differential_testing as _dt_sym, repository as _repo_sw
+
+            def _copy_challenger_tree(src_tree: Path, dst_tree: Path) -> None:
+                import os as _os
+                from pathlib import PurePosixPath as _PurePosixPath
+
+                src_p = Path(src_tree)
+                try:
+                    src_real = src_p.resolve(strict=True)
+                except (OSError, RuntimeError):
+                    dst_tree.mkdir(parents=True, exist_ok=True)
+                    return
+                manifest_rels: list[str] = []
+                if src_real.is_dir():
+                    for cur_d, dirs, files in _os.walk(src_real, followlinks=False):
+                        dirs[:] = [d for d in dirs if not _repo_sw.is_skipped_dir(d) and not (Path(cur_d) / d).is_symlink()]
+                        for fn in files:
+                            if fn == "Package.swift" or fn.startswith("Package@swift-"):
+                                manifest_rels.append((Path(cur_d) / fn).relative_to(src_real).as_posix())
+                sw_test_rules = _repo_sw.swiftpm_test_target_paths(src_real, manifest_rels) if manifest_rels else ()
+
+                def _is_pure_swift_test_dir(dir_rel: str) -> bool:
+                    if not sw_test_rules or dir_rel in ("", "."):
+                        return False
+                    for rd, excl, srcs in sw_test_rules:
+                        if rd != "." and not (dir_rel == rd or dir_rel.startswith(rd + "/")):
+                            continue
+                        if any(
+                            ex == "." or dir_rel == ex or dir_rel.startswith(ex + "/") or ex.startswith(dir_rel + "/")
+                            for ex in excl
+                        ):
+                            continue
+                        if srcs and not any(s == "." or dir_rel == s or dir_rel.startswith(s + "/") for s in srcs):
+                            continue
+                        return True
+                    return False
+
+                def _ignore(cur_dir: str, names: list[str]) -> set[str]:
+                    ignored = set(base_ignore(cur_dir, names))
+                    try:
+                        cur_real = Path(cur_dir).resolve(strict=True)
+                        if not cur_real.is_relative_to(src_real):
+                            return set(names)
+                        rel_base = cur_real.relative_to(src_real).as_posix()
+                    except (OSError, RuntimeError, ValueError):
+                        return set(names)
+                    prefix = "" if rel_base in ("", ".") else (rel_base + "/")
+                    for nm in names:
+                        if nm in ignored:
+                            continue
+                        entry_p = Path(cur_dir) / nm
+                        if entry_p.is_symlink():
+                            try:
+                                raw_link = _os.readlink(entry_p)
+                            except OSError:
+                                ignored.add(nm)
+                                continue
+                            target_real = _dt_sym._resolve_relocatable_contained_symlink(src_real, cur_real, raw_link)
+                            if target_real is None:
+                                ignored.add(nm)
+                                continue
+                            if target_real.is_dir() and (cur_real == target_real or cur_real.is_relative_to(target_real)):
+                                ignored.add(nm)
+                                continue
+                            t_rel = target_real.relative_to(src_real).as_posix()
+                            t_parts = list(_PurePosixPath(t_rel).parts) if t_rel not in ("", ".") else []
+                            if t_parts and base_ignore(str(src_real), t_parts):
+                                ignored.add(nm)
+                                continue
+                            if sw_test_rules:
+                                if target_real.is_dir():
+                                    if _is_pure_swift_test_dir(t_rel):
+                                        ignored.add(nm)
+                                elif _repo_sw.swift_test_target_file(t_rel, sw_test_rules):
+                                    ignored.add(nm)
+                            continue
+                        if sw_test_rules:
+                            cand_rel = prefix + nm
+                            if entry_p.is_dir():
+                                if _is_pure_swift_test_dir(cand_rel):
+                                    ignored.add(nm)
+                            elif _repo_sw.swift_test_target_file(cand_rel, sw_test_rules):
+                                ignored.add(nm)
+                    return ignored
+
+                shutil.copytree(src_real, dst_tree, symlinks=True, ignore=_ignore)
+
+            _copy_challenger_tree(Path(original_root), ws / "original")
+            _copy_challenger_tree(Path(candidate_root), ws / "candidate")
             from .. import leaf_test_validity as _ltv
             _ltv._lend_built(Path(original_root), ws / "original", prepared=prepared)
             _ltv._lend_built(Path(candidate_root), ws / "candidate", prepared=prepared)
@@ -1220,7 +1308,7 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
                     _safe_symlink_dir(ws / "node_modules", eff_ws_nm)
             # Strip inline Rust #[cfg(test)] and #[test] items from original/ copy before staging oracle helpers.
             for rs_file in (ws / "original").rglob("*.rs"):
-                if rs_file.is_file():
+                if rs_file.is_file() and not rs_file.is_symlink():
                     raw_rs = rs_file.read_text(encoding="utf-8", errors="replace")
                     if "test" in raw_rs and "#" in raw_rs:
                         cleaned_rs = _strip_rust_cfg_test_blocks(raw_rs)
@@ -1229,15 +1317,26 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
             pay_ref_mode = (payload or {}).get("reference_oracle_mode", "auto")
             if pay_lang == "swift":
                 from .. import differential_adapters as _da_sw_stage
-                _da_sw_stage._prepare_swift_harness(ws / "original")
-                _da_sw_stage._prepare_swift_harness(ws / "candidate")
+                try:
+                    _pl_sw = ctx.read("plan.json")
+                except Exception:
+                    _pl_sw = None
+                _sw_b, _sw_e = _da_sw_stage._resolve_authorized_swift(_pl_sw if isinstance(_pl_sw, dict) else None)
+                _sw_v = _da_sw_stage._get_or_probe_swift_version(
+                    _sw_b,
+                    _sw_e,
+                    roots=(ws / "original", ws / "candidate"),
+                    manifest=_pl_sw.get("manifest") if isinstance(_pl_sw, dict) else None,
+                    policy=policy,
+                )
+                _da_sw_stage._prepare_swift_harness(ws / "original", swift_version=_sw_v)
+                _da_sw_stage._prepare_swift_harness(ws / "candidate", swift_version=_sw_v)
             elif pay_lang == "terraform":
                 from .. import differential_terraform as _dtf_stage
-                for tf_src_root in (Path(original_root), Path(candidate_root)):
-                    if (tf_src_root / ".terraform" / "providers").is_dir():
-                        _dtf_stage.stage_terraform_providers(tf_src_root, ws / "original")
-                        _dtf_stage.stage_terraform_providers(tf_src_root, ws / "candidate")
-                        break
+                orig_tf_p = Path(original_root)
+                if not (orig_tf_p / ".terraform").is_symlink() and (orig_tf_p / ".terraform" / "providers").is_dir():
+                    _dtf_stage.stage_terraform_providers(orig_tf_p, ws / "original")
+                    _dtf_stage.stage_terraform_providers(orig_tf_p, ws / "candidate")
                 (ws / "ref_oracle_tf.py").write_text(_dtf_stage.LIVE_TF_ORACLE_HELPER_SOURCE, encoding="utf-8")
             if pay_ref_mode != "off":
                 pay_fuzz = (payload or {}).get("differential_fuzzing")
@@ -1269,11 +1368,20 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
                         ref_oracle_multilang.write_live_oracle_files(
                             "node", ws, fuzz_max_seeds=f_seeds, fuzz_budget_seconds=f_budget
                         )
+                    sw_ver_live = _sw_v if pay_lang == "swift" else None
                     ref_oracle_multilang.write_live_oracle_files(
-                        pay_lang, ws / "original", fuzz_max_seeds=f_seeds, fuzz_budget_seconds=f_budget
+                        pay_lang,
+                        ws / "original",
+                        fuzz_max_seeds=f_seeds,
+                        fuzz_budget_seconds=f_budget,
+                        swift_version=sw_ver_live,
                     )
                     ref_oracle_multilang.write_live_oracle_files(
-                        pay_lang, ws / "candidate", fuzz_max_seeds=f_seeds, fuzz_budget_seconds=f_budget
+                        pay_lang,
+                        ws / "candidate",
+                        fuzz_max_seeds=f_seeds,
+                        fuzz_budget_seconds=f_budget,
+                        swift_version=sw_ver_live,
                     )
             if job_dir is not None:
                 round_no = int((payload or {}).get("round", 0) or 0)
@@ -1385,9 +1493,6 @@ def _original_tree_for_differential(ctx, plan):
         exported = tmp_dir / "original"
         exported.mkdir(parents=True, exist_ok=True)
         write_commit_tree(ctx.worktree, base_commit, exported, project_only=True)
-        if (Path(ctx.worktree) / ".terraform" / "providers").is_dir():
-            from .. import differential_terraform as _dtf_orig
-            _dtf_orig.stage_terraform_providers(Path(ctx.worktree), exported)
         yield exported
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)

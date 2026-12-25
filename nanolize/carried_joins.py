@@ -587,7 +587,7 @@ def _node_files(carried, tree=None):
 # The source of a language that imports code and that neither reader knows: what a source a compiler reads
 # (COMPILED) and these hold may take names from the rewritten code. Styles, shell scripts and data are no such
 # source: they are not "not compared", they have nothing of this kind to compare.
-IMPORTING = COMPILED + (".go", ".java", ".kt", ".kts", ".scala", ".rb", ".swift", ".tf", ".hcl", ".cs", ".php", ".dart",
+IMPORTING = COMPILED + (".go", ".java", ".kt", ".kts", ".scala", ".rb", ".swift", ".tf", ".tofu", ".hcl", ".cs", ".php", ".dart",
                         ".vue", ".svelte", ".astro")
 
 

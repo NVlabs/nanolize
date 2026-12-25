@@ -25,7 +25,7 @@ import posixpath
 import re
 import shlex
 import shutil
-import subprocess
+import stat
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -168,8 +168,149 @@ def parse_node_condition_flags(
     return enabled, disabled, forward
 
 
+_NODE_BINARY_VER_CACHE: dict[tuple[str, int], tuple[int, int, int] | None] = {}
+
+
+def _scan_regular_file_for_node_version(
+    file_path: str | Path,
+    ver_re: re.Pattern[bytes],
+    *,
+    max_scan: int = 160 * 1024 * 1024,
+    libnode_out: set[str] | None = None,
+) -> tuple[int, int, int] | None:
+    lib_re = re.compile(rb"libnode(?:\.so(?:\.\d+)*|\.\d+\.dylib)")
+    stub_re = re.compile(rb"(?:#|Node\.js)\s*v(\d{1,3})\.(\d{1,3})\.(\d{1,3})\b")
+    fd = -1
+    try:
+        fd = os.open(file_path, os.O_RDONLY | os.O_NONBLOCK)
+        fst = os.fstat(fd)
+        if not stat.S_ISREG(fst.st_mode):
+            return None
+        read_total = 0
+        tail = b""
+        first_chunk = b""
+        with os.fdopen(fd, "rb") as fp:
+            fd = -1
+            while read_total < max_scan:
+                chunk = fp.read(1024 * 1024)
+                if not chunk:
+                    break
+                if read_total == 0:
+                    first_chunk = chunk
+                    if libnode_out is not None:
+                        for m_lib in lib_re.finditer(chunk):
+                            libnode_out.add(m_lib.group(0).decode("ascii", errors="ignore"))
+                read_total += len(chunk)
+                buf = tail + chunk
+                m_b = ver_re.search(buf)
+                if m_b:
+                    return (int(m_b.group(1)), int(m_b.group(2)), int(m_b.group(3)))
+                tail = buf[-64:]
+        if read_total <= 65536 and first_chunk:
+            m_st = stub_re.search(first_chunk)
+            if m_st:
+                return (int(m_st.group(1)), int(m_st.group(2)), int(m_st.group(3)))
+    except (OSError, ValueError):
+        return None
+    finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+    return None
+
+
+def _read_node_version_header(header_path: Path) -> tuple[int, int, int] | None:
+    fd = -1
+    try:
+        fd = os.open(header_path, os.O_RDONLY | os.O_NONBLOCK)
+        fst = os.fstat(fd)
+        if not stat.S_ISREG(fst.st_mode) or fst.st_size > 262144:
+            return None
+        with os.fdopen(fd, "rb") as fp:
+            fd = -1
+            txt = fp.read(262144).decode("utf-8", errors="ignore")
+        m_maj = re.search(r"(?m)^\s*#\s*define\s+NODE_MAJOR_VERSION\s+(\d+)\b", txt)
+        m_min = re.search(r"(?m)^\s*#\s*define\s+NODE_MINOR_VERSION\s+(\d+)\b", txt)
+        m_pat = re.search(r"(?m)^\s*#\s*define\s+NODE_PATCH_VERSION\s+(\d+)\b", txt)
+        if m_maj and m_min and m_pat:
+            return (int(m_maj.group(1)), int(m_min.group(1)), int(m_pat.group(1)))
+    except (OSError, ValueError):
+        return None
+    finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+    return None
+
+
+def _detect_node_binary_version_static(node_path: str) -> tuple[int, int, int] | None:
+    """Statically detect `(major, minor, patch)` of a Node.js binary (including dynamically linked `libnode.so`) without spawning subprocesses."""
+    try:
+        real_bin = os.path.realpath(os.path.abspath(node_path))
+        st = os.stat(real_bin)
+        if not stat.S_ISREG(st.st_mode):
+            return None
+        ckey = (real_bin, int(st.st_mtime_ns))
+    except OSError:
+        return None
+    if ckey in _NODE_BINARY_VER_CACHE:
+        return _NODE_BINARY_VER_CACHE[ckey]
+
+    ver_re = re.compile(rb"node\.js/v(\d{1,3})\.(\d{1,3})\.(\d{1,3})\x00")
+    linked_libs: set[str] = set()
+    ver = _scan_regular_file_for_node_version(real_bin, ver_re, libnode_out=linked_libs)
+
+    if ver is None and linked_libs:
+        bin_parent = Path(real_bin).parent
+        prefix_dir = bin_parent.parent
+        hdr_cand = prefix_dir / "include" / "node" / "node_version.h"
+        ver = _read_node_version_header(hdr_cand)
+        if ver is None:
+            lib_dirs: list[Path] = [prefix_dir / "lib", prefix_dir / "lib64"]
+            try:
+                for sub_d in (prefix_dir / "lib").iterdir():
+                    if sub_d.is_dir():
+                        lib_dirs.append(sub_d)
+            except OSError:
+                pass
+            if str(prefix_dir) in ("/usr", "/"):
+                for sys_l in (Path("/usr/lib"), Path("/lib"), Path("/usr/lib64"), Path("/lib64")):
+                    lib_dirs.append(sys_l)
+                    try:
+                        for sub_d in sys_l.iterdir():
+                            if sub_d.is_dir():
+                                lib_dirs.append(sub_d)
+                    except OSError:
+                        pass
+            for soname in sorted(linked_libs):
+                for ldir in lib_dirs:
+                    cand_so = ldir / soname
+                    if cand_so.is_file():
+                        ver = _scan_regular_file_for_node_version(cand_so, ver_re)
+                        if ver is not None:
+                            break
+                if ver is not None:
+                    break
+
+    if ver is None:
+        for cand_s in (node_path, real_bin):
+            m_p = re.search(r"\bnode[-/v]+(\d{1,2})\.(\d{1,2})\.(\d{1,2})\b", cand_s, re.I)
+            if m_p:
+                ver = (int(m_p.group(1)), int(m_p.group(2)), int(m_p.group(3)))
+                break
+
+    _NODE_BINARY_VER_CACHE[ckey] = ver
+    return ver
+
+
 def resolve_node_runner_conditions(plan: dict[str, Any] | None) -> dict[str, Any]:
-    """Determine active and unconfirmed Node ``exports`` conditions for the authorized runner in ``plan``."""
+    """Determine active and unconfirmed Node ``exports`` conditions statically without spawning subprocesses."""
+    from . import differential_adapters as _da, runtime_guard
+
     checks = (((plan or {}).get("manifest") or {}).get("checks")) if isinstance(plan, dict) else None
     kept = set(((plan or {}).get("selection") or {}).get("kept") or ())
     if not isinstance(checks, list) or not checks:
@@ -180,6 +321,7 @@ def resolve_node_runner_conditions(plan: dict[str, Any] | None) -> dict[str, Any
             "forward_flags": [],
         }
 
+    inh_env = runtime_guard.inherited()
     runner_profiles: list[tuple[set[str], set[str], list[str]]] = []
     for chk in checks:
         if not isinstance(chk, dict) or chk.get("count") is True:
@@ -187,95 +329,60 @@ def resolve_node_runner_conditions(plan: dict[str, Any] | None) -> dict[str, Any
         declared = set(chk.get("capabilities") or ())
         if kept and declared and not (declared & kept):
             continue
-        argv = [str(a) for a in (chk.get("argv") or ()) if isinstance(a, (str, int, float))]
-        if not argv:
+        cmd_tok, parsed_cmd_args, chk_env, ign_inh, unset_k = _da._extract_check_command_args_env_and_restrictions(chk)
+        if not cmd_tok:
             continue
-        chk_env = chk.get("env") if isinstance(chk.get("env"), dict) else {}
-        node_opts = str(chk_env.get("NODE_OPTIONS") or "")
+        chk_allow = _da._extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+        if "NODE_OPTIONS" in chk_env:
+            node_opts = str(chk_env["NODE_OPTIONS"])
+        elif not ign_inh and "NODE_OPTIONS" not in unset_k and chk_allow is not None and "NODE_OPTIONS" in chk_allow:
+            node_opts = str(inh_env.get("NODE_OPTIONS") or "")
+        else:
+            node_opts = ""
 
-        node_exe: str | None = None
+        cmd_base = Path(cmd_tok).name.lower()
+        resolved_bin: str | None = None
         node_flag_tokens: list[str] = []
-        base0 = Path(argv[0]).name.lower()
-        if base0 in ("node", "node.exe"):
-            node_exe = argv[0]
-            node_flag_tokens = argv[1:]
-        elif base0 == "env":
-            for idx, tok in enumerate(argv[1:], start=1):
-                if "=" not in tok:
-                    if Path(tok).name.lower() in ("node", "node.exe"):
-                        node_exe = tok
-                        node_flag_tokens = argv[idx + 1 :]
-                    break
-        if node_exe is None:
-            # Check sibling `node` next to an authorized absolute tool path or inside explicit `chk_env["PATH"]`
-            exe_p = Path(argv[0])
+        if cmd_base in ("node", "node.exe", "nodejs"):
+            resolved_bin = _da._resolve_existing_authorized_cmd(cmd_tok, chk_env, env_allowlist=chk_allow)
+            node_flag_tokens = list(parsed_cmd_args)
+        elif cmd_base in _da._NODE_COMPANION_LAUNCHERS:
+            resolved_comp = _da._resolve_existing_authorized_cmd(cmd_tok, chk_env, env_allowlist=chk_allow)
             search_dirs: list[Path] = []
-            if exe_p.is_absolute() and exe_p.parent.is_dir():
-                search_dirs.append(exe_p.parent)
+            if resolved_comp is not None:
+                comp_p = Path(resolved_comp)
+                if comp_p.is_absolute() and comp_p.parent.is_dir():
+                    search_dirs.append(comp_p.parent)
             for pdir in str(chk_env.get("PATH") or "").split(os.pathsep):
-                if pdir and Path(pdir).is_dir():
+                if pdir and os.path.isabs(pdir) and Path(pdir).is_dir():
                     search_dirs.append(Path(pdir))
             for sdir in search_dirs:
-                cand = sdir / "node"
-                if cand.is_file() and os.access(cand, os.X_OK):
-                    node_exe = str(cand)
+                for nm_bin in ("node", "nodejs", "node.exe"):
+                    cand = sdir / nm_bin
+                    if cand.is_file() and os.access(cand, os.X_OK):
+                        resolved_bin = str(cand)
+                        break
+                if resolved_bin is not None:
                     break
 
-        if node_exe is None:
+        if resolved_bin is None:
             continue
 
         enabled, disabled, fwd = parse_node_condition_flags(node_flag_tokens, node_opts)
-        resolved_bin: str | None = None
-        p_bin = Path(node_exe)
-        if p_bin.is_file() and os.access(p_bin, os.X_OK):
-            resolved_bin = str(p_bin.resolve())
-        elif chk_env.get("PATH"):
-            resolved_bin = shutil.which(node_exe, path=str(chk_env["PATH"]))
-        else:
-            resolved_bin = shutil.which(node_exe)
-
         active_here = set(enabled)
         uncertain_here: set[str] = set()
         need_probe = _RUNNER_DEPENDENT_NODE_CONDITIONS - enabled - disabled
         if need_probe:
-            if resolved_bin and Path(resolved_bin).is_file():
-                try:
-                    st_mt = Path(resolved_bin).stat().st_mtime
-                except OSError:
-                    st_mt = 0.0
-                ckey = (resolved_bin, st_mt, tuple(fwd), node_opts)
-                cached = _NODE_RUNNER_COND_CACHE.get(ckey)
-                if cached is None:
-                    probe_env = {**os.environ, **{str(k): str(v) for k, v in chk_env.items()}, "NODE_NO_WARNINGS": "1"}
-                    try:
-                        proc = subprocess.run(
-                            [
-                                resolved_bin,
-                                *fwd,
-                                "-p",
-                                "JSON.stringify({rm:!!(process.features&&process.features.require_module),na:process.execArgv.includes('--no-addons')})",
-                            ],
-                            env=probe_env,
-                            capture_output=True,
-                            text=True,
-                            timeout=3,
-                        )
-                        lines = [ln.strip() for ln in (proc.stdout or "").splitlines() if ln.strip().startswith("{")]
-                        parsed = json.loads(lines[-1]) if (proc.returncode == 0 and lines) else None
-                    except (OSError, subprocess.SubprocessError, ValueError):
-                        parsed = None
-                    if isinstance(parsed, dict):
-                        p_act: set[str] = set()
-                        if not parsed.get("na"):
-                            p_act.add("node-addons")
-                        if parsed.get("rm"):
-                            p_act.add("module-sync")
-                        cached = (frozenset(p_act), frozenset())
-                    else:
-                        cached = (frozenset(), frozenset(need_probe))
-                    _NODE_RUNNER_COND_CACHE[ckey] = cached
-                active_here |= (set(cached[0]) & need_probe)
-                uncertain_here |= (set(cached[1]) & need_probe)
+            node_ver = _detect_node_binary_version_static(resolved_bin) if resolved_bin else None
+            if node_ver is not None:
+                p_act: set[str] = {"node-addons"}
+                if (
+                    node_ver >= (23, 0, 0)
+                    or ((22, 12, 0) <= node_ver < (23, 0, 0))
+                    or ((20, 19, 0) <= node_ver < (21, 0, 0))
+                ):
+                    p_act.add("module-sync")
+                active_here |= (p_act & need_probe)
             else:
                 uncertain_here |= need_probe
 
@@ -549,6 +656,389 @@ def _collect_node_inventory(root: Path, plan: dict[str, Any]) -> tuple[set[str],
     return every, inv
 
 
+def _ensure_binding_identity_table(
+    files_helper: es_contract._Files,
+    seed_module: str | None = None,
+) -> dict[tuple[str, str], tuple[str, tuple[str, str, str | None, bool] | None]]:
+    """Compute and cache the height-2 lattice fixed point (`unreached < SingleOrigin < Ambiguous`)
+    across ``files_helper`` in ``O((|V| + |E|) * |Symbols|)`` worklist steps without recursion."""
+    from collections import deque
+    from . import differential_adapters as _da
+
+    cached = getattr(files_helper, "_binding_identity_table", None)
+    covered: set[str] = getattr(files_helper, "_binding_identity_modules", set())
+    if isinstance(cached, dict) and (seed_module is None or seed_module in covered):
+        return cached
+
+    try:
+        root_real_ep = files_helper.root.resolve(strict=True)
+    except (OSError, RuntimeError):
+        root_real_ep = None
+
+    star_syntax_cache: dict[str, tuple[set[tuple[int, int]], set[tuple[int, int]], set[str]]] = {}
+
+    def _true_star_syntax(base_path: str) -> tuple[set[tuple[int, int]], set[tuple[int, int]], set[str]]:
+        hit_st = star_syntax_cache.get(base_path)
+        if hit_st is not None:
+            return hit_st
+        wc_pos: set[tuple[int, int]] = set()
+        ns_pos: set[tuple[int, int]] = set()
+        ns_imp_locals: set[str] = set()
+        raw_txt = es_contract._read_text(files_helper.root, base_path)
+        if raw_txt:
+            try:
+                m_obj = es_modules._Module(raw_txt, base_path)
+                for k_w in range(m_obj.size):
+                    if m_obj.depth[k_w] == 0 and m_obj.N(k_w, "export") and not m_obj.P(k_w - 1, ".", "?.") and m_obj.P(k_w + 1, "*"):
+                        if m_obj.N(k_w + 2, "from"):
+                            wc_pos.add(m_obj._place(m_obj.tokens[k_w][2]))
+                        elif m_obj.N(k_w + 2, "as"):
+                            ns_pos.add(m_obj._place(m_obj.tokens[k_w][2]))
+                    elif m_obj.depth[k_w] == 0 and m_obj.N(k_w, "import") and not m_obj.P(k_w - 1, ".", "?."):
+                        sc_i = k_w + 1
+                        while sc_i < m_obj.size and m_obj.depth[sc_i] == 0 and not m_obj.N(sc_i, "from") and not m_obj.P(sc_i, ";"):
+                            if m_obj.P(sc_i, "*") and m_obj.N(sc_i + 1, "as") and m_obj.kind(sc_i + 2) == "name":
+                                ns_imp_locals.add(m_obj.tokens[sc_i + 2][1])
+                            sc_i += 1
+            except (ValueError, RecursionError, MemoryError):
+                pass
+        res_st = (wc_pos, ns_pos, ns_imp_locals)
+        star_syntax_cache[base_path] = res_st
+        return res_st
+
+    def _split_mod_key(mod_key: str) -> tuple[str, str]:
+        base_p, sep, suf_p = mod_key.partition("\x00")
+        return (base_p, suf_p) if sep else (mod_key, "")
+
+    def _resolve_esm_dep(spec: Any, from_base_path: str) -> tuple[str | None, bool]:
+        """Return ``(target_mod_key_or_None, is_relative_specifier)`` aligned with Node runtime symlink/extension order."""
+        if not isinstance(spec, str):
+            return None, False
+        spec_s = spec.strip()
+        if not spec_s:
+            return None, False
+        is_rel = _da._is_relative_js_specifier(spec_s)
+        if is_rel:
+            clean_rel = _da._normalize_relative_js_specifier(spec_s)
+            if clean_rel is None:
+                return None, True
+            url_suf = _da._extract_js_specifier_url_suffix(spec_s)
+            tgt: str | None = None
+            if root_real_ep is not None:
+                rt_hit = _da._resolve_js_runtime_sibling(
+                    (root_real_ep / from_base_path).parent,
+                    spec_s,
+                    root=files_helper.root,
+                )
+                if rt_hit is not None:
+                    try:
+                        tgt = rt_hit.relative_to(root_real_ep).as_posix()
+                    except ValueError:
+                        tgt = None
+            else:
+                tgt = es_modules.resolve(clean_rel, from_base_path, files_helper.every)
+            if tgt in files_helper.inventory:
+                return (f"{tgt}\x00{url_suf}" if url_suf else tgt), True
+            return None, True
+        tgt = es_modules.resolve(spec, from_base_path, files_helper.every)
+        if tgt in files_helper.inventory:
+            return tgt, False
+        return None, False
+
+    keyed_shapes: dict[str, tuple[dict[str, tuple[Any, bool]], dict[str, tuple[str, str, bool]], list[str]]] = {}
+
+    def _keyed_shape(
+        mod_key: str,
+    ) -> tuple[dict[str, tuple[Any, bool]], dict[str, tuple[str, str, bool]], list[str]]:
+        hit_s = keyed_shapes.get(mod_key)
+        if hit_s is not None:
+            return hit_s
+        base_path, _ = _split_mod_key(mod_key)
+        wc_pos, ns_pos, _ = _true_star_syntax(base_path)
+        own_s: dict[str, tuple[Any, bool]] = {}
+        taken_s: dict[str, tuple[str, str, bool]] = {}
+        stars_s: list[str] = []
+        rec_s = files_helper.record(base_path)
+        for item_s in (rec_s.get("exports") if isinstance(rec_s, dict) else ()) or ():
+            nm_s, src_s = item_s.get("name"), item_s.get("from")
+            if not isinstance(nm_s, str):
+                continue
+            item_pos = (item_s.get("line"), item_s.get("column"))
+            is_true_wc = nm_s == "*" and item_s.get("kind") == "reexport" and item_pos in wc_pos
+            is_true_ns = item_s.get("local") == "*" and nm_s != "*" and item_pos in ns_pos
+            if src_s is None:
+                own_s.setdefault(nm_s, (item_s.get("kind"), bool(item_s.get("type_only"))))
+            else:
+                tgt_k, _ = _resolve_esm_dep(src_s, base_path)
+                if tgt_k is None or is_true_ns:
+                    if not is_true_wc:
+                        own_s.setdefault(
+                            nm_s,
+                            ("namespace" if is_true_ns else None, bool(item_s.get("type_only"))),
+                        )
+                elif is_true_wc:
+                    stars_s.append(tgt_k)
+                else:
+                    loc_s = item_s.get("local") if isinstance(item_s.get("local"), str) and item_s.get("local") else nm_s
+                    taken_s.setdefault(nm_s, (tgt_k, str(loc_s), bool(item_s.get("type_only"))))
+        res_s = (own_s, taken_s, stars_s)
+        keyed_shapes[mod_key] = res_s
+        return res_s
+
+    modules: set[str] = set(files_helper.inventory)
+    if seed_module:
+        modules.add(seed_module)
+    bfs: deque[str] = deque(modules)
+    while bfs:
+        cur = bfs.popleft()
+        base_cur, _ = _split_mod_key(cur)
+        _own, taken, stars = _keyed_shape(cur)
+        for dep, _loc, is_t in taken.values():
+            if not is_t and dep not in modules:
+                modules.add(dep)
+                bfs.append(dep)
+        for s_dep in stars:
+            if s_dep not in modules:
+                modules.add(s_dep)
+                bfs.append(s_dep)
+        rec_cur = files_helper.record(base_cur)
+        for imp_c in (rec_cur.get("imports") if isinstance(rec_cur, dict) else ()) or ():
+            if imp_c.get("form") == "static" and not imp_c.get("type_only"):
+                imp_k, _ = _resolve_esm_dep(imp_c.get("specifier"), base_cur)
+                if imp_k is not None and imp_k not in modules:
+                    modules.add(imp_k)
+                    bfs.append(imp_k)
+
+    rev_taken: dict[tuple[str, str], list[tuple[str, str]]] = {}
+    rev_star: dict[str, list[str]] = {}
+    explicit_keys: dict[str, set[str]] = {}
+    state: dict[tuple[str, str], tuple[str, tuple[str, str, str | None, bool] | None]] = {}
+    transitions: dict[tuple[str, str], int] = {}
+    work: deque[tuple[str, str]] = deque()
+
+    def _set_state(
+        key: tuple[str, str],
+        new_st: tuple[str, tuple[str, str, str | None, bool] | None] | None,
+    ) -> None:
+        if state.get(key) == new_st:
+            return
+        cnt = transitions.get(key, 0)
+        if cnt >= 6:
+            return
+        transitions[key] = cnt + 1
+        if new_st is None:
+            state.pop(key, None)
+        else:
+            state[key] = new_st
+        work.append(key)
+
+    def _default_export_is_expr(mod_path: str) -> bool:
+        raw_txt = es_contract._read_text(files_helper.root, mod_path)
+        if not raw_txt:
+            return False
+        try:
+            m_obj = es_modules._Module(raw_txt, mod_path)
+        except (ValueError, RecursionError, MemoryError):
+            return False
+        for k_tok in range(m_obj.size):
+            if (
+                m_obj.depth[k_tok] == 0
+                and m_obj.N(k_tok, "export")
+                and not m_obj.P(k_tok - 1, ".", "?.")
+                and m_obj.N(k_tok + 1, "default")
+            ):
+                j_tok = k_tok + 2
+                while m_obj.N(j_tok, "async", "abstract") and m_obj.N(j_tok + 1, "function", "class"):
+                    j_tok += 1
+                if m_obj.N(j_tok, "function"):
+                    nm_tok = j_tok + 1 + m_obj.P(j_tok + 1, "*")
+                    return not (m_obj.kind(nm_tok) == "name" and m_obj.P(nm_tok + 1, "(", "<"))
+                if m_obj.N(j_tok, "class"):
+                    return not (m_obj.kind(j_tok + 1) == "name" and not m_obj.N(j_tok + 1, "extends", "implements"))
+                if m_obj.N(j_tok, "interface"):
+                    return False
+                return True
+        return False
+
+    indirect_own: dict[tuple[str, str], tuple[str, str]] = {}
+    via_local_import: set[tuple[str, str]] = set()
+
+    for mod_p in sorted(modules):
+        base_p, _ = _split_mod_key(mod_p)
+        wc_pos_p, ns_pos_p, ns_imp_locals_p = _true_star_syntax(base_p)
+        own, taken, stars = _keyed_shape(mod_p)
+        rec_p = files_helper.record(base_p)
+        def_is_expr = _default_export_is_expr(base_p) if "default" in own else False
+        static_imports_p: dict[str, tuple[str, str]] = {}
+        broken_rel_imports_p: set[str] = set()
+        for imp in (rec_p.get("imports") if isinstance(rec_p, dict) else ()) or ():
+            if imp.get("form") != "static" or imp.get("type_only"):
+                continue
+            spec = imp.get("specifier")
+            imp_tgt, is_rel_imp = _resolve_esm_dep(spec, base_p)
+            if imp_tgt is None:
+                if is_rel_imp:
+                    for n_it in imp.get("names") or ():
+                        if isinstance(n_it, dict) and not n_it.get("type_only"):
+                            loc_n = n_it.get("as") or n_it.get("name")
+                            if isinstance(loc_n, str) and loc_n:
+                                broken_rel_imports_p.add(loc_n)
+                continue
+            for n_it in imp.get("names") or ():
+                if isinstance(n_it, dict) and not n_it.get("type_only"):
+                    orig_n = n_it.get("name")
+                    loc_n = n_it.get("as") or orig_n
+                    if isinstance(orig_n, str) and isinstance(loc_n, str) and loc_n:
+                        eff_orig_n = "*namespace*" if (orig_n == "*" and loc_n in ns_imp_locals_p) else orig_n
+                        static_imports_p[loc_n] = (imp_tgt, eff_orig_n)
+                        broken_rel_imports_p.discard(loc_n)
+        local_name_by_own: dict[str, str] = {}
+        own_item_kind: dict[str, str] = {}
+        own_reexport_ident: dict[str, tuple[str, str, str | None, bool]] = {}
+        broken_rel_reexports: set[str] = set()
+        for item in (rec_p.get("exports") if isinstance(rec_p, dict) else ()) or ():
+            if not isinstance(item.get("name"), str):
+                continue
+            enm = item["name"]
+            src_from = item.get("from")
+            item_pos_p = (item.get("line"), item.get("column"))
+            is_true_wc_p = enm == "*" and item.get("kind") == "reexport" and item_pos_p in wc_pos_p
+            is_true_ns_p = item.get("local") == "*" and enm != "*" and item_pos_p in ns_pos_p
+            if src_from is None:
+                own_item_kind.setdefault(enm, str(item.get("kind") or ""))
+                loc_val = item.get("local")
+                if isinstance(loc_val, str) and loc_val and loc_val != "*":
+                    local_name_by_own.setdefault(enm, loc_val)
+            elif isinstance(src_from, str) and not is_true_wc_p:
+                tgt_res, is_rel_src = _resolve_esm_dep(src_from, base_p)
+                is_t_item = bool(item.get("type_only"))
+                if is_true_ns_p:
+                    if tgt_res is None and is_rel_src:
+                        if not is_t_item:
+                            broken_rel_reexports.add(enm)
+                    else:
+                        ns_key = tgt_res if tgt_res is not None else f"ext:{src_from}"
+                        own_reexport_ident.setdefault(enm, (ns_key, "*namespace*", "namespace", is_t_item))
+                elif tgt_res is None:
+                    if is_rel_src:
+                        if not is_t_item:
+                            broken_rel_reexports.add(enm)
+                    else:
+                        ext_loc = item.get("local") if isinstance(item.get("local"), str) and item.get("local") else enm
+                        own_reexport_ident.setdefault(enm, (f"ext:{src_from}", str(ext_loc), None, is_t_item))
+        explicit_keys[mod_p] = set(own) | set(taken) | broken_rel_reexports
+        if "default" not in own and "default" not in taken and (
+            "=" in own or any(v[0] == "commonjs" for v in own.values())
+        ):
+            explicit_keys[mod_p].add("default")
+            state[(mod_p, "default")] = ("single", (mod_p, "=", "commonjs", False))
+            work.append((mod_p, "default"))
+        for exp_nm, (kind, is_type) in own.items():
+            if exp_nm in broken_rel_reexports and exp_nm not in own_item_kind:
+                continue
+            if exp_nm in own_reexport_ident and exp_nm not in own_item_kind:
+                state[(mod_p, exp_nm)] = ("single", own_reexport_ident[exp_nm])
+                work.append((mod_p, exp_nm))
+                continue
+            if exp_nm == "default" and def_is_expr:
+                state[(mod_p, "default")] = ("single", (mod_p, "*default*", kind, bool(is_type)))
+                work.append((mod_p, "default"))
+                continue
+            def_local = local_name_by_own.get(exp_nm, "*default*" if exp_nm == "default" else exp_nm)
+            if not is_type and own_item_kind.get(exp_nm) == "name" and def_local in broken_rel_imports_p:
+                explicit_keys[mod_p].add(exp_nm)
+                continue
+            if not is_type and own_item_kind.get(exp_nm) == "name" and def_local in static_imports_p:
+                imp_tgt, imp_orig = static_imports_p[def_local]
+                if imp_orig == "*namespace*":
+                    state[(mod_p, exp_nm)] = ("single", (mod_p, def_local, "namespace", False))
+                    work.append((mod_p, exp_nm))
+                else:
+                    indirect_own[(mod_p, exp_nm)] = (imp_tgt, imp_orig)
+                    via_local_import.add((mod_p, exp_nm))
+                    rev_taken.setdefault((imp_tgt, imp_orig), []).append((mod_p, exp_nm))
+                continue
+            state[(mod_p, exp_nm)] = ("single", (mod_p, def_local, kind, bool(is_type)))
+            work.append((mod_p, exp_nm))
+        for exp_nm, (target, local_name, is_type) in taken.items():
+            if exp_nm in own:
+                continue
+            if is_type:
+                state[(mod_p, exp_nm)] = ("single", (target, local_name, None, True))
+                work.append((mod_p, exp_nm))
+            else:
+                rev_taken.setdefault((target, local_name), []).append((mod_p, exp_nm))
+        for s_dep in stars:
+            rev_star.setdefault(s_dep, []).append(mod_p)
+
+    while work:
+        src_mod, src_sym = work.popleft()
+        for dst_mod, dst_sym in rev_taken.get((src_mod, src_sym), ()):
+            own_d, taken_d, _ = _keyed_shape(dst_mod)
+            if (dst_mod, dst_sym) in indirect_own:
+                tgt_p, loc_nm = indirect_own[(dst_mod, dst_sym)]
+                is_t = False
+            elif dst_sym in own_d or dst_sym not in taken_d:
+                continue
+            else:
+                tgt_p, loc_nm, is_t = taken_d[dst_sym]
+            if is_t:
+                continue
+            dep_st = state.get((tgt_p, loc_nm))
+            if dep_st is None:
+                _set_state((dst_mod, dst_sym), None)
+            elif dep_st[0] == "ambiguous":
+                _set_state((dst_mod, dst_sym), ("ambiguous", None))
+            else:
+                if (tgt_p, loc_nm) in via_local_import and (dst_mod, dst_sym) not in via_local_import:
+                    via_local_import.add((dst_mod, dst_sym))
+                    work.append((dst_mod, dst_sym))
+                _set_state((dst_mod, dst_sym), ("single", dep_st[1]))
+
+        if src_sym not in ("default", "="):
+            for star_parent in rev_star.get(src_mod, ()):
+                if src_sym in explicit_keys.get(star_parent, ()):
+                    continue
+                _, _, p_stars = _keyed_shape(star_parent)
+                chosen_hit: tuple[str, str, str | None, bool] | None = None
+                chosen_via_local = False
+                ambiguous = False
+                for s_dep in p_stars:
+                    dep_st = state.get((s_dep, src_sym))
+                    if dep_st is None:
+                        continue
+                    if dep_st[0] == "ambiguous":
+                        ambiguous = True
+                        break
+                    if dep_st[1] is None:
+                        continue
+                    hit = dep_st[1]
+                    if hit[3]:
+                        continue
+                    if chosen_hit is None:
+                        chosen_hit = hit
+                        chosen_via_local = (s_dep, src_sym) in via_local_import
+                    elif (chosen_hit[0], chosen_hit[1]) != (hit[0], hit[1]):
+                        ambiguous = True
+                        break
+                    elif (s_dep, src_sym) in via_local_import:
+                        chosen_via_local = True
+                if ambiguous:
+                    _set_state((star_parent, src_sym), ("ambiguous", None))
+                elif chosen_hit is not None:
+                    if chosen_via_local and (star_parent, src_sym) not in via_local_import:
+                        via_local_import.add((star_parent, src_sym))
+                        work.append((star_parent, src_sym))
+                    _set_state((star_parent, src_sym), ("single", chosen_hit))
+                else:
+                    _set_state((star_parent, src_sym), None)
+
+    setattr(files_helper, "_binding_identity_table", state)
+    setattr(files_helper, "_binding_identity_modules", modules)
+    setattr(files_helper, "_binding_via_local_import", frozenset(via_local_import))
+    return state
+
+
 def _resolve_binding_identity(
     files_helper: es_contract._Files,
     module_path: str,
@@ -559,31 +1049,12 @@ def _resolve_binding_identity(
 
     Returns ``None`` on cycle, missing export, or ambiguous ``export *`` star collision across multiple barrels.
     """
-    key = (module_path, export_name)
-    if key in _seen:
+    _ = _seen
+    table = _ensure_binding_identity_table(files_helper, seed_module=module_path)
+    st = table.get((module_path, export_name))
+    if st is None or st[0] != "single":
         return None
-    next_seen = _seen | {key}
-    own, taken, stars = files_helper.shape(module_path)
-    if export_name in own:
-        kind, is_type = own[export_name]
-        return (module_path, export_name, kind, bool(is_type))
-    if export_name in taken:
-        target, local_name, is_type = taken[export_name]
-        if is_type:
-            return (target, local_name, None, True)
-        return _resolve_binding_identity(files_helper, target, local_name, next_seen)
-    if export_name not in ("default", "*"):
-        star_hits: list[tuple[str, str, str | None, bool]] = []
-        for star_target in stars:
-            hit = _resolve_binding_identity(files_helper, star_target, export_name, next_seen)
-            if hit is not None and not hit[3]:
-                star_hits.append(hit)
-        unique_defs = {(h[0], h[1]) for h in star_hits}
-        if len(unique_defs) == 1:
-            return star_hits[0]
-        if len(unique_defs) > 1:
-            return None
-    return None
+    return st[1]
 
 
 def _is_pure_type_module(files_helper: es_contract._Files, rel_path: str) -> bool:
@@ -765,7 +1236,14 @@ def resolve_public_entrypoints(
     if language == "swift":
         from . import differential_adapters
 
-        sw_info = differential_adapters._parse_swiftpm_manifest_details(orig_root)
+        sw_bin_ep, sw_env_ep = differential_adapters._resolve_authorized_swift(eff_plan)
+        sw_ver_ep = differential_adapters._get_or_probe_swift_version(
+            sw_bin_ep,
+            sw_env_ep,
+            roots=(orig_root,),
+            manifest=eff_plan.get("manifest") if isinstance(eff_plan, dict) else None,
+        )
+        sw_info = differential_adapters._parse_swiftpm_manifest_details(orig_root, swift_version=sw_ver_ep)
         if sw_info:
             allowed_mods = set((sw_info.get("library_targets") or {}).keys())
             for _, tgts in (sw_info.get("library_products") or ()):
@@ -868,12 +1346,20 @@ def resolve_public_entrypoints(
             strict_boundary = True
 
     # Build runtime `graph_contract.es_entry` list & exact canonical `(def_file, def_local_name) -> [(ep, pub_export)]` map
+    id_table = _ensure_binding_identity_table(files_helper)
     es_entries: list[str] = []
     identity_to_public_import: dict[tuple[str, str], list[tuple[str, str]]] = {}
 
+    def _module_export_names(m_path: str) -> list[str]:
+        extra = [sym for (mk, sym) in id_table if mk == m_path and sym not in ("*", "=", "default")]
+        return list(dict.fromkeys([*files_helper.names(m_path), *extra]))
+
     for ep in sorted(allowed_entrypoints):
         ep_allows_esm = ep in allowed_by_mode["import"]
-        for exp_name in files_helper.names(ep):
+        for exp_name in _module_export_names(ep):
+            raw_st = id_table.get((ep, exp_name))
+            if raw_st is not None and raw_st[0] == "ambiguous":
+                continue
             ident = _resolve_binding_identity(files_helper, ep, exp_name)
             if ident is not None and ident[3]:
                 continue
@@ -899,10 +1385,14 @@ def resolve_public_entrypoints(
 
     # Map `(internal_module, export_name_on_that_module)` -> `(unique_ep, public_export_name)` ONLY when
     # `(internal_module, export_name_on_that_module)` resolves to the exact same canonical `(def_file, def_local_name)`!
-    reexport_map: dict[tuple[str, str], tuple[str, str]] = dict(identity_reexport_map)
+    reexport_map: dict[tuple[str, str], tuple[str, str]] = {
+        (ep, pub_exp): (ep, pub_exp)
+        for opts in identity_to_public_import.values()
+        for ep, pub_exp in opts
+    }
     if identity_reexport_map:
         for mod_file in sorted(inventory - allowed_by_mode["import"]):
-            for mod_exp in files_helper.names(mod_file):
+            for mod_exp in _module_export_names(mod_file):
                 ident = _resolve_binding_identity(files_helper, mod_file, mod_exp)
                 if ident is not None and not ident[3]:
                     pub_hit = identity_reexport_map.get((ident[0], ident[1]))
@@ -912,6 +1402,14 @@ def resolve_public_entrypoints(
     verified_es_names = graph_contract.es_names(
         {"capabilities": [{"id": "_check", "surface": "external", "interface": sorted(set(es_entries))}]}
     ) if es_entries else []
+
+    via_local_set: frozenset[tuple[str, str]] = getattr(files_helper, "_binding_via_local_import", frozenset())
+    via_local_import_exports = sorted(
+        f"{ep}:{exp_name}"
+        for ep in sorted(allowed_entrypoints)
+        for exp_name in files_helper.names(ep)
+        if (ep, exp_name) in via_local_set
+    )
 
     return {
         "language": "node",
@@ -926,6 +1424,7 @@ def resolve_public_entrypoints(
         "unmapped_targets": unmapped_targets,
         "subpath_to_sources": {k: sorted(v) for k, v in subpath_to_sources.items()},
         "identity_reexport_map": identity_reexport_map,
+        "via_local_import_exports": via_local_import_exports,
         "reexport_map": reexport_map,
         "contract_warning": decl_check["warning"],
         "es_entries": sorted(set(es_entries)),
@@ -1484,14 +1983,17 @@ def validate_and_salvage_probe_imports(
         no_comments_sw = differential_adapters._mask_swift_source(test_code, mask_literals=False)
         masked_sw = differential_adapters._mask_swift_source(test_code, mask_literals=True)
         violations = []
-        if re.search(r"@testable\s+import\b", no_comments_sw):
+        if re.search(
+            r"@testable\b(?:\s+(?:@[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?|public|package|internal|fileprivate|private))*\s+import\b",
+            no_comments_sw,
+        ):
             violations.append({"reason": "uncontracted_internal_import", "detail": "testable_import_forbidden"})
         disallowed_sw = set(sw_ep.get("disallowed_modules") or ())
         if disallowed_sw:
             for m_imp in re.finditer(
-                r"^\s*import\s+(?:(?:struct|class|enum|protocol|func|var|let|typealias)\s+)?([A-Za-z_][A-Za-z0-9_]*)\b",
+                r"(?:^|[;\n])\s*(?:(?:@[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?|public|package|internal|fileprivate|private)\s+)*import\s+"
+                r"(?:(?:struct|class|enum|protocol|actor|func|var|let|typealias)\s+)?`?([A-Za-z_][A-Za-z0-9_]*)`?",
                 masked_sw,
-                re.M,
             ):
                 if m_imp.group(1) in disallowed_sw:
                     violations.append({

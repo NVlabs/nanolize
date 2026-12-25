@@ -82,6 +82,9 @@ SOURCE_SUFFIXES = {
     ".kt",
     ".swift",
     ".tf",
+    ".tf.json",
+    ".tofu",
+    ".tofu.json",
     ".hcl",
     ".rb",
     ".sh",
@@ -929,20 +932,38 @@ def _decode_swift_plain_string(expr: str) -> str | None:
     return "".join(out)
 
 
-def _decode_swift_string_array(expr: str) -> tuple[str, ...] | None:
+def _resolve_swift_string_expr(expr: str, const_strings: dict[str, str] | None = None) -> str | None:
     s = expr.strip()
+    if const_strings and s.isidentifier() and s in const_strings:
+        return const_strings[s]
+    return _decode_swift_plain_string(s)
+
+
+def _decode_swift_string_array(
+    expr: str,
+    *,
+    const_strings: dict[str, str] | None = None,
+    const_arrays: dict[str, tuple[str, ...]] | None = None,
+) -> tuple[str, ...] | None:
+    s = expr.strip()
+    if const_arrays and s.isidentifier() and s in const_arrays:
+        return const_arrays[s]
     if not (s.startswith("[") and s.endswith("]")):
         return None
     vals: list[str] = []
     for item in _swift_split_top_args(s[1:-1]):
-        dec = _decode_swift_plain_string(item)
+        dec = _resolve_swift_string_expr(item, const_strings)
         if dec is None:
             return None
         vals.append(dec)
     return tuple(vals)
 
 
-def _decode_swift_resource_paths(expr: str) -> tuple[str, ...] | None:
+def _decode_swift_resource_paths(
+    expr: str,
+    *,
+    const_strings: dict[str, str] | None = None,
+) -> tuple[str, ...] | None:
     """Extract static relative paths from SwiftPM ``resources: [.copy("..."), .process("...")]``."""
     s = expr.strip()
     if not (s.startswith("[") and s.endswith("]")):
@@ -952,7 +973,10 @@ def _decode_swift_resource_paths(expr: str) -> tuple[str, ...] | None:
         it = item.strip()
         if not it:
             continue
-        m = re.match(r"^\.\s*(?:copy|process|embedInCode)\s*\(", it)
+        m = re.match(
+            r"^(?:(?:PackageDescription\s*\.\s*)?Resource\s*\.\s*|\.\s*)(?:copy|process|embedInCode)\s*\(",
+            it,
+        )
         if not m:
             return None
         cp = _swift_find_close_paren(it, m.end() - 1)
@@ -964,7 +988,7 @@ def _decode_swift_resource_paths(expr: str) -> tuple[str, ...] | None:
         first_arg = inner_args[0].strip()
         if ":" in first_arg and first_arg.split(":", 1)[0].strip().isidentifier():
             first_arg = first_arg.split(":", 1)[1].strip()
-        dec = _decode_swift_plain_string(first_arg)
+        dec = _resolve_swift_string_expr(first_arg, const_strings)
         if dec is None:
             return None
         paths.append(dec)
@@ -979,29 +1003,159 @@ def _swift_rule_matches_path(
     rule: tuple[str, tuple[str, ...], tuple[str, ...]],
 ) -> bool:
     rel_dir, excludes, sources = rule
-    if not (norm_path == rel_dir or norm_path.startswith(rel_dir + "/")):
+    if rel_dir != "." and not (norm_path == rel_dir or norm_path.startswith(rel_dir + "/")):
         return False
-    if any(norm_path == ex or norm_path.startswith(ex + "/") for ex in excludes):
+    if any(ex == "." or norm_path == ex or norm_path.startswith(ex + "/") for ex in excludes):
         return False
-    if sources and not any(norm_path == src or norm_path.startswith(src + "/") for src in sources):
+    if sources and not any(src == "." or norm_path == src or norm_path.startswith(src + "/") for src in sources):
         return False
     return True
 
 
-def _parse_swiftpm_test_targets(text: str, pkg_dir: str) -> list[tuple[str, tuple[str, ...], tuple[str, ...]]]:
+def _extract_swift_top_level_string_consts(cleaned: str, masked: str) -> dict[str, str]:
+    """Extract top-level ``let <ident> = "..."`` plain string constants outside literals/comments/blocks."""
+    consts: dict[str, str] = {}
+    depth = 0
+    cursor = 0
+    for m_let in re.finditer(
+        r"(?m)^[ \t]*let\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*String\s*)?=\s*(\"[ \t]*\")[ \t;]*\r?$",
+        masked,
+    ):
+        for ch in masked[cursor : m_let.start()]:
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth = max(0, depth - 1)
+        cursor = m_let.start()
+        if depth != 0:
+            continue
+        dec_let = _decode_swift_plain_string(cleaned[m_let.start(2) : m_let.end(2)])
+        if dec_let is not None:
+            consts[m_let.group(1)] = dec_let
+    return consts
+
+
+def _extract_swift_top_level_string_array_consts(
+    cleaned: str,
+    masked: str,
+    const_strings: dict[str, str],
+) -> dict[str, tuple[str, ...]]:
+    """Extract top-level ``let <ident> = [...]`` static string arrays outside literals/comments/blocks."""
+    arrays: dict[str, tuple[str, ...]] = {}
+    depth = 0
+    cursor = 0
+    for m_arr in re.finditer(
+        r"(?m)^[ \t]*let\s+([A-Za-z_][A-Za-z0-9_]*)\s*(?::\s*\[\s*String\s*\]\s*)?=\s*\[",
+        masked,
+    ):
+        for ch in masked[cursor : m_arr.start()]:
+            if ch in "([{":
+                depth += 1
+            elif ch in ")]}":
+                depth = max(0, depth - 1)
+        cursor = m_arr.start()
+        if depth != 0:
+            continue
+        open_b = m_arr.end() - 1
+        b_depth = 0
+        close_b = -1
+        for k in range(open_b, len(masked)):
+            if masked[k] == "[":
+                b_depth += 1
+            elif masked[k] == "]":
+                b_depth -= 1
+                if b_depth == 0:
+                    close_b = k
+                    break
+        if close_b == -1:
+            continue
+        nl_pos = masked.find("\n", close_b + 1)
+        tail_seg = masked[close_b + 1 : nl_pos if nl_pos != -1 else len(masked)]
+        if tail_seg.strip(" \t\r;"):
+            continue
+        dec_arr = _decode_swift_string_array(cleaned[open_b : close_b + 1], const_strings=const_strings)
+        if dec_arr is not None:
+            arrays[m_arr.group(1)] = dec_arr
+    return arrays
+
+
+_SWIFTPM_PREDEFINED_SOURCE_DIRS = ("Sources", "Source", "src", "srcs")
+_SWIFTPM_PREDEFINED_TEST_DIRS = ("Tests", "Test", "tests", "test", "Sources", "Source", "src", "srcs")
+
+
+def _parse_swiftpm_test_targets(
+    text: str,
+    pkg_dir: str,
+    *,
+    root_p: Path | None = None,
+) -> list[tuple[str, tuple[str, ...], tuple[str, ...]]]:
     """Extract ``(rel_dir, excludes, sources)`` for static ``.testTarget(...)`` declarations in a SwiftPM manifest."""
     cleaned = _strip_swift_comments(text, mask_literals=False)
     masked = _strip_swift_comments(text, mask_literals=True)
+    const_strings = _extract_swift_top_level_string_consts(cleaned, masked)
+    const_arrays = _extract_swift_top_level_string_array_consts(cleaned, masked, const_strings)
+
+    def _pkg_subdir_exists(sub_rel: str) -> bool:
+        if root_p is None or root_p.is_symlink():
+            return False
+        joined_rel = posixpath.normpath(posixpath.join(pkg_dir, sub_rel))
+        if joined_rel in ("", "..") or joined_rel.startswith(("/", "../")):
+            return False
+        try:
+            root_real = root_p.resolve(strict=True)
+            cur = root_real
+            for part in PurePosixPath(joined_rel).parts:
+                if part in ("", ".", ".."):
+                    return False
+                cur = cur / part
+                if cur.is_symlink() or not cur.is_dir():
+                    return False
+            return cur.resolve(strict=True).is_relative_to(root_real)
+        except (OSError, RuntimeError, ValueError):
+            return False
+
+    def _resolve_swift_str_expr(raw_expr: str) -> str | None:
+        s_expr = raw_expr.strip()
+        if s_expr.isidentifier() and s_expr in const_strings:
+            return const_strings[s_expr]
+        return _decode_swift_plain_string(s_expr)
+
     prod_rules: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = []
     unparsed_prod_dirs: set[str] = set()
-    raw_tests: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = []
+    has_unknown_prod_path = False
+    raw_tests: list[tuple[str, tuple[str, ...], tuple[str, ...], bool, bool]] = []
 
-    for m in _SWIFTPM_TARGET_CALL_RE.finditer(masked):
+    m_pkg_call = re.search(r"\bPackage\s*\(", masked)
+    if m_pkg_call is not None:
+        pkg_open = m_pkg_call.end() - 1
+        pkg_close = _swift_find_close_paren(masked, pkg_open)
+        if pkg_close != -1:
+            for pkg_arg_m in _swift_split_top_args(masked[pkg_open + 1 : pkg_close]):
+                c_pos = pkg_arg_m.find(":")
+                if c_pos > 0 and pkg_arg_m[:c_pos].strip() == "targets":
+                    t_val_m = pkg_arg_m[c_pos + 1 :].strip()
+                    if not (t_val_m.startswith("[") and t_val_m.endswith("]")):
+                        has_unknown_prod_path = True
+                    else:
+                        for elem_m in _swift_split_top_args(t_val_m[1:-1]):
+                            elem_s = elem_m.strip()
+                            if elem_s and not re.match(
+                                r"^\.\s*(?:testTarget|target|executableTarget|macro|plugin|binaryTarget|systemLibrary)\s*\(",
+                                elem_s,
+                            ):
+                                has_unknown_prod_path = True
+                                break
+                    break
+
+    scan_pos = 0
+    while (m := _SWIFTPM_TARGET_CALL_RE.search(masked, scan_pos)) is not None:
         kind = m.group(1)
         open_p = m.end() - 1
         close_p = _swift_find_close_paren(masked, open_p)
         if close_p == -1:
+            scan_pos = m.end()
             continue
+        scan_pos = close_p + 1
         args = _swift_split_top_args(cleaned[open_p + 1 : close_p])
         labeled: dict[str, str] = {}
         for arg in args:
@@ -1011,117 +1165,313 @@ def _parse_swiftpm_test_targets(text: str, pkg_dir: str) -> list[tuple[str, tupl
             key = arg[:colon].strip()
             if key.isidentifier():
                 labeled[key] = arg[colon + 1 :].strip()
-        t_name = _decode_swift_plain_string(labeled["name"]) if "name" in labeled else None
-        t_path = _decode_swift_plain_string(labeled["path"]) if "path" in labeled else None
-        raw_sub = (t_path.strip() if t_path is not None else "") or (
-            (f"Tests/{t_name}" if kind == "testTarget" else f"Sources/{t_name}") if t_name else ""
-        )
-        if not raw_sub or raw_sub.startswith("/"):
-            continue
-        rel_dir = posixpath.normpath(posixpath.join(pkg_dir, raw_sub.replace("\\", "/")))
-        if rel_dir in ("", ".", "..") or rel_dir.startswith("../") or rel_dir == pkg_dir:
-            continue
-        excl_raw = _decode_swift_string_array(labeled["exclude"]) if "exclude" in labeled else ()
-        srcs_raw = _decode_swift_string_array(labeled["sources"]) if "sources" in labeled else ()
-        res_raw = _decode_swift_resource_paths(labeled["resources"]) if "resources" in labeled else ()
-        if kind != "testTarget":
-            if excl_raw is None or srcs_raw is None:
-                unparsed_prod_dirs.add(rel_dir)
+        t_name = _resolve_swift_str_expr(labeled["name"]) if "name" in labeled else None
+        has_explicit_path = "path" in labeled and labeled["path"].strip() != "nil"
+        t_path = _resolve_swift_str_expr(labeled["path"]) if has_explicit_path else None
+        if has_explicit_path:
+            if t_path is None or "\x00" in t_path:
+                if kind != "testTarget":
+                    has_unknown_prod_path = True
+                continue
+            raw_subs = [t_path if t_path != "" else "."]
+        else:
+            if not t_name:
+                continue
+            predef = _SWIFTPM_PREDEFINED_TEST_DIRS if kind == "testTarget" else _SWIFTPM_PREDEFINED_SOURCE_DIRS
+            if root_p is not None:
+                hit_sub = next((f"{c}/{t_name}" for c in predef if _pkg_subdir_exists(f"{c}/{t_name}")), None)
+                if hit_sub is None and kind != "testTarget":
+                    hit_sub = next((c for c in _SWIFTPM_PREDEFINED_SOURCE_DIRS if _pkg_subdir_exists(c)), None)
+                raw_subs = [hit_sub if hit_sub is not None else f"{predef[0]}/{t_name}"]
             else:
-                p_excl = tuple(
-                    p for raw_e in excl_raw if raw_e and not raw_e.startswith("/")
-                    and not (p := posixpath.normpath(posixpath.join(rel_dir, raw_e.replace("\\", "/")))).startswith("../")
-                )
-                p_srcs = tuple(
-                    p for raw_s in srcs_raw if raw_s and not raw_s.startswith("/")
-                    and not (p := posixpath.normpath(posixpath.join(rel_dir, raw_s.replace("\\", "/")))).startswith("../")
-                )
-                prod_rules.append((rel_dir, p_excl, p_srcs))
-            continue
-        if raw_sub.replace("\\", "/").strip("/") in ("", ".", "Sources"):
-            continue
-        if excl_raw is None or srcs_raw is None or res_raw is None:
-            continue
-        norm_excl = tuple(
-            p for raw_e in excl_raw if raw_e and not raw_e.startswith("/")
-            and not (p := posixpath.normpath(posixpath.join(rel_dir, raw_e.replace("\\", "/")))).startswith("../")
+                raw_subs = [f"{c}/{t_name}" for c in predef]
+        has_explicit_excl = "exclude" in labeled and labeled["exclude"].strip() != "nil"
+        has_explicit_srcs = "sources" in labeled and labeled["sources"].strip() != "nil"
+        has_explicit_res = "resources" in labeled and labeled["resources"].strip() != "nil"
+        excl_raw = (
+            _decode_swift_string_array(
+                labeled["exclude"], const_strings=const_strings, const_arrays=const_arrays
+            )
+            if has_explicit_excl
+            else ()
         )
-        norm_srcs_list = [
-            p for raw_s in srcs_raw if raw_s and not raw_s.startswith("/")
-            and not (p := posixpath.normpath(posixpath.join(rel_dir, raw_s.replace("\\", "/")))).startswith("../")
-        ]
-        if norm_srcs_list and res_raw:
-            for raw_r in res_raw:
-                if raw_r and not raw_r.startswith("/"):
-                    rp = posixpath.normpath(posixpath.join(rel_dir, raw_r.replace("\\", "/")))
-                    if not rp.startswith("../") and rp not in norm_srcs_list:
+        srcs_raw = (
+            _decode_swift_string_array(
+                labeled["sources"], const_strings=const_strings, const_arrays=const_arrays
+            )
+            if has_explicit_srcs
+            else ()
+        )
+        res_raw = (
+            _decode_swift_resource_paths(labeled["resources"], const_strings=const_strings)
+            if has_explicit_res
+            else ()
+        )
+
+        for raw_sub in raw_subs:
+            if not raw_sub:
+                continue
+            raw_sub_posix = raw_sub.replace("\\", "/")
+            if raw_sub_posix.startswith("/"):
+                continue
+            sub_within_pkg = posixpath.normpath(raw_sub_posix)
+            if sub_within_pkg in ("", "..") or sub_within_pkg.startswith("../"):
+                continue
+            rel_dir = posixpath.normpath(posixpath.join(pkg_dir, sub_within_pkg))
+            if rel_dir in ("", "..") or rel_dir.startswith("../"):
+                continue
+
+            def _norm_target_subpath(raw_item: str, _base_rel: str = rel_dir) -> str | None:
+                if not raw_item:
+                    return None
+                item_posix = raw_item.replace("\\", "/")
+                if item_posix.startswith("/"):
+                    return None
+                item_norm = posixpath.normpath(item_posix)
+                if item_norm in ("", "..") or item_norm.startswith("../"):
+                    return None
+                joined = posixpath.normpath(posixpath.join(_base_rel, item_norm))
+                if joined in ("", "..") or joined.startswith("../"):
+                    return None
+                return joined
+
+            if kind != "testTarget":
+                if excl_raw is None or srcs_raw is None:
+                    unparsed_prod_dirs.add(rel_dir)
+                else:
+                    p_excl = tuple(p for raw_e in excl_raw if (p := _norm_target_subpath(raw_e)) is not None)
+                    if has_explicit_srcs:
+                        p_srcs_list = [p for raw_s in srcs_raw if (p := _norm_target_subpath(raw_s)) is not None]
+                        if len(p_srcs_list) != len(srcs_raw):
+                            unparsed_prod_dirs.add(rel_dir)
+                            continue
+                        if not p_srcs_list:
+                            continue
+                        p_srcs = tuple(p_srcs_list)
+                    else:
+                        p_srcs = ()
+                    prod_rules.append((rel_dir, p_excl, p_srcs))
+                continue
+            if excl_raw is None or srcs_raw is None:
+                continue
+            is_pkg_root = (
+                rel_dir in (".", pkg_dir or ".")
+                or sub_within_pkg in ("", ".")
+            )
+            is_shared_root = is_pkg_root or sub_within_pkg in _SWIFTPM_PREDEFINED_SOURCE_DIRS
+            norm_excl = tuple(p for raw_e in excl_raw if (p := _norm_target_subpath(raw_e)) is not None)
+            norm_srcs_list = [p for raw_s in srcs_raw if (p := _norm_target_subpath(raw_s)) is not None]
+            if has_explicit_srcs and len(norm_srcs_list) != len(srcs_raw):
+                continue
+            if (norm_srcs_list or has_explicit_srcs) and res_raw:
+                for raw_r in res_raw:
+                    rp = _norm_target_subpath(raw_r)
+                    if rp is not None and rp not in norm_srcs_list:
                         norm_srcs_list.append(rp)
-        raw_tests.append((rel_dir, norm_excl, tuple(norm_srcs_list)))
+            if has_explicit_srcs and not norm_srcs_list:
+                continue
+            raw_tests.append((rel_dir, norm_excl, tuple(norm_srcs_list), is_shared_root, is_pkg_root))
+
+    def _in_sub(path_s: str, root_s: str) -> bool:
+        return True if root_s == "." else (path_s == root_s or path_s.startswith(root_s + "/"))
+
+    def _dirs_overlap(a: str, b: str) -> bool:
+        return _in_sub(a, b) or _in_sub(b, a)
+
+    def _subtract_prod_rule(
+        rule: tuple[str, tuple[str, ...], tuple[str, ...]],
+        p_rule: tuple[str, tuple[str, ...], tuple[str, ...]],
+    ) -> list[tuple[str, tuple[str, ...], tuple[str, ...]]]:
+        """Return exact De Morgan set subtraction ``S(rule) \\ S(p_rule)`` as disjoint sub-rules."""
+        r_dir, r_excl, r_srcs = rule
+        pd, p_excl, p_srcs = p_rule
+        raw_u = p_srcs if p_srcs else (pd,)
+        u_roots = [u for u in raw_u if not any(_in_sub(u, pe) for pe in p_excl)]
+        if not u_roots:
+            return [rule]
+        active_u = [
+            u
+            for u in u_roots
+            if _dirs_overlap(r_dir, u)
+            and not any(_in_sub(u, ce) for ce in r_excl)
+            and (not r_srcs or any(_dirs_overlap(s, u) for s in r_srcs))
+        ]
+        if not active_u:
+            return [rule]
+
+        out_rules: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = []
+        # Part A: `S(rule) \ U_P` (survives iff no `u in active_u` covers `r_dir`).
+        if not any(_in_sub(r_dir, u) for u in active_u):
+            excl_a = list(r_excl)
+            for u in active_u:
+                if _in_sub(u, r_dir) and u not in excl_a:
+                    excl_a.append(u)
+            if r_srcs:
+                srcs_a = [s for s in r_srcs if not any(_in_sub(s, u) for u in active_u)]
+                if srcs_a:
+                    out_rules.append((r_dir, tuple(excl_a), tuple(srcs_a)))
+            else:
+                out_rules.append((r_dir, tuple(excl_a), ()))
+
+        # Part B: `S(rule) ∩ U_P ∩ Sub(pe)` for each `pe in p_excl` carving a hole out of `active_u`.
+        for pe in p_excl:
+            if not any(_dirs_overlap(pe, u) for u in active_u):
+                continue
+            if _in_sub(pe, r_dir):
+                hole = pe
+            elif _in_sub(r_dir, pe):
+                hole = r_dir
+            else:
+                continue
+            if any(_in_sub(hole, ce) for ce in r_excl):
+                continue
+            excl_b = tuple(ce for ce in r_excl if _in_sub(ce, hole))
+            if not r_srcs or any(_in_sub(hole, s) for s in r_srcs):
+                srcs_b: tuple[str, ...] = (hole,)
+            else:
+                srcs_b = tuple(
+                    s for s in r_srcs
+                    if _in_sub(s, hole) and not any(_in_sub(s, ce) for ce in excl_b)
+                )
+            if srcs_b:
+                cand_r = (r_dir, excl_b, srcs_b)
+                if cand_r not in out_rules:
+                    out_rules.append(cand_r)
+        return out_rules
 
     valid: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = []
-    for rel_dir, norm_excl, norm_srcs in raw_tests:
-        if any(
-            rel_dir == ud or rel_dir.startswith(ud + "/") or ud.startswith(rel_dir + "/")
-            for ud in unparsed_prod_dirs
-        ):
+    for rel_dir, norm_excl, norm_srcs, is_shared_root, is_pkg_root in raw_tests:
+        if any(_dirs_overlap(rel_dir, ud) for ud in unparsed_prod_dirs):
             continue
-        cur_excl = list(norm_excl)
-        cur_srcs = list(norm_srcs)
-        conflict = False
+        if has_unknown_prod_path and is_shared_root and not norm_srcs:
+            continue
+        cur_rules: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = [(rel_dir, norm_excl, norm_srcs)]
         for p_rule in prod_rules:
-            pd, p_excl, p_srcs = p_rule
-            if not (rel_dir == pd or rel_dir.startswith(pd + "/") or pd.startswith(rel_dir + "/")):
-                continue
-            # Overlapping directory: check whether `sources` / `exclude` cleanly separate files.
-            if p_srcs:
-                if cur_srcs:
-                    cur_srcs = [s for s in cur_srcs if not _swift_rule_matches_path(s, p_rule)]
-                    if not cur_srcs:
-                        conflict = True
-                        break
-                for ps in p_srcs:
-                    if ps not in cur_excl:
-                        cur_excl.append(ps)
-            else:
-                # Production target has no explicit `sources` list (claims everything in `pd` except `p_excl`).
-                if any(rel_dir == pe or rel_dir.startswith(pe + "/") for pe in p_excl):
-                    continue
-                if cur_srcs and all(any(s == pe or s.startswith(pe + "/") for pe in p_excl) for s in cur_srcs):
-                    continue
-                if pd.startswith(rel_dir + "/"):
-                    if pd not in cur_excl:
-                        cur_excl.append(pd)
-                    continue
-                conflict = True
+            next_rules: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = []
+            for r_item in cur_rules:
+                for sub_r in _subtract_prod_rule(r_item, p_rule):
+                    if sub_r not in next_rules:
+                        next_rules.append(sub_r)
+            cur_rules = next_rules
+            if not cur_rules:
                 break
-        if conflict:
-            continue
-        entry = (rel_dir, tuple(cur_excl), tuple(cur_srcs))
-        if entry not in valid:
-            valid.append(entry)
+        for r_dir, r_excl, r_srcs in cur_rules:
+            if is_pkg_root and not prod_rules and not r_srcs and not r_excl:
+                continue
+            entry = (r_dir, r_excl, r_srcs)
+            if entry not in valid:
+                valid.append(entry)
     return valid
 
 
-def swiftpm_test_target_paths(root, names) -> tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]:
+def _read_contained_manifest_text(root_p: Path, rel_name: str, max_bytes: int = MAX_CONFIGURATION_BYTES) -> str | None:
+    import stat as _stat
+
+    if not rel_name or "\x00" in rel_name or root_p.is_symlink():
+        return None
+    norm_rel = rel_name.replace(os.sep, "/")
+    if norm_rel.startswith("/") or Path(rel_name).is_absolute() or Path(norm_rel).is_absolute() or PurePosixPath(norm_rel).is_absolute():
+        return None
+    parts = PurePosixPath(norm_rel).parts
+    if not parts or any(part in ("", ".", "..", "/") or "/" in part or (os.altsep and os.altsep in part) for part in parts):
+        return None
+    try:
+        root_real = root_p.resolve(strict=True)
+        cur = root_real
+        for part in parts:
+            cur = cur / part
+            if cur.is_symlink():
+                return None
+        if not cur.resolve(strict=True).is_relative_to(root_real):
+            return None
+        fd = os.open(cur, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0))
+        try:
+            st = os.fstat(fd)
+            if not _stat.S_ISREG(st.st_mode) or st.st_size > max_bytes:
+                return None
+            with os.fdopen(fd, "rb") as stream:
+                fd = -1
+                data = stream.read(max_bytes + 1)
+        finally:
+            if fd >= 0:
+                os.close(fd)
+        if len(data) > max_bytes:
+            return None
+        return data.decode("utf-8")
+    except (OSError, RuntimeError, UnicodeError, ValueError):
+        return None
+
+
+def swiftpm_test_target_paths(
+    root,
+    names,
+    *,
+    in_scope=None,
+    excluded: set[str] | None = None,
+) -> tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]:
     """Static ``.testTarget`` path rules declared in ``Package.swift`` / ``Package@swift-*.swift`` manifests."""
     root_p = Path(root)
+    try:
+        if root_p.is_symlink() or not root_p.is_dir():
+            return ()
+        root_real = root_p.resolve(strict=True)
+    except (OSError, RuntimeError):
+        return ()
+    excl = excluded or set()
     found: list[tuple[str, tuple[str, ...], tuple[str, ...]]] = []
-    manifest_names = sorted(
+    manifest_set: set[str] = {
         name for name in names
-        if (PurePosixPath(name).name == "Package.swift"
-            or fnmatch.fnmatchcase(PurePosixPath(name).name, "Package@swift-*.swift"))
+        if name not in excl
+        and (in_scope is None or in_scope(name))
+        and (PurePosixPath(name).name == "Package.swift"
+             or fnmatch.fnmatchcase(PurePosixPath(name).name, "Package@swift-*.swift"))
         and not any(is_skipped_dir(part) for part in PurePosixPath(name).parts)
-    )
-    for name in manifest_names:
-        path = root_p / name
+    }
+    # Also inspect governing ancestor directories (from `root` down to each in-scope candidate's parent)
+    # while validating every intermediate path component is a non-symlink real directory inside `root_real`.
+    ancestor_dirs: set[str] = set()
+    for cand_name in names:
+        if cand_name in excl or (in_scope is not None and not in_scope(cand_name)):
+            continue
+        ancestor_dirs.add("")
+        parts = PurePosixPath(cand_name).parts[:-1]
+        cur_parts: list[str] = []
+        for pt in parts:
+            if pt in ("", ".", "..") or is_skipped_dir(pt):
+                break
+            cur_parts.append(pt)
+            ancestor_dirs.add("/".join(cur_parts))
+    for anc_rel in sorted(ancestor_dirs):
         try:
-            if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_CONFIGURATION_BYTES:
+            cur_dir = root_real
+            contained_anc = True
+            for seg in (PurePosixPath(anc_rel).parts if anc_rel else ()):
+                if seg in ("", ".", "..") or is_skipped_dir(seg):
+                    contained_anc = False
+                    break
+                cur_dir = cur_dir / seg
+                if cur_dir.is_symlink() or not cur_dir.is_dir():
+                    contained_anc = False
+                    break
+            if not contained_anc or not cur_dir.resolve(strict=True).is_relative_to(root_real):
                 continue
-            text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError):
+            for entry in cur_dir.iterdir():
+                enm = entry.name
+                if not (enm == "Package.swift" or fnmatch.fnmatchcase(enm, "Package@swift-*.swift")):
+                    continue
+                if entry.is_symlink() or not entry.is_file():
+                    continue
+                rel_mf = enm if not anc_rel else f"{anc_rel}/{enm}"
+                if rel_mf not in excl:
+                    manifest_set.add(rel_mf)
+        except (OSError, RuntimeError):
+            continue
+    for name in sorted(manifest_set):
+        text = _read_contained_manifest_text(root_p, name, MAX_CONFIGURATION_BYTES)
+        if text is None:
             continue
         pkg_dir = os.path.dirname(name)
-        for item in _parse_swiftpm_test_targets(text, pkg_dir):
+        for item in _parse_swiftpm_test_targets(text, pkg_dir, root_p=root_p):
             if item not in found:
                 found.append(item)
     return tuple(found)
@@ -1131,16 +1481,11 @@ def swift_test_target_file(name: str, test_targets) -> bool:
     """Whether ``name`` lies inside a statically declared SwiftPM ``.testTarget`` directory."""
     if not test_targets:
         return False
-    norm = name.replace("\\", "/")
-    for rel_dir, excludes, sources in test_targets:
-        if not norm.startswith(rel_dir + "/"):
-            continue
-        if any(norm == ex or norm.startswith(ex + "/") for ex in excludes):
-            continue
-        if sources and not any(norm == src or norm.startswith(src + "/") for src in sources):
-            continue
-        return True
-    return False
+    norm = name.replace(os.sep, "/")
+    base_nm = PurePosixPath(norm).name
+    if base_nm == "Package.swift" or fnmatch.fnmatchcase(base_nm, "Package@swift-*.swift"):
+        return False
+    return any(_swift_rule_matches_path(norm, rule) for rule in test_targets)
 
 
 def _written_setup(text: str, name: str, keys=SETUP_KEYS) -> tuple:
@@ -1321,7 +1666,10 @@ def classify(path: str) -> str:
         or ".spec." in p.name
         or p.name.endswith(("_test.py", "_test.go", "_spec.rb", "Test.java", "Tests.java", "Test.kt",
                             "_test.cc", "_test.cpp", "_unittest.cc"))
-        or p.name.lower().endswith((".tftest.hcl", ".tftest.json", ".tofutest.hcl", ".tofutest.json"))
+        or p.name.lower().endswith((
+            ".tftest.hcl", ".tftest.json", ".tofutest.hcl", ".tofutest.json",
+            ".tfmock.hcl", ".tfmock.json", ".tofumock.hcl", ".tofumock.json",
+        ))
         or p.name == "conftest.py"
         or DESIGNED_DIRECTORY in path and designed_benchmark(path)
     ):
@@ -1335,7 +1683,7 @@ def classify(path: str) -> str:
                       ".swift-version", ".terraform-version", ".opentofu-version"}
     ):
         return "dependency"
-    return "source" if (p.suffix.lower() in SOURCE_SUFFIXES or p.name.lower().endswith(".tf.json")) else "other"
+    return "source" if (p.suffix.lower() in SOURCE_SUFFIXES or p.name.lower().endswith((".tf.json", ".tofu.json"))) else "other"
 
 
 # How the name of a test file starts that a conversion wrote for the tests it recovered from a
@@ -1810,7 +2158,11 @@ def is_source(name: str, entry: dict | None = None) -> bool:
     suffix = path.suffix.lower()
     if ecosystems.is_verifier_manifest(path.name):
         return False
-    return suffix in SOURCE_SUFFIXES or suffix in MODULE_SUFFIXES and isinstance(entry, dict) and entry.get("kind") == "source"
+    return (
+        suffix in SOURCE_SUFFIXES
+        or path.name.lower().endswith((".tf.json", ".tofu.json"))
+        or suffix in MODULE_SUFFIXES and isinstance(entry, dict) and entry.get("kind") == "source"
+    )
 
 
 def node_packages(names) -> set:
@@ -2117,7 +2469,7 @@ def collect_snapshot(
     # The directories at which the tree declares a Node package: a TypeScript module at or below one is
     # source where it is text (MODULE_SUFFIXES).
     packages = node_packages(candidates)
-    swift_test_targets = swiftpm_test_target_paths(root, candidates)
+    swift_test_targets = swiftpm_test_target_paths(root, candidates, in_scope=in_scope, excluded=excluded)
     # The files the test configuration at the root of a Node package runs before the tests: tests, as the
     # setup files are that are named as such.
     misplaced = []

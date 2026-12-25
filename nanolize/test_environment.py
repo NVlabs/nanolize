@@ -366,7 +366,12 @@ def _other_ecosystems(root, names):
     tf_by_dir = {}
     for name in names:
         p = Path(name)
-        if (p.suffix.lower() == ".tf" and len(p.parts) <= MANIFEST_DEPTH + 1
+        low_n = p.name.lower()
+        is_tf_entry = p.suffix.lower() in (".tf", ".tofu") or (
+            low_n.endswith((".tf.json", ".tofu.json"))
+            and not low_n.endswith((".tftest.json", ".tofutest.json", ".tfvars.json"))
+        )
+        if (is_tf_entry and len(p.parts) <= MANIFEST_DEPTH + 1
                 and p.parent not in tf_locked_dirs and not in_test_directory(name)):
             tf_by_dir.setdefault(p.parent, []).append(name)
     tf_entries = {}

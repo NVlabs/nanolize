@@ -99,9 +99,13 @@ def _is_source_module_file(tree_root: Path, rel: str) -> bool:
     from .repository import MODULE_SUFFIXES, module_file
 
     low = rel.lower()
-    if low.endswith((".d.ts", ".d.mts", ".d.cts", ".tftest.hcl", ".tftest.json", ".tofutest.hcl", ".tofutest.json")):
+    if low.endswith((
+        ".d.ts", ".d.mts", ".d.cts",
+        ".tftest.hcl", ".tftest.json", ".tofutest.hcl", ".tofutest.json",
+        ".tfmock.hcl", ".tfmock.json", ".tofumock.hcl", ".tofumock.json",
+    )):
         return False
-    if PurePosixPath(rel).suffix.lower() == ".json" and not low.endswith(".tf.json"):
+    if PurePosixPath(rel).suffix.lower() == ".json" and not low.endswith((".tf.json", ".tofu.json")):
         return False
     if PurePosixPath(rel).suffix.lower() in MODULE_SUFFIXES:
         return bool(module_file(tree_root, rel))
@@ -178,8 +182,8 @@ def candidate_files_for_codegraph(cand_root: Path, plan: dict | None) -> tuple[l
                 allowed_exts.update({".ts", ".tsx", ".js", ".mjs", ".cjs", ".mts", ".cts"})
             elif ext in (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".hxx"):
                 allowed_exts.update({".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".hxx"})
-            elif ext == ".tf" or orel.lower().endswith(".tf.json"):
-                allowed_exts.update({".tf", ".json"})
+            elif ext in (".tf", ".tofu") or orel.lower().endswith((".tf.json", ".tofu.json")):
+                allowed_exts.update({".tf", ".tofu", ".json"})
             parent_d = PurePosixPath(orel).parent.as_posix()
             dir_to_cap.setdefault(parent_d, fmap.get(orel, default_cap))
 
@@ -603,7 +607,7 @@ class RepoGraphView:
                 sw_syms = _extract_brace_lang_file_symbols(self.tree_root, rel, "swift")
                 for s in sw_syms:
                     self.symbols[s.node_id] = s
-            elif rel.lower().endswith((".tf", ".tf.json")):
+            elif rel.lower().endswith((".tf", ".tf.json", ".tofu", ".tofu.json")):
                 from . import differential_terraform
                 for s in differential_terraform.extract_hcl_codegraph_symbols(self.tree_root, rel):
                     self.symbols[s.node_id] = s

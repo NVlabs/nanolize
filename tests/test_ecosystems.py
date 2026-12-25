@@ -111,6 +111,8 @@ class TableTests(unittest.TestCase):
         self.assertEqual(repository.classify("s3.tftest.hcl"), "test")
         self.assertEqual(repository.classify("S3.TFTEST.HCL"), "test")
         self.assertEqual(repository.classify("s3.tofutest.json"), "test")
+        self.assertEqual(repository.classify("mocks/aws.tfmock.hcl"), "test")
+        self.assertEqual(repository.classify("mocks/aws.tofumock.json"), "test")
         self.assertEqual(repository.classify(".terraform.lock.hcl"), "dependency")
         self.assertEqual(repository.classify(".tflint.hcl"), "dependency")
         self.assertEqual(repository.classify(".terraform-version"), "dependency")

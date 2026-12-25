@@ -112,11 +112,12 @@
       "failure_reader": "generic"
     },
     "terraform": {
-      "source_suffixes": [".tf", ".hcl"],
+      "source_suffixes": [".tf", ".tf.json", ".tofu", ".tofu.json", ".hcl"],
       "declaration_suffixes": [],
-      "test_names": ["*.tftest.hcl", "*.tftest.json", "*.tofutest.hcl", "*.tofutest.json"],
-      "test_targets": ["*.tftest", "*.tofutest"],
-      "manifests": ["*.tf", "*.hcl", ".terraform.lock.hcl"],
+      "test_names": ["*.tftest.hcl", "*.tftest.json", "*.tofutest.hcl", "*.tofutest.json",
+                     "*.tfmock.hcl", "*.tfmock.json", "*.tofumock.hcl", "*.tofumock.json"],
+      "test_targets": ["*.tftest", "*.tofutest", "*.tfmock", "*.tofumock"],
+      "manifests": ["*.tf", "*.tf.json", "*.tofu", "*.tofu.json", "*.hcl", ".terraform.lock.hcl"],
       "lock_files": [".terraform.lock.hcl"],
       "version_files": [".terraform-version", ".opentofu-version"],
       "dependency_directories": [],

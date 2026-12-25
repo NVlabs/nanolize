@@ -64,7 +64,7 @@ _SLASHES = frozenset({".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", 
                       ".cl", ".metal", ".php", ".dart", ".zig", ".v", ".sv", ".jsonc", ".json5"})
 _NO_COMMENTS = frozenset({".json"})
 _DASHES = frozenset({".lua", ".sql", ".hs", ".ada", ".vhd", ".vhdl"})
-_HCL = frozenset({".tf", ".hcl"})
+_HCL = frozenset({".tf", ".tofu", ".hcl"})
 # A word that can be a path or a dotted name: what a path is written with, as one run of characters.
 _WORD = re.compile(r"[A-Za-z0-9_.\-+@~/\\]+")
 _DOTTED = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+")

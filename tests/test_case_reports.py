@@ -80,6 +80,49 @@ class TerraformReadTests(unittest.TestCase):
         self.assertEqual((cut["case_evidence"], cut["case_evidence_reason"]), ("unavailable", "output_cut_at_256_kib"))
         bad = case_reports.read(["terraform", "test", "-json"], {"stdout": "Success! 2 passed.\n"})
         self.assertEqual((bad["case_evidence"], bad["case_evidence_reason"]), ("unavailable", "invalid_report"))
+        bad_status = case_reports.read(
+            ["terraform", "test", "-json"],
+            {"stdout": json.dumps({"type": "test_run", "test_run": {"path": "a.tftest.hcl", "run": "r", "status": []}}) + "\n"},
+        )
+        self.assertEqual((bad_status["case_evidence"], bad_status["case_evidence_reason"]), ("unavailable", "invalid_report"))
+        lone_surrogate = case_reports.read(
+            ["terraform", "test", "-json"],
+            {"stdout": '{"type":"test_run","test_run":{"path":"a.tftest.hcl","run":"bad\\ud800name","status":"pass"}}\n'},
+        )
+        self.assertEqual((lone_surrogate["case_evidence"], lone_surrogate["case_evidence_reason"]), ("unavailable", "invalid_report"))
+
+        from nanolize import verification_bundle
+
+        sum_only_2 = json.dumps({"type": "test_summary", "test_summary": {"status": "pass", "passed": 2, "failed": 0, "errored": 0, "skipped": 0}}) + "\n"
+        sum_only_0 = json.dumps({"type": "test_summary", "test_summary": {"status": "pass", "passed": 0, "failed": 0, "errored": 0, "skipped": 0}}) + "\n"
+        p_sum_2 = case_reports.read(["terraform", "test", "-json"], {"stdout": sum_only_2})
+        p_sum_0 = case_reports.read(["terraform", "test", "-json"], {"stdout": sum_only_0})
+        self.assertEqual((p_sum_2["case_evidence"], p_sum_2["case_evidence_reason"], p_sum_2.get("tests_ran")), ("unavailable", "invalid_report", 2))
+        self.assertEqual((p_sum_0["case_evidence"], p_sum_0["cases"]["executed"], p_sum_0["case_status"]), ("available", 0, {}))
+        tf_chk = {"name": "tf", "argv": ["terraform", "test", "-json"], "compare": "exit"}
+        tf_base_res = {"name": "tf", "status": "passed", "exit_code": 0, "stdout": sum_only_2, "stderr": "", **p_sum_2}
+        tf_cand_res = {"name": "tf", "status": "passed", "exit_code": 0, "stdout": sum_only_0, "stderr": "", **p_sum_0}
+        self.assertEqual(legacy.compare_result(tf_chk, tf_base_res, tf_cand_res), ("regressed", "baseline_cases_not_executed"))
+        tf_fp = verification_bundle._result_fingerprints([tf_base_res])[0]
+        self.assertEqual(legacy.compare_result(tf_chk, tf_fp, tf_cand_res), ("regressed", "baseline_cases_not_executed"))
+
+        # Terraform 1.9+ serializes zero-run `.tftest.hcl` files with `"empty.tftest.hcl": null` in `test_abstract`.
+        tf19_null_abs = "\n".join([
+            json.dumps({"type": "test_abstract", "test_abstract": {"tests/empty.tftest.hcl": None, "tests/ok.tftest.hcl": ["r1"]}}),
+            json.dumps({"type": "test_run", "test_run": {"path": "tests/ok.tftest.hcl", "run": "r1", "status": "pass"}}),
+            json.dumps({"type": "test_summary", "test_summary": {"status": "pass", "passed": 1, "failed": 0, "errored": 0, "skipped": 0}}),
+        ]) + "\n"
+        p_tf19 = case_reports.read(["terraform", "test", "-json"], {"stdout": tf19_null_abs})
+        self.assertEqual((p_tf19["case_evidence"], p_tf19["case_status"]), ("available", {"tests/ok.tftest.hcl::r1": "passed"}))
+
+        # Python unittest checks printing Terraform-shaped JSON on stdout still read unittest's `Ran N tests` summary.
+        py_chk = {"name": "py-unit", "argv": [sys.executable, "-m", "unittest"], "compare": "exit"}
+        py_json_stdout = '{"type":"test_summary","test_summary":{"passed":1}}\n'
+        py_orig_res = {"name": "py-unit", "status": "passed", "exit_code": 0, "stdout": py_json_stdout, "stderr": "Ran 2 tests in 0.1s\n"}
+        py_cand_res = {"name": "py-unit", "status": "passed", "exit_code": 0, "stdout": py_json_stdout, "stderr": "Ran 1 test in 0.1s\n"}
+        self.assertEqual(legacy._tests_ran(py_orig_res), 2)
+        self.assertEqual(legacy._tests_ran(py_cand_res), 1)
+        self.assertEqual(legacy.compare_result(py_chk, py_orig_res, py_cand_res), ("regressed", "baseline_cases_not_executed"))
 
 
 class ReadTests(unittest.TestCase):

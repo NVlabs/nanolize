@@ -24,8 +24,9 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
+import shutil
 
 STANDARD_MISMATCH_ERRORS = (
     "ReferenceMismatchError",
@@ -4791,12 +4792,82 @@ def write_live_oracle_files(
     go_pkg_test: str | None = None,
     fuzz_max_seeds: int = 256,
     fuzz_budget_seconds: float = 1.5,
+    swift_version: tuple[int, int, int] | None = None,
 ) -> list[Path]:
     """Materialize live ``ref_oracle`` helper file(s) inside an execution or generator workspace."""
     eff_seeds = max(1, min(int(fuzz_max_seeds), 5000))
     eff_budget = f"{max(0.05, float(fuzz_budget_seconds)):.4f}"
     written: list[Path] = []
     root = Path(copy_root)
+
+    def _force_unlink_or_rmtree(p: Path) -> None:
+        if not os.path.lexists(p):
+            return
+        parent_p = p.parent
+        if parent_p.is_dir() and not parent_p.is_symlink() and not os.access(parent_p, os.W_OK):
+            os.chmod(parent_p, 0o700)
+        if p.is_symlink() or not p.is_dir():
+            p.unlink()
+        else:
+            for cur_d, dirs, _files in os.walk(p, topdown=True, followlinks=False):
+                os.chmod(cur_d, 0o700)
+                for d in dirs:
+                    dp = Path(cur_d) / d
+                    if not dp.is_symlink() and dp.is_dir():
+                        os.chmod(dp, 0o700)
+            shutil.rmtree(p)
+        if os.path.lexists(p):
+            raise OSError(f"Failed to remove pre-existing scratch path: {p}")
+
+    def _safe_write(target: Path, content: str) -> bool:
+        try:
+            if root.is_symlink():
+                return False
+            root_real = root.resolve(strict=True)
+            target_abs = Path(os.path.abspath(target))
+            root_abs = Path(os.path.abspath(root))
+            try:
+                rel_p = target_abs.relative_to(root_abs)
+            except ValueError:
+                rel_p = target_abs.relative_to(root_real)
+            parts = rel_p.parts
+            if not parts or any(
+                not part
+                or "\x00" in part
+                or part in (".", "..")
+                or os.sep in part
+                or (os.altsep and os.altsep in part)
+                for part in parts
+            ):
+                return False
+            cur = root_real
+            for part in parts[:-1]:
+                cur = cur / part
+                if cur.is_symlink() or (os.path.lexists(cur) and not cur.is_dir()):
+                    _force_unlink_or_rmtree(cur)
+                if not cur.exists():
+                    cur.mkdir(mode=0o755)
+                elif not os.access(cur, os.W_OK):
+                    os.chmod(cur, 0o755)
+                if cur.is_symlink() or not cur.is_dir():
+                    return False
+            leaf = cur / parts[-1]
+            if os.path.lexists(leaf):
+                _force_unlink_or_rmtree(leaf)
+            open_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+            fd = os.open(leaf, open_flags, 0o644)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as fp:
+                    fd = -1
+                    fp.write(content)
+            finally:
+                if fd >= 0:
+                    os.close(fd)
+            written.append(leaf)
+            return True
+        except (OSError, RuntimeError, ValueError):
+            return False
+
     if language == "node":
         node_src = (
             NODE_LIVE_RUNTIME_SOURCE
@@ -4807,9 +4878,7 @@ def write_live_oracle_files(
         if probe_dir is not None and Path(probe_dir) != root:
             targets.append(Path(probe_dir) / "ref_oracle.mjs")
         for t in targets:
-            t.parent.mkdir(parents=True, exist_ok=True)
-            t.write_text(node_src, encoding="utf-8")
-            written.append(t)
+            _safe_write(t, node_src)
     elif language == "go":
         if probe_dir is not None:
             tdir = Path(probe_dir)
@@ -4847,12 +4916,14 @@ def write_live_oracle_files(
                     "\tos.Exit(code)\n"
                     "}\n"
                 )
-            helper.write_text(src, encoding="utf-8")
-            written.append(helper)
+            _safe_write(helper, src)
         else:
             skip_dirs = {".git", "vendor", "testdata", "node_modules", ".nanolize_diff_probe"}
-            for cur_root, dirs, files in os.walk(root):
-                dirs[:] = [d for d in sorted(dirs) if d not in skip_dirs and not d.startswith(".")]
+            for cur_root, dirs, files in os.walk(root, followlinks=False):
+                dirs[:] = [
+                    d for d in sorted(dirs)
+                    if d not in skip_dirs and not d.startswith(".") and not (Path(cur_root) / d).is_symlink()
+                ]
                 if not any(f.endswith(".go") and not f.endswith("_test.go") for f in files):
                     continue
                 dpath = Path(cur_root)
@@ -4862,7 +4933,7 @@ def write_live_oracle_files(
                 eff_pkg = go_pkg_test if (go_pkg_test and dpath == root) else f"{detected}_test"
                 helper = dpath / "nanolize_ref_oracle_test.go"
                 has_test_main = any(
-                    "func TestMain(" in p.read_text(encoding="utf-8", errors="replace")
+                    not p.is_symlink() and "func TestMain(" in p.read_text(encoding="utf-8", errors="replace")
                     for p in dpath.glob("*_test.go")
                     if p.name != "nanolize_ref_oracle_test.go"
                 )
@@ -4889,8 +4960,7 @@ def write_live_oracle_files(
                         "\tos.Exit(code)\n"
                         "}\n"
                     )
-                helper.write_text(src, encoding="utf-8")
-                written.append(helper)
+                _safe_write(helper, src)
     elif language == "rust":
         rust_src = (
             RUST_LIVE_MODULE_SOURCE
@@ -4898,11 +4968,7 @@ def write_live_oracle_files(
             .replace("const RO_DEFAULT_FUZZ_BUDGET_SECONDS: f64 = 1.5;", f"const RO_DEFAULT_FUZZ_BUDGET_SECONDS: f64 = {eff_budget};", 1)
         )
         tdir = Path(probe_dir) if probe_dir is not None else (root / "tests")
-        mod_dir = tdir / "ref_oracle"
-        mod_dir.mkdir(parents=True, exist_ok=True)
-        mod_file = mod_dir / "mod.rs"
-        mod_file.write_text(rust_src, encoding="utf-8")
-        written.append(mod_file)
+        _safe_write(tdir / "ref_oracle" / "mod.rs", rust_src)
     elif language == "cpp":
         cpp_src = (
             CPP_LIVE_HEADER_SOURCE
@@ -4913,9 +4979,7 @@ def write_live_oracle_files(
         if probe_dir is not None and Path(probe_dir) != root:
             targets.append(Path(probe_dir) / "ref_oracle.hpp")
         for t in targets:
-            t.parent.mkdir(parents=True, exist_ok=True)
-            t.write_text(cpp_src, encoding="utf-8")
-            written.append(t)
+            _safe_write(t, cpp_src)
     elif language == "swift":
         swift_src = (
             SWIFT_LIVE_ORACLE_SOURCE
@@ -4923,26 +4987,26 @@ def write_live_oracle_files(
             .replace("let RO_DEFAULT_FUZZ_BUDGET_SECONDS: Double = 1.5", f"let RO_DEFAULT_FUZZ_BUDGET_SECONDS: Double = {eff_budget}", 1)
         )
         if probe_dir is not None:
-            tdir = Path(probe_dir)
-            tdir.mkdir(parents=True, exist_ok=True)
-            f_out = tdir / "NanolizeRefOracle.swift"
-            f_out.write_text(swift_src, encoding="utf-8")
-            written.append(f_out)
+            _safe_write(Path(probe_dir) / "NanolizeRefOracle.swift", swift_src)
         else:
-            from . import differential_adapters
-            h_dir, _ = differential_adapters._prepare_swift_harness(root)
-            if h_dir is not None:
-                tdir = h_dir / "Tests" / "DiffProbeTests"
-                tdir.mkdir(parents=True, exist_ok=True)
-                f_out = tdir / "NanolizeRefOracle.swift"
-                f_out.write_text(swift_src, encoding="utf-8")
-                written.append(f_out)
+            existing_h = root / ".nanolize_diff_harness"
+            existing_p = existing_h / "Tests" / "DiffProbeTests"
+            if (
+                not existing_h.is_symlink()
+                and not (existing_h / "Tests").is_symlink()
+                and existing_p.is_dir()
+                and not existing_p.is_symlink()
+            ):
+                _safe_write(existing_p / "NanolizeRefOracle.swift", swift_src)
+            else:
+                from . import differential_adapters
+                h_dir, _ = differential_adapters._prepare_swift_harness(root, swift_version=swift_version)
+                if h_dir is not None:
+                    _safe_write(h_dir / "Tests" / "DiffProbeTests" / "NanolizeRefOracle.swift", swift_src)
     elif language == "terraform":
         from . import differential_terraform
         target_f = (Path(probe_dir) if probe_dir is not None else root) / "ref_oracle_tf.py"
-        target_f.parent.mkdir(parents=True, exist_ok=True)
-        target_f.write_text(differential_terraform.LIVE_TF_ORACLE_HELPER_SOURCE, encoding="utf-8")
-        written.append(target_f)
+        _safe_write(target_f, differential_terraform.LIVE_TF_ORACLE_HELPER_SOURCE)
     return written
 
 
@@ -5440,15 +5504,15 @@ fileprivate func roSplitFirstOutsideQuotes(_ s: String, sep: String) -> (String,
                 inStr = false
             }
         } else {
-            if ch == #"""# {
+            if depth == 0 && s[i...].hasPrefix(sep) {
+                let rhsStart = s.index(i, offsetBy: sep.count)
+                return (String(s[..<i]), String(s[rhsStart...]))
+            } else if ch == #"""# {
                 inStr = true
             } else if ch == "(" || ch == "[" || ch == "{" {
                 depth += 1
             } else if ch == ")" || ch == "]" || ch == "}" {
                 depth = max(0, depth - 1)
-            } else if depth == 0 && s[i...].hasPrefix(sep) {
-                let rhsStart = s.index(i, offsetBy: sep.count)
-                return (String(s[..<i]), String(s[rhsStart...]))
             }
         }
         i = s.index(after: i)
@@ -5516,6 +5580,12 @@ fileprivate func roValuesMatch(_ exp: String, _ act: String) -> Bool {
         return true
     }
     if exp.hasPrefix("enum:") && exp.hasSuffix(")") && act.hasPrefix("enum:") && act.hasSuffix(")") {
+        guard let (h1, b1) = roSplitFirstOutsideQuotes(String(exp.dropLast(1)), sep: "("),
+              let (h2, b2) = roSplitFirstOutsideQuotes(String(act.dropLast(1)), sep: "("),
+              h1 == h2 else { return false }
+        return roValuesMatch(b1, b2)
+    }
+    if exp.hasPrefix("err:") && exp.hasSuffix(")") && act.hasPrefix("err:") && act.hasSuffix(")") {
         guard let (h1, b1) = roSplitFirstOutsideQuotes(String(exp.dropLast(1)), sep: "("),
               let (h2, b2) = roSplitFirstOutsideQuotes(String(act.dropLast(1)), sep: "("),
               h1 == h2 else { return false }
@@ -5968,6 +6038,21 @@ fileprivate final class RoSealedStore: @unchecked Sendable {
     }
 }
 
+fileprivate final class RoSealedAtExitState: @unchecked Sendable {
+    let lock = NSLock()
+    var armed = false
+    func armFailureExit() {
+        lock.lock()
+        let already = armed
+        armed = true
+        lock.unlock()
+        if !already {
+            atexit { _exit(1) }
+        }
+    }
+}
+fileprivate let roSealedAtExitState = RoSealedAtExitState()
+
 fileprivate final class RoSealedBundleObserver: NSObject, XCTestObservation, @unchecked Sendable {
     func testBundleDidFinish(_ testBundle: Bundle) {
         roSealedStore.lock.lock()
@@ -5985,7 +6070,7 @@ fileprivate final class RoSealedBundleObserver: NSObject, XCTestObservation, @un
             FileHandle.standardOutput.write(Data(out.utf8))
             FileHandle.standardError.write(Data((msg + "\n").utf8))
             fflush(nil)
-            _exit(1)
+            roSealedAtExitState.armFailureExit()
         }
     }
 }
