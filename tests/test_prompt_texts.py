@@ -472,7 +472,9 @@ class SampleListTests(unittest.TestCase):
                          list(mine))
         from nanolize import prompt_views
         for role in prompts.ROLES:
-            outside = prompt_texts.entries_outside(role, prompt_views.views(role))
+            role_views = prompt_views.views(role)
+            shown = "".join(view["text"] for view in role_views)
+            outside = prompt_texts.entries_outside(role, role_views)
             code, out, _ = run_cli("prompts", "show", role)
             section = out.partition("=== " + role + ": entries of the catalog no view above holds ===\n")[2]
             section = section.partition("=== " + role + ": texts in code ===")[0]
@@ -480,7 +482,7 @@ class SampleListTests(unittest.TestCase):
             for key, entry in outside:
                 self.assertIn("  " + key + "  (" + str(len(entry["text"])) + " characters)  " + entry["title"] + "\n      "
                               + prompt_texts.first_sentence(entry["text"]) + "\n", section)
-                self.assertNotIn(entry["text"], "".join(view["text"] for view in prompt_views.views(role)))
+                self.assertNotIn(entry["text"], shown)
             if outside:
                 self.assertTrue(section.startswith(str(len(outside)) + " entries this role reads in a case"), role)
                 code, out, _ = run_cli("prompts", "show", "--all", role)
