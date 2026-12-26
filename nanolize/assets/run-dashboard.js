@@ -4500,7 +4500,10 @@
       if (terminal) { node.textContent = T("Final"); return; }
       const seconds = Math.max(0, Math.round((Date.now() - lastOk) / 1000));
       live.classList.toggle("lost", failures > 2);
-      node.textContent = failures > 2 ? T("Connection lost · retrying") : T("Live · updated {s}s ago", {s: seconds});
+      if (failures > 2) { node.textContent = T("Connection lost · retrying"); return; }
+      const [before, after] = T("Live · updated {s}s ago").split("{s}");
+      const digits = Array.from(String(seconds), digit => h("span", "second-digit", digit));
+      node.replaceChildren(before, ...digits, after);
     }
 
     /* The owner's answer to a question of the job's controller, sent to the job's review as its controls are
