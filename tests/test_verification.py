@@ -994,6 +994,54 @@ class VerificationTests(unittest.TestCase):
         subprocess.run(["git", "-C", str(self.root), "-c", "user.name=nanolize Test", "-c",
                         "user.email=test@example.invalid", *arguments], check=True, capture_output=True)
 
+    def tracked(self, *names):
+        """Commit the project with ``names``, each a module below a directory no snapshot reads."""
+        for name in names:
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / name).write_text("VALUE = 1\n")
+        self.git("init", "-q")
+        self.git("add", "-f", "app.py", "tests", *names)
+        self.git("commit", "-qm", "fixture")
+
+    @unittest.skipUnless(shutil.which("git"), "Git tracks the files")
+    def test_a_changed_tracked_file_below_a_skipped_directory_is_listed(self):
+        # Issue 18: no snapshot holds such a file, so its change passed in silence.
+        names = ["pkg/vendor/lib.py", "pkg/venv/hidden.py"]
+        self.tracked(*names, "pkg/venv/gone.py")
+        (self.root / "pkg/venv/local.py").write_text("VALUE = 1\n")
+        baseline = self.baseline()
+        self.assertEqual(self.verify(baseline)["changes"]["files"], [])
+        for name in [*names, "pkg/venv/local.py"]:
+            (self.root / name).write_text("VALUE = 2\n")
+        (self.root / "pkg/venv/gone.py").unlink()
+        result = self.verify(baseline)
+        # Not local.py: what Git does not track there is an environment's or a build's own.
+        self.assertEqual(result["changes"]["files"], ["pkg/vendor/lib.py", "pkg/venv/gone.py", "pkg/venv/hidden.py"])
+        self.assertEqual(result["changes"]["held"], names)
+        self.assertEqual(result["status"], "checks_passed", result["issues"])  # as for any changed source file
+
+    @unittest.skipUnless(shutil.which("git"), "Git tracks the files")
+    def test_a_skipped_directory_is_held_to_the_scope_unless_it_is_an_output_directory(self):
+        names = ["dist/bundle.py", "pkg/venv/hidden.py"]
+        self.tracked(*names)
+        baseline = self.baseline(scope="app.py")
+        for name in names:
+            (self.root / name).write_text("VALUE = 2\n")
+        result = self.verify(baseline)
+        self.assertEqual(result["changes"]["files"], names)
+        self.assertEqual(result["scope_violations"], ["pkg/venv/hidden.py"])  # a check may rebuild dist/
+
+    @unittest.skipUnless(shutil.which("git"), "Git tracks the files")
+    def test_a_baseline_without_hashes_of_skipped_directories_reports_no_addition(self):
+        self.tracked("pkg/venv/hidden.py")
+        baseline = self.baseline()
+        saved = Path(baseline["baseline_path"])
+        record = verification.read_sealed(saved)
+        del record["integrity"], record["snapshot"]["left_out"]  # as an earlier release wrote it
+        saved.unlink()
+        verification.write_sealed(saved, record)
+        self.assertEqual(self.verify(baseline)["changes"]["files"], [])
+
     def test_candidate_launcher_shadowing_is_reported_by_path(self):
         baseline = self.baseline()
         self.break_app()

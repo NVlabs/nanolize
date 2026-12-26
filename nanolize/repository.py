@@ -505,6 +505,20 @@ def dangling_link_fingerprint(root: Path, rel: str) -> str | None:
     return fingerprint(b"", text)
 
 
+def _left_out_fingerprint(root: Path, rel: str) -> str | None:
+    """The fingerprint of the tracked file ``rel`` below a directory no snapshot reads: of its text alone
+    for a link, which is not followed. None where no file of ``root`` lies there any more."""
+    path = root / rel
+    if not path.parent.resolve().is_relative_to(root):
+        return None
+    if path.is_symlink():
+        return fingerprint(b"", os.readlink(path))
+    if not path.is_file():
+        return None
+    with path.open("rb") as stream:
+        return _hashed(stream, None, path.stat().st_size)[1]
+
+
 def _hashed(stream, link_target: str | None, size: int) -> tuple[int, str]:
     """``(bytes read, sha256)`` of an open file, read block by block and never held whole: the
     fingerprint that ``fingerprint`` gives of the same bytes. Reading stops once more than ``size``
@@ -2253,13 +2267,17 @@ def stops_every_reader(snapshot: dict) -> list:
 
 def collect_snapshot(
     root: str | Path, scope: str = ".", *, exclude_paths: set[str] | None = None,
-    analyze: bool = True,
+    analyze: bool = True, left_out: bool = False,
 ) -> dict:
     """Fingerprint bounded repository files, optionally omitting Python parsing.
 
     ``analyze=False`` retains enumeration, safety checks, hashes and file metrics.
     Analysis/contracts and function/branch metrics are empty/zero in that mode;
     it cannot assert Python parse completeness or replace an analyzed snapshot.
+
+    ``left_out=True`` adds the key ``left_out``: the sha256 of every file Git tracks below a directory
+    that is never inspected (is_skipped_dir), private state aside. They stay out of ``files``, and only a
+    comparison of two trees reads them (verification._compared).
 
     A link to a file of the repository is a file of the snapshot, bound to its link text. A link to
     a directory is one in two cases, each one entry whose link text is what is frozen, while the
@@ -2464,7 +2482,7 @@ def collect_snapshot(
                     break
             if len(candidates) > MAX_ENTRIES:
                 break
-    total_bytes, unmeasured, unread, uncounted = 0, set(), {}, set()
+    total_bytes, unmeasured, unread, uncounted, skipped_files = 0, set(), {}, set(), {}
     looked = 0  # the files of this snapshot that are source, tests or dependency files (MAX_FILES)
     # The directories at which the tree declares a Node package: a TypeScript module at or below one is
     # source where it is text (MODULE_SUFFIXES).
@@ -2516,6 +2534,18 @@ def collect_snapshot(
                 private = any(is_private_state(part) for part in parts)
                 if directory in UNMEASURED_DIRS or (rel in tracked and not private):
                     unmeasured.add("/".join(parts[:skipped + 1]) + "/")
+                if left_out and rel in tracked and not private:
+                    if len(skipped_files) >= MAX_ENTRIES:
+                        found("file_limit", "File limit reached (%d tracked files below directories that are never "
+                              "inspected)" % MAX_ENTRIES)
+                        break
+                    try:
+                        sha256 = _left_out_fingerprint(root, rel)
+                    except (OSError, RuntimeError) as exc:
+                        found("unreadable", "Cannot read " + rel + ": " + type(exc).__name__, rel, classify(rel))
+                        continue
+                    if sha256 is not None:
+                        skipped_files[rel] = {"sha256": sha256}
             continue
         path = root / rel
         kind = classify(rel)
@@ -2653,4 +2683,5 @@ def collect_snapshot(
         # The submodules that were not fetched, each with the commit it is pinned at: entries of the commit
         # that are no files of the snapshot (the key is absent where there is none).
         **({"submodules": dict(sorted(submodules.items()))} if submodules else {}),
+        **({"left_out": skipped_files} if left_out else {}),
     }
