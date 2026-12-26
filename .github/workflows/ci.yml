@@ -45,16 +45,12 @@ jobs:
       - name: Install what those tests run
         run: |
           python -m pip install pytest pytest-xdist
-          need_tools=0
-          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null || ! strace -V >/dev/null 2>&1; then
-            need_tools=1
-          else
-            encoders="$(ffmpeg -hide_banner -encoders 2>/dev/null || true)"
-            case "$encoders" in *" libx264 "*) ;; *) need_tools=1 ;; esac
-            case "$encoders" in *" aac "*) ;; *) need_tools=1 ;; esac
-          fi
-          if [ "$need_tools" -ne 0 ]; then
+          product_tools_ready() {
+            python -c 'import sys; sys.path.insert(0, "tests"); import product_sample; from nanolize import product_trace; err = product_sample.missing(); ok, why = product_trace.usable(); sys.exit(0 if ok and err is None else (err or why or "product tools unavailable"))'
+          }
+          if ! product_tools_ready 2>/dev/null; then
             sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg strace
+            product_tools_ready
           fi
       - name: Test core and agent boundaries
         if: matrix.shard == 'whole'

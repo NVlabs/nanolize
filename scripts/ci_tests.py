@@ -121,6 +121,7 @@ class _TrackedResult(unittest.TextTestResult):
         super().__init__(*args, **kwargs)
         self.started_objs = set()
         self.stopped_objs = set()
+        self.skipped_objs = set()
         self.succeeded_ids = []
 
     def startTest(self, test):
@@ -130,6 +131,10 @@ class _TrackedResult(unittest.TextTestResult):
     def stopTest(self, test):
         self.stopped_objs.add(id(test))
         super().stopTest(test)
+
+    def addSkip(self, test, reason):
+        self.skipped_objs.add(id(test))
+        super().addSkip(test, reason)
 
     def addSuccess(self, test):
         self.succeeded_ids.append(test.id())
@@ -141,12 +146,12 @@ class _TrackedRunner(unittest.TextTestRunner):
 
 
 def suite_completed(result, selected_own):
-    """True when the suite was not stopped early and every selected test either ran or was fixture-skipped."""
+    """True when the suite was not stopped early and every selected test either ran or was skipped."""
     if result.shouldStop:
         return False
     skipped_holders = {getattr(item, "id", lambda: "")() for item, _ in result.skipped}
     for test in selected_own:
-        if id(test) in result.started_objs and id(test) in result.stopped_objs:
+        if (id(test) in result.started_objs and id(test) in result.stopped_objs) or id(test) in result.skipped_objs:
             continue
         if (
             f"setUpClass ({class_of(test)})" in skipped_holders
@@ -290,10 +295,14 @@ def cpu_budget(environ=None, cgroup_file=Path("/proc/self/cgroup"), cgroup_root=
     return max(1, min(candidates))
 
 
-def jobs_count(text):
+def jobs_spec(text):
     if text == "auto":
-        return cpu_budget()
-    return positive_int(text)
+        return True, cpu_budget()
+    return False, positive_int(text)
+
+
+def jobs_count(text):
+    return jobs_spec(text)[1]
 
 
 def check(shards):
@@ -361,6 +370,8 @@ def run_worker(argv):
     stand_errs = state.get("stand_in_errors", 0)
     ok = completed and result.wasSuccessful() and not result.unexpectedSuccesses and stand_errs == 0
     retry = None if (ok or stand_errs > 0 or not completed) else again(result)
+    sys.stdout.flush()
+    sys.stderr.flush()
     report_path.write_text(json.dumps({
         "schema": 1,
         "discovery": state.get("discovery", ""),
@@ -433,10 +444,23 @@ def _select_named(tests, names, chosen_targets, stand_in_errors):
 
 def _targets_ok(result, chosen_targets, target_names, stand_in_errors, *, must_pass):
     target_set = set(target_names)
-    every_target_ran = all(
-        id(test) in result.started_objs and id(test) in result.stopped_objs
-        for test in chosen_targets
-    )
+    if must_pass:
+        every_target_ran = all(
+            id(test) in result.started_objs and id(test) in result.stopped_objs
+            for test in chosen_targets
+        )
+        expected_ran = len(target_set)
+    else:
+        every_target_ran = all(
+            (id(test) in result.started_objs and id(test) in result.stopped_objs)
+            or id(test) in result.skipped_objs
+            for test in chosen_targets
+        )
+        unstarted_skips = sum(
+            1 for test in chosen_targets
+            if id(test) in result.skipped_objs and id(test) not in result.started_objs
+        )
+        expected_ran = len(target_set) - unstarted_skips
     ok = (
         not stand_in_errors
         and not result.shouldStop
@@ -445,7 +469,7 @@ def _targets_ok(result, chosen_targets, target_names, stand_in_errors, *, must_p
         and not result.unexpectedSuccesses
         and len(chosen_targets) == len(target_set)
         and {test.id() for test in chosen_targets} == target_set
-        and result.testsRun == len(target_set)
+        and result.testsRun == expected_ran
     )
     if must_pass:
         ok = (
@@ -463,6 +487,8 @@ def run_rerun(argv):
     chosen_targets, stand_in_errors = [], []
     result = as_unittest(lambda tests: _select_named(tests, names, chosen_targets, stand_in_errors))
     ok = _targets_ok(result, chosen_targets, names, stand_in_errors, must_pass=True)
+    sys.stdout.flush()
+    sys.stderr.flush()
     report_path.write_text(json.dumps({"schema": 1, "completed": True, "ok": ok}), encoding="utf-8")
     return 0 if ok else 1
 
@@ -499,9 +525,14 @@ def _proc_stat(proc_pid):
     if len(fields) < 20:
         return None
     try:
-        return fields[0], int(fields[1]), int(fields[19])
+        return fields[0], int(fields[1]), int(fields[17]), int(fields[19])
     except ValueError:
         return None
+
+
+def _proc_alive(parsed_stat):
+    state, _, num_threads, _ = parsed_stat
+    return state != "Z" or num_threads > 1
 
 
 def _proc_local_pid(proc_pid, uid, ns_idx, own_pid):
@@ -523,14 +554,29 @@ def _proc_local_pid(proc_pid, uid, ns_idx, own_pid):
     return local_pid if local_pid > 1 and local_pid != own_pid else None
 
 
+class _SignalFlag:
+    """Lock-free boolean flag safe to mutate directly from a POSIX signal handler."""
+
+    def __init__(self):
+        self._value = False
+
+    def is_set(self):
+        return self._value
+
+    def set(self):
+        self._value = True
+
+
 class SupervisedRun:
     """Lock-free signal supervision with subreaper tracking and bounded SIGTERM -> SIGKILL escalation."""
 
     def __init__(self, grace=GRACE):
-        self.stopped = threading.Event()
-        self.force = threading.Event()
+        self.stopped = _SignalFlag()
+        self.force = _SignalFlag()
         self.grace = grace
         self._previous = {}
+        self._prev_sigchld = None
+        self._has_prev_sigchld = False
         self._wait_lock = threading.Lock()
         self._tracked = {}
         self._reaped = {}
@@ -542,10 +588,10 @@ class SupervisedRun:
         self._pid = os.getpid()
 
     def _handle(self, *_):
-        if self.stopped.is_set():
-            self.force.set()
+        if self.stopped._value:
+            self.force._value = True
         else:
-            self.stopped.set()
+            self.stopped._value = True
 
     def _init_subreaper(self):
         if not sys.platform.startswith("linux") or self._uid is None:
@@ -583,11 +629,9 @@ class SupervisedRun:
             if proc_pid <= 1:
                 continue
             parsed = _proc_stat(proc_pid)
-            if parsed is None:
+            if parsed is None or not _proc_alive(parsed):
                 continue
-            state, ppid, starttime = parsed
-            if state == "Z":
-                continue
+            _, ppid, _, starttime = parsed
             children[ppid].append(proc_pid)
             starts[proc_pid] = starttime
         found = {}
@@ -614,23 +658,28 @@ class SupervisedRun:
         merged = {**first, **second}
         return [(proc_pid, starttime, local_pid) for proc_pid, (starttime, local_pid) in merged.items()]
 
-    def _signal_descendants(self, sig):
-        use_pidfd = hasattr(os, "pidfd_open") and hasattr(signal, "pidfd_send_signal")
-        for proc_pid, starttime, local_pid in self._descendants():
-            if type(local_pid) is not int or local_pid <= 1 or local_pid == self._pid:
-                continue
-            if use_pidfd:
-                try:
-                    fd = os.pidfd_open(local_pid, 0)
-                except OSError:
-                    continue
+    def _signal_one_descendant(self, proc_pid, starttime, local_pid, sig):
+        if type(local_pid) is not int or local_pid <= 1 or local_pid == self._pid:
+            return
+        if hasattr(os, "pidfd_open") and hasattr(signal, "pidfd_send_signal"):
+            fd = None
+            try:
+                fd = os.pidfd_open(local_pid, 0)
+            except ProcessLookupError:
+                return
+            except OSError:
+                fd = None
+            if fd is not None:
                 try:
                     cur_stat = _proc_stat(proc_pid)
-                    if cur_stat is None or cur_stat[0] == "Z" or cur_stat[2] != starttime:
-                        continue
+                    if cur_stat is None or not _proc_alive(cur_stat) or cur_stat[3] != starttime:
+                        return
                     if _proc_local_pid(proc_pid, self._uid, self._ns_idx, self._pid) != local_pid:
-                        continue
+                        return
                     signal.pidfd_send_signal(fd, sig)
+                    return
+                except ProcessLookupError:
+                    return
                 except OSError:
                     pass
                 finally:
@@ -638,16 +687,19 @@ class SupervisedRun:
                         os.close(fd)
                     except OSError:
                         pass
-            else:
-                cur_stat = _proc_stat(proc_pid)
-                if cur_stat is None or cur_stat[0] == "Z" or cur_stat[2] != starttime:
-                    continue
-                if _proc_local_pid(proc_pid, self._uid, self._ns_idx, self._pid) != local_pid:
-                    continue
-                try:
-                    os.kill(local_pid, sig)
-                except OSError:
-                    pass
+        cur_stat = _proc_stat(proc_pid)
+        if cur_stat is None or not _proc_alive(cur_stat) or cur_stat[3] != starttime:
+            return
+        if _proc_local_pid(proc_pid, self._uid, self._ns_idx, self._pid) != local_pid:
+            return
+        try:
+            os.kill(local_pid, sig)
+        except OSError:
+            pass
+
+    def _signal_descendants(self, sig):
+        for proc_pid, starttime, local_pid in self._descendants():
+            self._signal_one_descendant(proc_pid, starttime, local_pid, sig)
 
     def _pump_reaper(self):
         if os.name != "posix":
@@ -662,7 +714,16 @@ class SupervisedRun:
             while True:
                 try:
                     wpid, status = os.waitpid(-1, os.WNOHANG)
-                except (ChildProcessError, OSError):
+                except InterruptedError:
+                    continue
+                except ChildProcessError:
+                    for pid, proc in list(self._tracked.items()):
+                        self._tracked.pop(pid, None)
+                        code = proc.returncode if proc.returncode is not None else -1
+                        proc.returncode = code
+                        self._reaped[pid] = code
+                    break
+                except OSError:
                     break
                 if wpid <= 0:
                     break
@@ -676,6 +737,27 @@ class SupervisedRun:
                     proc.returncode = code
                     self._reaped[wpid] = code
 
+    def cleanup_descendants(self):
+        """Best-effort sweep of leaked reparented helpers once tracked workers have exited."""
+        self._pump_reaper()
+        if not self._descendants_pass():
+            return
+        self._signal_descendants(signal.SIGTERM)
+        deadline = time.monotonic() + min(0.1, self.grace)
+        while time.monotonic() < deadline:
+            self._pump_reaper()
+            if not self._descendants_pass():
+                return
+            time.sleep(0.01)
+        self._signal_descendants(signal.SIGKILL)
+        kill_deadline = time.monotonic() + 0.2
+        while time.monotonic() < kill_deadline:
+            self._pump_reaper()
+            if not self._descendants_pass():
+                break
+            time.sleep(0.01)
+        self._pump_reaper()
+
     def _child_code(self, pid):
         self._pump_reaper()
         with self._wait_lock:
@@ -685,25 +767,57 @@ class SupervisedRun:
         with self._wait_lock:
             self._reaped.pop(pid, None)
 
+    @staticmethod
+    def _restore_handler(sig, handler):
+        target = signal.SIG_DFL if handler is None else handler
+        try:
+            signal.signal(sig, target)
+        except (OSError, ValueError, TypeError):
+            pass
+
     def __enter__(self):
-        self._init_subreaper()
-        for name in ("SIGINT", "SIGTERM", "SIGHUP"):
-            sig = getattr(signal, name, None)
-            if sig is not None:
-                self._previous[sig] = signal.signal(sig, self._handle)
-        return self
+        try:
+            self._init_subreaper()
+            if threading.current_thread() is threading.main_thread():
+                sigchld = getattr(signal, "SIGCHLD", None)
+                if sigchld is not None and signal.getsignal(sigchld) == signal.SIG_IGN:
+                    self._prev_sigchld = signal.SIG_IGN
+                    self._has_prev_sigchld = True
+                    signal.signal(sigchld, signal.SIG_DFL)
+                for name in ("SIGINT", "SIGTERM", "SIGHUP"):
+                    sig = getattr(signal, name, None)
+                    if sig is not None:
+                        self._previous[sig] = signal.signal(sig, self._handle)
+            return self
+        except BaseException:
+            self.__exit__(None, None, None)
+            raise
 
     def __exit__(self, *_):
-        if self.stopped.is_set():
-            self._signal_descendants(signal.SIGKILL)
-        self._pump_reaper()
-        for sig, handler in self._previous.items():
-            signal.signal(sig, handler)
-        if self._libc is not None and self._prev_subreaper is not None:
+        managed = list(self._previous.items())
+        self._previous.clear()
+        try:
+            if self.stopped.is_set():
+                self._signal_descendants(signal.SIGKILL)
+            self.cleanup_descendants()
+        finally:
             try:
-                self._libc.prctl(_PR_SET_CHILD_SUBREAPER, int(self._prev_subreaper), 0, 0, 0)
-            except OSError:
-                pass
+                if self._has_prev_sigchld:
+                    sigchld = getattr(signal, "SIGCHLD", None)
+                    if sigchld is not None:
+                        self._restore_handler(sigchld, self._prev_sigchld)
+                    self._has_prev_sigchld = False
+                    self._prev_sigchld = None
+                for sig, handler in reversed(managed):
+                    self._restore_handler(sig, handler)
+            finally:
+                if self._libc is not None and self._prev_subreaper is not None:
+                    try:
+                        self._libc.prctl(_PR_SET_CHILD_SUBREAPER, int(self._prev_subreaper), 0, 0, 0)
+                    except OSError:
+                        pass
+                    self._libc = None
+                    self._prev_subreaper = None
 
     def run_process(self, cmd, *, stdout=None, stderr=None, env=None):
         with self._wait_lock:
@@ -712,6 +826,7 @@ class SupervisedRun:
             process = subprocess.Popen(cmd, stdout=stdout, stderr=stderr, env=env, start_new_session=True)
             pgid = process.pid
             self._tracked[pgid] = process
+        subreaper_active = self._libc is not None and self._self_proc is not None
         while True:
             code = self._child_code(pgid)
             if code is not None and not self.stopped.is_set():
@@ -721,20 +836,25 @@ class SupervisedRun:
                 time.sleep(0.01)
                 continue
             sig = signal.SIGKILL if self.force.is_set() else signal.SIGTERM
-            _kill_pg(pgid, sig)
+            if self._child_code(pgid) is None or not subreaper_active:
+                _kill_pg(pgid, sig)
             self._signal_descendants(sig)
             deadline = time.monotonic() + (0.0 if self.force.is_set() else self.grace)
             while time.monotonic() < deadline and not self.force.is_set():
-                if self._child_code(pgid) is not None and not _pg_alive(pgid) and not self._descendants():
+                pg_running = (not subreaper_active) and _pg_alive(pgid)
+                if self._child_code(pgid) is not None and not pg_running and not self._descendants():
                     self._forget_child(pgid)
                     return 130
                 time.sleep(0.02)
-            if self._child_code(pgid) is None or _pg_alive(pgid) or self._descendants():
-                _kill_pg(pgid, signal.SIGKILL)
+            pg_running = (not subreaper_active) and _pg_alive(pgid)
+            if self._child_code(pgid) is None or pg_running or self._descendants():
+                if self._child_code(pgid) is None or not subreaper_active:
+                    _kill_pg(pgid, signal.SIGKILL)
                 self._signal_descendants(signal.SIGKILL)
                 kill_deadline = time.monotonic() + 0.5
                 while time.monotonic() < kill_deadline:
-                    if self._child_code(pgid) is not None and not _pg_alive(pgid) and not self._descendants():
+                    pg_running = (not subreaper_active) and _pg_alive(pgid)
+                    if self._child_code(pgid) is not None and not pg_running and not self._descendants():
                         break
                     time.sleep(0.02)
             reap_deadline = time.monotonic() + 2.0
@@ -755,8 +875,19 @@ def _replay_file(path, target_buffer, supervisor=None):
                 chunk = source.read(COPY_CHUNK)
                 if not chunk:
                     break
-                target_buffer.write(chunk)
-                target_buffer.flush()
+                while True:
+                    if supervisor is not None and supervisor.stopped.is_set():
+                        return False
+                    try:
+                        target_buffer.write(chunk)
+                        target_buffer.flush()
+                        break
+                    except InterruptedError:
+                        continue
+                    except BrokenPipeError:
+                        if supervisor is not None and supervisor.stopped.is_set():
+                            return False
+                        raise
     return not (supervisor is not None and supervisor.stopped.is_set())
 
 
@@ -773,6 +904,7 @@ def finish_failures(index, total, ids, *, env=None, supervisor=None, scratch=Non
         cmd = [sys.executable, str(Path(__file__).resolve()), "--rerun", str(report_path), *ids]
         if supervisor is not None:
             code = supervisor.run_process(cmd, env=env)
+            supervisor.cleanup_descendants()
             if code is None or supervisor.stopped.is_set():
                 return 130
         else:
@@ -858,6 +990,10 @@ def run_parallel_shard(index, total, workers):
         if supervisor.stopped.is_set() or any(item is None for item in outcomes):
             return 130
 
+        supervisor.cleanup_descendants()
+        if supervisor.stopped.is_set():
+            return 130
+
         valid_all = all(valid_worker_report(report, code) for code, report, _, _ in outcomes)
         reports = [report for _, report, _, _ in outcomes if isinstance(report, dict)]
 
@@ -937,13 +1073,32 @@ def run_single_shard(index, total):
     return 0
 
 
+class _SingleOptionAction(argparse.Action):
+    """Reject repeated occurrences of a CLI option instead of silently overwriting earlier values."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            label = option_string or ("--" + self.dest)
+            parser.error(f"argument {label}: may not be specified more than once")
+        setattr(namespace, self.dest, values)
+
+
+def nonempty_test_id(text):
+    if not isinstance(text, str) or not text.strip():
+        raise argparse.ArgumentTypeError("must be a non-empty test id")
+    return text
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--shard", type=shard, metavar="K/N", help="run the K-th of N shards, and once more alone what failed")
-    mode.add_argument("--check", type=positive_int, metavar="N", help="print N shards and fail unless they hold every test once")
-    mode.add_argument("--only", nargs="+", metavar="TEST", help="run the tests with these ids")
-    parser.add_argument("-j", "--jobs", type=jobs_count, default=1, metavar="N",
+    mode.add_argument("--shard", action=_SingleOptionAction, type=shard, metavar="K/N",
+                      help="run the K-th of N shards, and once more alone what failed")
+    mode.add_argument("--check", action=_SingleOptionAction, type=positive_int, metavar="N",
+                      help="print N shards and fail unless they hold every test once")
+    mode.add_argument("--only", action=_SingleOptionAction, nargs="+", type=nonempty_test_id, metavar="TEST",
+                      help="run the tests with these ids")
+    parser.add_argument("-j", "--jobs", action=_SingleOptionAction, type=jobs_spec, default=None, metavar="N",
                         help="worker processes for --shard (positive integer or 'auto'; default: 1)")
     args = parser.parse_args(argv)
     if args.check is not None:
@@ -953,8 +1108,9 @@ def main(argv=None):
         result = as_unittest(lambda tests: _select_named(tests, args.only, chosen_targets, stand_in_errors))
         return int(not _targets_ok(result, chosen_targets, args.only, stand_in_errors, must_pass=False))
     index, total = args.shard
-    if args.jobs > 1:
-        return run_parallel_shard(index, total, args.jobs)
+    is_auto, workers = (False, 1) if args.jobs is None else args.jobs
+    if is_auto or workers > 1:
+        return run_parallel_shard(index, total, workers)
     return run_single_shard(index, total)
 
 
@@ -963,4 +1119,7 @@ if __name__ == "__main__":
         sys.exit(run_worker(sys.argv[2:]))
     if sys.argv[1:2] == ["--rerun"]:
         sys.exit(run_rerun(sys.argv[2:]))
-    sys.exit(main())
+    rc = main()
+    if rc == 130:
+        os._exit(rc)
+    sys.exit(rc)

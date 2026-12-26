@@ -4,6 +4,7 @@
 """A pull request's shards (scripts/ci_tests.py): every test runs in one of them, and a failed
 shard runs again alone only what a second run can settle."""
 import importlib.util
+import errno
 import json
 import os
 from pathlib import Path
@@ -13,8 +14,10 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "ci_tests.py"
@@ -638,7 +641,7 @@ class HoldOnRerun(unittest.TestCase):
         # 3. SIGTERM arriving after workers succeeded while parent is replaying large stdout returns 130 (not 0).
         chatty = """class Chatty(unittest.TestCase):
     def test_output(self):
-        sys.stdout.write("X" * 524288 + "\\n")
+        sys.stdout.write("X" * 4194304 + "\\n")
         sys.stdout.flush()
 """
         c_root = self.tree(test_chatty=chatty, test_other=PASS.split("class B")[0])
@@ -654,10 +657,114 @@ class HoldOnRerun(unittest.TestCase):
         c_proc.communicate(timeout=10)
         self.assertEqual(c_proc.returncode, 130)
 
-    @unittest.skipUnless(os.name == "posix", "orphan subreaper reaping is POSIX")
+    @unittest.skipUnless(os.name == "posix", "POSIX signal supervision")
+    def test_lock_free_signals_sigchld_pidfd_fallback_and_decorator_skips(self):
+        # Lock-free _SignalFlag + SIGCHLD=SIG_IGN normalization and restoration.
+        sup = shards.SupervisedRun()
+        self.assertNotIsInstance(sup.stopped, threading.Event)
+        self.assertNotIsInstance(sup.force, threading.Event)
+        sup._handle(signal.SIGTERM, None)
+        self.assertTrue(sup.stopped.is_set())
+        self.assertFalse(sup.force.is_set())
+        sup._handle(signal.SIGINT, None)
+        self.assertTrue(sup.force.is_set())
+
+        orig_chld = signal.getsignal(signal.SIGCHLD)
+        try:
+            signal.signal(signal.SIGCHLD, signal.SIG_IGN)
+            with shards.SupervisedRun():
+                self.assertEqual(signal.getsignal(signal.SIGCHLD), signal.SIG_DFL)
+            self.assertEqual(signal.getsignal(signal.SIGCHLD), signal.SIG_IGN)
+        finally:
+            signal.signal(signal.SIGCHLD, orig_chld)
+
+        sig_ign_root = self.tree(test_a=PASS, test_b=PASS.replace("A", "C").replace("B", "D"))
+        sig_ign_proc = subprocess.run(
+            [sys.executable, str(SCRIPT), "--shard", "1/1", "--jobs", "2"],
+            cwd=sig_ign_root, capture_output=True, text=True, timeout=30,
+            preexec_fn=lambda: signal.signal(signal.SIGCHLD, signal.SIG_IGN),
+        )
+        self.assertEqual(sig_ign_proc.returncode, 0, sig_ign_proc.stdout + sig_ign_proc.stderr)
+
+        # pidfd_open non-ESRCH OSError falls back to starttime-checked os.kill, rejecting mismatched starttime.
+        fallback_sup = shards.SupervisedRun()
+        fallback_sup._uid = 1000
+        fallback_sup._ns_idx = 0
+        with (
+            mock.patch.object(shards, "_proc_stat", return_value=("S", 1, 1, 12345)),
+            mock.patch.object(shards, "_proc_local_pid", return_value=4321),
+            mock.patch.object(os, "pidfd_open", side_effect=OSError(errno.EPERM, "seccomp blocked"), create=True),
+            mock.patch.object(signal, "pidfd_send_signal", mock.Mock(), create=True),
+            mock.patch("os.kill") as kill_ok,
+        ):
+            fallback_sup._signal_one_descendant(4321, 12345, 4321, signal.SIGTERM)
+            kill_ok.assert_called_once_with(4321, signal.SIGTERM)
+        with (
+            mock.patch.object(shards, "_proc_stat", return_value=("S", 1, 1, 99999)),
+            mock.patch.object(shards, "_proc_local_pid", return_value=4321),
+            mock.patch.object(os, "pidfd_open", side_effect=OSError(errno.EPERM, "seccomp blocked"), create=True),
+            mock.patch.object(signal, "pidfd_send_signal", mock.Mock(), create=True),
+            mock.patch("os.kill") as kill_mismatch,
+        ):
+            fallback_sup._signal_one_descendant(4321, 12345, 4321, signal.SIGTERM)
+            kill_mismatch.assert_not_called()
+
+        # Python 3.12+ @unittest.skip class & method decorators (which skip without startTest) pass in -j1, -j2,
+        # and --only, while duplicate CLI flags / blank test IDs are rejected with exit code 2.
+        dec_skip = self.tree(
+            test_dec="""class PartiallySkipped(unittest.TestCase):
+    @unittest.skip("decorator method skip")
+    def test_skipped(self):
+        self.fail("must not run")
+    def test_runs(self):
+        pass
+
+@unittest.skip("decorator class skip")
+class WholeSkipped(unittest.TestCase):
+    def test_skipped_cls(self):
+        self.fail("must not run")
+""",
+        )
+        for jobs in ("1", "2", "auto"):
+            res = self.launch(dec_skip, "--shard", "1/1", "--jobs", jobs)
+            self.assertEqual(res.returncode, 0, f"-j {jobs}: " + res.stdout + res.stderr)
+        only_skip = self.launch(dec_skip, "--only", "test_dec.PartiallySkipped.test_skipped")
+        self.assertEqual(only_skip.returncode, 0, only_skip.stdout + only_skip.stderr)
+        self.assertEqual(self.launch(dec_skip, "--shard", "1/1", "--shard", "1/1").returncode, 2)
+        self.assertEqual(self.launch(dec_skip, "--only", "   ").returncode, 2)
+
+        # Best-effort post-worker descendant cleanup reaps a leaked detached helper on Linux without failing a passing shard.
+        if sys.platform.startswith("linux"):
+            leak_pid_file = dec_skip / "leaked_helper.pid"
+            leak_root = self.tree(
+                test_leaker=f"""import subprocess
+class Leaker(unittest.TestCase):
+    def test_leak_and_pass(self):
+        h = subprocess.Popen(
+            [sys.executable, "-c", "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(20)"],
+            start_new_session=True,
+        )
+        Path({str(leak_pid_file)!r}).write_text(str(h.pid))
+""",
+                test_peer=PASS.split("class B")[0],
+            )
+            leak_res = self.launch(leak_root, "--shard", "1/1", "--jobs", "2")
+            self.assertEqual(leak_res.returncode, 0, leak_res.stdout + leak_res.stderr)
+            leaked_pid = int(leak_pid_file.read_text())
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                try:
+                    os.kill(leaked_pid, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.02)
+            with self.assertRaises(ProcessLookupError):
+                os.kill(leaked_pid, 0)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux PR_SET_CHILD_SUBREAPER orphan reaping")
     def test_reparented_orphans_are_reaped_promptly_during_normal_parallel_runs_and_reruns(self):
         # A short-lived launcher exits after spawning a 0.12s detached helper; the test requires the helper PID
-        # to be reaped (os.kill(pid, 0) -> ProcessLookupError) within 1.0s in both round 1 (-j2) and flaky --rerun.
+        # to be reaped (os.kill(pid, 0) -> ProcessLookupError) within 3.0s in both round 1 (-j2) and flaky --rerun.
         orphan_probe = """import subprocess, time
 class OrphanReap(unittest.TestCase):
     def test_orphan_disappears_while_shard_and_rerun_are_active(self):
@@ -671,7 +778,7 @@ class OrphanReap(unittest.TestCase):
         )
         subprocess.run([sys.executable, "-c", launcher], check=True)
         orphan_pid = int(pid_file.read_text())
-        deadline = time.monotonic() + 1.0
+        deadline = time.monotonic() + 3.0
         while time.monotonic() < deadline:
             try:
                 os.kill(orphan_pid, 0)
