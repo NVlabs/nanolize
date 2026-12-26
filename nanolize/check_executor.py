@@ -1510,7 +1510,15 @@ def starved(config, checks):
 # The signals by which one process stops another on purpose: what a kill by name sends (TERM, or KILL where
 # it is asked for), and what the system sends a process when memory runs out (KILL). Not the signals of a
 # program's own crash (a segmentation fault, an abort): a check that dies of those failed by itself.
-STOPPING_SIGNALS = (signal.SIGTERM, signal.SIGKILL)
+def _stopping_signals(signal_module=signal):
+    return tuple(
+        sig
+        for name in ("SIGTERM", "SIGKILL")
+        if (sig := getattr(signal_module, name, None)) is not None
+    )
+
+
+STOPPING_SIGNALS = _stopping_signals()
 RERUN = "rerun_after_signal"  # on the result of a run that is a second one: why, and whether it ended the same way
 RERUNS = "check-reruns.json"  # in a job's directory: every run of the job that was started a second time (twice_if_stopped)
 MAX_RERUNS = 500  # rows kept there; a job that reran more keeps counting them (``more``)

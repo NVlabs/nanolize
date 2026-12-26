@@ -8,12 +8,22 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
 EXPECTED_VERSION = "1.2"
 DISTRIBUTION = "nanolize"
+
+
+def _handoff(argv: list[str]) -> int:
+    if os.name == "nt":
+        # On Windows os.execv spawns a detached child and exits the launcher
+        # immediately, causing MCP clients to see CONNECTION_CLOSED.
+        return subprocess.run(argv, check=False).returncode
+    os.execv(argv[0], argv)
+    return 0
 
 
 def main() -> int:
@@ -27,8 +37,7 @@ def main() -> int:
         # in. Its command on PATH then names that environment; the command checks its own version.
         command = shutil.which(DISTRIBUTION)
         if command:
-            os.execv(command, [command, "plugin-serve", "--expected-version", EXPECTED_VERSION])
-            return 0
+            return _handoff([command, "plugin-serve", "--expected-version", EXPECTED_VERSION])
         problem = "not installed" if installed is None else f"version {installed} is installed"
         sys.stderr.write(
             f"nanolize plugin requires {DISTRIBUTION}=={EXPECTED_VERSION} in {sys.executable}; "
@@ -47,11 +56,17 @@ def main() -> int:
             f"environment:\n  {sys.executable} -m pip install '{root}'\n"
         )
         return 1
-    os.execv(
-        sys.executable,
-        [sys.executable, "-P", "-m", "nanolize", "plugin-serve", "--expected-version", EXPECTED_VERSION],
+    return _handoff(
+        [
+            sys.executable,
+            "-P",
+            "-m",
+            "nanolize",
+            "plugin-serve",
+            "--expected-version",
+            EXPECTED_VERSION,
+        ]
     )
-    return 0
 
 
 if __name__ == "__main__":

@@ -5176,5 +5176,45 @@ class HostPreparationTextTests(unittest.TestCase):
                       "leaf names", " ".join((ROOT / "docs" / "node-projects.md").read_text(encoding="utf-8").split()))
 
 
+class WindowsCompatTests(unittest.TestCase):
+    def test_stopping_signals_tolerates_missing_sigkill(self):
+        from types import SimpleNamespace
+        from nanolize import check_executor
+
+        windows_like = SimpleNamespace(SIGTERM=15)
+        self.assertEqual(check_executor._stopping_signals(windows_like), (15,))
+
+    def test_plugin_launcher_uses_subprocess_on_windows(self):
+        import importlib.util
+        from unittest.mock import patch
+
+        launcher_path = ROOT / "scripts" / "plugin_mcp_launcher.py"
+        spec = importlib.util.spec_from_file_location("plugin_mcp_launcher", launcher_path)
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+
+        self.assertEqual(launcher.EXPECTED_VERSION, "1.2")
+        called = []
+
+        class FakeCompleted:
+            returncode = 0
+
+        def fake_run(argv, check=False):
+            called.append((argv, check))
+            return FakeCompleted()
+
+        with patch.object(launcher.os, "name", "nt"), patch.object(
+            launcher.subprocess, "run", side_effect=fake_run
+        ), patch.object(launcher.os, "execv", side_effect=AssertionError("os.execv must not run on Windows")):
+            rc = launcher._handoff(
+                [launcher.sys.executable, "-P", "-m", "nanolize", "plugin-serve", "--expected-version", "1.2"]
+            )
+        self.assertEqual(rc, 0)
+        self.assertEqual(
+            called,
+            [([launcher.sys.executable, "-P", "-m", "nanolize", "plugin-serve", "--expected-version", "1.2"], False)],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
