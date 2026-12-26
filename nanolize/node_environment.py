@@ -433,7 +433,8 @@ def _sources(root, manifests, lock):
     package.json files ``manifests`` (paths from ``root``) and the lock file ``lock``:
 
     - ``git``: the packages fetched from a Git repository, by name where the file gives one, and
-      ``git_lock_entries``, how many entries of a lock file that is not npm's name one. A package
+      ``git_lock_entries``, how many lines of a yarn or pnpm lock file name one. Where there are
+      matches, ``git_lock_lines`` gives the first ten line numbers, starting at one. A package
       manager builds such a package with the package's own ``prepare`` script, also where it is told
       to run no script, so a host has to allow them (request).
     - ``local``: the directories of the repository that a dependency names as a local path, in
@@ -503,6 +504,7 @@ def _sources(root, manifests, lock):
                         pending.append(manifest_rel)
             elif _GIT_SPEC.search(spec) or _HOSTED_GIT.match(spec):
                 git.add(name[:120])
+    git_lines = []
     text = ""
     if lock is not None:
         try:
@@ -577,7 +579,13 @@ def _sources(root, manifests, lock):
                     walk_v1(entry.get("dependencies"), depth + 1)
             walk_v1(data.get("dependencies"))
         else:  # another manager's lock file: its lines are read
-            entries = len(_GIT_LINE.findall(text))
+            # Share locations with the host without printing lock file contents or URLs.
+            line, start = 1, 0
+            for entries, match in enumerate(_GIT_LINE.finditer(text), 1):
+                if entries <= 10:
+                    line += text.count("\n", start, match.start())
+                    git_lines.append(line)
+                    start = match.start()
             hosts = {host.lower() for host in _FETCHED_HOST.findall(text)}
             for directory, target, stanza_specs in _lock_locals(text, lock):
                 what = "The local path %s of the lock file" % target[:120]
@@ -591,6 +599,7 @@ def _sources(root, manifests, lock):
                 else:
                     inside(directory, target, what)
     return {"git": sorted(git)[:MAX_NAMED], "git_count": len(git), "git_lock_entries": entries,
+            **({"git_lock_lines": git_lines} if git_lines else {}),
             "local": local[:MAX_WORKSPACES], "other_hosts": sorted(hosts - REGISTRY_HOSTS)[:MAX_NAMED]}
 
 
@@ -944,6 +953,7 @@ def describe(root, held):
                             "npmrc_not_applied": project["npmrc"]["not_applied"],
                             # Dependencies fetched from Git: the host has to allow them (git_dependencies).
                             "git_dependencies": sources["git"], "git_lock_entries": sources["git_lock_entries"],
+                            **({"git_lock_lines": sources["git_lock_lines"]} if sources["git_lock_entries"] else {}),
                             "other_hosts": sources["other_hosts"]},
             "checks": proposed_checks(project),
             # The installation checks a host can pass on (installation_checks of a review).
@@ -1409,14 +1419,20 @@ def request(root, output, mode, requirements, python, node, timeout, index_url, 
     project = read_project(root)
     sources = project["sources"]
     if (sources["git_count"] or sources["git_lock_entries"]) and not git_dependencies:
+        detail = ", ".join(sources["git"][:10])
+        if sources["git_count"] > 10:
+            detail += " and %d more" % (sources["git_count"] - 10)
+        if sources["git_lock_entries"]:
+            lines = sources["git_lock_lines"]
+            detail += ("; " if detail else "") + project["lock_file"] + (" line " if len(lines) == 1 else " lines ")
+            detail += ", ".join(map(str, lines))
+            if sources["git_lock_entries"] > len(lines):
+                detail += " and %d more" % (sources["git_lock_entries"] - len(lines))
         raise ValueError(
-            "The project installs dependencies from Git ("
-            + (", ".join(sources["git"][:10]) + (" and %d more" % (sources["git_count"] - 10)
-                                                 if sources["git_count"] > 10 else "")
-               if sources["git_count"] else "%d entries of its lock file" % sources["git_lock_entries"])
+            "The project installs dependencies from Git (" + detail
             + "). A package manager builds such a package with the package's own prepare script, also where it "
             "is told to run no script, so the installation would run code of those repositories. Allow it "
-            "with git_dependencies=true after the user has agreed; the receipt then names them.")
+            "with git_dependencies=true after the user has agreed.")
     if node is not None:
         if not isinstance(node, str) or "\x00" in node or not Path(node).is_absolute() or not Path(node).is_file():
             raise ValueError("node must be the absolute path of a Node executable")

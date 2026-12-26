@@ -33,7 +33,10 @@ answers:
   - `environment`: what a Node environment would be made from: the package manager and its command, the
     lock file, the Node the project asks for (`engines.node`, `.nvmrc` or `.node-version`), how many
     workspaces, the dependencies fetched from Git, and the hosts of the lock file other than the public
-    registry. Where no environment can be made, `environment` is null and `refused` says why.
+    registry. For Yarn and pnpm, `git_lock_entries` counts matching lines. One package can appear on
+    several lines. When there are matches, `git_lock_lines` lists the first ten line numbers (starting
+    at 1) so you can inspect the lock file locally. Where no environment can be made, `environment`
+    is null and `refused` says why.
   - `checks`: the checks that run the project's test scripts (below).
   - `installation`: the steps that install the package (below), with notes.
   - `not_supported`: what the environment leaves out.
