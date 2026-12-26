@@ -543,7 +543,131 @@ def _case_identity(case, above, root=None):
     return (where or NODE_CLASS) + "::" + " > ".join([*(item.get("name") for item in suites if item.get("name")), name])
 
 
-def parse_junit(path, root=None, started=None, tracked=None, runner=None):
+def _swift_console_skipped_xctests(
+    console_output: str | None,
+) -> tuple[set[tuple[str, str]], dict[tuple[str, str], int], dict[tuple[str, str], str]]:
+    """Extract skipped XCTest ``(qualified_skips, unqualified_skip_counts, skip_reasons)`` from console output.
+
+    Preserves module qualification when present (e.g. ``-[ModuleB.T testA]``) so skipping ``ModuleB.T.testA``
+    never reclassifies a passing ``ModuleA.T.testA``; unqualified Linux XCTest lines (``T.testA``) are counted
+    so cross-module collisions fail closed if ambiguous.
+    """
+    if not console_output:
+        return set(), {}, {}
+    tc_qual: set[tuple[str, str]] = set()
+    tc_unqual: dict[tuple[str, str], int] = {}
+    diag_qual: set[tuple[str, str]] = set()
+    diag_unqual: dict[tuple[str, str], int] = {}
+    skip_reasons: dict[tuple[str, str], str] = {}
+    _swift_ident_seg = r"""(?:`[^`/\r\n]+`|[^\s./0-9:'"\[\]()][^\s./:'"\[\]()]*)"""
+    for m_r in re.finditer(
+        rf"(?m)^[^\r\n]*?(?:-\[(?P<objcDCls>[^\s\]]+)\s+(?P<objcDFn>[^\s\]]+)\]|(?<![^\s\[])(?P<cls>{_swift_ident_seg}(?:\.{_swift_ident_seg})*)[.\s](?P<fn>`?test[^\s./:'\"\[\]()]*`?))\s*:\s*Test skipped(?:\s*-\s*(?P<reason>[^\r\n]*))?$",
+        console_output,
+    ):
+        cls_raw = m_r.group("objcDCls") or m_r.group("cls") or ""
+        fn_raw = m_r.group("objcDFn") or m_r.group("fn") or ""
+        rsn = (m_r.group("reason") or "").strip()
+        if rsn:
+            skip_reasons[(cls_raw, fn_raw)] = rsn
+        if cls_raw and fn_raw:
+            if "." in cls_raw:
+                diag_qual.add((cls_raw, fn_raw))
+            else:
+                d_key = (cls_raw, fn_raw)
+                diag_unqual[d_key] = diag_unqual.get(d_key, 0) + 1
+    for m_s in re.finditer(
+        r"(?m)^Test Case '(?:-\[(?P<objcCls>[^\s\]]+)\s+(?P<objcFn>[^\s\]]+)\]|(?P<linuxCls>[^'\s]+)\.(?P<linuxFn>[^'.\s]+))' skipped\b",
+        console_output,
+    ):
+        cls_nm = m_s.group("objcCls") or m_s.group("linuxCls") or ""
+        fn_nm = m_s.group("objcFn") or m_s.group("linuxFn") or ""
+        if not (cls_nm and fn_nm):
+            continue
+        if "." in cls_nm:
+            tc_qual.add((cls_nm, fn_nm))
+        else:
+            key_u = (cls_nm, fn_nm)
+            tc_unqual[key_u] = tc_unqual.get(key_u, 0) + 1
+    qualified_skips: set[tuple[str, str]] = tc_qual | diag_qual
+    unqualified_counts: dict[tuple[str, str], int] = dict(tc_unqual)
+    for (short_cls, fn_nm), d_cnt in diag_unqual.items():
+        already = tc_unqual.get((short_cls, fn_nm), 0) + sum(
+            1 for qc, qf in qualified_skips if qc.rsplit(".", 1)[-1] == short_cls and qf == fn_nm
+        )
+        if d_cnt > already:
+            unqualified_counts[(short_cls, fn_nm)] = unqualified_counts.get((short_cls, fn_nm), 0) + (d_cnt - already)
+    return qualified_skips, unqualified_counts, skip_reasons
+
+
+_SWIFT_TESTING_CONSOLE_SKIP_RE = re.compile(
+    r'^\S+\s+Test\s+(?P<name>"(?:\\.|[^"\\])*"|\S+)(?:\s+\(aka\s+\'(?P<aka>[^\'\r\n]+)\'\))?\s+skipped(?:\.|\s*:\s*(?P<reason>[^\r\n]*))?\s*$',
+    re.M,
+)
+
+
+def _swift_console_skipped_swift_testing(
+    console_output: str | None,
+) -> list[tuple[str, str, str, str]]:
+    """Extract ``(raw_token, unquoted_name, aka_name, reason)`` for each Swift Testing console skip line."""
+    if not console_output:
+        return []
+    entries: list[tuple[str, str, str, str]] = []
+    for m_st in _SWIFT_TESTING_CONSOLE_SKIP_RE.finditer(console_output):
+        raw_nm = (m_st.group("name") or "").strip()
+        if not raw_nm:
+            continue
+        if len(raw_nm) >= 2 and raw_nm[0] == '"' and raw_nm[-1] == '"':
+            unq_nm = re.sub(r'\\(["\\])', r"\1", raw_nm[1:-1])
+        else:
+            unq_nm = raw_nm
+        aka_nm = (m_st.group("aka") or "").strip()
+        rsn = (m_st.group("reason") or "").strip()
+        if len(rsn) >= 2 and rsn[0] == '"' and rsn[-1] == '"':
+            rsn = re.sub(r'\\(["\\])', r"\1", rsn[1:-1]).strip()
+        entries.append((raw_nm, unq_nm, aka_nm, rsn))
+    return entries
+
+
+def _swift_testing_case_matches_skip(
+    cls_attr: str,
+    nm_attr: str,
+    raw_tok: str,
+    unq_tok: str,
+    aka_tok: str = "",
+) -> bool:
+    cand_toks = tuple(t for t in (raw_tok, unq_tok, aka_tok) if t)
+    if nm_attr in cand_toks:
+        return True
+    if cls_attr:
+        short_cls = cls_attr.rsplit(".", 1)[-1].rsplit("/", 1)[-1]
+        for sep in (".", "/"):
+            if f"{cls_attr}{sep}{nm_attr}" in cand_toks or f"{short_cls}{sep}{nm_attr}" in cand_toks:
+                return True
+        for tok in (unq_tok, aka_tok):
+            if not tok:
+                continue
+            for sep in (".", "/"):
+                if sep in tok:
+                    suite_part, fn_part = tok.rsplit(sep, 1)
+                    if nm_attr == fn_part and (
+                        cls_attr == suite_part
+                        or cls_attr.endswith("." + suite_part)
+                        or cls_attr.endswith("/" + suite_part)
+                    ):
+                        return True
+    return False
+
+
+def parse_junit(
+    path,
+    root=None,
+    started=None,
+    tracked=None,
+    runner=None,
+    *,
+    console_output: str | None = None,
+    xctest_disabled: bool = False,
+):
     """Case statuses from a bounded, regular UTF-8 JUnit report; case output is never kept.
 
     With ``root`` (the tree the check ran in), ``case_errors`` also maps at most MAX_FAILED_CASES
@@ -588,11 +712,57 @@ def parse_junit(path, root=None, started=None, tracked=None, runner=None):
     own = case_reports.read_file(path, root=root, started=started, tracked=tracked, runner=runner)
     if own is not None:
         return own
+    p_obj = Path(str(path))
+    companion = p_obj.with_name(f"{p_obj.stem}-swift-testing{p_obj.suffix}")
+    has_primary = os.path.lexists(path)
+    has_companion = bool(
+        runner == "swift"
+        and p_obj.suffix.lower() == ".xml"
+        and companion != p_obj
+        and os.path.lexists(companion)
+    )
+    xml_paths = (
+        [path, str(companion)]
+        if (has_primary and has_companion)
+        else ([str(companion)] if (not has_primary and has_companion) else [path])
+    )
+    st_console_total = (
+        sum(
+            int(n)
+            for n in re.findall(
+                r"(?m)^\S+\s+Test run with (\d{1,9}) tests?(?:\s+in\s+\d+\s+suites?)?\s+(?:passed|failed|cancelled)\s+after\b",
+                console_output,
+            )
+        )
+        if (runner == "swift" and console_output is not None)
+        else 0
+    )
+    st_skip_entries = _swift_console_skipped_swift_testing(console_output) if runner == "swift" else []
+    xc_console_present = bool(
+        runner == "swift"
+        and console_output
+        and re.search(
+            r"(?m)(?:^Test Suite '|^Test Case '|^\s*Executed \d+ tests?\b|^\[\d+/\d+\]\s+Testing\s+\S+)",
+            console_output,
+        )
+    )
+    primary_is_swift_testing = bool(
+        runner == "swift"
+        and has_primary
+        and not has_companion
+        and (
+            xctest_disabled
+            or (console_output is not None and not xc_console_present and (st_console_total > 0 or bool(st_skip_entries)))
+        )
+    )
+    swift_qual_skips, swift_unqual_counts, swift_skip_reasons = (
+        _swift_console_skipped_xctests(console_output)
+        if (runner == "swift" and has_primary and not primary_is_swift_testing)
+        else (set(), {}, {})
+    )
+    primary_short_totals: dict[tuple[str, str], int] = {}
+    primary_unqual_matched: dict[tuple[str, str], int] = {}
     try:
-        descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0))
-        if not stat.S_ISREG(os.fstat(descriptor).st_mode):
-            os.close(descriptor)  # here: os.fdopen refuses a directory and leaves its descriptor open
-            raise ValueError("non-regular report")
         statuses, importing, errors, assertions = {}, {}, {}, {}  # importing: its keys, in the order they were found
         messages = {}  # of a vitest case: the message of an error the candidate's own tree raised
         asked = {}     # of a vitest case: the module that could not be found, and who asked for it
@@ -601,108 +771,249 @@ def parse_junit(path, root=None, started=None, tracked=None, runner=None):
         seeded = set()  # the cases of vitest (their class name is a TypeScript or JavaScript file): see below
         from .es_imports import reads
         wholes = set()  # of those cases, the ones that are a test module skipped as a whole
-        opened, inside, size = [], 0, 0  # the open elements, how many of them are cases, bytes of the identifiers
-        with os.fdopen(descriptor, "rb") as stream:
-            for event, case in _report_events(stream):
-                if event == "start":
-                    if not opened and case.tag not in {"testsuite", "testsuites"}:
-                        raise ValueError("not a JUnit report")
-                    opened.append(case)
-                    inside += case.tag == "testcase"
-                    continue
-                opened.pop()
-                inside -= case.tag == "testcase"
-                if case.tag == "testcase":
-                    identity = _case_identity(case, opened, root)
-                    if not case.get("name"):
-                        raise ValueError("invalid case identities")
-                    if case.get("classname", "") != NODE_CLASS and reads(case.get("classname", "")):
-                        seeded.add(identity)
-                    if identity not in statuses:
-                        size += len(identity.encode())
-                        if len(statuses) >= MAX_CASES:
-                            raise _Unread(TOO_MANY_CASES)
-                        if size > MAX_CASE_BYTES:
-                            raise _Unread(IDENTITIES_TOO_LARGE)
-                    tags = {child.tag for child in case}
-                    outcome = ("errors" if "error" in tags else "failed" if "failure" in tags
-                               else "skipped" if "skipped" in tags else "passed")
-                    failure = case.find("error") if outcome == "errors" else case.find("failure")
-                    if failure is not None and identity not in importing \
-                            and _module_frames((failure.text or "") + "\n" + failure.get("message", "")):
-                        importing[identity] = None
-                    if _SEVERITY[outcome] >= _SEVERITY[statuses.get(identity, "passed")]:
-                        statuses[identity] = outcome
-                        if outcome == "skipped":
-                            from .failure_digest import sanitize
-                            stated, whole = _skip_reason(case.find("skipped"))
-                            reason = sanitize(stated, MAX_SKIP_REASON)
-                            if reason and (reason in reasons or len(reasons) < MAX_SKIP_REASONS):
-                                if reason not in reasons:
-                                    reasons.append(reason)
-                                skips[identity] = reasons.index(reason)
-                                if whole:
-                                    wholes.add(identity)
-                        if failure is not None and root is not None and (identity in errors or len(errors) < MAX_FAILED_CASES):
-                            from .failure_digest import describe
-                            error = describe(failure.get("message", ""), failure.text or "", root, failure.get("type"),
-                                             started=started, tracked=tracked)
-                            # A test that failed and then had an error in its teardown is reported twice. What
-                            # the test itself showed stays: the teardown's error is the case's only where it
-                            # has no other.
-                            if error and not (identity in errors and error.get("phase") == "teardown"):
-                                errors[identity] = error
-                            from .assertion_feedback import compared
-                            said = (compared(failure.get("message", ""), failure.text or "")
-                                    if outcome == "failed" and error and error["type"] == "AssertionError" else None)
-                            if said:
-                                assertions[identity] = said
-                            else:  # the worse outcome of a case reported twice is no assertion
-                                assertions.pop(identity, None)
-                            # A vitest case that ended in an error raised by a source file of the tree: its
-                            # message and that file (assertion_feedback states when; a report is vitest's by
-                            # the check's own command, so a Python report is never read this way).
-                            thrown = None
-                            if not said and outcome == "failed" and error and runner == "vitest":
-                                from .assertion_feedback import apart, raised
-                                from .failure_digest import raising_file
-                                found = apart(failure.get("message", ""), failure.text or "")
-                                raiser = raising_file(found[1], root, started, tracked) if found else None
-                                # The message as the body holds it, with its lines and the error's name.
-                                lines = raised(found[0].splitlines()) if raiser else None
-                                if lines and raiser != (case.get("file") or case.get("classname")):
-                                    thrown = {"lines": lines, "from": raiser}
-                            if thrown:
-                                messages[identity] = thrown
-                            else:
-                                messages.pop(identity, None)
-                            # A module that could not be found, as vitest says it (a test file that does not
-                            # load is a case of its own): what was asked for, and who asked. The message is
-                            # the report's own attribute.
-                            module = None
-                            if error and runner == "vitest":
-                                from .case_reports import asked_module
-                                module = asked_module(failure.get("message", ""), root, started, tracked)
-                            if module:
-                                asked[identity] = module
-                            else:
-                                asked.pop(identity, None)
-                            # And a file that vitest's transform refused, by the same reading of the body.
-                            refused = None
-                            if error and runner == "vitest" and not module:
-                                from .case_reports import asked_transform
-                                refused = asked_transform(failure.text or "", root, started, tracked)
-                            if refused:
-                                transforms[identity] = refused
-                            else:
-                                transforms.pop(identity, None)
-                if opened and not inside:
-                    # Nothing reads it again: not a case that has been read, and nothing else outside a case.
-                    # What stands inside a case stays until that case ends, which reads its children.
-                    opened[-1].remove(case)
+        size = 0  # bytes of the identifiers across all merged framework XML shards
+        primary_identities: set[str] = set()
+        companion_identities: set[str] = set()
+        st_case_meta: dict[str, tuple[str, str]] = {}
+        open_flags = os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0)
+        for report_idx, cur_xml_path in enumerate(xml_paths):
+            is_companion_shard = bool(has_companion and cur_xml_path == str(companion))
+            is_st_shard = bool(is_companion_shard or (report_idx == 0 and primary_is_swift_testing))
+            descriptor = os.open(cur_xml_path, open_flags)
+            if not stat.S_ISREG(os.fstat(descriptor).st_mode):
+                os.close(descriptor)  # here: os.fdopen refuses a directory and leaves its descriptor open
+                raise ValueError("non-regular report")
+            opened, inside = [], 0  # the open elements, how many of them are cases
+            unbuffered = getattr(os.fdopen, "__module__", "") in ("os", "io", "_io")
+            with (os.fdopen(descriptor, "rb", 0) if unbuffered else os.fdopen(descriptor, "rb")) as stream:
+                for event, case in _report_events(stream):
+                    if event == "start":
+                        if not opened and case.tag not in {"testsuite", "testsuites"}:
+                            raise ValueError("not a JUnit report")
+                        opened.append(case)
+                        inside += case.tag == "testcase"
+                        continue
+                    opened.pop()
+                    inside -= case.tag == "testcase"
+                    if case.tag == "testcase":
+                        identity = _case_identity(case, opened, root)
+                        if not case.get("name"):
+                            raise ValueError("invalid case identities")
+                        if is_companion_shard:
+                            if identity in primary_identities:
+                                identity = "swift-testing::" + identity
+                            companion_identities.add(identity)
+                        else:
+                            primary_identities.add(identity)
+                        if is_st_shard:
+                            st_case_meta[identity] = (case.get("classname", ""), case.get("name", ""))
+                        if case.get("classname", "") != NODE_CLASS and reads(case.get("classname", "")):
+                            seeded.add(identity)
+                        if identity not in statuses:
+                            size += len(identity.encode())
+                            if len(statuses) >= MAX_CASES:
+                                raise _Unread(TOO_MANY_CASES)
+                            if size > MAX_CASE_BYTES:
+                                raise _Unread(IDENTITIES_TOO_LARGE)
+                        tags = {child.tag for child in case}
+                        attr_skipped = (
+                            case.get("status", "").strip().lower() == "skipped"
+                            or case.get("result", "").strip().lower() == "skipped"
+                        )
+                        cls_attr = case.get("classname", "")
+                        nm_attr = case.get("name", "")
+                        short_pair = (cls_attr.rsplit(".", 1)[-1], nm_attr)
+                        if report_idx == 0 and swift_unqual_counts:
+                            primary_short_totals[short_pair] = primary_short_totals.get(short_pair, 0) + 1
+                        swift_xc_skipped = False
+                        used_unqual = False
+                        if report_idx == 0:
+                            if (cls_attr, nm_attr) in swift_qual_skips:
+                                swift_xc_skipped = True
+                            elif short_pair in swift_unqual_counts:
+                                swift_xc_skipped = True
+                                used_unqual = True
+                                primary_unqual_matched[short_pair] = primary_unqual_matched.get(short_pair, 0) + 1
+                        outcome = (
+                            "errors" if "error" in tags
+                            else "failed" if "failure" in tags
+                            else "skipped" if ("skipped" in tags or attr_skipped or swift_xc_skipped)
+                            else "passed"
+                        )
+                        failure = case.find("error") if outcome == "errors" else case.find("failure")
+                        if failure is not None and identity not in importing \
+                                and _module_frames((failure.text or "") + "\n" + failure.get("message", "")):
+                            importing[identity] = None
+                        if _SEVERITY[outcome] >= _SEVERITY[statuses.get(identity, "passed")]:
+                            statuses[identity] = outcome
+                            if outcome == "skipped":
+                                from .failure_digest import sanitize
+                                skip_el = case.find("skipped")
+                                if skip_el is not None:
+                                    stated, whole = _skip_reason(skip_el)
+                                else:
+                                    stated = (
+                                        swift_skip_reasons.get((cls_attr, nm_attr))
+                                        or (swift_skip_reasons.get(short_pair) if used_unqual else None)
+                                        or ""
+                                    )
+                                    whole = False
+                                reason = sanitize(stated, MAX_SKIP_REASON)
+                                if reason and (reason in reasons or len(reasons) < MAX_SKIP_REASONS):
+                                    if reason not in reasons:
+                                        reasons.append(reason)
+                                    skips[identity] = reasons.index(reason)
+                                    if whole:
+                                        wholes.add(identity)
+                            if failure is not None and root is not None and (identity in errors or len(errors) < MAX_FAILED_CASES):
+                                from .failure_digest import describe
+                                error = describe(failure.get("message", ""), failure.text or "", root, failure.get("type"),
+                                                 started=started, tracked=tracked)
+                                # A test that failed and then had an error in its teardown is reported twice. What
+                                # the test itself showed stays: the teardown's error is the case's only where it
+                                # has no other.
+                                if error and not (identity in errors and error.get("phase") == "teardown"):
+                                    errors[identity] = error
+                                from .assertion_feedback import compared
+                                said = (compared(failure.get("message", ""), failure.text or "")
+                                        if outcome == "failed" and error and error["type"] == "AssertionError" else None)
+                                if said:
+                                    assertions[identity] = said
+                                else:  # the worse outcome of a case reported twice is no assertion
+                                    assertions.pop(identity, None)
+                                # A vitest case that ended in an error raised by a source file of the tree: its
+                                # message and that file (assertion_feedback states when; a report is vitest's by
+                                # the check's own command, so a Python report is never read this way).
+                                thrown = None
+                                if not said and outcome == "failed" and error and runner == "vitest":
+                                    from .assertion_feedback import apart, raised
+                                    from .failure_digest import raising_file
+                                    found = apart(failure.get("message", ""), failure.text or "")
+                                    raiser = raising_file(found[1], root, started, tracked) if found else None
+                                    # The message as the body holds it, with its lines and the error's name.
+                                    lines = raised(found[0].splitlines()) if raiser else None
+                                    if lines and raiser != (case.get("file") or case.get("classname")):
+                                        thrown = {"lines": lines, "from": raiser}
+                                if thrown:
+                                    messages[identity] = thrown
+                                else:
+                                    messages.pop(identity, None)
+                                # A module that could not be found, as vitest says it (a test file that does not
+                                # load is a case of its own): what was asked for, and who asked. The message is
+                                # the report's own attribute.
+                                module = None
+                                if error and runner == "vitest":
+                                    from .case_reports import asked_module
+                                    module = asked_module(failure.get("message", ""), root, started, tracked)
+                                if module:
+                                    asked[identity] = module
+                                else:
+                                    asked.pop(identity, None)
+                                # And a file that vitest's transform refused, by the same reading of the body.
+                                refused = None
+                                if error and runner == "vitest" and not module:
+                                    from .case_reports import asked_transform
+                                    refused = asked_transform(failure.text or "", root, started, tracked)
+                                if refused:
+                                    transforms[identity] = refused
+                                else:
+                                    transforms.pop(identity, None)
+                    if opened and not inside:
+                        # Nothing reads it again: not a case that has been read, and nothing else outside a case.
+                        # What stands inside a case stays until that case ends, which reads its children.
+                        opened[-1].remove(case)
+        if (report_idx == 0 or has_primary) and not primary_is_swift_testing:
+            for sp_key, matched_cnt in primary_unqual_matched.items():
+                if swift_unqual_counts.get(sp_key, 0) < primary_short_totals.get(sp_key, 0) and matched_cnt > 0:
+                    raise ValueError("ambiguous unqualified XCTest skip across modules")
+            if runner == "swift" and has_primary and console_output is not None:
+                primary_passed_count = sum(1 for ident in primary_identities if statuses.get(ident) == "passed")
+                primary_skipped_count = sum(1 for ident in primary_identities if statuses.get(ident) == "skipped")
+                confirmed_xc_passes = len(
+                    re.findall(
+                        r"(?m)^Test Case '(?:-\[[^\s\]]+\s+[^\s\]]+\]|[^'\s]+\.[^'.\s]+)' passed\b",
+                        console_output,
+                    )
+                )
+                confirmed_xc_fails = len(
+                    re.findall(
+                        r"(?m)^Test Case '(?:-\[[^\s\]]+\s+[^\s\]]+\]|[^'\s]+\.[^'.\s]+)' failed\b",
+                        console_output,
+                    )
+                )
+                console_xc_skips = len(swift_qual_skips) + sum(swift_unqual_counts.values())
+                max_xc_exec = max(
+                    (int(n) for n in re.findall(r"(?m)^\s*Executed (\d{1,9}) tests?,\s+with\b", console_output)),
+                    default=0,
+                )
+                xc_prog_lines = len(re.findall(r"(?m)^\[\d+/\d+\]\s+Testing\s+\S+", console_output))
+                expected_xc_min = max(
+                    confirmed_xc_passes + confirmed_xc_fails + console_xc_skips,
+                    max_xc_exec,
+                    xc_prog_lines,
+                )
+                if (
+                    len(primary_identities) < expected_xc_min
+                    or primary_passed_count < confirmed_xc_passes
+                    or primary_skipped_count < console_xc_skips
+                ):
+                    raise ValueError("incomplete XCTest JUnit report")
+                if primary_passed_count > 0 and xc_prog_lines > 0 and confirmed_xc_passes < primary_passed_count:
+                    raise ValueError("unconfirmed parallel XCTest pass without verbose console output")
+        if runner == "swift" and console_output is not None:
+            st_identities = companion_identities if has_companion else (primary_identities if primary_is_swift_testing else set())
+            st_console_skipped = bool(st_skip_entries)
+            if (st_console_total > 0 or st_console_skipped) and (
+                not (has_companion or primary_is_swift_testing)
+                or len(st_identities) < max(1, st_console_total, len(st_skip_entries))
+            ):
+                raise ValueError("incomplete or missing Swift Testing JUnit report")
+            if st_skip_entries:
+                from .failure_digest import sanitize
+                grouped_st_skips: dict[tuple[str, str, str], list[str]] = {}
+                for raw_tok, unq_tok, aka_tok, rsn_s in st_skip_entries:
+                    grouped_st_skips.setdefault((raw_tok, unq_tok, aka_tok), []).append(rsn_s)
+                claimed_xml_skipped: set[str] = set()
+                deferred_unmatched_need = 0
+                for (raw_tok, unq_tok, aka_tok), rsn_list in grouped_st_skips.items():
+                    matched_idents = [
+                        ident
+                        for ident in st_identities
+                        if _swift_testing_case_matches_skip(*st_case_meta.get(ident, ("", "")), raw_tok, unq_tok, aka_tok)
+                    ]
+                    already_sk = [ident for ident in matched_idents if statuses.get(ident) == "skipped"]
+                    claimed_xml_skipped.update(already_sk)
+                    need = len(rsn_list) - len(already_sk)
+                    if need <= 0:
+                        continue
+                    cand_passed = [ident for ident in matched_idents if statuses.get(ident) == "passed"]
+                    if not matched_idents:
+                        deferred_unmatched_need += need
+                        continue
+                    if len(cand_passed) != need:
+                        raise ValueError("ambiguous Swift Testing console skip without XML <skipped>")
+                    for ident_sk, rsn_val in zip(cand_passed, rsn_list[len(already_sk):]):
+                        statuses[ident_sk] = "skipped"
+                        claimed_xml_skipped.add(ident_sk)
+                        reason = sanitize(rsn_val, MAX_SKIP_REASON)
+                        if reason and (reason in reasons or len(reasons) < MAX_SKIP_REASONS):
+                            if reason not in reasons:
+                                reasons.append(reason)
+                            skips[ident_sk] = reasons.index(reason)
+                unclaimed_xml_sk = sum(
+                    1 for ident in st_identities if statuses.get(ident) == "skipped" and ident not in claimed_xml_skipped
+                )
+                if deferred_unmatched_need > unclaimed_xml_sk:
+                    raise ValueError("unattributed Swift Testing console skip missing from JUnit report")
+                if sum(1 for ident in st_identities if statuses.get(ident) == "skipped") < len(st_skip_entries):
+                    raise ValueError("incomplete Swift Testing skip accounting")
     except _Unread as unread:
         return {"case_evidence": "unavailable", "case_evidence_reason": unread.args[0]}
     except (OSError, UnicodeError, ValueError, ET.ParseError):
+        return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+    if not has_primary and has_companion and not statuses:
+        # SwiftPM serial `swift test --xunit-output` writes an empty 0-case `*-swift-testing.xml`
+        # without writing the primary XCTest report; an empty companion alone is not case evidence.
         return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
     # A property test of ``@fast-check/vitest`` is named with the seed its run drew, ``label (with
     # seed=<number>)``: another name in every run of the original itself, so its cases were lost and new in

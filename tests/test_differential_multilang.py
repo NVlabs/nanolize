@@ -10,6 +10,7 @@ import sys
 import tempfile
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from nanolize import differential_adapters
@@ -340,7 +341,61 @@ class MultiLanguageDifferentialAdapterTests(unittest.TestCase):
         self.assertEqual(differential_adapters.detect_differential_language({"files": ["pkg/calc.go"]}), "go")
         self.assertEqual(differential_adapters.detect_differential_language({"files": ["src/lib.rs"]}), "rust")
         self.assertEqual(differential_adapters.detect_differential_language({"files": ["include/vec.hpp", "src/vec.cpp"]}), "cpp")
+        self.assertEqual(differential_adapters.detect_differential_language({"files": ["Sources/Ink/Ink.swift"]}), "swift")
         self.assertEqual(differential_adapters.detect_differential_language({"files": ["pkg/a.py"]}, configured="go"), "go")
+        self.assertEqual(differential_adapters.detect_differential_language({"files": ["pkg/a.py"]}, configured="swift"), "swift")
+        self.assertEqual(
+            differential_adapters.detect_supported_differential_language({"files": ["Sources/Logging/Logger.swift"]}),
+            "swift",
+        )
+        self.assertEqual(
+            differential_adapters.detect_supported_differential_language({"files": ["main.tf", "variables.tf"]}),
+            "terraform",
+        )
+        self.assertIsNone(
+            differential_adapters.detect_supported_differential_language({"files": ["lib/app.rb", "src/Main.java"]})
+        )
+
+    def test_unsupported_ecosystem_language_does_not_false_converge_as_python(self):
+        from nanolize import differential_testing
+        for rel_file in ("src/Main.java", "lib/app.rb"):
+            with tempfile.TemporaryDirectory() as td:
+                base = Path(td)
+                orig = base / "orig"
+                cand = base / "cand"
+                job = base / "job"
+                for root in (orig, cand):
+                    p = root / rel_file
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text("// stub\n", encoding="utf-8")
+                job.mkdir()
+                called = False
+
+                def should_not_run(_payload):
+                    nonlocal called
+                    called = True
+                    return {"counterexamples": []}
+
+                res = differential_testing.run_differential_round(
+                    job_dir=job,
+                    original_root=orig,
+                    candidate_root=cand,
+                    candidate_id="cand-1",
+                    plan={"files": [rel_file]},
+                    policy={"differential_testing": {"enabled": True}},
+                    challenger_fn=should_not_run,
+                )
+                self.assertFalse(called, f"Challenger must not run for unsupported language file {rel_file}")
+                self.assertEqual(res["outcome"], "unsupported_language")
+                self.assertEqual(res["completeness"], "not_run")
+                self.assertFalse(differential_testing.is_differential_cleared(res))
+                gap = differential_testing.acceptance_gap(
+                    {"strategy": "controller", "check_validation": {"differential_testing": {"enabled": True}}},
+                    res,
+                )
+                self.assertIsNotNone(gap)
+                self.assertEqual(gap[1]["status"], "unsupported_language")
+                self.assertEqual(gap[1]["completeness"], "not_run")
 
     def test_comment_stripper_is_string_aware_and_blocks_gate1_smuggling(self):
         adapter = differential_adapters.get_adapter("node")
@@ -2504,6 +2559,1367 @@ class MultiLanguageDifferentialAdapterTests(unittest.TestCase):
             self.assertGreaterEqual(len(surf_drifts), 4)
             # Highest drift_score (`inplace_mutation_added` + `copy_guard_dropped` = 9) ranks first!
             self.assertEqual(surf_drifts[0]["symbol"], "render_dict")
+
+    def test_node_surface_scanner_expands_star_barrels_cycles_and_destructured_exports(self):
+        """Verify JS/TS static surface scanner expands recursive `export * from "./..."` barrels
+        (with diamond DAGs, mutual cycle protection, `default` exclusion, `export * as ns`, and TS
+        pure-type filtering) plus flat and nested destructured `export const/let/var` bindings."""
+        adapter = differential_adapters.get_adapter("node")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            orig, cand = root / "orig", root / "cand"
+            _write_tree(orig, {
+                "package.json": '{"name": "demo-gfx", "type": "module", "exports": "./src/index.js"}\n',
+                "src/index.js": (
+                    "export { Vec2, clamp, lerp } from './math.js';\n"
+                    "export { WHITE, BLACK, INK, PATCH, THEME_PRIMARY, NESTED_A, NESTED_B, REST_COLORS } from './palette.js';\n"
+                    "export { cycA, cycB } from './cycle_a.js';\n"
+                    "export * as geom from './geom/index.js';\n"
+                    "export { makeBox } from './ts_mod.js';\n"
+                ),
+                "src/math.js": (
+                    "export class Vec2 {}\n"
+                    "export function clamp(v, lo = 0, hi = 1) { return v < lo ? lo : v > hi ? hi : v; }\n"
+                    "export const lerp = (a, b, t) => a + (b - a) * t;\n"
+                    "export default function hiddenDefault() { return 0; }\n"
+                ),
+                "src/palette.js": (
+                    "export const WHITE = 1;\n"
+                    "export const BLACK = 2;\n"
+                    "export const INK = 3;\n"
+                    "export const PATCH = 4;\n"
+                    "export const THEME_PRIMARY = 5;\n"
+                    "export const NESTED_A = 6;\n"
+                    "export const NESTED_B = 7;\n"
+                    "export const REST_COLORS = [];\n"
+                ),
+                "src/cycle_a.js": (
+                    "export const cycA = 1;\n"
+                    "export * from './cycle_b.js';\n"
+                ),
+                "src/cycle_b.js": (
+                    "export const cycB = 2;\n"
+                    "export * from './cycle_a.js';\n"
+                ),
+                "src/geom/index.js": "export const ORIGIN = [0, 0];\n",
+                "src/ts_mod.ts": (
+                    "export interface BoxSpec { w: number; h: number; }\n"
+                    "export type BoxTag = 'rect' | 'oval';\n"
+                    "export function makeBox(spec: Map<string, number>, scale = Math.max(1, 2)): number { return scale; }\n"
+                ),
+            })
+            # Candidate consolidates explicit barrel re-exports into `export * from './...'`,
+            # uses array & nested object destructuring exports, single-param arrow syntax, and multi-declarators.
+            _write_tree(cand, {
+                "package.json": '{"name": "demo-gfx", "type": "module", "exports": "./src/index.js"}\n',
+                "src/index.js": (
+                    "export * from './math_subbarrel.js';\n"
+                    "export * from './palette.js';\n"
+                    "export * from './cycle_a.js';\n"
+                    "export * as geom from './geom';\n"
+                    "export * from './ts_mod.js';\n"
+                ),
+                "src/math_subbarrel.js": "export * from './math.js';\n",
+                "src/math.js": (
+                    "export class Vec2 {}\n"
+                    "export const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);\n"
+                    "export function lerp(a, b, t) { return a + (b - a) * t; }\n"
+                    "export default function candDefault() { return 0; }\n"
+                ),
+                "src/palette.js": (
+                    "const ramp = () => [1, 2, 99, 3, 4, 8, 9];\n"
+                    "export const [WHITE, BLACK, , INK = 3, PATCH, ...REST_COLORS] = ramp();\n"
+                    "const cfg = { primary: 5, deep: { a: 6, pair: [7] } };\n"
+                    "export const { primary: THEME_PRIMARY, deep: { a: NESTED_A, pair: [NESTED_B] } } = cfg;\n"
+                ),
+                "src/cycle_a.js": (
+                    "export const cycA = 1;\n"
+                    "export * from './cycle_b.js';\n"
+                ),
+                "src/cycle_b.js": (
+                    "export const cycB = 2;\n"
+                    "export * from './cycle_a.js';\n"
+                ),
+                "src/geom/index.js": "export const ORIGIN = [0, 0];\n",
+                "src/ts_mod.ts": (
+                    "export interface BoxSpec { w: number; h: number; }\n"
+                    "export type BoxTag = 'rect' | 'oval';\n"
+                    "export function makeBox(spec: Map<string, number>, scale = Math.max(1, 2)): number { return scale; }\n"
+                ),
+            })
+            files = [
+                "src/index.js",
+                "src/math.js",
+                "src/palette.js",
+                "src/cycle_a.js",
+                "src/cycle_b.js",
+                "src/geom/index.js",
+                "src/ts_mod.ts",
+            ]
+            plan = {
+                "capabilities": [{"id": "core", "files": files}],
+                "selection": {"kept": ["core"], "removed": [], "retained_files": files},
+            }
+            diff = adapter.scan_surface_diff(orig, cand, plan)
+            self.assertEqual(diff["missing_public_modules"], [])
+            self.assertEqual(diff["missing_public_symbols"], [])
+            self.assertEqual(diff["narrowed_signatures"], [])
+
+            cand_index_surface = differential_adapters._parse_js_surface(cand / "src/index.js", root=cand)
+            self.assertNotIn("default", cand_index_surface)
+            self.assertNotIn("BoxSpec", cand_index_surface)
+            self.assertNotIn("BoxTag", cand_index_surface)
+            self.assertEqual(cand_index_surface["makeBox"]["max_params"], 2)
+
+            cand_targets = differential._candidate_existing_public_targets(cand, plan, "node")
+            for sym in ("Vec2", "clamp", "lerp", "WHITE", "BLACK", "INK", "PATCH", "THEME_PRIMARY", "NESTED_A", "NESTED_B", "REST_COLORS", "cycA", "cycB", "geom", "makeBox"):
+                self.assertIn(f"src/index.js:{sym}", cand_targets)
+
+            # Genuinely dropping one destructured export or narrowing arity is still caught!
+            (cand / "src/palette.js").write_text(
+                "const ramp = () => [1, 2, 3];\n"
+                "export const [WHITE, BLACK, INK] = ramp();\n"
+                "export const { primary: THEME_PRIMARY, deep: { a: NESTED_A, pair: [NESTED_B] } } = { primary: 5, deep: { a: 6, pair: [7] } };\n"
+                "export const REST_COLORS = [];\n",
+                encoding="utf-8",
+            )
+            (cand / "src/math.js").write_text(
+                "export class Vec2 {}\n"
+                "export const clamp = v => v;\n"
+                "export function lerp(a, b, t) { return a + (b - a) * t; }\n",
+                encoding="utf-8",
+            )
+            diff_broken = adapter.scan_surface_diff(orig, cand, plan)
+            missing_quals = {item["qualified"] for item in diff_broken["missing_public_symbols"]}
+            self.assertEqual(missing_quals, {"src/index.js:PATCH"})
+            narrowed_quals = {item["qualified"]: item for item in diff_broken["narrowed_signatures"]}
+            self.assertIn("src/index.js:clamp", narrowed_quals)
+            self.assertEqual(narrowed_quals["src/index.js:clamp"]["orig_max_params"], 3)
+            self.assertEqual(narrowed_quals["src/index.js:clamp"]["cand_max_params"], 1)
+
+            # With wildcard subpath exports, both the leaf module and the barrel report the missing symbol.
+            for tree in (orig, cand):
+                (tree / "package.json").write_text(
+                    '{"name": "demo-gfx", "type": "module", "exports": {".": "./src/index.js", "./*": "./src/*"}}\n',
+                    encoding="utf-8",
+                )
+            diff_subpaths = adapter.scan_surface_diff(orig, cand, plan)
+            missing_subpath_quals = {item["qualified"] for item in diff_subpaths["missing_public_symbols"]}
+            self.assertIn("src/palette.js:PATCH", missing_subpath_quals)
+            self.assertIn("src/index.js:PATCH", missing_subpath_quals)
+
+    def test_node_surface_scanner_matches_node_runtime_on_ambiguous_star_reexports(self):
+        """Verify `_parse_js_surface` and `scan_surface_diff` match real Node.js ECMAScript §16.2.1.6.3
+        `ResolveExport` semantics across all three multi-`export *` cases:
+        1. Conflicting `export *` from distinct underlying bindings -> ambiguous -> omitted from exports (caught as missing!);
+        2. Diamond `export *` (and `import + export`) reaching the same underlying binding -> kept unambiguously;
+        3. Explicit export (`export { scale } from './color.mjs'` or local `export const`) in barrel -> overrides `export *` ambiguity."""
+        import json
+        import subprocess
+
+        node_bin = shutil.which("node")
+        if not node_bin:
+            self.skipTest("node runtime is required for ESM ResolveExport parity test")
+        adapter = differential_adapters.get_adapter("node")
+
+        def _node_runtime_exports(entry_file: Path) -> set[str]:
+            url = entry_file.resolve().as_uri()
+            out = subprocess.check_output(
+                [
+                    node_bin,
+                    "--input-type=module",
+                    "-e",
+                    f"const ns = await import({json.dumps(url)}); console.log(JSON.stringify(Object.keys(ns).filter(k => k !== 'default').sort()));",
+                ],
+                text=True,
+            )
+            return set(json.loads(out.strip()))
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            orig, cand = root / "orig", root / "cand"
+            base_files = {
+                "package.json": '{"name": "esm-ambig", "type": "module", "exports": "./src/index.mjs"}\n',
+                "src/shared.mjs": "export const diamondShared = 42;\nexport const viaImportReexport = 7;\n",
+                "src/left.mjs": (
+                    "export * from './shared.mjs';\n"
+                    "export const leftOnly = 1;\n"
+                ),
+                "src/right.mjs": (
+                    "import { viaImportReexport } from './shared.mjs';\n"
+                    "export { diamondShared } from './shared.mjs';\n"
+                    "export { viaImportReexport };\n"
+                    "export const rightOnly = 2;\n"
+                ),
+                "src/color.mjs": (
+                    "export function scale(c, f) { return c * f; }\n"
+                    "export const tint = 0xff;\n"
+                ),
+                "src/fx.mjs": (
+                    "export function createFrame(w, h) { return w * h; }\n"
+                    "export function scale(img, ratio) { return img; }\n"
+                ),
+            }
+            # Original uses explicit named re-export from `./fx.mjs`, so `scale` from `./color.mjs` is unambiguous.
+            _write_tree(orig, {
+                **base_files,
+                "src/index.mjs": (
+                    "export * from './left.mjs';\n"
+                    "export * from './right.mjs';\n"
+                    "export * from './color.mjs';\n"
+                    "export { createFrame } from './fx.mjs';\n"
+                ),
+            })
+
+            # Case 1: Candidate replaces `export { createFrame } from './fx.mjs'` with `export * from './fx.mjs'`.
+            # Both `./color.mjs` and `./fx.mjs` define distinct `scale` bindings -> Node drops `scale` as Ambiguous!
+            # Meanwhile `diamondShared` & `viaImportReexport` come from the SAME `./shared.mjs` binding -> Node keeps both!
+            _write_tree(cand, {
+                **base_files,
+                "src/index.mjs": (
+                    "export * from './left.mjs';\n"
+                    "export * from './right.mjs';\n"
+                    "export * from './color.mjs';\n"
+                    "export * from './fx.mjs';\n"
+                ),
+            })
+
+            orig_rt = _node_runtime_exports(orig / "src/index.mjs")
+            cand_rt_ambig = _node_runtime_exports(cand / "src/index.mjs")
+            self.assertIn("scale", orig_rt)
+            self.assertNotIn("scale", cand_rt_ambig)
+            self.assertIn("diamondShared", cand_rt_ambig)
+            self.assertIn("viaImportReexport", cand_rt_ambig)
+
+            orig_static = set(differential_adapters._parse_js_surface(orig / "src/index.mjs", root=orig))
+            cand_static_ambig = set(differential_adapters._parse_js_surface(cand / "src/index.mjs", root=cand))
+            self.assertEqual(orig_static, orig_rt)
+            self.assertEqual(cand_static_ambig, cand_rt_ambig)
+
+            files = sorted(k for k in base_files if k.endswith(".mjs")) + ["src/index.mjs"]
+            plan = {
+                "capabilities": [{"id": "core", "files": files}],
+                "selection": {"kept": ["core"], "removed": [], "retained_files": files},
+            }
+            diff_ambig = adapter.scan_surface_diff(orig, cand, plan)
+            missing_quals = {it["qualified"] for it in diff_ambig["missing_public_symbols"]}
+            self.assertEqual(missing_quals, {"src/index.mjs:scale"})
+
+            # Transitive barrel & direct named re-export of ambiguous star export:
+            # (a) `only_index.mjs` (`export * from './index.mjs'`) omits `scale` in both Node and static scanner;
+            # (b) `reexp_ambig.mjs` (`export { scale } from './index.mjs'`) fails ESM link with SyntaxError and is omitted statically;
+            # (c) `top.mjs` (`export * from './index.mjs'; export * from './color.mjs'`) provides `scale` from `./color.mjs` in Node and statically.
+            (cand / "src/only_index.mjs").write_text("export * from './index.mjs';\n", encoding="utf-8")
+            self.assertEqual(
+                set(differential_adapters._parse_js_surface(cand / "src/only_index.mjs", root=cand)),
+                _node_runtime_exports(cand / "src/only_index.mjs"),
+            )
+            self.assertNotIn("scale", differential_adapters._parse_js_surface(cand / "src/only_index.mjs", root=cand))
+
+            (cand / "src/reexp_ambig.mjs").write_text("export { scale } from './index.mjs';\n", encoding="utf-8")
+            proc_reexp = subprocess.run(
+                [
+                    node_bin,
+                    "--input-type=module",
+                    "-e",
+                    f"await import({json.dumps((cand / 'src/reexp_ambig.mjs').resolve().as_uri())});",
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(proc_reexp.returncode, 0)
+            self.assertIn("SyntaxError", proc_reexp.stderr)
+            self.assertNotIn("scale", differential_adapters._parse_js_surface(cand / "src/reexp_ambig.mjs", root=cand))
+
+            # (c) `top.mjs` (`export * from './index.mjs'; export * from './color.mjs'`) and `top_third.mjs`
+            #     (`export * from './index.mjs'; export * from './third.mjs'`) propagate `index.mjs` ambiguity per
+            #     ECMAScript §16.2.1.6.3 `ResolveExport` step 10.d (throwing `SyntaxError` on `import { scale }` in Node!).
+            (cand / "src/third.mjs").write_text("export function scale(z) { return z; }\n", encoding="utf-8")
+            (cand / "src/top.mjs").write_text(
+                "export * from './index.mjs';\nexport * from './color.mjs';\n",
+                encoding="utf-8",
+            )
+            (cand / "src/top_third.mjs").write_text(
+                "export * from './index.mjs';\nexport * from './third.mjs';\n",
+                encoding="utf-8",
+            )
+            for top_f in ("top.mjs", "top_third.mjs"):
+                consumer_f = cand / "src" / f"use_{top_f}"
+                consumer_f.write_text(f"import {{ scale }} from './{top_f}';\nconsole.log(scale);\n", encoding="utf-8")
+                proc_top = subprocess.run([node_bin, str(consumer_f)], capture_output=True, text=True)
+                self.assertNotEqual(proc_top.returncode, 0)
+                self.assertIn("SyntaxError", proc_top.stderr)
+                self.assertNotIn("scale", differential_adapters._parse_js_surface(cand / "src" / top_f, root=cand))
+
+            # Case 3: Adding an explicit `export { scale } from './color.mjs'` in `cand/src/index.mjs` resolves the
+            # ambiguity in both real Node ESM and our static surface scanner!
+            (cand / "src/index.mjs").write_text(
+                "export * from './left.mjs';\n"
+                "export * from './right.mjs';\n"
+                "export * from './color.mjs';\n"
+                "export * from './fx.mjs';\n"
+                "export { scale } from './color.mjs';\n",
+                encoding="utf-8",
+            )
+            cand_rt_resolved = _node_runtime_exports(cand / "src/index.mjs")
+            cand_static_resolved = set(differential_adapters._parse_js_surface(cand / "src/index.mjs", root=cand))
+            self.assertIn("scale", cand_rt_resolved)
+            self.assertEqual(cand_static_resolved, cand_rt_resolved)
+
+            diff_resolved = adapter.scan_surface_diff(orig, cand, plan)
+            self.assertEqual(diff_resolved["missing_public_symbols"], [])
+
+    def test_node_surface_and_entrypoints_enforce_containment_symlinks_size_and_bom(self):
+        from unittest.mock import patch
+        from nanolize import es_contract, public_entrypoints
+
+        adapter = differential_adapters.get_adapter("node")
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            orig = base / "orig"
+            cand = base / "cand"
+            outside = base / "outside"
+            outside.mkdir()
+            (outside / "pkg.json").write_text(
+                '{"name": "outside-pkg", "type": "module", "exports": "./src/leaked.mjs"}\n',
+                encoding="utf-8",
+            )
+            (outside / "outside_mod.mjs").write_text("export const leakedValue = 1;\n", encoding="utf-8")
+            (outside / "outside_types.ts").write_text(
+                "export type OutsideType = string;\nexport const leakedTsVal = 2;\n",
+                encoding="utf-8",
+            )
+
+            _write_tree(orig, {
+                "src/real.mjs": "export const realSym = 10;\n",
+                "src/bom.mjs": "\ufeffexport function bomFn(a, b) { return a + b; }\n",
+                "src/index.ts": (
+                    "export * from './real.mjs';\n"
+                    "export * from './bom.mjs';\n"
+                    "export * from '../../outside/outside_mod.mjs';\n"
+                    "export * from './linked_dir/outside_mod.mjs';\n"
+                    "export * from './file_sym.mjs';\n"
+                    "export * from './intra_sym.mjs';\n"
+                    "export { OutsideType } from '../../outside/outside_types.ts';\n"
+                ),
+                "src/hidden.mjs": "export const intraSecret = 99;\n",
+            })
+            # Symlinked package.json must be rejected; UTF-8 BOM package.json must be honored.
+            (orig / "package.json").symlink_to(outside / "pkg.json")
+            ep_sym_pkg = public_entrypoints.resolve_public_entrypoints(
+                orig,
+                {"inventory": ["src/index.ts", "src/real.mjs", "src/bom.mjs"]},
+                "node",
+            )
+            self.assertFalse(ep_sym_pkg["has_exports_field"])
+            self.assertEqual(ep_sym_pkg["package_name"], "")
+
+            (orig / "package.json").unlink()
+            (orig / "package.json").write_bytes(
+                b'\xef\xbb\xbf{"name": "contained-pkg", "type": "module", "exports": "./src/index.ts"}\n'
+            )
+            ep_bom_pkg = public_entrypoints.resolve_public_entrypoints(
+                orig,
+                {"inventory": ["src/index.ts", "src/real.mjs", "src/bom.mjs"]},
+                "node",
+            )
+            self.assertTrue(ep_bom_pkg["has_exports_field"])
+            self.assertEqual(ep_bom_pkg["package_name"], "contained-pkg")
+            self.assertEqual(ep_bom_pkg["allowed_entrypoints"], {"src/index.ts"})
+
+            # Add symlinks inside orig/src: directory symlink, external file symlink, and intra-repo file symlink.
+            (orig / "src" / "linked_dir").symlink_to(outside, target_is_directory=True)
+            (orig / "src" / "file_sym.mjs").symlink_to(outside / "outside_mod.mjs")
+            (orig / "src" / "intra_sym.mjs").symlink_to(orig / "src" / "hidden.mjs")
+
+            surf = differential_adapters._parse_js_surface(orig / "src/index.ts", root=orig)
+            self.assertIn("realSym", surf)
+            self.assertIn("bomFn", surf)
+            self.assertNotIn("leakedValue", surf)
+            self.assertNotIn("intraSecret", surf)
+            self.assertEqual(differential_adapters._parse_js_surface(orig / "src/file_sym.mjs", root=orig), {})
+            self.assertEqual(differential_adapters._parse_js_surface(orig / "src/intra_sym.mjs", root=orig), {})
+
+            # Candidate replacing an entrypoint with a symlink must be treated as missing, never read.
+            _write_tree(cand, {
+                "package.json": '{"name": "contained-pkg", "type": "module", "exports": "./src/index.ts"}\n',
+                "src/real.mjs": "export const realSym = 10;\n",
+                "src/bom.mjs": "export function bomFn(a, b) { return a + b; }\n",
+            })
+            (cand / "src" / "index.ts").symlink_to(outside / "outside_mod.mjs")
+            plan = {
+                "capabilities": [{"id": "core", "files": ["src/index.ts", "src/real.mjs", "src/bom.mjs"]}],
+                "selection": {"kept": ["core"], "removed": [], "retained_files": ["src/index.ts", "src/real.mjs", "src/bom.mjs"]},
+            }
+            diff_sym_cand = adapter.scan_surface_diff(orig, cand, plan)
+            self.assertEqual([m["relpath"] for m in diff_sym_cand["missing_public_modules"]], ["src/index.ts"])
+
+            # Size cap honors es_contract.MAX_SOURCE_BYTES dynamically.
+            with patch.object(es_contract, "MAX_SOURCE_BYTES", 12):
+                self.assertEqual(differential_adapters._parse_js_surface(orig / "src/real.mjs", root=orig), {})
+
+    def test_js_cyclic_diamond_star_exports_deep_destructuring_and_missing_reexports(self):
+        import time
+
+        adapter = differential_adapters.get_adapter("node")
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+
+            # 1) 28-level cyclic `export *` diamond graph must resolve in linear worklist steps (< 1.5s, not 2^28).
+            diamond = base / "diamond"
+            diamond.mkdir()
+            levels = 28
+            (diamond / "root.mjs").write_text(
+                'export * from "./lvl_0_a.mjs";\nexport * from "./lvl_0_b.mjs";\n',
+                encoding="utf-8",
+            )
+            for lv in range(levels):
+                for side in ("a", "b"):
+                    if lv + 1 < levels:
+                        body = f'export * from "./lvl_{lv + 1}_a.mjs";\nexport * from "./lvl_{lv + 1}_b.mjs";\n'
+                    else:
+                        extra = "export const leafVal = 42;\n" if side == "a" else ""
+                        body = f'{extra}export * from "./root.mjs";\n'
+                    (diamond / f"lvl_{lv}_{side}.mjs").write_text(body, encoding="utf-8")
+
+            (diamond / "package.json").write_text(
+                '{"name": "diamond-pkg", "type": "module", "exports": "./root.mjs"}\n',
+                encoding="utf-8",
+            )
+            t0 = time.monotonic()
+            surf_d = differential_adapters._parse_js_surface(diamond / "root.mjs", root=diamond)
+            from nanolize import public_entrypoints
+            ep_d = public_entrypoints.resolve_public_entrypoints(
+                diamond,
+                {"capabilities": [{"id": "core", "files": ["root.mjs"]}], "selection": {"kept": ["core"]}},
+                "node",
+            )
+            sdiff_d = adapter.scan_surface_diff(
+                diamond,
+                diamond,
+                {"capabilities": [{"id": "core", "files": ["root.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            elapsed = time.monotonic() - t0
+            self.assertIn("leafVal", surf_d)
+            self.assertIn("root.mjs", ep_d["allowed_entrypoints"])
+            self.assertEqual(sdiff_d["missing_public_symbols"], [])
+            self.assertLess(elapsed, 3.0)
+
+            # 2) 1,200-level nested destructuring export must extract binding iteratively without RecursionError.
+            deep = base / "deep"
+            deep.mkdir()
+            depth = 1200
+            nested_pat = ("[" * depth) + "deepBound" + ("]" * depth)
+            (deep / "nested.mjs").write_text(f"export const {nested_pat} = x;\n", encoding="utf-8")
+            surf_deep = differential_adapters._parse_js_surface(deep / "nested.mjs", root=deep)
+            self.assertIn("deepBound", surf_deep)
+
+            # 3) Named re-export `export { f } from './impl.mjs'` whose in-repo target dropped `f` is flagged missing,
+            #    AND changing `export function g(){}` / `export class C{}` to `export default function g(){}` /
+            #    `export default class C{}` removes the named exports from both `impl.mjs` and `export *` barrels.
+            orig = base / "orig_re"
+            cand = base / "cand_re"
+            _write_tree(orig, {
+                "src/index.mjs": 'export { f, keep } from "./impl.mjs";\nexport * from "./defs.mjs";\n',
+                "src/impl.mjs": "export function f(x) { return x + 1; }\nexport const keep = 1;\n",
+                "src/defs.mjs": "export function g(y) { return y; }\nexport class C {}\n",
+            })
+            _write_tree(cand, {
+                "src/index.mjs": 'export { f, keep } from "./impl.mjs";\nexport * from "./defs.mjs";\n',
+                "src/impl.mjs": "export const keep = 1;\n",
+                "src/defs.mjs": "export default function g(y) { return y; }\nexport default class C {}\n",
+            })
+            plan = {
+                "capabilities": [{"id": "core", "files": ["src/index.mjs", "src/impl.mjs", "src/defs.mjs"]}],
+                "selection": {
+                    "kept": ["core"],
+                    "removed": [],
+                    "retained_files": ["src/index.mjs", "src/impl.mjs", "src/defs.mjs"],
+                },
+            }
+            sdiff = adapter.scan_surface_diff(orig, cand, plan)
+            missing_q = {item["qualified"] for item in sdiff["missing_public_symbols"]}
+            self.assertIn("src/index.mjs:f", missing_q)
+            self.assertIn("src/impl.mjs:f", missing_q)
+            self.assertIn("src/index.mjs:g", missing_q)
+            self.assertIn("src/index.mjs:C", missing_q)
+            self.assertIn("src/defs.mjs:g", missing_q)
+            self.assertIn("src/defs.mjs:C", missing_q)
+
+            # 4) Round-4 JS/TS & runtime checks:
+            #    (a) `export * as api from './sub.mjs'` and `import * as ns from './sub.mjs'; export { ns }`
+            #        drop `api`/`ns` when `./sub.mjs` is deleted;
+            ns_orig, ns_cand = base / "ns_orig", base / "ns_cand"
+            _write_tree(ns_orig, {
+                "src/index.mjs": 'export * as api from "./sub.mjs";\nimport * as ns from "./sub.mjs";\nexport { ns };\n',
+                "src/sub.mjs": "export const v = 1;\n",
+            })
+            _write_tree(ns_cand, {
+                "src/index.mjs": 'export * as api from "./sub.mjs";\nimport * as ns from "./sub.mjs";\nexport { ns };\n',
+            })
+            ns_diff = adapter.scan_surface_diff(
+                ns_orig,
+                ns_cand,
+                {"capabilities": [{"id": "core", "files": ["src/index.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            ns_missing = {it["qualified"] for it in ns_diff["missing_public_symbols"]}
+            self.assertIn("src/index.mjs:api", ns_missing)
+            self.assertIn("src/index.mjs:ns", ns_missing)
+
+            #    (b) `export { x as default }` and `export const x = 1` share canonical binding identity `(def.mjs, "x")`;
+            def_dir = base / "def_alias"
+            _write_tree(def_dir, {
+                "def.mjs": "export const x = 1;\nexport { x as default };\n",
+                "left.mjs": 'export { default as x } from "./def.mjs";\n',
+                "right.mjs": 'export { x } from "./def.mjs";\n',
+                "barrel.mjs": 'export * from "./left.mjs";\nexport * from "./right.mjs";\n',
+            })
+            self.assertIn("x", differential_adapters._parse_js_surface(def_dir / "barrel.mjs", root=def_dir))
+
+            #    (c) Inline `/usr/bin/env PATH=/missing node --test`, empty `PATH=""`, and missing Node clearance guard;
+            self.assertEqual(
+                differential_adapters._resolve_authorized_executable(
+                    {"manifest": {"checks": [{"name": "c", "argv": ["/usr/bin/env", "PATH=/no_such_dir", "node", "--test"]}]}},
+                    ("node",),
+                ),
+                (None, {}),
+            )
+            self.assertEqual(
+                differential_adapters._resolve_authorized_executable(
+                    {"manifest": {"checks": [{"name": "c", "argv": ["node", "--test"], "env": {"PATH": ""}}]}},
+                    ("node",),
+                ),
+                (None, {}),
+            )
+            rnd_no_node = differential.run_differential_round(
+                base / "job_no_node",
+                ns_orig,
+                ns_orig,
+                plan={
+                    "files": ["src/index.mjs"],
+                    "capabilities": [{"id": "core", "files": ["src/index.mjs"]}],
+                    "selection": {"kept": ["core"]},
+                    "manifest": {"checks": [{"name": "c", "argv": ["/no_such_dir/node", "--test"]}]},
+                },
+                policy={"differential_testing": {"enabled": True, "language": "node", "max_rounds": 1}},
+                challenger_fn=lambda _pr, _pl, _sc: {"counterexamples": [], "probed_clean_symbols": [], "summary": "ok"},
+            )
+            self.assertEqual(rnd_no_node["tool_statuses"]["whitebox_audit"], "unavailable")
+            self.assertFalse(differential.is_differential_cleared(rnd_no_node))
+
+            #    (d) Relative symlink climbing above tree root (`../../orig/lib.rs`) is excluded from `_make_copy`.
+            import os
+            esc_src = base / "esc_src"
+            (esc_src / "sub").mkdir(parents=True)
+            (esc_src / "real.rs").write_text("pub fn a() {}\n", encoding="utf-8")
+            (esc_src / "sub" / "climb.rs").symlink_to("../../esc_src/real.rs")
+            holder_e, copy_e = differential._make_copy(esc_src, base)
+            try:
+                self.assertFalse(os.path.lexists(copy_e / "sub" / "climb.rs"))
+            finally:
+                shutil.rmtree(holder_e, ignore_errors=True)
+
+            #    (e) `export default x` (synthetic `*default*` binding) vs `export { x as default }` star ambiguity,
+            #        and `export { _f as f } from "./impl.mjs"` preserving public re-exported binding `f`.
+            def_expr_dir = base / "def_expr_ambig"
+            _write_tree(def_expr_dir, {
+                "def.mjs": "export const x = 1;\nexport default x;\n",
+                "left.mjs": 'export { default as x } from "./def.mjs";\n',
+                "right.mjs": 'export { x } from "./def.mjs";\n',
+                "barrel.mjs": 'export * from "./left.mjs";\nexport * from "./right.mjs";\n',
+            })
+            self.assertNotIn("x", differential_adapters._parse_js_surface(def_expr_dir / "barrel.mjs", root=def_expr_dir))
+            fset_expr = {"def.mjs", "left.mjs", "right.mjs", "barrel.mjs"}
+            expr_files = public_entrypoints.es_contract._Files(def_expr_dir, fset_expr, fset_expr)
+            self.assertIsNone(
+                public_entrypoints._resolve_binding_identity(expr_files, "barrel.mjs", "x")
+            )
+            alias_files = public_entrypoints.es_contract._Files(def_dir, fset_expr, fset_expr)
+            self.assertIsNotNone(
+                public_entrypoints._resolve_binding_identity(alias_files, "barrel.mjs", "x")
+            )
+
+            us_orig, us_cand = base / "us_orig", base / "us_cand"
+            _write_tree(us_orig, {
+                "package.json": '{"name": "us", "type": "module", "exports": "./src/index.mjs"}\n',
+                "src/impl.mjs": "export function _f(a, b) { return a + b; }\n",
+                "src/index.mjs": 'export { _f as f } from "./impl.mjs";\n',
+            })
+            _write_tree(us_cand, {
+                "package.json": '{"name": "us", "type": "module", "exports": "./src/index.mjs"}\n',
+                "src/impl.mjs": "export const other = 1;\n",
+                "src/index.mjs": "export const other = 1;\n",
+            })
+            self.assertEqual(
+                differential_adapters._parse_js_surface(us_orig / "src/index.mjs", root=us_orig).get("f", {}).get("max_params"),
+                2,
+            )
+            us_diff = adapter.scan_surface_diff(
+                us_orig,
+                us_cand,
+                {"capabilities": [{"id": "core", "files": ["src/index.mjs", "src/impl.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("src/index.mjs:f", {it["qualified"] for it in us_diff["missing_public_symbols"]})
+
+            #    (f) `env -S "echo node --test"` and unrelated `python3 --version` never authorize `node`,
+            #        `env -i` / `env -u` restrict effective `env_allowlist`, and external `export *` memoization
+            #        is order-independent without fabricating `default` exports.
+            self.assertEqual(
+                differential_adapters._resolve_authorized_executable(
+                    {"manifest": {"checks": [{"name": "c", "argv": ["/usr/bin/env", "-S", "echo node --test"]}]}},
+                    ("node",),
+                ),
+                (None, {}),
+            )
+            self.assertIsNone(
+                adapter.target_runtime_hint(
+                    {"manifest": {"checks": [{"name": "py", "argv": ["python3", "--version"]}]}},
+                    {},
+                )
+            )
+            fake_nb_dir = base / "fake_nb"
+            fake_nb_dir.mkdir()
+            fake_nb = fake_nb_dir / "node"
+            fake_nb.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+            fake_nb.chmod(0o755)
+            _, _, allow_ign = differential_adapters._resolve_authorized_executable_with_allowlist(
+                {
+                    "manifest": {
+                        "checks": [
+                            {
+                                "name": "c",
+                                "argv": ["/usr/bin/env", "-i", f"PATH={fake_nb_dir}", "node", "--test"],
+                                "env_allowlist": ["TEST_SAMPLE", "PATH"],
+                            }
+                        ]
+                    }
+                },
+                ("node",),
+            )
+            self.assertEqual(allow_ign, [])
+            _, _, allow_unset = differential_adapters._resolve_authorized_executable_with_allowlist(
+                {
+                    "manifest": {
+                        "checks": [
+                            {
+                                "name": "c",
+                                "argv": ["/usr/bin/env", "-u", "TEST_SAMPLE", f"PATH={fake_nb_dir}", "node", "--test"],
+                                "env_allowlist": ["TEST_SAMPLE", "PATH"],
+                            }
+                        ]
+                    }
+                },
+                ("node",),
+            )
+            self.assertEqual(allow_unset, ["PATH"])
+
+            ext_orig, ext_cand = base / "ext_orig", base / "ext_cand"
+            _write_tree(ext_orig, {
+                "a.mjs": 'export * from "node:path";\nexport { default } from "node:path";\n',
+                "b.mjs": 'export { join, default as paths } from "./a.mjs";\n',
+            })
+            _write_tree(ext_cand, {
+                "a.mjs": 'export * from "node:path";\n',
+                "b.mjs": 'export { default as paths } from "./a.mjs";\n',
+            })
+            ext_diff = adapter.scan_surface_diff(
+                ext_orig,
+                ext_cand,
+                {"capabilities": [{"id": "core", "files": ["a.mjs", "b.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            ext_missing = {it["qualified"] for it in ext_diff["missing_public_symbols"]}
+            self.assertIn("b.mjs:join", ext_missing)
+            self.assertIn("b.mjs:paths", ext_missing)
+
+            #    (g) Pre-existing `.nanolize_diff_probe/probe.test.mjs` symlink to `../src/index.mjs` is excluded
+            #        from `_make_copy`, `env -- FOO=1 node` resolves `node`, and default exports are tracked.
+            sym_node_orig = base / "sym_node_orig"
+            _write_tree(sym_node_orig, {"src/index.mjs": "export const intact = 123;\n"})
+            (sym_node_orig / ".nanolize_diff_probe").mkdir()
+            (sym_node_orig / ".nanolize_diff_probe" / "probe.test.mjs").symlink_to("../src/index.mjs")
+            h_sn, c_sn = differential._make_copy(sym_node_orig, base)
+            try:
+                self.assertFalse(os.path.lexists(c_sn / ".nanolize_diff_probe"))
+                self.assertEqual((sym_node_orig / "src" / "index.mjs").read_text(encoding="utf-8"), "export const intact = 123;\n")
+            finally:
+                shutil.rmtree(h_sn, ignore_errors=True)
+
+            exe_dd, env_dd = differential_adapters._resolve_authorized_executable(
+                {"manifest": {"checks": [{"name": "c", "argv": ["/usr/bin/env", "--", f"PATH={fake_nb_dir}", "FOO=1", "node", "--test"]}]}},
+                ("node",),
+            )
+            self.assertEqual(exe_dd, str(fake_nb))
+            self.assertEqual(env_dd.get("FOO"), "1")
+
+            def_only_o, def_only_c = base / "def_only_o", base / "def_only_c"
+            _write_tree(def_only_o, {
+                "package.json": '{"name": "do", "type": "module", "exports": {".": "./a.mjs", "./b": "./b.mjs"}}\n',
+                "a.mjs": "const f = () => 1;\nexport { f as default };\n",
+                "b.mjs": "export default 42;\n",
+            })
+            _write_tree(def_only_c, {
+                "package.json": '{"name": "do", "type": "module", "exports": {".": "./a.mjs", "./b": "./b.mjs"}}\n',
+                "a.mjs": "const f = () => 1;\n",
+            })
+            do_diff = adapter.scan_surface_diff(
+                def_only_o,
+                def_only_c,
+                {"capabilities": [{"id": "core", "files": ["a.mjs", "b.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("a.mjs:default", {it["qualified"] for it in do_diff["missing_public_symbols"]})
+            self.assertIn("b.mjs", {it["module"] for it in do_diff["missing_public_modules"]})
+
+            #    (h) `export * as api from "./shared.mjs"` never collides in binding identity with local `const api = 123; export { api as value }`,
+            #        and replacing `export default 1` with `export default interface Foo {}` triggers `missing_public_symbols` (`default`).
+            ns_id_dir = base / "ns_id_collision"
+            _write_tree(ns_id_dir, {
+                "package.json": '{"name": "ns-id", "type": "module", "exports": "./index.mjs"}\n',
+                "shared.mjs": "export const s = 1;\n",
+                "internal.mjs": 'export * as api from "./shared.mjs";\nconst api = 123;\nexport { api as value };\n',
+                "index.mjs": 'export { api } from "./internal.mjs";\n',
+            })
+            ns_salv = public_entrypoints.validate_and_salvage_probe_imports(
+                'import assert from "node:assert/strict";\nimport { value } from "./internal.mjs";\nassert.equal(value, 123);\n',
+                language="node",
+                original_root=ns_id_dir,
+                plan={"capabilities": [{"id": "core", "files": ["index.mjs", "internal.mjs", "shared.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertFalse(ns_salv["ok"], ns_salv)
+            ns_ok = public_entrypoints.validate_and_salvage_probe_imports(
+                'import assert from "node:assert/strict";\nimport { api } from "./internal.mjs";\nassert.equal(api.s, 1);\n',
+                language="node",
+                original_root=ns_id_dir,
+                plan={"capabilities": [{"id": "core", "files": ["index.mjs", "internal.mjs", "shared.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertTrue(ns_ok["ok"], ns_ok)
+            self.assertIn("./index.mjs", ns_ok["test_code"])
+
+            ts_def_o, ts_def_c = base / "ts_def_o", base / "ts_def_c"
+            _write_tree(ts_def_o, {
+                "package.json": '{"name": "tsd", "type": "module", "exports": "./index.ts"}\n',
+                "index.ts": "export const keep = 1;\nexport default 1;\n",
+            })
+            _write_tree(ts_def_c, {
+                "package.json": '{"name": "tsd", "type": "module", "exports": "./index.ts"}\n',
+                "index.ts": "export const keep = 1;\nexport default interface Foo { x: number }\n",
+            })
+            ts_def_diff = adapter.scan_surface_diff(
+                ts_def_o,
+                ts_def_c,
+                {"capabilities": [{"id": "core", "files": ["index.ts"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.ts:default", {it["qualified"] for it in ts_def_diff["missing_public_symbols"]})
+
+            #    (i) ESM `export { default as run } from "./impl.cjs"` over CommonJS `module.exports = function run() {}`
+            #        resolves `run` on the ESM public surface and detects its removal.
+            cjs_def_o, cjs_def_c = base / "cjs_def_o", base / "cjs_def_c"
+            _write_tree(cjs_def_o, {
+                "package.json": '{"name": "cd", "type": "module", "exports": "./index.mjs"}\n',
+                "impl.cjs": "module.exports = function run(x) { return x + 1; };\n",
+                "index.mjs": 'export { default as run } from "./impl.cjs";\nexport const keep = 1;\n',
+            })
+            _write_tree(cjs_def_c, {
+                "package.json": '{"name": "cd", "type": "module", "exports": "./index.mjs"}\n',
+                "impl.cjs": "module.exports = function run(x) { return x + 1; };\n",
+                "index.mjs": "export const keep = 1;\n",
+            })
+            cjs_def_diff = adapter.scan_surface_diff(
+                cjs_def_o,
+                cjs_def_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "impl.cjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:run", {it["qualified"] for it in cjs_def_diff["missing_public_symbols"]})
+
+            #    (j) Two modules importing the same namespace (`import * as ns from "./shared.mjs"; export { ns as api }`)
+            #        bind distinct local namespace bindings `(mod, "ns")`, so a barrel star-exporting both treats `api` as ambiguous.
+            ns_amb_dir = base / "ns_local_ambig"
+            _write_tree(ns_amb_dir, {
+                "shared.mjs": "export const s = 1;\n",
+                "left.mjs": 'import * as ns from "./shared.mjs";\nexport { ns as api };\n',
+                "right.mjs": 'import * as ns from "./shared.mjs";\nexport { ns as api };\n',
+                "barrel.mjs": 'export * from "./left.mjs";\nexport * from "./right.mjs";\n',
+            })
+            self.assertNotIn("api", differential_adapters._parse_js_surface(ns_amb_dir / "barrel.mjs", root=ns_amb_dir))
+            fset_ns_amb = {"shared.mjs", "left.mjs", "right.mjs", "barrel.mjs"}
+            ns_amb_files = public_entrypoints.es_contract._Files(ns_amb_dir, fset_ns_amb, fset_ns_amb)
+            self.assertIsNone(public_entrypoints._resolve_binding_identity(ns_amb_files, "barrel.mjs", "api"))
+
+            #    (k) `env_allowlist=[]` never resolves `node` from host `os.environ["PATH"]`
+            #        (even on systems with `/usr/bin/node` in `os.defpath`),
+            #        and `export const x = 1;` inside a multiline JS template literal never creates a phantom export.
+            empty_defpath = base / "empty_defpath"
+            empty_defpath.mkdir(exist_ok=True)
+            old_path_env = os.environ.get("PATH", "")
+            os.environ["PATH"] = f"{fake_nb_dir}{os.pathsep}{old_path_env}"
+            try:
+                res_unpatched, _ = differential_adapters._resolve_authorized_executable(
+                    {"manifest": {"checks": [{"name": "c", "argv": ["node", "--test"], "env_allowlist": []}]}},
+                    ("node",),
+                )
+                self.assertNotEqual(res_unpatched, str(fake_nb_dir / "node"))
+                with unittest.mock.patch.object(os, "defpath", str(empty_defpath)):
+                    self.assertEqual(
+                        differential_adapters._resolve_authorized_executable(
+                            {"manifest": {"checks": [{"name": "c", "argv": ["node", "--test"], "env_allowlist": []}]}},
+                            ("node",),
+                        ),
+                        (None, {}),
+                    )
+            finally:
+                os.environ["PATH"] = old_path_env
+
+            tmpl_o, tmpl_c = base / "tmpl_o", base / "tmpl_c"
+            _write_tree(tmpl_o, {
+                "lib.mjs": "export const x = 1;\nexport const doc = `\nexport const x = 1;\n`;\n",
+                "index.mjs": 'export * from "./lib.mjs";\n',
+            })
+            _write_tree(tmpl_c, {
+                "lib.mjs": "export const doc = `\nexport const x = 1;\n`;\n",
+                "index.mjs": 'export * from "./lib.mjs";\n',
+            })
+            tmpl_diff = adapter.scan_surface_diff(
+                tmpl_o,
+                tmpl_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "lib.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:x", {it["qualified"] for it in tmpl_diff["missing_public_symbols"]})
+
+            #    (l) Nested destructuring default `export const [{x} = fallback] = []` never registers `fallback`
+            #        as an exported binding, and Go/Rust/C++ `run_counterexample` never raise `NameError`.
+            destr_o, destr_c = base / "destr_o", base / "destr_c"
+            _write_tree(destr_o, {
+                "index.mjs": "const fallback = { x: 1 };\nexport { fallback };\nexport const [{ x } = fallback] = [];\n",
+            })
+            _write_tree(destr_c, {
+                "index.mjs": "const fallback = { x: 1 };\nexport const [{ x } = fallback] = [];\n",
+            })
+            destr_diff = adapter.scan_surface_diff(
+                destr_o,
+                destr_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:fallback", {it["qualified"] for it in destr_diff["missing_public_symbols"]})
+
+            #    (m) Round-13 checks:
+            #        - JS `$` identifier exports (`$api`, `$$`) resolve identically through `export { $api } from` and `export * from`;
+            #        - `effort_runner` rejects `{tmpdir}/../../shared-cache` traversal without creating directories outside `run_dir`.
+            dollar_o, dollar_c = base / "dollar_o", base / "dollar_c"
+            _write_tree(dollar_o, {
+                "a.mjs": "export const $api = 1;\nexport function $$run(x) { return x; }\n",
+                "index.mjs": 'export * from "./a.mjs";\n',
+            })
+            _write_tree(dollar_c, {
+                "a.mjs": "export const $api = 1;\nexport function $$run(x) { return x; }\n",
+                "index.mjs": 'export { $api } from "./a.mjs";\n',
+            })
+            self.assertIn("$api", differential_adapters._parse_js_surface(dollar_c / "index.mjs", root=dollar_c))
+            dollar_diff = adapter.scan_surface_diff(
+                dollar_o,
+                dollar_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "a.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertEqual({it["qualified"] for it in dollar_diff["missing_public_symbols"]}, {"index.mjs:$$run"})
+
+            from nanolize import effort_runner
+            er_root = base / "er_escape"
+            er_ws = er_root / "ws"
+            er_ws.mkdir(parents=True)
+            er_run = er_root / "runs" / "r1"
+            escaped_target = er_root / "runs" / "shared-cache"
+            er_cfg = effort_runner.normalize_runner_config({
+                "runner_argv": ["codex", "exec", "--sandbox", "workspace-write", "-C", "{worktree}", "-o", "{result_path}"],
+                "run_timeout": 5,
+                "max_output_bytes": 4096,
+                "synthetic": False,
+                "extra_env": {"XDG_CACHE_HOME": "{tmpdir}/../../shared-cache"},
+            })
+            with self.assertRaises(ValueError):
+                effort_runner.run_agent("solver", er_ws, "prompt", {"type": "object"}, er_run, config=er_cfg, private=[])
+            self.assertFalse(escaped_target.exists())
+
+            #    (n) Round-14 JS checks:
+            #        - deleting `./b.mjs` in `export * from "./a.mjs"; export { a } from "./b.mjs"` never resurrects `a` via `export *`;
+            #        - string-literal `ModuleExportName` (`export { fn as "foo-bar" }` / `export { "foo-bar" as api } from "./a.mjs"`) resolves and diffs cleanly.
+            resur_o, resur_c = base / "resur_o", base / "resur_c"
+            _write_tree(resur_o, {
+                "a.mjs": "export const a = 1;\nexport const keep = 2;\n",
+                "b.mjs": "export const a = 99;\n",
+                "index.mjs": 'export * from "./a.mjs";\nexport { a } from "./b.mjs";\n',
+            })
+            _write_tree(resur_c, {
+                "a.mjs": "export const a = 1;\nexport const keep = 2;\n",
+                "index.mjs": 'export * from "./a.mjs";\nexport { a } from "./b.mjs";\n',
+            })
+            resur_diff = adapter.scan_surface_diff(
+                resur_o,
+                resur_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "a.mjs", "b.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:a", {it["qualified"] for it in resur_diff["missing_public_symbols"]})
+
+            str_exp_o, str_exp_c = base / "str_exp_o", base / "str_exp_c"
+            _write_tree(str_exp_o, {
+                "a.mjs": 'const fn = (x) => x + 1;\nexport { fn as "foo-bar" };\n',
+                "index.mjs": 'export { "foo-bar" as api } from "./a.mjs";\nexport const keep = 1;\n',
+            })
+            _write_tree(str_exp_c, {
+                "a.mjs": "export const keep = 1;\n",
+                "index.mjs": "export const keep = 1;\n",
+            })
+            self.assertIn("api", differential_adapters._parse_js_surface(str_exp_o / "index.mjs", root=str_exp_o))
+            str_exp_diff = adapter.scan_surface_diff(
+                str_exp_o,
+                str_exp_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "a.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:api", {it["qualified"] for it in str_exp_diff["missing_public_symbols"]})
+
+            #    (o) Round-15 JS & runtime_guard checks:
+            #        - ESM query/fragment specifiers (`export { f } from "./impl.mjs?v=1#tag"`) resolve to `impl.mjs`;
+            #        - `_resolve_authorized_executable` honors `runtime_guard.inherited()` rather than raw host `os.environ["PATH"]`.
+            qf_o, qf_c = base / "qf_o", base / "qf_c"
+            _write_tree(qf_o, {
+                "impl.mjs": "export function f(x) { return x; }\n",
+                "index.mjs": 'export { f } from "./impl.mjs?v=1#tag";\nexport const keep = 1;\n',
+            })
+            _write_tree(qf_c, {
+                "impl.mjs": "export function f(x) { return x; }\n",
+                "index.mjs": "export const keep = 1;\n",
+            })
+            self.assertIn("f", differential_adapters._parse_js_surface(qf_o / "index.mjs", root=qf_o))
+            qf_diff = adapter.scan_surface_diff(
+                qf_o,
+                qf_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "impl.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:f", {it["qualified"] for it in qf_diff["missing_public_symbols"]})
+
+            from nanolize import runtime_guard
+            inh_empty = base / "inh_empty_path"
+            inh_empty.mkdir(exist_ok=True)
+            old_host_p = os.environ.get("PATH", "")
+            os.environ["PATH"] = f"{fake_nb_dir}{os.pathsep}{old_host_p}"
+            try:
+                with unittest.mock.patch.object(runtime_guard, "inherited", return_value={"PATH": str(inh_empty)}):
+                    self.assertEqual(
+                        differential_adapters._resolve_authorized_executable(
+                            {"manifest": {"checks": [{"name": "c", "argv": ["node", "--test"]}]}},
+                            ("node",),
+                        ),
+                        (None, {}),
+                    )
+            finally:
+                os.environ["PATH"] = old_host_p
+
+            #    (p) Round-16 Node checks:
+            #        - `resolve_node_runner_conditions` honors `env_allowlist=[]` and never spawns a subprocess;
+            #        - distinct ESM URL fragments (`export * from "./impl.mjs#a"` + `export * from "./impl.mjs#b"`)
+            #          make `impl.mjs`'s own export ambiguous while preserving transitive unfragmented `leaf.mjs` exports.
+            from nanolize import public_entrypoints as _pe_r16
+
+            fake_node_r16 = base / "r16_bin"
+            fake_node_r16.mkdir(exist_ok=True)
+            fake_node_exe = fake_node_r16 / "node"
+            fake_node_exe.write_bytes(b"\x7fELF\x00node.js/v22.14.0\x00")
+            fake_node_exe.chmod(0o755)
+            old_p_r16 = os.environ.get("PATH", "")
+            old_no_r16 = os.environ.get("NODE_OPTIONS")
+            os.environ["PATH"] = f"{fake_node_r16}{os.pathsep}{old_p_r16}"
+            os.environ["NODE_OPTIONS"] = "--conditions=custom-host"
+            try:
+                with unittest.mock.patch("subprocess.run", side_effect=AssertionError("unexpected subprocess.run")):
+                    with unittest.mock.patch.object(runtime_guard, "inherited", return_value={"PATH": os.environ["PATH"], "NODE_OPTIONS": "--conditions=custom-host"}), \
+                         unittest.mock.patch("os.defpath", str(inh_empty)):
+                        cond_blocked = _pe_r16.resolve_node_runner_conditions(
+                            {"manifest": {"checks": [{"name": "t", "argv": ["node", "--test"], "env_allowlist": []}]}}
+                        )
+                    self.assertFalse(cond_blocked["runner_confirmed"])
+                    self.assertNotIn("custom-host", cond_blocked["extra_active"])
+                    cond_abs = _pe_r16.resolve_node_runner_conditions(
+                        {"manifest": {"checks": [{"name": "t", "argv": [str(fake_node_exe), "--test"], "env_allowlist": []}]}}
+                    )
+                    self.assertTrue(cond_abs["runner_confirmed"])
+                    self.assertNotIn("custom-host", cond_abs["extra_active"])
+                    self.assertIn("module-sync", cond_abs["extra_active"])
+            finally:
+                os.environ["PATH"] = old_p_r16
+                if old_no_r16 is None:
+                    os.environ.pop("NODE_OPTIONS", None)
+                else:
+                    os.environ["NODE_OPTIONS"] = old_no_r16
+
+            frag_o, frag_c = base / "frag_o", base / "frag_c"
+            _write_tree(frag_o, {
+                "leaf.mjs": "export const shared = 7;\n",
+                "impl.mjs": 'export function f(x) { return x; }\nexport * from "./leaf.mjs";\n',
+                "index.mjs": 'export * from "./impl.mjs#a";\n',
+            })
+            _write_tree(frag_c, {
+                "leaf.mjs": "export const shared = 7;\n",
+                "impl.mjs": 'export function f(x) { return x; }\nexport * from "./leaf.mjs";\n',
+                "index.mjs": 'export * from "./impl.mjs#a";\nexport * from "./impl.mjs#b";\n',
+            })
+            cand_frag_surf = differential_adapters._parse_js_surface(frag_c / "index.mjs", root=frag_c)
+            self.assertNotIn("f", cand_frag_surf)
+            self.assertIn("shared", cand_frag_surf)
+            frag_diff = adapter.scan_surface_diff(
+                frag_o,
+                frag_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "impl.mjs", "leaf.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:f", {it["qualified"] for it in frag_diff["missing_public_symbols"]})
+            self.assertNotIn("index.mjs:shared", {it["qualified"] for it in frag_diff["missing_public_symbols"]})
+
+            #    (q) Round-17 Node checks:
+            #        - rewriting `export { f } from "./impl.mjs"` to extensionless `export { f } from "./impl"`
+            #          in native JS ESM drops `f` and flags `index.mjs:f` as missing;
+            #        - `env -S "node --conditions=development --test"` preserves `--conditions=development`.
+            extless_o, extless_c = base / "extless_o", base / "extless_c"
+            _write_tree(extless_o, {
+                "impl.mjs": "export function f(x) { return x; }\nexport const keep = 1;\n",
+                "index.mjs": 'export { f } from "./impl.mjs";\nexport const keep = 1;\n',
+            })
+            _write_tree(extless_c, {
+                "impl.mjs": "export function f(x) { return x; }\nexport const keep = 1;\n",
+                "index.mjs": 'export { f } from "./impl";\nexport const keep = 1;\n',
+            })
+            self.assertNotIn("f", differential_adapters._parse_js_surface(extless_c / "index.mjs", root=extless_c))
+            extless_diff = adapter.scan_surface_diff(
+                extless_o,
+                extless_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "impl.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:f", {it["qualified"] for it in extless_diff["missing_public_symbols"]})
+
+            cond_env_s = _pe_r16.resolve_node_runner_conditions(
+                {
+                    "manifest": {
+                        "checks": [
+                            {
+                                "name": "t",
+                                "argv": ["/usr/bin/env", "-S", f"{fake_node_exe} --conditions=development --test"],
+                                "env_allowlist": [],
+                            }
+                        ]
+                    }
+                }
+            )
+            self.assertTrue(cond_env_s["runner_confirmed"])
+            self.assertIn("development", cond_env_s["extra_active"])
+            self.assertEqual(cond_env_s["forward_flags"], ["--conditions=development"])
+
+            #    (r) Round-18 Node checks:
+            #        - unavailable Node executable does not leak its condition flags into a second available check;
+            #        - WHATWG URL suffix canonicalization treats `./impl.mjs?a b` and `./impl.mjs?a%20b` as the same module;
+            #        - `.mjs` importing `./impl.js` does NOT resolve to `impl.tsx` when `impl.js` is deleted.
+            cond_two = _pe_r16.resolve_node_runner_conditions(
+                {
+                    "manifest": {
+                        "checks": [
+                            {"name": "missing", "argv": [str(base / "no_such_node"), "--conditions=development", "--test"]},
+                            {"name": "avail", "argv": [str(fake_node_exe), "--conditions=production", "--test"], "env_allowlist": []},
+                        ]
+                    }
+                }
+            )
+            self.assertTrue(cond_two["runner_confirmed"])
+            self.assertIn("production", cond_two["extra_active"])
+            self.assertNotIn("development", cond_two["extra_active"])
+            self.assertEqual(cond_two["forward_flags"], ["--conditions=production"])
+
+            sp_url = base / "sp_url"
+            _write_tree(sp_url, {
+                "impl.mjs": "export const val = 9;\n",
+                "index.mjs": 'export * from "./impl.mjs?a b";\nexport * from "./impl.mjs?a%20b";\n',
+            })
+            self.assertIn("val", differential_adapters._parse_js_surface(sp_url / "index.mjs", root=sp_url))
+
+            tsx_o, tsx_c = base / "tsx_o", base / "tsx_c"
+            _write_tree(tsx_o, {
+                "impl.js": "export function render() { return 1; }\n",
+                "impl.tsx": "export function render() { return 1; }\n",
+                "index.mjs": 'export { render } from "./impl.js";\nexport const keep = 1;\n',
+            })
+            _write_tree(tsx_c, {
+                "impl.tsx": "export function render() { return 1; }\n",
+                "index.mjs": 'export { render } from "./impl.js";\nexport const keep = 1;\n',
+            })
+            tsx_diff = adapter.scan_surface_diff(
+                tsx_o,
+                tsx_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "impl.js", "impl.tsx"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:render", {it["qualified"] for it in tsx_diff["missing_public_symbols"]})
+
+            #    (s) Round-19 Node & copy-containment checks:
+            #        - `env EXAMPLE=1 -- node --test` does NOT authorize `node` (`--` after `NAME=VALUE` is COMMAND);
+            #        - `export { x as "*" } from "./impl.mjs"` exposes only `"*"`, not wildcard `export *` symbols;
+            #        - `_make_copy` rejects relative symlinks whose intermediate symlinks reduce depth before `..`.
+            self.assertEqual(
+                differential_adapters._resolve_authorized_executable(
+                    {"manifest": {"checks": [{"name": "bad_env", "argv": ["/usr/bin/env", "EXAMPLE=1", "--", str(fake_node_exe), "--test"]}]}},
+                    ("node",),
+                ),
+                (None, {}),
+            )
+
+            star_lit_o, star_lit_c = base / "star_lit_o", base / "star_lit_c"
+            _write_tree(star_lit_o, {
+                "impl.mjs": "export const x = 1;\nexport const y = 2;\n",
+                "index.mjs": 'export * from "./impl.mjs";\n',
+            })
+            _write_tree(star_lit_c, {
+                "impl.mjs": "export const x = 1;\nexport const y = 2;\n",
+                "index.mjs": 'export { x as "*" } from "./impl.mjs";\n',
+            })
+            cand_star_lit_surf = differential_adapters._parse_js_surface(star_lit_c / "index.mjs", root=star_lit_c)
+            self.assertEqual(set(cand_star_lit_surf), {"*"})
+            star_lit_diff = adapter.scan_surface_diff(
+                star_lit_o,
+                star_lit_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "impl.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertEqual(
+                {it["qualified"] for it in star_lit_diff["missing_public_symbols"]},
+                {"index.mjs:x", "index.mjs:y"},
+            )
+
+            sym_repo = base / "sym_repo"
+            (sym_repo / "d" / "e" / "f" / "g").mkdir(parents=True)
+            (sym_repo / "z").mkdir()
+            (sym_repo / "value").write_text("host-secret\n", encoding="utf-8")
+            os.symlink("../../../../z", sym_repo / "d" / "e" / "f" / "g" / "h")
+            rel_back_to_value = "/".join([".."] * (len(sym_repo.resolve().parts))) + str(sym_repo.resolve() / "value")
+            os.symlink(f"d/e/f/g/h/{rel_back_to_value}", sym_repo / "alias")
+            holder_sym, copy_sym = differential._make_copy(sym_repo, base, copy_files=True)
+            try:
+                self.assertFalse(os.path.lexists(copy_sym / "alias"))
+                self.assertTrue(os.path.lexists(copy_sym / "d" / "e" / "f" / "g" / "h"))
+            finally:
+                shutil.rmtree(holder_sym, ignore_errors=True)
+
+            #    (t) Round-20 Node checks:
+            #        - query-qualified ESM imports (`import { x } from "./a.mjs?v=2"; export { x }`) collide
+            #          ambiguously with `export * from "./a.mjs"` on a barrel and block probe-import salvage;
+            #        - nested template literals containing `export function hi(){}` under `lang="js"` are masked;
+            #        - explicitly authorized `nodejs` executable is accepted by `target_runtime_hint`,
+            #          `run_counterexample`, and `run_batch`.
+            q_amb_repo = base / "q_amb_repo"
+            _write_tree(q_amb_repo, {
+                "package.json": '{"name": "q-amb", "type": "module", "exports": "./barrel.mjs"}\n',
+                "a.mjs": "export const x = 1;\nexport const y = 2;\n",
+                "shim.mjs": 'import { x } from "./a.mjs?v=2";\nexport { x };\n',
+                "barrel.mjs": 'export * from "./a.mjs";\nexport * from "./shim.mjs";\n',
+            })
+            q_amb_plan = {
+                "inventory": ["a.mjs", "shim.mjs", "barrel.mjs", "package.json"],
+                "manifest": {"checks": [{"name": "t", "argv": [str(fake_node_exe), "--test"], "env_allowlist": []}]},
+            }
+            q_amb_ep = public_entrypoints.resolve_public_entrypoints(q_amb_repo, q_amb_plan, "node")
+            self.assertNotIn(("a.mjs", "x"), q_amb_ep["identity_reexport_map"])
+            self.assertIn(("a.mjs", "y"), q_amb_ep["identity_reexport_map"])
+            q_salv = public_entrypoints.validate_and_salvage_probe_imports(
+                'import { x } from "./a.mjs";\n',
+                language="node",
+                original_root=q_amb_repo,
+                plan=q_amb_plan,
+                entrypoint_info=q_amb_ep,
+            )
+            self.assertFalse(q_salv["ok"])
+
+            tmpl_o, tmpl_c = base / "tmpl_o", base / "tmpl_c"
+            _write_tree(tmpl_o, {
+                "index.mjs": (
+                    "const s = `outer ${`export function hi(){}`} end`;\n"
+                    "export function hi() { return s; }\n"
+                ),
+            })
+            _write_tree(tmpl_c, {
+                "index.mjs": "const s = `outer ${`export function hi(){}`} end`;\nexport const keep = s;\n",
+            })
+            tmpl_diff = adapter.scan_surface_diff(
+                tmpl_o,
+                tmpl_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:hi", {it["qualified"] for it in tmpl_diff["missing_public_symbols"]})
+
+            nodejs_dir = base / "nodejs_bin_dir"
+            nodejs_dir.mkdir()
+            fake_nodejs_exe = nodejs_dir / "nodejs"
+            fake_nodejs_exe.write_bytes(b"#!/bin/sh\n# v22.14.0\nexit 0\n")
+            fake_nodejs_exe.chmod(0o755)
+            nodejs_plan = {
+                "manifest": {"checks": [{"name": "t", "argv": [str(fake_nodejs_exe), "--test"], "env_allowlist": []}]}
+            }
+            self.assertEqual(adapter.target_runtime_hint(nodejs_plan, {}), str(fake_nodejs_exe))
+            with unittest.mock.patch.object(
+                differential_adapters,
+                "_prepare_node_ts_exec_flags",
+                return_value=[],
+            ), unittest.mock.patch.object(
+                differential_adapters,
+                "_run_in_diff_sandbox",
+                return_value={"exit_code": 0, "stdout": "TAP version 13\n1..1\nok 1 - demo\n", "stderr": ""},
+            ):
+                njs_ce = adapter.run_counterexample(
+                    tmpl_o,
+                    'import test from "node:test";\ntest("demo", () => {});\n',
+                    plan=nodejs_plan,
+                    policy={},
+                    scratch_dir=base,
+                    ref_mode="off",
+                )
+            self.assertFalse(njs_ce.get("no_template", False))
+            self.assertEqual(njs_ce["passed"], 1)
+
+            #    (u) Round-21 Node checks:
+            #        - symlinked `impl.js` in candidate never falls through to `impl.ts` to conceal a missing export;
+            #        - real file `impl.mjs#v2.mjs` (`./impl.mjs%23v2.mjs`) and fragment-qualified `./impl.mjs#v2.mjs`
+            #          keep distinct module identities and collide ambiguously on a barrel.
+            sym_fall_o, sym_fall_c = base / "sym_fall_o", base / "sym_fall_c"
+            _write_tree(sym_fall_o, {
+                "impl.js": "export const foo = 1;\nexport const keep = 2;\n",
+                "impl.ts": "export const foo = 1;\nexport const keep = 2;\n",
+                "index.mjs": 'export * from "./impl.js";\n',
+            })
+            _write_tree(sym_fall_c, {
+                "empty.js": "export const keep = 2;\n",
+                "impl.ts": "export const foo = 1;\nexport const keep = 2;\n",
+                "index.mjs": 'export * from "./impl.js";\n',
+            })
+            os.symlink("empty.js", sym_fall_c / "impl.js")
+            sym_fall_diff = adapter.scan_surface_diff(
+                sym_fall_o,
+                sym_fall_c,
+                {"capabilities": [{"id": "core", "files": ["index.mjs", "impl.js", "impl.ts"]}], "selection": {"kept": ["core"]}},
+            )
+            self.assertIn("index.mjs:foo", {it["qualified"] for it in sym_fall_diff["missing_public_symbols"]})
+
+            hash_fn_repo = base / "hash_fn_repo"
+            _write_tree(hash_fn_repo, {
+                "package.json": '{"name": "hash-fn", "type": "module", "exports": "./barrel.mjs"}\n',
+                "impl.mjs": "export const x = 1;\n",
+                "impl.mjs#v2.mjs": "export const x = 2;\n",
+                "barrel.mjs": 'export * from "./impl.mjs#v2.mjs";\nexport * from "./impl.mjs%23v2.mjs";\n',
+            })
+            self.assertNotIn("x", differential_adapters._parse_js_surface(hash_fn_repo / "barrel.mjs", root=hash_fn_repo))
+            hash_fn_plan = {
+                "inventory": ["impl.mjs", "impl.mjs#v2.mjs", "barrel.mjs", "package.json"],
+                "manifest": {"checks": [{"name": "t", "argv": [str(fake_node_exe), "--test"], "env_allowlist": []}]},
+            }
+            hash_fn_ep = public_entrypoints.resolve_public_entrypoints(hash_fn_repo, hash_fn_plan, "node")
+            self.assertNotIn(("impl.mjs", "x"), hash_fn_ep["identity_reexport_map"])
+            self.assertNotIn(("impl.mjs#v2.mjs", "x"), hash_fn_ep["identity_reexport_map"])
+            self.assertEqual(hash_fn_ep["es_entries"], [])
+
+            #    (v) Round-22 Node checks:
+            #        - `public_entrypoints` rejects symlinked `impl.js` (`./%69mpl.js`) without falling through to `impl.ts`,
+            #          and prefers real `impl.js` over `impl.ts`;
+            #        - `export *` with `../../../etc/passwd` makes zero `islink`/`lexists` probes outside `root`, and deep
+            #          `./` + `a/../` * 1000 + `impl.mjs` resolves without `ENAMETOOLONG`;
+            #        - `export { f as "*" } from "./%69mpl.mjs"` does not become a wildcard `export *` in `public_entrypoints`;
+            #        - distinct namespace re-exports (`./data.mjs%23debug.mjs` vs `./data.mjs#debug.mjs`) collide ambiguously;
+            #        - dynamically linked `node` launcher (`libnode.so.115`) detects static version via header or `libnode.so`.
+            ep_sym_repo = base / "ep_sym_repo"
+            _write_tree(ep_sym_repo, {
+                "package.json": '{"name": "ep-sym", "type": "module", "exports": "./index.js"}\n',
+                "other.js": "export const other = 1;\n",
+                "impl.ts": "export const secret = 2;\n",
+                "index.js": 'export * from "./%69mpl.js";\n',
+            })
+            os.symlink("other.js", ep_sym_repo / "impl.js")
+            ep_sym_plan = {
+                "inventory": ["index.js", "other.js", "impl.ts", "package.json"],
+                "manifest": {"checks": [{"name": "t", "argv": [str(fake_node_exe), "--test"], "env_allowlist": []}]},
+            }
+            ep_sym_info = public_entrypoints.resolve_public_entrypoints(ep_sym_repo, ep_sym_plan, "node")
+            self.assertEqual(ep_sym_info["es_entries"], [])
+            ep_sym_salv = public_entrypoints.validate_and_salvage_probe_imports(
+                'import { secret } from "./impl.ts";\n',
+                language="node",
+                original_root=ep_sym_repo,
+                plan=ep_sym_plan,
+                entrypoint_info=ep_sym_info,
+            )
+            self.assertFalse(ep_sym_salv["ok"])
+
+            outside_probed: list[str] = []
+            real_islink = os.path.islink
+            trav_repo = base / "trav_repo"
+            _write_tree(trav_repo, {
+                "impl.mjs": "export const ok = 1;\n",
+                "index.mjs": 'export * from "../../../../etc/passwd";\nexport * from "./' + ("a/../" * 1000) + 'impl.mjs";\n',
+            })
+            trav_root_real = str(trav_repo.resolve())
+
+            def _guarded_islink(p_arg):
+                s_arg = os.path.abspath(os.fspath(p_arg))
+                if not (s_arg == trav_root_real or s_arg.startswith(trav_root_real + os.sep)):
+                    outside_probed.append(s_arg)
+                return real_islink(p_arg)
+
+            with unittest.mock.patch("os.path.islink", side_effect=_guarded_islink):
+                trav_surf = differential_adapters._parse_js_surface(trav_repo / "index.mjs", root=trav_repo)
+            self.assertEqual(outside_probed, [])
+            self.assertIn("ok", trav_surf)
+
+            qstar_repo = base / "qstar_repo"
+            _write_tree(qstar_repo, {
+                "package.json": '{"name": "qstar", "type": "module", "exports": "./index.mjs"}\n',
+                "impl.mjs": "export const f = 1;\nexport const secret = 2;\n",
+                "index.mjs": 'export { f as "*" } from "./%69mpl.mjs";\n',
+            })
+            qstar_plan = {
+                "inventory": ["index.mjs", "impl.mjs", "package.json"],
+                "manifest": {"checks": [{"name": "t", "argv": [str(fake_node_exe), "--test"], "env_allowlist": []}]},
+            }
+            qstar_info = public_entrypoints.resolve_public_entrypoints(qstar_repo, qstar_plan, "node")
+            self.assertNotIn(("impl.mjs", "secret"), qstar_info["identity_reexport_map"])
+            qstar_salv = public_entrypoints.validate_and_salvage_probe_imports(
+                'import { secret } from "./impl.mjs";\n',
+                language="node",
+                original_root=qstar_repo,
+                plan=qstar_plan,
+                entrypoint_info=qstar_info,
+            )
+            self.assertFalse(qstar_salv["ok"])
+
+            ns_hash_repo = base / "ns_hash_repo"
+            _write_tree(ns_hash_repo, {
+                "data.mjs": "export const a = 1;\n",
+                "data.mjs#debug.mjs": "export const a = 2;\n",
+                "b1.mjs": 'export * as ns from "./data.mjs%23debug.mjs";\n',
+                "b2.mjs": 'export * as ns from "./data.mjs#debug.mjs";\n',
+                "top.mjs": 'export * from "./b1.mjs";\nexport * from "./b2.mjs";\n',
+            })
+            self.assertNotIn("ns", differential_adapters._parse_js_surface(ns_hash_repo / "top.mjs", root=ns_hash_repo))
+
+            dyn_prefix = base / "dyn_node_prefix"
+            (dyn_prefix / "bin").mkdir(parents=True)
+            (dyn_prefix / "lib").mkdir(parents=True)
+            dyn_node = dyn_prefix / "bin" / "node"
+            dyn_node.write_bytes(b"\x7fELF\x00libnode.so.115\x00")
+            dyn_node.chmod(0o755)
+            (dyn_prefix / "lib" / "libnode.so.115").write_bytes(b"\x7fELF\x00node.js/v20.9.0\x00")
+            self.assertEqual(public_entrypoints._detect_node_binary_version_static(str(dyn_node)), (20, 9, 0))
+
+            #    (w) Round-23 Node check:
+            #        literal `"*"` export (`export { x as "*" }`) propagates through an intermediate `export *` barrel
+            #        when re-exported as `export { "*" as api }` on the public entrypoint.
+            lit_star_chain = base / "lit_star_chain"
+            _write_tree(lit_star_chain, {
+                "package.json": '{"name": "lit-star-chain", "type": "module", "exports": "./entry.mjs"}\n',
+                "leaf.mjs": 'const x = 1;\nexport { x as "*" };\n',
+                "mid.mjs": 'export * from "./leaf.mjs";\n',
+                "entry.mjs": 'export { "*" as api } from "./mid.mjs";\n',
+            })
+            lit_star_plan = {
+                "inventory": ["leaf.mjs", "mid.mjs", "entry.mjs", "package.json"],
+                "manifest": {"checks": [{"name": "t", "argv": [str(fake_node_exe), "--test"], "env_allowlist": []}]},
+            }
+            lit_star_ep = public_entrypoints.resolve_public_entrypoints(lit_star_chain, lit_star_plan, "node")
+            self.assertEqual(lit_star_ep["identity_reexport_map"].get(("leaf.mjs", "x")), ("entry.mjs", "api"))
 
 
 if __name__ == "__main__":

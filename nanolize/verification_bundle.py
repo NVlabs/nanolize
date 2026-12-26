@@ -555,6 +555,7 @@ def export_refusals(path, plan, snapshot=None):
 def _result_fingerprints(results):
     keys = ("name", "status", "exit_code", "stdout_sha256", "stderr_sha256", "reason", "hash_seed", "case_status",
             "tests_ran",  # how many tests a runner without a case report ran: fewer on a candidate is a regression
+            "swift_parallel_xctest",  # parallel XCTest targets dispatched without per-case completion confirmation
             # The digests of the examples the original's doctest cases ran (docstring_examples.pinned): without
             # them a candidate that rewrote the examples passes under the original's case name.
             "docstring_examples",

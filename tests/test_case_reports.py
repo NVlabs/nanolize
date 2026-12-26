@@ -43,8 +43,86 @@ class KindTests(unittest.TestCase):
             self.assertEqual(case_reports.kind(argv), case_reports.GO, argv)
         for argv in (["go", "test", "./..."], ["go", "vet", "-json", "./..."], ["go", "test", "-args", "-json"],
                      ["gotestsum", "--", "-json"], ["sh", "-c", "go test -json ./..."], ["go"], [], ["go", "-C", "module"],
-                     [sys.executable, "-m", "pytest", "-json"]):
+                     [sys.executable, "-m", "pytest", "-json"],
+                     ["terraform", "validate", "-json"], ["tofu", "plan", "-json"], ["terraform", "test"]):
             self.assertIsNone(case_reports.kind(argv), argv)
+        for argv in (["terraform", "test", "-json"], ["/usr/local/bin/tofu", "test", "-no-color", "--json"],
+                     ["terraform.exe", "-chdir=examples/complete", "test", "-json"],
+                     ["tofu", "-chdir", "modules/s3", "test", "-filter=tests/s3.tftest.hcl", "-json"]):
+            self.assertEqual(case_reports.kind(argv), case_reports.TERRAFORM, argv)
+
+
+class TerraformReadTests(unittest.TestCase):
+    def test_terraform_and_tofu_json_test_events_produce_per_run_cases(self):
+        stream = "\n".join([
+            json.dumps({"type": "version", "tofu": "1.9.0", "ui": "1.2"}),
+            json.dumps({"type": "test_abstract", "test_abstract": {
+                "tests/s3.tftest.hcl": ["default_bucket", "stage_bucket", "skipped_bucket", "unfinished_run"],
+                "tests/broken.tftest.hcl": [],
+            }}),
+            json.dumps({"type": "test_run", "test_run": {"path": "tests/s3.tftest.hcl", "run": "default_bucket", "status": "pass"}}),
+            json.dumps({"type": "test_run", "test_run": {"path": "tests/s3.tftest.hcl", "run": "stage_bucket", "status": "fail"}}),
+            json.dumps({"type": "test_run", "test_run": {"path": "tests/s3.tftest.hcl", "run": "skipped_bucket", "status": "skip"}}),
+            json.dumps({"type": "test_file", "test_file": {"path": "tests/broken.tftest.hcl", "status": "error"}}),
+            json.dumps({"type": "test_summary", "test_summary": {"status": "fail", "passed": 1, "failed": 1, "errored": 1, "skipped": 1}}),
+        ]) + "\n"
+        parsed = case_reports.read(["tofu", "test", "-json"], {"stdout": stream, "output_truncated": False})
+        self.assertEqual(parsed["case_evidence"], "available")
+        self.assertEqual(parsed["case_status"], {
+            "tests/s3.tftest.hcl::default_bucket": "passed",
+            "tests/s3.tftest.hcl::stage_bucket": "failed",
+            "tests/s3.tftest.hcl::skipped_bucket": "skipped",
+            "tests/s3.tftest.hcl::unfinished_run": "errors",
+            "tests/broken.tftest.hcl::test file": "errors",
+        })
+        self.assertEqual(parsed["cases"], {"passed": 1, "failed": 1, "errors": 2, "skipped": 1, "executed": 4})
+        cut = case_reports.read(["terraform", "test", "-json"], {"stdout": stream, "output_truncated": True})
+        self.assertEqual((cut["case_evidence"], cut["case_evidence_reason"]), ("unavailable", "output_cut_at_256_kib"))
+        bad = case_reports.read(["terraform", "test", "-json"], {"stdout": "Success! 2 passed.\n"})
+        self.assertEqual((bad["case_evidence"], bad["case_evidence_reason"]), ("unavailable", "invalid_report"))
+        bad_status = case_reports.read(
+            ["terraform", "test", "-json"],
+            {"stdout": json.dumps({"type": "test_run", "test_run": {"path": "a.tftest.hcl", "run": "r", "status": []}}) + "\n"},
+        )
+        self.assertEqual((bad_status["case_evidence"], bad_status["case_evidence_reason"]), ("unavailable", "invalid_report"))
+        lone_surrogate = case_reports.read(
+            ["terraform", "test", "-json"],
+            {"stdout": '{"type":"test_run","test_run":{"path":"a.tftest.hcl","run":"bad\\ud800name","status":"pass"}}\n'},
+        )
+        self.assertEqual((lone_surrogate["case_evidence"], lone_surrogate["case_evidence_reason"]), ("unavailable", "invalid_report"))
+
+        from nanolize import verification_bundle
+
+        sum_only_2 = json.dumps({"type": "test_summary", "test_summary": {"status": "pass", "passed": 2, "failed": 0, "errored": 0, "skipped": 0}}) + "\n"
+        sum_only_0 = json.dumps({"type": "test_summary", "test_summary": {"status": "pass", "passed": 0, "failed": 0, "errored": 0, "skipped": 0}}) + "\n"
+        p_sum_2 = case_reports.read(["terraform", "test", "-json"], {"stdout": sum_only_2})
+        p_sum_0 = case_reports.read(["terraform", "test", "-json"], {"stdout": sum_only_0})
+        self.assertEqual((p_sum_2["case_evidence"], p_sum_2["case_evidence_reason"], p_sum_2.get("tests_ran")), ("unavailable", "invalid_report", 2))
+        self.assertEqual((p_sum_0["case_evidence"], p_sum_0["cases"]["executed"], p_sum_0["case_status"]), ("available", 0, {}))
+        tf_chk = {"name": "tf", "argv": ["terraform", "test", "-json"], "compare": "exit"}
+        tf_base_res = {"name": "tf", "status": "passed", "exit_code": 0, "stdout": sum_only_2, "stderr": "", **p_sum_2}
+        tf_cand_res = {"name": "tf", "status": "passed", "exit_code": 0, "stdout": sum_only_0, "stderr": "", **p_sum_0}
+        self.assertEqual(legacy.compare_result(tf_chk, tf_base_res, tf_cand_res), ("regressed", "baseline_cases_not_executed"))
+        tf_fp = verification_bundle._result_fingerprints([tf_base_res])[0]
+        self.assertEqual(legacy.compare_result(tf_chk, tf_fp, tf_cand_res), ("regressed", "baseline_cases_not_executed"))
+
+        # Terraform 1.9+ serializes zero-run `.tftest.hcl` files with `"empty.tftest.hcl": null` in `test_abstract`.
+        tf19_null_abs = "\n".join([
+            json.dumps({"type": "test_abstract", "test_abstract": {"tests/empty.tftest.hcl": None, "tests/ok.tftest.hcl": ["r1"]}}),
+            json.dumps({"type": "test_run", "test_run": {"path": "tests/ok.tftest.hcl", "run": "r1", "status": "pass"}}),
+            json.dumps({"type": "test_summary", "test_summary": {"status": "pass", "passed": 1, "failed": 0, "errored": 0, "skipped": 0}}),
+        ]) + "\n"
+        p_tf19 = case_reports.read(["terraform", "test", "-json"], {"stdout": tf19_null_abs})
+        self.assertEqual((p_tf19["case_evidence"], p_tf19["case_status"]), ("available", {"tests/ok.tftest.hcl::r1": "passed"}))
+
+        # Python unittest checks printing Terraform-shaped JSON on stdout still read unittest's `Ran N tests` summary.
+        py_chk = {"name": "py-unit", "argv": [sys.executable, "-m", "unittest"], "compare": "exit"}
+        py_json_stdout = '{"type":"test_summary","test_summary":{"passed":1}}\n'
+        py_orig_res = {"name": "py-unit", "status": "passed", "exit_code": 0, "stdout": py_json_stdout, "stderr": "Ran 2 tests in 0.1s\n"}
+        py_cand_res = {"name": "py-unit", "status": "passed", "exit_code": 0, "stdout": py_json_stdout, "stderr": "Ran 1 test in 0.1s\n"}
+        self.assertEqual(legacy._tests_ran(py_orig_res), 2)
+        self.assertEqual(legacy._tests_ran(py_cand_res), 1)
+        self.assertEqual(legacy.compare_result(py_chk, py_orig_res, py_cand_res), ("regressed", "baseline_cases_not_executed"))
 
 
 class ReadTests(unittest.TestCase):

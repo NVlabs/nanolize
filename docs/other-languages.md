@@ -64,18 +64,44 @@ has the rest.
 ## Swift
 
 Discovery inventories `.swift` files by path. It treats files under `Tests/`, Swift files under
-directories ending in `Tests` (including `AppUITests/`), and `*Tests.swift` as tests. Check custom
-target layouts by hand. Discovery does not evaluate package manifests or read target membership
-from Xcode. The directory names `.build` and `DerivedData` are skipped in all projects.
+directories ending in `Tests` (including `AppUITests/`), `*Tests.swift`, and plain static
+`.testTarget(..., path: "...")` directories declared in `Package.swift` or `Package@swift-*.swift`
+as tests. Discovery does not execute package manifests or read target membership from Xcode. The
+directory names `.build` and `DerivedData` are skipped in all projects.
 
 In a tree with Swift source and a SwiftPM manifest or Xcode project, the verifier keeps
-`Package.swift`, `Package@swift-*.swift`, `Package.resolved`, `project.pbxproj`, schemes
-(`.xcscheme`), test plans (`.xctestplan`) and build settings (`.xcconfig`) fixed. As with other
-verifier files, these are excluded from the original's size. A standalone `count-tokens` counts
-manifests as configuration.
+`Package.swift`, `Package@swift-*.swift`, `Package.resolved`, `.swift-version`, `project.pbxproj`,
+schemes (`.xcscheme`), test plans (`.xctestplan`) and build settings (`.xcconfig`) fixed. As with
+other verifier files, these are excluded from the original's size. A standalone `count-tokens`
+counts manifests as configuration.
 
-Swift has no semantic analysis, generated Swift tests or knockouts here. Evidence depends on the
-checks the caller explicitly authorizes and the toolchain available to them.
+When a `swift test` check requests `--xunit-output {junit_path}`, the JUnit reader merges both the
+primary `cases.xml` report and SwiftPM's companion `cases-swift-testing.xml` report (or reads a
+non-empty companion alone for pure Swift Testing suites). Note that SwiftPM writes `cases.xml` for
+`XCTest` targets only when `--parallel` is passed; in serial `swift test --xunit-output` runs where
+`XCTest` executes without writing `cases.xml`, case evidence is marked unavailable so total executed
+test counts are compared instead of accepting an incomplete Swift Testing subset. With opt-in
+differential testing enabled, SwiftPM library targets are checked through an isolated external
+consumer package (`import <Module>`, never `@testable import`) and `RefOracle`. Swift has no
+leaf-test generator or knockouts here.
+
+## Terraform and OpenTofu
+
+Discovery inventories `.tf` and `.hcl` configuration source files while classifying files under
+`tests/` and `*.tftest.hcl`, `*.tftest.json`, `*.tofutest.hcl`, `*.tofutest.json` as tests. Variable
+input files (`*.tfvars`) are measured as configuration rather than production source. The directory
+names `.terraform` and `.terragrunt-cache` are skipped in all projects.
+
+In a tree that declares Terraform or OpenTofu configuration, the verifier keeps `.terraform.lock.hcl`,
+`.tflint.hcl`, CLI configuration (`.terraformrc`, `terraform.rc`, `.tofurc`, `tofu.rc`) and version
+pins (`.terraform-version`, `.opentofu-version`) fixed and excludes them from the original's size.
+Checks running `terraform test -json` or `tofu test -json` have their per-run JSON events read as
+case reports (`<test_file>::<run_name>`), so each `run` block counts as a behavioral contract case.
+Terraform has no semantic AST index, generated tests or knockouts here; checks rely on the project's
+authorized commands (such as `terraform test -json` or `tofu test -json` with mocked or initialized
+providers). With opt-in differential testing enabled, Terraform and OpenTofu modules are checked in
+offline `command = plan` mode using `RefOracle` value and input-validation probes without private
+`local.*` access.
 
 ## Designed tests for C/C++, Rust and Go
 

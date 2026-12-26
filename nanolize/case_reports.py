@@ -25,8 +25,10 @@ import re
 from pathlib import Path
 
 GO = "go_test_json"  # ``go test ... -json``: the events of test2json on the command's output
+TERRAFORM = "terraform_test_json"  # ``terraform test -json`` / ``tofu test -json`` UI JSON stream
 _PROGRAM = re.compile(r"(?i)\.exe$")
 _ENDS = {"pass": "passed", "fail": "failed", "skip": "skipped"}  # the action that ends a test, and what it says
+_TF_ENDS = {"pass": "passed", "fail": "failed", "error": "errors", "skip": "skipped"}
 _BENCHMARK = "Benchmark"  # how the name of a benchmark begins, and of nothing else that go test runs
 _CUT = "output_cut_at_"  # how the reason begins of a report that was lost with the end of the run's output (cut)
 
@@ -55,16 +57,151 @@ def cut_said():
 def kind(argv):
     """Which runner's own case report the command ``argv`` prints, or None: GO for ``go test``
     with ``-json`` among its flags (before ``-args``, after which words are the test binary's
-    own). The program is ``go`` by its name, wherever it lies; a directory to change to first
-    (``go -C dir test``) is allowed."""
+    own), and TERRAFORM for ``terraform test -json`` or ``tofu test -json`` (allowing a leading
+    ``-chdir=...`` or ``-chdir <dir>``). The program is matched by its name, wherever it lies; a
+    directory to change to first (``go -C dir test``) is allowed."""
     words = [word for word in argv if isinstance(word, str)]
-    if not words or _PROGRAM.sub("", Path(words[0]).name) != "go":
+    if not words:
         return None
-    rest = words[3:] if words[1:2] == ["-C"] else words[1:]
-    if rest[:1] != ["test"]:
+    program = _PROGRAM.sub("", Path(words[0]).name).lower()
+    if program == "go":
+        rest = words[3:] if words[1:2] == ["-C"] else words[1:]
+        if rest[:1] != ["test"]:
+            return None
+        flags = rest[1:rest.index("-args")] if "-args" in rest else rest[1:]
+        return GO if any(word in ("-json", "--json", "-json=true", "--json=true") for word in flags) else None
+    if program in ("terraform", "tofu"):
+        rest = words[1:]
+        while rest and (rest[0].startswith(("-chdir=", "--chdir=")) or rest[0] in ("-chdir", "--chdir") and len(rest) >= 2):
+            rest = rest[2:] if rest[0] in ("-chdir", "--chdir") else rest[1:]
+        if rest[:1] != ["test"]:
+            return None
+        return TERRAFORM if any(word in ("-json", "--json", "-json=true", "--json=true") for word in rest[1:]) else None
+    return None
+
+
+def iter_terraform_test_events(raw_text: str):
+    """Yield normalized NDJSON event dicts from `terraform test -json` / `tofu test -json` output."""
+    for line in str(raw_text or "").splitlines():
+        s = line.strip()
+        if not s.startswith("{"):
+            continue
+        try:
+            event = json.loads(s)
+        except (ValueError, RecursionError):
+            continue
+        if isinstance(event, dict) and isinstance(event.get("type"), str):
+            yield event
+
+
+def _read_terraform(result):
+    from .leaf_test_validity import IDENTITIES_TOO_LARGE, INVALID_REPORT, MAX_CASE_BYTES, MAX_CASES, TOO_MANY_CASES
+    if result.get("output_truncated"):
+        return {"case_evidence": "unavailable", "case_evidence_reason": cut_reason()}
+    statuses, seen, size, files_with_runs = {}, False, 0, set()
+    summary_counts: dict[str, int] | None = None
+    summary_status: str | None = None
+
+    def register(identity):
+        nonlocal size
+        if identity not in statuses:
+            try:
+                encoded = identity.encode("utf-8")
+            except UnicodeEncodeError:
+                return INVALID_REPORT
+            size += len(encoded)
+            if len(statuses) >= MAX_CASES:
+                return TOO_MANY_CASES
+            if size > MAX_CASE_BYTES:
+                return IDENTITIES_TOO_LARGE
+            statuses[identity] = "errors"
         return None
-    flags = rest[1:rest.index("-args")] if "-args" in rest else rest[1:]
-    return GO if any(word in ("-json", "--json", "-json=true", "--json=true") for word in flags) else None
+
+    for event in iter_terraform_test_events(result.get("stdout") or ""):
+        etype = event.get("type")
+        if etype == "test_abstract" and isinstance(event.get("test_abstract"), dict):
+            seen = True
+            for tf_path, runs in event["test_abstract"].items():
+                if not isinstance(tf_path, str) or (runs is not None and not isinstance(runs, list)):
+                    return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+                if tf_path and runs:
+                    norm_path = tf_path.replace("\\", "/")
+                    for run_name in runs:
+                        if not isinstance(run_name, str):
+                            return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+                        if run_name:
+                            files_with_runs.add(norm_path)
+                            err = register(norm_path + "::" + run_name)
+                            if err:
+                                return {"case_evidence": "unavailable", "case_evidence_reason": err}
+        elif etype == "test_run" and isinstance(event.get("test_run"), dict):
+            seen = True
+            tr = event["test_run"]
+            tf_path, run_name, st = tr.get("path"), tr.get("run"), tr.get("status")
+            if (
+                (tf_path is not None and not isinstance(tf_path, str))
+                or (run_name is not None and not isinstance(run_name, str))
+                or (st is not None and not isinstance(st, str))
+            ):
+                return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+            if isinstance(tf_path, str) and tf_path and isinstance(run_name, str) and run_name:
+                norm_path = tf_path.replace("\\", "/")
+                files_with_runs.add(norm_path)
+                identity = norm_path + "::" + run_name
+                err = register(identity)
+                if err:
+                    return {"case_evidence": "unavailable", "case_evidence_reason": err}
+                if isinstance(st, str) and st in _TF_ENDS:
+                    statuses[identity] = _TF_ENDS[st]
+        elif etype == "test_file" and isinstance(event.get("test_file"), dict):
+            seen = True
+            tf = event["test_file"]
+            tf_path, st = tf.get("path"), tf.get("status")
+            if (tf_path is not None and not isinstance(tf_path, str)) or (st is not None and not isinstance(st, str)):
+                return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+            if isinstance(tf_path, str) and tf_path and isinstance(st, str) and st in ("fail", "error"):
+                norm_path = tf_path.replace("\\", "/")
+                if norm_path not in files_with_runs:
+                    identity = norm_path + "::" + JEST_FILE
+                    err = register(identity)
+                    if err:
+                        return {"case_evidence": "unavailable", "case_evidence_reason": err}
+                    statuses[identity] = _TF_ENDS[st]
+        elif etype == "test_summary" and isinstance(event.get("test_summary"), dict):
+            ts_obj = event["test_summary"]
+            st_sum = ts_obj.get("status")
+            if st_sum is not None and not isinstance(st_sum, str):
+                return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+            parsed_counts: dict[str, int] = {}
+            for raw_k, dst_k in (("passed", "passed"), ("failed", "failed"), ("errored", "errors"), ("skipped", "skipped")):
+                if raw_k in ts_obj and ts_obj[raw_k] is not None:
+                    cv = ts_obj[raw_k]
+                    if type(cv) is not int or cv < 0:
+                        return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+                    parsed_counts[dst_k] = cv
+            summary_counts = parsed_counts
+            summary_status = st_sum
+            seen = True
+    if not seen:
+        return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+    cases = {key: sum(value == key for value in statuses.values()) for key in ("passed", "failed", "errors", "skipped")}
+    cases["executed"] = len(statuses) - cases["skipped"]
+    if summary_counts is not None:
+        if any(cases[k] < summary_counts.get(k, 0) for k in ("passed", "failed", "errors", "skipped")) or (
+            summary_status in ("fail", "error") and (cases["failed"] + cases["errors"]) == 0
+        ):
+            sum_exec = (
+                summary_counts.get("passed", 0)
+                + summary_counts.get("failed", 0)
+                + summary_counts.get("errors", 0)
+            )
+            eff_exec = max(cases["executed"], sum_exec)
+            return {
+                "case_evidence": "unavailable",
+                "case_evidence_reason": INVALID_REPORT,
+                **({"tests_ran": eff_exec} if eff_exec > 0 else {}),
+            }
+    return {"case_evidence": "available", "cases": cases, "case_status": statuses}
 
 
 def read(argv, result):
@@ -85,7 +222,10 @@ def read(argv, result):
     An output that was cut at its bound may lack events, so it is no report, and the reason names
     the bound (cut_reason: a JUnit file may be larger than a check's output, so this is not its
     REPORT_TOO_LARGE); one with no event of a test run in it is none either (INVALID_REPORT)."""
-    if kind(argv) != GO:
+    runner_kind = kind(argv)
+    if runner_kind == TERRAFORM:
+        return _read_terraform(result)
+    if runner_kind != GO:
         return {}
     from .leaf_test_validity import IDENTITIES_TOO_LARGE, INVALID_REPORT, MAX_CASE_BYTES, MAX_CASES, TOO_MANY_CASES
     if result.get("output_truncated"):
@@ -117,7 +257,11 @@ def read(argv, result):
             continue
         identity = event["Package"] + "::" + test
         if identity not in statuses:
-            size += len(identity.encode())
+            try:
+                encoded = identity.encode("utf-8")
+            except UnicodeEncodeError:
+                return {"case_evidence": "unavailable", "case_evidence_reason": INVALID_REPORT}
+            size += len(encoded)
             if len(statuses) >= MAX_CASES:
                 return {"case_evidence": "unavailable", "case_evidence_reason": TOO_MANY_CASES}
             if size > MAX_CASE_BYTES:
@@ -380,7 +524,8 @@ def read_file(path, root=None, started=None, tracked=None, runner=None):
             return None
     except OSError:
         return None  # parse_junit says what a file that cannot be opened is
-    with os.fdopen(descriptor, "rb") as stream:
+    unbuffered = getattr(os.fdopen, "__module__", "") in ("os", "io", "_io")
+    with (os.fdopen(descriptor, "rb", 0) if unbuffered else os.fdopen(descriptor, "rb")) as stream:
         try:
             # Only the beginning is looked at to tell the format: a JUnit file is read by its own reader, piece
             # by piece, and may be as large as that reader allows.
@@ -390,7 +535,14 @@ def read_file(path, root=None, started=None, tracked=None, runner=None):
         if not data.lstrip(b"\xef\xbb\xbf \t\r\n").startswith(b"{"):
             return None  # no JSON object: a JUnit file, or nothing this reader knows
         try:
-            data += stream.read(max(0, MAX_JUNIT_BYTES + 1 - len(data)))  # one byte past the bound shows a report beyond it
+            chunks, total = [data], len(data)
+            while total <= MAX_JUNIT_BYTES:
+                chunk = stream.read(min(65536, MAX_JUNIT_BYTES + 1 - total))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                total += len(chunk)
+            data = b"".join(chunks)
         except OSError:
             return unavailable(INVALID_REPORT)
     if len(data) > MAX_JUNIT_BYTES:
@@ -424,7 +576,11 @@ def read_file(path, root=None, started=None, tracked=None, runner=None):
             found.append((file + "::" + JEST_FILE, "errors", item.get("message"), None))
         for identity, outcome, messages, details in found:
             if identity not in statuses:
-                size += len(identity.encode())
+                try:
+                    encoded = identity.encode("utf-8")
+                except UnicodeEncodeError:
+                    return unavailable(INVALID_REPORT)
+                size += len(encoded)
                 if len(statuses) >= MAX_CASES:
                     return unavailable(TOO_MANY_CASES)
                 if size > MAX_CASE_BYTES:

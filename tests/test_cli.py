@@ -28,6 +28,20 @@ class CliVerificationTests(unittest.TestCase):
             self.assertEqual(result["test_files"], ["KitTests.swift"])
             self.assertTrue(any("no semantic analysis: .swift" in note for note in result["limitations"]))
 
+    def test_discover_lists_terraform_source_separates_tftest_and_skips_provider_cache(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".terraform.lock.hcl").write_text("# lock\n")
+            (root / "main.tf").write_text("variable \"env\" {}\n")
+            (root / "bucket.tftest.hcl").write_text("run \"plan\" { command = plan }\n")
+            (root / ".terraform" / "modules").mkdir(parents=True)
+            (root / ".terraform" / "modules" / "cached.tf").write_text("variable \"x\" {}\n")
+            process, result = self.run_cli("discover", str(root))
+            self.assertEqual(process.returncode, 0, process.stderr)
+            self.assertEqual(list(result["inventory"]), ["main.tf"])
+            self.assertEqual(result["test_files"], ["bucket.tftest.hcl"])
+            self.assertTrue(any("no semantic analysis: .tf" in note for note in result["limitations"]))
+
     def test_cli_refuses_unapproved_execution_and_failed_baseline_is_nonzero(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

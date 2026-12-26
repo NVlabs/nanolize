@@ -389,7 +389,8 @@ def build_configuration(plan, *, sealed):
     excluded = (plan.get("size_measurement") or {}).get("excluded_files") or {}
     found = [path for path in sealed["protected_files"]
              if _inside(path) and not acted_on(path) and ecosystems.lent_to_authors(path) is not None
-             and isinstance(excluded.get(path), dict) and excluded[path].get("category") == "verifier_configuration"]
+             and isinstance(excluded.get(path), dict)
+             and excluded[path].get("category") in ("verifier_configuration", "carried")]
     return sorted(found, key=lambda path: (path.count("/"), path))[:MAX_CONFIGURATION]
 
 
@@ -820,10 +821,10 @@ def provide(config, authoring, *, mode=None, session=False):
         entry = excluded.get(name) if (name in kept or name in configuration) and isinstance(excluded.get(name), dict) else None
         # A file of the verifier's build configuration is handed out as what the measurement records as that,
         # like a kept file: only with the bytes it recorded.
-        recorded = "verifier_configuration" if name in configuration else "carried"
+        categories = ("verifier_configuration", "carried") if name in configuration else ("carried",)
         # Nor a link, nor a file a linked directory leads to: only the file that lies at this path itself.
         if (source is None or not (name in known and lendable(name, known, kept_out)
-                                   or entry is not None and entry.get("category") == recorded)
+                                   or entry is not None and entry.get("category") in categories)
                 or source.is_symlink() or not source.is_file()
                 or os.path.realpath(source) != os.path.join(os.path.realpath(original), *Path(name).parts)):
             continue

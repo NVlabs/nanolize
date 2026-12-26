@@ -19,15 +19,20 @@ import ast
 import hashlib
 import json
 import os
+import posixpath
 import re
+import shlex
 import shutil
+import stat
 import threading
 import time
 import tomllib
+import xml.etree.ElementTree as ET
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import differential_testing
+from . import es_contract
 from . import languages
 from . import ref_oracle_multilang
 
@@ -56,6 +61,14 @@ RUST_ALLOWED_ERRORS = frozenset({
 CPP_ALLOWED_ERRORS = frozenset({
     "AssertionFailed", "CompileError", "LinkError", "RuntimeError", "SegFault",
     "Abort", "TestFailure", "Timeout",
+}) | _REF_MISMATCH_SET
+
+SWIFT = "swift"
+TERRAFORM = "terraform"
+
+SWIFT_ALLOWED_ERRORS = frozenset({
+    "AssertionFailed", "CompileError", "BuildFailure", "ThrownError", "FatalError",
+    "SignalCrash", "TestFailure", "Timeout", "RuntimeError",
 }) | _REF_MISMATCH_SET
 
 _VALID_IDENT_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*\Z")
@@ -161,6 +174,7 @@ def _plan_removed_files(plan: dict | None) -> set[str]:
 
 _COMMON_WALK_SKIP_DIRS = frozenset({
     ".git", "node_modules", "__pycache__", ".pytest_cache", "target", "build",
+    ".build", "DerivedData", ".terraform", ".terragrunt-cache",
     "dist", "vendor", ".venv", "venv", ".tox", ".mypy_cache", ".ruff_cache",
 })
 
@@ -194,6 +208,111 @@ def _walk_repo_files(
     return found
 
 
+def _plan_rewritable_files(plan: dict | None, files: list[str]) -> list[str]:
+    """Filter ``files`` down to the candidate's rewritable implementation scope (excluding frozen ``carried`` / verifier-readonly support scripts)."""
+    if not isinstance(plan, dict) or not files:
+        return files
+    excluded = ((plan.get("size_measurement") or {}).get("excluded_files") or {})
+    if not isinstance(excluded, dict):
+        excluded = {}
+    readonly: set[str] = set()
+    try:
+        from . import capabilities
+
+        for rel in capabilities.carried_paths(plan, measured=True):
+            nf = differential_testing._normalize_plan_rel(rel)
+            if nf:
+                readonly.add(nf)
+    except Exception:
+        pass
+    for rel in (plan.get("_verifier_readonly_files") or ()):
+        if isinstance(rel, str):
+            nf = differential_testing._normalize_plan_rel(rel)
+            if nf:
+                readonly.add(nf)
+    try:
+        readonly.update(differential_testing._verifier_readonly_files(plan))
+    except Exception:
+        pass
+    selected: list[str] = []
+    for f in files:
+        meta = excluded.get(f)
+        cat = meta.get("category") if isinstance(meta, dict) else None
+        if cat in ("carried", "verifier_configuration", "test"):
+            continue
+        norm_f = differential_testing._normalize_plan_rel(f)
+        if norm_f and norm_f in readonly:
+            continue
+        selected.append(f)
+    return selected
+
+
+def _detect_adapter_language_from_files(
+    files: list[str],
+    *,
+    all_files: list[str] | None = None,
+    original_root: Path | None = None,
+) -> str | None:
+    """Detect adapter language across Python, Node, Go, Rust, C/C++, Swift, and Terraform."""
+    from . import hcl_oracle, repository
+
+    manifest_scan = all_files if all_files is not None else files
+    has_swift_manifest = False
+    has_py_manifest = False
+    for f in manifest_scan:
+        p = PurePosixPath(str(f))
+        if p.name == "Package.swift" or (p.name.startswith("Package@swift-") and p.name.endswith(".swift")):
+            has_swift_manifest = True
+        elif p.name in ("pyproject.toml", "setup.py", "setup.cfg"):
+            has_py_manifest = True
+    if original_root is not None and Path(original_root).is_dir():
+        rp = Path(original_root)
+        if (rp / "Package.swift").is_file() or any(rp.glob("Package@swift-*.swift")):
+            has_swift_manifest = True
+        if any((rp / m).is_file() for m in ("pyproject.toml", "setup.py", "setup.cfg")):
+            has_py_manifest = True
+
+    counts: dict[str, int] = {}
+    other_source_count = 0
+    for f in files:
+        p = PurePosixPath(str(f))
+        lang = languages.of_path(f)
+        if lang in ADAPTER_REGISTRY:
+            counts[lang] = counts.get(lang, 0) + 1
+            continue
+        if (
+            p.suffix.lower() == ".swift"
+            and p.name != "Package.swift"
+            and not (p.name.startswith("Package@swift-") and p.name.endswith(".swift"))
+            and repository.classify(str(f)) == "source"
+        ):
+            counts[SWIFT] = counts.get(SWIFT, 0) + 1
+            continue
+        if (
+            hcl_oracle.is_terraform_source_path(str(f))
+            and not repository.in_test_directory(str(f))
+        ):
+            counts[TERRAFORM] = counts.get(TERRAFORM, 0) + 1
+            continue
+        if repository.classify(str(f)) == "source":
+            other_source_count += 1
+    supported_total = sum(counts.values())
+    total = supported_total + other_source_count
+    if supported_total <= 0 or other_source_count > supported_total:
+        return None
+    if (
+        counts.get(SWIFT, 0) > counts.get(languages.PYTHON, 0)
+        and has_swift_manifest
+        and not has_py_manifest
+    ):
+        others = {k: v for k, v in counts.items() if k != languages.PYTHON}
+        return min(others, key=lambda k: (-others[k], k))
+    if counts.get(languages.PYTHON, 0) / total >= languages.PYTHON_FLOOR:
+        return languages.PYTHON
+    others = {k: v for k, v in counts.items() if k != languages.PYTHON}
+    return min(others, key=lambda k: (-others[k], k)) if others else languages.PYTHON
+
+
 def detect_differential_language(
     plan: dict | None,
     original_root: Path | None = None,
@@ -210,8 +329,51 @@ def detect_differential_language(
         files = _walk_repo_files(Path(original_root), _COMMON_WALK_SKIP_DIRS, max_files=400)
     if not files:
         return languages.PYTHON
-    detected = languages.leaf_language(files)
+    selected = _plan_rewritable_files(plan, files)
+    detected = _detect_adapter_language_from_files(
+        selected or files,
+        all_files=files,
+        original_root=original_root,
+    )
     return detected if detected in ADAPTER_REGISTRY else languages.PYTHON
+
+
+def detect_supported_differential_language(
+    plan: dict | None,
+    original_root: Path | None = None,
+    configured: str = "auto",
+) -> str | None:
+    """Return the supported ``DifferentialLanguageAdapter`` key for a job, or ``None`` when
+    ``configured == 'auto'`` and the repository contains only source files of ecosystems
+    without a differential adapter (for example Terraform)."""
+    if isinstance(configured, str) and configured != "auto":
+        if configured in ADAPTER_REGISTRY:
+            return configured
+        raise ValueError(f"Unsupported differential testing language: {configured!r}")
+
+    files = _plan_kept_files(plan)
+    if not files and original_root is not None and Path(original_root).is_dir():
+        files = _walk_repo_files(Path(original_root), _COMMON_WALK_SKIP_DIRS, max_files=400)
+    if not files:
+        return languages.PYTHON
+    selected = _plan_rewritable_files(plan, files)
+    from . import repository
+    if not selected:
+        if any(repository.classify(f) == "source" for f in files):
+            return None
+        return languages.PYTHON
+    detected = _detect_adapter_language_from_files(
+        selected,
+        all_files=files,
+        original_root=original_root,
+    )
+    if detected in ADAPTER_REGISTRY:
+        return detected
+    if any(repository.classify(f) == "source" for f in selected):
+        return None
+    if any(repository.classify(f) == "source" for f in files):
+        return None
+    return languages.PYTHON
 
 
 _RUST_CHAR_LIT_RE = re.compile(r"'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|.)|[^'\\\n])'")
@@ -322,10 +484,39 @@ def _strip_c_style_comments(
                 _emit_lit(code[lit_seg_start:p + 2])
                 p += 2
                 brace_depth = 1
+                expr_last_char = "{"
+                expr_last_word = ""
+                expr_in_word = False
+                expr_word_chars: list[str] = []
+
+                def _track_expr_ch(ch_e: str) -> None:
+                    nonlocal expr_last_char, expr_last_word, expr_in_word
+                    if ch_e.isspace():
+                        if expr_in_word:
+                            expr_last_word = "".join(expr_word_chars)
+                            expr_word_chars.clear()
+                            expr_in_word = False
+                        return
+                    expr_last_char = ch_e
+                    if ch_e.isalnum() or ch_e in ("_", "$"):
+                        if not expr_in_word:
+                            expr_word_chars.clear()
+                            expr_in_word = True
+                        expr_word_chars.append(ch_e)
+                        expr_last_word = "".join(expr_word_chars)
+                    else:
+                        expr_word_chars.clear()
+                        expr_in_word = False
+                        expr_last_word = ""
+
                 while p < n and brace_depth > 0:
                     ec = code[p]
                     if ec == "`":
                         p = _scan_js_template(p)
+                        expr_word_chars.clear()
+                        expr_in_word = False
+                        expr_last_word = ""
+                        expr_last_char = '"'
                         continue
                     if ec in ('"', "'"):
                         q = ec
@@ -340,6 +531,10 @@ def _strip_c_style_comments(
                             if sc == q:
                                 break
                         _emit_lit(code[qs:p])
+                        expr_word_chars.clear()
+                        expr_in_word = False
+                        expr_last_word = ""
+                        expr_last_char = '"'
                         continue
                     if ec == "/" and p + 1 < n and code[p + 1] == "/":
                         cs = p
@@ -358,8 +553,41 @@ def _strip_c_style_comments(
                             p += 1
                         _emit_comment(code[cs:p])
                         continue
+                    if ec == "/" and (
+                        not expr_last_char
+                        or expr_last_char in _JS_REGEX_PREV_CHARS
+                        or expr_last_word in _JS_REGEX_PREV_WORDS
+                    ):
+                        rj = p + 1
+                        in_cls = False
+                        r_closed = False
+                        while rj < n and code[rj] != "\n":
+                            rcj = code[rj]
+                            if rcj == "\\" and rj + 1 < n:
+                                rj += 2
+                                continue
+                            if rcj == "[":
+                                in_cls = True
+                            elif rcj == "]":
+                                in_cls = False
+                            elif rcj == "/" and not in_cls:
+                                rj += 1
+                                while rj < n and code[rj].isalpha():
+                                    rj += 1
+                                r_closed = True
+                                break
+                            rj += 1
+                        if r_closed:
+                            _emit_lit(code[p:rj])
+                            p = rj
+                            expr_word_chars.clear()
+                            expr_in_word = False
+                            expr_last_word = ""
+                            expr_last_char = '"'
+                            continue
                     if ec == "{":
                         brace_depth += 1
+                        _track_expr_ch(ec)
                         if mask_literals:
                             out.append(" ")
                         else:
@@ -372,12 +600,14 @@ def _strip_c_style_comments(
                             lit_seg_start = p
                             p += 1
                             break
+                        _track_expr_ch(ec)
                         if mask_literals:
                             out.append(" ")
                         else:
                             _emit_code_char(ec)
                         p += 1
                         continue
+                    _track_expr_ch(ec)
                     if mask_literals:
                         out.append("\n" if ec == "\n" else " ")
                     else:
@@ -465,7 +695,7 @@ def _strip_c_style_comments(
             i = end_idx + 1
             continue
         # JS/TS template literals: properly track nested `${...}` expressions so Gate 1 cannot be bypassed.
-        if ch == "`" and allow_backtick_strings and lang == "node":
+        if ch == "`" and allow_backtick_strings and lang in ("node", "js"):
             i = _scan_js_template(i)
             continue
         # Standard string literals: "...", '...', and (generic) `...`
@@ -506,7 +736,7 @@ def _strip_c_style_comments(
             _emit_comment(code[cs:i])
             continue
         # JS regex literal /.../ (O(1) disambiguation prevents `/"/` quote mis-sync without O(N^2) joins)
-        if lang == "node" and ch == "/":
+        if lang in ("node", "js") and ch == "/":
             prev_is_regex_ctx = (
                 not last_non_ws_char
                 or last_non_ws_char in _JS_REGEX_PREV_CHARS
@@ -3582,58 +3812,350 @@ def _append_file_semantic_drifts_and_hardcoding(
         })
 
 
-def _resolve_authorized_executable(plan: dict | None, names: tuple[str, ...]) -> tuple[str | None, dict]:
-    """Find an authorized executable matching ``names`` in ``plan["manifest"]["checks"]``.
+_UNSET_ALLOWLIST: Any = object()
+_NODE_COMPANION_LAUNCHERS: tuple[str, ...] = (
+    "npm", "npx", "yarn", "pnpm", "bun", "bunx", "tsx", "vitest", "jest", "mocha",
+)
+_CPP_COMPANION_LAUNCHERS: tuple[str, ...] = (
+    "cmake", "ctest", "meson", "ninja", "make", "nanolize-compiled",
+)
 
-    Checks ``argv[0]`` directly first, then checks sibling binaries of an explicit ``argv[0]`` path
-    (e.g. ``node`` next to ``npm``/``vitest``, ``gcc`` next to ``g++``) and explicit ``chk["env"]["PATH"]``
-    entries declared in the sealed manifest. Never searches ungrounded host ``os.environ["PATH"]``,
-    so empty/unauthorized manifests always fail closed.
-    """
+
+def _resolve_existing_authorized_cmd(
+    tok: str,
+    chk_env: dict,
+    *,
+    env_allowlist: list[str] | None = None,
+) -> str | None:
+    """Validate that an authorized command token resolves to an existing host executable file."""
+    from . import runtime_guard
+
+    if not isinstance(tok, str) or not tok.strip():
+        return None
+    p = Path(tok)
+    if p.is_absolute():
+        return str(p) if (p.is_file() and os.access(p, os.X_OK)) else None
+    if os.sep in tok or "/" in tok or (os.altsep and os.altsep in tok):
+        return None
+    inh_env = runtime_guard.inherited()
+    if "PATH" in chk_env:
+        raw_path = str(chk_env["PATH"])
+    elif env_allowlist is not None and "PATH" not in env_allowlist:
+        raw_path = os.defpath
+    else:
+        raw_path = str(inh_env["PATH"]) if "PATH" in inh_env else os.defpath
+    abs_dirs = [d for d in raw_path.split(os.pathsep) if d and os.path.isabs(d)]
+    if not abs_dirs:
+        return None
+    eff_path = os.pathsep.join(abs_dirs)
+    found = shutil.which(tok, path=eff_path)
+    return found if (found and os.path.isabs(found) and os.path.isfile(found) and os.access(found, os.X_OK)) else None
+
+
+def _extract_check_command_args_env_and_restrictions(
+    chk: dict,
+) -> tuple[str, list[str], dict[str, str], bool, frozenset[str]]:
+    """Extract ``(cmd_tok, cmd_args, eff_env, ignore_inherited, unset_keys)`` including inline ``env -S`` flags."""
+    raw_argv = chk.get("argv") or []
+    if not raw_argv or not isinstance(raw_argv[0], str):
+        return "", [], {}, False, frozenset()
+    eff_env = {str(k): str(v) for k, v in (chk.get("env") or {}).items() if isinstance(k, str) and isinstance(v, str)}
+    if Path(raw_argv[0]).name.lower() != "env":
+        cmd_args_direct = [str(a) for a in raw_argv[1:] if isinstance(a, (str, int, float))]
+        return raw_argv[0], cmd_args_direct, eff_env, False, frozenset()
+    tokens: list[Any] = list(raw_argv[1:])
+    idx = 0
+    opts_done = False
+    saw_chdir = False
+    ignore_inherited = False
+    unset_keys: set[str] = set()
+    expansions = 0
+    while idx < len(tokens):
+        raw_tk = tokens[idx]
+        if not isinstance(raw_tk, str):
+            return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+        if not opts_done:
+            if raw_tk == "--":
+                opts_done = True
+                idx += 1
+                continue
+            if raw_tk in ("-", "-i", "--ignore-environment"):
+                ignore_inherited = True
+                unset_keys.clear()
+                eff_env.clear()
+                eff_env["PATH"] = ""
+                idx += 1
+                continue
+            if raw_tk in ("-v", "--debug"):
+                idx += 1
+                continue
+            if raw_tk in ("-0", "--null"):
+                return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+            if raw_tk in ("-u", "--unset") or (raw_tk.startswith("-u") and len(raw_tk) > 2) or raw_tk.startswith("--unset="):
+                if raw_tk in ("-u", "--unset"):
+                    if idx + 1 >= len(tokens) or not isinstance(tokens[idx + 1], str):
+                        return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+                    u_key = tokens[idx + 1]
+                    idx += 2
+                elif raw_tk.startswith("--unset="):
+                    u_key = raw_tk.split("=", 1)[1]
+                    idx += 1
+                else:
+                    u_key = raw_tk[2:]
+                    idx += 1
+                eff_env.pop(u_key, None)
+                unset_keys.add(u_key)
+                if u_key == "PATH":
+                    eff_env["PATH"] = ""
+                continue
+            if raw_tk in ("-C", "--chdir") or (raw_tk.startswith("-C") and len(raw_tk) > 2) or raw_tk.startswith("--chdir="):
+                saw_chdir = True
+                if raw_tk in ("-C", "--chdir"):
+                    if idx + 1 >= len(tokens) or not isinstance(tokens[idx + 1], str):
+                        return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+                    idx += 2
+                else:
+                    idx += 1
+                continue
+            if (
+                raw_tk in ("-S", "--split-string")
+                or (raw_tk.startswith("-S") and len(raw_tk) > 2)
+                or raw_tk.startswith("--split-string=")
+            ):
+                if raw_tk in ("-S", "--split-string"):
+                    if idx + 1 >= len(tokens) or not isinstance(tokens[idx + 1], str):
+                        return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+                    s_arg = tokens[idx + 1]
+                    after_idx = idx + 2
+                elif raw_tk.startswith("--split-string="):
+                    s_arg = raw_tk.split("=", 1)[1]
+                    after_idx = idx + 1
+                else:
+                    s_arg = raw_tk[2:]
+                    after_idx = idx + 1
+                expansions += 1
+                if expansions > 16 or "$" in s_arg or "\\c" in s_arg or "\\_" in s_arg:
+                    return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+                try:
+                    split_toks = shlex.split(s_arg, posix=True)
+                except ValueError:
+                    return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+                tokens = tokens[:idx] + split_toks + tokens[after_idx:]
+                continue
+            if raw_tk.startswith("-") and len(raw_tk) > 1:
+                return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+        if "=" in raw_tk:
+            k, v = raw_tk.split("=", 1)
+            if k:
+                opts_done = True
+                eff_env[k] = v
+                unset_keys.discard(k)
+                idx += 1
+                continue
+        if saw_chdir and not Path(raw_tk).is_absolute() and ("/" in raw_tk or os.sep in raw_tk):
+            return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+        tail_args = [str(a) for a in tokens[idx + 1 :] if isinstance(a, (str, int, float))]
+        return raw_tk, tail_args, eff_env, ignore_inherited, frozenset(unset_keys)
+    if idx < len(tokens) and isinstance(tokens[idx], str):
+        cmd_out = tokens[idx]
+        if saw_chdir and not Path(cmd_out).is_absolute() and ("/" in cmd_out or os.sep in cmd_out):
+            return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+        tail_args = [str(a) for a in tokens[idx + 1 :] if isinstance(a, (str, int, float))]
+        return cmd_out, tail_args, eff_env, ignore_inherited, frozenset(unset_keys)
+    return "", [], eff_env, ignore_inherited, frozenset(unset_keys)
+
+
+def _extract_check_command_env_and_restrictions(chk: dict) -> tuple[str, dict[str, str], bool, frozenset[str]]:
+    """Extract ``(cmd_tok, eff_env, ignore_inherited, unset_keys)`` including inline ``env`` flags."""
+    cmd_tok, _, eff_env, ignore_inherited, unset_keys = _extract_check_command_args_env_and_restrictions(chk)
+    return cmd_tok, eff_env, ignore_inherited, unset_keys
+
+
+def _extract_check_command_and_env(chk: dict) -> tuple[str, dict[str, str]]:
+    cmd_tok, eff_env, _, _ = _extract_check_command_env_and_restrictions(chk)
+    return cmd_tok, eff_env
+
+
+def _extract_chk_env_allowlist(
+    chk: dict,
+    *,
+    ignore_inherited: bool = False,
+    unset_keys: frozenset[str] = frozenset(),
+) -> list[str] | None:
+    if ignore_inherited:
+        return []
+    raw = chk.get("env_allowlist")
+    if isinstance(raw, (list, tuple)):
+        return [str(k) for k in raw if isinstance(k, str) and k not in unset_keys]
+    if unset_keys:
+        from . import workflow as _wf
+        return [k for k in _wf.SYSTEM_ENVIRONMENT if k not in unset_keys]
+    return None
+
+
+def _resolve_authorized_executable_with_allowlist(
+    plan: dict | None,
+    names: tuple[str, ...],
+    *,
+    companion_launchers: tuple[str, ...] = (),
+) -> tuple[str | None, dict, list[str] | None]:
+    """Find an authorized executable matching ``names`` in ``plan["manifest"]["checks"]``, returning
+    ``(resolved_exe, chk_env, chk_env_allowlist)`` from the exact check that authorized it."""
     manifest = plan.get("manifest") if isinstance(plan, dict) else None
     checks = manifest.get("checks") if isinstance(manifest, dict) else None
     if not isinstance(checks, list):
-        return None, {}
+        return None, {}, None
     name_list = [nm.lower() for nm in names]
     name_set = set(name_list)
+    allowed_companion_set = name_set | {c.lower() for c in (companion_launchers or ())}
     for chk in checks:
         if not isinstance(chk, dict):
             continue
-        argv = chk.get("argv") or []
-        if not argv or not isinstance(argv[0], str):
+        cmd_tok, chk_env, ign_inh, unset_k = _extract_check_command_env_and_restrictions(chk)
+        if not cmd_tok:
             continue
-        exe = argv[0]
-        base = Path(exe).name.lower()
-        chk_env = dict(chk.get("env") or {})
+        chk_allow = _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+        base = Path(cmd_tok).name.lower()
         if base in name_set:
-            return exe, chk_env
-        if base == "env":
-            for tok in argv[1:]:
-                if isinstance(tok, str) and "=" not in tok:
-                    if Path(tok).name.lower() in name_set:
-                        return tok, chk_env
-                    break
-    # Second pass: check explicit sibling dir of authorized argv[0] or authorized chk["env"]["PATH"]
+            resolved_exe = _resolve_existing_authorized_cmd(cmd_tok, chk_env, env_allowlist=chk_allow)
+            if resolved_exe is not None:
+                return resolved_exe, chk_env, chk_allow
+    # Second pass: check explicit sibling dir of authorized existing companion launcher or authorized chk["env"]["PATH"]
     for chk in checks:
         if not isinstance(chk, dict):
             continue
-        argv = chk.get("argv") or []
-        if not argv or not isinstance(argv[0], str):
+        cmd_tok, chk_env, ign_inh, unset_k = _extract_check_command_env_and_restrictions(chk)
+        if not cmd_tok:
             continue
-        chk_env = dict(chk.get("env") or {})
+        cmd_base = Path(cmd_tok).name.lower()
+        if cmd_base in name_set or cmd_base not in allowed_companion_set:
+            continue
+        chk_allow = _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+        resolved_comp = _resolve_existing_authorized_cmd(cmd_tok, chk_env, env_allowlist=chk_allow)
         search_dirs: list[Path] = []
-        exe_p = Path(argv[0])
-        if exe_p.is_absolute() and exe_p.parent.is_dir():
-            search_dirs.append(exe_p.parent)
+        if resolved_comp is not None:
+            comp_p = Path(resolved_comp)
+            if comp_p.is_absolute() and comp_p.parent.is_dir():
+                search_dirs.append(comp_p.parent)
         for pdir in str(chk_env.get("PATH") or "").split(os.pathsep):
-            if pdir and Path(pdir).is_dir():
+            if pdir and os.path.isabs(pdir) and Path(pdir).is_dir():
                 search_dirs.append(Path(pdir))
         for nm in name_list:
             for sdir in search_dirs:
                 cand = sdir / nm
                 if cand.is_file() and os.access(cand, os.X_OK):
-                    return str(cand), chk_env
-    return None, {}
+                    return str(cand), chk_env, chk_allow
+    return None, {}, None
+
+
+def _resolve_authorized_executable(
+    plan: dict | None,
+    names: tuple[str, ...],
+    *,
+    companion_launchers: tuple[str, ...] = (),
+) -> tuple[str | None, dict]:
+    exe, env, _ = _resolve_authorized_executable_with_allowlist(
+        plan,
+        names,
+        companion_launchers=companion_launchers,
+    )
+    return exe, env
+
+
+def _find_manifest_env_allowlist(
+    manifest: Any,
+    tool_names: tuple[str, ...],
+    *,
+    resolved_executable: str | None = None,
+    primary_names: tuple[str, ...] | None = None,
+) -> list[str] | None:
+    """Return effective ``env_allowlist`` (honoring ``env -i`` and ``env -u``) for the resolved authorized check."""
+    checks = manifest.get("checks") if isinstance(manifest, dict) else None
+    if not isinstance(checks, list):
+        return None
+    wanted = {t.lower() for t in tool_names if t}
+    primary = {t.lower() for t in (primary_names if primary_names is not None else tool_names) if t}
+    target_abs = os.path.abspath(resolved_executable) if resolved_executable else None
+    target_real = os.path.realpath(resolved_executable) if resolved_executable else None
+    # Pass 1A: exact primary command path match (`abspath`), preventing symlinked companion drivers
+    # (e.g. `swiftc` -> `swift-frontend` <- `swift`) from hijacking a subsequent primary `swift` check's allowlist.
+    for chk in checks:
+        if not isinstance(chk, dict):
+            continue
+        cmd_tok, chk_env, ign_inh, unset_k = _extract_check_command_env_and_restrictions(chk)
+        if not cmd_tok:
+            continue
+        cmd_base = Path(cmd_tok).name.lower()
+        if cmd_base not in primary:
+            continue
+        chk_allow = _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+        resolved_cmd = _resolve_existing_authorized_cmd(cmd_tok, chk_env, env_allowlist=chk_allow)
+        if resolved_cmd is not None:
+            if target_abs is not None and os.path.abspath(resolved_cmd) == target_abs:
+                return chk_allow
+            if target_abs is None:
+                return chk_allow
+    # Pass 1B: primary command match via symlinked parent directory (`realpath`), still restricted to `cmd_base in primary`.
+    if target_real is not None:
+        for chk in checks:
+            if not isinstance(chk, dict):
+                continue
+            cmd_tok, chk_env, ign_inh, unset_k = _extract_check_command_env_and_restrictions(chk)
+            if not cmd_tok:
+                continue
+            cmd_base = Path(cmd_tok).name.lower()
+            if cmd_base not in primary:
+                continue
+            chk_allow = _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+            resolved_cmd = _resolve_existing_authorized_cmd(cmd_tok, chk_env, env_allowlist=chk_allow)
+            if resolved_cmd is not None and os.path.realpath(resolved_cmd) == target_real:
+                return chk_allow
+    # Pass 2: fallback to companion launcher (`swiftc`, `xcodebuild`, `terragrunt`, `cmake`, `CXX`/`CC`/`AR`, or `PATH`).
+    if target_abs is not None and target_real is not None:
+        target_exe_name = Path(target_abs).name
+        allow_cpp_companions = bool(wanted & {"clang++", "g++", "c++", "clang", "gcc", "cc"})
+        for chk in checks:
+            if not isinstance(chk, dict):
+                continue
+            cmd_tok, chk_env, ign_inh, unset_k = _extract_check_command_env_and_restrictions(chk)
+            if not cmd_tok:
+                continue
+            cmd_base = Path(cmd_tok).name.lower()
+            if cmd_base in primary:
+                continue
+            chk_allow = _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+            resolved_comp = _resolve_existing_authorized_cmd(cmd_tok, chk_env, env_allowlist=chk_allow)
+            if resolved_comp is not None and (
+                os.path.abspath(resolved_comp) == target_abs or os.path.realpath(resolved_comp) == target_real
+            ):
+                return _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+            if allow_cpp_companions:
+                for env_k in ("CXX", "CC", "AR"):
+                    ev = chk_env.get(env_k)
+                    if isinstance(ev, str) and ev and os.path.isabs(ev) and (
+                        os.path.abspath(ev) == target_abs or os.path.realpath(ev) == target_real
+                    ):
+                        return _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+            if cmd_base in wanted or (allow_cpp_companions and cmd_base in _CPP_COMPANION_LAUNCHERS):
+                if resolved_comp is not None:
+                    sib = Path(resolved_comp).parent / target_exe_name
+                    if sib.is_file() and (
+                        os.path.abspath(sib) == target_abs or os.path.realpath(sib) == target_real
+                    ):
+                        return _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+                for pdir in str(chk_env.get("PATH") or "").split(os.pathsep):
+                    if pdir and os.path.isabs(pdir):
+                        cand = Path(pdir) / target_exe_name
+                        if cand.is_file() and (
+                            os.path.abspath(cand) == target_abs or os.path.realpath(cand) == target_real
+                        ):
+                            return _extract_chk_env_allowlist(chk, ignore_inherited=ign_inh, unset_keys=unset_k)
+    return None
+
+
+def _is_sandbox_timed_out(res: Any) -> bool:
+    """Return True when a sandbox check result dictionary indicates a timeout."""
+    return isinstance(res, dict) and bool(res.get("timed_out") or res.get("status") == "timed_out")
 
 
 def _run_in_diff_sandbox(
@@ -3647,16 +4169,31 @@ def _run_in_diff_sandbox(
     deadline: float | None,
     dependency_dirs: Any,
     manifest: Any,
+    env_allowlist: Any = _UNSET_ALLOWLIST,
 ) -> dict:
     """Execute ``argv`` inside ``differential_testing._run_in_sandbox`` (``check_sandbox`` / ``bwrap``)."""
     eff_timeout = max(5, min(int(timeout), 180))
-    check = {
+    if env_allowlist is _UNSET_ALLOWLIST:
+        eff_allowlist = (
+            _find_manifest_env_allowlist(
+                manifest,
+                (Path(str(argv[0])).name,),
+                resolved_executable=str(argv[0]),
+            )
+            if argv
+            else None
+        )
+    else:
+        eff_allowlist = env_allowlist
+    check: dict[str, Any] = {
         "name": name,
         "argv": list(argv),
         "env": dict(env or {}),
         "timeout": eff_timeout,
         "compare": "exit",
     }
+    if eff_allowlist is not None:
+        check["env_allowlist"] = list(dict.fromkeys(eff_allowlist))
     effective_deadline = float(deadline) if deadline is not None else (time.time() + float(eff_timeout) + 60.0)
     prepared_check = differential_testing._prepare_check(
         check,
@@ -3665,7 +4202,10 @@ def _run_in_diff_sandbox(
         dependency_dirs=dependency_dirs,
         manifest=manifest,
     )
-    return differential_testing._run_in_sandbox(copy_root, prepared_check, manifest=manifest)
+    raw_res = differential_testing._run_in_sandbox(copy_root, prepared_check, manifest=manifest)
+    if isinstance(raw_res, dict) and _is_sandbox_timed_out(raw_res) and not raw_res.get("timed_out"):
+        raw_res = {**raw_res, "timed_out": True}
+    return raw_res
 
 
 # ---------------------------------------------------------------------------
@@ -3867,10 +4407,10 @@ class PythonDifferentialAdapter(DifferentialLanguageAdapter):
 _JS_EXTENSIONS = (".js", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts")
 _JS_SKIP_DIRS = frozenset({"node_modules", ".git", "dist", "build", "coverage", "test", "tests", "__tests__"})
 _JS_EXPORT_FUNC_RE = re.compile(
-    r"^\s*export\s+(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(([^)]*)\)",
+    r"^\s*export\s+(?!default\b)(?:async\s+)?function\s*\*?\s*([A-Za-z_$][A-Za-z0-9_$]*)\s*\(([^)]*)\)",
     re.M,
 )
-_JS_EXPORT_CLASS_RE = re.compile(r"^\s*export\s+(?:default\s+)?class\s+([A-Za-z_$][A-Za-z0-9_$]*)\b", re.M)
+_JS_EXPORT_CLASS_RE = re.compile(r"^\s*export\s+(?!default\b)(?:abstract\s+)?class\s+([A-Za-z_$][A-Za-z0-9_$]*)\b", re.M)
 _JS_EXPORT_CONST_RE = re.compile(
     r"^\s*export\s+(?:const|let|var)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*(?:async\s*)?(?:\(([^)]*)\)\s*=>|function\s*\(([^)]*)\))?",
     re.M,
@@ -3919,58 +4459,401 @@ def _count_js_params(param_str: str | None) -> int | None:
     return len([seg for seg in cleaned.split(",") if seg.strip()])
 
 
-def _resolve_ts_sibling(base_dir: Path, spec: str) -> Path | None:
-    if not (spec.startswith("./") or spec.startswith("../")):
+def _contained_js_source_path(cand_path: Path, *, root: Path | None = None) -> Path | None:
+    """Validate that ``cand_path`` is a regular file <= ``es_contract.MAX_SOURCE_BYTES`` with no symlink
+    traversal and, when ``root`` is provided, strictly contained inside ``root``."""
+    max_bytes = es_contract.MAX_SOURCE_BYTES
+    try:
+        if root is None:
+            if cand_path.is_symlink():
+                return None
+            resolved = cand_path.resolve(strict=True)
+            info = resolved.stat()
+            if not stat.S_ISREG(info.st_mode) or info.st_size > max_bytes:
+                return None
+            return resolved
+        root_p = Path(root)
+        if root_p.is_symlink():
+            return None
+        root_real = root_p.resolve(strict=True)
+        cand_abs = Path(os.path.abspath(cand_path))
+        root_abs = Path(os.path.abspath(root_p))
+        try:
+            rel_p = cand_abs.relative_to(root_abs)
+        except ValueError:
+            rel_p = cand_abs.relative_to(root_real)
+        parts = rel_p.parts
+        if not parts or any(
+            not part
+            or "\x00" in part
+            or part in (".", "..")
+            or os.sep in part
+            or (os.altsep and os.altsep in part)
+            for part in parts
+        ):
+            return None
+        cur = root_real
+        for part in parts:
+            cur = cur / part
+            if cur.is_symlink():
+                return None
+        resolved = cur.resolve(strict=True)
+        if not resolved.is_relative_to(root_real):
+            return None
+        info = resolved.stat()
+        if not stat.S_ISREG(info.st_mode) or info.st_size > max_bytes:
+            return None
+        return resolved
+    except (OSError, RuntimeError, ValueError):
         return None
-    direct = (base_dir / spec).resolve()
-    if direct.is_file():
-        return direct
-    m = re.match(r"^(.*)\.(?:m?js|cjs)\Z", spec)
+
+
+def _read_contained_js_source(cand_path: Path, *, root: Path | None = None) -> tuple[Path, str] | None:
+    """Return ``(resolved_path, text)`` for a contained, regular, size-bounded JS/TS file, or ``None``."""
+    resolved = _contained_js_source_path(cand_path, root=root)
+    if resolved is None:
+        return None
+    try:
+        return resolved, resolved.read_text(encoding="utf-8-sig", errors="replace")
+    except (OSError, UnicodeError):
+        return None
+
+
+def _is_relative_js_specifier(spec: object) -> bool:
+    if not isinstance(spec, str):
+        return False
+    path_part = spec.split("#", 1)[0].split("?", 1)[0]
+    return path_part in (".", "..") or path_part.startswith(("./", "../"))
+
+
+def _whatwg_percent_encode(text: str, *, is_fragment: bool) -> str:
+    extra = (0x20, 0x22, 0x3C, 0x3E, 0x60) if is_fragment else (0x20, 0x22, 0x23, 0x27, 0x3C, 0x3E)
+    out: list[str] = []
+    for ch in text:
+        cp = ord(ch)
+        if cp <= 0x1F or cp >= 0x7F or cp in extra:
+            for b in ch.encode("utf-8", "replace"):
+                out.append(f"%{b:02X}")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _extract_js_specifier_url_suffix(spec: object) -> str:
+    """Return canonical WHATWG ``search + hash`` URL suffix for a ``file:`` ESM specifier."""
+    if not isinstance(spec, str):
+        return ""
+    trimmed = spec.strip("".join(chr(c) for c in range(0x21)))
+    cleaned = trimmed.translate({0x09: None, 0x0A: None, 0x0D: None})
+    before_hash, hash_sep, hash_val = cleaned.partition("#")
+    _, query_sep, query_val = before_hash.partition("?")
+    search = f"?{_whatwg_percent_encode(query_val, is_fragment=False)}" if (query_sep and query_val) else ""
+    frag = f"#{_whatwg_percent_encode(hash_val, is_fragment=True)}" if (hash_sep and hash_val) else ""
+    return search + frag
+
+
+def _normalize_relative_js_specifier(spec: object) -> str | None:
+    """Strip ESM URL `?query`/`#fragment` and decode safe `%XX` escapes per Node `ESM_RESOLVE`."""
+    import urllib.parse
+
+    if not isinstance(spec, str):
+        return None
+    path_part = spec.split("#", 1)[0].split("?", 1)[0]
+    if not (path_part in (".", "..") or path_part.startswith(("./", "../"))):
+        return None
+    if re.search(r"%(?:00|2f|5c)", path_part, re.I):
+        return None
+    if "%" in path_part:
+        path_part = urllib.parse.unquote(path_part)
+    if "\x00" in path_part or "\\" in path_part:
+        return None
+    return path_part
+
+
+def _probe_js_sibling_candidate(
+    base_dir: Path,
+    cand_path: Path,
+    *,
+    root: Path | None = None,
+    reject_dts: bool = False,
+) -> tuple[str, Path | None]:
+    """Classify a candidate path in JS/TS resolution order strictly inside ``root`` without
+    probing filesystem metadata outside ``root`` or crashing on deep ``a/../`` chains.
+
+    Returns ``('hit', resolved_path)``, ``('missing', None)``, ``('dir', None)``, or ``('blocked', None)``.
+    """
+    try:
+        if root is not None:
+            root_p = Path(root)
+            if root_p.is_symlink():
+                return "blocked", None
+            stop_dir = root_p.resolve(strict=True)
+            root_abs = Path(os.path.abspath(root_p))
+            norm_abs = Path(os.path.normpath(os.path.abspath(cand_path)))
+            try:
+                rel_to_stop = norm_abs.relative_to(root_abs)
+            except ValueError:
+                rel_to_stop = norm_abs.relative_to(stop_dir)
+        else:
+            stop_dir = Path(base_dir).resolve(strict=True)
+            base_abs = Path(os.path.abspath(base_dir))
+            norm_abs = Path(os.path.normpath(os.path.abspath(cand_path)))
+            try:
+                rel_to_stop = norm_abs.relative_to(base_abs)
+            except ValueError:
+                rel_to_stop = norm_abs.relative_to(stop_dir)
+    except (OSError, RuntimeError, ValueError):
+        return "blocked", None
+
+    parts = rel_to_stop.parts
+    if any(not part or "\x00" in part or part in (".", "..") for part in parts):
+        return "blocked", None
+
+    try:
+        cur = stop_dir
+        for part in parts:
+            cur = cur / part
+            if os.path.islink(cur):
+                return "blocked", None
+            if not os.path.lexists(cur):
+                return "missing", None
+        if cur.is_dir():
+            return "dir", None
+        resolved_c = _contained_js_source_path(cur, root=stop_dir if root is not None else None)
+        if resolved_c is None:
+            return "blocked", None
+        if reject_dts and resolved_c.name.lower().endswith((".d.ts", ".d.mts", ".d.cts")):
+            return "blocked", None
+        return "hit", resolved_c
+    except (OSError, RuntimeError, ValueError):
+        return "blocked", None
+
+
+def _resolve_ts_sibling(base_dir: Path, spec: str, *, root: Path | None = None) -> Path | None:
+    clean_spec = _normalize_relative_js_specifier(spec)
+    if clean_spec is None:
+        return None
+    candidates: list[Path] = [base_dir / clean_spec]
+    m = re.match(r"^(.*)\.(?:m?js|cjs)\Z", clean_spec)
     if m:
         for ext in (".ts", ".mts", ".cts"):
-            cand = (base_dir / (m.group(1) + ext)).resolve()
-            if cand.is_file():
-                return cand
+            candidates.append(base_dir / (m.group(1) + ext))
     for sfx in (".ts", ".mts", "/index.ts", "/index.mts"):
-        cand = (base_dir / (spec + sfx)).resolve()
-        if cand.is_file():
-            return cand
+        candidates.append(base_dir / (clean_spec + sfx))
+    for cand in candidates:
+        status, hit = _probe_js_sibling_candidate(base_dir, cand, root=root, reject_dts=False)
+        if status == "hit" and hit is not None:
+            return hit
+        if status == "blocked":
+            return None
     return None
+
+
+def _resolve_js_runtime_sibling(
+    base_dir: Path,
+    spec: str,
+    *,
+    root: Path | None = None,
+    allow_ts_extensionless: bool = False,
+) -> Path | None:
+    """Resolve an in-repo relative JS/TS runtime module specifier (excluding `.d.ts` declaration-only files).
+
+    Matches Node ``ESM_RESOLVE`` plus ``NODE_TS_LOADER_SOURCE`` (`resolveTsFile`): never appends `.js`/`.mjs`/`.cjs`
+    to extensionless specifiers, never maps `.js`/`.mjs`/`.cjs` to `.tsx`/`.jsx`, and fails closed if a higher-priority
+    on-disk candidate is a symlink or blocked file instead of falling through to a sibling TypeScript file.
+    """
+    _ = allow_ts_extensionless
+    clean_spec = _normalize_relative_js_specifier(spec)
+    if clean_spec is None:
+        return None
+
+    candidates: list[Path] = []
+    if not clean_spec.endswith("/"):
+        candidates.append(base_dir / clean_spec)
+        m_ext = re.match(r"^(.*)\.(?:m?js|cjs)\Z", clean_spec)
+        if m_ext:
+            stem = m_ext.group(1)
+            for ext in (".ts", ".mts", ".cts"):
+                candidates.append(base_dir / (stem + ext))
+        else:
+            for ext in (".ts", ".mts"):
+                candidates.append(base_dir / (clean_spec + ext))
+    for ext in (".ts", ".mts", ".js", ".mjs"):
+        candidates.append(base_dir / clean_spec / ("index" + ext))
+    for cand in candidates:
+        status, hit = _probe_js_sibling_candidate(base_dir, cand, root=root, reject_dts=True)
+        if status == "hit" and hit is not None:
+            return hit
+        if status == "blocked":
+            return None
+    return None
+
+
+def _extract_nested_js_pattern_names(tokens: list, close_map: dict[int, int], open_idx: int) -> list[str]:
+    """Iteratively extract bound identifier names from an object `{...}` or array `[...]` destructuring pattern."""
+    out: list[str] = []
+    work_stack: list[int] = [open_idx]
+    visited_opens: set[int] = set()
+    while work_stack:
+        cur_open = work_stack.pop()
+        if cur_open in visited_opens:
+            continue
+        visited_opens.add(cur_open)
+        end_idx = close_map.get(cur_open)
+        if end_idx is None or end_idx <= cur_open:
+            continue
+        is_obj = tokens[cur_open][1] == "{"
+        nested_opens: list[int] = []
+        cur = cur_open + 1
+        while cur < end_idx:
+            item_start = cur
+            eq_idx: int | None = None
+            colon_idx: int | None = None
+            scan = cur
+            while scan < end_idx:
+                tk = tokens[scan]
+                if tk[0] == "punct" and tk[1] in ("(", "[", "{") and scan in close_map:
+                    scan = close_map[scan] + 1
+                    continue
+                if tk[0] == "punct" and tk[1] == ",":
+                    break
+                if tk[0] == "punct" and tk[1] == ":" and colon_idx is None and eq_idx is None:
+                    colon_idx = scan
+                elif tk[0] == "punct" and tk[1] == "=" and eq_idx is None:
+                    eq_idx = scan
+                scan += 1
+            item_end = eq_idx if eq_idx is not None else scan
+            if item_start < item_end:
+                p_idx = item_start
+                is_rest = tokens[p_idx][:2] == ("punct", "...")
+                if is_rest:
+                    p_idx += 1
+                if p_idx < item_end:
+                    if not is_obj or is_rest:
+                        if tokens[p_idx][0] == "punct" and tokens[p_idx][1] in ("{", "[") and p_idx in close_map:
+                            nested_opens.append(p_idx)
+                        elif tokens[p_idx][0] == "name":
+                            out.append(tokens[p_idx][1])
+                    elif colon_idx is not None and colon_idx + 1 < item_end:
+                        t_idx = colon_idx + 1
+                        if tokens[t_idx][0] == "punct" and tokens[t_idx][1] in ("{", "[") and t_idx in close_map:
+                            nested_opens.append(t_idx)
+                        elif tokens[t_idx][0] == "name":
+                            out.append(tokens[t_idx][1])
+                    elif tokens[p_idx][0] == "name":
+                        out.append(tokens[p_idx][1])
+            cur = scan + 1
+        for child_open in reversed(nested_opens):
+            work_stack.append(child_open)
+    return out
+
+
+def _extract_nested_js_destructuring_exports(mod: Any) -> list[str]:
+    """Extract all local exported bindings from `export const/let/var` and non-reexport `export { ... }`."""
+    tokens = mod.tokens
+    close_map = mod.close
+    size = len(tokens)
+    names: list[str] = []
+    for idx in range(size):
+        if mod.depth[idx] != 0 or tokens[idx][:2] != ("name", "export"):
+            continue
+        if idx > 0 and tokens[idx - 1][0] == "punct" and tokens[idx - 1][1] in (".", "?."):
+            continue
+        j = idx + 1
+        if j < size and tokens[j][:2] == ("punct", "{") and j in close_map:
+            b_end = close_map[j]
+            after_b = b_end + 1
+            if after_b < size and tokens[after_b][:2] == ("name", "from"):
+                continue
+            c_i = j + 1
+            while c_i < b_end:
+                seg_toks = []
+                while c_i < b_end and tokens[c_i][:2] != ("punct", ","):
+                    seg_toks.append(tokens[c_i])
+                    c_i += 1
+                c_i += 1
+                if not seg_toks:
+                    continue
+                if seg_toks[0][:2] == ("name", "type") and len(seg_toks) > 1 and seg_toks[1][:2] != ("name", "as"):
+                    continue
+                exp_tok = seg_toks[-1]
+                if exp_tok[0] in ("name", "string") and exp_tok[1]:
+                    names.append(exp_tok[1].strip("\"'") if exp_tok[0] == "string" else exp_tok[1])
+            continue
+        while j < size and tokens[j][0] == "name" and tokens[j][1] == "declare":
+            j += 1
+        if j >= size or tokens[j][0] != "name" or tokens[j][1] not in ("const", "let", "var"):
+            continue
+        cur = j + 1
+        while cur is not None and cur < size:
+            if tokens[cur][0] == "name":
+                names.append(tokens[cur][1])
+                cur += 1
+            elif tokens[cur][0] == "punct" and tokens[cur][1] in ("{", "[") and cur in close_map:
+                names.extend(_extract_nested_js_pattern_names(tokens, close_map, cur))
+                cur = close_map[cur] + 1
+            else:
+                break
+            if cur < size and tokens[cur][:2] == ("punct", "!"):
+                cur += 1
+            if cur < size and tokens[cur][:2] == ("punct", ":"):
+                next_cur = mod._type(cur + 1)
+                if next_cur is None:
+                    break
+                cur = next_cur
+            if cur < size and tokens[cur][:2] == ("punct", "="):
+                cur = mod._expression(cur + 1)
+                if cur is None:
+                    break
+            if cur >= size or tokens[cur][:2] != ("punct", ","):
+                break
+            cur += 1
+    return names
 
 
 def _collect_ts_pure_types(
     path: Path,
     _visited: set[Path] | None = None,
+    *,
+    root: Path | None = None,
 ) -> tuple[set[str], set[str]]:
     """Return ``(exported_or_declared_pure_types, local_scope_pure_types)`` for a TS/JS module."""
-    resolved = path.resolve()
     visited = set() if _visited is None else _visited
-    if resolved in visited or not resolved.is_file():
+    if len(visited) > 64:
+        return set(), set()
+    resolved = _contained_js_source_path(path, root=root)
+    if resolved is None or resolved in visited:
         return set(), set()
     visited.add(resolved)
     try:
-        src = _strip_c_style_comments(resolved.read_text(encoding="utf-8", errors="replace"))
-    except OSError:
+        raw_ts = resolved.read_text(encoding="utf-8-sig", errors="replace")
+        src = _strip_c_style_comments(raw_ts, lang="js", preserve_offsets=True)
+        masked_src = _strip_c_style_comments(raw_ts, lang="js", mask_literals=True, preserve_offsets=True)
+    except (OSError, UnicodeError):
         return set(), set()
     type_decls = {
         m.group(1)
-        for m in re.finditer(r"^\s*(?:export\s+)?(?:type|interface)\s+([A-Za-z_$][A-Za-z0-9_$]*)\b", src, re.M)
+        for m in re.finditer(
+            r"^\s*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:type|interface)\s+([A-Za-z_$][A-Za-z0-9_$]*)\b",
+            masked_src,
+            re.M,
+        )
     }
     val_decls = {
         m.group(1)
         for m in re.finditer(
             r"^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function|class|const|let|var|enum)\s+([A-Za-z_$][A-Za-z0-9_$]*)\b",
-            src,
+            masked_src,
             re.M,
         )
     }
     local_types = set(type_decls)
-    for m in re.finditer(r"^\s*export\s+type\s*\{([^}]+)\}", src, re.M):
+    for m in re.finditer(r"^\s*export\s+type\s*\{([^}]+)\}", masked_src, re.M):
         for part in m.group(1).split(","):
             seg = part.strip()
             if seg:
                 type_decls.add(re.split(r"\s+as\s+", seg)[-1].strip())
-    for m in re.finditer(r"^\s*import\s+type\s*\{([^}]+)\}", src, re.M):
+    for m in re.finditer(r"^\s*import\s+type\s*\{([^}]+)\}", masked_src, re.M):
         for part in m.group(1).split(","):
             seg = part.strip()
             if seg:
@@ -3980,8 +4863,10 @@ def _collect_ts_pure_types(
         src,
         re.M,
     ):
-        dep = _resolve_ts_sibling(resolved.parent, m.group(2).strip())
-        dep_pure = _collect_ts_pure_types(dep, visited)[0] if dep is not None else set()
+        if not masked_src[m.start() : m.end()].lstrip().startswith("import"):
+            continue
+        dep = _resolve_ts_sibling(resolved.parent, m.group(2).strip(), root=root)
+        dep_pure = _collect_ts_pure_types(dep, visited, root=root)[0] if dep is not None else set()
         for part in m.group(1).split(","):
             seg = part.strip()
             if not seg:
@@ -3994,9 +4879,11 @@ def _collect_ts_pure_types(
             if pieces[0] in dep_pure:
                 local_types.add(pieces[-1])
     for m in _JS_EXPORT_LIST_RE.finditer(src):
+        if not masked_src[m.start() : m.end()].lstrip().startswith("export"):
+            continue
         from_spec = (m.group(2) or "").strip()
-        dep = _resolve_ts_sibling(resolved.parent, from_spec) if from_spec else None
-        ref_pure = (_collect_ts_pure_types(dep, visited)[0] if dep is not None else set()) if from_spec else local_types
+        dep = _resolve_ts_sibling(resolved.parent, from_spec, root=root) if from_spec else None
+        ref_pure = (_collect_ts_pure_types(dep, visited, root=root)[0] if dep is not None else set()) if from_spec else local_types
         for part in m.group(1).split(","):
             seg = part.strip()
             if not seg:
@@ -4009,62 +4896,758 @@ def _collect_ts_pure_types(
             if pieces[0] in ref_pure:
                 type_decls.add(pieces[-1])
     for m in re.finditer(r"^\s*export\s*\*\s*from\s*['\"]([^'\"]+)['\"]", src, re.M):
-        dep = _resolve_ts_sibling(resolved.parent, m.group(1).strip())
+        if not masked_src[m.start() : m.end()].lstrip().startswith("export"):
+            continue
+        dep = _resolve_ts_sibling(resolved.parent, m.group(1).strip(), root=root)
         if dep is not None:
-            type_decls |= _collect_ts_pure_types(dep, visited)[0]
+            type_decls |= _collect_ts_pure_types(dep, visited, root=root)[0]
     return (type_decls - val_decls), ((local_types | type_decls) - val_decls)
 
 
-def _parse_js_surface(path: Path) -> dict[str, dict]:
-    try:
-        src = _strip_c_style_comments(path.read_text(encoding="utf-8", errors="replace"))
-    except OSError:
-        return {}
-    is_ts = path.suffix.lower() in (".ts", ".mts", ".cts", ".tsx")
-    _, local_pure_types = _collect_ts_pure_types(path) if is_ts else (set(), set())
-    exports: dict[str, dict] = {}
-    for m in _JS_EXPORT_FUNC_RE.finditer(src):
+def _count_es_fn_arity(mod: Any, fn_rec: dict) -> int | None:
+    """Count top-level runtime parameters of an ``es_modules`` function record with balanced brackets/types."""
+    import bisect
+
+    j = bisect.bisect_left(mod.starts, int(fn_rec["start"]))
+    if j >= mod.size:
+        return None
+    if mod.N(j, "async"):
+        j += 1
+    if mod.N(j, "function"):
+        j += 1
+        if mod.P(j, "*"):
+            j += 1
+        if mod.kind(j) == "name" and mod.P(j + 1, "(", "<"):
+            j += 1
+        if mod.P(j, "<"):
+            j = mod._angle(j)
+            if j is None:
+                return None
+    else:
+        if mod.P(j, "<"):
+            j = mod._angle(j)
+            if j is None:
+                return None
+        if mod.kind(j) == "name" and mod.P(j + 1, "=>"):
+            return 1
+    if j is None or not mod.P(j, "(") or j not in mod.close:
+        return None
+    p_end = mod.close[j]
+    if j + 1 >= p_end:
+        return 0
+    count = 0
+    cur = j + 1
+    first_item = True
+    while cur < p_end:
+        if mod.P(cur, ","):
+            cur += 1
+            continue
+        item_start = cur
+        if mod.P(item_start, "..."):
+            return 999
+        is_ts_this = first_item and mod.N(item_start, "this") and mod.P(item_start + 1, ":")
+        first_item = False
+        seen_eq = False
+        scan = cur
+        while scan < p_end:
+            if mod.P(scan, "(", "[", "{") and scan in mod.close:
+                scan = mod.close[scan] + 1
+                continue
+            if mod.P(scan, ","):
+                break
+            if not seen_eq and mod.P(scan, ":"):
+                next_scan = mod._type(scan + 1)
+                if next_scan is not None and next_scan > scan:
+                    scan = min(next_scan, p_end)
+                    continue
+            elif mod.P(scan, "="):
+                seen_eq = True
+            scan += 1
+        if not is_ts_this:
+            count += 1
+        cur = scan + 1
+    return count
+
+
+_MAX_JS_SURFACE_GRAPH_MODULES = 4096
+
+
+def _is_valid_js_ident(name: object) -> bool:
+    """Return True if ``name`` is a valid ECMAScript identifier name (including ``$`` and Unicode ID chars)."""
+    return isinstance(name, str) and bool(name) and name.replace("$", "_").isidentifier()
+
+
+def _is_valid_js_export_name(name: object) -> bool:
+    """Return True if ``name`` is a valid ECMAScript ``ModuleExportName`` (identifier or well-formed string literal)."""
+    return (
+        isinstance(name, str)
+        and bool(name)
+        and name != "="
+        and "\x00" not in name
+        and not any(0xD800 <= ord(ch) <= 0xDFFF for ch in name)
+    )
+
+
+def _parse_js_local_module_info(
+    resolved: Path,
+    *,
+    root: Path | None,
+    url_suffix: str = "",
+) -> dict[str, Any] | None:
+    """Parse a single JS/TS module's own local declarations and outgoing re-export edges once."""
+    from . import es_modules
+
+    hit = _read_contained_js_source(resolved, root=root)
+    if hit is None:
+        return None
+    _, raw_text = hit
+    masked_src = _strip_c_style_comments(raw_text, lang="js", mask_literals=True, preserve_offsets=True)
+    self_id = f"{resolved}\x00{url_suffix}" if url_suffix else str(resolved)
+    is_ts = resolved.suffix.lower() in (".ts", ".mts", ".cts", ".tsx")
+    _, local_pure_types = _collect_ts_pure_types(resolved, root=root) if is_ts else (set(), set())
+
+    local_exports: dict[str, dict] = {}
+    local_origins: dict[str, tuple[str, str]] = {}
+    inrepo_reexports: dict[str, tuple[tuple[Path, str], str]] = {}
+    blocked_explicit_exports: set[str] = set()
+    has_local_default = False
+    default_origin: tuple[str, str] | None = None
+
+    for m in _JS_EXPORT_FUNC_RE.finditer(masked_src):
         name, params = m.group(1), m.group(2)
-        if not name.startswith("_"):
-            exports[name] = {"kind": "function", "max_params": _count_js_params(params)}
-    for m in _JS_EXPORT_CLASS_RE.finditer(src):
+        local_exports[name] = {"kind": "function", "max_params": _count_js_params(params)}
+        local_origins[name] = (self_id, name)
+    for m in _JS_EXPORT_CLASS_RE.finditer(masked_src):
         name = m.group(1)
-        if not name.startswith("_"):
-            exports[name] = {"kind": "class", "max_params": None}
-    for m in _JS_EXPORT_CONST_RE.finditer(src):
+        local_exports[name] = {"kind": "class", "max_params": None}
+        local_origins[name] = (self_id, name)
+    for m in _JS_EXPORT_CONST_RE.finditer(masked_src):
         name = m.group(1)
         params = m.group(2) if m.group(2) is not None else m.group(3)
-        if not name.startswith("_") and name not in exports:
-            exports[name] = {
+        if name not in local_exports:
+            local_exports[name] = {
                 "kind": "function" if params is not None else "value",
                 "max_params": _count_js_params(params) if params is not None else None,
             }
-    for m in _JS_EXPORT_LIST_RE.finditer(src):
-        from_spec = (m.group(2) or "").strip()
-        dep_pure: set[str] = set()
-        if is_ts and from_spec:
-            dep = _resolve_ts_sibling(path.parent, from_spec)
+            local_origins[name] = (self_id, name)
+    for m in _JS_CJS_EXPORT_RE.finditer(masked_src):
+        name = m.group(1)
+        params = m.group(2) if m.group(2) is not None else m.group(3)
+        if name not in local_exports:
+            local_exports[name] = {
+                "kind": "function" if params is not None else "value",
+                "max_params": _count_js_params(params) if params is not None else None,
+            }
+            local_origins[name] = (self_id, name)
+
+    mod = es_modules._Module(raw_text, resolved.name)
+    es_rec = mod.read()
+
+    true_wildcard_positions: set[tuple[int, int]] = set()
+    true_ns_star_positions: set[tuple[int, int]] = set()
+    true_ns_import_locals: set[str] = set()
+    for k_w in range(mod.size):
+        if mod.depth[k_w] == 0 and mod.N(k_w, "export") and not mod.P(k_w - 1, ".", "?.") and mod.P(k_w + 1, "*"):
+            if mod.N(k_w + 2, "from"):
+                true_wildcard_positions.add(mod._place(mod.tokens[k_w][2]))
+            elif mod.N(k_w + 2, "as"):
+                true_ns_star_positions.add(mod._place(mod.tokens[k_w][2]))
+        elif mod.depth[k_w] == 0 and mod.N(k_w, "import") and not mod.P(k_w - 1, ".", "?."):
+            # Scan top-level static `import * as ns` or `import def, * as ns` before `from`/`;`.
+            scan_i = k_w + 1
+            while scan_i < mod.size and mod.depth[scan_i] == 0 and not mod.N(scan_i, "from") and not mod.P(scan_i, ";"):
+                if mod.P(scan_i, "*") and mod.N(scan_i + 1, "as") and mod.kind(scan_i + 2) == "name":
+                    true_ns_import_locals.add(mod.tokens[scan_i + 2][1])
+                scan_i += 1
+
+    # ECMAScript §16.2.3.2: `export default AssignmentExpression` binds synthetic local name `"*default*"`,
+    # whereas `export { x as default }` and named `export default function x()` / `class x` bind `"x"`.
+    default_is_expr = False
+    for k_tok in range(mod.size):
+        if mod.depth[k_tok] == 0 and mod.N(k_tok, "export") and not mod.P(k_tok - 1, ".", "?.") and mod.N(k_tok + 1, "default"):
+            j_tok = k_tok + 2
+            while mod.N(j_tok, "async", "abstract") and mod.N(j_tok + 1, "function", "class"):
+                j_tok += 1
+            if mod.N(j_tok, "function"):
+                nm_tok = j_tok + 1 + mod.P(j_tok + 1, "*")
+                if not (mod.kind(nm_tok) == "name" and mod.P(nm_tok + 1, "(", "<")):
+                    default_is_expr = True
+            elif mod.N(j_tok, "class"):
+                if not (mod.kind(j_tok + 1) == "name" and not mod.N(j_tok + 1, "extends", "implements")):
+                    default_is_expr = True
+            elif not mod.N(j_tok, "interface"):
+                default_is_expr = True
+            break
+    fn_arity_by_name: dict[str, int | None] = {}
+    for fn in es_rec.get("functions") or ():
+        if fn.get("kind") == "function" and fn.get("exported") and isinstance(fn.get("name"), str):
+            fn_nm = fn["name"]
+            arity = _count_es_fn_arity(mod, fn)
+            prev_arity = fn_arity_by_name.get(fn_nm)
+            if prev_arity is None:
+                fn_arity_by_name[fn_nm] = arity
+            elif arity is not None:
+                fn_arity_by_name[fn_nm] = max(prev_arity, arity)
+
+    imported_bindings: dict[str, tuple[str, str]] = {}
+    for imp in es_rec.get("imports") or ():
+        if imp.get("form") != "static" or imp.get("type_only"):
+            continue
+        spec = imp.get("specifier")
+        if not isinstance(spec, str) or not spec.strip():
+            continue
+        for item in imp.get("names") or ():
+            if not isinstance(item, dict) or item.get("type_only"):
+                continue
+            imp_orig = item.get("name")
+            imp_local = item.get("as") or imp_orig
+            if isinstance(imp_orig, str) and isinstance(imp_local, str) and imp_local:
+                eff_imp_orig = "*namespace*" if (imp_orig == "*" and imp_local in true_ns_import_locals) else imp_orig
+                imported_bindings[imp_local] = (spec.strip(), eff_imp_orig)
+
+    ts_pure_cache: dict[Path, set[str]] = {}
+
+    def _is_ts_pure_in_dep(spec_clean: str, orig_nm: str) -> bool:
+        if not is_ts:
+            return False
+        ts_dep = _resolve_ts_sibling(resolved.parent, spec_clean, root=root)
+        if ts_dep is None:
+            return False
+        pure = ts_pure_cache.get(ts_dep)
+        if pure is None:
+            pure = _collect_ts_pure_types(ts_dep, root=root)[0]
+            ts_pure_cache[ts_dep] = pure
+        return orig_nm in pure
+
+    def _record_reexport(spec_clean: str, orig_nm: str, exp_nm: str) -> None:
+        nonlocal has_local_default, default_origin
+        if _is_ts_pure_in_dep(spec_clean, orig_nm):
+            local_exports.pop(exp_nm, None)
+            local_origins.pop(exp_nm, None)
+            inrepo_reexports.pop(exp_nm, None)
+            return
+        rt_dep = _resolve_js_runtime_sibling(
+            resolved.parent,
+            spec_clean,
+            root=root,
+            allow_ts_extensionless=is_ts,
+        )
+        if rt_dep is None:
+            # Non-local (external package) re-export: only keep when specifier is not a missing relative path.
+            if _is_relative_js_specifier(spec_clean):
+                if exp_nm == "default":
+                    has_local_default = False
+                    default_origin = None
+                local_exports.pop(exp_nm, None)
+                local_origins.pop(exp_nm, None)
+                inrepo_reexports.pop(exp_nm, None)
+                blocked_explicit_exports.add(exp_nm)
+                return
+            blocked_explicit_exports.discard(exp_nm)
+            if exp_nm == "default":
+                has_local_default = True
+                default_origin = (f"ext:{spec_clean}", orig_nm)
+                inrepo_reexports.pop("default", None)
+                return
+            local_exports[exp_nm] = {"kind": "export", "max_params": None}
+            local_origins[exp_nm] = (f"ext:{spec_clean}", orig_nm)
+            inrepo_reexports.pop(exp_nm, None)
+            return
+        blocked_explicit_exports.discard(exp_nm)
+        local_exports.pop(exp_nm, None)
+        local_origins.pop(exp_nm, None)
+        inrepo_reexports[exp_nm] = ((rt_dep, _extract_js_specifier_url_suffix(spec_clean)), orig_nm)
+
+    def _record_namespace_reexport(
+        spec_clean: str,
+        exp_nm: str,
+        *,
+        binding_origin: tuple[str, str] | None = None,
+    ) -> None:
+        nonlocal has_local_default, default_origin
+        rt_dep = _resolve_js_runtime_sibling(
+            resolved.parent,
+            spec_clean,
+            root=root,
+            allow_ts_extensionless=is_ts,
+        )
+        if rt_dep is None:
+            if _is_relative_js_specifier(spec_clean):
+                if exp_nm == "default":
+                    has_local_default = False
+                    default_origin = None
+                local_exports.pop(exp_nm, None)
+                local_origins.pop(exp_nm, None)
+                inrepo_reexports.pop(exp_nm, None)
+                blocked_explicit_exports.add(exp_nm)
+                return
+            blocked_explicit_exports.discard(exp_nm)
+            eff_orig = binding_origin or (f"ext:{spec_clean}", "*")
+            if exp_nm == "default":
+                has_local_default = True
+                default_origin = eff_orig
+                inrepo_reexports.pop("default", None)
+                return
+            local_exports[exp_nm] = {"kind": "value", "max_params": None}
+            local_origins[exp_nm] = eff_orig
+            inrepo_reexports.pop(exp_nm, None)
+            return
+        blocked_explicit_exports.discard(exp_nm)
+        dep_suf = _extract_js_specifier_url_suffix(spec_clean)
+        dep_mod_id = f"{rt_dep}\x00{dep_suf}" if dep_suf else str(rt_dep)
+        eff_orig = binding_origin or (dep_mod_id, "*")
+        if exp_nm == "default":
+            has_local_default = True
+            default_origin = eff_orig
+            inrepo_reexports.pop("default", None)
+            return
+        local_exports[exp_nm] = {"kind": "value", "max_params": None}
+        local_origins[exp_nm] = eff_orig
+        inrepo_reexports.pop(exp_nm, None)
+
+    has_undecided_pattern = any(u.get("what") == "pattern" for u in (es_rec.get("undecided") or ()))
+    exact_var_decl_names = _extract_nested_js_destructuring_exports(mod) if has_undecided_pattern else []
+    exact_var_decl_set = set(exact_var_decl_names)
+
+    star_deps: list[tuple[Path, str]] = []
+    has_external_star = False
+    for exp in es_rec.get("exports") or ():
+        if exp.get("type_only"):
+            continue
+        exp_name = exp.get("name")
+        exp_kind = exp.get("kind")
+        from_spec = exp.get("from")
+        exp_pos = (exp.get("line"), exp.get("column"))
+        if (
+            has_undecided_pattern
+            and from_spec is None
+            and exp_kind in ("constant", "variable")
+            and isinstance(exp_name, str)
+            and exp_name not in exact_var_decl_set
+        ):
+            continue
+        if exp_name == "*" and exp_kind == "reexport" and isinstance(from_spec, str) and exp_pos in true_wildcard_positions:
+            spec_clean = from_spec.strip()
+            dep = _resolve_js_runtime_sibling(
+                resolved.parent,
+                spec_clean,
+                root=root,
+                allow_ts_extensionless=is_ts,
+            )
             if dep is not None:
-                dep_pure = _collect_ts_pure_types(dep)[0]
-        for part in m.group(1).split(","):
-            seg = part.strip()
-            if not seg or re.match(r"^type\s+", seg):
+                dep_key = (dep, _extract_js_specifier_url_suffix(spec_clean))
+                if dep_key not in star_deps:
+                    star_deps.append(dep_key)
+            elif not _is_relative_js_specifier(spec_clean):
+                has_external_star = True
+            continue
+        if exp_name == "default":
+            if isinstance(from_spec, str) and from_spec.strip():
+                local_nm = exp.get("local") or "default"
+                if local_nm == "*" and exp_pos in true_ns_star_positions:
+                    _record_namespace_reexport(from_spec.strip(), "default")
+                else:
+                    _record_reexport(from_spec.strip(), local_nm, "default")
+            elif default_is_expr:
+                local_ref = exp.get("local")
+                if not (is_ts and isinstance(local_ref, str) and local_ref in local_pure_types):
+                    has_local_default = True
+                    default_origin = (self_id, "*default*")
+                    inrepo_reexports.pop("default", None)
+            else:
+                local_ref = exp.get("local") or "default"
+                if exp_kind == "name" and local_ref in imported_bindings:
+                    imp_spec, imp_orig = imported_bindings[local_ref]
+                    if imp_orig == "*namespace*":
+                        _record_namespace_reexport(imp_spec, "default", binding_origin=(self_id, local_ref))
+                    else:
+                        _record_reexport(imp_spec, imp_orig, "default")
+                elif not (is_ts and local_ref in local_pure_types):
+                    has_local_default = True
+                    if isinstance(local_ref, str) and local_ref != "default" and _is_valid_js_ident(local_ref):
+                        default_origin = (self_id, local_ref)
+            continue
+        if exp_name == "=":
+            has_local_default = True
+            local_ref_cjs = exp.get("local")
+            if isinstance(local_ref_cjs, str) and local_ref_cjs and _is_valid_js_ident(local_ref_cjs):
+                default_origin = default_origin or (self_id, local_ref_cjs)
+            else:
+                default_origin = default_origin or (self_id, "*default*")
+            continue
+        if exp_kind == "commonjs":
+            has_local_default = True
+            if default_origin is None:
+                default_origin = (self_id, "*cjs_default*")
+        if not isinstance(exp_name, str):
+            continue
+        if not _is_valid_js_export_name(exp_name):
+            continue
+        if isinstance(from_spec, str) and from_spec.strip():
+            local_nm = exp.get("local") or exp_name
+            if local_nm == "*" and exp_pos in true_ns_star_positions:
+                _record_namespace_reexport(from_spec.strip(), exp_name)
                 continue
-            pieces = [p.strip() for p in re.split(r"\s+as\s+", seg)]
-            orig_name, exported_name = pieces[0], pieces[-1]
-            if is_ts and (orig_name in (dep_pure if from_spec else local_pure_types)):
+            _record_reexport(from_spec.strip(), local_nm, exp_name)
+            continue
+        local_ref = exp.get("local") or exp_name
+        if is_ts and local_ref in local_pure_types:
+            local_exports.pop(exp_name, None)
+            local_origins.pop(exp_name, None)
+            inrepo_reexports.pop(exp_name, None)
+            continue
+        if exp_kind == "name" and local_ref in imported_bindings:
+            imp_spec, imp_orig = imported_bindings[local_ref]
+            if imp_orig == "*namespace*":
+                _record_namespace_reexport(imp_spec, exp_name, binding_origin=(self_id, local_ref))
+            else:
+                _record_reexport(imp_spec, imp_orig, exp_name)
+            continue
+        blocked_explicit_exports.discard(exp_name)
+        inrepo_reexports.pop(exp_name, None)
+        if exp_kind == "function" or local_ref in fn_arity_by_name or exp_name in fn_arity_by_name:
+            arity = fn_arity_by_name.get(local_ref)
+            if arity is None:
+                arity = fn_arity_by_name.get(exp_name)
+            prev = local_exports.get(exp_name)
+            if prev is None or prev.get("kind") in ("value", "export") or arity is not None:
+                local_exports[exp_name] = {
+                    "kind": "function",
+                    "max_params": arity if arity is not None else (prev.get("max_params") if prev else None),
+                }
+        elif exp_kind == "class":
+            local_exports.setdefault(exp_name, {"kind": "class", "max_params": None})
+        else:
+            local_exports.setdefault(exp_name, {"kind": "value", "max_params": None})
+        local_origins[exp_name] = (self_id, local_ref)
+
+    if has_undecided_pattern:
+        for bound_nm in exact_var_decl_names:
+            if bound_nm and _is_valid_js_export_name(bound_nm):
+                if not (is_ts and bound_nm in local_pure_types):
+                    blocked_explicit_exports.discard(bound_nm)
+                    inrepo_reexports.pop(bound_nm, None)
+                    local_exports.setdefault(bound_nm, {"kind": "value", "max_params": None})
+                    local_origins.setdefault(bound_nm, (self_id, bound_nm))
+
+    if has_local_default and default_origin is None and "default" not in inrepo_reexports:
+        default_origin = (self_id, "*default*")
+
+    default_meta: dict[str, Any] = {"kind": "export", "max_params": None}
+    if "default" in fn_arity_by_name:
+        default_meta = {"kind": "function", "max_params": fn_arity_by_name["default"]}
+    elif default_origin is not None and default_origin[0] == self_id:
+        def_loc_nm = default_origin[1]
+        if def_loc_nm in fn_arity_by_name:
+            default_meta = {"kind": "function", "max_params": fn_arity_by_name[def_loc_nm]}
+        elif def_loc_nm in local_exports:
+            default_meta = dict(local_exports[def_loc_nm])
+
+    return {
+        "local_exports": local_exports,
+        "local_origins": local_origins,
+        "inrepo_reexports": inrepo_reexports,
+        "blocked_explicit_exports": frozenset(blocked_explicit_exports),
+        "star_deps": star_deps,
+        "has_external_star": has_external_star,
+        "has_local_default": has_local_default,
+        "default_origin": default_origin,
+        "default_meta": default_meta,
+    }
+
+
+def _parse_js_surface_impl(
+    path: Path,
+    *,
+    root: Path | None,
+    ancestors: frozenset[Path],
+    memo: dict[Path, dict[str, Any]],
+) -> tuple[dict[str, Any], bool]:
+    """Parse an ES/TS/CJS module's public export surface with ECMAScript §16.2.1.6.3 `ResolveExport` semantics.
+
+    Computes the exact height-2 lattice fixed point (`unreached < SingleOrigin < Ambiguous`) across the
+    reachable in-repo module graph in `O((|V| + |E|) * |Symbols|)` time without recursion:
+    - Explicit exports (local declarations, `export { ... }`, `export * as ns`, destructured exports) override `export *`;
+    - Diamond `export *` paths reaching the same `(origin_file, origin_binding)` preserve the export;
+    - Distinct `export *` origins without a local explicit override mark the symbol `ambiguous` and omit it;
+    - Cyclic `export *` diamonds terminate in linear worklist steps without exponential path enumeration;
+    - Named re-exports (`export { f } from './impl.mjs'`) whose resolved in-repo target lacks `f` are omitted.
+    """
+    from collections import deque
+
+    empty_entry: dict[str, Any] = {"exports": {}, "origins": {}, "ambiguous": frozenset(), "has_default": False}
+    resolved = _contained_js_source_path(path, root=root)
+    if resolved is None:
+        return empty_entry, False
+    if resolved in memo:
+        return memo[resolved], False
+    if resolved in ancestors:
+        return empty_entry, True
+
+    # 1. Discover reachable module subgraph once (bounded to `_MAX_JS_SURFACE_GRAPH_MODULES`).
+    #    Key module instances by `(resolved_path, url_suffix)` so distinct `?query`/`#fragment` ESM
+    #    specifiers (e.g. `./impl.mjs#a` vs `./impl.mjs#b`) receive distinct module identities per Node ESM.
+    JsModKey = tuple[Path, str]
+    root_key: JsModKey = (resolved, "")
+
+    def _in_memo(m_key: JsModKey) -> bool:
+        return m_key[1] == "" and m_key[0] in memo
+
+    local_infos: dict[JsModKey, dict[str, Any]] = {}
+    bfs_q: deque[JsModKey] = deque([root_key])
+    seen_mods: set[JsModKey] = {root_key}
+    truncated_graph = False
+    truncated_deps: set[JsModKey] = set()
+    while bfs_q:
+        cur_m = bfs_q.popleft()
+        if _in_memo(cur_m):
+            continue
+        info = _parse_js_local_module_info(cur_m[0], root=root, url_suffix=cur_m[1])
+        if info is None:
+            continue
+        local_infos[cur_m] = info
+        neighbors = [dep for dep, _ in info["inrepo_reexports"].values()] + list(info["star_deps"])
+        for dep in neighbors:
+            if dep in seen_mods or _in_memo(dep):
                 continue
-            if exported_name and _VALID_IDENT_RE.fullmatch(exported_name) and not exported_name.startswith("_"):
-                exports.setdefault(exported_name, {"kind": "export", "max_params": None})
-    for m in _JS_CJS_EXPORT_RE.finditer(src):
-        name = m.group(1)
-        params = m.group(2) if m.group(2) is not None else m.group(3)
-        if not name.startswith("_") and name not in exports:
-            exports[name] = {
-                "kind": "function" if params is not None else "value",
-                "max_params": _count_js_params(params) if params is not None else None,
-            }
-    return exports
+            if len(seen_mods) >= _MAX_JS_SURFACE_GRAPH_MODULES:
+                truncated_graph = True
+                truncated_deps.add(dep)
+                continue
+            seen_mods.add(dep)
+            bfs_q.append(dep)
+
+    if root_key not in local_infos:
+        return empty_entry, False
+
+    # 2. Build reverse dependency adjacency for monotone height-2 lattice propagation.
+    #    State per `(mod_key, sym)`: absent (⊥), `("single", origin_tuple, meta_dict)`, or `("ambiguous", None, None)`.
+    rev_named: dict[tuple[JsModKey, str], list[tuple[JsModKey, str]]] = {}
+    rev_star: dict[JsModKey, list[JsModKey]] = {}
+    explicit_keys_by_mod: dict[JsModKey, set[str]] = {}
+    ext_star_mods: set[JsModKey] = set()
+
+    for m_key, info in local_infos.items():
+        exp_keys = set(info["local_exports"]) | set(info["inrepo_reexports"]) | set(info.get("blocked_explicit_exports") or ())
+        if info["has_local_default"]:
+            exp_keys.add("default")
+        explicit_keys_by_mod[m_key] = exp_keys
+        if info["has_external_star"]:
+            ext_star_mods.add(m_key)
+        for exp_nm, (dep_k, orig_nm) in info["inrepo_reexports"].items():
+            rev_named.setdefault((dep_k, orig_nm), []).append((m_key, exp_nm))
+        for s_dep in info["star_deps"]:
+            rev_star.setdefault(s_dep, []).append(m_key)
+
+    referenced_memo_deps: set[JsModKey] = {
+        dep
+        for info in local_infos.values()
+        for dep in ([d for d, _ in info["inrepo_reexports"].values()] + list(info["star_deps"]))
+        if _in_memo(dep)
+    }
+    for m_dep in referenced_memo_deps:
+        if memo[m_dep[0]].get("has_external_star"):
+            ext_star_mods.add(m_dep)
+
+    # Propagate transitive `has_external_star` along `rev_star` for named re-exports from external-star barrels.
+    ext_q: deque[JsModKey] = deque(ext_star_mods)
+    while ext_q:
+        em = ext_q.popleft()
+        for parent_m in rev_star.get(em, ()):
+            if parent_m not in ext_star_mods:
+                ext_star_mods.add(parent_m)
+                ext_q.append(parent_m)
+
+    state: dict[tuple[JsModKey, str], tuple[str, tuple[str, str] | None, dict | None]] = {}
+    transitions: dict[tuple[JsModKey, str], int] = {}
+    work: deque[tuple[JsModKey, str]] = deque()
+
+    def _set_state(
+        key: tuple[JsModKey, str],
+        new_st: tuple[str, tuple[str, str] | None, dict | None] | None,
+    ) -> None:
+        prev = state.get(key)
+        if prev == new_st:
+            return
+        cnt = transitions.get(key, 0)
+        if cnt >= 6:
+            return
+        transitions[key] = cnt + 1
+        if new_st is None:
+            state.pop(key, None)
+        else:
+            state[key] = new_st
+        work.append(key)
+
+    def _recompute_named(target_mod: JsModKey, target_sym: str) -> None:
+        info = local_infos.get(target_mod)
+        if info is None or target_sym not in info["inrepo_reexports"]:
+            return
+        dep_k, orig_nm = info["inrepo_reexports"][target_sym]
+        dep_st = state.get((dep_k, orig_nm))
+        if dep_st is None:
+            _set_state((target_mod, target_sym), None)
+        elif dep_st[0] == "ambiguous":
+            _set_state((target_mod, target_sym), ("ambiguous", None, None))
+        else:
+            _set_state(
+                (target_mod, target_sym),
+                ("single", dep_st[1], dict(dep_st[2]) if dep_st[2] else {"kind": "export", "max_params": None}),
+            )
+
+    def _recompute_star(target_mod: JsModKey, target_sym: str) -> None:
+        if target_sym == "default":
+            return
+        if target_sym in explicit_keys_by_mod.get(target_mod, ()):
+            return
+        info = local_infos.get(target_mod)
+        if info is None:
+            return
+        chosen_orig: tuple[str, str] | None = None
+        chosen_meta: dict | None = None
+        for s_dep in info["star_deps"]:
+            dep_st = state.get((s_dep, target_sym))
+            if dep_st is None:
+                continue
+            if dep_st[0] == "ambiguous":
+                _set_state((target_mod, target_sym), ("ambiguous", None, None))
+                return
+            if dep_st[1] is None:
+                continue
+            if chosen_orig is None:
+                chosen_orig = dep_st[1]
+                chosen_meta = dep_st[2]
+            elif chosen_orig != dep_st[1]:
+                _set_state((target_mod, target_sym), ("ambiguous", None, None))
+                return
+        if chosen_orig is None:
+            _set_state((target_mod, target_sym), None)
+        else:
+            _set_state(
+                (target_mod, target_sym),
+                ("single", chosen_orig, dict(chosen_meta) if chosen_meta else {"kind": "export", "max_params": None}),
+            )
+
+    # Seed from already-memoized dependencies outside `local_infos`.
+    for m_dep in referenced_memo_deps:
+        m_entry = memo[m_dep[0]]
+        dep_self_id = f"{m_dep[0]}\x00{m_dep[1]}" if m_dep[1] else str(m_dep[0])
+        for sym, meta in m_entry["exports"].items():
+            if sym == "default":
+                continue
+            orig = m_entry["origins"].get(sym, (dep_self_id, sym))
+            state[(m_dep, sym)] = ("single", orig, dict(meta))
+            work.append((m_dep, sym))
+        for amb_sym in m_entry["ambiguous"]:
+            state[(m_dep, amb_sym)] = ("ambiguous", None, None)
+            work.append((m_dep, amb_sym))
+        if m_entry.get("has_default"):
+            def_orig = m_entry.get("default_origin") or (str(m_dep[0]), "*default*")
+            def_meta = dict(m_entry.get("default_meta") or {"kind": "export", "max_params": None})
+            state[(m_dep, "default")] = ("single", def_orig, def_meta)
+            work.append((m_dep, "default"))
+
+    # Seed local definitions across `local_infos`.
+    for m_key, info in local_infos.items():
+        m_id_str = f"{m_key[0]}{m_key[1]}"
+        for sym, meta in info["local_exports"].items():
+            orig = info["local_origins"].get(sym, (m_id_str, sym))
+            state[(m_key, sym)] = ("single", orig, dict(meta))
+            work.append((m_key, sym))
+        if info["has_local_default"] and "default" not in info["inrepo_reexports"]:
+            def_orig_l = info.get("default_origin") or (m_id_str, "*default*")
+            def_meta_l = dict(info.get("default_meta") or {"kind": "export", "max_params": None})
+            state[(m_key, "default")] = ("single", def_orig_l, def_meta_l)
+            work.append((m_key, "default"))
+
+    def _drain_worklist() -> None:
+        while work:
+            src_mod, src_sym = work.popleft()
+            for dst_mod, dst_sym in rev_named.get((src_mod, src_sym), ()):
+                if dst_mod in local_infos:
+                    _recompute_named(dst_mod, dst_sym)
+            if src_sym != "default":
+                for star_parent in rev_star.get(src_mod, ()):
+                    if star_parent in local_infos:
+                        _recompute_star(star_parent, src_sym)
+
+    _drain_worklist()
+
+    # Fallback ONLY for non-default named re-exports targeting an unresolved external `export * from 'pkg'`,
+    # or named re-exports whose existing in-repo target exceeded `_MAX_JS_SURFACE_GRAPH_MODULES`.
+    seeded_ext_star = False
+    for m_key, info in local_infos.items():
+        for exp_nm, (dep_k, orig_nm) in info["inrepo_reexports"].items():
+            if (m_key, exp_nm) in state or (dep_k, orig_nm) in state:
+                continue
+            dep_str = f"{dep_k[0]}{dep_k[1]}"
+            if orig_nm != "default" and dep_k in ext_star_mods:
+                _set_state(
+                    (m_key, exp_nm),
+                    ("single", (f"ext_star:{dep_str}", orig_nm), {"kind": "export", "max_params": None}),
+                )
+                seeded_ext_star = True
+            elif dep_k in truncated_deps:
+                _set_state(
+                    (m_key, exp_nm),
+                    ("single", (f"trunc:{dep_str}", orig_nm), {"kind": "export", "max_params": None}),
+                )
+                seeded_ext_star = True
+    if seeded_ext_star:
+        _drain_worklist()
+
+    built_entries: dict[JsModKey, dict[str, Any]] = {}
+    for m_key in local_infos:
+        f_exports: dict[str, dict] = {}
+        f_origins: dict[str, tuple[str, str]] = {}
+        f_ambiguous: set[str] = set()
+        f_default = False
+        f_default_origin: tuple[str, str] | None = None
+        f_default_meta: dict[str, Any] = {"kind": "export", "max_params": None}
+        for (st_m, st_sym), (st_kind, st_orig, st_meta) in state.items():
+            if st_m != m_key:
+                continue
+            if st_sym == "default":
+                if st_kind == "single":
+                    f_default = True
+                    f_default_origin = st_orig
+                    f_default_meta = dict(st_meta) if st_meta else {"kind": "export", "max_params": None}
+                    f_exports["default"] = dict(f_default_meta)
+                    if st_orig is not None:
+                        f_origins["default"] = st_orig
+                continue
+            if st_kind == "ambiguous":
+                f_ambiguous.add(st_sym)
+            elif st_kind == "single" and st_orig is not None and st_meta is not None:
+                f_exports[st_sym] = dict(st_meta)
+                f_origins[st_sym] = st_orig
+        entry_obj = {
+            "exports": f_exports,
+            "origins": f_origins,
+            "ambiguous": frozenset(f_ambiguous),
+            "has_default": f_default,
+            "default_origin": f_default_origin,
+            "default_meta": f_default_meta,
+            "has_external_star": m_key in ext_star_mods,
+        }
+        built_entries[m_key] = entry_obj
+        if not truncated_graph and m_key[1] == "":
+            memo[m_key[0]] = entry_obj
+
+    return built_entries.get(root_key, empty_entry), False
+
+
+def _parse_js_surface(
+    path: Path,
+    *,
+    root: Path | None = None,
+    _visited: set[Path] | None = None,
+    _memo: dict[Path, dict[str, Any]] | None = None,
+) -> dict[str, dict]:
+    ancestors = frozenset(_visited) if _visited else frozenset()
+    memo: dict[Path, dict[str, Any]] = {} if _memo is None else _memo
+    entry, _ = _parse_js_surface_impl(path, root=root, ancestors=ancestors, memo=memo)
+    return {k: v for k, v in entry["exports"].items() if not k.startswith("_")}
 
 
 _NODE_TS_FLAGS_CACHE: dict[tuple[str, str], tuple[str, ...]] = {}
@@ -4103,6 +5686,7 @@ def _probe_node_ts_flags(
     deadline: float | None,
     dependency_dirs: Any,
     manifest: Any,
+    env_allowlist: Any = _UNSET_ALLOWLIST,
 ) -> list[str]:
     """Probe Node TypeScript flags strictly inside ``_run_in_diff_sandbox`` (never bare host subprocess)."""
     cache_key = (node_bin, str((base_env or {}).get("PATH") or ""))
@@ -4122,8 +5706,9 @@ def _probe_node_ts_flags(
         deadline=deadline,
         dependency_dirs=dependency_dirs,
         manifest=manifest,
+        env_allowlist=env_allowlist,
     )
-    if r_transform.get("exit_code") == 0 and not r_transform.get("timed_out"):
+    if r_transform.get("exit_code") == 0 and not _is_sandbox_timed_out(r_transform):
         chosen = ("--experimental-strip-types", "--experimental-transform-types")
     else:
         r_strip = _run_in_diff_sandbox(
@@ -4136,8 +5721,9 @@ def _probe_node_ts_flags(
             deadline=deadline,
             dependency_dirs=dependency_dirs,
             manifest=manifest,
+            env_allowlist=env_allowlist,
         )
-        if r_strip.get("exit_code") == 0 and not r_strip.get("timed_out"):
+        if r_strip.get("exit_code") == 0 and not _is_sandbox_timed_out(r_strip):
             chosen = ("--experimental-strip-types",)
     with _NODE_TS_CACHE_LOCK:
         _NODE_TS_FLAGS_CACHE[cache_key] = chosen
@@ -4154,6 +5740,7 @@ def _prepare_node_ts_exec_flags(
     deadline: float | None,
     dependency_dirs: Any,
     manifest: Any,
+    env_allowlist: Any = _UNSET_ALLOWLIST,
 ) -> list[str]:
     flags = _probe_node_ts_flags(
         copy_root,
@@ -4163,10 +5750,11 @@ def _prepare_node_ts_exec_flags(
         deadline=deadline,
         dependency_dirs=dependency_dirs,
         manifest=manifest,
+        env_allowlist=env_allowlist,
     )
     if flags:
         loader_rel = f"{stage_dir_rel}/_ro_ts_loader.mjs"
-        (copy_root / loader_rel).write_text(_NODE_TS_LOADER_SOURCE, encoding="utf-8")
+        _write_contained_swift_scratch_file(copy_root, copy_root / loader_rel, _NODE_TS_LOADER_SOURCE)
         return [*flags, "--import", f"./{loader_rel}"]
     if (copy_root / "node_modules" / "tsx").is_dir():
         return ["--import", "tsx"]
@@ -4271,15 +5859,20 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                     for rel in _walk_repo_files(orig_root, _JS_SKIP_DIRS | _COMMON_WALK_SKIP_DIRS, exts=_JS_EXTENSIONS)
                     if rel not in removed_set and _is_public_js_file(rel, orig_root)
                 ]
+        orig_js_memo: dict[Path, dict[str, dict]] = {}
+        cand_js_memo: dict[Path, dict[str, dict]] = {}
         for rel in kept_files:
             orig_p = orig_root / rel
-            if not orig_p.is_file():
+            orig_hit = _read_contained_js_source(orig_p, root=orig_root)
+            if orig_hit is None:
                 continue
+            _, orig_src = orig_hit
             cap_id = f2cap.get(rel, default_cap)
             mod_name = rel
             cand_p = cand_root / rel
-            orig_exports = _parse_js_surface(orig_p)
-            if not cand_p.is_file():
+            orig_exports = _parse_js_surface(orig_p, root=orig_root, _memo=orig_js_memo)
+            cand_hit = _read_contained_js_source(cand_p, root=cand_root)
+            if cand_hit is None:
                 if orig_exports:
                     diff["missing_public_modules"].append({
                         "module": mod_name,
@@ -4287,7 +5880,8 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                         "capability": cap_id,
                     })
                 continue
-            cand_exports = _parse_js_surface(cand_p)
+            _, cand_src = cand_hit
+            cand_exports = _parse_js_surface(cand_p, root=cand_root, _memo=cand_js_memo)
             for sym, ometa in sorted(orig_exports.items()):
                 qual = f"{mod_name}:{sym}"
                 if sym not in cand_exports:
@@ -4312,8 +5906,6 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                             "orig_max_params": omax,
                             "cand_max_params": cmax,
                         })
-            orig_src = orig_p.read_text(encoding="utf-8", errors="replace")
-            cand_src = cand_p.read_text(encoding="utf-8", errors="replace")
             orig_callables = _extract_js_callables(orig_src, exported_names=set(orig_exports))
             cand_callables = _extract_js_callables(cand_src, exported_names=set(cand_exports))
             added_js = _append_callable_branch_reductions(
@@ -4492,7 +6084,9 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
         return total, len(passed_names), len(failed_names), skipped, sorted(passed_names), sorted(failed_names), error_types
 
     def target_runtime_hint(self, plan: dict, policy: dict) -> str | None:
-        exe, _ = _resolve_authorized_executable(plan, ("node",))
+        exe, _ = _resolve_authorized_executable(
+            plan, ("node", "nodejs", "node.exe"), companion_launchers=_NODE_COMPANION_LAUNCHERS
+        )
         return exe
 
     def run_counterexample(
@@ -4510,7 +6104,9 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
         ref_snapshot_out: Path | None = None,
         ref_snapshot_in: Path | None = None,
     ) -> dict:
-        node_bin, base_env = _resolve_authorized_executable(plan, ("node",))
+        node_bin, base_env, chk_allowlist = _resolve_authorized_executable_with_allowlist(
+            plan, ("node", "nodejs", "node.exe"), companion_launchers=_NODE_COMPANION_LAUNCHERS
+        )
         if not node_bin:
             return {"no_template": True, "exit_code": -1, "timed_out": False, "total": 0, "passed": 0, "failed": 0, "skipped": 0, "error_types": []}
         manifest = plan.get("manifest") if isinstance(plan, dict) else None
@@ -4518,10 +6114,11 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
         try:
             rel_test = ".nanolize_diff_probe/probe.test.mjs"
             test_path = copy_root / rel_test
-            test_path.parent.mkdir(parents=True, exist_ok=True)
+            _reset_swift_scratch_path(test_path.parent)
+            test_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
             from . import public_entrypoints
             staged_code = public_entrypoints.stage_node_probe_code(test_code)
-            test_path.write_text(staged_code, encoding="utf-8")
+            _write_contained_swift_scratch_file(copy_root, test_path, staged_code)
             run_env = dict(base_env)
             in_snap_rel = ".nanolize_diff_probe/ref_snapshot.json"
             if ref_mode in ("record", "verify", "passthrough"):
@@ -4537,7 +6134,11 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                     run_env["NANOLIZE_REF_FUZZ_MAX_SEEDS"] = str(f_seeds)
                     run_env["NANOLIZE_REF_FUZZ_BUDGET_SECONDS"] = str(f_budget)
                 if ref_mode == "verify" and ref_snapshot_in is not None and Path(ref_snapshot_in).is_file():
-                    shutil.copy2(ref_snapshot_in, copy_root / in_snap_rel)
+                    _write_contained_swift_scratch_file(
+                        copy_root,
+                        copy_root / in_snap_rel,
+                        Path(ref_snapshot_in).read_text(encoding="utf-8"),
+                    )
             node_flags = _prepare_node_ts_exec_flags(
                 copy_root,
                 ".nanolize_diff_probe",
@@ -4547,6 +6148,7 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                 deadline=deadline,
                 dependency_dirs=dependency_dirs,
                 manifest=manifest,
+                env_allowlist=chk_allowlist,
             )
             cond_flags = list((public_entrypoints.resolve_node_runner_conditions(plan) or {}).get("forward_flags") or ())
             res = _run_in_diff_sandbox(
@@ -4559,11 +6161,12 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                 deadline=deadline,
                 dependency_dirs=dependency_dirs,
                 manifest=manifest,
+                env_allowlist=chk_allowlist,
             )
             if ref_mode == "record" and ref_snapshot_out is not None and (copy_root / in_snap_rel).is_file():
                 Path(ref_snapshot_out).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(copy_root / in_snap_rel, ref_snapshot_out)
-            timed_out = bool(res.get("timed_out"))
+            timed_out = _is_sandbox_timed_out(res)
             rc = res.get("exit_code")
             out, err = str(res.get("stdout") or ""), str(res.get("stderr") or "")
             total, passed, failed, skipped, pnames, fnames, etypes = self._parse_node_tap(out, err)
@@ -4655,7 +6258,9 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
         dependency_dirs: Any = None,
         deadline: float | None = None,
     ) -> tuple[bool, dict[str, dict]]:
-        node_bin, base_env = _resolve_authorized_executable(plan, ("node",))
+        node_bin, base_env, chk_allowlist = _resolve_authorized_executable_with_allowlist(
+            plan, ("node", "nodejs", "node.exe"), companion_launchers=_NODE_COMPANION_LAUNCHERS
+        )
         if not node_bin or not entries:
             return False, {}
         manifest = plan.get("manifest") if isinstance(plan, dict) else None
@@ -4663,7 +6268,8 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
         try:
             batch_rel = ".nanolize_diff_ratchet"
             batch_dir = copy_root / batch_rel
-            batch_dir.mkdir(parents=True, exist_ok=True)
+            _reset_swift_scratch_path(batch_dir)
+            batch_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
             file_to_id: dict[str, str] = {}
             rel_files: list[str] = []
             for idx, (eid, code) in enumerate(entries):
@@ -4671,9 +6277,9 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                 file_to_id[fname] = eid
                 rel_f = f"{batch_rel}/{fname}"
                 rel_files.append(rel_f)
-                (copy_root / rel_f).write_text(code, encoding="utf-8")
+                _write_contained_swift_scratch_file(copy_root, copy_root / rel_f, code)
             rep_rel = f"{batch_rel}/_ro_batch_reporter.mjs"
-            (copy_root / rep_rel).write_text(_NODE_BATCH_REPORTER_SOURCE, encoding="utf-8")
+            _write_contained_swift_scratch_file(copy_root, copy_root / rep_rel, _NODE_BATCH_REPORTER_SOURCE)
             node_flags = _prepare_node_ts_exec_flags(
                 copy_root,
                 batch_rel,
@@ -4683,6 +6289,7 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                 deadline=deadline,
                 dependency_dirs=dependency_dirs,
                 manifest=manifest,
+                env_allowlist=chk_allowlist,
             )
             from . import public_entrypoints
             cond_flags = list((public_entrypoints.resolve_node_runner_conditions(plan) or {}).get("forward_flags") or ())
@@ -4696,9 +6303,12 @@ class NodeTSDifferentialAdapter(DifferentialLanguageAdapter):
                 deadline=deadline,
                 dependency_dirs=dependency_dirs,
                 manifest=manifest,
+                env_allowlist=chk_allowlist,
             )
-            if res.get("timed_out"):
+            if _is_sandbox_timed_out(res):
                 return True, {}
+            if res.get("output_truncated"):
+                return False, {}
             rc = res.get("exit_code")
             out = str(res.get("stdout") or "")
             mapped: dict[str, dict] = {
@@ -5056,7 +6666,7 @@ class GoDifferentialAdapter(DifferentialLanguageAdapter):
         ref_snapshot_out: Path | None = None,
         ref_snapshot_in: Path | None = None,
     ) -> dict:
-        go_bin, base_env = _resolve_authorized_executable(plan, ("go",))
+        go_bin, base_env, chk_allowlist = _resolve_authorized_executable_with_allowlist(plan, ("go",))
         if not go_bin:
             return {"no_template": True, "exit_code": -1, "timed_out": False, "total": 0, "passed": 0, "failed": 0, "skipped": 0, "error_types": []}
         manifest = plan.get("manifest") if isinstance(plan, dict) else None
@@ -5067,7 +6677,7 @@ class GoDifferentialAdapter(DifferentialLanguageAdapter):
             pkg_dir_path.mkdir(parents=True, exist_ok=True)
             _purge_existing_go_tests(pkg_dir_path)
             test_path = pkg_dir_path / "diff_probe_test.go"
-            test_path.write_text(test_code, encoding="utf-8")
+            _write_contained_swift_scratch_file(copy_root, test_path, test_code)
             probe_funcs = list(dict.fromkeys(_GO_TEST_FUNC_RE.findall(_strip_c_style_comments(test_code, lang="go", mask_literals=True))))
             run_regex = f"^({'|'.join(probe_funcs)})$" if probe_funcs else "^Test"
             run_env = _build_go_sandbox_env(base_env)
@@ -5098,11 +6708,12 @@ class GoDifferentialAdapter(DifferentialLanguageAdapter):
                 deadline=deadline,
                 dependency_dirs=dependency_dirs,
                 manifest=manifest,
+                env_allowlist=chk_allowlist,
             )
             if ref_mode == "record" and ref_snapshot_out is not None and (copy_root / in_snap_rel).is_file():
                 Path(ref_snapshot_out).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(copy_root / in_snap_rel, ref_snapshot_out)
-            if res.get("timed_out"):
+            if _is_sandbox_timed_out(res):
                 return {"exit_code": -1, "timed_out": True, "total": 0, "passed": 0, "failed": 0, "skipped": 0, "passed_names": [], "failed_names": [], "error_types": ["Timeout"]}
             rc = res.get("exit_code")
             out = str(res.get("stdout") or "")
@@ -5206,8 +6817,9 @@ class GoDifferentialAdapter(DifferentialLanguageAdapter):
                         cand_out_hint = "returned without panic" if go_orig == "panic" else "returned without error"
                 elif saw_panic:
                     cand_out_hint = "panicked"
+            eff_rc = 0 if (rc == 0 and len(passed_names) > 0 and not failed_names and not skipped) else (rc or 1)
             return {
-                "exit_code": rc,
+                "exit_code": eff_rc,
                 "timed_out": False,
                 "total": len(passed_names) + len(failed_names) + skipped,
                 "passed": len(passed_names),
@@ -5238,7 +6850,7 @@ class GoDifferentialAdapter(DifferentialLanguageAdapter):
         dependency_dirs: Any = None,
         deadline: float | None = None,
     ) -> tuple[bool, dict[str, dict]]:
-        go_bin, base_env = _resolve_authorized_executable(plan, ("go",))
+        go_bin, base_env, chk_allowlist = _resolve_authorized_executable_with_allowlist(plan, ("go",))
         if not go_bin or not entries:
             return False, {}
         # Legacy pre-namespaced sealed Go snippets (without _<uid> suffix) cannot share a package directory.
@@ -5274,7 +6886,11 @@ class GoDifferentialAdapter(DifferentialLanguageAdapter):
                 pkg_dir_path.mkdir(parents=True, exist_ok=True)
                 _purge_existing_go_tests(pkg_dir_path)
                 for idx, eid, code in pkg_entries:
-                    (pkg_dir_path / f"diff_batch_{idx:03d}_{_safe_ident(eid)}_test.go").write_text(code, encoding="utf-8")
+                    _write_contained_swift_scratch_file(
+                        copy_root,
+                        pkg_dir_path / f"diff_batch_{idx:03d}_{_safe_ident(eid)}_test.go",
+                        code,
+                    )
                 fmap = pkg_func_to_eid[rel_pkg_dir]
                 run_regex = f"^({'|'.join(fmap.keys())})$"
                 go_target = "./." if rel_pkg_dir == "." else f"./{rel_pkg_dir}"
@@ -5288,8 +6904,9 @@ class GoDifferentialAdapter(DifferentialLanguageAdapter):
                     deadline=deadline,
                     dependency_dirs=dependency_dirs,
                     manifest=manifest,
+                    env_allowlist=chk_allowlist,
                 )
-                if res.get("timed_out"):
+                if _is_sandbox_timed_out(res):
                     return True, {}
                 rc = res.get("exit_code")
                 out = str(res.get("stdout") or "")
@@ -5542,9 +7159,10 @@ def _prepare_rust_harness(copy_root: Path, shell_meta: dict | None = None) -> tu
     raw_lib_name = lib_sec.get("name") if isinstance(lib_sec, dict) else None
     lib_name = raw_lib_name.strip() if isinstance(raw_lib_name, str) and raw_lib_name.strip() else ""
     harness_dir = copy_root / ".nanolize_diff_harness"
+    _reset_swift_scratch_path(harness_dir)
     (harness_dir / "src").mkdir(parents=True, exist_ok=True)
     (harness_dir / "tests").mkdir(parents=True, exist_ok=True)
-    (harness_dir / "src" / "lib.rs").write_text("", encoding="utf-8")
+    _write_contained_swift_scratch_file(copy_root, harness_dir / "src" / "lib.rs", "")
     rel_dep = os.path.relpath(crate_dir, harness_dir).replace(os.sep, "/")
     dep_parts = [f"path = {json.dumps(rel_dep)}"]
     if meta.get("default-features") is False:
@@ -5566,7 +7184,7 @@ def _prepare_rust_harness(copy_root: Path, shell_meta: dict | None = None) -> tu
         "[dependencies]\n"
         f"{dep_key} = {{ {', '.join(dep_parts)} }}\n"
     )
-    (harness_dir / "Cargo.toml").write_text(harness_toml, encoding="utf-8")
+    _write_contained_swift_scratch_file(copy_root, harness_dir / "Cargo.toml", harness_toml)
     lock_src = copy_root / "Cargo.lock"
     if lock_src.is_file():
         shutil.copy2(lock_src, harness_dir / "Cargo.lock")
@@ -5971,7 +7589,7 @@ class RustDifferentialAdapter(DifferentialLanguageAdapter):
             staged_rust = test_code
             if ref_mode == "verify" and "zzzzzz_ro_verify_complete" not in staged_rust:
                 staged_rust = staged_rust.rstrip() + ref_oracle_multilang.RUST_COMPLETION_TEST_SNIPPET
-            test_file.write_text(staged_rust, encoding="utf-8")
+            _write_contained_swift_scratch_file(copy_root, test_file, staged_rust)
             cargo_env = _build_rust_sandbox_env(cargo_bin, base_env, copy_root)
             in_snap_rel = ".nanolize_ref_snap.json"
             if ref_mode in ("record", "verify", "passthrough"):
@@ -6013,7 +7631,7 @@ class RustDifferentialAdapter(DifferentialLanguageAdapter):
             if ref_mode == "record" and ref_snapshot_out is not None and (copy_root / in_snap_rel).is_file():
                 Path(ref_snapshot_out).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(copy_root / in_snap_rel, ref_snapshot_out)
-            if res.get("timed_out"):
+            if _is_sandbox_timed_out(res):
                 return {"exit_code": -1, "timed_out": True, "total": 0, "passed": 0, "failed": 0, "skipped": 0, "passed_names": [], "failed_names": [], "error_types": ["Timeout"]}
             rc, out, err = res.get("exit_code"), str(res.get("stdout") or ""), str(res.get("stderr") or "")
             raw_passed_names = re.findall(r"^test\s+(\S+)\s+\.\.\.\s+ok$", out, flags=re.M)
@@ -6106,8 +7724,9 @@ class RustDifferentialAdapter(DifferentialLanguageAdapter):
                         cand_out_hint = f"returned {m_var.group(3)}"
                 elif "Panic" in error_types and not any(m in error_types for m in ref_oracle_multilang.STANDARD_MISMATCH_ERRORS):
                     cand_out_hint = "panicked"
+            eff_rc = 0 if (rc == 0 and len(passed_names) > 0 and not failed_names and not ignored_names) else (rc or 1)
             return {
-                "exit_code": rc,
+                "exit_code": eff_rc,
                 "timed_out": False,
                 "total": len(passed_names) + len(failed_names) + len(ignored_names),
                 "passed": len(passed_names),
@@ -6157,7 +7776,7 @@ class RustDifferentialAdapter(DifferentialLanguageAdapter):
                 mod_name = f"diff_r_{idx:03d}"
                 mod_to_id[mod_name] = eid
                 blocks.append(f"mod {mod_name} {{\n{code}\n}}\n")
-            batch_file.write_text("\n".join(blocks), encoding="utf-8")
+            _write_contained_swift_scratch_file(copy_root, batch_file, "\n".join(blocks))
             cargo_env = _build_rust_sandbox_env(cargo_bin, base_env, copy_root)
             argv = [cargo_bin, "test"]
             if str(cargo_env.get("CARGO_NET_OFFLINE", "")).lower() in ("1", "true", "yes"):
@@ -6176,8 +7795,10 @@ class RustDifferentialAdapter(DifferentialLanguageAdapter):
                 dependency_dirs=dependency_dirs,
                 manifest=manifest,
             )
-            if res.get("timed_out"):
+            if _is_sandbox_timed_out(res):
                 return True, {}
+            if res.get("output_truncated"):
+                return False, {}
             rc = res.get("exit_code")
             out = str(res.get("stdout") or "")
             mapped: dict[str, dict] = {
@@ -6295,8 +7916,12 @@ def _resolve_cpp_toolchain(plan: dict | None) -> tuple[str | None, str | None, s
                 if hit:
                     env_ar = hit
 
-    cxx, base_env = (env_cxx, env_base) if env_cxx else _resolve_authorized_executable(plan, ("g++", "clang++", "c++"))
-    cc, cc_env = (env_cc, env_base) if env_cc else _resolve_authorized_executable(plan, ("gcc", "clang", "cc"))
+    cxx, base_env = (env_cxx, env_base) if env_cxx else _resolve_authorized_executable(
+        plan, ("g++", "clang++", "c++"), companion_launchers=_CPP_COMPANION_LAUNCHERS
+    )
+    cc, cc_env = (env_cc, env_base) if env_cc else _resolve_authorized_executable(
+        plan, ("gcc", "clang", "cc"), companion_launchers=_CPP_COMPANION_LAUNCHERS
+    )
     if not base_env and cc_env:
         base_env = cc_env
     if not cxx and cc:
@@ -6313,7 +7938,9 @@ def _resolve_cpp_toolchain(plan: dict | None) -> tuple[str | None, str | None, s
                 break
     ar_bin = env_ar
     if not ar_bin:
-        ar_bin, _ = _resolve_authorized_executable(plan, ("ar", "llvm-ar"))
+        ar_bin, _ = _resolve_authorized_executable(
+            plan, ("ar", "llvm-ar"), companion_launchers=_CPP_COMPANION_LAUNCHERS
+        )
     if not ar_bin and cxx:
         for sib_name in ("ar", "llvm-ar"):
             sib = Path(cxx).with_name(sib_name)
@@ -6804,8 +8431,9 @@ class CppDifferentialAdapter(DifferentialLanguageAdapter):
             src_rel = ".nanolize_diff_probe/diff_probe.cpp"
             bin_rel = ".nanolize_diff_probe/diff_probe_bin"
             probe_dir = (copy_root / src_rel).parent
-            probe_dir.mkdir(parents=True, exist_ok=True)
-            (copy_root / src_rel).write_text(test_code, encoding="utf-8")
+            _reset_swift_scratch_path(probe_dir)
+            probe_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
+            _write_contained_swift_scratch_file(copy_root, copy_root / src_rel, test_code)
             run_env = dict(base_env)
             in_snap_rel = ".nanolize_diff_probe/ref_snapshot.json"
             if ref_mode in ("record", "verify", "passthrough"):
@@ -6857,7 +8485,7 @@ class CppDifferentialAdapter(DifferentialLanguageAdapter):
                 dependency_dirs=dependency_dirs,
                 manifest=manifest,
             )
-            if comp.get("exit_code") != 0 and not comp.get("timed_out") and "pthread" in str(comp.get("stderr") or "").lower():
+            if comp.get("exit_code") != 0 and not _is_sandbox_timed_out(comp) and "pthread" in str(comp.get("stderr") or "").lower():
                 comp = _run_in_diff_sandbox(
                     copy_root,
                     [cxx, "-std=c++17", "-g", *probe_dbg_flags, *inc_dirs, src_rel, *obj_rels, "-lm", "-o", bin_rel],
@@ -6869,7 +8497,7 @@ class CppDifferentialAdapter(DifferentialLanguageAdapter):
                     dependency_dirs=dependency_dirs,
                     manifest=manifest,
                 )
-            if comp.get("timed_out"):
+            if _is_sandbox_timed_out(comp):
                 return {"exit_code": -1, "timed_out": True, "total": 0, "passed": 0, "failed": 0, "skipped": 0, "passed_names": [], "failed_names": [], "error_types": ["Timeout"]}
             if comp.get("exit_code") != 0:
                 cerr_txt = str(comp.get("stderr") or "")
@@ -6899,7 +8527,7 @@ class CppDifferentialAdapter(DifferentialLanguageAdapter):
             if ref_mode == "record" and ref_snapshot_out is not None and (copy_root / in_snap_rel).is_file():
                 Path(ref_snapshot_out).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(copy_root / in_snap_rel, ref_snapshot_out)
-            if run.get("timed_out"):
+            if _is_sandbox_timed_out(run):
                 return {"exit_code": -1, "timed_out": True, "total": 0, "passed": 0, "failed": 0, "skipped": 0, "passed_names": [], "failed_names": [], "error_types": ["Timeout"]}
             rc = run.get("exit_code")
             if rc == 0:
@@ -7016,8 +8644,9 @@ class CppDifferentialAdapter(DifferentialLanguageAdapter):
                     cand_out_hint = "crashed AssertionFailed"
                 elif rc in (-8, 136):
                     cand_out_hint = "crashed FloatingPointError"
+            eff_rc = rc if rc not in (0, None) else 1
             return {
-                "exit_code": rc,
+                "exit_code": eff_rc,
                 "timed_out": False,
                 "total": 1,
                 "passed": 0,
@@ -7038,19 +8667,2745 @@ class CppDifferentialAdapter(DifferentialLanguageAdapter):
             shutil.rmtree(tmp_base, ignore_errors=True)
 
 
+# ---------------------------------------------------------------------------
+# 6. Swift / SwiftPM Adapter (external consumer package + public symbol diff)
+# ---------------------------------------------------------------------------
+
+def _mask_swift_source(raw: str, *, mask_literals: bool = True) -> str:
+    """Strip Swift ``//`` and nested ``/* ... */`` comments while preserving exact byte/char offsets and newlines.
+
+    When ``mask_literals=True``, string and raw-string literal contents are masked with spaces while
+    recursively keeping Swift ``\\(...)`` / ``#"...\\#(...)..."#`` interpolation expressions unmasked
+    so Gate 1 vetoes and identifier scanners inspect interpolated code accurately.
+    """
+    n = len(raw)
+
+    def _mask_seg(seg: str) -> str:
+        return "".join("\n" if c == "\n" else " " for c in seg)
+
+    def _scan_code(start: int, stop_on_rparen: bool) -> tuple[str, int]:
+        buf: list[str] = []
+        i = start
+        paren_depth = 0
+        while i < n:
+            ch = raw[i]
+            if stop_on_rparen:
+                if ch == "(":
+                    paren_depth += 1
+                    buf.append(ch)
+                    i += 1
+                    continue
+                if ch == ")":
+                    if paren_depth == 0:
+                        return "".join(buf), i
+                    paren_depth -= 1
+                    buf.append(ch)
+                    i += 1
+                    continue
+            if ch == "/" and i + 1 < n and raw[i + 1] == "/":
+                k = raw.find("\n", i + 2)
+                if k == -1:
+                    buf.append(" " * (n - i))
+                    return "".join(buf), n
+                buf.append(" " * (k - i))
+                i = k
+                continue
+            if ch == "/" and i + 1 < n and raw[i + 1] == "*":
+                depth = 1
+                k = i + 2
+                while k < n and depth > 0:
+                    if raw[k] == "/" and k + 1 < n and raw[k + 1] == "*":
+                        depth += 1
+                        k += 2
+                    elif raw[k] == "*" and k + 1 < n and raw[k + 1] == "/":
+                        depth -= 1
+                        k += 2
+                    else:
+                        k += 1
+                buf.append(_mask_seg(raw[i:k]))
+                i = k
+                continue
+            hashes = 0
+            if ch == "#":
+                j = i
+                while j < n and raw[j] == "#":
+                    j += 1
+                if j < n and raw[j] == '"':
+                    hashes = j - i
+            if ch == '"' or hashes > 0:
+                q_pos = i + hashes
+                triple = raw.startswith('"""', q_pos)
+                open_len = hashes + (3 if triple else 1)
+                close_tok = ('"""' if triple else '"') + ("#" * hashes)
+                interp_tok = "\\" + ("#" * hashes) + "("
+                esc_prefix = "\\" + ("#" * hashes)
+                if mask_literals:
+                    buf.append(" " * (open_len - 1) + '"')
+                else:
+                    buf.append(raw[i : i + open_len])
+                k = i + open_len
+                closed = False
+                while k < n:
+                    if not triple and raw[k] == "\n":
+                        break
+                    if raw.startswith(close_tok, k):
+                        if mask_literals:
+                            buf.append('"' + " " * (len(close_tok) - 1))
+                        else:
+                            buf.append(close_tok)
+                        k += len(close_tok)
+                        closed = True
+                        break
+                    if raw.startswith(interp_tok, k):
+                        buf.append(" " * (len(interp_tok) - 1) + "(" if mask_literals else interp_tok)
+                        inner_str, end_p = _scan_code(k + len(interp_tok), True)
+                        buf.append(inner_str)
+                        if end_p < n and raw[end_p] == ")":
+                            buf.append(")")
+                            k = end_p + 1
+                        else:
+                            k = end_p
+                        continue
+                    if raw.startswith(esc_prefix, k) and k + len(esc_prefix) < n:
+                        step = len(esc_prefix) + 1
+                        seg_e = raw[k : k + step]
+                        buf.append(_mask_seg(seg_e) if mask_literals else seg_e)
+                        k += step
+                        continue
+                    c_lit = raw[k]
+                    buf.append(("\n" if c_lit == "\n" else " ") if mask_literals else c_lit)
+                    k += 1
+                i = k
+                _ = closed
+                continue
+            buf.append(ch)
+            i += 1
+        return "".join(buf), n
+
+    res, _ = _scan_code(0, False)
+    return res
+
+
+def _resolve_authorized_swift_with_allowlist(plan: dict | None) -> tuple[str | None, dict, list[str] | None]:
+    """Resolve an authorized ``swift`` binary, environment, and ``env_allowlist`` from ``plan["manifest"]["checks"]``."""
+    return _resolve_authorized_executable_with_allowlist(
+        plan,
+        ("swift",),
+        companion_launchers=("swiftc", "xcodebuild"),
+    )
+
+
+def _resolve_authorized_swift(plan: dict | None) -> tuple[str | None, dict]:
+    """Resolve an authorized ``swift`` binary and environment strictly from ``plan["manifest"]["checks"]``."""
+    exe, env, _ = _resolve_authorized_swift_with_allowlist(plan)
+    return exe, env
+
+
+_ORIG_RESOLVE_AUTHORIZED_SWIFT = _resolve_authorized_swift
+
+
+_MAX_SWIFT_SOURCE_BYTES = 4 * 1024 * 1024
+_MAX_SWIFT_MANIFEST_BYTES = 512 * 1024
+
+
+def _reset_swift_scratch_path(path: Path) -> None:
+    """Force-remove any pre-existing symlink, file, or directory (including read-only dirs) at ``path``."""
+    if not os.path.lexists(path):
+        return
+    parent_p = path.parent
+    if parent_p.is_dir() and not parent_p.is_symlink() and not os.access(parent_p, os.W_OK):
+        os.chmod(parent_p, 0o700)
+    if path.is_symlink() or not path.is_dir():
+        path.unlink()
+    else:
+        for cur_d, dirs, _files in os.walk(path, topdown=True, followlinks=False):
+            os.chmod(cur_d, 0o700)
+            for d in dirs:
+                dp = Path(cur_d) / d
+                if not dp.is_symlink() and dp.is_dir():
+                    os.chmod(dp, 0o700)
+        shutil.rmtree(path)
+    if os.path.lexists(path):
+        raise OSError(f"Failed to remove Swift scratch path: {path}")
+
+
+def _write_contained_swift_scratch_file(copy_root: Path, target: Path, content: str) -> None:
+    """Write ``content`` strictly inside ``copy_root`` using ``O_NOFOLLOW`` with zero symlink traversal."""
+    root_p = Path(copy_root)
+    if root_p.is_symlink():
+        raise OSError(f"Refusing Swift scratch write into symlinked copy_root: {copy_root}")
+    root_real = root_p.resolve(strict=True)
+    target_abs = Path(os.path.abspath(target))
+    root_abs = Path(os.path.abspath(root_p))
+    try:
+        rel_p = target_abs.relative_to(root_abs)
+    except ValueError:
+        try:
+            rel_p = target_abs.relative_to(root_real)
+        except ValueError as exc:
+            raise OSError(f"Refusing Swift scratch write outside copy_root: {target}") from exc
+    parts = rel_p.parts
+    if not parts or any(
+        not part
+        or "\x00" in part
+        or part in (".", "..")
+        or os.sep in part
+        or (os.altsep and os.altsep in part)
+        for part in parts
+    ):
+        raise OSError(f"Invalid Swift scratch path components: {rel_p}")
+    cur = root_real
+    for part in parts[:-1]:
+        cur = cur / part
+        if cur.is_symlink() or (os.path.lexists(cur) and not cur.is_dir()):
+            _reset_swift_scratch_path(cur)
+        if not cur.exists():
+            cur.mkdir(mode=0o700)
+        elif not os.access(cur, os.W_OK):
+            os.chmod(cur, 0o700)
+        if cur.is_symlink() or not cur.is_dir():
+            raise OSError(f"Swift scratch parent is not a real directory: {cur}")
+    leaf = cur / parts[-1]
+    if os.path.lexists(leaf):
+        _reset_swift_scratch_path(leaf)
+    open_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(leaf, open_flags, 0o600)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fp:
+            fd = -1
+            fp.write(content)
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
+def _read_contained_swift_file(
+    file_path: Path,
+    *,
+    root: Path | None = None,
+    max_bytes: int = _MAX_SWIFT_SOURCE_BYTES,
+) -> str | None:
+    """Read a regular, non-symlink file <= ``max_bytes`` strictly contained within ``root``."""
+    try:
+        if root is not None:
+            root_p = Path(root)
+            if root_p.is_symlink():
+                return None
+            root_real = root_p.resolve(strict=True)
+            target_abs = Path(os.path.abspath(file_path))
+            root_abs = Path(os.path.abspath(root_p))
+            try:
+                rel_p = target_abs.relative_to(root_abs)
+            except ValueError:
+                rel_p = target_abs.relative_to(root_real)
+            parts = rel_p.parts
+            if not parts or any(
+                not part
+                or "\x00" in part
+                or part in (".", "..")
+                or os.sep in part
+                or (os.altsep and os.altsep in part)
+                for part in parts
+            ):
+                return None
+            cur = root_real
+            for part in parts:
+                cur = cur / part
+                if cur.is_symlink():
+                    return None
+            target = cur
+        else:
+            target = Path(file_path)
+            if target.is_symlink():
+                return None
+        fd = os.open(target, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOFOLLOW", 0))
+        try:
+            st = os.fstat(fd)
+            if not stat.S_ISREG(st.st_mode) or st.st_size > max_bytes:
+                return None
+            with os.fdopen(fd, "rb") as stream:
+                fd = -1
+                data = stream.read(max_bytes + 1)
+        finally:
+            if fd >= 0:
+                os.close(fd)
+        if len(data) > max_bytes:
+            return None
+        return data.decode("utf-8", errors="replace")
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
+def _is_contained_swift_dir(root: Path, rel_dir: str) -> bool:
+    if not isinstance(rel_dir, str) or "\x00" in rel_dir or "\\" in rel_dir:
+        return False
+    norm = "." if rel_dir == "" else posixpath.normpath(rel_dir)
+    if norm == ".." or norm.startswith(("/", "../")):
+        return False
+    try:
+        root_real = Path(root).resolve(strict=True)
+        if not root_real.is_dir():
+            return False
+        if norm in ("", "."):
+            return not Path(root).is_symlink()
+        cur = root_real
+        for part in PurePosixPath(norm).parts:
+            if part in ("", ".", ".."):
+                return False
+            cur = cur / part
+            if cur.is_symlink() or not cur.is_dir():
+                return False
+        return cur.resolve(strict=True).is_relative_to(root_real)
+    except (OSError, RuntimeError, ValueError):
+        return False
+
+
+def _walk_contained_swift_sources(root: Path, rel_dir: str) -> dict[str, str]:
+    """Walk ``root / rel_dir`` without following symlinks and read contained `.swift` production files."""
+    from . import repository
+
+    if not _is_contained_swift_dir(root, rel_dir):
+        return {}
+    norm = "." if rel_dir == "" else posixpath.normpath(rel_dir)
+    if norm == ".." or norm.startswith(("/", "../")):
+        return {}
+    root_p = Path(root)
+    start_dir = root_p if norm in ("", ".") else (root_p / norm)
+    sources: dict[str, str] = {}
+    for cur_d, dirs, files in os.walk(start_dir, followlinks=False):
+        cur_p = Path(cur_d)
+        dirs[:] = sorted(
+            d for d in dirs
+            if d not in _COMMON_WALK_SKIP_DIRS
+            and not repository.is_skipped_dir(d)
+            and not (cur_p / d).is_symlink()
+        )
+        for fn in sorted(files):
+            if not fn.lower().endswith(".swift") or fn == "Package.swift" or fn.startswith("Package@swift-"):
+                continue
+            fp = cur_p / fn
+            if fp.is_symlink():
+                continue
+            try:
+                rel = fp.relative_to(root_p).as_posix()
+            except ValueError:
+                continue
+            if repository.classify(rel) != "source":
+                continue
+            txt = _read_contained_swift_file(fp, root=root_p)
+            if txt is not None:
+                sources[rel] = txt
+    return sources
+
+
+def _build_swift_sandbox_env(
+    swift_bin: str,
+    base_env: dict | None,
+    *,
+    copy_root: Path | None = None,
+    env_allowlist: list[str] | None = None,
+) -> dict:
+    from . import runtime_guard
+
+    run_env = dict(base_env or {})
+    swift_dir = str(Path(os.path.abspath(swift_bin)).parent)
+    inh_env = runtime_guard.inherited()
+    if "PATH" in run_env:
+        cur_path = str(run_env["PATH"])
+    elif env_allowlist is not None and "PATH" not in env_allowlist:
+        cur_path = ""
+    else:
+        cur_path = str(inh_env["PATH"]) if "PATH" in inh_env else os.defpath
+    path_parts = [p for p in cur_path.split(os.pathsep) if p]
+    if swift_dir not in path_parts:
+        run_env["PATH"] = os.pathsep.join([swift_dir, *path_parts])
+    elif path_parts:
+        run_env["PATH"] = os.pathsep.join(path_parts)
+    else:
+        run_env["PATH"] = swift_dir
+    if copy_root is not None:
+        cache_base = Path(copy_root) / ".nanolize_diff_spm_cache"
+        _reset_swift_scratch_path(cache_base)
+        clang_c = cache_base / "clang"
+        spm_c = cache_base / "swiftpm"
+        xdg_c = cache_base / "xdg"
+        for cdir in (clang_c, spm_c, xdg_c):
+            cdir.mkdir(parents=True, exist_ok=True)
+        run_env["CLANG_MODULE_CACHE_PATH"] = str(clang_c)
+        run_env["SWIFTPM_MODULECACHE_OVERRIDE"] = str(spm_c)
+        run_env["XDG_CACHE_HOME"] = str(xdg_c)
+    else:
+        run_env.setdefault("CLANG_MODULE_CACHE_PATH", "/tmp/clang-module-cache")
+        run_env.setdefault("SWIFTPM_MODULECACHE_OVERRIDE", "/tmp/swiftpm-module-cache")
+    return run_env
+
+
+_SWIFTPM_VER_MANIFEST_RE = re.compile(r"^Package@swift-(\d+)(?:\.(\d+)(?:\.(\d+))?)?\.swift$")
+_SWIFTPM_TOOLS_VERSION_HEADER_RE = re.compile(r"^\s*//\s*swift-tools-version:\s*(\d+)\.(\d+)(?:\.(\d+))?")
+_SWIFT_LEGACY_TEST_FLAGS_CACHE: dict[str, bool] = {}
+
+
+def _run_swiftpm_xctest_in_sandbox(
+    copy_root: Path,
+    swift_bin: str,
+    *,
+    base_env: dict[str, str] | None,
+    swift_env: dict[str, str],
+    name: str,
+    timeout: int,
+    policy: dict,
+    deadline: float | None,
+    dependency_dirs: Any,
+    manifest: Any,
+    env_allowlist: Any,
+) -> dict:
+    """Run ``swift test`` for XCTest probes across both SwiftPM 6+ and SwiftPM 5.9 (which lacks ``--no-parallel`` / ``--disable-swift-testing``)."""
+    detected_ver = _get_or_probe_swift_version(swift_bin, base_env)
+    use_legacy_59 = bool(
+        _SWIFT_LEGACY_TEST_FLAGS_CACHE.get(swift_bin)
+        or (detected_ver is not None and detected_ver < (6, 0, 0))
+    )
+    base_argv = [
+        swift_bin,
+        "test",
+        "--package-path",
+        ".nanolize_diff_harness",
+        "--scratch-path",
+        ".nanolize_diff_spm_build",
+        "-j",
+        "2",
+    ]
+    argv = base_argv if use_legacy_59 else [*base_argv, "--no-parallel", "--disable-swift-testing"]
+    res = _run_in_diff_sandbox(
+        copy_root,
+        argv,
+        name=name,
+        env=swift_env,
+        timeout=timeout,
+        policy=policy,
+        deadline=deadline,
+        dependency_dirs=dependency_dirs,
+        manifest=manifest,
+        env_allowlist=env_allowlist,
+    )
+    if not use_legacy_59 and not _is_sandbox_timed_out(res) and res.get("exit_code") not in (0, None):
+        combined_err = (str(res.get("stderr") or "") + "\n" + str(res.get("stdout") or "")).lower()
+        if ("unknown option" in combined_err or "unrecognized option" in combined_err) and (
+            "--no-parallel" in combined_err or "--disable-swift-testing" in combined_err
+        ):
+            _SWIFT_LEGACY_TEST_FLAGS_CACHE[swift_bin] = True
+            res = _run_in_diff_sandbox(
+                copy_root,
+                base_argv,
+                name=name,
+                env=swift_env,
+                timeout=timeout,
+                policy=policy,
+                deadline=deadline,
+                dependency_dirs=dependency_dirs,
+                manifest=manifest,
+                env_allowlist=env_allowlist,
+            )
+    return res
+
+
+_SWIFT_VERSION_CACHE: dict[tuple[str, int], tuple[int, int, int] | None] = {}
+
+
+def _has_versioned_swiftpm_manifest(pkg_root: Path) -> bool:
+    root_p = Path(pkg_root)
+    if not root_p.is_dir() or root_p.is_symlink():
+        return False
+    return any(
+        not p.is_symlink() and p.is_file() and _SWIFTPM_VER_MANIFEST_RE.match(p.name)
+        for p in root_p.glob("Package@swift-*.swift")
+    )
+
+
+def _get_or_probe_swift_version(
+    swift_bin: str | None,
+    base_env: dict[str, str] | None = None,
+    *,
+    roots: tuple[Path, ...] = (),
+    manifest: Any = None,
+    policy: dict | None = None,
+    deadline: float | None = None,
+    dependency_dirs: Any = None,
+    env_allowlist: Any = _UNSET_ALLOWLIST,
+) -> tuple[int, int, int] | None:
+    """Statically detect `(major, minor, patch)` of a Swift binary without executing any subprocess."""
+    import stat as _stat
+
+    _ = (base_env, manifest, policy, deadline, dependency_dirs, env_allowlist)
+    if not swift_bin:
+        return None
+    if roots and not any(_has_versioned_swiftpm_manifest(r) for r in roots):
+        return None
+    try:
+        abs_bin = os.path.abspath(swift_bin)
+        real_bin = os.path.realpath(abs_bin)
+        st = os.stat(real_bin)
+        if not _stat.S_ISREG(st.st_mode):
+            return None
+        cache_key = (real_bin, int(st.st_mtime_ns))
+    except OSError:
+        return None
+    if cache_key in _SWIFT_VERSION_CACHE:
+        return _SWIFT_VERSION_CACHE[cache_key]
+
+    ver: tuple[int, int, int] | None = None
+    ver_bytes_re = re.compile(rb"\bSwift version (\d+)\.(\d+)(?:\.(\d+))?\b")
+    fd = -1
+    try:
+        fd = os.open(real_bin, os.O_RDONLY | os.O_NONBLOCK)
+        fst = os.fstat(fd)
+        if _stat.S_ISREG(fst.st_mode):
+            max_scan = 64 * 1024 * 1024
+            read_total = 0
+            tail = b""
+            with os.fdopen(fd, "rb") as fp:
+                fd = -1
+                while read_total < max_scan:
+                    chunk = fp.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    read_total += len(chunk)
+                    buf = tail + chunk
+                    m_b = ver_bytes_re.search(buf)
+                    if m_b:
+                        ver = (int(m_b.group(1)), int(m_b.group(2)), int(m_b.group(3) or 0))
+                        break
+                    tail = buf[-64:]
+    except (OSError, ValueError):
+        ver = None
+    finally:
+        if fd >= 0:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
+
+    if ver is None:
+        for cand_p in (abs_bin, real_bin):
+            m_p = re.search(r"\bswift-(\d+)\.(\d+)(?:\.(\d+))?(?:-RELEASE|\b)", cand_p, re.I)
+            if m_p:
+                ver = (int(m_p.group(1)), int(m_p.group(2)), int(m_p.group(3) or 0))
+                break
+
+    _SWIFT_VERSION_CACHE[cache_key] = ver
+    return ver
+
+
+def _parse_swiftpm_manifest_details(
+    pkg_root: Path,
+    *,
+    swift_version: tuple[int, int, int] | None = None,
+) -> dict | None:
+    """Parse ``Package@swift-*.swift`` / ``Package.swift`` for library products and target directories."""
+    from . import repository
+
+    root_p = Path(pkg_root)
+    if not root_p.is_dir() or root_p.is_symlink():
+        return None
+
+    versioned: list[tuple[tuple[int, int, int], int, Path]] = []
+    for p in root_p.glob("Package@swift-*.swift"):
+        if p.is_symlink() or not p.is_file():
+            continue
+        m_v = _SWIFTPM_VER_MANIFEST_RE.match(p.name)
+        if not m_v:
+            continue
+        comp_cnt = sum(1 for g in m_v.groups() if g is not None)
+        v_tup = (int(m_v.group(1)), int(m_v.group(2) or 0), int(m_v.group(3) or 0))
+        if swift_version is not None and v_tup > swift_version:
+            continue
+        versioned.append((v_tup, comp_cnt, p))
+    versioned.sort(key=lambda item: (item[0], item[1]), reverse=True)
+
+    base_manifest = root_p / "Package.swift"
+    has_base = not base_manifest.is_symlink() and base_manifest.is_file()
+    if swift_version is not None:
+        sv_maj, sv_min, sv_pat = swift_version
+        exact_names = (
+            ([f"Package@swift-{sv_maj}.{sv_min}.{sv_pat}.swift"] if sv_pat != 0 else [])
+            + [f"Package@swift-{sv_maj}.{sv_min}.swift", f"Package@swift-{sv_maj}.swift"]
+        )
+        exact_candidates: list[Path] = []
+        exact_set: set[Path] = set()
+        for enm in exact_names:
+            ep = root_p / enm
+            if not ep.is_symlink() and ep.is_file():
+                exact_candidates.append(ep)
+                exact_set.add(ep)
+        rem_versioned = [(vt, cc, vp) for vt, cc, vp in versioned if vp not in exact_set]
+        base_tv: tuple[int, int, int] | None = None
+        if has_base:
+            base_txt = _read_contained_swift_file(base_manifest, root=root_p, max_bytes=_MAX_SWIFT_MANIFEST_BYTES)
+            if base_txt is not None:
+                m_btv = _SWIFTPM_TOOLS_VERSION_HEADER_RE.match(base_txt)
+                if m_btv:
+                    base_tv = (int(m_btv.group(1)), int(m_btv.group(2)), int(m_btv.group(3) or 0))
+        if (
+            has_base
+            and base_tv is not None
+            and base_tv <= swift_version
+            and (not rem_versioned or base_tv > rem_versioned[0][0])
+        ):
+            manifests: list[Path] = [*exact_candidates, base_manifest, *(p for _, _, p in rem_versioned)]
+        else:
+            manifests = [*exact_candidates, *(p for _, _, p in rem_versioned)]
+            if has_base:
+                manifests.append(base_manifest)
+    else:
+        manifests = ([base_manifest] if has_base else []) + [p for _, _, p in versioned]
+    if not manifests:
+        return None
+
+    for idx_mf, mf in enumerate(manifests):
+        text = _read_contained_swift_file(mf, root=root_p, max_bytes=_MAX_SWIFT_MANIFEST_BYTES)
+        if text is None:
+            continue
+        if swift_version is not None and idx_mf + 1 < len(manifests):
+            m_tv = _SWIFTPM_TOOLS_VERSION_HEADER_RE.match(text)
+            if m_tv and (int(m_tv.group(1)), int(m_tv.group(2)), int(m_tv.group(3) or 0)) > swift_version:
+                continue
+        cleaned = _mask_swift_source(text, mask_literals=False)
+        masked = _mask_swift_source(text, mask_literals=True)
+        const_strings = repository._extract_swift_top_level_string_consts(cleaned, masked)
+        const_arrays = repository._extract_swift_top_level_string_array_consts(cleaned, masked, const_strings)
+
+        def _resolve_manifest_str(raw_expr: str) -> str | None:
+            return repository._resolve_swift_string_expr(raw_expr, const_strings)
+
+        def _resolve_manifest_arr(raw_expr: str) -> tuple[str, ...] | None:
+            return repository._decode_swift_string_array(
+                raw_expr, const_strings=const_strings, const_arrays=const_arrays
+            )
+
+        pkg_name = ""
+        m_pkg = re.search(r"\bPackage\s*\(", masked)
+        if m_pkg:
+            cp = _find_matching_delim(masked, m_pkg.end() - 1, "(", ")")
+            if cp != -1:
+                for arg in repository._swift_split_top_args(cleaned[m_pkg.end() : cp]):
+                    colon = arg.find(":")
+                    if colon > 0 and arg[:colon].strip() == "name":
+                        dec = _resolve_manifest_str(arg[colon + 1 :])
+                        if dec:
+                            pkg_name = dec
+                            break
+
+        lib_products: list[tuple[str, tuple[str, ...]]] = []
+        exe_product_targets: set[str] = set()
+        for m_prod in re.finditer(r"\.\s*(library|executable)\s*\(", masked):
+            pkind = m_prod.group(1)
+            cp = _find_matching_delim(masked, m_prod.end() - 1, "(", ")")
+            if cp == -1:
+                continue
+            labeled: dict[str, str] = {}
+            for arg in repository._swift_split_top_args(cleaned[m_prod.end() : cp]):
+                colon = arg.find(":")
+                if colon > 0 and arg[:colon].strip().isidentifier():
+                    labeled[arg[:colon].strip()] = arg[colon + 1 :].strip()
+            p_name = _resolve_manifest_str(labeled["name"]) if "name" in labeled else None
+            p_tgts = _resolve_manifest_arr(labeled["targets"]) if "targets" in labeled else None
+            if not p_name:
+                continue
+            eff_tgts = p_tgts if p_tgts else (p_name,)
+            if pkind == "library":
+                lib_products.append((p_name, eff_tgts))
+            else:
+                exe_product_targets.update(eff_tgts)
+
+        reg_targets: dict[str, str] = {}
+        reg_target_rules: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {}
+        explicit_path_targets: set[str] = set()
+        exe_targets: set[str] = set(exe_product_targets)
+        test_targets: dict[str, str] = {}
+        saw_any_target_decl = False
+        tgt_decl_re = re.compile(r"\.\s*(target|executableTarget|testTarget)\s*\(")
+        tgt_scan_pos = 0
+        while (m_tgt := tgt_decl_re.search(masked, tgt_scan_pos)) is not None:
+            saw_any_target_decl = True
+            tkind = m_tgt.group(1)
+            cp = _find_matching_delim(masked, m_tgt.end() - 1, "(", ")")
+            if cp == -1:
+                tgt_scan_pos = m_tgt.end()
+                continue
+            tgt_scan_pos = cp + 1
+            labeled = {}
+            for arg in repository._swift_split_top_args(cleaned[m_tgt.end() : cp]):
+                colon = arg.find(":")
+                if colon > 0 and arg[:colon].strip().isidentifier():
+                    labeled[arg[:colon].strip()] = arg[colon + 1 :].strip()
+            t_name = _resolve_manifest_str(labeled["name"]) if "name" in labeled else None
+            if not t_name:
+                continue
+            has_explicit_path = "path" in labeled and labeled["path"].strip() != "nil"
+            t_path = _resolve_manifest_str(labeled["path"]) if has_explicit_path else None
+            if has_explicit_path and t_path is None:
+                continue
+            if t_path is not None and (
+                "\x00" in t_path
+                or "\\" in t_path
+                or t_path.startswith("/")
+            ):
+                continue
+            predefined_containers = (
+                ("Tests", "Test", "tests", "test", "Sources", "Source", "src", "srcs")
+                if tkind == "testTarget"
+                else ("Sources", "Source", "src", "srcs")
+            )
+            default_dir = next(
+                (f"{c}/{t_name}" for c in predefined_containers if _is_contained_swift_dir(root_p, f"{c}/{t_name}")),
+                f"{predefined_containers[0]}/{t_name}",
+            )
+            raw_rel = (t_path if t_path != "" else ".") if has_explicit_path and t_path is not None else default_dir
+            rel_dir = posixpath.normpath(raw_rel)
+            if rel_dir == ".." or rel_dir.startswith(("/", "../")):
+                continue
+            if has_explicit_path:
+                explicit_path_targets.add(t_name)
+            has_explicit_excl = "exclude" in labeled and labeled["exclude"].strip() != "nil"
+            has_explicit_srcs = "sources" in labeled and labeled["sources"].strip() != "nil"
+            excl_dec = _resolve_manifest_arr(labeled["exclude"]) if has_explicit_excl else ()
+            srcs_dec = _resolve_manifest_arr(labeled["sources"]) if has_explicit_srcs else ()
+
+            def _norm_t_sub(raw_item: str, base_d: str = rel_dir) -> str | None:
+                if not raw_item or "\x00" in raw_item or "\\" in raw_item or raw_item.startswith("/"):
+                    return None
+                inorm = posixpath.normpath(raw_item)
+                if inorm in ("", "..") or inorm.startswith("../"):
+                    return None
+                j = posixpath.normpath(posixpath.join(base_d, inorm))
+                return None if (j in ("", "..") or j.startswith("../")) else j
+
+            t_excl = tuple(p for x in (excl_dec or ()) if (p := _norm_t_sub(x)) is not None) if excl_dec is not None else ()
+            if has_explicit_srcs:
+                if srcs_dec is None:
+                    continue
+                normed_srcs = [p for x in srcs_dec if (p := _norm_t_sub(x)) is not None]
+                if len(normed_srcs) != len(srcs_dec) or not normed_srcs:
+                    continue
+                t_srcs = tuple(normed_srcs)
+            else:
+                t_srcs = ()
+            if tkind == "testTarget":
+                test_targets[t_name] = rel_dir
+            elif tkind == "executableTarget":
+                exe_targets.add(t_name)
+                reg_targets[t_name] = rel_dir
+                reg_target_rules[t_name] = (rel_dir, t_excl, t_srcs)
+            else:
+                reg_targets[t_name] = rel_dir
+                reg_target_rules[t_name] = (rel_dir, t_excl, t_srcs)
+
+        if len(reg_targets) == 1:
+            only_name, only_dir = next(iter(reg_targets.items()))
+            fallback_src_container = next(
+                (c for c in ("Sources", "Source", "src", "srcs") if _is_contained_swift_dir(root_p, c)),
+                None,
+            )
+            if (
+                only_name not in explicit_path_targets
+                and not _is_contained_swift_dir(root_p, only_dir)
+                and fallback_src_container is not None
+            ):
+                reg_targets[only_name] = fallback_src_container
+                old_rule = reg_target_rules.get(only_name)
+                if old_rule is not None:
+                    prefix_old = only_dir + "/"
+                    remapped_excl = tuple(
+                        (f"{fallback_src_container}/" + e[len(prefix_old) :]) if e.startswith(prefix_old) else e
+                        for e in old_rule[1]
+                    )
+                    remapped_srcs = tuple(
+                        (f"{fallback_src_container}/" + s[len(prefix_old) :]) if s.startswith(prefix_old) else s
+                        for s in old_rule[2]
+                    )
+                    reg_target_rules[only_name] = (fallback_src_container, remapped_excl, remapped_srcs)
+
+        lib_product_target_set = {t for _, tgts in lib_products for t in tgts}
+        lib_targets: dict[str, str] = {}
+        internal_targets: set[str] = set()
+        for t_name, rel_dir in reg_targets.items():
+            has_main = (
+                _is_contained_swift_dir(root_p, rel_dir)
+                and _read_contained_swift_file(
+                    (root_p if rel_dir == "." else (root_p / rel_dir)) / "main.swift",
+                    root=root_p,
+                    max_bytes=_MAX_SWIFT_SOURCE_BYTES,
+                ) is not None
+            )
+            if lib_products:
+                if t_name in lib_product_target_set:
+                    lib_targets[t_name] = rel_dir
+                elif t_name not in exe_targets:
+                    if has_main:
+                        exe_targets.add(t_name)
+                    else:
+                        internal_targets.add(t_name)
+                continue
+            if t_name in exe_targets:
+                continue
+            if has_main:
+                exe_targets.add(t_name)
+                continue
+            lib_targets[t_name] = rel_dir
+
+        if saw_any_target_decl:
+            importable_products = [
+                (p_nm, valid_tgts)
+                for p_nm, tgts in lib_products
+                if (valid_tgts := tuple(t for t in tgts if t in lib_targets))
+            ]
+        else:
+            importable_products = list(lib_products)
+
+        if lib_targets or importable_products or exe_targets or test_targets:
+            return {
+                "package_name": pkg_name or root_p.name,
+                "library_products": importable_products,
+                "library_targets": lib_targets,
+                "library_target_rules": {
+                    t_nm: reg_target_rules.get(t_nm, (r_dir, (), ()))
+                    for t_nm, r_dir in lib_targets.items()
+                },
+                "internal_targets": sorted(internal_targets),
+                "executable_targets": sorted(exe_targets),
+                "test_targets": test_targets,
+            }
+    return None
+
+
+def _encode_swift_string_literal(val: str) -> str:
+    """Encode ``val`` as a valid Swift single-line string literal (using ``\\u{XXXX}``, never JSON ``\\uXXXX``)."""
+    out = ['"']
+    for ch in val:
+        code = ord(ch)
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ch == "\t":
+            out.append("\\t")
+        elif ch == "\0":
+            out.append("\\0")
+        elif code < 0x20 or 0x7F <= code <= 0x9F or code in (0x2028, 0x2029):
+            out.append(f"\\u{{{code:04x}}}")
+        else:
+            out.append(ch)
+    out.append('"')
+    return "".join(out)
+
+
+def _prepare_swift_harness(
+    copy_root: Path,
+    *,
+    batch_targets: list[str] | None = None,
+    swift_version: tuple[int, int, int] | None = None,
+) -> tuple[Path | None, list[str]]:
+    """Create an isolated external-consumer SwiftPM harness inside ``copy_root/.nanolize_diff_harness``."""
+    copy_p = Path(copy_root)
+    info = _parse_swiftpm_manifest_details(copy_p, swift_version=swift_version)
+    if not info or not info["library_products"]:
+        return None, []
+    try:
+        for scratch_rel in (
+            ".nanolize_diff_harness",
+            ".nanolize_diff_spm_build",
+            ".nanolize_diff_spm_cache",
+            ".nanolize_ref_snap.json",
+            ".nanolize_diff_cases.xml",
+            ".nanolize_diff_cases-swift-testing.xml",
+        ):
+            _reset_swift_scratch_path(copy_p / scratch_rel)
+    except OSError:
+        return None, []
+    pkg_identity = os.path.basename(os.path.realpath(copy_p)).lower()
+    harness_pkg_name = (
+        "NanolizeDiffConsumer"
+        if pkg_identity == "nanolizediffharness"
+        else "NanolizeDiffHarness"
+    )
+    dep_items: list[str] = []
+    imported_modules: list[str] = []
+    for prod_name, tgts in info["library_products"]:
+        dep_items.append(
+            f".product(name: {_encode_swift_string_literal(prod_name)}, package: {_encode_swift_string_literal(pkg_identity)})"
+        )
+        for t in tgts:
+            if t not in imported_modules:
+                imported_modules.append(t)
+    deps_expr = "[" + ", ".join(dep_items) + "]"
+    target_names = list(batch_targets) if batch_targets else ["DiffProbeTests"]
+    harness_dir = copy_p / ".nanolize_diff_harness"
+    target_decls: list[str] = []
+    try:
+        for t_name in target_names:
+            (harness_dir / "Tests" / t_name).mkdir(mode=0o700, parents=True, exist_ok=True)
+            target_decls.append(
+                f"        .testTarget(\n"
+                f"            name: {_encode_swift_string_literal(t_name)},\n"
+                f"            dependencies: {deps_expr},\n"
+                f"            path: {_encode_swift_string_literal('Tests/' + t_name)}\n"
+                f"        )"
+            )
+        targets_joined = ",\n".join(target_decls)
+        manifest_src = (
+            "// swift-tools-version: 5.9\n"
+            "import PackageDescription\n\n"
+            "let package = Package(\n"
+            f"    name: {_encode_swift_string_literal(harness_pkg_name)},\n"
+            '    dependencies: [\n        .package(path: "..")\n    ],\n'
+            "    targets: [\n"
+            f"{targets_joined}\n"
+            "    ]\n"
+            ")\n"
+        )
+        _write_contained_swift_scratch_file(copy_p, harness_dir / "Package.swift", manifest_src)
+        resolved_txt = _read_contained_swift_file(copy_p / "Package.resolved", root=copy_p, max_bytes=2 * 1024 * 1024)
+        if resolved_txt is not None:
+            _write_contained_swift_scratch_file(copy_p, harness_dir / "Package.resolved", resolved_txt)
+    except OSError:
+        return None, []
+    return harness_dir, imported_modules
+
+
+_SWIFT_SETTER_ACCESS_RE = re.compile(r"\b(?:public|package|internal|fileprivate|private)\s*\(\s*set\s*\)")
+_SWIFT_RESTRICTED_SETTER_RE = re.compile(r"\b(?:package|internal|fileprivate|private)\s*\(\s*set\s*\)")
+_SWIFT_EXPLICIT_PUB_RE = re.compile(r"\b(?:public|open)\b")
+_SWIFT_EXPLICIT_NONPUB_RE = re.compile(r"\b(?:internal|fileprivate|private|package)\b")
+_SWIFT_TYPE_HEADER_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"(?P<kind>struct|class|enum|actor|protocol)\s+"
+    r"(?!func\b|var\b|let\b|subscript\b)"
+    r"(?P<name>`?[A-Za-z_][A-Za-z0-9_]*`?)\b"
+)
+_SWIFT_EXT_HEADER_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"extension\s+(?P<name>[A-Za-z_][A-Za-z0-9_.]*)\b"
+)
+_SWIFT_TYPEALIAS_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"(?:typealias|associatedtype)\s+(?P<name>`?[A-Za-z_][A-Za-z0-9_]*`?)\b"
+)
+_SWIFT_FUNC_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"func\s+(?P<name>`?[A-Za-z_][A-Za-z0-9_]*`?|[+\-*/%=!<>&|^~?]+)\s*(?:<[^>{;]*>)?\s*\("
+)
+_SWIFT_INIT_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"init\s*[?!]?\s*(?:<[^>{;]*>)?\s*\("
+)
+_SWIFT_SUBSCRIPT_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"subscript\s*(?:<[^>{;]*>)?\s*\("
+)
+_SWIFT_VAR_RE = re.compile(
+    r"^(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+    r"(?P<kw>var|let)\s+(?P<name>`?[A-Za-z_][A-Za-z0-9_]*`?)\b"
+)
+_SWIFT_ENUM_CASE_RE = re.compile(
+    r"^(?P<mods>(?:indirect\s+)?)"
+    r"case\s+(?P<rest>[^;{]+)"
+)
+_SWIFT_DECL_LINE_START_RE = re.compile(
+    r"(?:@[A-Za-z_]|#[A-Za-z_]|"
+    r"(?:public|open|internal|fileprivate|private|package|static|class|final|override|"
+    r"mutating|nonmutating|convenience|required|lazy|weak|unowned|indirect|nonisolated|"
+    r"func|init|deinit|subscript|var|let|case|typealias|associatedtype|"
+    r"struct|enum|actor|protocol|extension|import|precedencegroup|infix|prefix|postfix)\b)"
+)
+
+
+def _find_swift_body_brace(
+    block: str,
+    start_idx: int,
+    *,
+    allow_bodyless: bool,
+    limit: int | None = None,
+) -> int:
+    """Locate the opening ``{`` of a Swift declaration body across optional multi-line headers."""
+    end = len(block) if limit is None else min(len(block), limit)
+    k = start_idx
+    while k < end:
+        ch = block[k]
+        if ch == "{":
+            return k
+        if ch in "};":
+            return -1
+        if ch == "(":
+            cp = _find_matching_delim(block, k, "(", ")")
+            if cp == -1 or cp >= end:
+                return -1
+            k = cp + 1
+            continue
+        if ch == "[":
+            cp = _find_matching_delim(block, k, "[", "]")
+            if cp == -1 or cp >= end:
+                return -1
+            k = cp + 1
+            continue
+        if allow_bodyless and ch == "\n":
+            nxt = k + 1
+            while nxt < end and block[nxt] in (" ", "\t", "\r", "\n"):
+                nxt += 1
+            if nxt < end and _SWIFT_DECL_LINE_START_RE.match(block, nxt, end):
+                return -1
+        k += 1
+    return -1
+
+
+def _swift_strip_leading_attrs_with_offset(stmt: str) -> tuple[str, int]:
+    """Strip leading ``@attr(...)`` attributes and ``private(set)`` setter modifiers, returning ``(cleaned, start_offset_of_first_post_attr_token)``."""
+    n = len(stmt)
+    pos = 0
+    while pos < n and stmt[pos].isspace():
+        pos += 1
+    while pos < n and stmt[pos] == "@":
+        m = re.match(r"@[A-Za-z_][A-Za-z0-9_.]*", stmt[pos:])
+        if not m:
+            break
+        pos += m.end()
+        while pos < n and stmt[pos] in (" ", "\t"):
+            pos += 1
+        if pos < n and stmt[pos] == "(":
+            cp = _find_matching_delim(stmt, pos, "(", ")")
+            if cp == -1:
+                break
+            pos = cp + 1
+        while pos < n and stmt[pos].isspace():
+            pos += 1
+    tail = stmt[pos:]
+    # Preserve character length when masking `private(set)` so offsets inside `tail` match `stmt[pos:]`.
+    cleaned_tail = _SWIFT_SETTER_ACCESS_RE.sub(lambda m: " " * len(m.group(0)), tail)
+    lead_ws = len(cleaned_tail) - len(cleaned_tail.lstrip())
+    return cleaned_tail[lead_ws:], pos + lead_ws
+
+
+def _swift_strip_leading_attrs(stmt: str) -> str:
+    cleaned, _ = _swift_strip_leading_attrs_with_offset(stmt)
+    return cleaned
+
+
+def _swift_member_is_public(mods: str, scope_mode: str) -> bool:
+    """Determine whether a Swift declaration with ``mods`` is public in ``scope_mode``."""
+    if _SWIFT_EXPLICIT_NONPUB_RE.search(mods):
+        return False
+    if _SWIFT_EXPLICIT_PUB_RE.search(mods):
+        return True
+    return scope_mode in ("public_protocol", "public_extension")
+
+
+def _swift_parse_param_specs(param_inner: str, *, is_subscript: bool = False) -> list[tuple[str, bool]]:
+    """Parse ``[(label_with_colon, has_default), ...]`` from a Swift parameter list."""
+    from . import repository
+
+    raw_params = repository._swift_split_top_args(param_inner)
+    if not raw_params:
+        return []
+    parsed: list[tuple[str, bool]] = []
+    for rp in raw_params:
+        depth = 0
+        colon_pos = -1
+        eq_pos = -1
+        for idx, ch in enumerate(rp):
+            if ch in "([{<":
+                depth += 1
+            elif ch in ")]}>":
+                depth = max(0, depth - 1)
+            elif ch == ":" and depth == 0 and colon_pos == -1:
+                colon_pos = idx
+            elif ch == "=" and depth == 0 and colon_pos != -1 and eq_pos == -1:
+                eq_pos = idx
+        head = (rp[:colon_pos] if colon_pos != -1 else rp).strip()
+        head = _swift_strip_leading_attrs(head)
+        words = [
+            w.strip("`")
+            for w in head.split()
+            if w not in ("inout", "borrowing", "consuming", "isolated", "_const")
+        ]
+        if not words:
+            ext_lbl = "_"
+        elif is_subscript and len(words) == 1:
+            ext_lbl = "_"
+        else:
+            ext_lbl = words[0]
+        has_default = eq_pos != -1
+        parsed.append((f"{ext_lbl}:", has_default))
+    return parsed
+
+
+def _swift_selector_labels(selector: str) -> tuple[str, ...]:
+    """Split ``'(a:_:b:)'`` into ``('a:', '_:', 'b:')`` (empty tuple for ``'()'``)."""
+    inner = selector.strip()
+    if inner.startswith("(") and inner.endswith(")"):
+        inner = inner[1:-1]
+    if not inner:
+        return ()
+    return tuple(part + ":" for part in inner.split(":") if part)
+
+
+def _swift_selector_satisfied_by_specs(
+    selector: str,
+    specs_list: list[list[tuple[str, bool]]],
+) -> bool:
+    """Return True if ``selector`` (e.g. ``'(_:source:)'``) is a valid call-site label sequence for any overload in ``specs_list``."""
+    want = _swift_selector_labels(selector)
+    for specs in specs_list:
+        m = len(want)
+        k = len(specs)
+        if m > k:
+            continue
+        # dp[j] = True iff want[:i] can match specs[:j]
+        dp = [False] * (k + 1)
+        dp[0] = True
+        for j in range(1, k + 1):
+            if specs[j - 1][1] and dp[j - 1]:
+                dp[j] = True
+        for i in range(1, m + 1):
+            nxt = [False] * (k + 1)
+            for j in range(1, k + 1):
+                lbl, has_def = specs[j - 1]
+                if lbl == want[i - 1] and dp[j - 1]:
+                    nxt[j] = True
+                elif has_def and nxt[j - 1]:
+                    nxt[j] = True
+            dp = nxt
+        if dp[k]:
+            return True
+    return False
+
+
+def _swift_param_selector_variants(param_inner: str, *, is_subscript: bool = False) -> list[str]:
+    """Return valid external call-site argument label selectors ``(a:b:)`` including defaulted omissions."""
+    parsed = _swift_parse_param_specs(param_inner, is_subscript=is_subscript)
+    if not parsed:
+        return ["()"]
+    default_indices = [i for i, (_, has_def) in enumerate(parsed) if has_def]
+    if not default_indices or len(default_indices) > 8:
+        return ["(" + "".join(lbl for lbl, _ in parsed) + ")"]
+
+    variants: set[str] = set()
+    for mask in range(1 << len(default_indices)):
+        omitted = {default_indices[bit] for bit in range(len(default_indices)) if (mask & (1 << bit))}
+        kept = [lbl for idx, (lbl, _) in enumerate(parsed) if idx not in omitted]
+        variants.add("(" + "".join(kept) + ")")
+    return sorted(variants)
+
+
+def _project_swift_conditional_compilation(masked: str, policy: str) -> str:
+    """Project Swift ``#if ... #elseif ... #else ... #endif`` blocks preserving exact character offsets.
+
+    - ``policy == 'union'``: keep all arms (masking only directive lines).
+    - ``policy == 'first'``: keep the ``#if`` arm and mask ``#elseif`` / ``#else`` arms.
+    - ``policy == 'last'``: keep the ``#else`` arm if present (masking ``#if`` / ``#elseif`` arms).
+    """
+    if policy == "union":
+        return masked
+    lines = masked.splitlines(keepends=True)
+    if not any(ln.lstrip().startswith("#") for ln in lines):
+        return masked
+
+    dir_re = re.compile(r"^[ \t]*#(if|elseif|else|endif)\b")
+    # Pass 1: match each `#if` line index with whether its chain has an `#else`.
+    stack: list[int] = []
+    has_else: dict[int, bool] = {}
+    arm_of_if: list[tuple[int, str]] = []  # stack of (root_if_line, current_arm: 'first'|'mid'|'else')
+    for idx, ln in enumerate(lines):
+        m = dir_re.match(ln)
+        if not m:
+            continue
+        kw = m.group(1)
+        if kw == "if":
+            stack.append(idx)
+            has_else[idx] = False
+        elif kw == "else" and stack:
+            has_else[stack[-1]] = True
+        elif kw == "endif" and stack:
+            stack.pop()
+
+    out_lines: list[str] = []
+    for idx, ln in enumerate(lines):
+        m = dir_re.match(ln)
+        if m:
+            kw = m.group(1)
+            if kw == "if":
+                arm_of_if.append((idx, "first"))
+            elif kw == "elseif" and arm_of_if:
+                arm_of_if[-1] = (arm_of_if[-1][0], "mid")
+            elif kw == "else" and arm_of_if:
+                arm_of_if[-1] = (arm_of_if[-1][0], "else")
+            elif kw == "endif" and arm_of_if:
+                arm_of_if.pop()
+            out_lines.append("".join("\n" if c == "\n" else " " for c in ln))
+            continue
+        active = True
+        for root_if, arm in arm_of_if:
+            if policy == "first":
+                if arm != "first":
+                    active = False
+                    break
+            elif policy == "last":
+                if has_else.get(root_if, False):
+                    if arm != "else":
+                        active = False
+                        break
+                else:
+                    active = False
+                    break
+        if active:
+            out_lines.append(ln)
+        else:
+            out_lines.append("".join("\n" if c == "\n" else " " for c in ln))
+    return "".join(out_lines)
+
+
+def _extract_swift_type_conformances(header_to_brace: str, after_name_offset: int) -> set[str]:
+    """Extract inherited protocol/class identifiers from ``: ProtoA, ProtoB where ...`` before ``{``."""
+    tail = header_to_brace[after_name_offset:]
+    # Skip optional generic parameter list `<...>` right after type name.
+    idx = 0
+    n = len(tail)
+    while idx < n and tail[idx].isspace():
+        idx += 1
+    if idx < n and tail[idx] == "<":
+        eg = _find_matching_delim(tail, idx, "<", ">")
+        if eg == -1:
+            return set()
+        idx = eg + 1
+    colon = tail.find(":", idx)
+    if colon == -1:
+        return set()
+    clause = tail[colon + 1 :]
+    clause = re.split(r"\bwhere\b", clause, maxsplit=1)[0]
+    from . import repository
+    parents: set[str] = set()
+    for part in repository._swift_split_top_args(clause):
+        cleaned = re.sub(r"<[^>]*>", "", part).strip()
+        cleaned = re.sub(r"^@[A-Za-z_][A-Za-z0-9_.]*\s*", "", cleaned).strip()
+        cleaned = re.sub(r"^~?\s*", "", cleaned)
+        m = re.match(r"([A-Za-z_][A-Za-z0-9_.]*)", cleaned)
+        if m:
+            parents.add(m.group(1).split(".")[-1])
+    return parents
+
+
+def _extract_swift_return_type(after_params_to_brace: str) -> str:
+    """Normalize a Swift callable return type ``-> RetType`` before ``where``/``{`` (``'Void'`` if omitted)."""
+    s = re.split(r"\bwhere\b", after_params_to_brace, maxsplit=1)[0]
+    arrow = s.find("->")
+    if arrow == -1:
+        return "Void"
+    ret = "".join(s[arrow + 2 :].split())
+    if not ret or ret in ("()", "Void", "Swift.Void"):
+        return "Void"
+    return ret
+
+
+def _swift_var_is_publicly_writable(raw_hdr: str, var_kw: str, body_text: str | None) -> bool:
+    """Return True if a public Swift ``var``/``let`` declaration exposes a public setter."""
+    if var_kw != "var":
+        return False
+    if _SWIFT_RESTRICTED_SETTER_RE.search(raw_hdr):
+        return False
+    if body_text is None:
+        return True
+    inner = body_text.strip()
+    if not inner:
+        return True
+    # Stored property observers (`willSet` / `didSet`) keep the property writable;
+    # protocol `{ get set }` or computed `{ get { ... } set { ... } }` require `set`.
+    if re.search(r"\b(?:willSet|didSet)\b", inner):
+        return True
+    if re.search(r"\bset\b", inner):
+        return True
+    return False
+
+
+def _extract_swift_module_surface(
+    sources_by_rel: dict[str, str],
+    *,
+    branch_policy: str = "union",
+) -> dict[str, Any]:
+    """Extract public Swift API symbols, origins, parameter specs, return types, writable properties, and conformances."""
+    known_pub_types: set[str] = set()
+    masked_by_rel = {
+        rel: _project_swift_conditional_compilation(
+            _mask_swift_source(src, mask_literals=True),
+            branch_policy,
+        )
+        for rel, src in sources_by_rel.items()
+    }
+
+    def _collect_pub_types(block: str, prefix: str, parent_pub: bool, scope_mode: str) -> None:
+        i = 0
+        n = len(block)
+        while i < n:
+            while i < n and block[i] in " \t\r\n;":
+                i += 1
+            if i >= n:
+                break
+            if block[i] == "#":
+                nl = block.find("\n", i)
+                i = (nl + 1) if nl != -1 else n
+                continue
+            stmt_end = i
+            while stmt_end < n and block[stmt_end] not in "{\n;":
+                if block[stmt_end] == "(":
+                    cp = _find_matching_delim(block, stmt_end, "(", ")")
+                    if cp != -1:
+                        stmt_end = cp + 1
+                        continue
+                stmt_end += 1
+            hdr = _swift_strip_leading_attrs(block[i:stmt_end])
+            mt = _SWIFT_TYPE_HEADER_RE.match(hdr)
+            me = _SWIFT_EXT_HEADER_RE.match(hdr) if not mt else None
+            may_have_body = bool(
+                mt
+                or me
+                or _SWIFT_FUNC_RE.match(hdr)
+                or _SWIFT_INIT_RE.match(hdr)
+                or _SWIFT_SUBSCRIPT_RE.match(hdr)
+                or _SWIFT_VAR_RE.match(hdr)
+            )
+            if may_have_body:
+                b_open = _find_swift_body_brace(
+                    block,
+                    stmt_end,
+                    allow_bodyless=not (mt or me),
+                )
+            else:
+                b_open = stmt_end if (stmt_end < n and block[stmt_end] == "{") else -1
+            if mt and b_open != -1:
+                b_close = _find_matching_delim(block, b_open, "{", "}")
+                if b_close != -1:
+                    tname = mt.group("name").strip("`")
+                    qname = f"{prefix}.{tname}" if prefix else tname
+                    is_pub = parent_pub and _swift_member_is_public(mt.group("mods") or "", scope_mode)
+                    if is_pub:
+                        known_pub_types.add(qname)
+                        sub_mode = "public_protocol" if mt.group("kind") == "protocol" else "public_nominal"
+                        _collect_pub_types(block[b_open + 1 : b_close], qname, True, sub_mode)
+                    i = b_close + 1
+                    continue
+            if me and b_open != -1:
+                b_close = _find_matching_delim(block, b_open, "{", "}")
+                if b_close != -1:
+                    ename = me.group("name").strip("`")
+                    mods = me.group("mods") or ""
+                    if not _SWIFT_EXPLICIT_NONPUB_RE.search(mods):
+                        ext_pub = bool(_SWIFT_EXPLICIT_PUB_RE.search(mods))
+                        if ext_pub:
+                            known_pub_types.add(ename)
+                        _collect_pub_types(
+                            block[b_open + 1 : b_close],
+                            ename,
+                            ext_pub or (ename in known_pub_types),
+                            "public_extension" if ext_pub else "nominal_extension",
+                        )
+                    i = b_close + 1
+                    continue
+            if b_open != -1:
+                b_close = _find_matching_delim(block, b_open, "{", "}")
+                i = (b_close + 1) if b_close != -1 else (b_open + 1)
+            else:
+                i = max(i + 1, stmt_end + 1)
+
+    for m_src in masked_by_rel.values():
+        _collect_pub_types(m_src, "", True, "top")
+
+    pub_symbols: set[str] = set(known_pub_types)
+    origins: dict[str, set[str]] = {}
+    type_decl_origins: dict[str, set[str]] = {}
+    call_specs: dict[str, list[list[tuple[str, bool]]]] = {}
+    return_types: dict[str, set[str]] = {}
+    writable_vars: set[str] = set()
+    conformances: dict[str, set[str]] = {}
+
+    def _add_sym(sym: str, rel: str) -> None:
+        pub_symbols.add(sym)
+        origins.setdefault(sym, set()).add(rel)
+
+    def _scan_block(
+        block: str,
+        rel: str,
+        prefix: str,
+        parent_pub: bool,
+        scope_mode: str,
+        is_enum: bool = False,
+    ) -> None:
+        i = 0
+        n = len(block)
+        while i < n:
+            while i < n and block[i] in " \t\r\n;":
+                i += 1
+            if i >= n:
+                break
+            if block[i] == "#":
+                nl = block.find("\n", i)
+                i = (nl + 1) if nl != -1 else n
+                continue
+            stmt_start = i
+            while i < n and block[i] not in "{\n;":
+                if block[i] == "(":
+                    cp = _find_matching_delim(block, i, "(", ")")
+                    if cp != -1:
+                        i = cp + 1
+                        continue
+                i += 1
+            raw_hdr = block[stmt_start:i]
+            hdr, attr_off = _swift_strip_leading_attrs_with_offset(raw_hdr)
+            hdr_abs_start = stmt_start + attr_off
+            mt = _SWIFT_TYPE_HEADER_RE.match(hdr)
+            me = _SWIFT_EXT_HEADER_RE.match(hdr) if not mt else None
+            may_have_body = bool(
+                mt
+                or me
+                or _SWIFT_FUNC_RE.match(hdr)
+                or _SWIFT_INIT_RE.match(hdr)
+                or _SWIFT_SUBSCRIPT_RE.match(hdr)
+                or _SWIFT_VAR_RE.match(hdr)
+            )
+            if may_have_body:
+                b_pos = _find_swift_body_brace(
+                    block,
+                    i,
+                    allow_bodyless=not (mt or me),
+                )
+            else:
+                b_pos = i if (i < n and block[i] == "{") else -1
+            has_brace = b_pos != -1
+            b_close = _find_matching_delim(block, b_pos, "{", "}") if has_brace else -1
+
+            if mt and has_brace and b_close != -1:
+                tname = mt.group("name").strip("`")
+                tkind = mt.group("kind")
+                qname = f"{prefix}.{tname}" if prefix else tname
+                is_pub = parent_pub and _swift_member_is_public(mt.group("mods") or "", scope_mode)
+                if is_pub:
+                    _add_sym(qname, rel)
+                    type_decl_origins.setdefault(qname, set()).add(rel)
+                    full_hdr = block[hdr_abs_start:b_pos]
+                    confs = _extract_swift_type_conformances(full_hdr, mt.end("name"))
+                    if confs:
+                        conformances.setdefault(qname, set()).update(confs)
+                    sub_mode = "public_protocol" if tkind == "protocol" else "public_nominal"
+                    _scan_block(block[b_pos + 1 : b_close], rel, qname, True, sub_mode, is_enum=(tkind == "enum"))
+                i = b_close + 1
+                continue
+
+            if me and has_brace and b_close != -1:
+                ename = me.group("name").strip("`")
+                mods = me.group("mods") or ""
+                if not _SWIFT_EXPLICIT_NONPUB_RE.search(mods):
+                    ext_pub = bool(_SWIFT_EXPLICIT_PUB_RE.search(mods))
+                    target_is_pub = ext_pub or (ename in known_pub_types)
+                    if target_is_pub:
+                        origins.setdefault(ename, set()).add(rel)
+                        full_hdr = block[hdr_abs_start:b_pos]
+                        confs = _extract_swift_type_conformances(full_hdr, me.end("name"))
+                        if confs:
+                            conformances.setdefault(ename, set()).update(confs)
+                        _scan_block(
+                            block[b_pos + 1 : b_close],
+                            rel,
+                            ename,
+                            True,
+                            "public_extension" if ext_pub else "nominal_extension",
+                            is_enum=False,
+                        )
+                i = b_close + 1
+                continue
+
+            if parent_pub:
+                mta = _SWIFT_TYPEALIAS_RE.match(hdr)
+                if mta and _swift_member_is_public(mta.group("mods") or "", scope_mode):
+                    aname = mta.group("name").strip("`")
+                    _add_sym(f"{prefix}.{aname}" if prefix else aname, rel)
+
+                mf = _SWIFT_FUNC_RE.match(hdr)
+                if mf and _swift_member_is_public(mf.group("mods") or "", scope_mode):
+                    fname = mf.group("name").strip("`")
+                    open_p_abs = block.find("(", hdr_abs_start + max(0, mf.start("name")))
+                    close_p_abs = _find_matching_delim(block, open_p_abs, "(", ")") if open_p_abs != -1 else -1
+                    qbase = f"{prefix}.{fname}" if prefix else fname
+                    origins.setdefault(qbase, set()).add(rel)
+                    if close_p_abs != -1:
+                        p_inner = block[open_p_abs + 1 : close_p_abs]
+                        specs = _swift_parse_param_specs(p_inner, is_subscript=False)
+                        call_specs.setdefault(qbase, []).append(specs)
+                        sig_end = b_pos if has_brace else block.find("\n", close_p_abs + 1)
+                        if sig_end == -1:
+                            sig_end = n
+                        ret_ty = _extract_swift_return_type(block[close_p_abs + 1 : sig_end])
+                        for sel in _swift_param_selector_variants(p_inner, is_subscript=False):
+                            full_sel = f"{qbase}{sel}"
+                            _add_sym(full_sel, rel)
+                            return_types.setdefault(full_sel, set()).add(ret_ty)
+                    else:
+                        _add_sym(qbase, rel)
+
+                mi = _SWIFT_INIT_RE.match(hdr)
+                if mi and _swift_member_is_public(mi.group("mods") or "", scope_mode):
+                    open_p_abs = block.find("(", hdr_abs_start + max(0, mi.end() - 1))
+                    close_p_abs = _find_matching_delim(block, open_p_abs, "(", ")") if open_p_abs != -1 else -1
+                    qbase = f"{prefix}.init" if prefix else "init"
+                    origins.setdefault(qbase, set()).add(rel)
+                    if close_p_abs != -1:
+                        p_inner = block[open_p_abs + 1 : close_p_abs]
+                        specs = _swift_parse_param_specs(p_inner, is_subscript=False)
+                        call_specs.setdefault(qbase, []).append(specs)
+                        for sel in _swift_param_selector_variants(p_inner, is_subscript=False):
+                            _add_sym(f"{qbase}{sel}", rel)
+                    else:
+                        _add_sym(qbase, rel)
+
+                ms = _SWIFT_SUBSCRIPT_RE.match(hdr)
+                if ms and _swift_member_is_public(ms.group("mods") or "", scope_mode):
+                    open_p_abs = block.find("(", hdr_abs_start + max(0, ms.end() - 1))
+                    close_p_abs = _find_matching_delim(block, open_p_abs, "(", ")") if open_p_abs != -1 else -1
+                    qbase = f"{prefix}.subscript" if prefix else "subscript"
+                    origins.setdefault(qbase, set()).add(rel)
+                    if close_p_abs != -1:
+                        p_inner = block[open_p_abs + 1 : close_p_abs]
+                        specs = _swift_parse_param_specs(p_inner, is_subscript=True)
+                        call_specs.setdefault(qbase, []).append(specs)
+                        sig_end = b_pos if has_brace else block.find("\n", close_p_abs + 1)
+                        if sig_end == -1:
+                            sig_end = n
+                        ret_ty = _extract_swift_return_type(block[close_p_abs + 1 : sig_end])
+                        for sel in _swift_param_selector_variants(p_inner, is_subscript=True):
+                            full_sel = f"{qbase}{sel}"
+                            _add_sym(full_sel, rel)
+                            return_types.setdefault(full_sel, set()).add(ret_ty)
+                    else:
+                        _add_sym(qbase, rel)
+
+                mv = _SWIFT_VAR_RE.match(hdr)
+                if mv and _swift_member_is_public(mv.group("mods") or "", scope_mode):
+                    vname = mv.group("name").strip("`")
+                    qvar = f"{prefix}.{vname}" if prefix else vname
+                    _add_sym(qvar, rel)
+                    vbody = block[b_pos + 1 : b_close] if (has_brace and b_close != -1) else None
+                    if _swift_var_is_publicly_writable(raw_hdr, mv.group("kw"), vbody):
+                        writable_vars.add(qvar)
+
+                if is_enum:
+                    mc = _SWIFT_ENUM_CASE_RE.match(hdr)
+                    if mc:
+                        from . import repository
+                        for part in repository._swift_split_top_args(mc.group("rest")):
+                            cm = re.match(r"`?([A-Za-z_][A-Za-z0-9_]*)`?", part.strip())
+                            if cm:
+                                cname = cm.group(1)
+                                _add_sym(f"{prefix}.{cname}" if prefix else cname, rel)
+
+            if has_brace and b_close != -1:
+                i = b_close + 1
+            else:
+                i = max(stmt_start + 1, i + 1)
+
+    for rel, m_src in sorted(masked_by_rel.items()):
+        _scan_block(m_src, rel, "", True, "top")
+    return {
+        "symbols": pub_symbols,
+        "origins": origins,
+        "type_decl_origins": type_decl_origins,
+        "call_specs": call_specs,
+        "return_types": return_types,
+        "writable_vars": writable_vars,
+        "conformances": conformances,
+    }
+
+
+def _extract_swift_module_public_api(sources_by_rel: dict[str, str]) -> set[str]:
+    """Extract canonical public types, properties, enum cases, and external-label callable selectors for a Swift module."""
+    return _extract_swift_module_surface(sources_by_rel, branch_policy="union")["symbols"]
+
+
+_SWIFT_BRANCH_TOKEN_RE = re.compile(
+    r"\b(?:if|guard|switch|case|for|while|repeat|catch)\b|&&|\|\||\?\?"
+)
+
+
+def _extract_swift_callables(raw_src: str, *, known_pub_types: set[str] | None = None) -> dict[str, tuple[str, int]]:
+    """Extract ``{TypeName.funcName: (granularity, branch_count)}`` for public Swift callables."""
+    masked = _mask_swift_source(raw_src, mask_literals=True)
+    callables: dict[str, tuple[str, int]] = {}
+    pub_types = known_pub_types or set()
+
+    def _walk(block: str, prefix: str, parent_pub: bool, scope_mode: str) -> None:
+        i = 0
+        n = len(block)
+        while i < n:
+            while i < n and block[i] in " \t\r\n;":
+                i += 1
+            if i >= n:
+                break
+            if block[i] == "#":
+                nl = block.find("\n", i)
+                i = (nl + 1) if nl != -1 else n
+                continue
+            stmt_start = i
+            while i < n and block[i] not in "{\n;":
+                if block[i] == "(":
+                    cp = _find_matching_delim(block, i, "(", ")")
+                    if cp != -1:
+                        i = cp + 1
+                        continue
+                i += 1
+            hdr = _swift_strip_leading_attrs(block[stmt_start:i])
+            mt = _SWIFT_TYPE_HEADER_RE.match(hdr)
+            me = _SWIFT_EXT_HEADER_RE.match(hdr) if not mt else None
+            may_have_body = bool(
+                mt
+                or me
+                or _SWIFT_FUNC_RE.match(hdr)
+                or _SWIFT_INIT_RE.match(hdr)
+                or _SWIFT_SUBSCRIPT_RE.match(hdr)
+                or _SWIFT_VAR_RE.match(hdr)
+            )
+            if may_have_body:
+                b_pos = _find_swift_body_brace(
+                    block,
+                    i,
+                    allow_bodyless=not (mt or me),
+                )
+            else:
+                b_pos = i if (i < n and block[i] == "{") else -1
+            has_brace = b_pos != -1
+            b_close = _find_matching_delim(block, b_pos, "{", "}") if has_brace else -1
+
+            if mt and has_brace and b_close != -1:
+                tname = mt.group("name").strip("`")
+                qname = f"{prefix}.{tname}" if prefix else tname
+                is_pub = parent_pub and _swift_member_is_public(mt.group("mods") or "", scope_mode)
+                if is_pub:
+                    sub_mode = "public_protocol" if mt.group("kind") == "protocol" else "public_nominal"
+                    _walk(block[b_pos + 1 : b_close], qname, True, sub_mode)
+                i = b_close + 1
+                continue
+            if me and has_brace and b_close != -1:
+                ename = me.group("name").strip("`")
+                mods = me.group("mods") or ""
+                if not _SWIFT_EXPLICIT_NONPUB_RE.search(mods):
+                    ext_pub = bool(_SWIFT_EXPLICIT_PUB_RE.search(mods))
+                    if ext_pub or ename in pub_types:
+                        _walk(
+                            block[b_pos + 1 : b_close],
+                            ename,
+                            True,
+                            "public_extension" if ext_pub else "nominal_extension",
+                        )
+                i = b_close + 1
+                continue
+
+            mf = _SWIFT_FUNC_RE.match(hdr)
+            mi = _SWIFT_INIT_RE.match(hdr) if not mf else None
+            if parent_pub and (mf or mi) and has_brace and b_close != -1:
+                mods_fn = (mf.group("mods") if mf else mi.group("mods")) or ""
+                if _swift_member_is_public(mods_fn, scope_mode):
+                    cname = mf.group("name").strip("`") if mf else "init"
+                    qname = f"{prefix}.{cname}" if prefix else cname
+                    gran = "method" if prefix else "function"
+                    body = block[b_pos + 1 : b_close]
+                    branches = len(_SWIFT_BRANCH_TOKEN_RE.findall(body))
+                    prev = callables.get(qname)
+                    callables[qname] = (gran, (prev[1] if prev else 0) + branches)
+                i = b_close + 1
+                continue
+
+            if has_brace and b_close != -1:
+                i = b_close + 1
+            else:
+                i = max(stmt_start + 1, i + 1)
+
+    _walk(masked, "", True, "top")
+    return callables
+
+
+_SWIFT_XCTEST_CASE_LINE_RE = re.compile(
+    r"^Test Case '(?:-\[(?:[^\s.\]]+\.)?(?P<objc_cls>[^\s\]]+)\s+(?P<objc_fn>[^\s\]]+)\]"
+    r"|(?P<linux_cls>[^'\s]+)\.(?P<linux_fn>[^'.\s]+))'\s+(?P<status>passed|failed|skipped)\b",
+    re.M,
+)
+_SWIFT_XCTEST_ERR_LINE_RE = re.compile(
+    r"^[^\n]*?:\d+:\s*error:\s*(?:-\[(?:[^\s.\]]+\.)?(?P<objc_cls>[^\s\]]+)\s+[^\s\]]+\]"
+    r"|(?P<linux_cls>[^'\s:]+)\.[^'.\s:]+)\s*:\s*(?P<msg>.+)$",
+    re.M,
+)
+
+
+def _parse_swift_test_results_full(
+    junit_file: Path | None,
+    raw_output: str,
+) -> tuple[list[str], list[str], list[str], list[str]]:
+    """Parse ``(passed_names, failed_names, skipped_names, failure_messages)`` from SwiftPM console output or explicit xUnit XML."""
+    passed: list[str] = []
+    failed: list[str] = []
+    skipped: list[str] = []
+    messages: list[str] = []
+    console_qual_skips: set[tuple[str, str]] = set()
+    console_unqual_counts: dict[tuple[str, str], int] = {}
+    for m_cs in _SWIFT_XCTEST_CASE_LINE_RE.finditer(raw_output):
+        if m_cs.group("status") == "skipped":
+            c_s = m_cs.group("objc_cls") or m_cs.group("linux_cls") or ""
+            f_s = m_cs.group("objc_fn") or m_cs.group("linux_fn") or ""
+            if c_s and f_s:
+                if "." in c_s:
+                    console_qual_skips.add((c_s, f_s))
+                else:
+                    k_u = (c_s, f_s)
+                    console_unqual_counts[k_u] = console_unqual_counts.get(k_u, 0) + 1
+    if junit_file is not None:
+        companion = junit_file.with_name(f"{junit_file.stem}-swift-testing{junit_file.suffix}")
+        for xml_idx, xml_p in enumerate((junit_file, companion)):
+            xml_txt = _read_contained_swift_file(xml_p, max_bytes=16 * 1024 * 1024)
+            if xml_txt is None or re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", xml_txt, re.I):
+                continue
+            try:
+                root = ET.fromstring(xml_txt)
+            except ET.ParseError:
+                continue
+            tcs = list(root.iter("testcase"))
+            short_totals: dict[tuple[str, str], int] = {}
+            if xml_idx == 0 and console_unqual_counts:
+                for tc_c in tcs:
+                    c_n = str(tc_c.get("classname") or "").strip()
+                    t_n = str(tc_c.get("name") or "").strip()
+                    if t_n:
+                        sp_k = (c_n.rsplit(".", 1)[-1], t_n)
+                        short_totals[sp_k] = short_totals.get(sp_k, 0) + 1
+            for tc in tcs:
+                cls_nm = str(tc.get("classname") or "").strip()
+                t_nm = str(tc.get("name") or "").strip()
+                if not t_nm:
+                    continue
+                full = f"{cls_nm}.{t_nm}" if cls_nm else t_nm
+                is_verify_hook = (
+                    "ZZZZZZRoVerifyCompleteTests" in full
+                    or t_nm == "testZZZZZZRoVerifyComplete"
+                )
+                fail_el = tc.find("failure")
+                err_el = tc.find("error")
+                skip_el = tc.find("skipped")
+                short_k = (cls_nm.rsplit(".", 1)[-1], t_nm)
+                is_console_skip = bool(
+                    xml_idx == 0
+                    and (
+                        (cls_nm, t_nm) in console_qual_skips
+                        or (
+                            short_k in console_unqual_counts
+                            and console_unqual_counts[short_k] >= short_totals.get(short_k, 1)
+                        )
+                    )
+                )
+                bad_el = fail_el if fail_el is not None else err_el
+                if bad_el is not None:
+                    failed.append(full)
+                    msg = (bad_el.get("message") or "") + "\n" + (bad_el.text or "")
+                    if msg.strip():
+                        messages.append(msg.strip())
+                elif skip_el is not None or is_console_skip:
+                    if not is_verify_hook:
+                        skipped.append(full)
+                elif not is_verify_hook:
+                    passed.append(full)
+        if passed or failed or skipped:
+            return passed, failed, skipped, messages
+
+    for m in _SWIFT_XCTEST_CASE_LINE_RE.finditer(raw_output):
+        cls_nm = m.group("objc_cls") or m.group("linux_cls") or ""
+        fn_nm = m.group("objc_fn") or m.group("linux_fn") or ""
+        status = m.group("status")
+        full = f"{cls_nm}.{fn_nm}" if cls_nm else fn_nm
+        is_verify_hook = (
+            "ZZZZZZRoVerifyCompleteTests" in full
+            or fn_nm == "testZZZZZZRoVerifyComplete"
+        )
+        if status == "failed":
+            failed.append(full)
+        elif status == "skipped":
+            if not is_verify_hook:
+                skipped.append(full)
+        elif not is_verify_hook:
+            passed.append(full)
+    for m_err in _SWIFT_XCTEST_ERR_LINE_RE.finditer(raw_output):
+        msg = (m_err.group("msg") or "").strip()
+        if msg:
+            messages.append(msg)
+    return passed, failed, skipped, messages
+
+
+def _parse_swift_test_results(junit_file: Path, raw_output: str) -> tuple[list[str], list[str], list[str]]:
+    """Parse ``(passed_names, failed_names, failure_messages)`` from SwiftPM console output or xUnit XML."""
+    passed, failed, _skipped, messages = _parse_swift_test_results_full(junit_file, raw_output)
+    return passed, failed, messages
+
+
+def _swift_test_error_types(
+    rc: int | None,
+    raw_diag: str,
+    passed_names: list[str],
+    failed_names: list[str],
+    failure_messages: list[str],
+) -> list[str]:
+    joined_msgs = "\n".join(failure_messages) + "\n" + raw_diag
+    mismatch_hits = [err for err in ref_oracle_multilang.STANDARD_MISMATCH_ERRORS if err in joined_msgs]
+    if mismatch_hits:
+        specific = [m for m in mismatch_hits if m != "ReferenceMismatchError"]
+        return specific or mismatch_hits
+    if failed_names:
+        if "threw error" in joined_msgs:
+            return ["ThrownError"]
+        return ["AssertionFailed"]
+    if rc not in (0, None):
+        if re.search(r":\d+:\d+:\s*error:", raw_diag) or "error: emit-module command failed" in raw_diag:
+            return ["CompileError"]
+        if "Fatal error:" in raw_diag or "Precondition failed" in raw_diag:
+            return ["FatalError"]
+        if "Exited with unexpected signal" in raw_diag or (isinstance(rc, int) and (rc < 0 or rc >= 128)):
+            return ["SignalCrash"]
+        if not passed_names:
+            return ["BuildFailure"]
+        return ["RuntimeError"]
+    return []
+
+
+class SwiftDifferentialAdapter(DifferentialLanguageAdapter):
+    language = SWIFT
+    test_file_suffix = ".swift"
+
+    def scan_surface_diff(self, original_root: Path, candidate_root: Path, plan: dict) -> dict:
+        from . import repository
+
+        orig_root, cand_root = Path(original_root), Path(candidate_root)
+        diff = _empty_surface_diff()
+        f2cap = _file_to_capability(plan)
+        default_cap = _default_capability(plan)
+        kept_set = {
+            f for f in _plan_kept_files(plan)
+            if f.lower().endswith(".swift") and repository.classify(f) == "source"
+        }
+
+        sw_bin_scan, sw_env_scan = _resolve_authorized_swift(plan)
+        sw_ver_scan = _get_or_probe_swift_version(
+            sw_bin_scan,
+            sw_env_scan,
+            roots=(orig_root, cand_root),
+            manifest=plan.get("manifest") if isinstance(plan, dict) else None,
+        )
+        orig_info = _parse_swiftpm_manifest_details(orig_root, swift_version=sw_ver_scan)
+        cand_info = _parse_swiftpm_manifest_details(cand_root, swift_version=sw_ver_scan)
+        lib_targets = (orig_info or {}).get("library_targets") or {}
+        cand_lib_targets = (cand_info or {}).get("library_targets") or lib_targets
+
+        orig_products = dict((orig_info or {}).get("library_products") or ())
+        cand_products = dict((cand_info or {}).get("library_products") or ())
+        if orig_products:
+            for prod_name, orig_tgts in sorted(orig_products.items()):
+                if prod_name not in cand_products:
+                    diff["missing_public_modules"].append({
+                        "module": prod_name,
+                        "relpath": "Package.swift",
+                        "capability": default_cap,
+                    })
+                else:
+                    cand_tgts = set(cand_products.get(prod_name) or ())
+                    for tgt in orig_tgts:
+                        if tgt not in cand_tgts:
+                            diff["missing_public_modules"].append({
+                                "module": f"{prod_name}:{tgt}",
+                                "relpath": "Package.swift",
+                                "capability": default_cap,
+                            })
+
+        if not lib_targets:
+            all_orig = [
+                f for f in _walk_repo_files(orig_root, _COMMON_WALK_SKIP_DIRS, exts={".swift"})
+                if repository.classify(f) == "source"
+                and PurePosixPath(f).name != "Package.swift"
+                and not PurePosixPath(f).name.startswith("Package@swift-")
+            ]
+            lib_targets = {"main": "Sources"} if any(f.startswith("Sources/") for f in all_orig) else {"main": "."}
+            cand_lib_targets = dict(lib_targets)
+
+        orig_lib_rules = (orig_info or {}).get("library_target_rules") or {}
+        cand_lib_rules = (cand_info or {}).get("library_target_rules") or {}
+
+        for mod_name, rel_dir in sorted(lib_targets.items()):
+            orig_raw_sources = _walk_contained_swift_sources(orig_root, rel_dir)
+            o_rule = orig_lib_rules.get(mod_name)
+            if o_rule and (o_rule[1] or o_rule[2]):
+                orig_raw_sources = {
+                    f: txt for f, txt in orig_raw_sources.items()
+                    if repository._swift_rule_matches_path(f, o_rule)
+                }
+            if kept_set:
+                orig_sources = {f: txt for f, txt in orig_raw_sources.items() if f in kept_set}
+            else:
+                orig_sources = orig_raw_sources
+            orig_files = sorted(orig_sources)
+            if not orig_files:
+                continue
+
+            cap_counts: dict[str, int] = {}
+            for f in orig_files:
+                cid = f2cap.get(f, default_cap)
+                cap_counts[cid] = cap_counts.get(cid, 0) + 1
+            cap_id = min(cap_counts, key=lambda k: (-cap_counts[k], k)) if cap_counts else default_cap
+
+            orig_surf = _extract_swift_module_surface(orig_sources, branch_policy="union")
+            orig_pub_api: set[str] = orig_surf["symbols"]
+
+            cand_rel_dir = cand_lib_targets.get(mod_name, rel_dir)
+            cand_sources = _walk_contained_swift_sources(cand_root, cand_rel_dir)
+            c_rule = cand_lib_rules.get(mod_name)
+            if c_rule and (c_rule[1] or c_rule[2]):
+                cand_sources = {
+                    f: txt for f, txt in cand_sources.items()
+                    if repository._swift_rule_matches_path(f, c_rule)
+                }
+            cand_files = sorted(cand_sources)
+            if not cand_files:
+                if orig_pub_api and not any(m.get("module") == mod_name for m in diff["missing_public_modules"]):
+                    diff["missing_public_modules"].append({
+                        "module": mod_name,
+                        "relpath": rel_dir,
+                        "capability": cap_id,
+                    })
+                continue
+
+            cand_surf = _extract_swift_module_surface(cand_sources, branch_policy="union")
+            cand_pub_api: set[str] = cand_surf["symbols"]
+            orig_origins: dict[str, set[str]] = orig_surf["origins"]
+            cand_origins: dict[str, set[str]] = cand_surf["origins"]
+            cand_type_origins: dict[str, set[str]] = cand_surf["type_decl_origins"]
+            cand_call_specs: dict[str, list[list[tuple[str, bool]]]] = cand_surf["call_specs"]
+
+            rep_cand_rel = cand_files[0]
+
+            def _resolve_cand_relpath(sym: str) -> str:
+                base_s = sym.split("(", 1)[0]
+                enc_type = base_s.rsplit(".", 1)[0] if "." in base_s else ""
+                if base_s in cand_origins:
+                    return sorted(cand_origins[base_s])[0]
+                orig_rels = [f for f in sorted(orig_origins.get(sym) or orig_origins.get(base_s) or ()) if f in cand_sources]
+                if orig_rels:
+                    return orig_rels[0]
+                if enc_type and enc_type in cand_type_origins:
+                    return sorted(cand_type_origins[enc_type])[0]
+                if enc_type and enc_type in cand_origins:
+                    return sorted(cand_origins[enc_type])[0]
+                return rep_cand_rel
+
+            missing_all: set[str] = set(orig_pub_api - cand_pub_api)
+            # Check conditional-compilation arms (`#if` vs `#else`) so dropping a default in the
+            # active `#if` arm is not masked by an untouched `#else` arm.
+            has_cond = any("#if" in s for s in orig_sources.values()) or any("#if" in s for s in cand_sources.values())
+            arm_specs_by_pol: dict[str, dict[str, list[list[tuple[str, bool]]]]] = {}
+            if has_cond:
+                for pol in ("first", "last"):
+                    o_arm = _extract_swift_module_surface(orig_sources, branch_policy=pol)
+                    c_arm = _extract_swift_module_surface(cand_sources, branch_policy=pol)
+                    arm_specs_by_pol[pol] = c_arm["call_specs"]
+                    for m_sym in (o_arm["symbols"] - c_arm["symbols"]):
+                        if "(" in m_sym:
+                            b_s, sel_s = m_sym.split("(", 1)
+                            if _swift_selector_satisfied_by_specs("(" + sel_s, c_arm["call_specs"].get(b_s) or []):
+                                continue
+                        missing_all.add(m_sym)
+
+            seen_narrowed: set[str] = set()
+            for missing_sym in sorted(missing_all):
+                base_sym = missing_sym.split("(", 1)[0] if "(" in missing_sym else ""
+                if base_sym and missing_sym in (orig_pub_api - cand_pub_api):
+                    sel_only = "(" + missing_sym.split("(", 1)[1]
+                    if _swift_selector_satisfied_by_specs(sel_only, cand_call_specs.get(base_sym) or []):
+                        continue
+                decl_rel = _resolve_cand_relpath(missing_sym)
+                decl_cap = f2cap.get(decl_rel, cap_id)
+                if base_sym and (
+                    any(cs == base_sym or cs.startswith(base_sym + "(") for cs in cand_pub_api)
+                    or base_sym in cand_call_specs
+                ):
+                    seen_narrowed.add(missing_sym)
+                    diff["narrowed_signatures"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": missing_sym,
+                        "qualified": f"{mod_name}.{missing_sym}",
+                        "capability": decl_cap,
+                        "detail": f"Original call selector {missing_sym} missing on candidate",
+                    })
+                else:
+                    diff["missing_public_symbols"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": missing_sym,
+                        "qualified": f"{mod_name}.{missing_sym}",
+                        "capability": decl_cap,
+                    })
+
+            # Check return-type narrowing on matching callable selectors (`String` -> `String?`),
+            # normalizing enclosing-scope type qualification (`Logger.Metadata.Value?` == `Metadata.Value?` inside `Logger`).
+            def _norm_swift_ret(sel_s: str, ret_s: str) -> str:
+                r = ret_s.removeprefix("Swift.")
+                if r.startswith(mod_name + "."):
+                    r = r[len(mod_name) + 1 :]
+                base_s = sel_s.split("(", 1)[0]
+                if "." in base_s:
+                    enc_parts = base_s.rsplit(".", 1)[0].split(".")
+                    for k in range(len(enc_parts), 0, -1):
+                        pref_t = ".".join(enc_parts[:k]) + "."
+                        if r.startswith(pref_t):
+                            r = r[len(pref_t) :]
+                            break
+                return r
+
+            orig_rets: dict[str, set[str]] = orig_surf["return_types"]
+            cand_rets: dict[str, set[str]] = cand_surf["return_types"]
+            for sel_sym, o_ret_set in sorted(orig_rets.items()):
+                if sel_sym in seen_narrowed or sel_sym not in cand_rets:
+                    continue
+                norm_o = {_norm_swift_ret(sel_sym, r) for r in o_ret_set}
+                norm_c = {_norm_swift_ret(sel_sym, r) for r in cand_rets[sel_sym]}
+                if not (norm_o <= norm_c):
+                    decl_rel = _resolve_cand_relpath(sel_sym)
+                    seen_narrowed.add(sel_sym)
+                    diff["narrowed_signatures"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": sel_sym,
+                        "qualified": f"{mod_name}.{sel_sym}",
+                        "capability": f2cap.get(decl_rel, cap_id),
+                        "detail": f"Original call selector {sel_sym} changed return type on candidate",
+                    })
+
+            # Check public property writability narrowing (`public var x` -> `public private(set) var x` or `public let x`).
+            for w_var in sorted(orig_surf["writable_vars"] - cand_surf["writable_vars"]):
+                if w_var in cand_pub_api and w_var not in seen_narrowed:
+                    decl_rel = _resolve_cand_relpath(w_var)
+                    seen_narrowed.add(w_var)
+                    diff["narrowed_signatures"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": w_var,
+                        "qualified": f"{mod_name}.{w_var}",
+                        "capability": f2cap.get(decl_rel, cap_id),
+                        "detail": f"Original call selector {w_var} setter restricted on candidate",
+                    })
+
+            # Check dropped protocol/class conformances on public types/protocols (`LogHandler: _SwiftLogSendableLogHandler`),
+            # accounting for Swift standard-library protocol refinement hierarchies (e.g. `ExpressibleByStringInterpolation: ExpressibleByStringLiteral`).
+            stdlib_implied: dict[str, tuple[str, ...]] = {
+                "ExpressibleByStringInterpolation": (
+                    "ExpressibleByStringLiteral",
+                    "ExpressibleByExtendedGraphemeClusterLiteral",
+                    "ExpressibleByUnicodeScalarLiteral",
+                ),
+                "ExpressibleByStringLiteral": (
+                    "ExpressibleByExtendedGraphemeClusterLiteral",
+                    "ExpressibleByUnicodeScalarLiteral",
+                ),
+                "ExpressibleByExtendedGraphemeClusterLiteral": ("ExpressibleByUnicodeScalarLiteral",),
+                "Comparable": ("Equatable",),
+                "Hashable": ("Equatable",),
+                "RandomAccessCollection": ("BidirectionalCollection", "Collection", "Sequence"),
+                "BidirectionalCollection": ("Collection", "Sequence"),
+                "MutableCollection": ("Collection", "Sequence"),
+                "RangeReplaceableCollection": ("Collection", "Sequence"),
+                "Collection": ("Sequence",),
+                "CodingKey": ("CustomStringConvertible", "CustomDebugStringConvertible"),
+                "LocalizedError": ("Error",),
+            }
+
+            def _expand_swift_conformances(raw_confs: set[str]) -> set[str]:
+                expanded = set(raw_confs)
+                stack = list(raw_confs)
+                while stack:
+                    cur_p = stack.pop()
+                    for imp in stdlib_implied.get(cur_p, ()):
+                        if imp not in expanded:
+                            expanded.add(imp)
+                            stack.append(imp)
+                    for imp_intra in cand_surf["conformances"].get(cur_p, ()):
+                        if imp_intra not in expanded:
+                            expanded.add(imp_intra)
+                            stack.append(imp_intra)
+                return expanded
+
+            orig_confs: dict[str, set[str]] = orig_surf["conformances"]
+            cand_confs: dict[str, set[str]] = cand_surf["conformances"]
+            for t_sym, o_parents in sorted(orig_confs.items()):
+                if t_sym not in cand_pub_api:
+                    continue
+                eff_c_parents = _expand_swift_conformances(cand_confs.get(t_sym, set()))
+                dropped_parents = sorted(o_parents - eff_c_parents)
+                if dropped_parents and t_sym not in seen_narrowed:
+                    decl_rel = _resolve_cand_relpath(t_sym)
+                    seen_narrowed.add(t_sym)
+                    diff["narrowed_signatures"].append({
+                        "module": mod_name,
+                        "relpath": decl_rel,
+                        "symbol": t_sym,
+                        "qualified": f"{mod_name}.{t_sym}",
+                        "capability": f2cap.get(decl_rel, cap_id),
+                        "detail": f"Original call selector {t_sym} dropped conformance {', '.join(dropped_parents)}",
+                    })
+
+            orig_pub_types = {s for s in orig_pub_api if "(" not in s}
+            cand_pub_types = {s for s in cand_pub_api if "(" not in s}
+            orig_callables: dict[str, tuple[str, int]] = {}
+            for src in orig_sources.values():
+                for k, (gran, v) in _extract_swift_callables(src, known_pub_types=orig_pub_types).items():
+                    prev = orig_callables.get(k)
+                    orig_callables[k] = (gran, (prev[1] if prev else 0) + v)
+            cand_callables: dict[str, tuple[str, int]] = {}
+            for src in cand_sources.values():
+                for k, (gran, v) in _extract_swift_callables(src, known_pub_types=cand_pub_types).items():
+                    prev = cand_callables.get(k)
+                    cand_callables[k] = (gran, (prev[1] if prev else 0) + v)
+
+            _append_callable_branch_reductions(
+                diff,
+                orig_callables,
+                cand_callables,
+                capability=cap_id,
+                module=mod_name,
+                relpath=rep_cand_rel,
+                sep=".",
+            )
+            _append_file_semantic_drifts_and_hardcoding(
+                diff,
+                "\n".join(orig_sources[f] for f in orig_files),
+                "\n".join(cand_sources[f] for f in cand_files),
+                lang="swift",
+                capability=cap_id,
+                module=mod_name,
+                relpath=rep_cand_rel,
+                sep=".",
+                rep_symbol=min((s.split("(", 1)[0] for s in orig_pub_api), default=mod_name),
+            )
+
+        diff["counts"] = {k: len(diff[k]) for k in diff["counts"]}
+        return diff
+
+    def extract_imported_targets(self, test_code: str) -> set[str]:
+        if not isinstance(test_code, str) or not test_code.strip():
+            return set()
+        masked = _mask_swift_source(test_code, mask_literals=True)
+        out: set[str] = set()
+        for m in re.finditer(
+            r"(?:^|[;\n])\s*(?:(?:@[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?|public|package|internal|fileprivate|private)\s+)*import\s+"
+            r"(?:(?:struct|class|enum|protocol|actor|func|var|let|typealias)\s+)?`?([A-Za-z_][A-Za-z0-9_]*)`?",
+            masked,
+        ):
+            mod = m.group(1)
+            if mod not in ("XCTest", "Foundation", "Swift", "Dispatch"):
+                out.add(mod)
+        return out
+
+    def veto_and_salvage(
+        self,
+        test_code: str,
+        excluded_prefixes: set[str],
+        excluded_symbols: dict[str, set[str]] | None = None,
+        *,
+        twin_oracle_mode: str = "auto",
+        allow_sealed: bool | None = None,
+        allow_fuzz: bool | None = None,
+    ) -> tuple[str | None, list[str], list[str]]:
+        if not isinstance(test_code, str) or not test_code.strip():
+            return None, [], ["empty_test_code"]
+        eff_allow_sealed = (twin_oracle_mode != "on") if allow_sealed is None else bool(allow_sealed)
+        no_comments = _mask_swift_source(test_code, mask_literals=False)
+        masked = _mask_swift_source(test_code, mask_literals=True)
+        reasons: list[str] = []
+        uses_ref = ref_oracle_multilang.uses_ref_oracle("swift", masked)
+        has_ref_assert = bool(
+            uses_ref and ref_oracle_multilang.has_ref_oracle_assertion("swift", masked, assume_imported=True)
+        )
+
+        def add(r: str) -> None:
+            if r not in reasons:
+                reasons.append(r)
+
+        if allow_fuzz is False and ref_oracle_multilang.uses_ref_oracle_fuzz("swift", masked):
+            add("fuzz_tool_disabled")
+
+        if not eff_allow_sealed and re.search(
+            r"\b(?:RO_SEALED_STEPS|RoSealedStore|roSealedStore|RoSealedBundleObserver|RoLiveBundleObserver|ZZZZZZRoVerifyCompleteTests|testZZZZZZRoVerifyComplete)\b"
+            r"|\bRefOracle\s*\.\s*verifyComplete\s*\(",
+            masked,
+        ):
+            add("reserved_oracle_identifier")
+
+        if uses_ref and twin_oracle_mode == "off":
+            add("forbidden_import:ref_oracle")
+
+        _sw_imp_prefix = (
+            r"(?:^|[;\n])\s*(?:(?:@[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?|public|package|internal|fileprivate|private)\s+)*import\s+"
+            r"(?:(?:struct|class|enum|protocol|actor|func|var|let|typealias)\s+)?"
+        )
+        if re.search(
+            r"@testable\b(?:\s+(?:@[A-Za-z_][A-Za-z0-9_]*(?:\([^)]*\))?|public|package|internal|fileprivate|private))*\s+import\b",
+            no_comments,
+        ):
+            add("forbidden_testable_import")
+        if re.search(_sw_imp_prefix + r"`?Testing`?\b", masked):
+            add("forbidden_import:Testing")
+        if re.search(_sw_imp_prefix + r"`?(?:Glibc|Darwin|WinSDK)`?\b", masked):
+            add("forbidden_import:system_libc")
+        if re.search(_sw_imp_prefix + r"`?FoundationNetworking`?\b", masked):
+            add("forbidden_network_access")
+        if re.search(
+            r"\b(?:Process|NSTask)\s*(?:\(|\.)|\b(?:posix_spawn|popen|system|fork|execve|dlopen|dlsym)\s*\(",
+            masked,
+        ):
+            add("forbidden_call:Process")
+        if re.search(r"\b(?:URLSession|CFSocket|NWConnection|NWListener|SocketPort)\b", masked):
+            add("forbidden_network_access")
+        if re.search(r"\bXCTSkip(?:If|Unless)?\b", masked):
+            add("forbidden_skip")
+        if (
+            re.search(
+                r"\bString(?:\s*\.\s*init)?\s*\(\s*(?:contentsOf(?:File)?|encoding)\b"
+                r"|\b(?:String|NSString|Data|NSData)(?:\s*\.\s*init)?\s*\([^)]*\bcontentsOf(?:File)?\s*:"
+                r"|\b(?:contentsOfFile|forReadingFrom|forReadingAtPath|forUpdatingFrom|forUpdatingAtPath|forUpdatingToURL|fileAtPath|fileURLWithPath|fileURLWithFileSystemRepresentation|filePath|fileDescriptor)\s*:"
+                r"|\.\s*init\s*\([^)]*\b(?:contentsOf(?:File)?|forReading(?:From|AtPath)?|forUpdating(?:From|AtPath|ToURL)?|fileAtPath|fileDescriptor)\s*:"
+                r"|\bFileHandle(?:\s*\.\s*init)?\s*\("
+                r"|\btypealias\b[^;\n]*\b(?:String|NSString|Data|NSData|URL|NSURL|FileHandle|InputStream|FileManager)\b"
+                r"|\b(?:FileManager|InputStream|NSData|NSString)\b|\bBundle\s*\.\s*(?:main|module)\b|\bfopen\s*\(",
+                masked,
+            )
+            or re.search(r"file://", no_comments, re.I)
+        ):
+            add("source_file_read")
+
+        imported = self.extract_imported_targets(test_code)
+        for ex in (excluded_prefixes or ()):
+            if ex in imported:
+                add(f"excluded_capability_import:{ex}")
+                continue
+            ex_parts = PurePosixPath(str(ex)).parts
+            if len(ex_parts) == 2 and ex_parts[0] == "Sources" and ex_parts[1] in imported:
+                add(f"excluded_capability_import:{ex_parts[1]}")
+
+        if not re.search(r"\bfunc\s+test[A-Za-z0-9_]*\s*\(", masked):
+            add("missing_test_func")
+
+        has_xc_assert = bool(
+            re.search(
+                r"\b(?:XCTAssert[A-Za-z]*|XCTUnwrap|XCTFail)\s*\(",
+                masked,
+            )
+        )
+        has_sealed = bool(eff_allow_sealed and re.search(r"\bRO_SEALED_STEPS\b", masked))
+        if not has_xc_assert and not has_ref_assert and not has_sealed:
+            add("missing_assertion")
+        elif twin_oracle_mode == "on" and not has_ref_assert and not has_sealed:
+            add("reference_oracle_required")
+
+        if reasons:
+            return None, [], reasons
+        return test_code, [], []
+
+    def sanitize_error_type(self, raw_error: object) -> str:
+        if not isinstance(raw_error, str):
+            return ""
+        cand = raw_error.strip().split(":", 1)[0].strip()
+        return cand if cand in SWIFT_ALLOWED_ERRORS else ("TestFailure" if cand else "")
+
+    def target_runtime_hint(self, plan: dict, policy: dict) -> str | None:
+        exe, _ = _resolve_authorized_swift(plan)
+        return exe
+
+    def run_counterexample(
+        self,
+        tree_root: Path,
+        test_code: str,
+        *,
+        plan: dict,
+        policy: dict,
+        scratch_dir: Path,
+        prepared: Any = None,
+        dependency_dirs: Any = None,
+        deadline: float | None = None,
+        ref_mode: str | None = None,
+        ref_snapshot_out: Path | None = None,
+        ref_snapshot_in: Path | None = None,
+    ) -> dict:
+        manifest = plan.get("manifest") if isinstance(plan, dict) else None
+        if _resolve_authorized_swift is _ORIG_RESOLVE_AUTHORIZED_SWIFT:
+            swift_bin, base_env, chk_allowlist = _resolve_authorized_swift_with_allowlist(plan)
+        else:
+            swift_bin, base_env = _resolve_authorized_swift(plan)
+            chk_allowlist = (
+                _find_manifest_env_allowlist(
+                    manifest,
+                    ("swift", "swiftc", "xcodebuild"),
+                    resolved_executable=swift_bin,
+                    primary_names=("swift",),
+                )
+                if swift_bin
+                else None
+            )
+        swift_ver = _get_or_probe_swift_version(
+            swift_bin,
+            base_env,
+            roots=(Path(tree_root),),
+            manifest=manifest,
+            policy=policy,
+            deadline=deadline,
+            dependency_dirs=dependency_dirs,
+            env_allowlist=chk_allowlist,
+        )
+        if not swift_bin or _parse_swiftpm_manifest_details(Path(tree_root), swift_version=swift_ver) is None:
+            return {
+                "no_template": True,
+                "exit_code": -1,
+                "timed_out": False,
+                "total": 0,
+                "passed": 0,
+                "failed": 0,
+                "skipped": 0,
+                "error_types": [],
+            }
+        tmp_base, copy_root = differential_testing._make_copy(tree_root, scratch_dir, prepared=prepared, copy_files=True)
+        try:
+            harness_dir, _ = _prepare_swift_harness(copy_root, swift_version=swift_ver)
+            if harness_dir is None:
+                return {
+                    "no_template": True,
+                    "exit_code": -1,
+                    "timed_out": False,
+                    "total": 0,
+                    "passed": 0,
+                    "failed": 0,
+                    "skipped": 0,
+                    "error_types": [],
+                }
+            tests_dir = harness_dir / "Tests" / "DiffProbeTests"
+            test_file = tests_dir / "DiffProbeTests.swift"
+            staged_swift = test_code
+            if ref_mode == "verify" and "ZZZZZZRoVerifyCompleteTests" not in staged_swift:
+                staged_swift = staged_swift.rstrip() + ref_oracle_multilang.SWIFT_COMPLETION_TEST_SNIPPET
+            try:
+                _write_contained_swift_scratch_file(copy_root, test_file, staged_swift)
+                swift_env = _build_swift_sandbox_env(swift_bin, base_env, copy_root=copy_root, env_allowlist=chk_allowlist)
+                in_snap_rel = ".nanolize_ref_snap.json"
+                snap_file_in_copy = copy_root / in_snap_rel
+                _reset_swift_scratch_path(snap_file_in_copy)
+                if ref_mode in ("record", "verify", "passthrough"):
+                    fuzz_cfg = (
+                        differential_testing.diff_test_config(policy).get("differential_fuzzing")
+                        or differential_testing.DEFAULT_DIFFERENTIAL_FUZZING
+                    )
+                    f_seeds = int(fuzz_cfg.get("max_seeds", differential_testing.DEFAULT_FUZZ_MAX_SEEDS))
+                    f_budget = float(fuzz_cfg.get("time_budget_seconds", differential_testing.DEFAULT_FUZZ_TIME_BUDGET_SECONDS))
+                    ref_oracle_multilang.write_live_oracle_files(
+                        "swift", copy_root, probe_dir=tests_dir, fuzz_max_seeds=f_seeds, fuzz_budget_seconds=f_budget
+                    )
+                    if ref_mode in ("record", "verify"):
+                        swift_env["NANOLIZE_REF_MODE"] = ref_mode
+                        swift_env["NANOLIZE_REF_SNAPSHOT"] = in_snap_rel
+                        swift_env["NANOLIZE_REF_FUZZ_MAX_SEEDS"] = str(f_seeds)
+                        swift_env["NANOLIZE_REF_FUZZ_BUDGET_SECONDS"] = str(f_budget)
+                    if ref_mode == "verify" and ref_snapshot_in is not None and Path(ref_snapshot_in).is_file():
+                        _write_contained_swift_scratch_file(
+                            copy_root,
+                            snap_file_in_copy,
+                            Path(ref_snapshot_in).read_text(encoding="utf-8"),
+                        )
+            except OSError:
+                return {
+                    "exit_code": 1,
+                    "timed_out": False,
+                    "total": 0,
+                    "passed": 0,
+                    "failed": 1,
+                    "skipped": 0,
+                    "error_types": ["BuildFailure"],
+                }
+
+            res = _run_swiftpm_xctest_in_sandbox(
+                copy_root,
+                swift_bin,
+                base_env=base_env,
+                swift_env=swift_env,
+                name="diff-swift-probe",
+                timeout=150,
+                policy=policy,
+                deadline=deadline,
+                dependency_dirs=dependency_dirs,
+                manifest=manifest,
+                env_allowlist=chk_allowlist,
+            )
+            if (
+                ref_mode == "record"
+                and ref_snapshot_out is not None
+                and not snap_file_in_copy.is_symlink()
+                and snap_file_in_copy.is_file()
+            ):
+                Path(ref_snapshot_out).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(snap_file_in_copy, ref_snapshot_out)
+            if _is_sandbox_timed_out(res):
+                return {
+                    "exit_code": -1,
+                    "timed_out": True,
+                    "total": 0,
+                    "passed": 0,
+                    "failed": 0,
+                    "skipped": 0,
+                    "passed_names": [],
+                    "failed_names": [],
+                    "error_types": ["Timeout"],
+                }
+
+            rc = res.get("exit_code")
+            out = str(res.get("stdout") or "")
+            err = str(res.get("stderr") or "")
+            raw_diag = out + "\n" + err + "\n"
+            passed_names, failed_names, skipped_names, failure_messages = _parse_swift_test_results_full(
+                None, raw_diag
+            )
+            if failure_messages:
+                raw_diag += "\n".join(failure_messages)
+
+            is_trunc = bool(res.get("output_truncated"))
+            error_types = _swift_test_error_types(rc, raw_diag, passed_names, failed_names, failure_messages)
+            if is_trunc:
+                rc = rc if rc not in (0, None) else 1
+                if not failed_names:
+                    failed_names = ["DiffProbeTests"]
+            elif rc not in (0, None) and not failed_names:
+                failed_names = ["DiffProbeTests"]
+
+            fseeds = ref_oracle_multilang.extract_failing_fuzz_seeds(raw_diag)
+            cand_locs = (
+                differential_testing.extract_candidate_locations_from_output(
+                    tree_root, copy_root, raw_diag, plan=plan, language=self.language
+                )
+                if (failed_names or rc not in (0, None))
+                else []
+            )
+            mhints = (
+                differential_testing.extract_mismatch_hints_from_output(raw_diag)
+                if (failed_names or rc not in (0, None))
+                else []
+            )
+            ro_step_idx: int | None = None
+            orig_out_hint = ""
+            cand_out_hint = ""
+            cand_raised_type = ""
+            if failed_names or rc not in (0, None):
+                m_rs = re.search(
+                    r"(?:Reference|Return|Metadata|Mutation|Exception|State)MismatchError\s*\[ro_step=(\d+)\]",
+                    raw_diag,
+                )
+                if m_rs:
+                    ro_step_idx = int(m_rs.group(1))
+                m_om = re.search(
+                    r"ExceptionMismatchError\s*\[ro_step=(\d+)\]:\s*outcome mismatch\s*\(original=(returned|threw),\s*candidate=(returned|threw)\)",
+                    raw_diag,
+                )
+                m_te = re.search(
+                    r"ExceptionMismatchError\s*\[ro_step=(\d+)\]:\s*thrown error type mismatch\s+for\s+[^\n]*?\(err:[^\n]*?\s+vs\s+err:([A-Za-z_][A-Za-z0-9_]*)",
+                    raw_diag,
+                )
+                if m_om:
+                    ro_step_idx = int(m_om.group(1))
+                    s_orig, s_cand = m_om.group(2), m_om.group(3)
+                    if s_orig == "threw":
+                        orig_out_hint = "threw error"
+                    if s_cand == "threw":
+                        cand_out_hint = "threw error"
+                    elif s_orig == "threw" and s_cand == "returned":
+                        cand_out_hint = "returned without throwing"
+                elif m_te:
+                    ro_step_idx = int(m_te.group(1))
+                    orig_out_hint = "threw error"
+                    cand_err_head = m_te.group(2).strip()
+                    cand_raised_type = cand_err_head
+                    cand_out_hint = f"threw {cand_err_head}" if cand_err_head else "threw error"
+                elif "FatalError" in error_types:
+                    cand_out_hint = "crashed FatalError"
+                elif "SignalCrash" in error_types:
+                    cand_out_hint = "crashed SignalCrash"
+
+            eff_rc = 0 if (not is_trunc and rc == 0 and len(passed_names) > 0 and not failed_names and not skipped_names) else (rc or 1)
+            return {
+                "exit_code": eff_rc,
+                "timed_out": False,
+                "total": len(passed_names) + len(failed_names) + len(skipped_names),
+                "passed": len(passed_names),
+                "failed": len(failed_names),
+                "skipped": len(skipped_names),
+                "passed_names": sorted(passed_names),
+                "failed_names": sorted(failed_names),
+                "skipped_names": sorted(skipped_names),
+                "error_types": error_types,
+                **({"output_truncated": True} if is_trunc else {}),
+                **({"failing_fuzz_seeds": fseeds} if fseeds else {}),
+                **({"candidate_locations": cand_locs} if cand_locs else {}),
+                **({"mismatch_hints": mhints} if mhints else {}),
+                **({"failing_ro_step": ro_step_idx} if ro_step_idx is not None else {}),
+                **({"original_outcome_hint": orig_out_hint} if orig_out_hint else {}),
+                **({"candidate_outcome_hint": cand_out_hint} if cand_out_hint else {}),
+                **({"candidate_raised_type": cand_raised_type} if cand_raised_type else {}),
+            }
+        finally:
+            shutil.rmtree(tmp_base, ignore_errors=True)
+
+    def run_batch(
+        self,
+        tree_root: Path,
+        entries: list[tuple[str, str]],
+        *,
+        plan: dict,
+        policy: dict,
+        scratch_dir: Path,
+        prepared: Any = None,
+        dependency_dirs: Any = None,
+        deadline: float | None = None,
+    ) -> tuple[bool, dict[str, dict]]:
+        manifest = plan.get("manifest") if isinstance(plan, dict) else None
+        if _resolve_authorized_swift is _ORIG_RESOLVE_AUTHORIZED_SWIFT:
+            swift_bin, base_env, chk_allowlist = _resolve_authorized_swift_with_allowlist(plan)
+        else:
+            swift_bin, base_env = _resolve_authorized_swift(plan)
+            chk_allowlist = (
+                _find_manifest_env_allowlist(
+                    manifest,
+                    ("swift", "swiftc", "xcodebuild"),
+                    resolved_executable=swift_bin,
+                    primary_names=("swift",),
+                )
+                if swift_bin
+                else None
+            )
+        swift_ver = _get_or_probe_swift_version(
+            swift_bin,
+            base_env,
+            roots=(Path(tree_root),),
+            manifest=manifest,
+            policy=policy,
+            deadline=deadline,
+            dependency_dirs=dependency_dirs,
+            env_allowlist=chk_allowlist,
+        )
+        if not swift_bin or not entries or _parse_swiftpm_manifest_details(Path(tree_root), swift_version=swift_ver) is None:
+            return False, {}
+        # `#fileID` includes the enclosing test target module name (`DiffProbeTests/...` vs `DiffR000Tests/...`);
+        # run `#fileID`-bearing probes individually in `DiffProbeTests` so module prefixes match 100%.
+        if any("#fileID" in _mask_swift_source(code, mask_literals=False) for _, code in entries):
+            return False, {}
+        tmp_base, copy_root = differential_testing._make_copy(tree_root, scratch_dir, prepared=prepared, copy_files=True)
+        try:
+            tag_to_id: dict[str, str] = {}
+            target_names: list[str] = []
+            for idx, (eid, _) in enumerate(entries):
+                t_name = f"DiffR{idx:03d}Tests"
+                tag_to_id[f"__NanolizeBatch{idx:03d}"] = eid
+                target_names.append(t_name)
+            harness_dir, _ = _prepare_swift_harness(copy_root, batch_targets=target_names, swift_version=swift_ver)
+            if harness_dir is None:
+                return False, {}
+            for idx, (_, code) in enumerate(entries):
+                t_name = target_names[idx]
+                tag = f"__NanolizeBatch{idx:03d}"
+                masked_code = _mask_swift_source(code, mask_literals=True)
+                # Compute transitive closure of XCTestCase subclasses within this entry.
+                class_parents: list[tuple[str, set[str]]] = []
+                for m_cls in re.finditer(r"\bclass\s+(?!func\b|var\b|let\b|subscript\b)`?([A-Za-z_][A-Za-z0-9_]*)`?\s*:\s*([^{]+)", masked_code):
+                    c_nm = m_cls.group(1)
+                    inh = {
+                        p.strip().split(".")[-1]
+                        for p in re.split(r"[,&]", re.split(r"\bwhere\b", m_cls.group(2), maxsplit=1)[0])
+                        if p.strip()
+                    }
+                    class_parents.append((c_nm, inh))
+                xc_set: set[str] = {"XCTestCase"}
+                changed = True
+                while changed:
+                    changed = False
+                    for c_nm, inh in class_parents:
+                        if c_nm not in xc_set and (inh & xc_set):
+                            xc_set.add(c_nm)
+                            changed = True
+                xc_classes = [c_nm for c_nm, _ in class_parents if c_nm != "XCTestCase" and c_nm in xc_set]
+                if not xc_classes:
+                    return False, {}
+                # Replace ONLY non-literal, non-comment, non-member-access, non-arg-label occurrences
+                # using exact character offsets from `masked_code`, keeping string literals untouched!
+                cls_alt = "|".join(re.escape(c) for c in sorted(xc_classes, key=len, reverse=True))
+                repl_spans: list[tuple[int, int, str]] = []
+                for m_id in re.finditer(rf"\b(?:{cls_alt})\b", masked_code):
+                    s_idx, e_idx = m_id.start(), m_id.end()
+                    ident = m_id.group(0)
+                    # Skip member access `expr.ClassName`
+                    prev_i = s_idx - 1
+                    while prev_i >= 0 and masked_code[prev_i] in (" ", "\t"):
+                        prev_i -= 1
+                    if prev_i >= 0 and masked_code[prev_i] == ".":
+                        continue
+                    # Check whether preceded by `class` keyword (declaration site `class ClassName: ...`)
+                    is_class_decl = bool(re.search(r"\bclass\s+$", masked_code[max(0, s_idx - 24) : s_idx]))
+                    if not is_class_decl:
+                        nxt_i = e_idx
+                        while nxt_i < len(masked_code) and masked_code[nxt_i] in (" ", "\t"):
+                            nxt_i += 1
+                        # Skip argument label `foo(ClassName: val)`
+                        if nxt_i < len(masked_code) and masked_code[nxt_i] == ":":
+                            continue
+                    repl_spans.append((s_idx, e_idx, f"{ident}{tag}"))
+                pieces: list[str] = []
+                last_off = 0
+                for s_idx, e_idx, rep in repl_spans:
+                    pieces.append(code[last_off:s_idx])
+                    pieces.append(rep)
+                    last_off = e_idx
+                pieces.append(code[last_off:])
+                tagged_code = "".join(pieces)
+                try:
+                    _write_contained_swift_scratch_file(
+                        copy_root,
+                        harness_dir / "Tests" / t_name / "DiffProbeTests.swift",
+                        tagged_code,
+                    )
+                except OSError:
+                    return False, {}
+
+            swift_env = _build_swift_sandbox_env(swift_bin, base_env, copy_root=copy_root, env_allowlist=chk_allowlist)
+            res = _run_swiftpm_xctest_in_sandbox(
+                copy_root,
+                swift_bin,
+                base_env=base_env,
+                swift_env=swift_env,
+                name="diff-swift-ratchet-batch",
+                timeout=min(max(120, 20 * len(entries)), 240),
+                policy=policy,
+                deadline=deadline,
+                dependency_dirs=dependency_dirs,
+                manifest=manifest,
+                env_allowlist=chk_allowlist,
+            )
+            if _is_sandbox_timed_out(res):
+                return True, {}
+            if res.get("output_truncated"):
+                return False, {}
+            rc = res.get("exit_code")
+            raw_out = str(res.get("stdout") or "") + "\n" + str(res.get("stderr") or "")
+
+            mapped: dict[str, dict] = {
+                eid: {"total": 0, "passed": 0, "failed": 0, "skipped": 0, "error_types": []}
+                for eid in tag_to_id.values()
+            }
+            err_msgs_by_eid: dict[str, list[str]] = {eid: [] for eid in tag_to_id.values()}
+            unattributed_error = False
+            for m_err in _SWIFT_XCTEST_ERR_LINE_RE.finditer(raw_out):
+                cls_nm = (m_err.group("objc_cls") or m_err.group("linux_cls") or "").split(".")[-1]
+                matched_eid = None
+                for tag, eid in tag_to_id.items():
+                    if cls_nm.endswith(tag):
+                        matched_eid = eid
+                        err_msgs_by_eid[eid].append((m_err.group("msg") or "").strip())
+                        break
+                if matched_eid is None:
+                    unattributed_error = True
+
+            unattributed_case = False
+            for m_tc in _SWIFT_XCTEST_CASE_LINE_RE.finditer(raw_out):
+                cls_nm = (m_tc.group("objc_cls") or m_tc.group("linux_cls") or "").split(".")[-1]
+                fn_nm = m_tc.group("objc_fn") or m_tc.group("linux_fn") or ""
+                status = m_tc.group("status")
+                is_verify_hook = (
+                    "ZZZZZZRoVerifyCompleteTests" in cls_nm
+                    or fn_nm == "testZZZZZZRoVerifyComplete"
+                )
+                eid = next((e for tag, e in tag_to_id.items() if cls_nm.endswith(tag)), None)
+                if eid is None or not fn_nm:
+                    if not is_verify_hook:
+                        unattributed_case = True
+                    continue
+                b = mapped[eid]
+                if status == "failed":
+                    b["total"] += 1
+                    b["failed"] += 1
+                    joined_msg = "\n".join(err_msgs_by_eid.get(eid) or ())
+                    mm = [
+                        e for e in ref_oracle_multilang.STANDARD_MISMATCH_ERRORS
+                        if e in joined_msg and e != "ReferenceMismatchError"
+                    ]
+                    if not mm and "ReferenceMismatchError" in joined_msg:
+                        mm = ["ReferenceMismatchError"]
+                    b["error_types"] = mm or ["AssertionFailed"]
+                elif status == "skipped":
+                    if not is_verify_hook:
+                        b["total"] += 1
+                        b["skipped"] += 1
+                elif not is_verify_hook:
+                    b["total"] += 1
+                    b["passed"] += 1
+
+            if unattributed_case or unattributed_error:
+                return False, {}
+            if rc != 0 and (
+                "testZZZZZZRoVerifyComplete" in raw_out
+                or "step trace truncated" in raw_out
+                or "Fatal error:" in raw_out
+                or "Precondition failed" in raw_out
+                or (isinstance(rc, int) and (rc < 0 or rc >= 128))
+            ):
+                for s_eid, s_code in entries:
+                    if (
+                        ("RO_SEALED_STEPS" in s_code or "RoSealedBundleObserver" in s_code)
+                        and s_eid in mapped
+                        and mapped[s_eid]["failed"] == 0
+                    ):
+                        mapped[s_eid]["failed"] = 1
+                        mapped[s_eid]["total"] = max(1, mapped[s_eid]["total"])
+            if rc != 0 and not any(b["failed"] > 0 for b in mapped.values()):
+                return False, {}
+            if any(b["total"] == 0 for b in mapped.values()):
+                return False, {}
+            return False, mapped
+        finally:
+            shutil.rmtree(tmp_base, ignore_errors=True)
+
+
+from . import differential_terraform as _differential_terraform
+
+
+class TerraformDifferentialAdapter(_differential_terraform.TerraformDifferentialAdapter, DifferentialLanguageAdapter):
+    """Registered Terraform/OpenTofu HCL2 differential adapter."""
+
+
 ADAPTER_REGISTRY: dict[str, type[DifferentialLanguageAdapter]] = {
     languages.PYTHON: PythonDifferentialAdapter,
     languages.NODE: NodeTSDifferentialAdapter,
     languages.GO: GoDifferentialAdapter,
     languages.RUST: RustDifferentialAdapter,
     languages.CPP: CppDifferentialAdapter,
+    SWIFT: SwiftDifferentialAdapter,
+    TERRAFORM: TerraformDifferentialAdapter,
 }
 
 
 def find_nonpython_symbol_span(file_path: Path, symbol_tail: str, language: str) -> tuple[int, int] | None:
-    """Locate ``(start_line, end_line)`` of ``symbol_tail`` in a candidate JS/TS, Go, Rust, or C/C++ file."""
+    """Locate ``(start_line, end_line)`` of ``symbol_tail`` in a candidate JS/TS, Go, Rust, C/C++, Swift, or Terraform file."""
     if not symbol_tail or not file_path.is_file():
         return None
+    if language == "terraform":
+        from . import differential_terraform
+        return differential_terraform.find_hcl_symbol_span(file_path, symbol_tail)
     try:
         raw = file_path.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -7059,13 +11414,16 @@ def find_nonpython_symbol_span(file_path: Path, symbol_tail: str, language: str)
     total_lines = len(lines)
     if total_lines <= 0:
         return None
-    masked = _strip_c_style_comments(
-        raw,
-        allow_backtick_strings=(language in ("node", "go")),
-        lang=language,
-        mask_literals=True,
-        preserve_offsets=True,
-    )
+    if language == "swift":
+        masked = _mask_swift_source(raw, mask_literals=True)
+    else:
+        masked = _strip_c_style_comments(
+            raw,
+            allow_backtick_strings=(language in ("node", "go")),
+            lang=language,
+            mask_literals=True,
+            preserve_offsets=True,
+        )
     if language == "rust":
         masked = _mask_rust_cfg_test_blocks(masked)
 
@@ -7497,6 +11855,51 @@ def find_nonpython_symbol_span(file_path: Path, symbol_tail: str, language: str)
                 if sp is not None:
                     return sp
         return None
+    if language == "swift":
+        sym_clean = symbol_tail.split("(", 1)[0].strip()
+        if "." in sym_clean:
+            tname, mname = sym_clean.rsplit(".", 1)
+            first_type_span: tuple[int, int] | None = None
+            for m_ty in re.finditer(
+                rf"\b(?:struct|class|enum|actor|protocol|extension)\s+(?!func\b|var\b|let\b|subscript\b)`?{re.escape(tname)}`?\b",
+                masked,
+            ):
+                b_open = _find_swift_body_brace(masked, m_ty.end(), allow_bodyless=False)
+                if b_open == -1:
+                    continue
+                b_close = _find_matching_delim(masked, b_open, "{", "}")
+                if b_close == -1:
+                    continue
+                if first_type_span is None:
+                    first_type_span = _to_span(m_ty.start(), b_close)
+                tbody = masked[b_open + 1 : b_close]
+                if mname == "init":
+                    pat_m = r"\binit\s*[?!]?\s*(?:<[^>{;]*>)?\s*\("
+                elif mname == "subscript":
+                    pat_m = r"\bsubscript\s*(?:<[^>{;]*>)?\s*\("
+                else:
+                    pat_m = rf"\b(?:func|var|let|case|typealias|associatedtype)\s+`?{re.escape(mname)}`?\b"
+                mm = re.search(pat_m, tbody)
+                if mm:
+                    abs_s = b_open + 1 + mm.start()
+                    abs_e = b_open + 1 + mm.end()
+                    b_mem = _find_swift_body_brace(masked, abs_e, allow_bodyless=True, limit=b_close)
+                    if b_mem != -1:
+                        bc_mem = _find_matching_delim(masked, b_mem, "{", "}")
+                        return _to_span(abs_s, bc_mem if bc_mem != -1 else b_mem)
+                    nl = masked.find("\n", abs_e, b_close)
+                    return _to_span(abs_s, nl if nl != -1 else abs_e)
+            # Do NOT fall back to matching an unrelated member name in a file that never declares/extends `tname`.
+            return first_type_span
+        for pat in (
+            r"\binit\s*[?!]?\s*(?:<[^>{;]*>)?\s*\(" if sym_clean == "init" else rf"\bfunc\s+`?{re.escape(sym_clean)}`?\b",
+            rf"\b(?:struct|class|enum|actor|protocol|typealias|var|let)\s+(?!func\b|var\b|let\b|subscript\b)`?{re.escape(sym_clean)}`?\b",
+        ):
+            m = re.search(pat, masked)
+            if m:
+                sp = _brace_span(m.start(), m.end())
+                return sp if sp is not None else _to_span(m.start(), m.end())
+        return None
     return None
 
 
@@ -7547,8 +11950,13 @@ def is_rust_test_line(file_path: Path, line_no: int) -> bool:
 
 
 def find_enclosing_callable_at_line(file_path: Path, line_no: int, language: str) -> str:
-    """Return the innermost enclosing callable name at 1-based ``line_no`` in a candidate JS/TS, Go, Rust, or C/C++ file."""
-    if line_no < 1 or not file_path.is_file() or language not in ("node", "go", "rust", "cpp"):
+    """Return the innermost enclosing callable name at 1-based ``line_no`` in a candidate JS/TS, Go, Rust, C/C++, Swift, or Terraform file."""
+    if line_no < 1 or not file_path.is_file():
+        return ""
+    if language == "terraform":
+        from . import differential_terraform
+        return differential_terraform.enclosing_hcl_symbol_name(file_path, line_no) or ""
+    if language not in ("node", "go", "rust", "cpp", "swift"):
         return ""
     try:
         raw = file_path.read_text(encoding="utf-8", errors="replace")
@@ -7557,13 +11965,16 @@ def find_enclosing_callable_at_line(file_path: Path, line_no: int, language: str
     total_lines = len(raw.splitlines())
     if total_lines <= 0 or line_no > total_lines:
         return ""
-    masked = _strip_c_style_comments(
-        raw,
-        allow_backtick_strings=(language in ("node", "go")),
-        lang=language,
-        mask_literals=True,
-        preserve_offsets=True,
-    )
+    if language == "swift":
+        masked = _mask_swift_source(raw, mask_literals=True)
+    else:
+        masked = _strip_c_style_comments(
+            raw,
+            allow_backtick_strings=(language in ("node", "go")),
+            lang=language,
+            mask_literals=True,
+            preserve_offsets=True,
+        )
     if language == "rust":
         masked = _mask_rust_cfg_test_blocks(masked)
     elif language == "cpp":
@@ -7981,6 +12392,50 @@ def find_enclosing_callable_at_line(file_path: Path, line_no: int, language: str
         _walk_cpp(0, len(masked), "", in_class=False)
         return best_name
 
+    if language == "swift":
+        ty_re = re.compile(
+            r"\b(?:struct|class|enum|actor|protocol|extension)\s+(?!func\b|var\b|let\b|subscript\b)`?([A-Za-z_][A-Za-z0-9_.]*)`?\b"
+        )
+        fn_re = re.compile(r"\bfunc\s+`?([A-Za-z_][A-Za-z0-9_]*)`?\s*(?:<[^>{;]*>)?\s*\(")
+        init_re = re.compile(r"\b(init|subscript)\s*[?!]?\s*(?:<[^>{;]*>)?\s*\(")
+
+        def _walk_sw(base_off: int, end_off: int, prefix: str) -> None:
+            i_s = base_off
+            while i_s < end_off:
+                ch_s = masked[i_s]
+                if ch_s == "{":
+                    cb = _find_matching_delim(masked, i_s, "{", "}")
+                    i_s = (cb + 1) if cb != -1 else (i_s + 1)
+                    continue
+                if ch_s.isalpha() and (i_s == base_off or not (masked[i_s - 1].isalnum() or masked[i_s - 1] == "_")):
+                    mt = ty_re.match(masked, i_s, end_off)
+                    if mt:
+                        bo = _find_swift_body_brace(masked, mt.end(), allow_bodyless=False, limit=end_off)
+                        if bo != -1:
+                            cb = _find_matching_delim(masked, bo, "{", "}")
+                            if cb != -1 and cb <= end_off:
+                                sub_p = f"{prefix}.{mt.group(1)}" if (prefix and "." not in mt.group(1)) else mt.group(1)
+                                _record(sub_p, i_s, cb)
+                                _walk_sw(bo + 1, cb, sub_p)
+                                i_s = cb + 1
+                                continue
+                    mf = fn_re.match(masked, i_s, end_off) or init_re.match(masked, i_s, end_off)
+                    if mf:
+                        cp = _find_matching_delim(masked, mf.end() - 1, "(", ")")
+                        if cp != -1 and cp < end_off:
+                            bo = _find_swift_body_brace(masked, cp + 1, allow_bodyless=True, limit=end_off)
+                            if bo != -1:
+                                cb = _find_matching_delim(masked, bo, "{", "}")
+                                if cb != -1 and cb <= end_off:
+                                    qname = f"{prefix}.{mf.group(1)}" if prefix else mf.group(1)
+                                    _record(qname, i_s, cb)
+                                    i_s = cb + 1
+                                    continue
+                i_s += 1
+
+        _walk_sw(0, len(masked), "")
+        return best_name
+
     return ""
 
 
@@ -8043,5 +12498,12 @@ def collect_production_type_identifiers(
         elif language == "cpp":
             masked = _strip_c_style_comments(raw, allow_backtick_strings=False, lang="cpp", mask_literals=True)
             for m in re.finditer(r"\b(?:class|struct|enum|using)\s+([A-Za-z_][A-Za-z0-9_]{0,63})\b", masked):
+                found.add(m.group(1))
+        elif language == "swift":
+            masked = _mask_swift_source(raw, mask_literals=True)
+            for m in re.finditer(
+                r"\b(?:struct|class|enum|actor|protocol|typealias)\s+(?!func\b|var\b|let\b|subscript\b)`?([A-Za-z_][A-Za-z0-9_]{0,63})`?\b",
+                masked,
+            ):
                 found.add(m.group(1))
     return frozenset(found)

@@ -98,7 +98,14 @@ def _is_nonsymlink_under(root: Path, rel_posix: str) -> Path | None:
 def _is_source_module_file(tree_root: Path, rel: str) -> bool:
     from .repository import MODULE_SUFFIXES, module_file
 
-    if rel.lower().endswith((".d.ts", ".d.mts", ".d.cts")):
+    low = rel.lower()
+    if low.endswith((
+        ".d.ts", ".d.mts", ".d.cts",
+        ".tftest.hcl", ".tftest.json", ".tofutest.hcl", ".tofutest.json",
+        ".tfmock.hcl", ".tfmock.json", ".tofumock.hcl", ".tofumock.json",
+    )):
+        return False
+    if PurePosixPath(rel).suffix.lower() == ".json" and not low.endswith((".tf.json", ".tofu.json")):
         return False
     if PurePosixPath(rel).suffix.lower() in MODULE_SUFFIXES:
         return bool(module_file(tree_root, rel))
@@ -175,6 +182,8 @@ def candidate_files_for_codegraph(cand_root: Path, plan: dict | None) -> tuple[l
                 allowed_exts.update({".ts", ".tsx", ".js", ".mjs", ".cjs", ".mts", ".cts"})
             elif ext in (".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".hxx"):
                 allowed_exts.update({".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".hh", ".hxx"})
+            elif ext in (".tf", ".tofu") or orel.lower().endswith((".tf.json", ".tofu.json")):
+                allowed_exts.update({".tf", ".tofu", ".json"})
             parent_d = PurePosixPath(orel).parent.as_posix()
             dir_to_cap.setdefault(parent_d, fmap.get(orel, default_cap))
 
@@ -324,6 +333,10 @@ def _classify_is_public(
         if visibility in ("private", "protected"):
             return False
         return not name.startswith("_")
+    if lang == "swift":
+        return visibility in ("public", "open") or bool(is_exported)
+    if lang == "terraform":
+        return True
     return bool(is_exported)
 
 
@@ -573,6 +586,7 @@ class RepoGraphView:
             finally:
                 conn.close()
 
+        has_swift_db_syms = any(s.language.lower() == "swift" for s in self.symbols.values())
         for rel in sorted(self.retained_set):
             if rel.endswith((".c", ".cc", ".cpp", ".cxx", ".h", ".hpp")):
                 cpp_syms = _extract_cpp_functions_pure(self.tree_root, rel, "cpp")
@@ -588,6 +602,29 @@ class RepoGraphView:
                             for tgt_sym in candidates:
                                 self.edges_out.setdefault(s.node_id, []).append(
                                     (tgt_sym.node_id, "calls", {"resolvedBy": "cpp-scan"})
+                                )
+            elif rel.endswith(".swift") and not has_swift_db_syms:
+                sw_syms = _extract_brace_lang_file_symbols(self.tree_root, rel, "swift")
+                for s in sw_syms:
+                    self.symbols[s.node_id] = s
+            elif rel.lower().endswith((".tf", ".tf.json", ".tofu", ".tofu.json")):
+                from . import differential_terraform
+                for s in differential_terraform.extract_hcl_codegraph_symbols(self.tree_root, rel):
+                    self.symbols[s.node_id] = s
+        if not has_swift_db_syms:
+            sw_all = [s for s in self.symbols.values() if s.language.lower() == "swift"]
+            if sw_all:
+                sw_by_name: dict[str, list[GraphSymbol]] = {}
+                for s in sw_all:
+                    sw_by_name.setdefault(s.name, []).append(s)
+                for s in sw_all:
+                    for callee_name, candidates in sw_by_name.items():
+                        if callee_name == s.name:
+                            continue
+                        if re.search(rf"\b{re.escape(callee_name)}\s*\(", s.source_code):
+                            for tgt_sym in candidates:
+                                self.edges_out.setdefault(s.node_id, []).append(
+                                    (tgt_sym.node_id, "calls", {"resolvedBy": "swift-scan"})
                                 )
 
         self._resolve_reexports()
@@ -728,6 +765,13 @@ class RepoGraphView:
                 if sym.parent_class:
                     return f"rs:{mod}:{sym.parent_class}::{nm}"
                 return f"rs:{mod}:{nm}"
+            if lang == "swift":
+                if sym.parent_class:
+                    return f"swift:{entry_file}:{sym.parent_class}.{nm}"
+                return f"swift:{entry_file}:{nm}"
+            if lang == "terraform":
+                mod_d = PurePosixPath(entry_file).parent.as_posix()
+                return f"terraform:{mod_d}:{sym.qualified_name}"
             return f"{lang}:{entry_file}:{nm}"
 
         for sym in self.symbols.values():
@@ -1049,6 +1093,9 @@ def _extract_python_file_symbols(tree_root: Path, rel_path: str) -> list[GraphSy
 
 
 def _extract_brace_lang_file_symbols(tree_root: Path, rel_path: str, lang: str) -> list[GraphSymbol]:
+    if lang == "terraform":
+        from . import differential_terraform
+        return differential_terraform.extract_hcl_codegraph_symbols(tree_root, rel_path)
     """Pure-Python same-file function/method span extractor for TS/JS, Go, and Rust when ``codegraph`` is off."""
     from . import differential_adapters
 
@@ -1062,13 +1109,16 @@ def _extract_brace_lang_file_symbols(tree_root: Path, rel_path: str, lang: str) 
     except OSError:
         return []
     eff_raw = differential_adapters._strip_rust_test_items(raw_text) if lang == "rust" else raw_text
-    clean = differential_adapters._strip_c_style_comments(
-        eff_raw,
-        allow_backtick_strings=(lang in ("node", "typescript", "javascript", "go")),
-        lang=lang,
-        mask_literals=True,
-        preserve_offsets=True,
-    )
+    if lang == "swift":
+        clean = differential_adapters._mask_swift_source(eff_raw, mask_literals=True)
+    else:
+        clean = differential_adapters._strip_c_style_comments(
+            eff_raw,
+            allow_backtick_strings=(lang in ("node", "typescript", "javascript", "go")),
+            lang=lang,
+            mask_literals=True,
+            preserve_offsets=True,
+        )
     lines_raw = eff_raw.splitlines()
     line_starts = [0]
     for ln in eff_raw.splitlines(keepends=True):
@@ -1166,6 +1216,106 @@ def _extract_brace_lang_file_symbols(tree_root: Path, rel_path: str, lang: str) 
                     source_code="\n".join(lines_raw[s_ln - 1 : e_ln]),
                 )
             )
+    elif lang == "swift":
+        sibling_sources = {rel_path: raw_text}
+        sw_info = differential_adapters._parse_swiftpm_manifest_details(tree_root)
+        target_dir_rel = ""
+        for _t_nm, t_dir in ((sw_info or {}).get("library_targets") or {}).items():
+            norm_td = t_dir.strip("/")
+            if norm_td and (rel_path == norm_td or rel_path.startswith(norm_td + "/")):
+                if len(norm_td) > len(target_dir_rel):
+                    target_dir_rel = norm_td
+        if not target_dir_rel:
+            p_parts = PurePosixPath(rel_path).parts
+            if len(p_parts) >= 3 and p_parts[0] == "Sources":
+                target_dir_rel = f"Sources/{p_parts[1]}"
+        if target_dir_rel:
+            t_dir_abs = tree_root / target_dir_rel
+            if t_dir_abs.is_dir():
+                for sib in sorted(t_dir_abs.rglob("*.swift")):
+                    if sib.is_file() and not sib.is_symlink():
+                        sib_rel = sib.relative_to(tree_root).as_posix()
+                        if sib_rel not in sibling_sources:
+                            try:
+                                sibling_sources[sib_rel] = sib.read_text(encoding="utf-8", errors="replace")
+                            except OSError:
+                                pass
+        pub_api = differential_adapters._extract_swift_module_public_api(sibling_sources)
+        pub_types = {s for s in pub_api if "(" not in s}
+        ty_re = re.compile(
+            r"(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)"
+            r"(?P<kind>struct|class|enum|actor|protocol|extension)\s+"
+            r"(?!func\b|var\b|let\b|subscript\b)"
+            r"`?(?P<name>[A-Za-z_][A-Za-z0-9_.]*)`?\b"
+        )
+        fn_re = re.compile(r"(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)func\s+`?(?P<name>[A-Za-z_][A-Za-z0-9_]*)`?\s*(?:<[^>{;]*>)?\s*\(")
+        init_re = re.compile(r"(?P<mods>(?:[A-Za-z_][A-Za-z0-9_]*\s+)*)(?P<name>init|subscript)\s*[?!]?\s*(?:<[^>{;]*>)?\s*\(")
+
+        def _walk_sw_syms(b_start: int, b_end: int, pref: str, parent_pub: bool, scope_mode: str) -> None:
+            idx = b_start
+            while idx < b_end:
+                ch = clean[idx]
+                if ch == "{":
+                    cb = differential_adapters._find_matching_delim(clean, idx, "{", "}")
+                    idx = (cb + 1) if cb != -1 else (idx + 1)
+                    continue
+                if ch.isalpha() and (idx == b_start or not (clean[idx - 1].isalnum() or clean[idx - 1] == "_")):
+                    mt = ty_re.match(clean, idx, b_end)
+                    if mt:
+                        bo = differential_adapters._find_swift_body_brace(clean, mt.end(), allow_bodyless=False, limit=b_end)
+                        if bo != -1:
+                            cb = differential_adapters._find_matching_delim(clean, bo, "{", "}")
+                            if cb != -1 and cb <= b_end:
+                                tnm = mt.group("name")
+                                mods = mt.group("mods") or ""
+                                kind = mt.group("kind")
+                                q_ty = f"{pref}.{tnm}" if (pref and "." not in tnm) else tnm
+                                if kind == "extension":
+                                    ext_pub = bool(differential_adapters._SWIFT_EXPLICIT_PUB_RE.search(mods))
+                                    is_pub = not differential_adapters._SWIFT_EXPLICIT_NONPUB_RE.search(mods) and (ext_pub or tnm in pub_types)
+                                    sub_mode = "public_extension" if ext_pub else "nominal_extension"
+                                else:
+                                    is_pub = parent_pub and differential_adapters._swift_member_is_public(mods, scope_mode)
+                                    sub_mode = "public_protocol" if kind == "protocol" else "public_nominal"
+                                _walk_sw_syms(bo + 1, cb, q_ty, is_pub, sub_mode)
+                                idx = cb + 1
+                                continue
+                    mf = fn_re.match(clean, idx, b_end) or init_re.match(clean, idx, b_end)
+                    if mf:
+                        cp = differential_adapters._find_matching_delim(clean, mf.end() - 1, "(", ")")
+                        if cp != -1 and cp < b_end:
+                            bo = differential_adapters._find_swift_body_brace(clean, cp + 1, allow_bodyless=True, limit=b_end)
+                            if bo != -1:
+                                cb = differential_adapters._find_matching_delim(clean, bo, "{", "}")
+                                if cb != -1 and cb <= b_end:
+                                    nm = mf.group("name")
+                                    mods = mf.group("mods") or ""
+                                    is_pub = parent_pub and differential_adapters._swift_member_is_public(mods, scope_mode)
+                                    qnm = f"{pref}.{nm}" if pref else nm
+                                    s_ln, e_ln = _off_to_ln(idx), _off_to_ln(cb)
+                                    out.append(
+                                        GraphSymbol(
+                                            node_id=f"swift:{rel_path}:{qnm}:{s_ln}",
+                                            name=nm,
+                                            qualified_name=qnm,
+                                            kind="method" if pref else "function",
+                                            language="swift",
+                                            file_path=rel_path,
+                                            start_line=s_ln,
+                                            end_line=e_ln,
+                                            signature="",
+                                            visibility="public" if is_pub else "internal",
+                                            is_exported=is_pub,
+                                            is_public=is_pub,
+                                            parent_class=pref or None,
+                                            source_code="\n".join(lines_raw[s_ln - 1 : e_ln]),
+                                        )
+                                    )
+                                    idx = cb + 1
+                                    continue
+                idx += 1
+
+        _walk_sw_syms(0, len(clean), "", True, "top")
     else:
         fn_pat = re.compile(r"(?P<exp>\bexport\s+)?function\s+(?P<name>[A-Za-z_$][A-Za-z0-9_$]*)\s*(?:<[^>]*>)?\s*\([^)]*\)[^{;]*\{")
         for fm in fn_pat.finditer(clean):
