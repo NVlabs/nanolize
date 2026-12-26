@@ -211,7 +211,7 @@
     "Each row is one lap: the run starts a new one whenever it goes back to an earlier stage.": "每一行是一圈：每当运行回到更早的阶段，就另起一行。",
     "Rn: the calls the controller chose in round n": "Rn：controller 在第 n 轮选择的调用", "Planned, not run yet": "计划中，尚未运行",
     "The flow shows what was done, in the order it was done: the host agent's steps as it reported them, the job's from its own records. Passing checks are bounded evidence, not proof of full equivalence.":
-      "流程图按发生的先后显示做过的事：host agent 的步骤按它自己的汇报，job 的步骤取自 job 自己的记录。检查通过只是有限的证据，不能证明完全等价。",
+      "流程图按发生的先后显示做过的事：宿主智能体的步骤来自它的汇报，作业步骤来自作业记录。检查通过只是有限的证据，不能证明完全等价。",
     // stages, roles and states
     "Discover": "发现", "Select scope": "选择范围", "Freeze contract": "冻结契约",
     "Rewrite": "重写", "Verify & repair": "验证与修复", "Deliver": "交付",
@@ -284,7 +284,7 @@
     "Scope plan": "范围规划", "Core preset plus dependency closure; source + configuration token inventory": "核心预设加依赖闭包；统计源码 + 配置 token",
     "Readiness audit": "就绪审计", "Each selected source leaf has a direct check, at least one output comparison, mixed checks adapted": "每个选中的源码叶节点都有直接检查，至少一项输出比对，混合检查已适配",
     "Prerequisites": "前置条件", "Runner and execution backend available": "runner 和执行后端可用",
-    "The host agent is mapping the repository.": "宿主 agent 正在梳理仓库。", "Waiting for the host agent.": "等待宿主 agent。",
+    "The host agent is mapping the repository.": "宿主智能体正在梳理仓库。", "Waiting for the host agent.": "等待宿主智能体。",
     "optional": "可选", "reported by the agent": "由 agent 上报",
     // stage 02
     "Selection submitted; the job owns the rest of the run.": "已提交选择；后续阶段由 job 负责。",
@@ -295,7 +295,7 @@
     "Choose capabilities": "选择能力", "{kept} of {total} kept": "保留 {kept}/{total}", "submitted": "已提交", "in the panel below": "在下方面板中",
     "Submit checks": "提交检查", "Schema-3 selection; manifest and operation contract must match; readiness re-audited for this scope; each submission creates at most one job and retrying the same submission reuses it": "schema-3 选择；manifest 和操作契约必须一致；按此范围重新审计就绪性；每次提交最多创建一个 job，重试同一次提交会复用它",
     "The selection service is {status}; restart the review to choose a scope.": "选择服务{status}；请重启审阅后再选择范围。", "+{n} more": "另外 {n} 项",
-    "Job queued": "Job 已排队", "Size target": "规模目标", "{percent}% · advisory": "{percent}% · 仅供参考",
+    "Job queued": "作业已排队", "job {id}": "作业 {id}", "Size target": "规模目标", "{percent}% · advisory": "{percent}% · 仅供参考",
     // the scope check in stage 02, and the scope drift of a delivery
     "Scope check": "范围核对", "could not be made": "未能完成",
     "; the check reads imports and references only, so a selection that passes it can still fail when the job freezes its contract": "；核对只读导入和引用，所以通过核对的选择在作业冻结契约时仍可能失败",
@@ -1067,7 +1067,7 @@
     "Units": "单元",
     "Contract submitted; the job owns the rest of the run.": "契约已提交；之后的运行由 job 负责。",
     "The review service is {status}; restart the review to submit the contract.": "审阅服务{status}；请重启审阅后再提交契约。",
-    "The host agent submits the contract: a product run has no selection.": "由 host agent 提交契约：产物模式的运行没有范围选择。",
+    "The host agent submits the contract: a product run has no selection.": "由宿主智能体提交契约：产物模式的运行没有范围选择。",
     "The contract is reviewed once the product is found.": "找到产物之后才审阅契约。",
     "Review service": "审阅服务",
     "Owner-configured runner and limits; a product run sends no selection": "runner 和限额由 owner 配置；产物模式的运行不发送范围选择",
@@ -1217,6 +1217,12 @@
     const chosen = locale === "zh-CN" && Object.hasOwn(ZH, template) ? ZH[template] : template;
     return values ? chosen.replace(/\{(\w+)\}/g, (slot, key) => Object.hasOwn(values, key) ? String(values[key]) : slot) : chosen;
   }
+
+  // The environment reports these step names verbatim. Only translate a whole key, never an agent's prose.
+  const ENV_STEPS = {create_venv: "创建虚拟环境", install_requirements: "安装依赖", add_requirements: "添加依赖",
+    remove_target_project: "卸载目标项目"};
+  const discoveryLabel = label => locale === "zh-CN" && Object.hasOwn(ENV_STEPS, label) ? ENV_STEPS[label] : label;
+  const jobLabel = id => T("job {id}", {id: String(id || "").slice(0, 8)});
 
   /* The stage model is computed once on the server (run_dashboard.stage_model): the stages, per-stage states,
      the stage shown by default (`current`), each event's stage, author calls and loop counts.
@@ -3084,7 +3090,7 @@
         {value: review ? (review.public ? T("public link") : T("local")) + " · " + (ready ? T("serving") : enumWord(review.status)) : "",
          rule: T("Owner-configured runner and limits; a product run sends no selection")}));
       out.items.push(...contractItems(contract));
-      out.items.push(item("step", T("Job queued"), job ? "done" : "pending", {value: job ? "job " + job.job_id.slice(0, 8) : ""}));
+      out.items.push(item("step", T("Job queued"), job ? "done" : "pending", {value: job ? jobLabel(job.job_id) : ""}));
       return out;
     }
     if (!job) { out.now = T("Starts once the contract is submitted."); return out; }
@@ -3301,7 +3307,7 @@
         const got = byId[def.id];
         const status = got ? got.status : state === "done" ? (def.optional ? "skipped" : "unknown") : "pending";
         // The agent's own wording is shown only when it differs from the canonical label in either language.
-        const reported = got ? got.label || "" : "";
+        const reported = got ? discoveryLabel(got.label) || "" : "";
         // The host agent of a product run reports what it did under some of these ids with labels of its own (the
         // input branch, the render commands, the trial render) and the others as skipped: such a step is shown by
         // its own label, as a step, without the rule of the step whose id it borrows.
@@ -3310,7 +3316,7 @@
           value: reported && reported !== def.label && reported !== T(def.label) ? reported : def.optional && !got ? T("optional") : ""}));
       }
       for (const s of steps.filter(s => !DISCOVER_STEPS.some(d => d.id === s.id)))
-        out.items.push(item("step", s.label, s.status, {value: T("reported by the agent")}));
+        out.items.push(item("step", discoveryLabel(s.label), s.status, {value: T("reported by the agent")}));
       out.chips = (recorded.metrics || []).map(row => [row.label, row.value]);
       return out;
     }
@@ -3334,7 +3340,7 @@
       // that the review's, of the selection it opened with. A review that asked for none has neither.
       const submitted = job && (view.progress || {}).scope_check, opened = review && review.scope_check;
       if (submitted || opened) out.items.push(scopeCheckItem(submitted || opened, Boolean(submitted)));
-      out.items.push(item("step", T("Job queued"), job ? "done" : "pending", {value: job ? "job " + job.job_id.slice(0, 8) : ""}));
+      out.items.push(item("step", T("Job queued"), job ? "done" : "pending", {value: job ? jobLabel(job.job_id) : ""}));
       if (job) {
         out.chips = [];
         if (selection.retain_percent != null) out.chips.push([T("Size target"), T("{percent}% · advisory", {percent: selection.retain_percent})]);
@@ -3545,7 +3551,7 @@
         // until this job seals (strategies.advice.planned). One that has compared is such a job (run-flow.js: draftCompared).
         const repairs = (view.draft.steps || []).some(step => step.tool === "compare_behavior" && !["queued", "pending", "skipped"].includes(step.state));
         out.items.push(item("step", T("Draft job"), drafted,
-          {value: "job " + String(view.draft.job_id || "").slice(0, 8) + " · " + (drafted === "done" ? T("first implementation ready")
+          {value: jobLabel(view.draft.job_id) + " · " + (drafted === "done" ? T("first implementation ready")
             : drafted === "active" ? (repairs ? T("comparing and repairing the first implementation") : T("writing the first implementation")) : T(LABEL[drafted])),
            rule: T("A second job writes the first implementation on its own clone while this job freezes the contract; this job imports it after its seal and verifies it itself")
              + (repairs ? " " + T("In parallel mode the draft job compares and repairs what it wrote until this job seals; nothing it compared is evidence") : "")}));
@@ -4230,7 +4236,7 @@
       render(lastView);
     };
     const flowUI = win.NanolizeRunFlow ? win.NanolizeRunFlow.mount(win, {onStage: openStage, onStep: step => step.stage && openStage(step.stage),
-      selectedStage: () => shownStage, stageTitle: title => T(title), adviceName, enumWord, pauseText, pauseNeeds, resultFacts, droppedNote, endNote, endedText,
+      selectedStage: () => shownStage, stageTitle: title => T(title), discoveryLabel, adviceName, enumWord, pauseText, pauseNeeds, resultFacts, droppedNote, endNote, endedText,
       stepLimit: view => stepLimit(view, clock()),
       // The run's own events, newest first, for the activity's tab of them: what the host agent and the job said, in
       // their words (once a box of its own under the activity, which listed much of the same a second time).
@@ -4255,7 +4261,7 @@
       const meta = $("jobmeta");
       meta.replaceChildren(h("span", "pill " + state.cls + (state.quiet ? " quiet" : ""), state.cls === "active" ? h("span", "spin") : null, state.label));
       if (!m.terminal) meta.append(h("span", "", T("Stage") + " ", h("b", "", pad(m.current + 1)), " · " + T(m.stages[m.current].title)));
-      if (m.job) meta.append(h("span", "mono", "job " + m.job.job_id.slice(0, 8) + "…"));
+      if (m.job) meta.append(h("span", "mono", jobLabel(m.job.job_id) + "…"));
       // The whole run's time: the sentence below says how long the step that runs has taken, and nothing said how long all of it had.
       const whole = runSpan(view, clock());
       if (whole) meta.append(h("span", "ran", whole.ended ? T("ran {time}", {time: span(whole.seconds)}) : T("running for {time}", {time: span(whole.seconds)})));

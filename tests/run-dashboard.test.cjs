@@ -93,6 +93,12 @@ test("stage 02 embeds the selection page until a job exists, then summarizes the
   assert.equal(dashboard.overall(blocked, dashboard.model(blocked)).label, "Needs attention");
 });
 
+test("the job label follows the page language and keeps the same short id", () => {
+  const view = base({job: job("queued", ["queued"])});
+  assert.equal(byLabel(flow(view, 1), "Job queued").value, "job aaaaaaaa");
+  inChinese(() => assert.equal(byLabel(flow(view, 1), "作业已排队").value, "作业 aaaaaaaa"));
+});
+
 test("discovery shows canonical steps by id and never marks unreported ones as done", () => {
   const view = base({stages: {discover: {status: "done", summary: "Mapped", steps: [
     {id: "env", label: "Test environment", status: "done"}, {id: "manifest", label: "Capability map", status: "done"},
@@ -240,7 +246,7 @@ test("the main job of a pair shows its draft job in the author stage, with a lin
   // The link goes to the draft job's public record, which the page's own service relays.
   assert.deepEqual(drafted("running").notes, [{href: "/api/jobs/" + "d".repeat(32), label: "Open the draft job's record"}]);
   assert.equal(drafted("running").items.length, single.items.length + 1);
-  inChinese(() => assert.equal(byLabel(drafted("draft_ready"), "草稿作业").value, "job dddddddd · 第一版已写完"));
+  inChinese(() => assert.equal(byLabel(drafted("draft_ready"), "草稿作业").value, "作业 dddddddd · 第一版已写完"));
   // In parallel mode a draft job goes on after its first implementation: one that has compared says that it
   // compares and repairs. Before, it read "writing the first implementation" until it ended.
   const repairing = (state = "done", label = "Draft job") => {
@@ -251,7 +257,7 @@ test("the main job of a pair shows its draft job in the author stage, with a lin
   assert.equal(repairing().value, "job dddddddd · comparing and repairing the first implementation");
   assert.match(repairing().rule, /verifies it itself In parallel mode the draft job compares and repairs what it wrote until this job seals; nothing it compared is evidence$/);
   assert.equal(repairing("queued").value, "job dddddddd · writing the first implementation");  // a comparison that has not run is none
-  inChinese(() => assert.equal(repairing("done", "草稿作业").value, "job dddddddd · 正在对比并修复第一版"));
+  inChinese(() => assert.equal(repairing("done", "草稿作业").value, "作业 dddddddd · 正在对比并修复第一版"));
 });
 
 test("the author stage says what the authors and the controller used, and the size row what the code alone is", () => {
@@ -1339,13 +1345,26 @@ test("the Chinese page translates stage chrome, states and the scope hand-off", 
   assert.equal(byLabel(flow(submitted, 1), "Choose capabilities").value, "3 of 4 kept");
 });
 
+test("only exact environment step keys are translated in discovery", () => {
+  const steps = [{id: "env", label: "install_requirements", status: "active"},
+    {id: "env2", label: "create_venv", status: "done"}, {id: "extra", label: "install_requirements: done", status: "done"}];
+  const view = base({stages: {discover: {status: "active", steps}, scope: {status: "pending"}}});
+  inChinese(() => {
+    const result = flow(view, 0);
+    assert.equal(byLabel(result, "测试环境").value, "安装依赖");
+    assert.equal(byLabel(result, "创建虚拟环境").status, "done");
+    assert.equal(byLabel(result, "install_requirements: done").status, "done");
+  });
+  assert.equal(byLabel(flow(view, 0), "Test environment").value, "install_requirements");
+});
+
 test("Chinese discovery keeps the agent's own wording only when it adds something", () => {
   const view = base({stages: {discover: {status: "active", steps: [{id: "env", label: "测试环境", status: "done"},
     {id: "evidence", label: "静态证据：312 个文件", status: "active"}, {id: "manifest", label: "Capability map", status: "pending"}]}, scope: {status: "pending"}}},
     {states: {0: "active"}});
   inChinese(() => {
     const result = flow(view, 0);
-    assert.equal(result.now, "宿主 agent 正在梳理仓库。");
+    assert.equal(result.now, "宿主智能体正在梳理仓库。");
     assert.equal(byLabel(result, "测试环境").value, "");
     assert.equal(byLabel(result, "静态证据").value, "静态证据：312 个文件");
     assert.equal(byLabel(result, "能力图").value, "");
