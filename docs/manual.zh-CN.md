@@ -866,8 +866,8 @@ python scripts/sync_prompt_docs.py --check
 
 `python scripts/run_tests.py` 并行运行同一批单元测试，每个测试类一个进程（32 核机器上约 1.5 分钟，
 串行约 25 分钟）；可以像 `python -m unittest` 一样指定模块、类或测试名。上面的串行命令仍是基准（手动触发
-`workflow_dispatch` 时运行它）。pull request 和 `main` 推送都会把同一批测试分成 6 个分片，每个分片一个作业、一个进程：
-`python scripts/ci_tests.py --shard K/6` 按这条命令的方式加载全部测试，再运行分给它的测试类；
+`workflow_dispatch` 时运行它）。pull request 和 `main` 推送都会把同一批测试分成 6 个分片，并按运行器的 CPU 核数并行运行工作进程：
+`python scripts/ci_tests.py --shard K/6 --jobs auto` 按这条命令的方式加载全部测试，再运行分给它的测试类；
 失败的测试不超过 5 个时会单独再跑一次，再跑通过则分片通过，并在作业摘要里把它们列为不稳定的测试。
 `tests/durations.json` 只用于调度并行运行和分片，用 `--record` 刷新。
 

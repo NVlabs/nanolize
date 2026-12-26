@@ -482,7 +482,7 @@ def _table_problems(rows, package, entries):
     which has no file to compare."""
     import ast
 
-    found, trees = [], {}
+    found, trees, strings = [], {}, {}
     codes = [row["code"] for row in rows]
     if codes != sorted(codes):
         found.append(FILE + " reason_codes: the rows are not in the order of their codes")
@@ -531,7 +531,10 @@ def _table_problems(rows, package, entries):
                 continue
             if function and not defines(module, function):
                 found.append(where + " is enforced in " + json.dumps(place) + ", and the file defines no such function")
-            written = written or any(isinstance(node, ast.Constant) and node.value == row["code"] for node in ast.walk(module))
+            if name not in strings:
+                strings[name] = {node.value for node in ast.walk(module)
+                                 if isinstance(node, ast.Constant) and isinstance(node.value, str)}
+            written = written or row["code"] in strings[name]
         if not written:
             found.append(where + " stands as a string in none of the files that are said to enforce it")
     return found

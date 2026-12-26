@@ -1298,8 +1298,8 @@ python scripts/sync_prompt_docs.py --check
 process (about 1.5 minutes instead of 25 on a 32-core machine); it accepts module, class and
 test names like `python -m unittest`. The serial command above stays the reference (and is what
 a manual `workflow_dispatch` run executes). Pull requests and pushes to `main` run the same tests
-as six shards, one job and one process each:
-`python scripts/ci_tests.py --shard K/6` loads the suite as that command does and runs its share
+as six shards across each runner's CPUs:
+`python scripts/ci_tests.py --shard K/6 --jobs auto` loads the suite as that command does and runs its share
 of the test classes; up to five tests that failed are run once more alone, and when they pass
 there the shard passes and names them as flaky in the job's summary. `tests/durations.json` only
 schedules the parallel run and the shards; refresh it with `--record`.

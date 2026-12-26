@@ -18,4 +18,4 @@ Three details are easy to miss:
 
 - `sync_prompt_docs.py --check` fails until `docs/prompts.md` and `tests/prompt_*.json` are regenerated after a prompt, self-check script, or tool description change. Run `python scripts/sync_prompt_docs.py` and review the diff.
 - Verifier tests invoke the real `pytest`, and product-mode tests render the sample film with `ffmpeg` and trace renders with `strace`; without them those tests skip silently. Install `python -m pip install pytest pytest-xdist` and ensure `ffmpeg` and `strace` are on `PATH`.
-- Pushes to `main` and pull requests execute the unit suite across six shards (`python scripts/ci_tests.py --shard K/6`), while manual `workflow_dispatch` runs the whole suite in one process; locally, `python scripts/run_tests.py` runs the test classes in parallel across worker processes.
+- Pushes to `main` and pull requests execute the unit suite across six shards (`python scripts/ci_tests.py --shard K/6 --jobs auto`), while manual `workflow_dispatch` runs the whole suite in one process; locally, `python scripts/run_tests.py` runs the test classes in parallel across worker processes.
