@@ -638,6 +638,46 @@ class ProposalTests(unittest.TestCase):
         self.assertTrue(any("No Python environment is needed" in note for note in proposal["notes"]))
         self.assertFalse(any("pytest was added" in note or "which are pytest" in note for note in proposal["notes"]))
 
+    def test_a_git_source_known_only_from_the_yarn_lock_is_in_the_next_step(self):
+        lock = ('__metadata:\n  version: 8\n\n'
+                '"dep@https://example.invalid/private-name.git#commit=abc":\n'
+                '  version: 1.0.0\n  resolution: "dep@https://example.invalid/private-name.git#commit=abc"\n')
+        files = {"package.json": {"name": "demo"}, "index.js": "export {}\n", "yarn.lock": lock}
+        proposal = self.proposal(files)
+        environment = proposal["node"]["environment"]
+        self.assertEqual((environment["git_dependencies"], environment["git_lock_entries"]), ([], 2))
+        self.assertEqual(environment["git_lock_lines"], [4, 6])
+        self.assertNotIn("private-name", json.dumps(proposal))
+        self.assertIn("git_dependencies=true", proposal["next_step"])
+        self.assertIn("git_lock_entries", proposal["next_step"])
+        with self.assertRaisesRegex(ValueError, r"yarn\.lock lines 4, 6.*git_dependencies=true") as caught:
+            ne.request(self.root, self.root / "out", "create", None, None, None, 60, None, None)
+        self.assertNotIn("private-name", str(caught.exception))
+        self.assertFalse((self.root / "out").exists())
+
+    def test_a_mixed_project_mentions_git_only_when_a_node_call_is_proposed(self):
+        lock = "lockfileVersion: '9.0'\npackages:\n  dep:\n    resolution: {type: git}\n"
+        files = {"package.json": {"name": "tool"}, "pnpm-lock.yaml": lock, "script.py": "VALUE = 1\n"}
+        self.assertNotIn("git_dependencies=true", self.proposal(files)["next_step"])
+        mixed = self.proposal({"lib.js": "export {}\n"})
+        self.assertIn('ecosystem="node"', mixed["next_step"])
+        self.assertIn("git_dependencies=true", mixed["next_step"])
+        with self.assertRaisesRegex(ValueError, r"pnpm-lock\.yaml line 4\)"):
+            ne.request(self.root, self.root / "out", "create", None, None, None, 60, None, None)
+
+    def test_lock_locations_are_bounded_and_do_not_hide_manifest_packages(self):
+        lines = ['"dep%d@github:demo/pkg":' % n for n in range(12)]
+        manifest = {"dependencies": {"direct": "github:demo/direct"}}
+        proposal = self.proposal({"package.json": manifest, "yarn.lock": "\n".join(lines)})
+        environment = proposal["node"]["environment"]
+        self.assertEqual(environment["git_lock_entries"], 12)
+        self.assertEqual(environment["git_lock_lines"], list(range(1, 11)))
+        with self.assertRaisesRegex(ValueError, r"direct; yarn\.lock lines 1, 2, .* 10 and 2 more"):
+            ne.request(self.root, self.root / "out", "create", None, None, None, 60, None, None)
+        regular = self.proposal({"package.json": {}, "yarn.lock": '"dep@npm:1.0.0":\n'})
+        self.assertNotIn("git_dependencies=true", regular["next_step"])
+        self.assertNotIn("git_lock_lines", regular["node"]["environment"])
+
     def test_a_project_of_another_language_is_told_what_the_default_policy_does_with_what_cannot_be_run(self):
         proposal = self.proposal({"Cargo.toml": "[package]\nname = \"tool\"\n", "src/main.rs": "fn main() {}\n"})
         self.assertIsNone(proposal["node"])
