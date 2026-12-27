@@ -3583,6 +3583,9 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"run-1","title":"detectron2 \u00b7 20
     "Visual acceptance": "肉眼一致验收",
     "What the manifest asked for the film and this job does not use, with the reason: the film is held in exact or tolerance mode instead": "manifest 要求按肉眼一致验收影片，而这个 job 没有采用，以及原因：影片改按精确模式或容差模式验收",
     "Trace": "追踪",
+    "All tracked files included ({count})": "已纳入 Git 跟踪的全部文件（{count}）",
+    "The file list includes every tracked file. It does not show which files the render actually read.":
+      "文件列表包含 Git 跟踪的全部文件，无法据此判断渲染实际读取了哪些文件。",
     "A traced reference render says which files the commands read and which recorded step makes which part of the output": "带追踪的基准渲染记录了命令读取了哪些文件，以及哪个记录下来的步骤产生了输出的哪一部分",
     "{from} → {to} tokens": "{from} → {to} token",
     "an author is working on it": "有 author 正在处理",
@@ -5431,10 +5434,19 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"run-1","title":"detectron2 \u00b7 20
         value: contract.match ? productWord(contract.match) : later,
         tells: T("Exact: every frame and every audio unit is the reference's. Tolerance: the original's own renders differ from each other, and a candidate may be no farther from its nearest original render than a fixed multiple of what they differ by. Visual: every picture a candidate's encoder reads lies within fixed bounds of the reference's picture, and its film is what the original's own encoder command makes of those pictures")}),
       ...acceptanceItems(contract.acceptance),
-      item("step", T("Trace"), contract.trace ? "done" : "pending", {stays: true, plain: true, key: "trace",
-        value: contract.trace ? productWord(contract.trace) : later,
-        tells: T("A traced reference render says which files the commands read and which recorded step makes which part of the output")}),
+      traceItem(contract, later),
     ];
+  }
+
+  function traceItem(contract, later) {
+    if (contract.need_from === "tracked" && counted(contract.need_files) != null) {
+      return item("note", T("Trace"), "skipped", {stays: true, plain: true, key: "trace",
+        value: T("All tracked files included ({count})", {count: plural(contract.need_files, "file")}),
+        tells: T("The file list includes every tracked file. It does not show which files the render actually read.")});
+    }
+    return item("step", T("Trace"), contract.trace ? "done" : "pending", {stays: true, plain: true, key: "trace",
+      value: contract.trace ? productWord(contract.trace) : later,
+      tells: T("A traced reference render says which files the commands read and which recorded step makes which part of the output")});
   }
 
   /* A visual acceptance that was asked and is not used, as an item (``accepted``: the acceptance record of a sealed
@@ -5651,7 +5663,7 @@ window.NANOLIZE_DEMO = {"scenarios":[{"id":"run-1","title":"detectron2 \u00b7 20
         rule: T("What the job counted among the renders of the unchanged original: the tolerance is made from these renders")}));
       if (counted(segments.frozen) != null) out.items.push(item("step", T("Segments placed"), "done", {plain: true, value: String(segments.frozen),
         rule: T("Intermediate media that a later step reads, each placed in the output it feeds: a change is checked on its segments first")}));
-      if (contract && counted(contract.need_files) != null) out.items.push(item("step", T("Files the renders need"), "done",
+      if (contract && contract.need_from !== "tracked" && counted(contract.need_files) != null) out.items.push(item("step", T("Files the renders need"), "done",
         {plain: true, value: plural(contract.need_files, "file"), rule: T("The tracked files the build and the renders read: the first candidate is made of these")}));
       out.items.push(item("gate", T("Frozen seals"), freeze.checkpoint ? "done" : later(false, false),
         {value: freeze.checkpoint ? T("checkpoint {phase}", {phase: enumWord(freeze.checkpoint.phase)}) : "",

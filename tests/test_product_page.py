@@ -422,6 +422,12 @@ class ProductViewTests(unittest.TestCase):
         self.base = Path(tmp.name)
         rd._CACHE.clear()
 
+    def test_the_card_reports_where_the_file_count_came_from(self):
+        for origin in ("tracked", "trace", DIGEST, None):
+            seal = {**SEALED, "need_from": origin}
+            card = product_view(job_directory(self.base / str(origin), sealed=seal))["contract"]
+            self.assertEqual(card["need_from"], origin if origin in ("tracked", "trace") else None)
+
     def test_the_contract_card_names_the_commands_and_what_the_seal_decided(self):
         card = product_view(job_directory(self.base))["contract"]
         declared = [

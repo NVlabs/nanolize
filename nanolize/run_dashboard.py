@@ -2985,7 +2985,8 @@ def _product_sealed(path):
     """What the page reads of a job's sealed product contract (JOB/product/contract.json): how renders are
     compared (``match``), what the film is held to (``acceptance``: what was asked, the mode and why it is not
     the one asked, _product_acceptance), whether the reference renders were traced (``trace``), how many files
-    the renders need (``need_files``: the list's length), of each command's reference how many frames and
+    the renders need (``need_files``: the list's length) and whether this came from a trace or the full
+    tracked tree (``need_from``), of each command's reference how many frames and
     audio units it has and the picture's size (``commands``: by command id; the three are read where the
     freeze writes them, in the command's ``reference``, each by its name and where it has its form), and in
     tolerance mode what the original's own renders differ by (``jitter``: the numbers by the names a result
@@ -3010,6 +3011,7 @@ def _product_sealed(path):
     return {"match": record.get("match") if record.get("match") in PRODUCT_MATCH else None,
             "acceptance": _product_acceptance(record),
             "trace": record.get("trace") if record.get("trace") in PRODUCT_TRACE else None,
+            "need_from": record.get("need_from") if record.get("need_from") in ("trace", "tracked") else None,
             "need_files": len(need) if isinstance(need, list) else None,
             "commands": commands, "jitter": jitter or None,
             "hidden": sorted(dict.fromkeys(hidden), key=lambda name: (len(name), name))[:MAX_HIDDEN]}
@@ -3070,7 +3072,7 @@ def _product_contract(block, sealed=None):
                          for command in card["commands"]],
             "build_steps": card["build_steps"], "build_network": card["build_network"],
             "match": sealed.get("match"), "acceptance": sealed.get("acceptance"), "trace": sealed.get("trace"),
-            "need_files": sealed.get("need_files"),
+            "need_files": sealed.get("need_files"), "need_from": sealed.get("need_from"),
             "jitter": sealed.get("jitter"), "hidden": len(sealed.get("hidden") or ()) if sealed else None, "sealed": bool(sealed)}
 
 
