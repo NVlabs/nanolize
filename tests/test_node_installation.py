@@ -183,7 +183,7 @@ class InstallationStepsTests(unittest.TestCase):
             root = Path(directory)
             (root / "package.json").write_text(manifest if isinstance(manifest, str) else json.dumps(manifest))
             for name in files:
-                (root / name).write_text("{}")
+                (root / name).write_text("{\"packages\": {}}" if name == "bun.lock" else "{}")
             return ne.installation_steps(root)
 
     def test_a_package_is_packed_installed_in_an_empty_place_and_its_entry_imported(self):
@@ -224,7 +224,7 @@ class InstallationStepsTests(unittest.TestCase):
             names = [check["name"] for check in proposed["checks"]]
             self.assertEqual(names[-4:], ["build", "pack", "install-archive", "import-entry"])
             return (proposed["checks"][0]["argv"] if names[0] == "install-dependencies" else None), " ".join(proposed["notes"])
-        # pnpm and yarn 1: fetched by npm at the version the project declares (without the digest after it),
+        # pnpm, yarn 1 and bun: fetched by npm at the version the project declares (without the digest after it),
         # their store and cache in the installation's own directory. Before, the notes left the step to the
         # host and named no form for it.
         pnpm = ["install", "--frozen-lockfile", "--ignore-scripts", "--dir", "{repo}",
@@ -235,6 +235,10 @@ class InstallationStepsTests(unittest.TestCase):
                          (["{npm}", "exec", "--yes", "--package=pnpm@10.17.0", "--", "pnpm", *pnpm], ""))
         self.assertEqual(first("yarn@1.22.22", ["yarn.lock"]),
                          (["{npm}", "exec", "--yes", "--package=yarn@1.22.22", "--", "yarn", *yarn], ""))
+        bun = ["install", "--frozen-lockfile", "--ignore-scripts", "--cwd", "{repo}",
+               "--cache-dir", "{environment}/.bun-cache"]
+        self.assertEqual(first("bun@1.2.3", ["bun.lock"]),
+                         (["{npm}", "exec", "--yes", "--package=bun@1.2.3", "--", "bun", *bun], ""))
         # No version declared: the manager is the lock file's, and the notes say which one is fetched.
         argv, notes = first(files=["pnpm-lock.yaml"])
         self.assertEqual(argv, ["{npm}", "exec", "--yes", "--package=pnpm", "--", "pnpm", *pnpm])
@@ -242,6 +246,9 @@ class InstallationStepsTests(unittest.TestCase):
         argv, notes = first(files=["yarn.lock"])
         self.assertEqual(argv, ["{npm}", "exec", "--yes", "--package=yarn@1", "--", "yarn", *yarn])
         self.assertIn("the newest yarn 1", notes)
+        argv, notes = first(files=["bun.lock"])
+        self.assertEqual(argv, ["{npm}", "exec", "--yes", "--package=bun", "--", "bun", *bun])
+        self.assertIn("declares no version of bun", notes)
         # yarn 2 and later: no step, and the notes say what the host adds.
         for manager, files in (("yarn@4.1.0", ["yarn.lock"]), (None, ["yarn.lock", ".yarnrc.yml"])):
             with self.subTest(manager=manager):

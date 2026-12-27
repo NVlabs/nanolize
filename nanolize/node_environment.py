@@ -48,7 +48,7 @@ what is Node's own:
 Not supported, and said in the receipt: packages that need their install script (native add-ons:
 they are named, not built), private registries and a project's ``.npmrc`` (of it only
 ``legacy-peer-deps`` is read), a project whose ``package.json`` is not at the repository's root,
-yarn's Plug'n'Play, bun, and Windows.
+yarn's Plug'n'Play, and Windows.
 """
 
 from __future__ import annotations
@@ -73,7 +73,7 @@ NODE_DIST = "https://nodejs.org/dist"  # the release directory a Node is fetched
 PROJECT, NODE_HOME, BIN = "project", "node", "bin"  # in an environment's directory: the copy, a fetched Node, the links
 MANIFEST = "package.json"
 NODE = ("node",)  # the ecosystem, as the table of ecosystems is asked
-TOOLS = ("npm", "npx", "corepack")  # what a Node installation holds beside node
+TOOLS = ("npm", "npx", "corepack", "bun", "bunx")  # programs beside node that a check may start by name
 MAX_INDEX_BYTES = 16 * 1024 * 1024    # the release directory's index.json and SHASUMS256.txt
 MAX_ARCHIVE_BYTES = 256 * 1024 * 1024  # one build of Node (about 45 MiB)
 MAX_LOCK_BYTES = 64 * 1024 * 1024    # a lock file that is read for the packages with install scripts
@@ -91,6 +91,8 @@ MANAGERS = {
              "unlocked": ("install", "--ignore-scripts"), "beside": ("pnpm-workspace.yaml",)},
     "yarn": {"locks": ("yarn.lock",), "locked": ("install", "--frozen-lockfile", "--ignore-scripts"),
              "unlocked": ("install", "--ignore-scripts"), "beside": ()},
+    "bun": {"locks": ("bun.lock",), "locked": ("install", "--frozen-lockfile", "--ignore-scripts"),
+            "unlocked": ("install", "--ignore-scripts"), "beside": ()},
 }
 # yarn 2 and later: its own flag for a lock file that must not change, and its settings by environment (a
 # node_modules directory instead of Plug'n'Play, no build scripts). yarn 1 reads none of these variables.
@@ -154,7 +156,7 @@ NODE_TEST_REPORT = ("--test-reporter=spec", "--test-reporter-destination=stdout"
 # (a shell's, and a check's own placeholders are written with them), no quote, no space.
 _PLAIN = re.compile(r"[A-Za-z0-9_@%+=:,./-]+\Z")
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=\S*\Z")
-_SCRIPT_RUNNERS = {"npm": ("run", "run-script"), "pnpm": ("run",), "yarn": ("run",)}
+_SCRIPT_RUNNERS = {"npm": ("run", "run-script"), "pnpm": ("run",), "yarn": ("run",), "bun": ("run",)}
 
 REGISTRY_HOSTS = frozenset({"registry.npmjs.org", "registry.yarnpkg.com"})  # the public registry, by its two names
 # A dependency that is fetched from a Git repository, as a package.json or a lock file writes it: a Git URL,
@@ -263,6 +265,60 @@ def _json(path, limit):
 
 def _sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _strip_jsonc(text):
+    """The JSON text with JSONC's comments and trailing commas removed."""
+    result = []
+    i, n, in_string = 0, len(text), False
+    while i < n:
+        ch = text[i]
+        if in_string:
+            result.append(ch)
+            if ch == "\\":
+                if i + 1 < n:
+                    result.append(text[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_string = False
+            i += 1
+            continue
+        if ch == '"':
+            in_string = True
+            result.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "/":
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i + 1 < n and not (text[i] == "*" and text[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        result.append(ch)
+        i += 1
+    stripped = "".join(result)
+    return re.sub(r",(\s*[}\]])", r"\1", stripped)
+
+
+def _jsonc(path, limit):
+    """The JSON object in the file at ``path``, allowing JSONC's comments and trailing commas; {} with a
+    reason where it is none that can be read."""
+    try:
+        if path.stat().st_size > limit:
+            return {}, "it is larger than this version reads"
+        text = path.read_text(encoding="utf-8-sig")
+    except (OSError, ValueError):
+        return {}, "it does not parse as JSON"
+    try:
+        value = json.loads(_strip_jsonc(text))
+    except ValueError:
+        return {}, "it does not parse as JSON"
+    return (value, None) if isinstance(value, dict) else ({}, "it holds no object")
 
 
 def _pattern(glob):
@@ -512,13 +568,40 @@ def _sources(root, manifests, lock):
         except OSError:
             text = ""
         packages = None
-        if lock in MANAGERS["npm"]["locks"]:
-            data, problem = _json(root / lock, MAX_LOCK_BYTES)
+        if lock in MANAGERS["npm"]["locks"] or lock == "bun.lock":
+            data, problem = _jsonc(root / lock, MAX_LOCK_BYTES) if lock == "bun.lock" else _json(root / lock, MAX_LOCK_BYTES)
             if problem:
                 raise ValueError("The lock file %s was not read: %s" % (lock, problem))
             packages = data.get("packages") if isinstance(data.get("packages"), dict) else None
+            if lock == "bun.lock" and packages is None:
+                raise ValueError("The lock file bun.lock has no packages")
         if packages is not None:
             for key, entry in packages.items():
+                if lock == "bun.lock" and isinstance(entry, list):
+                    if not entry or not isinstance(entry[0], str):
+                        continue
+                    spec = entry[0]
+                    # A scoped name with no version after it (``@scope/name``) has no separator to split on.
+                    if spec.startswith("@") and spec.count("@") == 1:
+                        rest = spec
+                    else:
+                        _, sep, rest = spec.rpartition("@")
+                        rest = rest if sep else spec
+                    for prefix in ("workspace:", "file:", "link:", "portal:"):
+                        if rest.startswith(prefix):
+                            target = rest[len(prefix):]
+                            if target:
+                                place = inside("", target, "What the lock file gives for the package " + key[:120])
+                                if place not in local:
+                                    local.append(place)
+                    if _GIT_SPEC.search(rest) or _HOSTED_GIT.match(rest):
+                        git.add(key.rpartition("node_modules/")[2][:120])
+                    elif rest.startswith(("http://", "https://")) and (host := _HOST.match(rest)):
+                        hosts.add(host.group(1).lower())
+                    if len(entry) > 1 and isinstance(entry[1], str) and entry[1]:
+                        if (host := _HOST.match(entry[1])):
+                            hosts.add(host.group(1).lower())
+                    continue
                 resolved = entry.get("resolved") if isinstance(entry, dict) else None
                 if not isinstance(resolved, str) or not key:
                     continue
@@ -648,10 +731,13 @@ def read_project(root, held=None):
              if (root / name).is_file()]
     other = sorted(name for name in ecosystems.lock_files(NODE) + ("bun.lockb", "bun.lock")
                    if (root / name).is_file() and name not in {name for _, name in locks})
+    if "bun.lockb" in other and not any(name == "bun.lock" for _, name in locks):
+        raise ValueError("The project is installed with bun.lockb, which this version does not run: convert it "
+                         "to bun.lock first")
     manager = named.group(1) if named else locks[0][0] if locks else "bun" if other else "npm"
     if manager not in MANAGERS:
         raise ValueError("The project is installed with " + manager + ", which this version does not run "
-                         "(npm, pnpm and yarn are)")
+                         "(npm, pnpm, yarn and bun are)")
     lock = next((name for tool, name in locks if tool == manager), None)
     for name in [*([lock] if lock else []), *MANAGERS[manager]["beside"]]:
         _own_file(root, name)
@@ -915,7 +1001,7 @@ NOT_SUPPORTED = (
     "a package that needs its install script (a native add-on): no lifecycle script runs, the receipt names it",
     "a private registry, and a project's .npmrc beyond legacy-peer-deps",
     "a package.json that is not at the repository's root",
-    "yarn's Plug'n'Play, bun, and Windows",
+    "yarn's Plug'n'Play, and Windows",
 )
 
 
@@ -1044,6 +1130,9 @@ def _lock_step(root, quiet, needs=None, wanted="what that script needs"):
     if manager == "pnpm":
         return {**step, "argv": [*fetched, "install", "--frozen-lockfile", "--ignore-scripts", "--dir", "{repo}",
                                  "--store-dir", "{environment}/.pnpm/store", "--cache-dir", "{environment}/.pnpm/cache"]}, notes
+    if manager == "bun":
+        return {**step, "argv": [*fetched, "install", "--frozen-lockfile", "--ignore-scripts", "--cwd", "{repo}",
+                                 "--cache-dir", "{environment}/.bun-cache"]}, notes
     return {**step, "argv": [*fetched, "install", "--frozen-lockfile", "--ignore-scripts", "--non-interactive",
                              "--cwd", "{repo}", "--cache-folder", "{environment}/.yarn-cache"]}, notes
 
@@ -1551,6 +1640,13 @@ def prepare(output, status):
         if manager == "npm":
             program = [str(links / "npm")] if (links / "npm").exists() else None
         else:
+            if manager == "bun":
+                found = shutil.which("bun", path=env.get("PATH"))
+                if found is not None and not (links / "bun").exists():
+                    try:
+                        os.symlink(found, links / "bun")
+                    except OSError:
+                        pass
             on_path = shutil.which(manager, path=env["PATH"])
             # corepack: the caller's before the Node's own, which can be too old to take a current manager.
             corepack = shutil.which("corepack", path=searched) or (str(links / "corepack") if (links / "corepack").exists() else None)
@@ -1586,6 +1682,8 @@ def prepare(output, status):
             arguments += ["--cache", str(cache)]
         elif manager == "pnpm":
             arguments += ["--store-dir", str(store)]
+        elif manager == "bun":
+            arguments += ["--cache-dir", str(cache)]
         elif not project["modern_yarn"]:
             arguments += ["--cache-folder", str(cache)]
         env = {**env, **(YARN_ENVIRONMENT if manager == "yarn" else {}),
@@ -1596,6 +1694,10 @@ def prepare(output, status):
                "XDG_CACHE_HOME": str(output / "xdg" / "cache"), "XDG_STATE_HOME": str(output / "xdg" / "state"),
                "XDG_DATA_HOME": str(output / "xdg" / "data"),
                "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0", "npm_config_update_notifier": "false", "CI": "1"}
+        if manager == "bun":
+            env.update({"BUN_INSTALL": str(output / "bun"), "BUN_INSTALL_CACHE_DIR": str(cache),
+                         "BUN_INSTALL_GLOBAL_STORE": "0",
+                         "XDG_CONFIG_HOME": str(output / "xdg" / "config")})
         try:
             manager_version = base._capture([*program, "--version"], str(staging), env).strip()[:40]
         except Exception:  # it is asked again by the installation itself, which then says why
@@ -1615,6 +1717,7 @@ def prepare(output, status):
         shutil.rmtree(cache, ignore_errors=True)
         shutil.rmtree(output / "yarn", ignore_errors=True)
         shutil.rmtree(output / "xdg", ignore_errors=True)
+        shutil.rmtree(output / "bun", ignore_errors=True)
         if steps[-1]["status"] != "passed":
             return failed("install_dependencies_" + steps[-1]["status"])
         at("record_dependencies")
@@ -1632,7 +1735,8 @@ def prepare(output, status):
                     pass  # the install left something else of that name: it stays as it is
         # The checks start `node` by its name, found first on the PATH each sets: a check that names a program
         # by an absolute path of this host is no portable one, and a job could not export its verification bundle.
-        checks = proposed_checks(project, "node", "npm", str(links) + os.pathsep + CHECK_PATH, staging)
+        checks = proposed_checks(project, "node", "bun" if project["package_manager"] == "bun" else "npm",
+                                 str(links) + os.pathsep + CHECK_PATH, staging)
         receipt.update(
             dependencies=left,
             checks=checks,
@@ -1644,7 +1748,7 @@ def prepare(output, status):
             install_scripts=scripts(scripted),
             usage=("Copy nothing of capability_manifest.dependency_directories: planning fills the capability "
                    "manifest's dependency_directories with it by itself, for a manifest that names none and whose "
-                   "checks run with this environment (they start node, npm, npx or corepack by name with "
+                   "checks run with this environment (they start node, npm, npx, corepack, bun or bunx by name with "
                    + str(links) + " first on the PATH of their env, as capability_manifest.checks do, or by its "
                    "path there), and every check then finds the project's dependencies at their path in whatever "
                    "tree it runs in. capability_manifest.checks are the checks proposed from the project's test "

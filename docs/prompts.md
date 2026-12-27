@@ -3359,7 +3359,7 @@ shared.candidate_defect.checks_added_files (310 characters, 63111f06c0df): the d
 
 ### Texts in code
 
-1405 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
+1406 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -3792,7 +3792,7 @@ understanding.py _prepared (27 characters, 2c4b4eef04cd): The manifest has no ch
 understanding.py bind_understanding (53 characters, 31387ff94cfe): The index relates more than %d pairs of capabilities.
 ````
 
-**note** (543): a remark given with a payload or a result: how to read it, what to mind.
+**note** (544): a remark given with a payload or a result: how to read it, what to mind.
 
 ````text
 analysis.py coverage_limitations (205 characters, 0b25e79228b5): TypeScript and JavaScript source of a Node package (a package.json above it) is read for its imports alone (static_evidence.imports, import_risks); no symbol, registration or entrypoint of it is foun…
@@ -4091,6 +4091,7 @@ node_environment.py _sources (23 characters, fa6ac99296da): The dependency %s of
 node_environment.py _sources (111 characters, ace3d05fbb97): {what} is a local path that is no directory of the repository with a package.json (an archive is not supported)
 node_environment.py _sources (54 characters, e6e25446ffc2): The lock file {lock} is larger than this version reads
 node_environment.py _sources (44 characters, e1af79e3d4bc): What the lock file gives for the package {…}
+node_environment.py _sources (44 characters, e1af79e3d4bc): What the lock file gives for the package {…}
 node_environment.py _sources.walk_v1 (44 characters, e1af79e3d4bc): What the lock file gives for the package {…}
 node_environment.py _sources.walk_v1 (44 characters, e1af79e3d4bc): What the lock file gives for the package {…}
 node_environment.py _sources.walk_v1 (44 characters, e1af79e3d4bc): What the lock file gives for the package {…}
@@ -4098,7 +4099,7 @@ node_environment.py _sources (34 characters, 2bc4dd3c5090): The local path %s of
 node_environment.py _sources (61 characters, 78946635f0e1): {what} cannot be placed inside the repository by this version
 node_environment.py _workspaces (46 characters, e76d6586bd14): The workspace pattern %r leaves the repository
 node_environment.py read_project (53 characters, 06026f22fb66): The repository's package.json was not read: {problem}
-node_environment.py read_project (97 characters, b1b9e5e63439): The project is installed with {manager}, which this version does not run (npm, pnpm and yarn are)
+node_environment.py read_project (102 characters, 8087c5d5ae46): The project is installed with {manager}, which this version does not run (npm, pnpm, yarn and bun are)
 node_environment.py proposed_checks (78 characters, 2682849d5b80): the script sets {…} before the test runner: the check sets the same in its env
 node_environment.py proposed_checks (209 characters, 7d1e87639a89): the Node test runner's case report names no file before Node 22: two tests of one name in two files of this check are one case there, with the worse outcome; give the runner one file a check where th…
 node_environment.py proposed_checks (67 characters, 60fb2030678d): {runner} is not installed in the environment: this check cannot run
@@ -4116,7 +4117,7 @@ node_environment.py proposed_checks (16 characters, c985183d7475): is not instal
 node_environment.py NOT_SUPPORTED (105 characters, e13e79c5ba68): a package that needs its install script (a native add-on): no lifecycle script runs, the receipt names it
 node_environment.py NOT_SUPPORTED (66 characters, 14c2643498fd): a private registry, and a project's .npmrc beyond legacy-peer-deps
 node_environment.py NOT_SUPPORTED (51 characters, 8e627bc02804): a package.json that is not at the repository's root
-node_environment.py NOT_SUPPORTED (36 characters, b8ec2d42032a): yarn's Plug'n'Play, bun, and Windows
+node_environment.py NOT_SUPPORTED (31 characters, fae716d48892): yarn's Plug'n'Play, and Windows
 node_environment.py _entry_request (104 characters, 52364fdb9f7e): exports of package.json names no root and no plain subpath: no step that imports the package is proposed
 node_environment.py _entry_request (155 characters, 0a9b18019957): exports of package.json gives {specifier} under no condition a Node program loads it by (import, require, node, default): no step that loads it is proposed
 node_environment.py _lock_step (22 characters, fd023d6d558a): what that script needs
@@ -4582,7 +4583,7 @@ leaf_test_validity.py _unread (123 characters, 898db644cbc4): the identifiers of
 leaf_test_validity.py _unread (72 characters, 7c3e8d5add1c): The check asks for a {core.JUNIT_PATH} report but wrote no readable one.
 leaf_test_validity.py _unread (190 characters, 5be3330d835b): The check asks for a {core.JUNIT_PATH} report, and {said}, so the check has no case evidence. Split it into checks that each report fewer cases (one for a test file, or for a -k expression).
 node_environment.py prepare (31 characters, d3f54590e002): $ fetch Node from {NODE_DIST}
-node_environment.py prepare (733 characters, 32751e9a6542): Copy nothing of capability_manifest.dependency_directories: planning fills the capability manifest's dependency_directories with it by itself, for a manifest that names none and whose checks run with…
+node_environment.py prepare (744 characters, 2b52d6dbc3ef): Copy nothing of capability_manifest.dependency_directories: planning fills the capability manifest's dependency_directories with it by itself, for a manifest that names none and whose checks run with…
 performance_claims.py _WHY[capability_groups_others] (91 characters, df2c6ff83e16, also read by review_chat): its capability only groups other capabilities: name the leaf whose code does the timed work
 performance_claims.py _WHY[capability_questioned] (173 characters, 0127d2f0f6de, also read by review_chat): the capability it names is not one its own source file belongs to or imports, and that file reaches code an author writes: name the capability whose code does the timed work
 performance_claims.py _WHY[internal_capability] (103 characters, 711627c6c943, also read by review_chat): its capability is internal and reached only through others: name the capability the work enters through
@@ -4841,7 +4842,7 @@ help, an event of a job's record, a job tool's summary or refusal) and otherwise
 in `nanolize/prompt_text_readers.py`: the file, the function or constant, where needed the dictionary key or
 the first words.
 
-Listed above are the 1795 texts a model is given to act on. Not listed, because no reader was traced for them
+Listed above are the 1796 texts a model is given to act on. Not listed, because no reader was traced for them
 one by one (and not counted here, so that this page changes only when a listed text does): texts that only report
 a state or an outcome (events, messages of results and records), messages of exceptions, what only a person reads
 (command-line help, pages, reports) and what is no reader's text (patterns, embedded programs, names). Models do

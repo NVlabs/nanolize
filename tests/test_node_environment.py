@@ -142,6 +142,24 @@ class ProjectTests(unittest.TestCase):
         project = ne.read_project(self.root, held=[])
         self.assertEqual((project["package_manager"], project["lock_file"]), ("npm", None))
 
+    def test_a_bun_lock_is_read_as_jsonc_and_audited(self):
+        self.write({"package.json": {"name": "demo"},
+                    "bun.lock": '{\n  // a comment\n  "lockfileVersion": 2,\n  "configVersion": 1,\n  "workspaces": {"": {"name": "demo"}},\n  "packages": {\n    "lodash": ["lodash@4.17.21", "", {}, "sha512-abc"],\n    "mydep": ["mydep@file:./vendor/mydep"],\n    "gitdep": ["gitdep@github:owner/repo#abc", {}, "abc"],\n    "@scope/gitdep": ["@scope/gitdep@git+https://github.com/owner/repo.git#abc", {}, "abc"],\n    "tarball": ["tarball@https://npm.example.com/tarball-1.0.0.tgz", {}]\n  }\n}',
+                    "vendor/mydep/package.json": {"name": "mydep"}})
+        project = ne.read_project(self.root, held=[])
+        self.assertEqual(project["package_manager"], "bun")
+        self.assertEqual(project["lock_file"], "bun.lock")
+        sources = project["sources"]
+        self.assertEqual(sources["git"], ["@scope/gitdep", "gitdep"])
+        self.assertEqual(sources["git_count"], 2)
+        self.assertEqual(sources["local"], [ne._norm_local("vendor/mydep")])
+        self.assertEqual(sources["other_hosts"], ["npm.example.com"])
+
+    def test_a_malformed_bun_lock_is_refused(self):
+        self.write({"package.json": {"name": "demo"}, "bun.lock": "{ not json"})
+        with self.assertRaisesRegex(ValueError, r"The lock file bun\.lock was not read: it does not parse as JSON"):
+            ne.read_project(self.root, held=[])
+
     def test_what_there_is_nothing_to_install_from_is_refused_with_the_reason(self):
         with self.assertRaisesRegex(ValueError, "there is none"):
             ne.read_project(self.root, held=[])
@@ -149,7 +167,7 @@ class ProjectTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "does not parse as JSON"):
             ne.read_project(self.root, held=[])
         self.write({"package.json": {"name": "demo"}, "bun.lockb": "binary"})
-        with self.assertRaisesRegex(ValueError, "bun, which this version does not run"):
+        with self.assertRaisesRegex(ValueError, "convert it to bun.lock first"):
             ne.read_project(self.root, held=[])
 
     def test_a_file_of_the_project_that_is_a_link_or_nested_too_deep_is_refused_with_the_reason(self):
