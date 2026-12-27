@@ -551,6 +551,7 @@ test("what the selection page would not let through is not offered here", async 
    (viewer.js). The overview page calls the same function with what /api/plan carries of them. */
 const BLOCKS = {
   "no block": {understanding: undefined, manifest: {checks: []}},
+  "reviewed, unmapped source": {protected_files: ["loose.py"]},
   "reviewed, with checks": {understanding: REVIEWED, manifest: {checks: [{name: "tests"}]}},
   "not reviewed": {understanding: {...REVIEWED, review_status: "draft"}, manifest: {checks: [{name: "tests"}]}},
   "no status": {understanding: {}, manifest: {checks: [{name: "tests"}]}},
@@ -561,13 +562,36 @@ const BLOCKS = {
   "held by the manifest": {understanding: undefined, manifest: {checks: [], understanding: {...REVIEWED, review_status: "draft"}}},
   "not a block": {understanding: [1], manifest: {checks: []}},
 };
+test("unmapped source prevents Submit even without a structure index, but not export", async () => {
+  const {openPage} = require("./viewer_page_harness.cjs");
+  const plan = {...FULL, understanding: undefined, protected_files: ["loose.py"],
+    inventory: {...FULL.inventory, "loose.py": {lines: 1}}, baseline: {source_lines: 61}};
+  const execution = {mode: "api", submit_url: "/api/jobs", operation_contract_digest: CONTRACT, review_id: "r".repeat(32)};
+  const page = openPage({plan: {...plan, ...planner.planCapabilities(plan)}, verification: null, execution},
+    {location: {hostname: "127.0.0.1", protocol: "http:"}});
+  assert.equal(page.element("submit-button").disabled, true);
+  assert.equal(page.element("export-button").disabled, false);
+  assert.match(page.text("execution-panel"), /map every source file/);
+  assert.doesNotMatch(page.text("execution-panel"), /loose\.py/);
+
+  const zh = await fakePage({view: viewAt("single", 1), plan: planAnswer(plan), lang: "zh-CN"}).start();
+  const submit = zh.find(zh.elements.select, node => node.id === "submit-button");
+  assert.equal(submit.disabled, true);
+  assert.equal(zh.text(submit), overview.ZH["Mapping needed"]);
+  assert.match(zh.text(zh.find(zh.elements.select, node => node.id === "execution-panel")), /映射到能力/);
+  submit.fire("click");
+  await settle();
+  assert.equal(zh.sent.length, 0);
+  await zh.api.stop();
+});
+
 test("Submit is held back for the plans the selection page holds it back for, in its words", async () => {
   const page = await fakePage({view: viewAt("single", 1), plan: planAnswer(FULL)}).start();
   const seen = new Set();
   for (const [name, held] of Object.entries(BLOCKS)) {
     const full = {...FULL, ...held};
     // What the selection page decides: the block it reads (viewer.js) and its manifest.
-    const expected = graphView.submitGate(full.understanding ?? full.manifest?.understanding, full.manifest);
+    const expected = graphView.submitGate(full.understanding ?? full.manifest?.understanding, full.manifest, full.protected_files.length);
     const answer = planAnswer(full), gate = overview.gateOf(answer);
     assert.deepEqual(gate, expected && {button: expected.button, message: expected.message.replace(overview.GATE_TAIL, "")}, name);
     seen.add(expected ? expected.button : "");
@@ -585,7 +609,7 @@ test("Submit is held back for the plans the selection page holds it back for, in
     }
     page.sent.length = 0;
   }
-  assert.deepEqual([...seen].sort(), ["", "Checks needed", "Review needed"]);
+  assert.deepEqual([...seen].sort(), ["", "Checks needed", "Mapping needed", "Review needed"]);
   // A page that could not load the selection page's script cannot tell: it holds a plan with a block back.
   assert.deepEqual([overview.gateOf(planAnswer(FULL), {graph: null}).button, overview.gateOf(planAnswer({...FULL, understanding: undefined}), {graph: null})], ["Review needed", null]);
   // An answer without these (a job's, or none) holds nothing back: there is nothing to submit.
@@ -593,7 +617,7 @@ test("Submit is held back for the plans the selection page holds it back for, in
   // The words are the ones understanding-graph.js writes today, and the selection page still decides by that function.
   const written = fs.readFileSync(path.join(ASSETS, "understanding-graph.js"), "utf8");
   for (const text of overview.GATE_WORDS) assert.ok(written.includes(text.length > 40 ? text + overview.GATE_TAIL : JSON.stringify(text)), text);
-  assert.ok(viewerSource.includes("graphView.submitGate(understanding, original.manifest)"));
+  assert.ok(viewerSource.includes("graphView.submitGate(understanding, original.manifest, original.protected_files?.length)"));
   assert.ok(viewerSource.includes("const understanding = original.understanding ?? original.manifest?.understanding;"));
   // In Chinese the gate is said in Chinese.
   await page.api.stop();

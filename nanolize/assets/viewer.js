@@ -1955,7 +1955,7 @@
         const button = $("submit-button"); button.hidden = false; button.disabled = true; button.textContent = "Refresh review needed";
         return;
       }
-      const gate = graphView && graphView.submitGate(understanding, original.manifest);
+      const gate = graphView && graphView.submitGate(understanding, original.manifest, original.protected_files?.length);
       if (gate) {
         const button = $("submit-button"), panel = $("execution-panel");
         button.hidden = false; button.disabled = true; button.textContent = gate.button;

@@ -58,7 +58,8 @@
   const GATE_TAIL = " You can explore the graph and export your selection now.";
   const GATE_WORDS = ["Review needed", "Checks needed",
     "The structure information of this plan is not marked as reviewed. The host agent must bind the reviewed manifest again before this run can start.",
-    "This manifest is bound to a structure index and declares no verification checks. The host agent must declare checks before this run can start."];
+    "This manifest is bound to a structure index and declares no verification checks. The host agent must declare checks before this run can start.",
+    "Mapping needed", "Some source files are not mapped to a capability. Ask the host agent to map every source file and rebuild the review."];
   /* The notes the selection page writes itself, from what the plan holds (viewer.js; a test holds these to its
      sentences): source files no capability maps, a plan without a structure index or with one of an earlier
      version. */
@@ -130,6 +131,9 @@
     "Pinned as selected, with what it needs.": "已固定选中，连同它的依赖。",
     "Needed by selected capabilities: {names}. Untick those first.": "选中的能力需要它：{names}。请先去掉它们。",
     "Everything under it is required, or needed by a selected capability.": "它下面的每个能力都是必需的，或被选中的能力依赖。",
+    "Mapping needed": "需要先映射源文件",
+    "Some source files are not mapped to a capability. Ask the host agent to map every source file and rebuild the review.":
+      "有些源文件尚未映射到能力。请让 host agent 为每个源文件指定所属能力，再重新生成审阅页面。",
     "Review needed": "需要先审阅", "Checks needed": "需要先声明检查",
     "The structure information of this plan is not marked as reviewed. The host agent must bind the reviewed manifest again before this run can start.":
       "这份计划的结构信息没有标记为已审阅。host agent 需要重新绑定审阅过的 manifest，运行才能开始。",
@@ -340,14 +344,14 @@
   const reads = plan => record(record(plan).review);
 
   /* Why Submit is held back for this plan, or null: {button, message}. The rule and the words are the
-     selection page's (understanding-graph.js submitGate), given what it is given there: the plan's block and
-     its manifest's checks (their number is all the rule reads). A page without that script holds a plan with a
-     block back, since it cannot tell. */
+     selection page's (understanding-graph.js submitGate), given what it is given there: the plan's block,
+     the number of checks and the count of unmapped files. Without the script, hold back a plan with a block
+     or unmapped source. */
   function gateOf(plan, given) {
     const m = modules(given), told = reads(plan), block = told.understanding == null ? null : told.understanding;
-    const shut = {button: "Review needed", message: ""};
-    if (!m.graph) return block && typeof block === "object" ? shut : null;
-    const gate = attempt(() => m.graph.submitGate(block, {checks: Array.from({length: whole(told.checks)})}), shut);
+    const shut = {button: "Review needed", message: ""}, unmapped = whole(told.protected_files);
+    if (!m.graph) return unmapped || (block && typeof block === "object") ? shut : null;
+    const gate = attempt(() => m.graph.submitGate(block, {checks: Array.from({length: whole(told.checks)})}, unmapped), shut);
     return gate ? {button: words(gate.button) || shut.button, message: words(gate.message).replace(GATE_TAIL, "")} : null;
   }
 

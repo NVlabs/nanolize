@@ -97,9 +97,11 @@
     return {heading: "Structure index", badges, lines};
   }
 
-  // Why Submit is held back on a page with a block, or null. The block's status and the manifest's checks
-  // decide, as they do at the service (capabilities.require_reviewed_understanding).
-  function submitGate(understanding, manifest) {
+  // rewrite.contract refuses unmapped production source for every selection, even without
+  // a structure block. Only the count is needed here, never the file names.
+  function submitGate(understanding, manifest, unmapped = 0) {
+    if (unmapped > 0) return {button: "Mapping needed",
+      message: "Some source files are not mapped to a capability. Ask the host agent to map every source file and rebuild the review. You can explore the graph and export your selection now."};
     if (blockState(understanding) !== "current") return null;
     if (understanding.review_status !== "owner_reviewed") return {button: "Review needed",
       message: "The structure information of this plan is not marked as reviewed. The host agent must bind the reviewed manifest again before this run can start. You can explore the graph and export your selection now."};
