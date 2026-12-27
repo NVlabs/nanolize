@@ -1022,14 +1022,16 @@ class VerificationTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("git"), "Git tracks the files")
     def test_a_skipped_directory_is_held_to_the_scope_unless_it_is_an_output_directory(self):
-        names = ["dist/bundle.py", "pkg/venv/hidden.py"]
+        # Vendored source and an environment are no build output, and neither is a dist/ inside them.
+        names = ["dist/bundle.py", "pkg/env/hidden.py", "pkg/vendor/lib.py", "pkg/vendor/lib/dist/min.py",
+                 "pkg/venv/hidden.py"]
         self.tracked(*names)
         baseline = self.baseline(scope="app.py")
         for name in names:
             (self.root / name).write_text("VALUE = 2\n")
         result = self.verify(baseline)
         self.assertEqual(result["changes"]["files"], names)
-        self.assertEqual(result["scope_violations"], ["pkg/venv/hidden.py"])  # a check may rebuild dist/
+        self.assertEqual(result["scope_violations"], names[1:])  # a check may rebuild dist/
 
     @unittest.skipUnless(shutil.which("git"), "Git tracks the files")
     def test_a_baseline_without_hashes_of_skipped_directories_reports_no_addition(self):

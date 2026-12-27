@@ -35,7 +35,7 @@ from . import runtime_guard
 from .records import MAX_COMPARISON_BYTES, MAX_RECORD_BYTES, digest as _digest, read_json, write_json
 from .repair_policy import (CANDIDATE_NOT_BUILT, PREPARATION_LIMIT, TREE_DEPENDENT, differs_with_tree_alone,
                             tree_dependent_streams, unstable_checks)
-from .repository import UNMEASURED_DIRS, blocking, collect_snapshot, is_private_state, is_skipped_dir, node_packages, setup_test
+from .repository import blocking, collect_snapshot, is_private_state, is_skipped_dir, node_packages, setup_test
 
 SCHEMA_VERSION = 1
 MAX_OUTPUT_BYTES = 256 * 1024
@@ -5313,6 +5313,7 @@ def _issue(code: str, detail: str, paths: list[str] | None = None) -> dict:
 
 
 def _scope_violations(before: dict, after: dict, scope: str) -> list[str]:
+    from .rewrite import TOP_LEVEL_OUTPUT_DIRS
     if scope == ".":
         return []
     violations = []
@@ -5321,9 +5322,10 @@ def _scope_violations(before: dict, after: dict, scope: str) -> list[str]:
         added_test = (
             path not in before["files"] and after["files"].get(path, {}).get("kind") == "test"
         )
-        # A check may rebuild tracked output (dist/), which changes with the source in scope.
-        output = any(part in UNMEASURED_DIRS for part in PurePosixPath(path).parts[:-1])
-        if not inside and not added_test and not output:
+        # A check may rebuild tracked output (dist/), which changes with the source in scope. The outermost
+        # skipped directory says what a file is: vendor/lib/dist/ is vendored source, not this project's output.
+        skipped = next(filter(is_skipped_dir, PurePosixPath(path).parts[:-1]), None)
+        if not inside and not added_test and skipped not in TOP_LEVEL_OUTPUT_DIRS:
             violations.append(path)
     return violations
 
