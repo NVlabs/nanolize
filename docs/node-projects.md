@@ -74,11 +74,12 @@ What it does:
    states, and unpacked into the environment.
 2. **One installation from the lock file, outside the repository.** The manifests alone (the root's
    `package.json` and lock file, each workspace's and each local package's `package.json`) are copied
-   into `<environment>/project` and installed there: `npm ci`, `pnpm install --frozen-lockfile` or
-   `yarn install --frozen-lockfile` (yarn 2 and later: `--immutable`), each without lifecycle scripts.
+   into `<environment>/project` and installed there: `npm ci`, `pnpm install --frozen-lockfile`,
+   `yarn install --frozen-lockfile` (yarn 2 and later: `--immutable`), or `bun install
+   --frozen-lockfile`, each without lifecycle scripts.
    A project without a lock file is installed all the same and the receipt says that it has none.
    Nothing is written into the repository, and what a package manager fetches or keeps (npm's cache,
-   pnpm's store, a manager that corepack fetches) stays inside the environment.
+   pnpm's store, a manager that corepack fetches, bun's cache) stays inside the environment.
 3. **The receipt** (`nanolize-environment.json`).
 
 ### What is refused, before anything is made
@@ -93,7 +94,6 @@ What it does:
   override) or a lock file's local path that leaves the repository: the package manager would link a
   directory of the host into the dependency directory. A local dependency on a directory of the
   repository is installed like a workspace.
-- bun.
 
 ### What is not supported
 
