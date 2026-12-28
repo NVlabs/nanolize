@@ -6,3 +6,7 @@ source-serif-4-nanolize-italic.woff2 and dm-sans-nanolize-italic.woff2: the ital
 are written with (a d e g i l n o s z), all weights and optical sizes kept. Made with fontTools' subsetter
 from Source Serif 4 Italic (design/fonts) and from DM Sans Italic (Fontsource dm-sans 5.3.0,
 dm-sans-latin-opsz-italic.woff2). Both fonts are under the SIL Open Font License 1.1.
+
+The ten-letter serif subset uses the family name Nanolize Serif. It is derived from Source Serif 4 Italic.
+The stylesheet groups it with the unmodified upright face under the same CSS family name.
+The original copyright, reserved name and license are in OFL.txt.

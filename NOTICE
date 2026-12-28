@@ -1,0 +1,11 @@
+nanolize project page
+
+The Apache License, Version 2.0 in LICENSE applies to the original code
+in this project unless a file states otherwise. Existing notices and
+separate licenses remain in effect. This code license grants no additional
+rights to third-party libraries, fonts, images, footage, audio, data,
+trademarks or logos. Consult the applicable source terms before reuse.
+
+See design/fonts/OFL.txt, doc/assets/fonts/OFL.txt and src/fonts/OFL.txt for
+the fonts. Retain the relevant notices when distributing standalone HTML
+with embedded fonts.
