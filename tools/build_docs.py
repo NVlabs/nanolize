@@ -297,7 +297,7 @@ css = ''.join((DESIGN / f).read_text() + '\n' for f in ('type.css', 'colors.css'
 (OUT / 'assets' / 'site.css').write_text(css.replace(NAME, 'nanolize'))      # the design's own files name the project in their comments
 (OUT / 'assets' / 'site.js').write_text((DESIGN / 'mark.js').read_text() + '\n' + (SRC / 'theme' / 'docs.js').read_text())
 (OUT / 'assets' / 'search-index.js').write_text('window.__nzDocsIndex=' + json.dumps(index, ensure_ascii=False, separators=(',', ':')) + ';\n')
-for f in sorted(set(re.findall(r'url\(fonts/([\w.-]+)\)', css)) | {'README.txt'}):      # the fonts the styles name, and their licence
+for f in sorted(set(re.findall(r'url\(fonts/([\w.-]+)\)', css)) | {'README.txt', 'OFL.txt'}):      # the fonts the styles name, and their licence
     shutil.copyfile(DESIGN / 'fonts' / f, OUT / 'assets' / 'fonts' / f)
 shutil.copyfile(DESIGN / 'icon.png', OUT / 'assets' / 'icon.png')
 for f in sorted((CONTENT / 'assets').iterdir()): shutil.copyfile(f, OUT / 'assets' / f.name)
