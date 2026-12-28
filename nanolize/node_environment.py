@@ -46,7 +46,8 @@ what is Node's own:
   the environment's own paths and says which runner is not installed.
 
 Not supported, and said in the receipt: packages that need their install script (native add-ons:
-they are named, not built), private registries and a project's ``.npmrc`` (of it only
+they are named, not built), a private registry's login from the environment or the project (the
+package manager reads the one in the account's home directory), a project's ``.npmrc`` (of it only
 ``legacy-peer-deps`` is read), a project whose ``package.json`` is not at the repository's root,
 yarn's Plug'n'Play, bun, and Windows.
 """
@@ -103,8 +104,10 @@ LIMITATIONS = (
     "ones the lock file marks. One kind runs all the same: a dependency fetched from Git is built with its "
     "own prepare script. Such a project is refused unless the host allows it (git_dependencies), and "
     "install_scripts.git_prepare then names those packages.",
-    "Of the project's .npmrc only legacy-peer-deps is read. The lock file is installed from the addresses it "
-    "names: other_hosts lists the ones that are not the public registry, which need no credentials here or fail.",
+    "Of the project's .npmrc only legacy-peer-deps is read, and no setting of its .yarnrc.yml. The lock file is "
+    "installed from the addresses it names: other_hosts lists the ones that are not the public registry. A private "
+    "one needs its login written out in the account's own ~/.npmrc (yarn 2 and later: ~/.yarnrc.yml): a token in an "
+    "environment variable does not reach the installation.",
     "A fetched Node is held to the SHA-256 that its release's SHASUMS256.txt states, read from the same "
     "server over https; the release's signature is not verified.",
     "dependencies holds links that are relative to their place in the project (a workspace's): each "
@@ -170,6 +173,8 @@ _HOST = re.compile(r"https?://(?:[^/@\s\"']*@)?([A-Za-z0-9.-]+)")
 # Where a lock file that is not npm's says what a package is fetched from (yarn 1's ``resolved``, pnpm's
 # ``tarball``), and where it names a local path.
 _FETCHED_HOST = re.compile(r"""(?:\bresolved\s+"?|\btarball:\s*"?)https?://(?:[^/@\s"']*@)?([A-Za-z0-9.-]+)""")
+# Yarn 2 and later name an address only where it is not the registry's usual one, encoded in the locator.
+_ARCHIVE_URL = re.compile(r"""\b__archiveUrl=([^\s"'&]+)""")
 _LOCAL_LINE = re.compile(
     r"""(?:"[^"\n]*?(?<![A-Za-z0-9_-])(?:link|portal|file):([^"\n]+?)(?=::|")"""
     r"""|'[^'\n]*?(?<![A-Za-z0-9_-])(?:link|portal|file):([^'\n]+?)(?=::|')"""
@@ -587,6 +592,8 @@ def _sources(root, manifests, lock):
                     git_lines.append(line)
                     start = match.start()
             hosts = {host.lower() for host in _FETCHED_HOST.findall(text)}
+            hosts |= {host.group(1).lower() for url in _ARCHIVE_URL.findall(text)
+                      if (host := _HOST.match(urllib.parse.unquote(url)))}
             for directory, target, stanza_specs in _lock_locals(text, lock):
                 what = "The local path %s of the lock file" % target[:120]
                 norm_target = _norm_local(target)
@@ -922,7 +929,8 @@ def _entry(installed, runner):
 
 NOT_SUPPORTED = (
     "a package that needs its install script (a native add-on): no lifecycle script runs, the receipt names it",
-    "a private registry, and a project's .npmrc beyond legacy-peer-deps",
+    "a private registry's login from an environment variable or the project's own files (one written out in "
+    "~/.npmrc, or ~/.yarnrc.yml for yarn 2 and later, is used), and a project's .npmrc beyond legacy-peer-deps",
     "a package.json that is not at the repository's root",
     "yarn's Plug'n'Play, bun, and Windows",
 )

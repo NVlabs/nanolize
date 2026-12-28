@@ -286,6 +286,13 @@ class ProjectTests(unittest.TestCase):
                                   '"d@npm:1.0.0":\n  resolution: "d@npm:1.0.0"\n  funding: "https://opencollective.com/d"\n')})
         sources = ne.read_project(self.root, held=[])["sources"]
         self.assertEqual((sources["git"], sources["git_lock_entries"], sources["other_hosts"]), (["peer", "plain"], 3, []))
+        # Yarn 2 and later write an archive's address in the locator, encoded (GitHub Packages, with a login here).
+        self.write({"package.json": {"name": "demo"}, "yarn.lock": (
+            '"@acme/ui@npm:1.2.3":\n  resolution: "@acme/ui@npm:1.2.3::__archiveUrl='
+            'https%3A%2F%2Fuser%3Ase%2540cret%40npm.pkg.github.com%2Fdownload%2F%40acme%2Fui%2F1.2.3%2Fabc"\n'
+            '"b@npm:1.0.0":\n  resolution: "b@npm:1.0.0::__archiveUrl=https%3A%2F%2Fregistry.npmjs.org%2Fb%2Fb.tgz"\n')})
+        sources = ne.read_project(self.root, held=[])["sources"]
+        self.assertEqual((sources["git_lock_entries"], sources["other_hosts"]), (0, ["npm.pkg.github.com"]))
         # Only the hosts packages are fetched from: an address a lock file merely mentions is none.
         self.write({"package.json": {"name": "demo"}, "package-lock.json": {"lockfileVersion": 3, "packages": {
             "node_modules/a": {"resolved": "https://npm.example.org/a/-/a-1.0.0.tgz", "funding": {"url": "https://opencollective.com/a"}}}}})
