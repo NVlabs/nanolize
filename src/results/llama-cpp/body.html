@@ -2,19 +2,20 @@
     <div class="wrap">
       <p class="chip"><i></i><a href="../../#repos">Demos</a><span>/</span>llama.cpp</p>
       <h1 class="h2 grad">A rewritten llama.cpp library generates the same text.</h1>
-      <p class="sub">llama.cpp is C++ code. Asked for a selected scope, x86 CPU and CUDA, <i class="nz">nanolize</i> rewrote the library's own source: the repository's source has 94.8% fewer tokens, files kept unchanged not counted. The nano code passes all 104 frozen behavior checks and all 9 performance criteria of the run, and answers 6 of 6 inputs tried here exactly as the original does.</p>
+      <p class="sub">llama.cpp is C++ code. Asked for a selected scope, x86 CPU and CUDA, <i class="nz">nanolize</i> rewrote the library's own source: the rewritten files contain 28.7% fewer source tokens, or 4.6% fewer across the rewritten and unchanged files together. Other source files were left out of this edition. The nano code passes all 104 frozen behavior checks and all 9 performance criteria of the run, and answers 6 of 6 inputs tried here exactly as the original does.</p>
       <article class="case" data-reveal>
         <header>
           <div><h3>llama.cpp</h3><span class="m">LLM inference in C and C++</span></div>
           <p class="std"><span class="m">accepted on</span>Generates the same text from the same prompt</p>
         </header>
         <div class="figs">
-          <p class="big"><b class="num">−94.8<small>%</small></b><span class="m">tokens of source code, excluding files kept unchanged</span></p>
+          <p class="big"><b class="num">−28.7<small>%</small></b><span class="m">source tokens in rewritten files</span></p>
           <div class="sz">
-            <div class="o"><span class="k">original</span><span class="track" style="--w:100%"><i></i></span><b>8,820,651 tokens</b></div>
-            <div class="nano"><span class="k">nano</span><span class="track" style="--w:5.24%"><i></i></span><b>462,473 tokens</b></div>
+            <div class="o"><span class="k">original</span><span class="track" style="--w:100%"><i></i></span><b>648,656 tokens</b></div>
+            <div class="nano"><span class="k">nano</span><span class="track" style="--w:71.30%"><i></i></span><b>462,473 tokens</b></div>
           </div>
           <ul class="gate">
+            <li><span>Retained source (rewritten + unchanged)</span><b>−4.6%</b></li>
             <li><span>Written again</span><b class="t">64 files into 63</b></li>
             <li><span>Kept as the original</span><b class="t">689 files</b></li>
             <li><span>Left out of this edition</span><b class="t">1,609 files</b></li>
@@ -231,8 +232,10 @@ model: NULL</pre></div>
 
       <ul class="kv">
         <li><span class="m">language</span><span>C++</span></li>
-        <li><span class="m">source of the repository</span><span>8,820,651 to 462,473 tokens <em>(−94.8%; the files kept as the original's not counted, what was left out counted)</em></span></li>
+        <li><span class="m">retained source</span><span>4,086,016 to 3,899,833 tokens <em>(−4.6%; rewritten and unchanged files, excluding the omitted scope)</em></span></li>
         <li><span class="m">written again</span><span>648,656 to 462,473 tokens <em>(−28.7%)</em></span></li>
+        <li><span class="m">left out</span><span>7,973,471 source tokens in 1,609 files; scope omitted, not rewritten.</span></li>
+        <li><span class="m">reported baseline</span><span>The <a class="ln" href="https://github.com/nanolize/llama.cpp-nano/blob/main/README_NANO.md">published report</a> also records 8,820,651 to 462,473 tokens (−94.8%) when leaving unchanged files out of both totals and counting omitted files only in the original. This combines rewriting and scope selection. The two original categories above sum to 8,622,127 tokens, not 8,820,651. The 198,524-token difference is not explained by the published breakdown.</span></li>
         <li><span class="m">frozen first</span><span>104 behavior checks; the nano code passes 104</span></li>
         <li><span class="m">performance</span><span>9 of 9 criteria of the run pass</span></li>
         <li><span class="m">tests the run designed</span><span>80 files, beside the code</span></li>
