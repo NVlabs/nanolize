@@ -57,7 +57,11 @@ The Rainy film opens with a reconstruction of [OpenAI’s Voyager rally demo](ht
 **Top row · 7.50 s** — Fourth gear, a pair of white blocks at the roadside.<br>
 **Bottom row · 14.50 s** — Third gear, muddy tyre tracks on a left turn.
 
-Reference stills from OpenAI. *GPT-Ada* is our comparison label. OpenAI describes the demo as the work of a Voyager candidate model.
+The two reference stills (`assets/reference-0750.jpg` and `assets/reference-1450.jpg`) come from
+[OpenAI’s Voyager demo](https://openai.com/index/voyager/#animation-and-game-development).
+OpenAI describes the demo as the work of a Voyager candidate model. *GPT-Ada* is our comparison label.
+The project's Apache-2.0 license covers our code. It grants no additional rights to the reference
+frames or the original film. Check the source terms before reusing them.
 
 ## Same camera, three kinds of weather
 
