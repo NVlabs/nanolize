@@ -17,8 +17,9 @@ You need:
 - ffmpeg with libx264 and AAC, for the last step only.
 
 ```bash
-git clone https://github.com/nanolize/code2video-relay-station.git
+git clone --single-branch --branch code2video-relay-station https://github.com/NVlabs/nanolize.git code2video-relay-station
 cd code2video-relay-station
+sha256sum --check --strict --quiet SHA256SUMS
 export BLENDER=/path/to/blender-4.5/blender     # default: blender on PATH
 
 ./run_all.sh preview      # about 8 minutes: builds the scenes, renders the middle frame of each shot
