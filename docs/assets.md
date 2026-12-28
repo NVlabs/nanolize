@@ -64,5 +64,7 @@ For example, [the trousers in S3](../scenes/common/region_check.py) use
 `cortu_cargo_pants` by Cortu. [The pack listing](https://static.makehumancommunity.org/assets/assetpacks/pants01.html)
 and clothing metadata say CC0, while the OBJ header mentions AGPL.
 See [MakeHuman’s licensing history](https://static.makehumancommunity.org/oldsite/faq/what_changed_regarding_the_license_in_2020.html).
-The original archives are external downloads. Check the notices for each
-item before redistributing those files.
+The installer downloads the original archives separately. This source distribution
+does not include the garment OBJ. If you package the downloaded assets, keep
+their original notices with them. Resolve the conflicting terms for this garment
+with its publisher before including it in a redistributed archive.
