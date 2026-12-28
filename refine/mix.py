@@ -733,7 +733,7 @@ def apply_speaker_perspective(voice_mono, cues, sr=RATE):
     return out_mono, side
 
 
-# Take-level voice trims & local peak control (from dual-engine Opus + Astra audit)
+# Take-level voice trims & local peak control
 VOICE_TAKE_TRIMS_DB = {
     'Guidance and start sequence': +1.5,
     'Zero and release': +2.2,
