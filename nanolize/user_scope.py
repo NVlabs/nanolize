@@ -44,9 +44,13 @@ def _host(environ=None):
     return os.environ if environ is None else environ
 
 
-def _probe(executable, host, memory=False, expand_environment=True):
-    """Whether systemd-run starts a transient user scope (with MemoryMax when ``memory``) here.
-    ``--expand-environment=no`` exists since systemd v254; older versions are probed without it."""
+PROBE_TASKS = 4096
+
+
+def _probe(executable, host, memory=False, expand_environment=True, tasks=False):
+    """Whether systemd-run starts a transient user scope (with MemoryMax when ``memory``, with
+    TasksMax when ``tasks``) here. ``--expand-environment=no`` exists since systemd v254; older
+    versions are probed without it."""
     command = [
         executable, "--user", "--scope", "--quiet", "--collect",
         "--unit=nanolize-probe-" + uuid.uuid4().hex + ".scope",
@@ -54,6 +58,8 @@ def _probe(executable, host, memory=False, expand_environment=True):
     ]
     if memory:
         command.append("--property=MemoryMax=" + str(PROBE_MEMORY_BYTES))
+    if tasks:
+        command.append("--property=TasksMax=" + str(PROBE_TASKS))
     if expand_environment:
         command.append("--expand-environment=no")
     command += ["--", "/bin/true"]
@@ -67,17 +73,17 @@ def _probe(executable, host, memory=False, expand_environment=True):
 
 
 def capabilities(environ=None):
-    """What this host offers for a transient user scope: ``available``, ``memory_max``, whether
-    ``systemd-run`` accepts ``--expand-environment=no`` (``expand_environment``), and the
-    ``systemd_run`` executable (None where no scope can be made). Cached by the executable and the
-    host variables the probe depends on."""
+    """What this host offers for a transient user scope: ``available``, ``memory_max``,
+    ``tasks_max``, whether ``systemd-run`` accepts ``--expand-environment=no``
+    (``expand_environment``), and the ``systemd_run`` executable (None where no scope can be
+    made). Cached by the executable and the host variables the probe depends on."""
     host = _host(environ)
     key = (sys.platform, os.name, tuple((name, host.get(name)) for name in PROBE_VARIABLES))
     cached = _CACHE.get(key)
     if cached is not None:
         return dict(cached)
-    answer = {"available": False, "memory_max": False, "expand_environment": False,
-              "systemd_run": None}
+    answer = {"available": False, "memory_max": False, "tasks_max": False,
+              "expand_environment": False, "systemd_run": None}
     if sys.platform == "linux" and os.name == "posix":
         executable = shutil.which("systemd-run", path=host.get("PATH", os.defpath))
         if executable:
@@ -90,7 +96,9 @@ def capabilities(environ=None):
                 answer.update(available=True, systemd_run=executable,
                               expand_environment=expand_environment,
                               memory_max=_probe(executable, host, memory=True,
-                                                expand_environment=expand_environment))
+                                                expand_environment=expand_environment),
+                              tasks_max=_probe(executable, host, expand_environment=expand_environment,
+                                               tasks=True))
     _CACHE[key] = answer
     return dict(answer)
 
@@ -133,14 +141,16 @@ def _unit_name(prefix):
     return safe[:120] + "-" + uuid.uuid4().hex + ".scope"
 
 
-def wrap(argv, *, memory_bytes=None, unit_prefix="nanolize", command_env=None, environ=None):
+def wrap(argv, *, memory_bytes=None, tasks=None, unit_prefix="nanolize", command_env=None, environ=None):
     """``(argv, memory_limited)``: the command line that starts ``argv`` through a transient systemd
-    user scope with OOMPolicy=continue and, where requested and supported, MemoryMax=``memory_bytes``;
-    (``argv``, False) unchanged where no scope can be made.
+    user scope with OOMPolicy=continue and, where requested and supported, MemoryMax=``memory_bytes``
+    and TasksMax=``tasks``; (``argv``, False) unchanged where no scope can be made.
 
     ``command_env`` is the environment the command is to keep. The scope's ``systemd-run`` is given
     the host's bus variables (launch_environment), and where that differs from ``command_env`` the
-    command is started through env(1) with its original values restored. ``memory_limited`` says that
+    command is started through env(1) with its original values restored: env's options first
+    (``-u NAME``), then its assignments, then the command -- an option after an assignment is the
+    command's name to env(1), and ``--`` there fails the same way. ``memory_limited`` says that
     MemoryMax was actually applied (the scope itself may still have been made without it)."""
     host = _host(environ)
     caps = capabilities(host)
@@ -153,15 +163,15 @@ def wrap(argv, *, memory_bytes=None, unit_prefix="nanolize", command_env=None, e
             program = _env_program(host)
             if program is None:
                 return argv, False
-            restore = [program]
+            unsets, assignments = [], []
             for name in BUS_VARIABLES:
                 if name in command_env:
                     if launch.get(name) != command_env[name]:
-                        restore.append(name + "=" + str(command_env[name]))
+                        assignments.append(name + "=" + str(command_env[name]))
                 elif name in launch:
-                    restore.extend(["-u", name])
-            if len(restore) > 1:
-                command = [*restore, "--", *command]
+                    unsets.extend(["-u", name])
+            if unsets or assignments:
+                command = [program, *unsets, *assignments, *command]
     memory_limited = bool(memory_bytes and memory_bytes > 0 and caps["memory_max"])
     wrapped = [
         caps["systemd_run"], "--user", "--scope", "--quiet", "--collect",
@@ -170,6 +180,8 @@ def wrap(argv, *, memory_bytes=None, unit_prefix="nanolize", command_env=None, e
     ]
     if memory_limited:
         wrapped.append("--property=MemoryMax=" + str(int(memory_bytes)))
+    if tasks and tasks > 0 and caps.get("tasks_max"):
+        wrapped.append("--property=TasksMax=" + str(int(tasks)))
     if caps.get("expand_environment"):
         wrapped.append("--expand-environment=no")
     wrapped += ["--", *command]

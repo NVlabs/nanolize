@@ -367,6 +367,11 @@ def main(arguments):
             for name in ("SIGPIPE", "SIGXFZ", "SIGXFSZ"):  # what an interpreter ignores for itself: the command's are its own
                 if hasattr(signal, name):
                     signal.signal(getattr(signal, name), signal.SIG_DFL)
+            try:  # the command, not this launcher, is the OOM killer's likeliest victim in its scope
+                with open("/proc/self/oom_score_adj", "w") as score:
+                    score.write("500")
+            except OSError:
+                pass
             os.environ.update(given)
             os.execvp(command[0], command)
         except BaseException as error:

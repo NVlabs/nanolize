@@ -4757,8 +4757,16 @@ def _under_limit(command, limits, env=None, root=None):
     counted = _tasks()
     if counted is None:
         return command
+    from .compiled.common import PROCESS_LIMIT
     from .compiled.common import limited as behind
-    return behind(command, counted + max(ACCOUNT_ROOM * limits["processes"], ROOM_FLOOR))
+    # The floor is compiled steps' default (32768, or the account's tasks here and PROCESS_LIMIT
+    # more): the kernel counts the account's tasks across every container sharing its numeric UID
+    # on the host, where _tasks sees only this container's /proc -- a cap under the host's true
+    # count refuses the step's first fork. A scope's TasksMax (user_scope) is the per-step limit
+    # where a scope can be made; this is the fallback where none can.
+    cap = max(counted + max(ACCOUNT_ROOM * limits["processes"], ROOM_FLOOR), 32768,
+              counted + PROCESS_LIMIT)
+    return behind(command, cap)
 
 
 _LAUNCHER = []  # the launcher's text, read once
@@ -5043,20 +5051,14 @@ def _run_process(
         # socket and no pipe, because a pipe of the launcher can be opened by the step's command through /proc).
         limits = check.get("_limits") if os.name == "posix" else None
         through = os.name == "posix" and bool(sys.executable) and bool(limits or check.get("_usage"))
-        base = _under_limit(command, limits, env, root) if limits else command
-        launched = base
         launched_scoped = False  # the step was started through a user scope (user_scope, below)
+        scope_applied_memory = False  # MemoryMax was applied to that scope
         marker = uuid.uuid4().hex if limits else None
         heard = written = text = None
         if limits:
             env = {**env, STEP: marker}
             shelved = _memory_files()  # what the memory file system holds before the step: what is new after it may be the step's
         allowed = _memory_allowed(limits) if limits else None
-        given = [name + "=" + env[name] for name in _INTERPRETERS if name in env]
-        if through:
-            heard, written = socket.socketpair()
-            text = _launcher_text()
-            env = {name: value for name, value in env.items() if name not in _INTERPRETERS}
         # On Linux a step under limits runs in a transient user scope of its own (user_scope): an OOM
         # kill in the step stays in that scope (OOMPolicy=continue), and its memory has MemoryMax beside
         # the launcher's looks. The launcher is inside the scope, so both see the step's own processes.
@@ -5064,12 +5066,24 @@ def _run_process(
         # once more without one (below), never through a scope again in that run.
         scoped = bool(limits) and not check.get("_no_scope") and user_scope.usable(command_env=env)
         scope_memory = bool(scoped and allowed and user_scope.capabilities().get("memory_max"))
+        tasks_scoped = bool(scoped and user_scope.capabilities().get("tasks_max"))
+        # Where the scope carries TasksMax the step's processes are the scope's own limit, and no
+        # RLIMIT_NPROC shell line stands in front of it (that limit is the account's across the host,
+        # which a shared-UID container host cannot judge from its own /proc: _under_limit).
+        base = command if tasks_scoped else _under_limit(command, limits, env, root) if limits else command
+        launched = base
+        given = [name + "=" + env[name] for name in _INTERPRETERS if name in env]
+        if through:
+            heard, written = socket.socketpair()
+            text = _launcher_text()
+            env = {name: value for name, value in env.items() if name not in _INTERPRETERS}
         if through:
             launched = _launched(base, limits, allowed, written.fileno(), text,
                                  bool(check.get("_usage")), given,
                                  bool(limits and check.get(ASKS_PEAK)), scope_memory)
         if limits and scoped:
             wrapped, applied_memory = user_scope.wrap(launched, memory_bytes=allowed,
+                                                       tasks=limits["processes"] if tasks_scoped else None,
                                                        unit_prefix="nanolize-check", command_env=env)
             if wrapped is launched:
                 if through and scope_memory:
@@ -5085,6 +5099,7 @@ def _run_process(
                                     bool(check.get("_usage")), given,
                                     bool(limits and check.get(ASKS_PEAK)), False)
                 again, _ = user_scope.wrap(rebuilt, memory_bytes=None,
+                                           tasks=limits["processes"] if tasks_scoped else None,
                                            unit_prefix="nanolize-check", command_env=env)
                 if again is rebuilt:
                     launched = rebuilt
@@ -5093,6 +5108,7 @@ def _run_process(
                     env = user_scope.launch_environment(env)
             else:
                 launched, launched_scoped = wrapped, True
+                scope_applied_memory = applied_memory
                 env = user_scope.launch_environment(env)
         started = time.monotonic()
         # A run that is confined to processors (``_cpus``: a command claim that declares them,
@@ -5229,14 +5245,27 @@ def _run_process(
             ended = time.monotonic()
             done()  # with the processes gone: the check's own temporary directory
         result["exit_code"] = process.returncode
-        if launched_scoped and said is None and process.returncode == 1:
-            # systemd-run started and ended at once with status 1, before the launcher: the scope could
-            # not be made just now (the user bus gone, or slow under a burst of checks), though the probe
-            # had said it could. Forget the probe, and start the step once more without a scope: a check
-            # is not failed for its scope, and no later check is failed for this one's.
+        if (launched_scoped and said is None and process.returncode in (1, 127)
+                and result["status"] not in {"timed_out", "output_limit_exceeded"}
+                and result.get("error") != "interrupted"):
+            # systemd-run started and ended at once (status 1, or 127 from the env(1) that restores the
+            # command's variables), before the launcher: the scope could not be made just now (the user
+            # bus gone, or slow under a burst of checks), though the probe had said it could. Forget the
+            # probe, and start the step once more without a scope: a check is not failed for its scope,
+            # and no later check is failed for this one's. A step that timed out or was interrupted is
+            # not started over: its scope failing as it was ended says nothing of a bus.
             user_scope.clear_cache()
+            if watch is not None:
+                watch.close()
             return _run_process(root, {**check, "_no_scope": True}, output_limit=output_limit,
                                 stop_on_overflow=stop_on_overflow)
+        if launched_scoped and scope_applied_memory and said is None and process.returncode == -9:
+            # The launcher itself was killed (SIGKILL, no record) inside a scope whose MemoryMax was
+            # applied: the kernel's OOM killer took it for the step's memory. The step passed its
+            # memory limit, as a launcher that saw the OOM kill in its cgroup would have said.
+            allowed_mb = (allowed or 0) // (1024 * 1024)
+            result.update(status=OVER_LIMIT, limit={"kind": "memory", "allowed": allowed_mb,
+                                                    "seen": allowed_mb + 1})
         if through and said is None and process.returncode is not None and process.returncode >= 0:
             # A launcher that ended by itself and left no record of its own (_launcher_said): nothing says how
             # the command ended, and the launcher's exit status alone is not taken for it.

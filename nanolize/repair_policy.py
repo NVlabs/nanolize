@@ -1657,6 +1657,11 @@ def classify_verification_failures(plan: dict, report: dict, *, errors=False, as
             continue
         failed.append({**identity, "comparison": comparison, "status": "regressed",
                        "current_status": status, "failure_kind": kind, "exit_code": exit_code,
+                       # Which limit was passed, where the run says: the author repairs a memory
+                       # blowup differently from a process-count blowup (sanitized to its three facts).
+                       **({"limit": {key: current["limit"][key] for key in ("kind", "allowed", "seen")
+                                     if key in current["limit"]}}
+                          if isinstance(current.get("limit"), dict) and current["limit"] else {}),
                        # A compiled check whose program was not built: no case of it ran (failed, timed_out).
                        **({"build": outcome} if outcome is not None else {}),
                        **({"original_seconds": took, "timeout_seconds": limit} if beyond else {}),

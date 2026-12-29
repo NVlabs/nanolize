@@ -12,6 +12,7 @@ tests mock the host (memory size, workers, systemd-run, cgroups) so they run any
 """
 import contextlib
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -122,6 +123,21 @@ class BehaviorLimitsTests(unittest.TestCase):
             self.assertEqual(result["status"], verification.OVER_LIMIT)
             self.assertEqual(result["runtime"]["status"], "incomplete")
 
+    @unittest.skipUnless(os.name == "posix" and Path("/bin/true").exists(), "needs /bin/sh and /bin/true")
+    def test_the_process_limit_keeps_a_floor_for_shared_uid_hosts(self):
+        # The kernel counts the account's tasks host-wide, _tasks only this container's /proc: a cap
+        # under the host's true count refuses the step's first fork, so the cap never falls below
+        # compiled steps' default floor.
+        def cap(counted, processes):
+            with patch.object(verification, "_tasks", return_value=counted):
+                behind = verification._under_limit(["/bin/true"], {"processes": processes},
+                                                   env={"PATH": "/usr/bin:/bin"}, root=None)
+            numbers = [int(word) for word in behind[2].replace(";", " ").split() if word.isdigit()]
+            return max(numbers)
+
+        self.assertEqual(cap(4100, 4096), 32768)
+        self.assertEqual(cap(30000, 4096), 30000 + 4 * 4096)
+
 
 class UserScopeTests(unittest.TestCase):
     HOST = {"PATH": "/usr/bin:/bin", "XDG_RUNTIME_DIR": "/host/run",
@@ -172,12 +188,25 @@ class UserScopeTests(unittest.TestCase):
         with self.capabilities(self.CAPS), \
                 patch.object(user_scope.shutil, "which", return_value="/usr/bin/env") as which:
             wrapped, _ = user_scope.wrap(["/bin/true"], command_env=command_env, environ=self.HOST)
-        # env(1) is looked for on the host's PATH, never the command's restricted one.
+        # env(1) is looked for on the host's PATH, never the command's restricted one. Its options
+        # come first, then its assignments, then the command: env stops reading options at the first
+        # assignment, so a -u or -- after one is the command's name to it (exit 127).
         which.assert_called_once_with("env", path=self.HOST["PATH"])
         command = wrapped[wrapped.index("--") + 1:]
-        self.assertEqual(command[:4], ["/usr/bin/env", "XDG_RUNTIME_DIR=/command/run",
-                                       "-u", "DBUS_SESSION_BUS_ADDRESS"])
-        self.assertEqual(command[4:], ["--", "/bin/true"])
+        self.assertEqual(command, ["/usr/bin/env", "-u", "DBUS_SESSION_BUS_ADDRESS",
+                                   "XDG_RUNTIME_DIR=/command/run", "/bin/true"])
+
+    @unittest.skipUnless(os.name == "posix" and Path("/usr/bin/env").exists(), "needs /usr/bin/env")
+    def test_the_restored_environment_is_the_commands_when_executed(self):
+        program = [sys.executable, "-c", "import os; print(os.environ.get('XDG_RUNTIME_DIR')); "
+                                          "print(os.environ.get('DBUS_SESSION_BUS_ADDRESS'))"]
+        command_env = {"PATH": "/usr/bin:/bin", "XDG_RUNTIME_DIR": "/command/run"}
+        with self.capabilities(self.CAPS):
+            wrapped, _ = user_scope.wrap(program, command_env=command_env, environ=self.HOST)
+        command = wrapped[wrapped.index("--") + 1:]
+        ran = subprocess.run(command, env=user_scope.launch_environment(command_env, self.HOST),
+                             capture_output=True, text=True, timeout=30)
+        self.assertEqual((ran.returncode, ran.stdout.splitlines()), (0, ["/command/run", "None"]), ran.stderr)
 
     def test_without_an_env_helper_the_command_is_started_as_it_was(self):
         argv = ["/bin/true"]
@@ -193,11 +222,19 @@ class UserScopeTests(unittest.TestCase):
                          ("/host/run", "unix:path=/host/bus"))
         self.assertEqual(user_scope.launch_environment({"XDG_RUNTIME_DIR": "/y"}, environ={"PATH": "/z"}), {})
 
+    def test_wrap_with_tasks_max_where_supported(self):
+        with self.capabilities({**self.CAPS, "tasks_max": True}):
+            wrapped, _ = user_scope.wrap(["/bin/true"], tasks=4096)
+        self.assertIn("--property=TasksMax=4096", wrapped)
+        with self.capabilities({**self.CAPS, "tasks_max": False}):
+            wrapped, _ = user_scope.wrap(["/bin/true"], tasks=4096)
+        self.assertFalse(any(part.startswith("--property=TasksMax=") for part in wrapped))
+
     def test_capabilities_fall_back_to_a_probe_without_expand_environment(self):
         seen = []
 
-        def probe(executable, host, memory=False, expand_environment=True):
-            seen.append((memory, expand_environment))
+        def probe(executable, host, memory=False, expand_environment=True, tasks=False):
+            seen.append((memory, tasks, expand_environment))
             if expand_environment:  # an old systemd-run rejects the unknown option
                 return False
             return True
@@ -207,14 +244,16 @@ class UserScopeTests(unittest.TestCase):
                 patch.object(user_scope.sys, "platform", "linux"), \
                 patch.object(user_scope.os, "name", "posix"):
             caps = user_scope.capabilities(self.HOST)
-        self.assertEqual((caps["available"], caps["expand_environment"], caps["memory_max"]), (True, False, True))
-        self.assertEqual(seen, [(False, True), (False, False), (True, False)])
+        self.assertEqual((caps["available"], caps["expand_environment"], caps["memory_max"],
+                          caps["tasks_max"]), (True, False, True, True))
+        self.assertEqual(seen, [(False, False, True), (False, False, False),
+                                (True, False, False), (False, True, False)])
 
     def test_capabilities_are_cached_per_host_environment(self):
         calls = []
 
-        def probe(executable, host, memory=False, expand_environment=True):
-            calls.append(memory)
+        def probe(executable, host, memory=False, expand_environment=True, tasks=False):
+            calls.append((memory, tasks))
             return True
 
         with patch.object(user_scope, "_probe", probe), \
@@ -227,8 +266,8 @@ class UserScopeTests(unittest.TestCase):
             user_scope.clear_cache()
             user_scope.capabilities(self.HOST)
         self.assertEqual(first, second)
-        self.assertEqual(probed, 2)  # the plain probe and the MemoryMax probe, once
-        self.assertEqual(len(calls), 4)
+        self.assertEqual(probed, 3)  # the plain, MemoryMax and TasksMax probes, once
+        self.assertEqual(len(calls), 6)
 
 
 class LaunchedSettingsTests(unittest.TestCase):
@@ -307,9 +346,9 @@ class ScopedStepTests(unittest.TestCase):
         code = ("import os, sys; os.execv(sys.argv[1], sys.argv[1:])")
         return [sys.executable, "-I", "-c", code, *argv]
 
-    def run_step(self, wrap):
+    def run_step(self, wrap, launcher=None):
         check = verification.limited(plain_check(), processes=4096, memory_mb=100)
-        with patch.object(verification, "_LAUNCHER", [self.launcher]), \
+        with patch.object(verification, "_LAUNCHER", [launcher or self.launcher]), \
                 patch.object(verification, "_under_limit",
                              lambda command, limits, env=None, root=None: command), \
                 patch.object(user_scope, "usable", return_value=True), \
@@ -372,6 +411,15 @@ class ScopedStepTests(unittest.TestCase):
         cleared.assert_called_once_with()
         self.assertNotIn("oom=", self.settings()[0])
 
+    def test_a_launcher_killed_in_a_capped_scope_is_over_its_memory(self):
+        def wrap(argv, **more):
+            return self.shim(argv), True
+
+        killed = "import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n"
+        result = self.run_step(wrap, launcher=killed)
+        self.assertEqual((result["status"], result["limit"]),
+                         (verification.OVER_LIMIT, {"kind": "memory", "allowed": 100, "seen": 101}), result)
+
 
 def classified(check, baseline, current):
     plan = {"selection": {"kept": ["core"]}, "manifest": {"capabilities": [{"id": "core"}], "checks": [
@@ -394,6 +442,8 @@ class LimitExceededRepairTests(unittest.TestCase):
         _, decision, _ = classified(check, {**self.PASSED, "case_status": self.OVER["case_status"]}, self.OVER)
         self.assertEqual([(item["failure_kind"], item["current_status"]) for item in decision["failed_checks"]],
                          [("limit_exceeded", verification.OVER_LIMIT)])
+        self.assertEqual(decision["failed_checks"][0]["limit"],
+                         {"kind": "memory", "allowed": 100, "seen": 101})  # which limit, for the author
         self.assertEqual(decision["unverified_checks"], [])
 
     def test_an_original_over_a_limit_is_a_baseline_gap(self):
