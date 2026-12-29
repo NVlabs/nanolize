@@ -59,8 +59,8 @@ original.
   arguments were not rendered, and the delivered code may no longer support them. In visual mode the
   authors are told that only this one command's film is verified; where the film is held frame for frame
   they are told nothing of it.
-- Equal frames, in visual mode. The film is not frame-identical to the original's: it differs from it by
-  no more than the bounds. `accept=exact` holds it frame for frame.
+- Equal frames, in visual mode. The frames may be identical. Where they differ, the pictures the
+  encoder reads must lie within the bounds.
 - Other kinds of machine. The same source renders other frames with other compiler options or another
   instruction set; the contract is frozen on one kind of node and compared there.
 - What only a player does with the file. A crop that the container alone asks for (Matroska's pixel crop,

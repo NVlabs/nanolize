@@ -885,28 +885,22 @@ class ProductSkillTests(unittest.TestCase):
                       "result.product.commands", "bytes_equal", "result.product.units", "result.product.not_held", "left_out",
                       "result.product.acceptance", "mode", "asked", "result.product.visual"):
             self.assertIn("`" + field + "`", summary, field)
-        for said in ("a command may pass within 1.5 times the original's own differences",
-                     # What was asked and what is held, then the mode with what a host says of each.
-                     "1. **The mode, first**, as `result.summary` begins. Where `mode` of `result.product.acceptance` "
-                     "is not `asked`, say what was asked and why it was not used.",
-                     "`result.product.match` `visual`: give the bounds' version, the verified command with its picture "
-                     "size and the largest share of a bound that was used (`result.product.visual`).",
-                     "`exact`: every declared command renders the same video as the original, frame for frame, in "
-                     "sound and in timing.",
-                     # What a run of one size and a visual acceptance do not hold.
-                     "because no render read them, by directory; with `sizes=one`, the other sizes (step 2); in "
-                     "visual mode, that the film is not frame-identical to the original's.",
-                     # The last rule is right in every mode.
-                     "Never say that the new edition is equivalent to the original. What was shown is that these "
-                     "commands render the same video here, or in visual mode one within the bounds.",
-                     "A product run has no size target: say the sizes as they are.",
-                     "Every declared command decides, the probe too.",
-                     # A delivery that did not succeed is said with its gap, and a job without a result as one.
+        for said in ("Claim a pass only from a command's `status`, never from the requested mode.",
+                     "If `mode` in `result.product.acceptance` differs from `asked`, say what was asked and why it changed.",
+                     "`visual`: if all commands are `identical`, say so: no bound was used.",
+                     "For `within_bounds` give version, command, picture size and largest share of a bound used "
+                     "(`result.product.visual`) where recorded.",
+                     "`exact`: equal frames, sound and timing.",
+                     "a command may pass within 1.5 times the original's own differences",
+                     "**Sound**: `identical` and `within_bounds` hold decoded sound bit-identical where present.",
+                     "For `within_tolerance` give measured sound differences where recorded.",
+                     "**Delivery sizes**: `sizes=one` or `sizes=all` (step 2). Name the verified `full` sizes and any gaps.",
+                     "Every declared command decides, the probe too. A probe adds no delivery size.",
+                     "other sizes with `sizes=one`, equal frames in visual mode.",
+                     "**The size** (`result.product.size`): original, need set, delivery (no target)",
                      "A delivery that is not `succeeded` says why in `result.acceptance.gaps`: name each ([what they "
                      "mean](../nanolize-run/references/events-and-results.md)).",
-                     "The job's own order delivers with neither `product_not_identical` nor `product_not_compared`: "
-                     "`deliver` refuses them unless its owner calls it with `require=\"any\"`.",
-                     "**The size** (`result.product.size`)",
+                     '`deliver` refuses `product_not_identical` and `product_not_compared` unless the owner sets `require="any"`.',
                      "A job that ended without a result delivered nothing: say what its last event says.",
                      "Never say that the new edition is equivalent to the original."):
             self.assertIn(said, summary)
@@ -1622,8 +1616,8 @@ class ProductGuideTests(unittest.TestCase):
                      "rendered, and the delivered code may no longer support them.",
                      "In visual mode the authors are told that only this one command's film is verified; where the "
                      "film is held frame for frame they are told nothing of it.",
-                     "- Equal frames, in visual mode. The film is not frame-identical to the original's: it differs "
-                     "from it by no more than the bounds. `accept=exact` holds it frame for frame.",
+                     "- Equal frames, in visual mode. The frames may be identical. Where they differ, the pictures the "
+                     "encoder reads must lie within the bounds.",
                      # The two options, as the skill has them.
                      "- `accept=visual|exact` (default `visual`) says what a candidate's film is held to: to look the "
                      "same as the original's, or to be the same frame for frame.",
