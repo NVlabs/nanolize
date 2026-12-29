@@ -31,7 +31,7 @@ import time
 import tomllib
 import uuid
 
-from . import runtime_guard
+from . import runtime_guard, user_scope
 from .records import MAX_COMPARISON_BYTES, MAX_RECORD_BYTES, digest as _digest, read_json, write_json
 from .repair_policy import (CANDIDATE_NOT_BUILT, PREPARATION_LIMIT, TREE_DEPENDENT, differs_with_tree_alone,
                             tree_dependent_streams, unstable_checks)
@@ -3941,6 +3941,8 @@ def as_candidate(checks: list[dict], baseline_results: list[dict]) -> list[dict]
 
 
 def _run_check_once(root: Path, check: dict, started: float | None = None, tracked=None) -> dict:
+    if not isinstance(check.get("_limits"), dict):
+        check = {**check, "_limits": behavior_limits()}
     if check.get("scenario") and "_scenario_report" not in check:
         # The scenario's file run by nanolize's runner, which writes a private report of its cases.
         from . import scenarios
@@ -4191,7 +4193,7 @@ def _run_check_once(root: Path, check: dict, started: float | None = None, track
         except (OSError, ValueError):
             audit = {"status": "incomplete", "reason": "runtime_report_unavailable"}
         result["runtime"] = audit
-        if result["status"] not in {"timed_out", "output_limit_exceeded"}:
+        if result["status"] not in {"timed_out", "output_limit_exceeded", OVER_LIMIT}:
             if audit["status"] == "violated":
                 result["status"] = "runtime_violation"
             elif audit["status"] != "passed" or audit.get("complete") is not True:
@@ -4608,11 +4610,12 @@ def _process_exited(process: subprocess.Popen) -> bool:
     return process.poll() is not None
 
 
-# A step that runs under limits (``limited``): a build step and a run of a command claim, a designed benchmark's
-# run, a compiled check's build and run. What such a step starts is code of the project or of a candidate, built
-# and run on a node other jobs share. One temporary program of an author session once left a quarter of a
-# million processes on a node; the node was lost, and another experiment on it with it. No check of main had a
-# limit of processes or of memory, and a check without ``_limits`` has none now: nothing of it is changed.
+# A step that runs under limits (``limited``): regular behavior checks (behavior_limits, at _run_check_once),
+# a build step and a run of a command claim, a designed benchmark's run, a compiled check's build and run. What
+# such a step starts is code of the project or of a candidate, built and run on a node other jobs share. One
+# temporary program of an author session once left a quarter of a million processes on a node; the node was
+# lost, and another experiment on it with it. _run_process itself still starts a check without ``_limits`` as
+# it was: nothing of it is counted or changed.
 #
 # Such a step is started through a launcher (step_launcher.py: a small process of the verifier's own, which
 # starts the command as its child, is handed every process of the step whose parent ended, looks at the step's
@@ -4642,6 +4645,20 @@ def limited(check, processes=None, memory_mb=None):
     memory this process may use where the step runs. _run_process starts such a step through the
     launcher, behind the limit of processes."""
     return {**check, "_limits": {"processes": processes or LIMITS["processes"], **({"memory_mb": memory_mb} if memory_mb else {})}}
+
+
+def behavior_limits():
+    """The limits of a behavior check whose caller named none: LIMITS' processes, and MEMORY_SHARE of
+    the memory this process may use shared among the checks that run at once (pair.memory_gb,
+    check_executor.workers); no memory limit where the machine's memory cannot be read."""
+    limits = {"processes": LIMITS["processes"]}
+    from .pair import memory_gb
+    had = memory_gb()
+    if had:
+        from . import check_executor
+        allowed = int(MEMORY_SHARE * had * 2 ** 30 / max(1, check_executor.workers()))
+        limits["memory_mb"] = max(1, allowed // (1024 * 1024))
+    return limits
 
 
 def _tasks():
@@ -4767,7 +4784,7 @@ def _launcher_text():
     return read
 
 
-def _launched(command, limits, allowed, descriptor, text=None, whole=False, given=(), most=False):
+def _launched(command, limits, allowed, descriptor, text=None, whole=False, given=(), most=False, oom=False):
     """The command line that starts ``command`` through the launcher (step_launcher.py): this
     process's own interpreter, which loads nothing of a tree, of the environment's Python variables
     or of a site (-I -S), with the launcher's text (read from the descriptor ``text``, _READS; on
@@ -4781,14 +4798,17 @@ def _launched(command, limits, allowed, descriptor, text=None, whole=False, give
     environment, which its own interpreter is started without (_INTERPRETERS). Without ``limits``
     (a run that only asks what the system counted for it, ``_usage``) it has no limit to look for.
     ``most``: the launcher is asked to say what the step's processes held together (its line ``most``;
-    ASKS_PEAK). The settings of a step that does not ask are what they were before there was such a line:
+    ASKS_PEAK). ``oom``: the step runs under a cgroup memory cap, and the launcher is asked to look at
+    its control group's OOM kills as well (its setting ``oom=1``, which also asks for the peak).
+    The settings of a step that does not ask are what they were before there was such a line:
     a launcher's text and a verifier of two versions (a process that was started before the package was
     replaced reads the text at its first step under limits) then still agree on every record."""
     if not _LAUNCHER:
         _LAUNCHER.append(Path(__file__).with_name("step_launcher.py").read_text(encoding="utf-8"))
     settings = "tasks=%d,bytes=%d,watch=%s,grace=%s,whole=%d" % (
         int(WATCH_SHARE * limits["processes"]) if limits else 0, allowed or 0,
-        (limits or {}).get("watch_seconds", WATCH_SECONDS), EXIT_GRACE_SECONDS, 1 if whole else 0) + (",most=1" if most else "")
+        (limits or {}).get("watch_seconds", WATCH_SECONDS), EXIT_GRACE_SECONDS, 1 if whole else 0) \
+        + (",most=1" if most or oom else "") + (",oom=1" if oom else "")
     return [sys.executable, "-I", "-S", "-c", _READS % text if text is not None else _LAUNCHER[0],
             str(descriptor), settings, *given, "--", *command]
 
@@ -5017,19 +5037,54 @@ def _run_process(
         # socket and no pipe, because a pipe of the launcher can be opened by the step's command through /proc).
         limits = check.get("_limits") if os.name == "posix" else None
         through = os.name == "posix" and bool(sys.executable) and bool(limits or check.get("_usage"))
-        launched = _under_limit(command, limits, env, root) if limits else command
+        base = _under_limit(command, limits, env, root) if limits else command
+        launched = base
         marker = uuid.uuid4().hex if limits else None
         heard = written = text = None
         if limits:
             env = {**env, STEP: marker}
             shelved = _memory_files()  # what the memory file system holds before the step: what is new after it may be the step's
+        allowed = _memory_allowed(limits) if limits else None
+        given = [name + "=" + env[name] for name in _INTERPRETERS if name in env]
         if through:
             heard, written = socket.socketpair()
             text = _launcher_text()
-            launched = _launched(launched, limits, _memory_allowed(limits) if limits else None, written.fileno(), text,
-                                 bool(check.get("_usage")), [name + "=" + env[name] for name in _INTERPRETERS if name in env],
-                                 bool(limits and check.get(ASKS_PEAK)))
             env = {name: value for name, value in env.items() if name not in _INTERPRETERS}
+        # On Linux a step under limits runs in a transient user scope of its own (user_scope): an OOM
+        # kill in the step stays in that scope (OOMPolicy=continue), and its memory has MemoryMax beside
+        # the launcher's looks. The launcher is inside the scope, so both see the step's own processes.
+        scoped = bool(limits) and user_scope.usable(command_env=env)
+        scope_memory = bool(scoped and allowed and user_scope.capabilities().get("memory_max"))
+        if through:
+            launched = _launched(base, limits, allowed, written.fileno(), text,
+                                 bool(check.get("_usage")), given,
+                                 bool(limits and check.get(ASKS_PEAK)), scope_memory)
+        if limits:
+            wrapped, applied_memory = user_scope.wrap(launched, memory_bytes=allowed,
+                                                       unit_prefix="nanolize-check", command_env=env)
+            if wrapped is launched:
+                if through and scope_memory:
+                    # The probe said a scope could be made, but just now it could not: the launcher must
+                    # not read the OOM kills of a control group that is not the step's own.
+                    launched = _launched(base, limits, allowed, written.fileno(), text,
+                                         bool(check.get("_usage")), given,
+                                         bool(limits and check.get(ASKS_PEAK)), False)
+            elif through and scope_memory and not applied_memory:
+                # The scope was made without the memory cap that the probe had offered: tell the launcher
+                # not to read the control group's OOM kills, and keep the scope itself where it can be made.
+                rebuilt = _launched(base, limits, allowed, written.fileno(), text,
+                                    bool(check.get("_usage")), given,
+                                    bool(limits and check.get(ASKS_PEAK)), False)
+                again, _ = user_scope.wrap(rebuilt, memory_bytes=None,
+                                           unit_prefix="nanolize-check", command_env=env)
+                if again is rebuilt:
+                    launched = rebuilt
+                else:
+                    launched = again
+                    env = user_scope.launch_environment(env)
+            else:
+                launched = wrapped
+                env = user_scope.launch_environment(env)
         started = time.monotonic()
         # A run that is confined to processors (``_cpus``: a command claim that declares them,
         # performance_commands.confined) is started from a thread that is confined to them for the start: the

@@ -1608,6 +1608,8 @@ def classify_verification_failures(plan: dict, report: dict, *, errors=False, as
             kind = "check_failed"
         elif status == "runtime_violation" and type(exit_code) is int:
             kind = "runtime_origin_failure"
+        elif status == "limit_exceeded":
+            kind = "limit_exceeded"
         elif _successful(current):
             if check.get("reason") in {"baseline_cases_failed", "baseline_cases_not_executed"}:
                 kind = check["reason"]  # JUnit cases that passed on the original no longer pass

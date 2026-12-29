@@ -5961,15 +5961,18 @@ def _unresolved_failures(plan, report):
         current = record.get("current") if isinstance(record.get("current"), dict) else {}
         original = record.get("baseline") if isinstance(record.get("baseline"), dict) else {}
         kind = failed.get("failure_kind")  # None: timed out, inconclusive
+        limit = current.get("limit") if isinstance(current.get("limit"), dict) else {}
         problem = ("output differs from the original" if kind == "output_mismatch"
                    else "timed out after " + str(current.get("timeout_seconds", declaration.get("timeout", 30)))
                    + " s (the original took "
                    + str(original.get("duration_seconds")) + " s)" if kind in {None, "timed_out_beyond_baseline"}
                    else "output exceeded the limit the original stayed within" if kind == "output_limit_exceeded"
+                   else ("exceeded the " + str(limit["kind"]) + " limit" if limit.get("kind") in {"memory", "processes", "seconds"}
+                         else "exceeded its resource limit") if kind == "limit_exceeded"
                    else "exit status " + str(current.get("exit_code")) + " (original "
                    + str(original.get("exit_code")) + ")")
         now = current.get("case_status")
-        if kind in {None, "output_limit_exceeded"}:  # no originally passing test is known to pass
+        if kind in {None, "output_limit_exceeded", "limit_exceeded"}:  # no originally passing test is known to pass
             cases = original.get("case_status")
             tests, lost = [], (sum(value == "passed" for value in cases.values()) if isinstance(cases, dict)
                                else passed_tests(original) or 0)

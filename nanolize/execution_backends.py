@@ -23,6 +23,7 @@ import socket
 import subprocess
 import time
 
+from . import user_scope
 from .records import read_json, write_json
 
 MAX_LEASE_BYTES = 1024 * 1024
@@ -423,9 +424,14 @@ class LocalBackend:
             if path.exists():
                 return self._owned(read_record(path), owner)
             log_path = path.parent / "worker.log"
+            # On Linux the worker runs in a transient user scope of its own where one can be made:
+            # an OOM kill in a check it runs stays in the worker's scope instead of tearing down the
+            # desktop or IDE scope that started nanolize (systemd-run --user --scope, OOMPolicy=continue).
+            launched, _ = user_scope.wrap(argv, unit_prefix="nanolize-worker", command_env=env)
+            launched_env = user_scope.launch_environment(env) if launched is not argv else env
             with log_path.open("ab", buffering=0) as log:
                 os.chmod(log_path, 0o600)
-                process = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                process = subprocess.Popen(launched, cwd=cwd, env=launched_env, stdin=subprocess.DEVNULL,
                     stdout=log, stderr=subprocess.STDOUT, start_new_session=True, close_fds=True)
             identity = process_identity(process.pid)
             if not identity:
