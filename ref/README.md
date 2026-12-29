@@ -13,7 +13,7 @@
 - [Weathered edge of Khufu](<https://commons.wikimedia.org/wiki/File:Great_Pyramid_of_Giza_edge.jpg>) · Wikimedia Commons
 - [Casing and core stone](<https://commons.wikimedia.org/wiki/File:Cheops_pyramid_02.jpg>) · Wikimedia Commons
 - [Casing at the crown](<https://commons.wikimedia.org/wiki/File:Khafre_casing.jpg>) · Wikimedia Commons
-- [Plateau from above](<https://hdl.loc.gov/loc.pnp/matpc.15912>) · Library of Congress
+- [Plateau from above](<https://commons.wikimedia.org/wiki/File:Air_views_of_Palestine._Cairo_and_the_pyramids._Pyramids_of_Gizeh_looking_down_on_the_three_great_pyramids_of_Egypt_LOC_matpc.15912.jpg>) · Library of Congress (matpc.15912) via Wikimedia Commons
 - [Trench and ridge](<https://commons.wikimedia.org/wiki/File:Great_Sphinx_of_Giza_2022.jpg>) · Wikimedia Commons
 
 ## River and banks
