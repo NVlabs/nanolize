@@ -294,6 +294,7 @@ class DiscoveredCasesTests(unittest.TestCase):
         self.assertIsNone(ran({"stderr": "collected 4 items\n4 passed in 0.1s\n"}))
         self.assertIsNone(ran({"stdout": "it Ran 4 tests in 0.1s, they say\n"}))
         self.assertIsNone(ran({"stderr": "Ran 4 tests in 0.002s\n", "output_truncated": True}))
+        self.assertEqual(ran({"stderr": "\x1b[1mRan 4 tests in 0.002s\x1b[0m\n\nOK\n"}), 4)  # in color
         check = {"name": "c", "compare": "exit"}
         passed = {"status": "passed", "exit_code": 0}
         for before, after, expected in ((4, 4, ("passed", None)), (4, 5, ("passed", None)), (None, 3, ("passed", None)),
@@ -306,6 +307,55 @@ class DiscoveredCasesTests(unittest.TestCase):
         for current in ({"case_status": {"t": "passed"}}, {"output_truncated": True}):
             self.assertEqual(verification.compare_result(check, {**passed, "tests_ran": 4}, {**passed, "tests_ran": None, **current}),
                              ("passed", None), current)
+
+    def test_a_skipped_test_is_not_one_that_ran(self):
+        from nanolize import controller_memory, verification_bundle
+        from nanolize.repair_policy import fewer_tests, skipped_tests
+        summary = "Ran 4 tests in 0.002s\n\n"
+        for output, expected in ((summary + "OK\n", 0), (summary + "OK (skipped=3)\n", 3),
+                                 (summary + "FAILED (failures=1, skipped=2, expected failures=1)\n", 2),
+                                 (summary + "\x1b[32mOK\x1b[0m (\x1b[33mskipped=1\x1b[0m)\n", 1),  # Python 3.14 in color
+                                 ((summary + "OK (skipped=1)\n").replace("\n", "\r\n"), 1),  # Windows line ends
+                                 ((summary + "OK (skipped=1)\n") * 2, 2), ("OK (skipped=1)\n", None)):
+            # What the program itself prints is no summary: only the line under "Ran N tests" is.
+            for printed in ("", "OK (skipped=3)\nFAILED (skipped=5)\n"):
+                self.assertEqual(skipped_tests({"stdout": printed, "stderr": output}), expected, (printed, output))
+        check = {"name": "c", "compare": "exit"}
+
+        def run(ran, skipped):
+            return {"name": "c", "status": "passed", "exit_code": 0, "tests_ran": ran,
+                    **({} if skipped is None else {"tests_skipped": skipped})}
+
+        def verdict(numbers):
+            return ("regressed", "baseline_cases_not_executed") if numbers else ("passed", None)
+        # What each side says (tests ran, tests skipped), and how many tests ran on each where the candidate lost one.
+        for before, after, numbers in (((4, 0), (4, 1), (4, 3)), ((4, 1), (4, 1), None), ((4, 1), (4, 0), None),
+                                       ((4, 0), (5, 1), None),  # one test more, and that one is skipped
+                                       ((4, 2), (3, 0), None), ((4, 1), (3, 0), None),  # only skipped tests are gone
+                                       ((4, 1), (2, 0), (3, 2)), ((10, 0), (9, 8), (10, 1)),
+                                       # A known limit: a passing test and a class skipped as a whole are gone, with the
+                                       # same totals as where a skipped test is.
+                                       ((5, 1), (4, 0), None),
+                                       # A class skipped as a whole and skipped subtests are not in the count.
+                                       ((0, 1), (0, 1), None), ((0, 1), (0, 2), None),  # nothing ran on the original
+                                       ((1, 1), (1, 1), None), ((1, 1), (1, 2), (1, 0)), ((1, 1), (0, 1), (1, 0)),
+                                       ((1, 0), (1, 3), (1, 0)), ((2, 3), (2, 4), (2, 1)), ((3, 5), (1, 4), (3, 1)),
+                                       # A baseline of an earlier version does not say how many were skipped.
+                                       ((4, None), (4, 1), None), ((4, None), (3, 1), (4, 3))):
+            previous, = verification_bundle._result_fingerprints([run(*before)])  # what a bundle keeps is enough
+            self.assertEqual(fewer_tests(previous, run(*after)), numbers, (before, after))
+            self.assertEqual(verification.compare_result(check, previous, run(*after)), verdict(numbers), (before, after))
+        # Results that hold only the output are read the same way, and a report's executed cases are without the skipped ones.
+        passed = {"status": "passed", "exit_code": 0}
+        whole, skips = ({**passed, "stderr": summary + end} for end in ("OK\n", "OK (skipped=1)\n"))
+        reported = {**passed, "tests_skipped": 1, "cases": {"executed": 3, "skipped": 1}}
+        for previous, current, lost in ((whole, skips, True), (skips, whole, False), (skips, skips, False), (run(4, 0), skips, True),
+                                        (whole, run(4, 1), True), (run(4, 1), reported, False), (run(3, 0), reported, False),
+                                        (run(4, 0), reported, True)):
+            self.assertEqual(verification.compare_result(check, previous, current), verdict(lost), (previous, current))
+        seen = [controller_memory.compared_with("verification", {"checks": [{"name": "c", "baseline": run(4, skipped)}]})
+                for skipped in (0, 1)]
+        self.assertNotEqual(*seen)
 
     def test_the_author_is_told_which_of_its_objects_and_how_many_tests_never_a_test_name(self):
         from nanolize.repair_policy import classify_verification_failures
@@ -332,6 +382,10 @@ class DiscoveredCasesTests(unittest.TestCase):
         item = failed({"status": "passed", "exit_code": 0, "tests_ran": 935}, {"status": "passed", "exit_code": 0, "tests_ran": 771})
         self.assertEqual(item["cases_run"], {"original": 935, "candidate": 771})
         self.assertNotIn("docstring_examples", item)
+        for before, after, (original, candidate) in (((10, 0), (9, 8), (10, 1)), ((1, 1), (1, 2), (1, 0))):
+            item = failed(*({"status": "passed", "exit_code": 0, "tests_ran": ran, "tests_skipped": skipped}
+                            for ran, skipped in (before, after)))
+            self.assertEqual(item["cases_run"], {"original": original, "candidate": candidate})
 
     def test_a_repair_is_told_to_copy_the_examples_from_the_file_it_is_lent(self):
         # The examples are text of the original, which the author's policy lets a docstring carry over

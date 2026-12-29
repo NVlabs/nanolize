@@ -152,6 +152,15 @@ class StaticImportTests(unittest.TestCase):
         self.write("src/pkg/api.py", "def run(): pass\n")
         self.assertEqual(self.missing(evidence(("pkg.api", True, False), ("pkg.api.run", False, False)))[0], [])
 
+    def test_a_named_package_can_live_at_the_repository_root(self):
+        self.write("pyproject.toml", '[tool.setuptools.package-dir]\npkg = "."\n')
+        self.write("__init__.py", "VERSION = 1\n")
+        self.write("api.py", "def run(): pass\n")
+        wanted = evidence(("pkg", True, False), ("pkg.VERSION", False, False),
+                          ("pkg.api", True, False), ("pkg.api.run", False, False),
+                          ("pkg.api.gone", False, False))
+        self.assertEqual(self.missing(wanted), ([{"module": "pkg.api", "names": ["gone"], "checks": ["unit"]}], 0))
+
     def test_an_author_sees_aliases_and_capabilities_and_only_checks_that_did_not_pass(self):
         plan = {"selection": {"kept": ["core", "boxes"]}, "manifest": {"checks": [
             {"name": "upstream::test_core", "capabilities": ["core"]},

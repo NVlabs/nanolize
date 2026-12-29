@@ -571,7 +571,11 @@ lost what they were made from runs fewer of them and still exits with
 success. With case reports a case of the original that is gone is a
 regression (`baseline_cases_not_executed`). A runner without case reports is
 held to the number of tests it says it ran (unittest's `Ran 935 tests`,
-recorded as `tests_ran`): fewer on the candidate is the same regression. A
+recorded as `tests_ran`): fewer on the candidate is the same regression. That
+number includes the tests unittest skipped (`OK (skipped=1)`, recorded as
+`tests_skipped`), so a test that ran on the original and is skipped on the
+candidate counts as one fewer, and one that the original skipped is not
+missed. A
 candidate's run that exits as the original's did and prints no such number
 at all, in output that was not cut, shows nothing of the original's tests:
 the check is unverified (`case_report_missing`). A

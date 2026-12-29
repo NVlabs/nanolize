@@ -123,17 +123,19 @@ class TrialScopeTests(unittest.TestCase):
         self.assertEqual(told, {key: scope[key] for key in ("status", "sound", "failing", "failing_count", "capabilities", "locked")})
 
     def test_a_pass_that_prints_something_else_or_runs_fewer_tests_there_fails_for_the_scope_as_at_a_freeze(self):
-        # Three checks that end as a pass in the reduced tree. One is compared by its output and prints another line
+        # Four checks that end as a pass in the reduced tree. One is compared by its output and prints another line
         # without the removed module: a job's freeze calls that a regression (verification.compare_result), so the
         # trial that said "passed" sent a host into a job that stops there. One prints its tree's own path and an
         # object's address, which differ between any two trees: that is no finding. One is a runner that says
-        # how many tests it ran, and ran fewer.
+        # how many tests it ran, and ran fewer; one says as many and that it skipped one of them.
         there = "import importlib.util\nthere = importlib.util.find_spec('pkg.plugins.extra') is not None\n"
         for name, text in (
                 ("src/pkg/out.py", "V = 1\n"), ("tests/check_out.py", there + "print('plugins:', 'extra' if there else 'none')\n"),
                 ("src/pkg/where.py", "V = 1\n"), ("tests/check_where.py", "import os\nprint('tree', os.getcwd(), object())\n"),
                 ("src/pkg/count.py", "V = 1\n"),
-                ("tests/check_count.py", there + "print('Ran %d tests in 0.01s' % (2 if there else 1))\n")):
+                ("tests/check_count.py", there + "print('Ran %d tests in 0.01s' % (2 if there else 1))\n"),
+                ("src/pkg/skip.py", "V = 1\n"),
+                ("tests/check_skip.py", there + "print('Ran 2 tests in 0.01s\\n\\nOK' + ('' if there else ' (skipped=1)'))\n")):
             (self.root / name).write_text(text)
         for argv in (["add", "."], ["-c", "user.name=Fixture", "-c", "user.email=t@example.test", "commit", "-qm", "more"]):
             subprocess.run(["git", *argv], cwd=self.root, check=True, capture_output=True)
@@ -143,20 +145,22 @@ class TrialScopeTests(unittest.TestCase):
         manifest = {**self.manifest,
                     "capabilities": [*self.manifest["capabilities"],
                                      *({"id": name, "label": name, "parent": "app", "paths": ["src/pkg/%s.py" % name]}
-                                       for name in ("out", "where", "count"))],
+                                       for name in ("out", "where", "count", "skip"))],
                     "checks": [*self.manifest["checks"], check("out-test", "check_out.py", "out", compare="output"),
                                check("where-test", "check_where.py", "where", compare="output"),
-                               check("count-test", "check_count.py", "count")]}
+                               check("count-test", "check_count.py", "count"),
+                               check("skip-test", "check_skip.py", "skip")]}
         record = self.trial(plan_capabilities(self.root, manifest, excluded=["extra"]))
         rows = {row["name"]: row for row in record["scope"]["checks"]}
         self.assertEqual({name: (rows[name]["on_original"], rows[name]["in_reduced_tree"], rows[name].get("fails_for_scope"))
-                          for name in ("out-test", "where-test", "count-test")},
+                          for name in ("out-test", "where-test", "count-test", "skip-test")},
                          {"out-test": ("passed", "output_differs", True), "where-test": ("passed", "passed", None),
-                          "count-test": ("passed", "fewer_tests", True)})
+                          "count-test": ("passed", "fewer_tests", True), "skip-test": ("passed", "fewer_tests", True)})
         self.assertEqual((rows["out-test"]["streams"], rows["out-test"]["missing"], rows["out-test"]["output_tail"]),
                          (["stdout"], None, ["plugins: none"]))
-        self.assertEqual(rows["count-test"]["tests_ran"], {"on_original": 2, "in_reduced_tree": 1})
-        self.assertEqual(sorted(record["scope"]["failing"]), ["cases-test", "core-test", "count-test", "out-test"])
+        for name in ("count-test", "skip-test"):
+            self.assertEqual(rows[name]["tests_ran"], {"on_original": 2, "in_reduced_tree": 1})
+        self.assertEqual(sorted(record["scope"]["failing"]), ["cases-test", "core-test", "count-test", "out-test", "skip-test"])
         self.assertEqual(record["summary"]["failed"], 0)  # on the original all of them pass
         for kept in ("scope_printed", "scope_ran", "scope_steady", "_trees"):
             self.assertNotIn(kept, str(record))  # read for the comparison, not kept

@@ -3359,7 +3359,7 @@ shared.candidate_defect.checks_added_files (310 characters, 63111f06c0df): the d
 
 ### Texts in code
 
-1405 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
+1406 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -4340,7 +4340,7 @@ workflow.py _render_run_report[limitations] (58 characters, ebe457a42be7): Saved
 workflow.py _render_run_report[limitations] (80 characters, b3c35e72fa2b): Passing selected checks does not establish full upstream behavioral equivalence.
 ````
 
-**next step** (308): what to do next.
+**next step** (309): what to do next.
 
 ````text
 benchmark_idioms.json idioms[reason] (114 characters, 351c0a7f5429): a mode or an option of the program that is named for measuring (this line alone says so: read the program's usage)
@@ -4390,6 +4390,7 @@ doctor.py task_doctor[action] (82 characters, 0e96c0a44647): Install/configure t
 doctor.py task_doctor[action] (64 characters, 167765c1a421): Provide this explicitly required input or narrow the task scope.
 doctor.py task_doctor[action] (56 characters, bfb2d8fd4de3): Provide the required executable in the task environment.
 doctor.py task_doctor[detail] (46 characters, ecd4dc81391a): Review inventory warnings before freezing: {…}
+doctor.py task_doctor[action] (250 characters, 368893629399): Resolve any reported issues before rendering. …
 doctor.py task_doctor[action] (91 characters, c28f0207e5ba): Audit check scope and freeze the original before editing; coverage is not established here.
 evidence_store.py _content[next_step] (62 characters, 4ecd4fbac954): Inspect focused evidence; static facts do not verify behavior.
 execution.py CheckpointInvalid (69 characters, 2acac95dd401): the saved checkpoint or its frozen evidence changed; start a new run.
@@ -4841,7 +4842,7 @@ help, an event of a job's record, a job tool's summary or refusal) and otherwise
 in `nanolize/prompt_text_readers.py`: the file, the function or constant, where needed the dictionary key or
 the first words.
 
-Listed above are the 1795 texts a model is given to act on. Not listed, because no reader was traced for them
+Listed above are the 1796 texts a model is given to act on. Not listed, because no reader was traced for them
 one by one (and not counted here, so that this page changes only when a listed text does): texts that only report
 a state or an outcome (events, messages of results and records), messages of exceptions, what only a person reads
 (command-line help, pages, reports) and what is no reader's text (patterns, embedded programs, names). Models do

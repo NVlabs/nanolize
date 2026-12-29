@@ -120,7 +120,7 @@ None of these is included in this repository. A site installs them itself.
 
 | dependency | licence | how the harness uses it | consequence |
 |---|---|---|---|
-| Blender 4.5.17 LTS with Cycles | GNU GPL v3 or later for Blender itself | The scheduler launches Blender in background mode. Some scripts in the kit, tools and tests run inside Blender and import `bpy`. | See the [tested environment](docs/QUICKSTART.md#tested-blender-environment) and [Blender FAQ](https://www.blender.org/support/faq/). The licensing review for distributed scripts that use the Blender Python API remains open. |
+| Blender 4.5.17 LTS with Cycles | GNU GPL v3 or later for Blender itself | The scheduler launches Blender in background mode. Some scripts in the kit, tools and tests run inside Blender and import `bpy`. | See the [tested environment](docs/QUICKSTART.md#tested-blender-environment) and [Blender FAQ](https://www.blender.org/support/faq/). The Blender executable is supplied by the user. Check scripts importing `bpy` separately from scripts that only launch the executable. Review of the API-dependent scripts remains open. |
 | OpenImageIO, OpenColorIO, OpenVDB (Python modules that ship inside Blender) | Apache-2.0, BSD-3-Clause, Apache-2.0 (OpenVDB before version 12: MPL-2.0) | imported inside Blender's Python (`OpenImageIO` in `kit/lensfilm/lensfilm.py`, `tools/library_fetch.py` and tests; `PyOpenColorIO` in `kit/lensfilm/lensfilm.py`; `openvdb` in `kit/medium/flow.py`) | none beyond Blender's own |
 | Mantaflow (fluid solver inside Blender) | Apache-2.0 | through Blender's fluid modifiers | none beyond Blender's own |
 | NumPy | BSD-3-Clause | imported, in Blender's Python and in the system Python | none for source distribution |
