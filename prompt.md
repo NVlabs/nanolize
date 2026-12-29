@@ -131,6 +131,4 @@ is one pear, light that keeps its direction, and transitions nobody can find.
 - Judge three moments first, because they decide the film: frames 285 to 328 (her face from below), frames
   513 to 532 (the alarm), frames 697 to 720 (the boy's smile).
 
----
-
-> **Publication note.** The first production run used this prompt together with a visual reference pack. The pack is omitted here. Only local paths have been normalized.
+[Visual reference pack](ref/README.md)
