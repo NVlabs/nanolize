@@ -1,0 +1,23 @@
+{
+  "title": "Through the roof",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shutter": 0.5,
+  "shots": [
+    {
+      "id": "S1",
+      "title": "Through the roof",
+      "frames": 112,
+      "size": "close",
+      "subject": [
+        -0.0537,
+        0.061,
+        0.001
+      ],
+      "shutter": 0.5
+    }
+  ]
+}

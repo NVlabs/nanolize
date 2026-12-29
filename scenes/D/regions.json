@@ -1,0 +1,44 @@
+[
+  {
+    "id": "SHELL"
+  },
+  {
+    "id": "PANEL"
+  },
+  {
+    "id": "SCOPES"
+  },
+  {
+    "id": "FLIGHT"
+  },
+  {
+    "id": "MACH"
+  },
+  {
+    "id": "COLUMN"
+  },
+  {
+    "id": "POWER"
+  },
+  {
+    "id": "CREW"
+  },
+  {
+    "id": "REACH"
+  },
+  {
+    "id": "LIFE"
+  },
+  {
+    "id": "STATION"
+  },
+  {
+    "id": "LOG"
+  },
+  {
+    "id": "PENCIL"
+  },
+  {
+    "id": "AIR"
+  }
+]

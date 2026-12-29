@@ -1,0 +1,54 @@
+{
+  "title": "The trade wind",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "The borrowed light",
+      "frames": 70,
+      "size": "close",
+      "subject": [
+        1.3579,
+        -14.0423,
+        3.6112
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "The name above the sea",
+      "frames": 70,
+      "size": "medium",
+      "subject": [
+        -4.1929,
+        -10.9229,
+        6.71
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "The last contact",
+      "frames": 70,
+      "size": "close",
+      "subject": [
+        3.5849,
+        -1.3761,
+        0.64
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "A white diagonal",
+      "frames": 70,
+      "size": "wide",
+      "subject": [
+        1.7918,
+        4.6679,
+        11.0
+      ]
+    }
+  ]
+}

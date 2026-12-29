@@ -1,0 +1,65 @@
+{
+  "title": "The Sun stands still",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "A diameter of sky",
+      "frames": 196,
+      "size": "wide",
+      "subject": [
+        -33.600834,
+        -12.099087,
+        -0.811485
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Keeping station",
+      "frames": 140,
+      "size": "medium",
+      "subject": [
+        -33.600834,
+        -12.099087,
+        -0.811485
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Eight screws",
+      "frames": 84,
+      "size": "close",
+      "subject": [
+        -38.130726,
+        1.575266,
+        -1.450916
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Two kilometres",
+      "frames": 84,
+      "size": "medium",
+      "subject": [
+        -43.162003,
+        -1.629755,
+        -1.955745
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "The second horizon",
+      "frames": 111,
+      "size": "medium",
+      "subject": [
+        -42.74337,
+        -1.906656,
+        -1.963412
+      ]
+    }
+  ]
+}

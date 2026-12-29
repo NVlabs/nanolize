@@ -1,0 +1,43 @@
+{
+  "title": "The weight comes back",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "The last few metres",
+      "frames": 84,
+      "size": "medium",
+      "subject": [
+        -2.61,
+        2.818,
+        1.46
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Zero clearance",
+      "frames": 84,
+      "size": "close",
+      "subject": [
+        -2.52,
+        2.682,
+        1.14
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "All ten",
+      "frames": 112,
+      "size": "wide",
+      "subject": [
+        -16.545,
+        -15.977,
+        5.1
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "title": "The long shadow",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "The curl",
+      "frames": 84,
+      "size": "close",
+      "subject": [
+        23.585372,
+        -11.030505,
+        0.004
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "What stays",
+      "frames": 140,
+      "size": "wide",
+      "subject": [
+        14.444872,
+        29.675717,
+        6.47
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "title": "The last white cloud",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "A hole in the white",
+      "frames": 112,
+      "size": "wide",
+      "subject": [
+        -1.40538,
+        25.891752,
+        -2.392531
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "One correction",
+      "frames": 84,
+      "size": "medium",
+      "subject": [
+        9.400001,
+        44.458481,
+        -5.597208
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "The locked nose",
+      "frames": 84,
+      "size": "medium",
+      "subject": [
+        -0.394058,
+        5.715785,
+        0.028437
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Afterimage",
+      "frames": 111,
+      "size": "close",
+      "subject": [
+        -0.394058,
+        5.715785,
+        0.028437
+      ]
+    }
+  ]
+}

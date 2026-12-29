@@ -1,0 +1,76 @@
+{
+  "title": "The length of a minute",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "A slit in every window",
+      "frames": 112,
+      "size": "wide",
+      "subject": [
+        33.304,
+        -0.395,
+        0.399
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "What the polishing bought",
+      "frames": 84,
+      "size": "medium",
+      "subject": [
+        35.5,
+        0.0,
+        0.888
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "Touch pressure",
+      "frames": 147,
+      "size": "close",
+      "subject": [
+        32.974,
+        -0.45,
+        -0.159
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Seven and a half inches",
+      "frames": 160,
+      "size": "close",
+      "subject": [
+        33.058,
+        -0.178,
+        -0.394
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Select the long camera",
+      "frames": 112,
+      "size": "medium",
+      "subject": [
+        38.05,
+        0.095,
+        0.194
+      ]
+    },
+    {
+      "id": "S6",
+      "title": "One second in Mali",
+      "frames": 112,
+      "size": "close",
+      "subject": [
+        33.304,
+        -0.395,
+        0.399
+      ]
+    }
+  ]
+}

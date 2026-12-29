@@ -1,0 +1,370 @@
+{
+  "fps": 24,
+  "frames": 4778,
+  "clips": [
+    {
+      "clip": "A.S1",
+      "frames": 97,
+      "from": 1,
+      "to": 97,
+      "first": 1,
+      "last": 97
+    },
+    {
+      "clip": "A.S2",
+      "frames": 70,
+      "from": 57,
+      "to": 126,
+      "first": 98,
+      "last": 167
+    },
+    {
+      "clip": "L.S1",
+      "frames": 111,
+      "from": 1,
+      "to": 111,
+      "first": 168,
+      "last": 278
+    },
+    {
+      "clip": "A.S3",
+      "frames": 83,
+      "from": 1,
+      "to": 83,
+      "first": 279,
+      "last": 361
+    },
+    {
+      "clip": "A.S4",
+      "frames": 82,
+      "from": 57,
+      "to": 138,
+      "first": 362,
+      "last": 443
+    },
+    {
+      "clip": "B.S1",
+      "frames": 69,
+      "from": 1,
+      "to": 69,
+      "first": 444,
+      "last": 512
+    },
+    {
+      "clip": "B.S2",
+      "frames": 70,
+      "from": 1,
+      "to": 70,
+      "first": 513,
+      "last": 582
+    },
+    {
+      "clip": "B.S3",
+      "frames": 69,
+      "from": 1,
+      "to": 69,
+      "first": 583,
+      "last": 651
+    },
+    {
+      "clip": "B.S4",
+      "frames": 69,
+      "from": 1,
+      "to": 69,
+      "first": 652,
+      "last": 720
+    },
+    {
+      "clip": "C.S1",
+      "frames": 111,
+      "from": 1,
+      "to": 111,
+      "first": 721,
+      "last": 831
+    },
+    {
+      "clip": "C.S2",
+      "frames": 83,
+      "from": 1,
+      "to": 83,
+      "first": 832,
+      "last": 914
+    },
+    {
+      "clip": "C.S3",
+      "frames": 84,
+      "from": 1,
+      "to": 84,
+      "first": 915,
+      "last": 998
+    },
+    {
+      "clip": "C.S4",
+      "frames": 110,
+      "from": 1,
+      "to": 110,
+      "first": 999,
+      "last": 1108
+    },
+    {
+      "clip": "D.S1",
+      "frames": 69,
+      "from": 1,
+      "to": 69,
+      "first": 1109,
+      "last": 1177
+    },
+    {
+      "clip": "D.S2",
+      "frames": 69,
+      "from": 1,
+      "to": 69,
+      "first": 1178,
+      "last": 1246
+    },
+    {
+      "clip": "D.S3",
+      "frames": 83,
+      "from": 1,
+      "to": 83,
+      "first": 1247,
+      "last": 1329
+    },
+    {
+      "clip": "E.S1",
+      "frames": 84,
+      "from": 1,
+      "to": 84,
+      "first": 1330,
+      "last": 1413
+    },
+    {
+      "clip": "E.S2",
+      "frames": 83,
+      "from": 1,
+      "to": 83,
+      "first": 1414,
+      "last": 1496
+    },
+    {
+      "clip": "E.S3",
+      "frames": 125,
+      "from": 1,
+      "to": 125,
+      "first": 1497,
+      "last": 1621
+    },
+    {
+      "clip": "E.S4",
+      "frames": 151,
+      "from": 57,
+      "to": 207,
+      "first": 1622,
+      "last": 1772
+    },
+    {
+      "clip": "K.S1",
+      "frames": 111,
+      "from": 1,
+      "to": 111,
+      "first": 1773,
+      "last": 1883
+    },
+    {
+      "clip": "E.S5",
+      "frames": 55,
+      "from": 57,
+      "to": 111,
+      "first": 1884,
+      "last": 1938
+    },
+    {
+      "clip": "F.S1",
+      "frames": 111,
+      "from": 1,
+      "to": 111,
+      "first": 1939,
+      "last": 2049
+    },
+    {
+      "clip": "F.S2",
+      "frames": 84,
+      "from": 1,
+      "to": 84,
+      "first": 2050,
+      "last": 2133
+    },
+    {
+      "clip": "F.S3",
+      "frames": 145,
+      "from": 1,
+      "to": 145,
+      "first": 2134,
+      "last": 2278
+    },
+    {
+      "clip": "F.S4",
+      "frames": 103,
+      "from": 1,
+      "to": 103,
+      "first": 2279,
+      "last": 2381
+    },
+    {
+      "clip": "F.S5",
+      "frames": 111,
+      "from": 1,
+      "to": 111,
+      "first": 2382,
+      "last": 2492
+    },
+    {
+      "clip": "F.S6",
+      "frames": 111,
+      "from": 1,
+      "to": 111,
+      "first": 2493,
+      "last": 2603
+    },
+    {
+      "clip": "G.S1",
+      "frames": 194,
+      "from": 1,
+      "to": 194,
+      "first": 2604,
+      "last": 2797
+    },
+    {
+      "clip": "G.S2",
+      "frames": 139,
+      "from": 1,
+      "to": 139,
+      "first": 2798,
+      "last": 2936
+    },
+    {
+      "clip": "Roof",
+      "frames": 123,
+      "from": 1,
+      "to": 123,
+      "first": 2937,
+      "last": 3059
+    },
+    {
+      "clip": "G.S4",
+      "frames": 43,
+      "from": 41,
+      "to": 83,
+      "first": 3060,
+      "last": 3102
+    },
+    {
+      "clip": "G.S5",
+      "frames": 55,
+      "from": 57,
+      "to": 111,
+      "first": 3103,
+      "last": 3157
+    },
+    {
+      "clip": "F.S4",
+      "frames": 55,
+      "from": 105,
+      "to": 159,
+      "first": 3158,
+      "last": 3212
+    },
+    {
+      "clip": "H.S1",
+      "frames": 97,
+      "from": 1,
+      "to": 97,
+      "first": 3213,
+      "last": 3309
+    },
+    {
+      "clip": "H.S2",
+      "frames": 125,
+      "from": 1,
+      "to": 125,
+      "first": 3310,
+      "last": 3434
+    },
+    {
+      "clip": "H.S3",
+      "frames": 194,
+      "from": 1,
+      "to": 194,
+      "first": 3435,
+      "last": 3628
+    },
+    {
+      "clip": "H.S4",
+      "frames": 111,
+      "from": 1,
+      "to": 111,
+      "first": 3629,
+      "last": 3739
+    },
+    {
+      "clip": "H.S5",
+      "frames": 249,
+      "from": 1,
+      "to": 249,
+      "first": 3740,
+      "last": 3988
+    },
+    {
+      "clip": "I.S1",
+      "frames": 83,
+      "from": 1,
+      "to": 83,
+      "first": 3989,
+      "last": 4071
+    },
+    {
+      "clip": "I.S2",
+      "frames": 83,
+      "from": 1,
+      "to": 83,
+      "first": 4072,
+      "last": 4154
+    },
+    {
+      "clip": "I.S3",
+      "frames": 111,
+      "from": 1,
+      "to": 111,
+      "first": 4155,
+      "last": 4265
+    },
+    {
+      "clip": "J.S1",
+      "frames": 83,
+      "from": 1,
+      "to": 83,
+      "first": 4266,
+      "last": 4348
+    },
+    {
+      "clip": "J.S2",
+      "frames": 138,
+      "from": 1,
+      "to": 138,
+      "first": 4349,
+      "last": 4486
+    },
+    {
+      "clip": "Title",
+      "frames": 92,
+      "first": 4487,
+      "last": 4578
+    },
+    {
+      "clip": "Credits",
+      "frames": 200,
+      "first": 4579,
+      "last": 4778
+    }
+  ]
+}

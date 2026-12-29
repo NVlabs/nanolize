@@ -1,0 +1,16 @@
+/out/
+__pycache__/
+*.pyc
+*.blend*
+/assets/hdri/
+/assets/pbr/
+/assets/space/
+/assets/archive/files/maps/
+/assets/archive/files/sky/
+/assets/mocap/actions/
+/assets/mocap/actions.json
+/assets/mocap/bvh/
+/concorde-inputs.zip
+/.venv/
+/sound/music/
+*.mp3

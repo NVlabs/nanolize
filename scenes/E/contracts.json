@@ -1,0 +1,65 @@
+{
+  "title": "Night comes up from behind",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "The width of a joint",
+      "frames": 84,
+      "size": "close",
+      "subject": [
+        -31.351252,
+        9.036601,
+        -1.414974
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "The west is already blue",
+      "frames": 140,
+      "size": "wide",
+      "subject": [
+        -20308.3125,
+        41879.085938,
+        -8068.460449
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "One summit, then the next",
+      "frames": 126,
+      "size": "medium",
+      "subject": [
+        -10558.677734,
+        26831.142578,
+        -7614.904785
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "To within a second",
+      "frames": 209,
+      "size": "wide",
+      "subject": [
+        -29.825434,
+        3.134778,
+        -0.785308
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Two lines in the dark",
+      "frames": 112,
+      "size": "medium",
+      "subject": [
+        -41.120594,
+        15.794797,
+        -2.355413
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "qwantani_noon_puresky": {
+    "floor": 1.95267,
+    "sun_azimuth_deg": 324.1,
+    "sun_elevation_deg": 49.9,
+    "sun_share": 0.925,
+    "mean": 0.73626,
+    "max": 137917.64
+  },
+  "qwantani_dawn_puresky": {
+    "floor": 1.08956,
+    "sun_azimuth_deg": 325.5,
+    "sun_elevation_deg": 9.1,
+    "sun_share": 0.023,
+    "mean": 1.10183,
+    "max": 8.47
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "id": "cmu_23_03",
+      "file": "bvh/23_03.bvh",
+      "source_url": "http://mocap.cs.cmu.edu/",
+      "licence": "CMU Graphics Lab Motion Capture Database: free for all uses; BVH conversion by B. Hahne without additional restrictions",
+      "sha256": "eaa0a560e6023beaf33de4c629d198ceb93f3faf02e65f7d4a2c34e7a3cc6dec",
+      "bytes": 627968,
+      "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/023/23_03.bvh"
+    },
+    {
+      "id": "cmu_77_01",
+      "file": "bvh/77_01.bvh",
+      "source_url": "http://mocap.cs.cmu.edu/",
+      "licence": "CMU Graphics Lab Motion Capture Database: free for all uses; BVH conversion by B. Hahne without additional restrictions",
+      "sha256": "12ac3c51f3c5d3411c7a31c1f53789579723a843c00679541521d07a8be85949",
+      "bytes": 836011,
+      "direct_url": "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/077/77_01.bvh"
+    }
+  ]
+}

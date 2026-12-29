@@ -1,0 +1,65 @@
+{
+  "title": "One valley on the Moon",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "The other thread",
+      "frames": 98,
+      "size": "medium",
+      "subject": [
+        -41.61339,
+        1.70173,
+        -1.83353
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Ahead is still night",
+      "frames": 126,
+      "size": "wide",
+      "subject": [
+        -29.10398,
+        7.25643,
+        -0.58538
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "One valley on the Moon",
+      "frames": 196,
+      "size": "close",
+      "subject": [
+        -24795.99609,
+        12919.78223,
+        96018.27344
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Outpaced",
+      "frames": 112,
+      "size": "wide",
+      "subject": [
+        -32.97875,
+        8.22252,
+        -0.89002
+      ]
+    },
+    {
+      "id": "S5",
+      "title": "Carried on the sill",
+      "frames": 251,
+      "size": "medium",
+      "subject": [
+        -6.34514,
+        2.6907,
+        0.01037
+      ]
+    }
+  ]
+}

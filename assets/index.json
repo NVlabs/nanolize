@@ -1,0 +1,694 @@
+{
+  "items": [
+    {
+      "id": "qwantani_dawn_puresky",
+      "kind": "hdri",
+      "group": "sky dusk dawn",
+      "tags": [
+        "clear",
+        "dawn",
+        "dusk",
+        "low contrast",
+        "natural light",
+        "nature",
+        "outdoor",
+        "pure skies",
+        "skies",
+        "sky",
+        "sunrise-sunset"
+      ],
+      "url": "https://polyhaven.com/a/qwantani_dawn_puresky",
+      "files": {
+        "hdri": "hdri/qwantani_dawn_puresky.exr"
+      }
+    },
+    {
+      "id": "qwantani_noon_puresky",
+      "kind": "hdri",
+      "group": "sky clear day",
+      "tags": [
+        "clear",
+        "day",
+        "high contrast",
+        "midday",
+        "natural light",
+        "nature",
+        "outdoor",
+        "pure skies",
+        "skies",
+        "sky"
+      ],
+      "url": "https://polyhaven.com/a/qwantani_noon_puresky",
+      "files": {
+        "hdri": "hdri/qwantani_noon_puresky.exr"
+      }
+    },
+    {
+      "id": "belfast_sunset_puresky",
+      "kind": "hdri",
+      "group": "sky golden hour",
+      "tags": [
+        "golden",
+        "hour",
+        "low contrast",
+        "natural light",
+        "nature",
+        "outdoor",
+        "partly cloudy",
+        "pure skies",
+        "skies",
+        "sky",
+        "sunrise-sunset"
+      ],
+      "url": "https://polyhaven.com/a/belfast_sunset_puresky",
+      "files": {
+        "hdri": "hdri/belfast_sunset_puresky.exr"
+      }
+    },
+    {
+      "id": "acg_fingerprints009",
+      "kind": "pbr",
+      "group": "imperfection",
+      "tags": [
+        "dirt",
+        "fingerprints",
+        "imperfection",
+        "smear"
+      ],
+      "url": "https://ambientcg.com/a/Fingerprints009",
+      "size_m": 0.15,
+      "files": {
+        "color": "pbr/acg_fingerprints009/color.jpg",
+        "opacity": "pbr/acg_fingerprints009/opacity.jpg"
+      }
+    },
+    {
+      "id": "acg_surfaceimperfections003",
+      "kind": "pbr",
+      "group": "imperfection",
+      "tags": [
+        "imperfection",
+        "imperfections",
+        "smear",
+        "smudge",
+        "surface"
+      ],
+      "url": "https://ambientcg.com/a/SurfaceImperfections003",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_surfaceimperfections003/color.jpg",
+        "opacity": "pbr/acg_surfaceimperfections003/opacity.jpg"
+      }
+    },
+    {
+      "id": "acg_metal063",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "aged",
+        "black",
+        "brown",
+        "dark",
+        "fine",
+        "glossy",
+        "industrial",
+        "metal",
+        "oxidized",
+        "polished",
+        "rust",
+        "rusty",
+        "smooth",
+        "steel"
+      ],
+      "url": "https://ambientcg.com/a/Metal063",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal063/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_metal007",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "bumpy",
+        "gold",
+        "metal",
+        "scratches",
+        "silver",
+        "steel"
+      ],
+      "url": "https://ambientcg.com/a/Metal007",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal007/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_metal009",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "brushed",
+        "bumpy",
+        "metal",
+        "scratches",
+        "silver",
+        "steel"
+      ],
+      "url": "https://ambientcg.com/a/Metal009",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal009/rough.jpg",
+        "disp": "pbr/acg_metal009/disp.jpg"
+      }
+    },
+    {
+      "id": "acg_metal035",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "brown",
+        "copper",
+        "metal",
+        "orange",
+        "smooth"
+      ],
+      "url": "https://ambientcg.com/a/Metal035",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_metal035/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_paintedmetal004",
+      "kind": "pbr",
+      "group": "metal",
+      "tags": [
+        "metal",
+        "painted",
+        "red"
+      ],
+      "url": "https://ambientcg.com/a/PaintedMetal004",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_paintedmetal004/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_asphalt031",
+      "kind": "pbr",
+      "group": "asphalt",
+      "tags": [
+        "asphalt",
+        "floor",
+        "grey",
+        "light",
+        "stone",
+        "street"
+      ],
+      "url": "https://ambientcg.com/a/Asphalt031",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_asphalt031/color.jpg",
+        "disp": "pbr/acg_asphalt031/disp.jpg",
+        "rough": "pbr/acg_asphalt031/rough.jpg"
+      }
+    },
+    {
+      "id": "acg_leather037",
+      "kind": "pbr",
+      "group": "leather",
+      "tags": [
+        "brown",
+        "clean",
+        "dark",
+        "leather"
+      ],
+      "url": "https://ambientcg.com/a/Leather037",
+      "size_m": null,
+      "files": {
+        "disp": "pbr/acg_leather037/disp.jpg"
+      }
+    },
+    {
+      "id": "acg_paper001",
+      "kind": "pbr",
+      "group": "paper",
+      "tags": [
+        "paper",
+        "white"
+      ],
+      "url": "https://ambientcg.com/a/Paper001",
+      "size_m": null,
+      "files": {
+        "color": "pbr/acg_paper001/color.jpg",
+        "disp": "pbr/acg_paper001/disp.jpg"
+      }
+    },
+    {
+      "id": "acg_plastic013a",
+      "kind": "pbr",
+      "group": "plastic foam",
+      "tags": [
+        "foam",
+        "plastic",
+        "white"
+      ],
+      "url": "https://ambientcg.com/a/Plastic013A",
+      "size_m": null,
+      "files": {
+        "rough": "pbr/acg_plastic013a/rough.jpg"
+      }
+    },
+    {
+      "id": "cotton_jersey",
+      "kind": "pbr",
+      "group": "fabric",
+      "tags": [
+        "beige",
+        "cotton",
+        "fabric",
+        "jersey",
+        "matte",
+        "ribbed",
+        "rough",
+        "stretchy",
+        "textile ",
+        "weave",
+        "woven"
+      ],
+      "url": "https://polyhaven.com/a/cotton_jersey",
+      "size_m": 0.264,
+      "files": {
+        "disp": "pbr/cotton_jersey/disp.png"
+      }
+    },
+    {
+      "id": "terry_cloth",
+      "kind": "pbr",
+      "group": "fabric",
+      "tags": [
+        "absorbent",
+        "blue",
+        "fabric",
+        "knitted",
+        "looped fibers",
+        "microfiber",
+        "plush",
+        "raised loops",
+        "soft",
+        "terry",
+        "terry cloth",
+        "textile ",
+        "woven"
+      ],
+      "url": "https://polyhaven.com/a/terry_cloth",
+      "size_m": 0.367,
+      "files": {
+        "disp": "pbr/terry_cloth/disp.png"
+      }
+    },
+    {
+      "id": "rough_linen",
+      "kind": "pbr",
+      "group": "fabric",
+      "tags": [
+        "blue",
+        "cotton",
+        "crosshatch",
+        "fabric",
+        "fine",
+        "hessian",
+        "linen",
+        "textile ",
+        "weave",
+        "woven"
+      ],
+      "url": "https://polyhaven.com/a/rough_linen",
+      "size_m": 0.271,
+      "files": {
+        "disp": "pbr/rough_linen/disp.png",
+        "color": "pbr/rough_linen/color.jpg"
+      }
+    },
+    {
+      "id": "concrete_floor_worn_001",
+      "kind": "pbr",
+      "group": "concrete",
+      "tags": [
+        "bare",
+        "concrete",
+        "dirty",
+        "discolored",
+        "floor",
+        "grey",
+        "indoor",
+        "man made",
+        "old",
+        "plain",
+        "plaster-concrete",
+        "weathered",
+        "worn"
+      ],
+      "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+      "size_m": 3.0,
+      "files": {
+        "color": "pbr/concrete_floor_worn_001/color.jpg",
+        "disp": "pbr/concrete_floor_worn_001/disp.png",
+        "rough": "pbr/concrete_floor_worn_001/rough.jpg"
+      }
+    },
+    {
+      "id": "garage_floor",
+      "kind": "pbr",
+      "group": "concrete",
+      "tags": [
+        "battered",
+        "cemented floor",
+        "chipped",
+        "concrete",
+        "cracked",
+        "cracked cement",
+        "damaged",
+        "discolored",
+        "floor",
+        "grungy",
+        "indoor",
+        "industrial",
+        "man made",
+        "plaster-concrete",
+        "scratched",
+        "scuffed",
+        "stained",
+        "weathered"
+      ],
+      "url": "https://polyhaven.com/a/garage_floor",
+      "size_m": 1.886,
+      "files": {
+        "color": "pbr/garage_floor/color.jpg"
+      }
+    },
+    {
+      "id": "concrete_floor_damaged_01",
+      "kind": "pbr",
+      "group": "concrete",
+      "tags": [
+        "cement",
+        "chipped",
+        "concrete",
+        "cracked",
+        "cracked cement",
+        "crumbling",
+        "damaged",
+        "deteriorated",
+        "deteriorating",
+        "dry",
+        "floor",
+        "industrial floor",
+        "man made",
+        "pitted",
+        "plaster-concrete",
+        "rocks",
+        "rough",
+        "scratched",
+        "scuffed",
+        "timeworn",
+        "uneven",
+        "weathered"
+      ],
+      "url": "https://polyhaven.com/a/concrete_floor_damaged_01",
+      "size_m": 5.0,
+      "files": {
+        "color": "pbr/concrete_floor_damaged_01/color.jpg",
+        "rough": "pbr/concrete_floor_damaged_01/rough.jpg"
+      }
+    },
+    {
+      "id": "brushed_concrete",
+      "kind": "pbr",
+      "group": "concrete",
+      "tags": [
+        "concrete",
+        "dirty",
+        "discolored",
+        "floor",
+        "ground",
+        "man made",
+        "plaster-concrete",
+        "rough",
+        "stained",
+        "weathered"
+      ],
+      "url": "https://polyhaven.com/a/brushed_concrete",
+      "size_m": 2.5,
+      "files": {
+        "color": "pbr/brushed_concrete/color.jpg"
+      }
+    },
+    {
+      "id": "dirty_concrete",
+      "kind": "pbr",
+      "group": "concrete",
+      "tags": [
+        "concrete",
+        "dirty",
+        "floor",
+        "man made",
+        "mud",
+        "outdoor",
+        "plaster-concrete",
+        "rough",
+        "sand"
+      ],
+      "url": "https://polyhaven.com/a/dirty_concrete",
+      "size_m": 3.0,
+      "files": {
+        "color": "pbr/dirty_concrete/color.jpg"
+      }
+    },
+    {
+      "id": "coast_sand_01",
+      "kind": "pbr",
+      "group": "ground",
+      "tags": [
+        "aerial",
+        "beach",
+        "brown",
+        "collection: smugglers_cove",
+        "collection: verdant_trail",
+        "costal",
+        "damp",
+        "dirt",
+        "gravel",
+        "ground",
+        "natural",
+        "ocean",
+        "outdoor",
+        "rough",
+        "sand",
+        "seaside",
+        "stones",
+        "terrain"
+      ],
+      "url": "https://polyhaven.com/a/coast_sand_01",
+      "size_m": 15.0,
+      "files": {
+        "color": "pbr/coast_sand_01/color.jpg"
+      }
+    },
+    {
+      "id": "leather_red_02",
+      "kind": "pbr",
+      "group": "leather",
+      "tags": [
+        "animal-hide",
+        "creased",
+        "even",
+        "fabric",
+        "leather",
+        "new",
+        "semi-gloss",
+        "smooth",
+        "textile ",
+        "upholstery",
+        "wrinkled"
+      ],
+      "url": "https://polyhaven.com/a/leather_red_02",
+      "size_m": 0.6,
+      "files": {
+        "disp": "pbr/leather_red_02/disp.png"
+      }
+    },
+    {
+      "id": "road_damaged",
+      "kind": "pbr",
+      "group": "asphalt",
+      "tags": [
+        "asphalt",
+        "asphalt road",
+        "battered",
+        "chipped",
+        "cracked",
+        "crumbling",
+        "damaged",
+        "deteriorating",
+        "dirty",
+        "dusty",
+        "man made",
+        "pitted",
+        "pothole",
+        "potholes",
+        "road",
+        "rough",
+        "tar",
+        "uneven",
+        "weathered"
+      ],
+      "url": "https://polyhaven.com/a/road_damaged",
+      "size_m": 2.2,
+      "files": {
+        "ao": "pbr/road_damaged/ao.jpg"
+      }
+    },
+    {
+      "id": "red_laterite_soil_stones",
+      "kind": "pbr",
+      "group": "ground",
+      "tags": [
+        "brown",
+        "chipped",
+        "debris",
+        "dirt",
+        "gravel",
+        "ground",
+        "laterite",
+        "natural",
+        "nature",
+        "outdoor",
+        "path",
+        "pathway",
+        "pebbles",
+        "red",
+        "road",
+        "rock",
+        "rocks",
+        "rough",
+        "sand",
+        "stones",
+        "terrain"
+      ],
+      "url": "https://polyhaven.com/a/red_laterite_soil_stones",
+      "size_m": 2.0,
+      "files": {
+        "color": "pbr/red_laterite_soil_stones/color.jpg"
+      }
+    },
+    {
+      "id": "painted_concrete",
+      "kind": "pbr",
+      "group": "concrete",
+      "tags": [
+        "chipped",
+        "concrete",
+        "cracked",
+        "damaged",
+        "dirty",
+        "flat",
+        "floor",
+        "green",
+        "ground",
+        "indoor",
+        "paint",
+        "painted",
+        "plaster-concrete",
+        "scratched",
+        "stained",
+        "weathered",
+        "worn"
+      ],
+      "url": "https://polyhaven.com/a/painted_concrete",
+      "size_m": 2.0,
+      "files": {
+        "color": "pbr/painted_concrete/color.jpg"
+      }
+    },
+    {
+      "id": "cracked_concrete",
+      "kind": "pbr",
+      "group": "concrete",
+      "tags": [
+        "battered",
+        "broken",
+        "cemented floor",
+        "chipped",
+        "concrete",
+        "cracked",
+        "cracked cement",
+        "cracks",
+        "damaged",
+        "deteriorated",
+        "deteriorating",
+        "flat",
+        "floor",
+        "man made",
+        "plaster-concrete",
+        "timeworn",
+        "weatherbeaten",
+        "weathered"
+      ],
+      "url": "https://polyhaven.com/a/cracked_concrete",
+      "size_m": 2.0,
+      "files": {
+        "color": "pbr/cracked_concrete/color.jpg"
+      }
+    },
+    {
+      "id": "wood_table_worn",
+      "kind": "pbr",
+      "group": "wood",
+      "tags": [
+        "brown",
+        "damaged",
+        "dirty",
+        "discolored",
+        "dry",
+        "furniture",
+        "grain",
+        "man made",
+        "old",
+        "planks",
+        "raw wood",
+        "rough",
+        "scratched",
+        "stained",
+        "table",
+        "wood",
+        "worn"
+      ],
+      "url": "https://polyhaven.com/a/wood_table_worn",
+      "size_m": 0.55,
+      "files": {
+        "color": "pbr/wood_table_worn/color.jpg",
+        "rough": "pbr/wood_table_worn/rough.jpg",
+        "disp": "pbr/wood_table_worn/disp.png",
+        "ao": "pbr/wood_table_worn/ao.jpg"
+      }
+    },
+    {
+      "id": "earth_topo_8k",
+      "kind": "space",
+      "group": "earth",
+      "tags": [
+        "earth",
+        "height",
+        "topography",
+        "bump"
+      ],
+      "url": "https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/topography/gebco_08_rev_elev_21600x10800.tif",
+      "files": {
+        "height": "space/earth_topo_8k.png"
+      }
+    }
+  ]
+}

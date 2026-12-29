@@ -1,0 +1,22 @@
+{
+  "title": "Insert 1: the navigator's chart",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shutter": 0.5,
+  "shots": [
+    {
+      "id": "S1",
+      "title": "The band, the track, the two speeds",
+      "frames": 112,
+      "size": "close",
+      "subject": [
+        -0.035,
+        0.004,
+        0.0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+av==15.0.0
+numpy==1.26.4
+opencv-python-headless==4.8.0.76
+Pillow==11.3.0
+scipy==1.15.3

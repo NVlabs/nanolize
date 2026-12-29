@@ -1,0 +1,54 @@
+{
+  "title": "Four windows in the roof",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "The streamer",
+      "frames": 98,
+      "size": "medium",
+      "subject": [
+        -3.363315,
+        -5.971307,
+        5.54
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "Two marks against the dawn",
+      "frames": 126,
+      "size": "wide",
+      "subject": [
+        -12.377726,
+        -32.599461,
+        6.928
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "The odd windows",
+      "frames": 84,
+      "size": "medium",
+      "subject": [
+        -12.722062,
+        -33.142105,
+        6.5936
+      ]
+    },
+    {
+      "id": "S4",
+      "title": "Under the thumb",
+      "frames": 139,
+      "size": "close",
+      "subject": [
+        -12.722062,
+        -33.142105,
+        6.5936
+      ]
+    }
+  ]
+}

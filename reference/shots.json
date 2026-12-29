@@ -1,0 +1,570 @@
+{
+  "A.S1": {
+    "frames": 98,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "dof_stops": 1.0,
+      "size": "medium"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 79.80204010009766
+    }
+  },
+  "A.S2": {
+    "frames": 126,
+    "kit": "shared",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "wide",
+      "protect": [
+        "camera",
+        "shutter",
+        "focus"
+      ]
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 71.03275299072266
+    }
+  },
+  "L.S1": {
+    "frames": 112,
+    "kit": "detail",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 143.73397827148438
+    }
+  },
+  "A.S3": {
+    "frames": 84,
+    "kit": "shared",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "dof_stops": 1.0,
+      "size": "medium",
+      "protect": [
+        "camera",
+        "shutter",
+        "focus"
+      ]
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 80.20153045654297
+    }
+  },
+  "A.S4": {
+    "frames": 139,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "close"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 129.02508544921875
+    }
+  },
+  "B.S1": {
+    "frames": 70,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.18,
+      "exposure": 0.9,
+      "lens": true,
+      "size": "close"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 139.3286590576172
+    }
+  },
+  "B.S2": {
+    "frames": 70,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 77.01841735839844
+    }
+  },
+  "B.S3": {
+    "frames": 70,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 133.92794799804688
+    }
+  },
+  "B.S4": {
+    "frames": 70,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 65.78358459472656
+    }
+  },
+  "C.S1": {
+    "frames": 112,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 68.02651977539062
+    }
+  },
+  "C.S2": {
+    "frames": 84,
+    "kit": "shared",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "medium",
+      "protect": [
+        "camera",
+        "shutter",
+        "focus"
+      ]
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 82.16181945800781
+    }
+  },
+  "C.S3": {
+    "frames": 84,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 81.36900329589844
+    }
+  },
+  "C.S4": {
+    "frames": 111,
+    "kit": "detail",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 143.0078582763672
+    }
+  },
+  "D.S1": {
+    "frames": 70,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "dof_stops": 1.0,
+      "size": "wide"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 71.5176773071289
+    }
+  },
+  "D.S2": {
+    "frames": 70,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "medium"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 81.72693634033203
+    }
+  },
+  "D.S3": {
+    "frames": 84,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 142.0895233154297
+    }
+  },
+  "E.S1": {
+    "frames": 84,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "dof_stops": 1.0,
+      "size": "close"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 143.32662963867188
+    }
+  },
+  "E.S2": {
+    "frames": 140,
+    "kit": "shared",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "wide",
+      "protect": [
+        "camera",
+        "shutter",
+        "focus"
+      ]
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 70.07107543945312
+    }
+  },
+  "E.S3": {
+    "frames": 126,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "medium"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 81.55621337890625
+    }
+  },
+  "E.S4": {
+    "frames": 209,
+    "kit": "shared",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "wide",
+      "protect": [
+        "camera",
+        "shutter",
+        "focus"
+      ]
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 71.07080841064453
+    }
+  },
+  "K.S1": {
+    "frames": 112,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 145.05697631835938
+    }
+  },
+  "E.S5": {
+    "frames": 112,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "medium"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 82.97872924804688
+    }
+  },
+  "F.S1": {
+    "frames": 112,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "wide"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 50.47578811645508
+    }
+  },
+  "F.S2": {
+    "frames": 84,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 63.20706558227539
+    }
+  },
+  "F.S3": {
+    "frames": 147,
+    "kit": "detail",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 124.72392272949219
+    }
+  },
+  "F.S4": {
+    "frames": 160,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 111.1570053100586
+    }
+  },
+  "F.S5": {
+    "frames": 112,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 60.46598815917969
+    }
+  },
+  "F.S6": {
+    "frames": 112,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "dof_stops": 1.0,
+      "size": "close"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 121.23030853271484
+    }
+  },
+  "G.S1": {
+    "frames": 196,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 73.54251861572266
+    }
+  },
+  "G.S2": {
+    "frames": 140,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 82.48120880126953
+    },
+    "lights": {
+      "BLADE_LAMP_Southern band": {
+        "type": "AREA",
+        "energy": 13544.2
+      },
+      "COVER_LAMP_Sky": {
+        "type": "AREA",
+        "energy": 2.07
+      },
+      "G_LAMP_Cool": {
+        "type": "AREA",
+        "energy": 13420.0
+      },
+      "G_LAMP_Sun": {
+        "type": "SUN",
+        "energy": 85.0
+      },
+      "G_LAMP_Warm": {
+        "type": "AREA",
+        "energy": 12434.6
+      },
+      "PODS_LAMP_SouthernRim": {
+        "type": "AREA",
+        "energy": 5422.3
+      },
+      "S2_LAMP_Bore glow.Starboard.1": {
+        "type": "POINT",
+        "energy": 95.4033
+      },
+      "S2_LAMP_Bore glow.Starboard.2": {
+        "type": "POINT",
+        "energy": 95.7397
+      },
+      "S2_LAMP_Exhaust light.Starboard.1": {
+        "type": "POINT",
+        "energy": 16.1467
+      },
+      "S2_LAMP_Exhaust light.Starboard.2": {
+        "type": "POINT",
+        "energy": 15.9603
+      },
+      "S2_Southern opening": {
+        "type": "AREA",
+        "energy": 1296.0
+      }
+    }
+  },
+  "G.S3": {
+    "frames": 84,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 143.4663848876953
+    }
+  },
+  "G.S4": {
+    "frames": 84,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.18,
+      "exposure": 0.9,
+      "lens": true,
+      "size": "medium"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 82.16047668457031
+    }
+  },
+  "G.S5": {
+    "frames": 111,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.18,
+      "exposure": 0.9,
+      "lens": true,
+      "size": "medium"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 82.95851135253906
+    }
+  },
+  "H.S1": {
+    "frames": 98,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.18,
+      "exposure": 0.9,
+      "lens": true,
+      "size": "medium"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 84.49837493896484
+    }
+  },
+  "H.S2": {
+    "frames": 126,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 71.74910736083984
+    }
+  },
+  "H.S3": {
+    "frames": 196,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 145.01565551757812
+    }
+  },
+  "H.S4": {
+    "frames": 112,
+    "kit": "shared",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 71.3263168334961
+    }
+  },
+  "H.S5": {
+    "frames": 251,
+    "kit": "shared",
+    "look": {
+      "ambient": 0.18,
+      "exposure": 0.9,
+      "lens": true,
+      "size": "medium",
+      "protect": [
+        "camera",
+        "shutter",
+        "focus"
+      ]
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 81.71965789794922
+    }
+  },
+  "I.S1": {
+    "frames": 84,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 77.944580078125
+    }
+  },
+  "I.S2": {
+    "frames": 84,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 136.6432647705078
+    }
+  },
+  "I.S3": {
+    "frames": 112,
+    "kit": "manual",
+    "look": {
+      "ambient": 0.35,
+      "exposure": 0.5,
+      "lens": true,
+      "size": "wide"
+    },
+    "lock": {
+      "samples": 2048,
+      "time_limit": 68.1824951171875
+    }
+  },
+  "J.S1": {
+    "frames": 84,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 137.97219848632812
+    }
+  },
+  "J.S2": {
+    "frames": 140,
+    "kit": "manual",
+    "look": null,
+    "lock": {
+      "samples": 2048,
+      "time_limit": 69.05441284179688
+    }
+  }
+}

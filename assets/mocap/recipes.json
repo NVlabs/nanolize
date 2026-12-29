@@ -1,0 +1,37 @@
+{
+  "unit": null,
+  "joints": null,
+  "actions": {
+    "kneel_a": {
+      "kind": "clip",
+      "clip": "bvh/23_03.bvh",
+      "t_start": 0.5,
+      "seconds": 6.0,
+      "tags": [
+        "kneel",
+        "low"
+      ]
+    },
+    "kneel_b": {
+      "kind": "clip",
+      "clip": "bvh/23_03.bvh",
+      "t_start": 0.5,
+      "seconds": 6.0,
+      "tags": [
+        "kneel",
+        "low"
+      ],
+      "flip": true
+    },
+    "crouch_a": {
+      "kind": "clip",
+      "clip": "bvh/77_01.bvh",
+      "t_start": 1.2,
+      "seconds": 7.8,
+      "tags": [
+        "crouch",
+        "low"
+      ]
+    }
+  }
+}

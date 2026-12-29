@@ -1,0 +1,43 @@
+{
+  "title": "Four seconds",
+  "fps": 24,
+  "resolution": [
+    3840,
+    2160
+  ],
+  "shots": [
+    {
+      "id": "S1",
+      "title": "Between shoulders",
+      "frames": 70,
+      "size": "wide",
+      "subject": [
+        6.628,
+        -0.152,
+        -0.047
+      ]
+    },
+    {
+      "id": "S2",
+      "title": "The discrepancy",
+      "frames": 70,
+      "size": "medium",
+      "subject": [
+        8.4,
+        0.655,
+        0.0162
+      ]
+    },
+    {
+      "id": "S3",
+      "title": "A fraction of a division",
+      "frames": 84,
+      "size": "close",
+      "subject": [
+        6.633425,
+        0.373125,
+        -0.100699
+      ]
+    }
+  ]
+}

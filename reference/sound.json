@@ -1,0 +1,117 @@
+{
+  "A": {
+    "frames": 447,
+    "offsets": {
+      "S1": 0,
+      "S2": 98,
+      "S3": 224,
+      "S4": 308
+    },
+    "sha256": "7626a611be538969f7b1d3324824c4fcb4aeb5c9411fb4f8bc13a50ffd8063fe"
+  },
+  "B": {
+    "frames": 280,
+    "offsets": {
+      "S1": 0,
+      "S2": 70,
+      "S3": 140,
+      "S4": 210
+    },
+    "sha256": "c7fecbfe7d43ad2d61c5a08d3c31be29f5bcef47eaf6705a39dd6e658da25f00"
+  },
+  "C": {
+    "frames": 391,
+    "offsets": {
+      "S1": 0,
+      "S2": 112,
+      "S3": 196,
+      "S4": 280
+    },
+    "sha256": "c387d5095582baf97df044c41811746aa39102dba286ba11c2d8474aab01288e"
+  },
+  "D": {
+    "frames": 224,
+    "offsets": {
+      "S1": 0,
+      "S2": 70,
+      "S3": 140
+    },
+    "sha256": "68ef55e2301827e69f87593067667e9b22492ed95065fd083fb1d8b624c6ea00"
+  },
+  "E": {
+    "frames": 671,
+    "offsets": {
+      "S1": 0,
+      "S2": 84,
+      "S3": 224,
+      "S4": 350,
+      "S5": 559
+    },
+    "sha256": "1079f42bbc48d643c11f770a3f5b8d950dc965c64a2b687865c73bd680c25f6d"
+  },
+  "F": {
+    "frames": 727,
+    "offsets": {
+      "S1": 0,
+      "S2": 112,
+      "S3": 196,
+      "S4": 343,
+      "S5": 503,
+      "S6": 615
+    },
+    "sha256": "7efd28db3aa1f9fc51ae5716d0622db85030057824812c20753e5a469e60d8bc"
+  },
+  "G": {
+    "frames": 615,
+    "offsets": {
+      "S1": 0,
+      "S2": 196,
+      "S3": 336,
+      "S4": 420,
+      "S5": 504
+    },
+    "sha256": "862da2660be86e23ef16edafa21954bdcc31e6d4476722b858b6b08e96a2adc1"
+  },
+  "H": {
+    "frames": 783,
+    "offsets": {
+      "S1": 0,
+      "S2": 98,
+      "S3": 224,
+      "S4": 420,
+      "S5": 532
+    },
+    "sha256": "9430f1c534dabfc7ab447784e63a4f8af92ae9cf0a9ab60461cd85c52019623f"
+  },
+  "I": {
+    "frames": 280,
+    "offsets": {
+      "S1": 0,
+      "S2": 84,
+      "S3": 168
+    },
+    "sha256": "c2a8b1d73190163c0573711ec828effc56fded11cfa6ebf55d0fc54b516e6310"
+  },
+  "J": {
+    "frames": 224,
+    "offsets": {
+      "S1": 0,
+      "S2": 84
+    },
+    "sha256": "16590b1c4af758e98a56f429121f3c5da11e69da9d506bb9d1f796a7d5ddcc49"
+  },
+  "K": {
+    "frames": 112,
+    "offsets": {
+      "S1": 0
+    },
+    "sha256": "2cc1b03270f64fa4506a31a5a601add3a6127dbedcade836696f4b4cb466c67d"
+  },
+  "L": {
+    "frames": 112,
+    "offsets": {
+      "S1": 0
+    },
+    "sha256": "34808a51184fe7daaf33d4c1a31ce92b53fd9e5cdd4119694734a13e37a384bb"
+  }
+}

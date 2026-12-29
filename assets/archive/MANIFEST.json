@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "id": "africa-1972",
+      "file": "files/maps/ct002515.tif",
+      "source_url": "https://www.loc.gov/item/gm72000353/",
+      "licence": "US public domain, federal work. Library permits reuse.",
+      "sha256": "5a60d90f3a38f126e3910b2d8fc21d8c8ce0c29f4eb2e3f099745e8391167431",
+      "bytes": 690991932,
+      "direct_url": "https://tile.loc.gov/storage-services/master/gmd/gmd8/g8200/g8200/ct002515.tif",
+      "credit": "U.S. Central Intelligence Agency, Africa. 2-72, 500192. Library of Congress, Geography and Map Division, gm72000353."
+    },
+    {
+      "id": "ofl-courierprime-bold",
+      "file": "files/fonts/CourierPrime-Bold.ttf",
+      "source_url": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/courierprime",
+      "licence": "SIL Open Font License 1.1",
+      "sha256": "ff1f38786c849d1c41fa8e447960abdb2bd75fdfb0cfcdeb524fad65a5af3638",
+      "bytes": 72856,
+      "direct_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/courierprime/CourierPrime-Bold.ttf",
+      "credit": "Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime). SIL OFL 1.1."
+    },
+    {
+      "id": "ofl-courierprime-license",
+      "file": "files/fonts/courierprime-license.txt",
+      "source_url": "https://github.com/google/fonts/tree/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/courierprime",
+      "licence": "SIL Open Font License 1.1",
+      "sha256": "9a755af092b494944c99f471be6fddd19b006a448fefdc4717e4ee0aa09a97b0",
+      "bytes": 4403,
+      "direct_url": "https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/courierprime/OFL.txt",
+      "credit": "Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime). SIL OFL 1.1."
+    },
+    {
+      "id": "gsfc-path",
+      "file": "files/sky/SE1973Jun30Tpath.html",
+      "source_url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath1951/SE1973Jun30Tpath.html",
+      "licence": "Free reproduction with acknowledgment, issued by NASA GSFC",
+      "sha256": "07c4ededfb55c645f6cf38b1f79207a667b8f5dc0297f67034fe510fc677ac7b",
+      "bytes": 34673,
+      "direct_url": "https://eclipse.gsfc.nasa.gov/SEpath/SEpath1951/SE1973Jun30Tpath.html",
+      "credit": "Eclipse Predictions by Fred Espenak, NASA's GSFC"
+    }
+  ]
+}
