@@ -121,6 +121,4 @@ honest reflections broken by the buffalo's ripples.
 - People are never larger than a few percent of the frame: simple rigged figures with correct proportions,
   clothes and gait are enough. If `assets/human/README.md` exists, the human kit it describes may be used.
 
----
-
-> **Publication note.** The first production run used this prompt together with a visual reference pack. The pack is omitted here. Only local paths have been normalized.
+[Visual reference pack](ref/README.md)
