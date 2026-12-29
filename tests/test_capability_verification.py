@@ -245,6 +245,30 @@ class CapabilityVerificationTests(unittest.TestCase):
         self.assertIn("incomplete_snapshot", self.codes(baseline))
         self.assertIn("incomplete_baseline", self.codes(self.verify(baseline)))
 
+    def test_an_oversized_snapshot_and_scope_stop_capture_before_checks(self):
+        output = self.root / "too-large.json"
+        with patch.object(legacy, "MAX_BASELINE_BYTES", 100), \
+                patch.object(legacy, "_run_checks", side_effect=AssertionError("started checks")) as run:
+            with self.assertRaisesRegex(ValueError, "No baseline checks were run") as error:
+                self.baseline(output=output)
+        for name in ("snapshot", "scope_evidence", "checks"):
+            self.assertRegex(str(error.exception), name + r" [0-9]+")
+        run.assert_not_called()
+        self.assertFalse(output.exists())
+        self.assertFalse(list((self.root / ".nanolize" / "baselines").glob("*.json")))
+
+    def test_the_baseline_floor_matches_the_writer_at_the_byte_boundary(self):
+        fields = {"snapshot": {"files": {"路径.py": {"lines": [1, 2]}}},
+                  "checks": [], "scope_evidence": {"issues": ["a\nb"]}}
+        path = self.root / "fields.json"
+        legacy.write_json(path, fields)
+        size = path.stat().st_size
+        with patch.object(legacy, "MAX_BASELINE_BYTES", size):
+            scoped._check_baseline_size(**fields)
+        with patch.object(legacy, "MAX_BASELINE_BYTES", size - 1):
+            with self.assertRaisesRegex(ValueError, "at least %d bytes" % size):
+                scoped._check_baseline_size(**fields)
+
     def test_the_capture_counts_the_scope_evidence_and_the_codes_size_beside_the_results(self):
         # What this baseline holds beside its results and what verification.observe_baseline freezes: the scope
         # evidence (12 MiB of a real baseline of 19 MiB) and the code's size. The plan is not in a baseline.
