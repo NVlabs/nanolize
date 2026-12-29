@@ -112,6 +112,4 @@ set of parts and props.
 - Sun through real roof-light geometry and a thin haze volume around the court, the same in every shot.
 - Test every stroke from a plain side view before lighting it.
 
----
-
-> **Publication note.** The first production run used this prompt together with a visual reference pack. The pack is omitted here. Only local paths have been normalized.
+[Visual reference pack](ref/README.md)
