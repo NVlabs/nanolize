@@ -1,4 +1,4 @@
-"鹰已着陆" (The Eagle Has Landed): a cinematic short film about Apollo 11, from the launch of 16 July 1969 to
+"The Eagle Has Landed: a cinematic short film about Apollo 11, from the launch of 16 July 1969 to
 the landing on the Moon on 20 July.
 
 On 16 July 1969 at 13:32 UTC a Saturn V rocket, 110.6 metres tall, left Pad 39A at the Kennedy Space Center in
