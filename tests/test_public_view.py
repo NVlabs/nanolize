@@ -502,6 +502,36 @@ class PublicViewTests(unittest.TestCase):
                              {"id": "other", "label": "Other", "paths": ["other.py"]}],
             "checks": [], "carry": ["table.py", "data.json"]})
 
+    def test_a_posix_file_name_may_hold_a_colon_after_the_first_segment(self):
+        from nanolize import public_view
+
+        name = "docs/snapshot-2026-05-06T01:18:03-baseline.json"
+        with patch.object(public_view, "_POSIX", True):
+            self.assertTrue(public_view._relative_path(name))
+            self.assertFalse(public_view._relative_path("docs/../" + name))
+            self.assertFalse(public_view._relative_path("C:/" + name))
+        with patch.object(public_view, "_POSIX", False):
+            self.assertFalse(public_view._relative_path(name))
+
+    def test_a_posix_file_name_with_a_colon_is_published_in_inventory_and_measurement(self):
+        from nanolize import public_view
+
+        plan = self.carried_plan()
+        name = "docs/snapshot-2026-05-06T01:18:03-baseline.json"
+
+        def renamed(value):
+            if isinstance(value, dict):
+                return {renamed(key): renamed(item) for key, item in value.items()}
+            if isinstance(value, list):
+                return [renamed(item) for item in value]
+            return name if value == "table.py" else value
+
+        plan = renamed(plan)
+        with patch.object(public_view, "_POSIX", True):
+            published = public_view._public_plan(plan)
+        self.assertIn(name, published["inventory"])
+        self.assertIn(name, published["size_measurement"]["excluded_files"])
+
     def test_a_carried_source_file_is_published_as_carried_and_the_view_passes_again(self):
         # Before (two runs): "Complete code token measurement omits source files", so the review
         # service could not start for any job whose manifest carries a source file.

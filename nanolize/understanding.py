@@ -104,6 +104,7 @@ _DOCUMENT_SUFFIXES = {".md", ".rst", ".txt"}
 # line-separator character (a line break, a bidirectional override among them) could make a line read
 # as something else.
 _UNPRINTABLE = {"Cc", "Cf", "Zl", "Zp"}
+_POSIX = os.name == "posix"
 
 
 def printable(value, limit, word=False):
@@ -163,10 +164,17 @@ def _list(value, label, limit):
     return value
 
 
+def _colon_unsafe(value):
+    """Whether a colon keeps a repository-relative path from naming a file: a drive or URL scheme
+    at the top is refused everywhere, and Windows names may hold no colon at all. Below the first
+    segment a POSIX name is an ordinary file name."""
+    return ":" in value and (not _POSIX or ":" in value.split("/", 1)[0])
+
+
 def _path(value):
     value = _text(value, "repository-relative path", 1000)
     p = PurePosixPath(value)
-    if ("\\" in value or ":" in value or any(ord(c) < 32 for c in value)
+    if ("\\" in value or _colon_unsafe(value) or any(ord(c) < 32 for c in value)
             or p.is_absolute() or ".." in p.parts or value != p.as_posix()
             or value == "." or any(is_skipped_dir(part) for part in p.parts)):
         raise ValueError("Unsafe or noncanonical repository-relative path: " + value)

@@ -25,6 +25,7 @@ MAX_HTML_BYTES = 16 * 1024 * 1024
 MAX_CAPABILITIES = 500
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}\Z")
 _HASH = re.compile(r"[a-fA-F0-9]{64}\Z")
+_POSIX = os.name == "posix"
 _ROLES = {"original", "adapted", "contract"}
 _STATUSES = {"passed", "regressed", "unverified", "out_of_scope", "not_run", "failed",
              "fixed_baseline_failure", "preexisting_failure"}
@@ -122,8 +123,15 @@ def _text(value):
     return _LOCAL.sub("<path>", value)
 
 
+def _colon_unsafe(value):
+    """Whether a colon keeps a repository-relative path from naming a file: a drive or URL scheme
+    at the top is refused everywhere, and Windows names may hold no colon at all. Below the first
+    segment a POSIX name is an ordinary file name."""
+    return ":" in value and (not _POSIX or ":" in value.split("/", 1)[0])
+
+
 def _relative_path(value, *, allow_root=False):
-    if not isinstance(value, str) or not value or "\\" in value or ":" in value:
+    if not isinstance(value, str) or not value or "\\" in value or _colon_unsafe(value):
         return False
     if value == ".":
         return allow_root
