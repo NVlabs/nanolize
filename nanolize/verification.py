@@ -3941,7 +3941,9 @@ def as_candidate(checks: list[dict], baseline_results: list[dict]) -> list[dict]
 
 
 def _run_check_once(root: Path, check: dict, started: float | None = None, tracked=None) -> dict:
-    if not isinstance(check.get("_limits"), dict):
+    # A compiled check's programs keep the limits _step gives them (limited's defaults): its build
+    # steps are compilers, whose memory is not a behavior check's share divided by the workers.
+    if not isinstance(check.get("_limits"), dict) and not is_compiled(check):
         check = {**check, "_limits": behavior_limits()}
     if check.get("scenario") and "_scenario_report" not in check:
         # The scenario's file run by nanolize's runner, which writes a private report of its cases.
@@ -4650,14 +4652,18 @@ def limited(check, processes=None, memory_mb=None):
 def behavior_limits():
     """The limits of a behavior check whose caller named none: LIMITS' processes, and MEMORY_SHARE of
     the memory this process may use shared among the checks that run at once (pair.memory_gb,
-    check_executor.workers); no memory limit where the machine's memory cannot be read."""
+    check_executor.workers), with a floor under that share: the configured number of workers says how
+    many checks may run at once, not how many do, and a check alone on the machine keeps half the share
+    (at most four gibibytes of it) rather than a sixteenth of it. No memory limit where the machine's
+    memory cannot be read."""
     limits = {"processes": LIMITS["processes"]}
     from .pair import memory_gb
     had = memory_gb()
     if had:
         from . import check_executor
-        allowed = int(MEMORY_SHARE * had * 2 ** 30 / max(1, check_executor.workers()))
-        limits["memory_mb"] = max(1, allowed // (1024 * 1024))
+        share = int(MEMORY_SHARE * had * 2 ** 30)
+        allowed = share // max(1, check_executor.workers())
+        limits["memory_mb"] = max(1, max(allowed, min(share // 2, 4 * 2 ** 30)) // (1024 * 1024))
     return limits
 
 
@@ -5039,6 +5045,7 @@ def _run_process(
         through = os.name == "posix" and bool(sys.executable) and bool(limits or check.get("_usage"))
         base = _under_limit(command, limits, env, root) if limits else command
         launched = base
+        launched_scoped = False  # the step was started through a user scope (user_scope, below)
         marker = uuid.uuid4().hex if limits else None
         heard = written = text = None
         if limits:
@@ -5053,13 +5060,15 @@ def _run_process(
         # On Linux a step under limits runs in a transient user scope of its own (user_scope): an OOM
         # kill in the step stays in that scope (OOMPolicy=continue), and its memory has MemoryMax beside
         # the launcher's looks. The launcher is inside the scope, so both see the step's own processes.
-        scoped = bool(limits) and user_scope.usable(command_env=env)
+        # _no_scope: a started scoped step whose scope could not be made when it was started is started
+        # once more without one (below), never through a scope again in that run.
+        scoped = bool(limits) and not check.get("_no_scope") and user_scope.usable(command_env=env)
         scope_memory = bool(scoped and allowed and user_scope.capabilities().get("memory_max"))
         if through:
             launched = _launched(base, limits, allowed, written.fileno(), text,
                                  bool(check.get("_usage")), given,
                                  bool(limits and check.get(ASKS_PEAK)), scope_memory)
-        if limits:
+        if limits and scoped:
             wrapped, applied_memory = user_scope.wrap(launched, memory_bytes=allowed,
                                                        unit_prefix="nanolize-check", command_env=env)
             if wrapped is launched:
@@ -5080,10 +5089,10 @@ def _run_process(
                 if again is rebuilt:
                     launched = rebuilt
                 else:
-                    launched = again
+                    launched, launched_scoped = again, True
                     env = user_scope.launch_environment(env)
             else:
-                launched = wrapped
+                launched, launched_scoped = wrapped, True
                 env = user_scope.launch_environment(env)
         started = time.monotonic()
         # A run that is confined to processors (``_cpus``: a command claim that declares them,
@@ -5220,6 +5229,14 @@ def _run_process(
             ended = time.monotonic()
             done()  # with the processes gone: the check's own temporary directory
         result["exit_code"] = process.returncode
+        if launched_scoped and said is None and process.returncode == 1:
+            # systemd-run started and ended at once with status 1, before the launcher: the scope could
+            # not be made just now (the user bus gone, or slow under a burst of checks), though the probe
+            # had said it could. Forget the probe, and start the step once more without a scope: a check
+            # is not failed for its scope, and no later check is failed for this one's.
+            user_scope.clear_cache()
+            return _run_process(root, {**check, "_no_scope": True}, output_limit=output_limit,
+                                stop_on_overflow=stop_on_overflow)
         if through and said is None and process.returncode is not None and process.returncode >= 0:
             # A launcher that ended by itself and left no record of its own (_launcher_said): nothing says how
             # the command ended, and the launcher's exit status alone is not taken for it.

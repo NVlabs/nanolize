@@ -29,7 +29,7 @@ import uuid
 # values back through env(1).
 BUS_VARIABLES = ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS")
 PROBE_VARIABLES = ("PATH", *BUS_VARIABLES, "USER", "HOME")
-PROBE_TIMEOUT = 15
+PROBE_TIMEOUT = 2  # a probe runs /bin/true in a scope: longer only waits on a hung user bus
 PROBE_MEMORY_BYTES = 1024 ** 3
 _CACHE: dict[tuple, dict] = {}
 _UNIT = re.compile(r"[^A-Za-z0-9_.-]+")

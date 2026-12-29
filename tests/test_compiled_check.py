@@ -618,7 +618,7 @@ class RunTests(Compiled):
             self.assertEqual((options, step["_tail_bytes"]), ({"output_limit": verification.MAX_BUILD_OUTPUT_BYTES},
                                                               verification.BUILD_OUTPUT_KEPT))
             self.assertLessEqual(step["timeout"], 20)
-            self.assertEqual(step["_limits"], verification.behavior_limits())
+            self.assertEqual(step["_limits"], {"processes": verification.LIMITS["processes"]})
         self.assertEqual(builds[0]["env"], {"WORD": "the check's", "ADDED": "the toolkit's"})
         # A check without the network builds without it: the key is the check's, never added.
         steps.clear()
@@ -664,7 +664,7 @@ class LimitTests(Compiled):
                 root, check, **options)):
             result = verification._run_check(self.root, designed_check())
             self.assertEqual(result["status"], "passed")
-            self.assertEqual([step.get("_limits") for step in steps], [verification.behavior_limits()] * 3)
+            self.assertEqual([step.get("_limits") for step in steps], [{"processes": verification.LIMITS["processes"]}] * 3)
             # The limit of processes is put in front by the process runner: the command is handed on as it is.
             self.assertEqual((steps[0]["argv"], steps[2]["argv"][0]),
                              (["sh", "-c", "exit 0"], os.path.join(compiled.RUNTIME, "cpp-test", "bin", "program-test")))
@@ -672,7 +672,7 @@ class LimitTests(Compiled):
             steps.clear()
             self.built(SHOWS)
             self.assertEqual(verification._run_check(self.root, scenario_check())["status"], "passed")
-            self.assertEqual([step.get("_limits") for step in steps], [verification.behavior_limits()])
+            self.assertEqual([step.get("_limits") for step in steps], [{"processes": verification.LIMITS["processes"]}])
             # A check whose caller named limits of its own keeps them, for the programs of its build and for its run.
             steps.clear()
             self.built(before=before)

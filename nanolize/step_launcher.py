@@ -418,8 +418,9 @@ def main(arguments):
         # process, which ends with the command and a moment after it: it is given that moment, so that a step
         # which left nothing is not looked at for it.
         wait(LINGER)
-    if used["status"] is not None and not state["told"] and reap():
-        # The command has ended and processes of the step are left. Looked at once more: a program that was
+    if used["status"] is not None and reap():
+        # The command has ended and processes of the step are left (also where the verifier asked for the
+        # end meanwhile, during the wait above). Looked at once more: a program that was
         # refused a further process may have ended for that, and its processes are still there. Then those
         # that hold the step's output have their short while, as a check's descendants have.
         limit = looked(me, most, allowed, None, peak) if watching else None

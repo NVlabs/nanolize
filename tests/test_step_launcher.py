@@ -785,6 +785,22 @@ class StepProcessTests(Steps):
         late, plain = self.run_step([PYTHON, "-c", hidden], usage=False), self.run_step([PYTHON, "-c", hidden], usage=False, limits=False)
         self.assertEqual((late["status"], late["stdout"]), ("passed", "first\nlate\n" if not SANDBOXED else plain["stdout"]))
 
+    def test_a_holder_is_said_of_a_step_asked_for_its_end_while_it_lingers(self):
+        # The command ended and left a process holding its output; the verifier asks for the end
+        # (here: its deadline) during the launcher's linger, after the command's own end. What was
+        # left is still said: a behavior check under limits whose output a descendant still held
+        # reads output_incomplete, not passed.
+        source = Path(verification.__file__).with_name("step_launcher.py").read_text(encoding="utf-8")
+        longer = source.replace("LINGER = 0.05", "LINGER = 2.0")
+        self.assertNotEqual(longer, source)
+        marker = word()
+        with patch.object(verification, "_LAUNCHER", [longer]):
+            result = self.run_step(["sh", "-c", "sleep %s & echo first" % marker], usage=False,
+                                   timeout=1, sandbox="none")
+        self.assertEqual(result.get("descendants_held_output"), True, result)
+        time.sleep(0.2)
+        self.assertEqual(running(marker), [])
+
     def daemons(self, marker, count, stays):
         """A program that starts ``count`` processes which leave their session and their parent and have an empty
         environment (what a daemon does), and then ends, or stays where ``stays``."""

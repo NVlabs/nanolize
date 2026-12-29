@@ -42,13 +42,21 @@ class BehaviorLimitsTests(unittest.TestCase):
         self.assertEqual(verification.limited({"name": "c"}),
                          {"name": "c", "_limits": {"processes": verification.LIMITS["processes"]}})
 
-    def test_memory_is_the_share_shared_among_workers(self):
+    def test_memory_is_the_share_shared_among_workers_above_the_floor(self):
         with patch.object(pair, "memory_gb", return_value=32.0), \
                 patch.object(check_executor, "workers", return_value=4):
-            allowed = int(verification.MEMORY_SHARE * 32.0 * 2 ** 30 / 4)
+            share = int(verification.MEMORY_SHARE * 32.0 * 2 ** 30)
+            allowed = max(share // 4, min(share // 2, 4 * 2 ** 30))
             self.assertEqual(verification.behavior_limits(),
                              {"processes": verification.LIMITS["processes"],
                               "memory_mb": max(1, allowed // (1024 * 1024))})
+
+    def test_a_lone_check_keeps_a_floor_of_the_share_not_a_workers_slice(self):
+        # 16 workers configured but one check running: its cap is the floor (half the share, at most
+        # four gibibytes), not a sixteenth of the machine.
+        with patch.object(pair, "memory_gb", return_value=16.0), \
+                patch.object(check_executor, "workers", return_value=16):
+            self.assertEqual(verification.behavior_limits()["memory_mb"], 4 * 1024)
 
     def test_workers_never_below_one_and_memory_never_below_one_megabyte(self):
         with patch.object(pair, "memory_gb", return_value=0.000001), \
@@ -81,6 +89,23 @@ class BehaviorLimitsTests(unittest.TestCase):
                 captured.clear()
                 verification._run_check_once(root, with_limits(None))
                 self.assertEqual(captured["_limits"], {"processes": 7})
+
+    def test_a_compiled_check_gets_no_behavior_limits(self):
+        # Its build steps and built program keep _step's limits (limited's defaults), as before.
+        seen = {}
+
+        def run_compiled(root, check, started=None, tracked=None):
+            seen.update(check)
+            return {"status": "passed", "exit_code": 0}
+
+        compiled = plain_check()
+        compiled["argv"] = [verification.COMPILED, "cpp", "test"]
+        with tempfile.TemporaryDirectory() as directory:
+            with patch.object(verification, "behavior_limits") as defaults, \
+                    patch.object(verification, "_run_compiled", run_compiled):
+                verification._run_check_once(Path(directory), compiled)
+        defaults.assert_not_called()
+        self.assertNotIn("_limits", seen)
 
     def test_a_runtime_check_ended_for_a_limit_keeps_that_status(self):
         over = {"status": verification.OVER_LIMIT, "exit_code": None,
@@ -327,6 +352,26 @@ class ScopedStepTests(unittest.TestCase):
         self.assertNotIn("oom=", self.settings()[0])
         self.assertEqual(self.wraps, [100 * 1024 * 1024, None])
 
+    def test_a_scope_that_fails_when_started_is_started_again_without_one(self):
+        def wrap(argv, **more):
+            self.wraps.append(list(argv))
+            # systemd-run in place of the scope: it ends at once with status 1, before the launcher.
+            return [sys.executable, "-I", "-c", "import sys; sys.exit(1)"], True
+
+        check = verification.limited(plain_check(), processes=4096, memory_mb=100)
+        with patch.object(verification, "_LAUNCHER", [self.launcher]), \
+                patch.object(verification, "_under_limit",
+                             lambda command, limits, env=None, root=None: command), \
+                patch.object(user_scope, "usable", return_value=True), \
+                patch.object(user_scope, "capabilities", return_value=dict(self.caps)), \
+                patch.object(user_scope, "wrap", wrap), \
+                patch.object(user_scope, "clear_cache", wraps=user_scope.clear_cache) as cleared:
+            result = verification._run_process(self.tree, check)
+        self.assertEqual(result["status"], "passed", result)
+        self.assertEqual(len(self.wraps), 1)  # the retry was not scoped again
+        cleared.assert_called_once_with()
+        self.assertNotIn("oom=", self.settings()[0])
+
 
 def classified(check, baseline, current):
     plan = {"selection": {"kept": ["core"]}, "manifest": {"capabilities": [{"id": "core"}], "checks": [
@@ -372,7 +417,11 @@ class LimitExceededRepairTests(unittest.TestCase):
         self.assertEqual(failure["problem"], "exceeded its resource limit")
 
 
-class LocalBackendScopeTests(unittest.TestCase):
+class LocalBackendWorkerTests(unittest.TestCase):
+    """A detached worker is started as it was, never in a user scope: a scope under
+    user@<uid>.service ends with the last session where lingering is off, and the worker
+    must outlive it. The checks it runs are scoped one by one instead."""
+
     def submit(self, wrap):
         started = {}
 
@@ -408,17 +457,9 @@ class LocalBackendScopeTests(unittest.TestCase):
             self.assertEqual(handle["owner"], "owner")
         return started, env
 
-    def test_a_worker_is_started_in_a_scope_where_one_can_be_made(self):
+    def test_a_worker_is_never_started_in_a_scope(self):
         def wrap(argv, **more):
-            return ["/usr/bin/systemd-run", "--user", "--scope", *argv], False
-
-        started, env = self.submit(wrap)
-        self.assertEqual(started["argv"][:3], ["/usr/bin/systemd-run", "--user", "--scope"])
-        self.assertEqual(started["env"], user_scope.launch_environment(env))
-
-    def test_a_worker_is_started_as_it_was_where_no_scope_can_be_made(self):
-        def wrap(argv, **more):
-            return argv, False
+            raise AssertionError("a worker is not scoped")
 
         started, env = self.submit(wrap)
         self.assertEqual(started["argv"], [sys.executable, "-c", "pass"])
