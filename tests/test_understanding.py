@@ -1949,5 +1949,38 @@ class KnowledgeTests(Project):
             knowledge.query_knowledge(altered, "circle")
 
 
+class PathTests(unittest.TestCase):
+    def test_a_posix_file_name_may_hold_a_colon_after_the_first_segment(self):
+        from nanolize import understanding
+
+        name = "docs/snapshot-2026-05-06T01:18:03-baseline.json"
+        with patch.object(understanding, "_POSIX", True):
+            self.assertEqual(understanding._path(name), name)
+            for value in ("docs/../" + name, "C:/" + name, "file:" + name):
+                with (
+                    self.subTest(value=value),
+                    self.assertRaisesRegex(
+                        ValueError, "Unsafe or noncanonical repository-relative path"
+                    ),
+                ):
+                    understanding._path(value)
+        with patch.object(understanding, "_POSIX", False):
+            with self.assertRaisesRegex(
+                ValueError, "Unsafe or noncanonical repository-relative path"
+            ):
+                understanding._path(name)
+
+    @unittest.skipIf(os.name == "nt", "POSIX file names")
+    def test_a_file_with_a_colon_in_its_name_is_a_regular_source_file(self):
+        from nanolize import understanding
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary).resolve()
+            name = "docs/snapshot-2026-05-06T01:18:03-baseline.json"
+            (root / "docs").mkdir()
+            (root / name).write_text("{}\n")
+            self.assertEqual(understanding._regular(root, name), name)
+
+
 if __name__ == "__main__":
     unittest.main()
