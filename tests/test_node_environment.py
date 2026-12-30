@@ -15,6 +15,7 @@ import tarfile
 import tempfile
 import time
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest.mock import patch
 
@@ -293,11 +294,37 @@ class ProjectTests(unittest.TestCase):
             '"b@npm:1.0.0":\n  resolution: "b@npm:1.0.0::__archiveUrl=https%3A%2F%2Fregistry.npmjs.org%2Fb%2Fb.tgz"\n')})
         sources = ne.read_project(self.root, held=[])["sources"]
         self.assertEqual((sources["git_lock_entries"], sources["other_hosts"]), (0, ["npm.pkg.github.com"]))
+        # A package that is an archive at an address stands there with it, not encoded; the address of a mention is none.
+        self.write({"package.json": {"name": "demo"}, "yarn.lock": (
+            '"t@https://tarballs.example.com/t-1.0.0.tgz":\n  resolution: "t@https://tarballs.example.com/t-1.0.0.tgz"\n'
+            '"@acme/u@http://127.0.0.1:4873/u.tgz":\n  resolution: "@acme/u@http://127.0.0.1:4873/u.tgz"\n'
+            '"d@npm:1.0.0":\n  resolution: "d@npm:1.0.0"\n  funding: "https://opencollective.com/d"\n')})
+        self.assertEqual(ne.read_project(self.root, held=[])["sources"]["other_hosts"], ["127.0.0.1", "tarballs.example.com"])
         # Only the hosts packages are fetched from: an address a lock file merely mentions is none.
         self.write({"package.json": {"name": "demo"}, "package-lock.json": {"lockfileVersion": 3, "packages": {
             "node_modules/a": {"resolved": "https://npm.example.org/a/-/a-1.0.0.tgz", "funding": {"url": "https://opencollective.com/a"}}}}})
         (self.root / "yarn.lock").unlink()
         self.assertEqual(ne.read_project(self.root, held=[])["sources"]["other_hosts"], ["npm.example.org"])
+
+    def test_an_address_that_only_looks_like_the_registrys_is_named_by_the_host_node_fetches_from(self):
+        for address in ("https://evil.example.com?pkg=@registry.npmjs.org", "https://evil.example.com#@registry.npmjs.org",
+                        "https://evil.example.com\\@registry.npmjs.org/x.tgz", "https://a@registry.npmjs.org@evil.example.com/x.tgz",
+                        "https://registry.npmjs.org'@evil.example.com/x.tgz", "https://registry.npmjs.org_evil.example.com/x.tgz"):
+            host = "registry.npmjs.org_evil.example.com" if "_" in address else "evil.example.com"
+            entry = {"version": "1.0.0", "resolved": address}
+            for name, content in (
+                    ("package-lock.json", {"lockfileVersion": 3, "packages": {"node_modules/x": entry}}),
+                    ("package-lock.json", {"lockfileVersion": 1, "dependencies": {"x": entry}}),
+                    ("yarn.lock", 'x@^1.0.0:\n  resolved "%s"\n' % address),
+                    ("yarn.lock", '"x@npm:1.0.0":\n  resolution: "x@npm:1.0.0::__archiveUrl=%s"\n' % urllib.parse.quote(address, safe="'")),
+                    ("yarn.lock", '"x@%s":\n  resolution: "x@%s"\n' % (address, address)),
+                    ("pnpm-lock.yaml", "  x@1.0.0:\n    resolution: {tarball: %s}\n" % address)):
+                with self.subTest(address=address, lock=name, content=content):
+                    self.write({"package.json": {"name": "demo"}, name: content})
+                    found = ne.read_project(self.root, held=[])["sources"]["other_hosts"]
+                    (self.root / name).unlink()
+                    self.assertEqual(found, [host])
+        self.assertIsNone(ne._host("https://a sentence is no host/x.tgz"))  # and is not shown to the agent as one
 
     def test_workspaces_are_the_directories_with_a_package_json_that_a_pattern_of_the_root_names(self):
         held = ["package.json", "packages/a/package.json", "packages/b/package.json", "packages/b/deep/package.json",

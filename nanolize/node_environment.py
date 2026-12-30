@@ -169,12 +169,12 @@ _GIT_URL = re.compile(r"^(git\+|git://|git@|github:|gitlab:|bitbucket:|gist:)|^h
 _HOSTED_GIT = re.compile(r"https?://(?:www\.)?(?:github\.com|gitlab\.com|bitbucket\.org)/[^/\s#]+/[^/\s#]+?(?:\.git)?/?(?:#.*)?\Z")
 _GIT_LINE = re.compile(r"""^.*(?:git\+(?:https?|ssh|file)://|git://|git@[\w.-]+:|github:|\.git#|\#commit=|"""
                        r"""codeload\.github\.com/|type: git\b).*$""", re.M)
-_HOST = re.compile(r"https?://(?:[^/@\s\"']*@)?([A-Za-z0-9.-]+)")
 # Where a lock file that is not npm's says what a package is fetched from (yarn 1's ``resolved``, pnpm's
-# ``tarball``), and where it names a local path.
-_FETCHED_HOST = re.compile(r"""(?:\bresolved\s+"?|\btarball:\s*"?)https?://(?:[^/@\s"']*@)?([A-Za-z0-9.-]+)""")
-# Yarn 2 and later name an address only where it is not the registry's usual one, encoded in the locator.
-_ARCHIVE_URL = re.compile(r"""\b__archiveUrl=([^\s"'&]+)""")
+# ``tarball``, the ``resolution`` of yarn 2 and later for an archive that is not Git's), and where it names
+# a local path.
+_FETCHED = re.compile(r"""(?:\bresolved\s+"?|\btarball:\s*"?|\bresolution:\s*"@?[^"@\s]+@(?![^"\s]*#commit=))(https?://[^\s"]+)""")
+# Yarn 2 and later name a registry package's address only where it is not the usual one, encoded in the locator.
+_ARCHIVE_URL = re.compile(r"""\b__archiveUrl=([^\s"&]+)""")
 _LOCAL_LINE = re.compile(
     r"""(?:"[^"\n]*?(?<![A-Za-z0-9_-])(?:link|portal|file):([^"\n]+?)(?=::|")"""
     r"""|'[^'\n]*?(?<![A-Za-z0-9_-])(?:link|portal|file):([^'\n]+?)(?=::|')"""
@@ -309,6 +309,17 @@ def _own_file(root, name):
     if _has_symlink_component(root, name) or (target.exists() and not target.resolve().is_relative_to(root.resolve())):
         raise ValueError(name + " is a symbolic link: a Node environment is made from files the repository "
                          "itself holds")
+
+
+def _host(url):
+    """The host an http(s) address is fetched from, as Node reads it: a backslash ends it as a slash
+    does. None for any other address, and for one whose host cannot be one."""
+    try:
+        parts = urllib.parse.urlsplit(url.replace("\\", "/"))
+        host = parts.hostname if parts.scheme in ("http", "https") else None
+    except ValueError:
+        return None
+    return host[:120] if host and not re.search(r"\s", host) else None
 
 
 def _local_target(spec):
@@ -534,8 +545,8 @@ def _sources(root, manifests, lock):
                     inside("", resolved if target is None else target, "What the lock file gives for the package " + key[:120])
                 elif _GIT_URL.search(resolved) or _HOSTED_GIT.match(resolved):
                     git.add(key.rpartition("node_modules/")[2][:120])
-                elif (host := _HOST.match(resolved)):
-                    hosts.add(host.group(1).lower())
+                elif (host := _host(resolved)):
+                    hosts.add(host)
         elif lock in MANAGERS["npm"]["locks"]:  # npm lockfile v1: all file: paths are relative to the project root
             def walk_v1(table, depth=0):
                 if table is None:
@@ -565,8 +576,8 @@ def _sources(root, manifests, lock):
                             inside("", target, "What the lock file gives for the package " + str(key)[:120])
                         elif _GIT_SPEC.search(val) or _HOSTED_GIT.match(val):
                             git.add(str(key)[:120])
-                        elif field == "resolved" and (host := _HOST.match(val)):
-                            hosts.add(host.group(1).lower())
+                        elif field == "resolved" and (host := _host(val)):
+                            hosts.add(host)
                     requires = entry.get("requires")
                     if isinstance(requires, dict):
                         for rkey, rval in requires.items():
@@ -591,9 +602,8 @@ def _sources(root, manifests, lock):
                     line += text.count("\n", start, match.start())
                     git_lines.append(line)
                     start = match.start()
-            hosts = {host.lower() for host in _FETCHED_HOST.findall(text)}
-            hosts |= {host.group(1).lower() for url in _ARCHIVE_URL.findall(text)
-                      if (host := _HOST.match(urllib.parse.unquote(url)))}
+            urls = _FETCHED.findall(text) + [urllib.parse.unquote(url) for url in _ARCHIVE_URL.findall(text)]
+            hosts = {host for url in urls if (host := _host(url))}
             for directory, target, stanza_specs in _lock_locals(text, lock):
                 what = "The local path %s of the lock file" % target[:120]
                 norm_target = _norm_local(target)

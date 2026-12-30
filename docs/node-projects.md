@@ -104,8 +104,8 @@ lock file marks. Of a project's `.npmrc` only `legacy-peer-deps` is read, and no
 A private registry works only with a login in your home directory: `~/.npmrc` for npm, pnpm and yarn 1,
 `~/.yarnrc.yml` for yarn 2 and later. Write the token out there. A reference such as `${NPM_AUTH_TOKEN}`
 fails, because the installation does not see that variable. `other_hosts` names the hosts to check before
-a run. A yarn 2 or later lock file names a host only where an archive's address is not the registry's usual
-one (GitHub Packages, for example), so a private registry can be missing there.
+a run. A yarn 2 or later lock file names a registry's host only where an archive's address is not the
+usual one (GitHub Packages, for example), so a private registry can be missing there.
 
 ### The receipt
 
