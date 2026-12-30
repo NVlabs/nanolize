@@ -123,6 +123,21 @@ test("stage 01 of a product run shows the host agent's own names, and its skippe
     [["Test environment", "Input branch", "done"], ["Static evidence", "Render commands", "done"]]);
 });
 
+test("the product page distinguishes all tracked files from files observed in a render", () => {
+  const fallback = view({product: product({contract: {...sealed, trace: "none", need_from: "tracked"}})});
+  for (const index of [1, 2]) {
+    const trace = item(stage(fallback, index), "Trace");
+    assert.equal(trace.status, "skipped");
+    assert.equal(trace.value, "All tracked files included (37 files)");
+  }
+  assert.equal(item(stage(fallback, 2), "Files the renders need"), undefined);
+  inChinese(() => assert.equal(item(stage(fallback, 2), "追踪").value, "已纳入 Git 跟踪的全部文件（37 个文件）"));
+  const older = view({product: product({contract: {...sealed, trace: "none"}})});
+  assert.equal(item(stage(older, 1), "Trace").value, "not traced");
+  const empty = view({product: product({contract: {...sealed, trace: "none", need_from: "tracked", need_files: 0}})});
+  assert.equal(item(stage(empty, 1), "Trace").value, "All tracked files included (0 files)");
+});
+
 test("stage 03 says the reference renders, how they are compared and what the freeze placed", () => {
   const frozen = stage(view(), 2);
   assert.equal(frozen.now, "The original's renders are frozen as the reference.");
