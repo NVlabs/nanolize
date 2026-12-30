@@ -20,12 +20,12 @@ const srv=http.createServer((req,res)=>{
   res.setHeader('Content-Type','text/javascript');fs.createReadStream(map[req.url]||path.join(jsm,req.url.slice(8))).pipe(res)
  }else if(req.url==='/'){res.setHeader('Content-Type','text/html');res.end(html)}else res.writeHead(204).end()
 })
-const findBrowser=()=>{for(const b of ['chromium','google-chrome','msedge'])try{return execFileSync('which',[b],{encoding:'utf8'}).trim()}catch{}return undefined}
+const findBrowser=()=>{for(const b of ['chromium','google-chrome','msedge','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'])try{return execFileSync('which',[b],{encoding:'utf8'}).trim()}catch{}return undefined}
 ;(async()=>{
  srv.listen(0,'127.0.0.1');await once(srv,'listening')
  const exe=findBrowser()
  browser=await chromium.launch({...(exe?{executablePath:exe}:{}),headless:true,args:[
-  '--headless=new','--js-flags=--expose-gc','--no-sandbox','--disable-gpu-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist','--disable-gpu-watchdog','--use-angle=vulkan','--enable-features=Vulkan','--disable-background-timer-throttling','--disable-renderer-backgrounding']})
+  '--headless=new','--js-flags=--expose-gc','--no-sandbox','--disable-gpu-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist','--disable-gpu-watchdog','--use-angle='+(process.platform==='darwin'?'metal':'vulkan'),'--enable-features=Vulkan','--disable-background-timer-throttling','--disable-renderer-backgrounding']})
  const page=await browser.newPage({viewport:{width:rw,height:rh}})
  page.on('pageerror',e=>{console.error(e);bad=true;browser.close()})
  page.on('console',m=>{if(m.type()==='error'){console.error(m.text());bad=true;browser.close()}})

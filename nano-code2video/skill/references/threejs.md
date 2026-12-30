@@ -17,10 +17,10 @@ rm -r build
 No muxer stream-truncation flags: frames and `build/audio.wav` samples must match `DUR` exactly.
 
 ## `capture.cjs`: Copy It, Never Retype It
-One call, from the folder that holds this skill's `SKILL.md` (if `cp` cannot reach it, read `assets/capture.cjs` through the skill and write it out unchanged):
-`cp <skill folder>/assets/capture.cjs . && sed -i '4s/.*/const W=1920,H=1080,FPS=60,DUR=24,N=Math.round(FPS*DUR)/' capture.cjs` (the brief's numbers).
+One call, from the folder that holds this skill's `SKILL.md` (if `sed` cannot reach it, read `assets/capture.cjs` through the skill and write it out unchanged):
+`sed '4s/.*/const W=1920,H=1080,FPS=60,DUR=24,N=Math.round(FPS*DUR)/' <skill folder>/assets/capture.cjs > capture.cjs` (the brief's numbers).
 Line 4 is its only brief-dependent line. Keep the rest byte-identical and do not read it unless it fails; it is outside the dead-code and no-switch checks. What it does:
-- Serves `scene.js`, `three` and `three/addons/` through an importmap on loopback; launches the first of `chromium`, `google-chrome`, `msedge` on `PATH` (else Playwright's own browser), headless with Vulkan ANGLE.
+- Serves `scene.js`, `three` and `three/addons/` through an importmap on loopback; launches the first of `chromium`, `google-chrome`, `msedge` on `PATH`, then Google Chrome in `/Applications` (else Playwright's own browser), headless with ANGLE on Vulkan (Metal on macOS).
 - Calls `window.initFilm(W,H)`, then per frame `draw(t)` + `gl.readPixels` and POSTs the frame as `new Blob([b])` from 2 ping-pong buffers, with `--js-flags=--expose-gc` and `gc()` every 16 frames (~25 ms/frame at 1080p on a GPU; raw `Uint8Array` bodies are ~12× slower, un-collected Blobs die with `ERR_BLOB_OUT_OF_MEMORY`).
 - Pipes straight into `ffmpeg` (`libx264 -preset fast -crf 15`, BT.709) and prints one `stderr` line per 180 frames. A short frame, WebGL error, page or console error, or `ffmpeg` failure stops it at once with a non-zero exit.
 - Full render: `node capture.cjs out.mp4`. Preview: `node capture.cjs DIR 1 7 13 19 23` writes half-size `DIR/f01.jpg ...` at those seconds (no `sed` patching).
