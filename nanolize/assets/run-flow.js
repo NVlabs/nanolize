@@ -16,27 +16,27 @@
   const LOCALES = ["en", "zh-CN"];
   const ZH = {
     // actors (run_flow.ACTORS) and what each does
-    "Owner": "Owner", "Host agent": "Host agent", "Controller": "Controller", "Fixed order": "固定顺序",
-    "Job worker": "Job worker", "Author": "Author", "Test agents": "测试 agent", "Verifier": "验证方",
+    "Owner": "所有者", "Host agent": "宿主智能体", "Controller": "控制器", "Fixed order": "固定顺序",
+    "Job worker": "作业执行器", "Author": "编写者", "Test agents": "测试智能体", "Verifier": "验证方",
     "Chooses the scope, authorizes, answers, adds budget": "选范围、授权、回答问题、追加预算",
-    "Maps the repository and prepares the review": "梳理仓库并准备 review",
-    "Chooses the job's tool calls, round by round": "一轮一轮地选择 job 的工具调用",
-    "The repair policy's step when no agent chooses": "没有 agent 选择时，修复策略给出的那一步",
-    "Runs each tool and keeps the job's records": "执行每个工具并保存 job 的记录",
+    "Maps the repository and prepares the review": "梳理仓库并准备评审",
+    "Chooses the job's tool calls, round by round": "一轮一轮地选择作业的工具调用",
+    "The repair policy's step when no agent chooses": "没有智能体选择时，修复策略给出的那一步",
+    "Runs each tool and keeps the job's records": "执行每个工具并保存作业的记录",
     "Writes the implementation from the contract": "按契约写出实现",
     "Design leaf tests": "设计 leaf 测试",
-    "Runs the owner's checks and compares with the original": "运行 owner 的检查并与原始比对",
+    "Runs the owner's checks and compares with the original": "运行所有者的检查并与原始比对",
     // layers (run_flow.LAYERS): what each is, and how work reaches it from the layer above
     "People": "人", "Configure, authorize, decide": "配置、授权、拍板",
-    "Entry agent": "入口 agent", "Helps choose the scope": "帮人选范围",
+    "Entry agent": "入口智能体", "Helps choose the scope": "帮人选范围",
     "starts a run": "发起一次运行",
-    "Orchestration": "编排", "Decides the job's next step": "决定 job 的下一步",
-    "Submit & start creates the job": "Submit & start 创建 job",
-    "Job tools": "Job tools", "Run each step, keep the records": "执行每一步并保存记录",
+    "Orchestration": "编排", "Decides the job's next step": "决定作业的下一步",
+    "Submit & start creates the job": "提交并启动后创建作业",
+    "Job tools": "作业工具", "Run each step, keep the records": "执行每一步并保存记录",
     "tool calls, each with a receipt": "逐个调用工具，每个都有回执",
     "Called by a tool": "被工具调用", "Each does one thing": "各干一件事",
     "starts a session or runs the checks": "启动会话或运行检查",
-    "Layer {n}": "第 {n} 层", "waits for the owner": "等 owner 处理", "waits for Submit": "等 owner 提交",
+    "Layer {n}": "第 {n} 层", "waits for the owner": "等待所有者处理", "waits for Submit": "等待所有者提交",
     "Work passes down from layer to layer; the moving line is the hand-over in flight.":
       "工作自上而下逐层交接；流动的线是此刻正在进行的交接。",
     // milestones (run_flow._milestones)
@@ -49,18 +49,18 @@
     "interrupted": "中断", "active": "进行中", "pending": "未开始", "looped": "还会再来", "paused": "已暂停", "gap": "有缺口",
     "notrun": "未运行", "stopped": "已取消", "unknown": "未报告",
     // the Now line
-    "The host agent is mapping the repository": "host agent 正在梳理仓库",
-    "The host agent is mapping the repository: {step}": "host agent 正在梳理仓库：{step}",
-    "Waiting for the host agent": "等待 host agent",
+    "The host agent is mapping the repository": "宿主智能体正在梳理仓库",
+    "The host agent is mapping the repository: {step}": "宿主智能体正在梳理仓库：{step}",
+    "Waiting for the host agent": "等待宿主智能体",
     "Waiting for you: choose the scope below, then press Submit & start": "等你处理：在下方选择范围，然后点 Submit & start",
-    "The job is queued": "job 正在排队",
-    "The job's record cannot be read right now ({status})": "暂时读不到 job 的记录（{status}）",
-    "The controller is choosing the calls of round {n}": "controller 正在选择第 {n} 轮的调用",
+    "The job is queued": "作业正在排队",
+    "The job's record cannot be read right now ({status})": "暂时读不到作业的记录（{status}）",
+    "The controller is choosing the calls of round {n}": "控制器正在选择第 {n} 轮的调用",
     "The author is writing: {what}": "author 正在写代码：{what}",
     "The verifier is working: {tool}": "验证方正在工作：{tool}",
-    "The test agents are working: {tool}": "测试 agent 正在工作：{tool}",
-    "The job worker is working: {tool}": "job worker 正在工作：{tool}",
-    "The job worker is working": "job worker 正在工作", "Last recorded step: {step}": "最近记录的步骤：{step}", "implement": "实现",
+    "The test agents are working: {tool}": "测试智能体正在工作：{tool}",
+    "The job worker is working: {tool}": "作业执行器正在工作：{tool}",
+    "The job worker is working": "作业执行器正在工作", "Last recorded step: {step}": "最近记录的步骤：{step}", "implement": "实现",
     // What the page calls the job's tools, the discovery steps and what each stage is for (run_flow.py).
     "Create the workspace": "创建工作区", "Prepare the environment": "准备环境",
     "Capture the original baseline": "采集原版基线", "Design missing tests": "设计缺少的测试", "Seal the contract": "封存契约", "Render the product's reference": "渲染产物的参考成片", "Compare the product": "比较产物", "Start from the original": "从原版出发",
@@ -86,14 +86,14 @@
     "Find repeated passages": "查找跨单元重复的段落", "Settle the repeated passages": "结束重复段落这一层",
     "Test environment": "测试环境", "Static evidence": "静态证据", "Structure index": "结构索引", "Capability map": "能力图",
     "Behavior knowledge": "行为知识", "Bind to the index": "绑定到索引", "Scope plan": "范围规划", "Readiness audit": "就绪审计", "Prerequisites": "前置条件",
-    "The host agent maps the repository and what tests it": "host agent 梳理仓库以及测试它的内容",
+    "The host agent maps the repository and what tests it": "宿主智能体梳理仓库及其测试",
     "The owner chooses what the rewrite keeps": "owner 选择重写要保留的内容",
     "The original's behavior is recorded as the contract": "把原版的行为记录为契约",
     "Authors write the new code from the contract": "author 按契约编写新代码",
     "The new code is compared with the original and repaired": "把新代码与原版比较并修复",
     "The accepted candidate is handed over": "交付通过验收的候选版本",
     // ... and of a product run's stages (run_flow.PRODUCT_STAGE_DOES), its milestones and its own steps.
-    "The host agent finds what the repository renders and how": "host agent 找出仓库渲染什么以及怎样渲染",
+    "The host agent finds what the repository renders and how": "宿主智能体确认仓库的渲染内容和方式",
     "The commands and their output files are the contract": "命令和它们的输出文件就是契约",
     "The original's renders are recorded as the reference": "把原版的渲染结果记录为基准",
     "Authors reduce the original in place, unit by unit": "author 在原地逐个单元精简原版",
@@ -109,7 +109,7 @@
     "1 file": "1 个文件", "{n} files": "{n} 个文件", "1 segment": "1 个片段", "{n} segments": "{n} 个片段",
     "1 recorded step": "1 个记录步骤", "{n} recorded steps": "{n} 个记录步骤", "{n} differ": "{n} 处不同",
     "{n} put back": "改回 {n} 个", "unit {id}": "单元 {id}",
-    "The job waits for its owner: {reason}": "job 在等 owner：{reason}",
+    "The job waits for its owner: {reason}": "作业正在等待所有者：{reason}",
     "The run has ended: {status}": "运行已结束：{status}",
     "chosen by the controller in round {n}": "由 controller 在第 {n} 轮选择",
     "the fixed order's step": "固定顺序给出的步骤", "called by the owner": "由 owner 调用",
@@ -120,20 +120,20 @@
     "merge": "合并候选", "re-freeze": "重新冻结", "parallel authors": "并行 author", "review": "评审", "rewrite": "重写",
     "{n} visits": "到过 {n} 次","planned": "计划中", "+{n} more": "还有 {n} 个",
     "{n} lookups": "{n} 次查询", "1 lookup": "1 次查询", "1 step not configured": "1 个步骤未配置", "{n} steps not configured": "{n} 个步骤未配置", "Show {n} earlier laps": "显示更早的 {n} 圈",
-    "Round {n}": "第 {n} 轮", "fixed order": "固定顺序", "owner": "owner", "host agent": "host agent",
+    "Round {n}": "第 {n} 轮", "fixed order": "固定顺序", "owner": "所有者", "host agent": "宿主智能体",
     "Nothing has happened yet.": "还没有发生任何事情。",
     "{n} earlier steps are not shown": "更早的 {n} 步未显示",
     // step words
-    "screen": "筛查","background": "后台", "inferred from the job's phase": "由 job 的 phase 推断",
+    "screen": "筛查","background": "后台", "inferred from the job's phase": "根据作业阶段推断",
     "Worker started": "worker 启动", "Worker resumed": "worker 续跑", "Submitted the scope": "提交了范围",
-    "The host agent is working: {step}": "host agent 正在工作：{step}", "Submitted the scope for the owner": "按 owner 的授权提交了范围", "Submitting the scope for the owner": "正在按 owner 的授权提交范围",
-    "Waiting for Submit": "等待提交", "Review service": "Review 服务", "Authorized a revision": "授权了一份修订",
+    "The host agent is working: {step}": "宿主智能体正在工作：{step}", "Submitted the scope for the owner": "按所有者的授权提交了范围", "Submitting the scope for the owner": "正在按所有者的授权提交范围",
+    "Waiting for Submit": "等待提交", "Review service": "评审服务", "Authorized a revision": "授权了一份修订",
     "Round {n}: {tools}": "第 {n} 轮：{tools}", "Round {n}: choosing": "第 {n} 轮：选择中",
     "Round {n}: no usable answer ({outcome})": "第 {n} 轮：没有可用的回答（{outcome}）",
     "advice: {action}": "建议：{action}", "followed": "已采纳", "not followed": "未采纳", "corrected once": "纠正过一次",
     "{n} tokens": "{n} tokens", "{n} s": "{n} 秒", "{n} min": "{n} 分钟",
     // agents and budgets
-    "Agents": "Agents", "Progress": "进度", "Activity": "活动",
+    "Agents": "角色", "Progress": "进度", "Activity": "活动",
     "Go to the selection ↓": "前往选择页面 ↓", "Delivery details ↓": "查看交付详情 ↓", "Nobody is working now": "现在没有角色在工作",
     "Show only who is working": "只显示正在工作的角色", "Show all {n} agents in their layers": "按层级显示全部 {n} 个角色",
     "Show every step": "显示每一步", "Hide the steps": "收起步骤列表",
@@ -237,6 +237,8 @@
   // What a stage is called in a sentence: its catalog title, in the page's language once mount() has the
   // page's translation of stage titles (hooks.stageTitle); as the catalog titles it before.
   let stageWords = title => title;
+  // The page can name a reported environment step. Keep the original label in the tooltip.
+  let discoveryLabel = label => label;
   // What an advice's next step is called: the page's own name for an author mode or an action once
   // mount() has it (hooks.adviceName), so that a round reads one way wherever the page names its
   // advice, in the page's language; the advice's id in words before.
@@ -311,7 +313,7 @@
     if (step.name === "review") return T("Review service");
     // A step the host agent of a product run named itself, under an id of the fixed discovery steps (``named``).
     if (step.named && step.label) return step.label;
-    return (name && step.name && name.hostStep(step.name)) || step.label || words(step.name);
+    return (name && step.name && name.hostStep(step.name)) || discoveryLabel(step.label) || words(step.name);
   }
 
   /* How a step's dot looks, which is what the legend explains: good, bad, warn, running, planned,
@@ -943,6 +945,7 @@
     const doc = win.document;
     setLocale(doc.documentElement.lang);
     if (hooks.stageTitle) stageWords = hooks.stageTitle;  // stage titles in the page's language, also inside sentences
+    discoveryLabel = hooks.discoveryLabel || (label => label);
     adviceWords = hooks.adviceName || words;  // an advice by the name the page's tables give it
     // An enum value by the page's word for it; in words where the page has none (its hook then gives the value back, or nothing).
     enumWords = hooks.enumWord ? value => { const said = hooks.enumWord(value); return said && said !== value ? said : T(words(value)); } : words;

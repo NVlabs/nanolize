@@ -224,7 +224,10 @@ test("one sentence says where the run is, who chose the step and what comes next
   assert.equal(ui.sentence({job: null}, mapping, catalog).text, "The host agent is mapping the repository: env");
   assert.equal(ui.sentence({job: null}, mapping, named).text, "The host agent is mapping the repository: Test environment");
   assert.equal(ui.sentence(view(), {...flow, focus: {state: "waiting", actor: "worker", what: "queued"}}, catalog).text, "The job is queued");
-  inChinese(() => assert.equal(ui.sentence(view(), flow, catalog).text, "author 正在写代码：修复"));
+  inChinese(() => {
+    assert.equal(ui.sentence({job: null}, mapping, named).text, "宿主智能体正在梳理仓库：测试环境");
+    assert.equal(ui.sentence(view(), flow, catalog).text, "author 正在写代码：修复");
+  });
 });
 
 test("the actors stand in their layers, and the hand-over in flight runs through the lines between them", () => {
@@ -265,7 +268,19 @@ test("the actors stand in their layers, and the hand-over in flight runs through
   const flat = ui.hierarchy(repairing(), {...catalog, layers: undefined}).tiers;
   assert.deepEqual([flat.length, flat[0].title, flat[0].link, flat[0].nodes.length], [1, "", null, 7]);
   inChinese(() => assert.deepEqual(ui.hierarchy(repairing(), catalog).tiers.slice(3).map(tier => [tier.title, tier.link.label, tier.link.call]),
-    [["Job tools", "逐个调用工具，每个都有回执", "第 3 轮"], ["被工具调用", "启动会话或运行检查", "run_agent · 修复"]]));
+    [["作业工具", "逐个调用工具，每个都有回执", "第 3 轮"], ["被工具调用", "启动会话或运行检查", "run_agent · 修复"]]));
+});
+
+test("the Chinese flow translates the role heading, host lane and step tags", () => {
+  const page = fakePage();
+  page.win.document.documentElement.lang = "zh-CN";
+  inChinese(() => {
+    const flow = repairing();
+    ui.mount(page.win).render(view({flow}), catalog);
+    assert.match(page.text(page.elements.agents), /^角色.*控制器.*作业执行器.*编写者/);
+    assert.match(page.text(page.elements.flow), /宿主智能体/);
+    assert.equal(ui.lanes(flow, catalog).find(row => row.id === "host").title, "宿主智能体");
+  });
 });
 
 test("each actor has a state and the step it is on", () => {
