@@ -33,4 +33,4 @@ Line 4 is its only brief-dependent line. Keep the rest byte-identical and do not
 
 ## Contact-Sheet Commands
 - Look-dev sheet (1 call): `T=$(mktemp -d) && node capture.cjs $T 1 5 9 13 19 23 && ffmpeg -v error -y -framerate 1 -i $T/f%02d.jpg -vf scale=480:-2,tile=3x2 -frames:v 1 -q:v 2 $T/sheet.jpg && echo $T/sheet.jpg`
-- Final QA sheet (same call as `ffprobe`; frame numbers = second × `FPS`): `ffmpeg -v error -y -i out/final.mp4 -vf "select='eq(n,60)+eq(n,420)+eq(n,780)+eq(n,1140)+eq(n,1380)',scale=512:-2,tile=5x1" -vsync vfr -frames:v 1 -q:v 2 $T/qa.jpg`
+- Final QA sheet (same call as `ffprobe`; frame numbers = second × `FPS`): `ffmpeg -v error -y -i out/final.mp4 -vf "select='eq(n,60)+eq(n,420)+eq(n,780)+eq(n,1140)+eq(n,1380)',scale=512:-2,tile=5x1" -frames:v 1 -q:v 2 $T/qa.jpg`
