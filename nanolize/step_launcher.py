@@ -338,6 +338,11 @@ def main(arguments):
         system.prctl(DUMPABLE, 0, 0, 0, 0)
     except Exception:
         pass
+    try:  # where permitted, the scope's OOM killer prefers the command (child sets +500) over this launcher
+        with open("/proc/self/oom_score_adj", "w") as score:
+            score.write("-500")
+    except OSError:
+        pass
     waited = {signal.SIGCHLD, signal.SIGTERM}
     signal.signal(signal.SIGCHLD, lambda *_: None)  # so that the system keeps it for the wait below
     timed = hasattr(signal, "sigtimedwait")

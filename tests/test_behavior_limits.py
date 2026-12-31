@@ -135,6 +135,7 @@ class BehaviorLimitsTests(unittest.TestCase):
             numbers = [int(word) for word in behind[2].replace(";", " ").split() if word.isdigit()]
             return max(numbers)
 
+        self.assertEqual(cap(7, 16), 7 + verification.ROOM_FLOOR)
         self.assertEqual(cap(4100, 4096), 32768)
         self.assertEqual(cap(30000, 4096), 30000 + 4 * 4096)
 
@@ -166,8 +167,13 @@ class UserScopeTests(unittest.TestCase):
         self.assertEqual(wrapped[0], "/usr/bin/systemd-run")
         self.assertIn("--property=OOMPolicy=continue", wrapped)
         self.assertIn("--property=MemoryMax=1234", wrapped)
+        self.assertNotIn("--property=MemorySwapMax=0", wrapped)
         self.assertIn("--expand-environment=no", wrapped)
         self.assertEqual(wrapped[-1], "/bin/true")
+        with self.capabilities({**self.CAPS, "swap_max": True}):
+            wrapped, limited = user_scope.wrap(["/bin/true"], memory_bytes=1234)
+        self.assertTrue(limited)
+        self.assertIn("--property=MemorySwapMax=0", wrapped)
 
     def test_an_old_systemd_without_the_capability_still_scopes(self):
         with self.capabilities({**self.CAPS, "expand_environment": False}):
@@ -233,9 +239,11 @@ class UserScopeTests(unittest.TestCase):
     def test_capabilities_fall_back_to_a_probe_without_expand_environment(self):
         seen = []
 
-        def probe(executable, host, memory=False, expand_environment=True, tasks=False):
-            seen.append((memory, tasks, expand_environment))
+        def probe(executable, host, memory=False, expand_environment=True, tasks=False, swap_max=False):
+            seen.append((memory, swap_max, tasks, expand_environment))
             if expand_environment:  # an old systemd-run rejects the unknown option
+                return False
+            if swap_max:  # an older systemd without MemorySwapMax=0
                 return False
             return True
 
@@ -245,15 +253,16 @@ class UserScopeTests(unittest.TestCase):
                 patch.object(user_scope.os, "name", "posix"):
             caps = user_scope.capabilities(self.HOST)
         self.assertEqual((caps["available"], caps["expand_environment"], caps["memory_max"],
-                          caps["tasks_max"]), (True, False, True, True))
-        self.assertEqual(seen, [(False, False, True), (False, False, False),
-                                (True, False, False), (False, True, False)])
+                          caps["swap_max"], caps["tasks_max"]), (True, False, True, False, True))
+        self.assertEqual(seen, [(False, False, False, True), (False, False, False, False),
+                                (True, True, False, False), (True, False, False, False),
+                                (False, False, True, False)])
 
     def test_capabilities_are_cached_per_host_environment(self):
         calls = []
 
-        def probe(executable, host, memory=False, expand_environment=True, tasks=False):
-            calls.append((memory, tasks))
+        def probe(executable, host, memory=False, expand_environment=True, tasks=False, swap_max=False):
+            calls.append((memory, swap_max, tasks))
             return True
 
         with patch.object(user_scope, "_probe", probe), \
@@ -266,7 +275,7 @@ class UserScopeTests(unittest.TestCase):
             user_scope.clear_cache()
             user_scope.capabilities(self.HOST)
         self.assertEqual(first, second)
-        self.assertEqual(probed, 3)  # the plain, MemoryMax and TasksMax probes, once
+        self.assertEqual(probed, 3)  # the plain, MemoryMax (+MemorySwapMax) and TasksMax probes, once
         self.assertEqual(len(calls), 6)
 
 
@@ -281,9 +290,10 @@ class LaunchedSettingsTests(unittest.TestCase):
         self.assertNotIn("most=", settings)
         self.assertNotIn("oom=", settings)
 
-    def test_oom_asks_for_the_peak_and_the_oom_kills(self):
+    def test_oom_asks_for_the_oom_kills_without_changing_what_most_asks(self):
         settings = self.settings(oom=True)
-        self.assertTrue(settings.endswith(",most=1,oom=1"), settings)
+        self.assertTrue(settings.endswith(",oom=1"), settings)
+        self.assertNotIn("most=", settings)
         self.assertNotIn("oom=", self.settings(most=True))
 
 
@@ -346,13 +356,13 @@ class ScopedStepTests(unittest.TestCase):
         code = ("import os, sys; os.execv(sys.argv[1], sys.argv[1:])")
         return [sys.executable, "-I", "-c", code, *argv]
 
-    def run_step(self, wrap, launcher=None):
-        check = verification.limited(plain_check(), processes=4096, memory_mb=100)
+    def run_step(self, wrap, launcher=None, check=None, caps=None):
+        check = check or verification.limited(plain_check(), processes=4096, memory_mb=100)
         with patch.object(verification, "_LAUNCHER", [launcher or self.launcher]), \
                 patch.object(verification, "_under_limit",
                              lambda command, limits, env=None, root=None: command), \
                 patch.object(user_scope, "usable", return_value=True), \
-                patch.object(user_scope, "capabilities", return_value=dict(self.caps)), \
+                patch.object(user_scope, "capabilities", return_value=dict(caps or self.caps)), \
                 patch.object(user_scope, "wrap", wrap):
             return verification._run_process(self.tree, check)
 
@@ -368,7 +378,18 @@ class ScopedStepTests(unittest.TestCase):
         self.assertEqual(result["status"], "passed", result)
         self.assertEqual(len(self.settings()), 1)
         self.assertIn("oom=1", self.settings()[0])
-        self.assertIn("most=1", self.settings()[0])
+        self.assertNotIn("most=", self.settings()[0])
+
+    def test_a_tasks_scoped_step_carries_the_rooms_tasks_max(self):
+        seen = {}
+
+        def wrap(argv, **more):
+            seen.update(more)
+            return self.shim(argv), True
+
+        result = self.run_step(wrap, caps={**self.caps, "tasks_max": True})
+        self.assertEqual(result["status"], "passed", result)
+        self.assertEqual(seen.get("tasks"), max(verification.ACCOUNT_ROOM * 4096, verification.ROOM_FLOOR))
 
     def test_a_scope_that_cannot_be_made_starts_the_step_without_oom(self):
         def wrap(argv, **more):
@@ -389,7 +410,7 @@ class ScopedStepTests(unittest.TestCase):
         result = self.run_step(wrap)
         self.assertEqual(result["status"], "passed", result)
         self.assertNotIn("oom=", self.settings()[0])
-        self.assertEqual(self.wraps, [100 * 1024 * 1024, None])
+        self.assertEqual(self.wraps, [100 * 1024 * 1024 + verification.SCOPE_MEMORY_HEADROOM, None])
 
     def test_a_scope_that_fails_when_started_is_started_again_without_one(self):
         def wrap(argv, **more):
@@ -411,14 +432,16 @@ class ScopedStepTests(unittest.TestCase):
         cleared.assert_called_once_with()
         self.assertNotIn("oom=", self.settings()[0])
 
-    def test_a_launcher_killed_in_a_capped_scope_is_over_its_memory(self):
+    def test_a_timed_out_step_in_a_capped_scope_is_not_over_its_memory(self):
         def wrap(argv, **more):
             return self.shim(argv), True
 
-        killed = "import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n"
-        result = self.run_step(wrap, launcher=killed)
-        self.assertEqual((result["status"], result["limit"]),
-                         (verification.OVER_LIMIT, {"kind": "memory", "allowed": 100, "seen": 101}), result)
+        hanging = "import signal, time\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\ntime.sleep(60)\n"
+        check = verification.limited(plain_check(timeout=0.2), processes=4096, memory_mb=100)
+        with patch.object(verification, "END_SECONDS", 0.1):
+            result = self.run_step(wrap, launcher=hanging, check=check)
+        self.assertEqual(result["status"], "timed_out", result)
+        self.assertNotIn("limit", result)
 
 
 def classified(check, baseline, current):

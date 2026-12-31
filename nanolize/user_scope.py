@@ -47,10 +47,10 @@ def _host(environ=None):
 PROBE_TASKS = 4096
 
 
-def _probe(executable, host, memory=False, expand_environment=True, tasks=False):
+def _probe(executable, host, memory=False, expand_environment=True, tasks=False, swap_max=False):
     """Whether systemd-run starts a transient user scope (with MemoryMax when ``memory``, with
-    TasksMax when ``tasks``) here. ``--expand-environment=no`` exists since systemd v254; older
-    versions are probed without it."""
+    MemorySwapMax=0 when ``swap_max``, with TasksMax when ``tasks``) here.
+    ``--expand-environment=no`` exists since systemd v254; older versions are probed without it."""
     command = [
         executable, "--user", "--scope", "--quiet", "--collect",
         "--unit=nanolize-probe-" + uuid.uuid4().hex + ".scope",
@@ -58,6 +58,8 @@ def _probe(executable, host, memory=False, expand_environment=True, tasks=False)
     ]
     if memory:
         command.append("--property=MemoryMax=" + str(PROBE_MEMORY_BYTES))
+    if swap_max:
+        command.append("--property=MemorySwapMax=0")
     if tasks:
         command.append("--property=TasksMax=" + str(PROBE_TASKS))
     if expand_environment:
@@ -74,15 +76,16 @@ def _probe(executable, host, memory=False, expand_environment=True, tasks=False)
 
 def capabilities(environ=None):
     """What this host offers for a transient user scope: ``available``, ``memory_max``,
-    ``tasks_max``, whether ``systemd-run`` accepts ``--expand-environment=no``
-    (``expand_environment``), and the ``systemd_run`` executable (None where no scope can be
-    made). Cached by the executable and the host variables the probe depends on."""
+    ``swap_max`` (MemorySwapMax=0), ``tasks_max``, whether ``systemd-run`` accepts
+    ``--expand-environment=no`` (``expand_environment``), and the ``systemd_run`` executable
+    (None where no scope can be made). Cached by the executable and the host variables the probe
+    depends on."""
     host = _host(environ)
     key = (sys.platform, os.name, tuple((name, host.get(name)) for name in PROBE_VARIABLES))
     cached = _CACHE.get(key)
     if cached is not None:
         return dict(cached)
-    answer = {"available": False, "memory_max": False, "tasks_max": False,
+    answer = {"available": False, "memory_max": False, "swap_max": False, "tasks_max": False,
               "expand_environment": False, "systemd_run": None}
     if sys.platform == "linux" and os.name == "posix":
         executable = shutil.which("systemd-run", path=host.get("PATH", os.defpath))
@@ -93,10 +96,17 @@ def capabilities(environ=None):
                 expand_environment = False
                 works = _probe(executable, host, expand_environment=False)
             if works:
+                memory_max = _probe(executable, host, memory=True, swap_max=True,
+                                    expand_environment=expand_environment)
+                swap_max = memory_max
+                if not memory_max:
+                    # Older systemd without MemorySwapMax=0 may still cap memory.
+                    memory_max = _probe(executable, host, memory=True,
+                                        expand_environment=expand_environment)
+                    swap_max = False
                 answer.update(available=True, systemd_run=executable,
                               expand_environment=expand_environment,
-                              memory_max=_probe(executable, host, memory=True,
-                                                expand_environment=expand_environment),
+                              memory_max=memory_max, swap_max=swap_max,
                               tasks_max=_probe(executable, host, expand_environment=expand_environment,
                                                tasks=True))
     _CACHE[key] = answer
@@ -144,7 +154,8 @@ def _unit_name(prefix):
 def wrap(argv, *, memory_bytes=None, tasks=None, unit_prefix="nanolize", command_env=None, environ=None):
     """``(argv, memory_limited)``: the command line that starts ``argv`` through a transient systemd
     user scope with OOMPolicy=continue and, where requested and supported, MemoryMax=``memory_bytes``
-    and TasksMax=``tasks``; (``argv``, False) unchanged where no scope can be made.
+    (with MemorySwapMax=0 where supported), and TasksMax=``tasks``; (``argv``, False) unchanged where
+    no scope can be made.
 
     ``command_env`` is the environment the command is to keep. The scope's ``systemd-run`` is given
     the host's bus variables (launch_environment), and where that differs from ``command_env`` the
@@ -180,6 +191,10 @@ def wrap(argv, *, memory_bytes=None, tasks=None, unit_prefix="nanolize", command
     ]
     if memory_limited:
         wrapped.append("--property=MemoryMax=" + str(int(memory_bytes)))
+        if caps.get("swap_max"):
+            # A cap that lets pages go to swap can hide an over-limit step from the launcher's
+            # resident-set look and from the kernel alike.
+            wrapped.append("--property=MemorySwapMax=0")
     if tasks and tasks > 0 and caps.get("tasks_max"):
         wrapped.append("--property=TasksMax=" + str(int(tasks)))
     if caps.get("expand_environment"):
