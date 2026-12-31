@@ -228,6 +228,20 @@ class DefiniteTests(Case):
             with self.subTest(case=label):
                 self.assertEqual(self.found("gone%d" % number, core), ("failed", 1, 0, ["helper"]))
 
+    def test_type_checking_conditions_follow_runtime_truth(self):
+        live = {
+            "not TYPE_CHECKING": "from typing import TYPE_CHECKING\nif not TYPE_CHECKING:\n    def helper(): ...\n",
+            "qualified not": "import typing\nif not typing.TYPE_CHECKING:\n    def helper(): ...\n",
+            "TYPE_CHECKING or flag": "from typing import TYPE_CHECKING\nFLAG = True\nif TYPE_CHECKING or FLAG:\n    def helper(): ...\n",
+            "flag and not TYPE_CHECKING": "from typing import TYPE_CHECKING\nFLAG = True\nif FLAG and not TYPE_CHECKING:\n    def helper(): ...\n",
+            "string mentioning TYPE_CHECKING": "if 'TYPE_CHECKING' in globals():\n    def helper(): ...\n",
+        }
+        for number, (label, core) in enumerate(live.items()):
+            with self.subTest(case=label):
+                self.assertEqual(self.found("live%d" % number, core), ("passed", 1, 0, []))
+        dead = "from typing import TYPE_CHECKING\nif not TYPE_CHECKING:\n    pass\nelse:\n    def helper(): ...\n"
+        self.assertEqual(self.found("dead-else", dead), ("failed", 1, 0, ["helper"]))
+
     def test_a_submodule_is_looked_for_as_a_module_and_not_as_a_name_its_importer_binds(self):
         # A kept package __init__ that says ``from . import core`` bound core by that very statement, so the
         # check of it passed with no pkg/core.py in the candidate; the same through ``from pkg import core``,

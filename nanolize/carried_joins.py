@@ -42,7 +42,7 @@ import re
 from pathlib import Path
 
 from .check_scope import MAX_SOURCE_BYTES, _modules
-from .static_imports import TYPE_ALIAS, _python_files, _target_names
+from .static_imports import TYPE_ALIAS, _python_files, _target_names, type_checking_truth
 
 MAX_MISSING = 200   # the missing names one report lists; it counts the rest
 MAX_TOLD = 50       # the entries one author call is told, each with at most MAX_NAMES names
@@ -281,9 +281,14 @@ def _bound(tree, own=None, package=False):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 plain.add(node.name)
                 continue
-            if isinstance(node, ast.If) and "TYPE_CHECKING" in ast.dump(node.test):
-                visit(node.orelse)
-                continue
+            if isinstance(node, ast.If):
+                branch = type_checking_truth(node.test)
+                if branch is False:
+                    visit(node.orelse)
+                    continue
+                if branch is True:
+                    visit(node.body)
+                    continue
             if isinstance(node, ast.Import):
                 plain.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
             elif isinstance(node, ast.ImportFrom):
