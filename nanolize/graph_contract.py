@@ -48,6 +48,7 @@ from collections import deque
 from pathlib import Path, PurePosixPath
 
 from . import ecosystems, original_checks
+from .static_imports import type_checking_truth
 
 SURFACES = ("external", "internal")
 # Interface entries of one capability. A module's whole public interface has to fit: a library of
@@ -2311,10 +2312,16 @@ class _Module:
                                 record_name(target.id, None, type_checking=type_checking)
                             else:
                                 self.defined.setdefault(target.id, None)
-                if isinstance(node, ast.If) and "TYPE_CHECKING" in ast.dump(node.test):
-                    walk_body(node.body, type_checking=True)
-                    walk_body(node.orelse, type_checking=type_checking)
-                    continue
+                if isinstance(node, ast.If):
+                    branch = type_checking_truth(node.test)
+                    if branch is False:
+                        walk_body(node.body, type_checking=True)
+                        walk_body(node.orelse, type_checking=type_checking)
+                        continue
+                    if branch is True:
+                        walk_body(node.body, type_checking=type_checking)
+                        walk_body(node.orelse, type_checking=True)
+                        continue
                 for field in ("body", "orelse", "finalbody"):
                     walk_body(getattr(node, field, None) or [], type_checking=type_checking)
                 for handler in getattr(node, "handlers", None) or []:
