@@ -11,6 +11,7 @@ supports it), and a check ended for its limit is a regression to repair
 tests mock the host (memory size, workers, systemd-run, cgroups) so they run anywhere.
 """
 import contextlib
+import json
 import os
 import subprocess
 import sys
@@ -81,15 +82,16 @@ class BehaviorLimitsTests(unittest.TestCase):
             with patch.object(verification, "behavior_limits", return_value={"processes": 7}) as defaults, \
                     patch.object(verification, "_run_process", run_process):
                 verification._run_check_once(root, plain_check())
-                self.assertEqual(captured["_limits"], {"processes": 7})
+                self.assertEqual((captured["_limits"], captured.get("_limits_default")), ({"processes": 7}, True))
                 defaults.assert_called_once_with()
                 captured.clear()
                 verification._run_check_once(root, with_limits({"processes": 9, "memory_mb": 5}))
                 self.assertEqual(captured["_limits"], {"processes": 9, "memory_mb": 5})
+                self.assertNotIn("_limits_default", captured)
                 defaults.assert_called_once_with()  # named limits win: the defaults were not asked again
                 captured.clear()
                 verification._run_check_once(root, with_limits(None))
-                self.assertEqual(captured["_limits"], {"processes": 7})
+                self.assertEqual((captured["_limits"], captured.get("_limits_default")), ({"processes": 7}, True))
 
     def test_a_compiled_check_gets_no_behavior_limits(self):
         # Its build steps and built program keep _step's limits (limited's defaults), as before.
@@ -136,8 +138,36 @@ class BehaviorLimitsTests(unittest.TestCase):
             return max(numbers)
 
         self.assertEqual(cap(7, 16), 7 + verification.ROOM_FLOOR)
+        self.assertEqual(cap(7, 1000), 7 + 4 * 1000)
+        self.assertEqual(cap(1000, 500), 1000 + 4 * 500)
         self.assertEqual(cap(4100, 4096), 32768)
         self.assertEqual(cap(30000, 4096), 30000 + 4 * 4096)
+
+    @unittest.skipUnless(os.name == "posix" and Path("/bin/sh").exists(), "needs POSIX /bin/sh")
+    def test_default_limits_leave_a_checks_environment_as_it_is_without_limits(self):
+        # A check under the default limits sees the environment it has without limits: no step marker
+        # (that is for limits a caller named) and no PWD from the shell line that sets its process limit.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+
+            def seen(name, check):
+                report = root / name
+                check = {**check, "argv": [sys.executable, "-c",
+                                           "import json, os, pathlib, sys; "
+                                           "pathlib.Path(sys.argv[1]).write_text(json.dumps(dict(os.environ)))",
+                                           str(report)]}
+                result = verification._run_process(root, check)
+                self.assertEqual(result["status"], "passed", result)
+                return json.loads(report.read_text())
+
+            plain = seen("plain.json", plain_check())
+            defaulted = seen("default.json", {**plain_check(), "_limits": verification.behavior_limits(),
+                                              "_limits_default": True})
+            self.assertEqual(defaulted, plain)
+            self.assertNotIn(verification.STEP, defaulted)
+            named = seen("named.json", verification.limited(plain_check(), processes=4096))
+            self.assertIn(verification.STEP, named)
+            self.assertEqual({name: value for name, value in named.items() if name != verification.STEP}, plain)
 
 
 class UserScopeTests(unittest.TestCase):
@@ -189,7 +219,7 @@ class UserScopeTests(unittest.TestCase):
         self.assertEqual(wrapped[0], "/usr/bin/systemd-run")
         self.assertFalse(any(part.startswith("--property=MemoryMax=") for part in wrapped))
 
-    def test_the_command_gets_its_own_bus_variables_back_through_the_host_env(self):
+    def test_the_command_gets_its_own_environment_back_through_the_host_env(self):
         command_env = {"PATH": "/restricted", "XDG_RUNTIME_DIR": "/command/run"}
         with self.capabilities(self.CAPS), \
                 patch.object(user_scope.shutil, "which", return_value="/usr/bin/env") as which:
@@ -200,19 +230,26 @@ class UserScopeTests(unittest.TestCase):
         which.assert_called_once_with("env", path=self.HOST["PATH"])
         command = wrapped[wrapped.index("--") + 1:]
         self.assertEqual(command, ["/usr/bin/env", "-u", "DBUS_SESSION_BUS_ADDRESS",
+                                   "-u", "INVOCATION_ID", "-u", "JOURNAL_STREAM",
                                    "XDG_RUNTIME_DIR=/command/run", "/bin/true"])
 
     @unittest.skipUnless(os.name == "posix" and Path("/usr/bin/env").exists(), "needs /usr/bin/env")
     def test_the_restored_environment_is_the_commands_when_executed(self):
         program = [sys.executable, "-c", "import os; print(os.environ.get('XDG_RUNTIME_DIR')); "
-                                          "print(os.environ.get('DBUS_SESSION_BUS_ADDRESS'))"]
-        command_env = {"PATH": "/usr/bin:/bin", "XDG_RUNTIME_DIR": "/command/run"}
+                                          "print(os.environ.get('DBUS_SESSION_BUS_ADDRESS')); "
+                                          "print(os.environ.get('INVOCATION_ID')); "
+                                          "print(os.environ.get('JOURNAL_STREAM'))"]
+        command_env = {"PATH": "/usr/bin:/bin", "XDG_RUNTIME_DIR": "/command/run",
+                       "INVOCATION_ID": "original"}
         with self.capabilities(self.CAPS):
             wrapped, _ = user_scope.wrap(program, command_env=command_env, environ=self.HOST)
         command = wrapped[wrapped.index("--") + 1:]
-        ran = subprocess.run(command, env=user_scope.launch_environment(command_env, self.HOST),
-                             capture_output=True, text=True, timeout=30)
-        self.assertEqual((ran.returncode, ran.stdout.splitlines()), (0, ["/command/run", "None"]), ran.stderr)
+        # What the scope itself adds and changes is what the command does not see.
+        launch = {**user_scope.launch_environment(command_env, self.HOST),
+                  "INVOCATION_ID": "scope", "JOURNAL_STREAM": "scope"}
+        ran = subprocess.run(command, env=launch, capture_output=True, text=True, timeout=30)
+        self.assertEqual((ran.returncode, ran.stdout.splitlines()),
+                         (0, ["/command/run", "None", "original", "None"]), ran.stderr)
 
     def test_without_an_env_helper_the_command_is_started_as_it_was(self):
         argv = ["/bin/true"]

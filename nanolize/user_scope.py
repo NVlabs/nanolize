@@ -28,6 +28,9 @@ import uuid
 # only the system's names): systemd-run itself is given the host's, and the command gets its own
 # values back through env(1).
 BUS_VARIABLES = ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS")
+# The variables systemd gives a scope whether the command had them or not (INVOCATION_ID always,
+# JOURNAL_STREAM when its output is the journal). The command gets its own values back, or none.
+SYSTEMD_VARIABLES = ("INVOCATION_ID", "JOURNAL_STREAM")
 PROBE_VARIABLES = ("PATH", *BUS_VARIABLES, "USER", "HOME")
 PROBE_TIMEOUT = 2  # a probe runs /bin/true in a scope: longer only waits on a hung user bus
 PROBE_MEMORY_BYTES = 1024 ** 3
@@ -140,9 +143,6 @@ def usable(environ=None, command_env=None):
         return False
     if command_env is None:
         return True
-    launch = launch_environment(command_env, host)
-    if launch == dict(command_env):
-        return True
     return _env_program(host) is not None
 
 
@@ -158,11 +158,12 @@ def wrap(argv, *, memory_bytes=None, tasks=None, unit_prefix="nanolize", command
     no scope can be made.
 
     ``command_env`` is the environment the command is to keep. The scope's ``systemd-run`` is given
-    the host's bus variables (launch_environment), and where that differs from ``command_env`` the
-    command is started through env(1) with its original values restored: env's options first
-    (``-u NAME``), then its assignments, then the command -- an option after an assignment is the
-    command's name to env(1), and ``--`` there fails the same way. ``memory_limited`` says that
-    MemoryMax was actually applied (the scope itself may still have been made without it)."""
+    the host's bus variables (launch_environment), and the command is started through env(1) with
+    its original values restored (bus) and systemd's own variables (SYSTEMD_VARIABLES) removed or
+    restored: env's options first (``-u NAME``), then its assignments, then the command -- an option
+    after an assignment is the command's name to env(1), and ``--`` there fails the same way.
+    ``memory_limited`` says that MemoryMax was actually applied (the scope itself may still have
+    been made without it)."""
     host = _host(environ)
     caps = capabilities(host)
     if not caps["available"]:
@@ -170,19 +171,22 @@ def wrap(argv, *, memory_bytes=None, tasks=None, unit_prefix="nanolize", command
     command = list(argv)
     if command_env is not None:
         launch = launch_environment(command_env, host)
-        if launch != dict(command_env):
-            program = _env_program(host)
-            if program is None:
-                return argv, False
-            unsets, assignments = [], []
-            for name in BUS_VARIABLES:
-                if name in command_env:
-                    if launch.get(name) != command_env[name]:
-                        assignments.append(name + "=" + str(command_env[name]))
-                elif name in launch:
-                    unsets.extend(["-u", name])
-            if unsets or assignments:
-                command = [program, *unsets, *assignments, *command]
+        program = _env_program(host)
+        if program is None:
+            return argv, False
+        unsets, assignments = [], []
+        for name in BUS_VARIABLES:
+            if name in command_env:
+                if launch.get(name) != command_env[name]:
+                    assignments.append(name + "=" + str(command_env[name]))
+            elif name in launch:
+                unsets.extend(["-u", name])
+        for name in SYSTEMD_VARIABLES:
+            if name in command_env:
+                assignments.append(name + "=" + str(command_env[name]))
+            else:
+                unsets.extend(["-u", name])
+        command = [program, *unsets, *assignments, *command]
     memory_limited = bool(memory_bytes and memory_bytes > 0 and caps["memory_max"])
     wrapped = [
         caps["systemd_run"], "--user", "--scope", "--quiet", "--collect",

@@ -3944,7 +3944,9 @@ def _run_check_once(root: Path, check: dict, started: float | None = None, track
     # A compiled check's programs keep the limits _step gives them (limited's defaults): its build
     # steps are compilers, whose memory is not a behavior check's share divided by the workers.
     if not isinstance(check.get("_limits"), dict) and not is_compiled(check):
-        check = {**check, "_limits": behavior_limits()}
+        # The default limits are not the caller's: the check keeps its environment as it was (no
+        # per-step marker variable), and the launcher's reaper and session still end what it leaves.
+        check = {**check, "_limits": behavior_limits(), "_limits_default": True}
     if check.get("scenario") and "_scenario_report" not in check:
         # The scenario's file run by nanolize's runner, which writes a private report of its cases.
         from . import scenarios
@@ -4637,7 +4639,7 @@ OVER_LIMIT = "limit_exceeded"  # the status of a step that was ended for a limit
 RECORD_BYTES = 65536  # more than a launcher's record ever is: what holds more is no record of a launcher
 MEMORY_FILES = "/dev/shm"  # the memory file system: what a step leaves there holds memory when the step is gone
 MEMORY_FILES_NAMED = 32    # files of it that a step's result names at most
-STEP = "NANOLIZE_LIMITED_STEP"  # in the environment of a step under limits: a word of this run's, by which its processes are found
+STEP = "NANOLIZE_LIMITED_STEP"  # in the environment of a caller-limited step: a word of this run's, by which its processes are found
 # In the result of a step under limits whose check asks for it (ASKS_PEAK: a render of a product command, and no
 # other step): the most megabytes its processes held together at one of the launcher's looks.
 MEMORY_PEAK = "memory_peak_mb"
@@ -4693,15 +4695,16 @@ def _tasks():
 def _stray(session, marker):
     """The processes of a step whose launcher is gone, as far as they can still be found, sorted:
     those of the launcher's session (``session``: its id), those that carry the step's word in their
-    environment (``marker``: STEP's value), and what descends from one of them. A step's launcher
-    ends every process of its step itself; this is for a launcher that was killed outright, whose
-    processes then have no parent the verifier knows. [] where /proc cannot be read."""
+    environment (``marker``: STEP's value; None for a step whose caller named no limits and so got no
+    word), and what descends from one of them. A step's launcher ends every process of its step itself;
+    this is for a launcher that was killed outright, whose processes then have no parent the verifier
+    knows. [] where /proc cannot be read."""
     own, found, members = os.getuid() if hasattr(os, "getuid") else None, {}, set()
     try:
         names = [name for name in os.listdir("/proc") if name.isdigit()]
     except OSError:
         return []
-    word = (STEP + "=" + marker).encode()
+    word = (STEP + "=" + marker).encode() if marker else None
     for name in names:
         try:
             if os.stat("/proc/" + name).st_uid != own:
@@ -4711,9 +4714,10 @@ def _stray(session, marker):
             found[int(name)] = int(fields[1])  # its parent
             if int(fields[3]) == session:  # its session
                 members.add(int(name))
-            with open("/proc/" + name + "/environ", "rb") as stream:
-                if word in stream.read().split(b"\0"):
-                    members.add(int(name))
+            if word is not None:
+                with open("/proc/" + name + "/environ", "rb") as stream:
+                    if word in stream.read().split(b"\0"):
+                        members.add(int(name))
         except (OSError, ValueError, IndexError):
             continue  # it ended meanwhile
     grew = True
@@ -4773,13 +4777,22 @@ def _under_limit(command, limits, env=None, root=None):
     cap = counted + max(ACCOUNT_ROOM * limits["processes"], ROOM_FLOOR)
     # On a shared-UID container host the kernel counts the account's tasks across every container
     # sharing its numeric UID, where _tasks sees only this container's /proc: a cap under the host's
-    # true count refuses the step's first fork. When the account's visible tasks are already at the
-    # room floor, keep compiled steps' default floor (32768, or here and PROCESS_LIMIT more) so that
-    # cannot happen; a small account count keeps the room formula (and its ROOM_FLOOR) as it was.
-    # A scope's TasksMax (user_scope) is the per-step limit where a scope can be made; this is the
-    # fallback where none can.
-    if counted >= ROOM_FLOOR:
+    # true count refuses the step's first fork. When the account's visible tasks are already at a
+    # compiled step's own process limit, keep compiled steps' default floor (32768, or here and
+    # PROCESS_LIMIT more) so that cannot happen; a smaller account count keeps the room formula
+    # (and its ROOM_FLOOR) as it was. A scope's TasksMax (user_scope) is the per-step limit where a
+    # scope can be made; this is the fallback where none can.
+    if counted >= PROCESS_LIMIT:
         cap = max(cap, 32768, counted + PROCESS_LIMIT)
+    if env is not None:
+        # /bin/sh gives its child PWD (the directory it starts in) or drops the one it inherited:
+        # a shell before the command puts back exactly the check's own PWD, or unsets one that was
+        # absent, so the step's environment stays what the check's own was.
+        if "PWD" in env:
+            command = ["/bin/sh", "-c", 'PWD=$1; export PWD; shift; exec "$@"',
+                       "nanolize-step", env["PWD"], *command]
+        else:
+            command = ["/bin/sh", "-c", 'unset PWD; exec "$@"', "nanolize-step", *command]
     return behind(command, cap)
 
 
@@ -5066,10 +5079,11 @@ def _run_process(
         limits = check.get("_limits") if os.name == "posix" else None
         through = os.name == "posix" and bool(sys.executable) and bool(limits or check.get("_usage"))
         launched_scoped = False  # the step was started through a user scope (user_scope, below)
-        marker = uuid.uuid4().hex if limits else None
+        marker = uuid.uuid4().hex if limits and not check.get("_limits_default") else None
         heard = written = text = None
         if limits:
-            env = {**env, STEP: marker}
+            if marker is not None:
+                env = {**env, STEP: marker}
             shelved = _memory_files()  # what the memory file system holds before the step: what is new after it may be the step's
         allowed = _memory_allowed(limits) if limits else None
         # On Linux a step under limits runs in a transient user scope of its own (user_scope): an OOM
