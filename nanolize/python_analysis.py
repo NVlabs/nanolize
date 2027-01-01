@@ -60,26 +60,94 @@ def _body(node):
     return statements
 
 
+def _listed(node, current):
+    """The names a value of ``__all__`` holds, and whether these are all; ``current`` is what it held before."""
+    if isinstance(node, ast.Name) and node.id == "__all__":
+        return current
+    if isinstance(node, (ast.List, ast.Tuple)):
+        names = {item.value for item in node.elts if _is_name(item)}
+        parts = [item.value for item in node.elts if isinstance(item, ast.Starred)]
+        complete = all(_is_name(item) or isinstance(item, ast.Starred) for item in node.elts)
+    elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        names, parts, complete = set(), [node.left, node.right], True
+    elif (
+        isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id in {"list", "set", "sorted", "tuple"}
+        and len(node.args) == 1
+    ):
+        return _listed(node.args[0], current)
+    else:
+        return set(), False
+    for part in parts:
+        more, whole = _listed(part, current)
+        names, complete = names | more, complete and whole
+    return names, complete
+
+
+def _is_name(node):
+    return isinstance(node, ast.Constant) and isinstance(node.value, str)
+
+
+def _module_statements(node, nested=False):
+    """The statements that run at import, and whether each is inside another, as in ``if`` or ``try``."""
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case)):
+            yield child, nested
+            yield from _module_statements(child, True)
+
+
+def exposed_names(tree: ast.Module):
+    """A predicate for the top-level names a module exposes, from the statements that run at import.
+
+    ``__all__`` decides where all of it can be read, also when it is annotated or grows with ``+=``,
+    ``append``, ``insert`` or ``extend``. A statement inside ``if`` or ``try`` may not run, so it only adds names.
+    Where a part is computed, a name without a leading underscore counts as well, as in a module
+    without ``__all__``.
+    """
+    listed, complete = set(), False
+    for node, nested in _module_statements(tree):
+        replaces = False
+        if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if node.value is None or not any(
+                isinstance(t, ast.Name) and t.id == "__all__" for t in targets
+            ):
+                continue
+            names, whole = _listed(node.value, (listed, complete))
+            replaces = not nested and not isinstance(node, ast.AugAssign)
+        elif (
+            isinstance(node, ast.Expr)
+            and isinstance(node.value, ast.Call)
+            and isinstance(node.value.func, ast.Attribute)
+            and isinstance(node.value.func.value, ast.Name)
+            and node.value.func.value.id == "__all__"
+        ):
+            method, args = node.value.func.attr, node.value.args
+            if method in {"clear", "pop", "remove", "reverse", "sort"}:
+                # Adds no name. One that is taken out still counts: it may be listed twice.
+                continue
+            names, whole = set(), False
+            if method == "extend" and len(args) == 1:
+                names, whole = _listed(args[0], (listed, complete))
+            elif method in {"append", "insert"} and args:
+                names, whole = _listed(ast.List(elts=args[-1:]), (listed, complete))
+        else:
+            continue
+        if replaces:
+            listed, complete = names, whole
+        else:
+            listed, complete = listed | names, complete and whole
+    return lambda name: name in listed or (not complete and not name.startswith("_"))
+
+
 def analyze_python(text: str, filename: str) -> dict:
     tree = ast.parse(text, filename=filename)
     functions, contracts, imports = [], {}, []
     symbols, registrations = [], []
-    explicit_exports = None
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id == "__all__" for t in node.targets
-        ):
-            try:
-                value = ast.literal_eval(node.value)
-                if isinstance(value, (list, tuple)) and all(isinstance(x, str) for x in value):
-                    explicit_exports = set(value)
-            except (ValueError, TypeError):
-                pass
-
-    def exposed(name):
-        return (
-            name in explicit_exports if explicit_exports is not None else not name.startswith("_")
-        )
+    exposed = exposed_names(tree)
 
     def type_parameters(node):
         # Python 3.12+ keeps PEP 695 parameters outside args and bases.
