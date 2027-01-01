@@ -118,6 +118,25 @@ class TestEnvironmentTests(unittest.TestCase):
         self.assertEqual(subprocess.run(["git", "status", "--porcelain"], cwd=self.root, capture_output=True,
                                         text=True, check=True).stdout, "")
 
+    def test_a_requirements_file_is_read_as_pip_reads_it(self):
+        """Hashes on continued lines, as pip-compile writes them, belong to no requirement's text."""
+        (self.root / "requirements-test.txt").write_text(
+            "attrs==23.2.0 \\\n    --hash=sha256:aa \\\n    --hash=sha256:bb\n    # via pytest\n"
+            "polars\t# after a tab\n"
+            "httpx \\\n    >=0.27\n"
+            "demo @ git+https://example.test/demo.git#egg=demo\n"
+            "--requirement=more.txt\n-rlast.txt\n--index-url https://example.test/simple\n")
+        (self.root / "more.txt").write_text("trio")
+        (self.root / "last.txt").write_text("anyio==4.0 # last \\")
+        proposal = te.propose_test_environment(self.root)
+        read = [item["requirement"] for item in proposal["test_dependencies"]
+                if {"requirements-test.txt", "more.txt", "last.txt"} & set(item["sources"])]
+        self.assertEqual(read, ["attrs==23.2.0", "polars", "httpx >=0.27",
+                                "demo @ git+https://example.test/demo.git#egg=demo", "trio", "anyio==4.0"])
+        for note in ("options of attrs==23.2.0 not used: --hash=sha256:aa --hash=sha256:bb",
+                     "option line not used: --index-url https://example.test/simple"):
+            self.assertIn("requirements-test.txt: " + note, proposal["notes"])
+
     def prepare(self, output, requirements=None, installer=None, **more):
         """A preparation in the test's process, with pip replaced (Installer)."""
         with patch.object(te, "_launch", in_process), patch.object(te, "_run", installer or Installer()):
