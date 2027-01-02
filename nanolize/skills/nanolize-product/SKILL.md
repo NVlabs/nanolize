@@ -303,36 +303,38 @@ what no render runs; neither is a failure. The job's phases:
 
 ## The final summary
 
-Read `result` of `execution_job_status` and write, in this order:
+Read `result` of `execution_job_status`. Give pictures, sound and delivery sizes a line
+each. Claim a pass only from a command's `status`, never from the requested mode.
 
-1. **The mode, first**, as `result.summary` begins. Where `mode` of `result.product.acceptance`
-   is not `asked`, say what was asked and why it was not used. `result.product.match` `visual`:
-   give the bounds' version, the verified command with its picture size and the largest share of
-   a bound that was used (`result.product.visual`). `exact`:
-   every declared command renders the same video as the original, frame for frame, in
-   sound and in timing. `tolerance`: the original does not render the same video twice,
-   and a command may pass within 1.5 times the original's own differences; give both
-   figures of `result.product.tolerance` (`original`, `candidate`).
-2. **Each command** of `result.product.commands`: its id and tier, its `status`,
-   whether the file's bytes are equal too (`bytes_equal`: a fact, no requirement),
-   frames, audio units, seconds. Every declared command decides, the probe too. A
-   delivery that is not `succeeded` says why in `result.acceptance.gaps`: name each
-   ([what they mean](../nanolize-run/references/events-and-results.md)). The job's
-   own order delivers with neither `product_not_identical` nor `product_not_compared`:
-   `deliver` refuses them unless its owner calls it with `require="any"`. A job that ended without a result delivered
-   nothing: say what its last event says.
-3. **The size** (`result.product.size`): the original, the need set, the delivery; of
-   `result.product.units` which were `reduced`, `unchanged` or `reverted`. A product
-   run has no size target: say the sizes as they are.
-4. **What is not held** (`result.product.not_held`, `left_out`): every behavior beside
-   the declared commands, renders on another kind of machine, and the files left out
-   because no render read them, by directory; with `sizes=one`, the other sizes (step 2); in visual
-   mode, that the film is not frame-identical to the original's.
-5. Where the commands ran, the single-node form of step 3 if you declared one, and
-   every decision you wrote to `issues.md`.
+1. **The mode, first**, as in `result.summary`. If `mode` in `result.product.acceptance`
+   differs from `asked`, say what was asked and why it changed. By `result.product.match`:
+   - `visual`: if all commands are `identical`, say so: no bound was used. For
+     `within_bounds` give version, command, picture size and largest share of a bound
+     used (`result.product.visual`) where recorded.
+   - `exact`: equal frames, sound and timing.
+   - `tolerance`: the original varies; a command may pass within 1.5 times the original's
+     own differences. Give `original` and `candidate` from `result.product.tolerance`.
+2. **Sound**: `identical` and `within_bounds` hold decoded sound bit-identical where
+   present. For `within_tolerance` give measured sound differences where recorded.
+3. **Delivery sizes**: `sizes=one` or `sizes=all` (step 2). Name the verified `full`
+   sizes and any gaps. Every declared command decides, the probe too. A probe adds no
+   delivery size.
+4. **Each command** in `result.product.commands`: id, tier, `status`, `bytes_equal`
+   (file bytes, no requirement), frames, audio units, seconds. A delivery that is not
+   `succeeded` says why in `result.acceptance.gaps`: name each
+   ([what they mean](../nanolize-run/references/events-and-results.md)).
+   `deliver` refuses `product_not_identical` and `product_not_compared` unless the owner
+   sets `require="any"`. A job that ended without a result delivered nothing: say what
+   its last event says.
+5. **The size** (`result.product.size`): original, need set, delivery (no target);
+   which `result.product.units` were `reduced`, `unchanged` or `reverted`.
+6. **What is not held** (`result.product.not_held`, `left_out`): other behavior and
+   machines, unread files by directory, other sizes with `sizes=one`, equal frames in
+   visual mode.
+7. Where commands ran, any single-node form (step 3) and all decisions in `issues.md`.
 
-Never say that the new edition is equivalent to the original. What was shown is that
-these commands render the same video here, or in visual mode one within the bounds.
+Never say that the new edition is equivalent to the original. Report only what
+these commands showed on this machine.
 
 ## Finish
 
