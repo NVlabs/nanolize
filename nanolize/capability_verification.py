@@ -433,6 +433,7 @@ def _observe(root: Path, plan: dict, policy: dict | None, *, _deadline: float | 
     # Freeze even retired and mixed oracles before executing any selected
     # check. Their definitions are kept, but their programs are never run.
     snapshot = collect_snapshot(root)
+    kept = legacy.kept_snapshot(snapshot, plan["inventory"])
     # Test-runner settings decide which collected tests run and how they pass,
     # so they are frozen with the static scope evidence (portable bundles keep
     # it). Only digests are stored: settings may contain local paths.
@@ -451,7 +452,7 @@ def _observe(root: Path, plan: dict, policy: dict | None, *, _deadline: float | 
     # pytest checks run with a case report; the frozen definitions stay as reviewed.
     runnable = {check["name"]: legacy.with_case_report(check) for check in checks}
     observed, after = legacy.observe_baseline(
-        root, checks, [runnable[check["name"]] for check in selected_checks], snapshot,
+        root, checks, [runnable[check["name"]] for check in selected_checks], kept,
         repeat_light=(policy["repetitions"], policy["light_seconds"]) if policy else None,
         # What this baseline holds beside its results and what is frozen there: the scope evidence and the
         # code's size.
@@ -477,7 +478,7 @@ def _observe(root: Path, plan: dict, policy: dict | None, *, _deadline: float | 
         issues.append(legacy._issue("checks_modified_token_inputs",  # TOKEN_INPUTS_CHANGED, written out where it is said
             "Checks changed original source/configuration token-budget inputs while running."))
     issues.extend(_test_inventory_changes(snapshot, after, plan))
-    return {"snapshot": snapshot, "checks": checks, **observed, "scope_evidence": scope_evidence}
+    return {"snapshot": kept, "checks": checks, **observed, "scope_evidence": scope_evidence}
 
 
 def _sealed(root: Path, destination: Path, plan: dict, operation_contract: str | None, policy: dict | None,

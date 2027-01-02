@@ -747,9 +747,10 @@ bound of 32 MiB. Where the results of a baseline would make a baseline that
 cannot be read again, case evidence is given up when the baseline is
 captured, before any author is called (`case_evidence_reason`:
 `records_too_large`). The results are measured beside everything else the
-baseline holds: the snapshot, the checks, their inputs and environment, the
-scope evidence, and 4 MiB for the validity of its tests, which is assessed
-afterwards. Only a report beyond what was read before these bounds were
+baseline holds: the snapshot (of its static analysis each signature once,
+which is all a comparison reads), the checks, their inputs and environment,
+the scope evidence, and 4 MiB for the validity of its tests, which is
+assessed afterwards. Only a report beyond what was read before these bounds were
 raised (more than 20,000 cases or 2 MiB of identifiers) can give its cases
 up: a job whose reports are within that kept every case before and keeps
 every case now, whatever the size of its records. Of the larger reports the

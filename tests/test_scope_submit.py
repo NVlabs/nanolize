@@ -799,9 +799,8 @@ class DetachedReviewScopeCheckTests(Fixture):
                        cwd=self.root, check=True, capture_output=True)
         notes = self.start()["bundle_notes"]
         self.assertEqual(len(notes), 1)
-        self.assertRegex(notes[0], r"^A job of this review will not export its verification bundle: .* in 2 fields "
-                                   r"\(baseline.snapshot.contracts.core.py.answer; "
-                                   r"baseline.snapshot.analysis.core.py.contracts.answer\)\.")
+        self.assertRegex(notes[0], r"^A job of this review will not export its verification bundle: .* in 1 field "
+                                   r"\(baseline.snapshot.contracts.core.py.answer\)\.")
         self.assertNotIn(str(self.base), notes[0])
 
     def test_a_review_started_on_the_input_worktree_names_the_branch_and_what_was_added_there(self):

@@ -383,6 +383,8 @@ class VerificationTests(unittest.TestCase):
             "snapshot", "checks", "verification_inputs", "environment", "environment_variables"))
         self.assertEqual((seen["limit"], seen["beside"]), (verification.MAX_BASELINE_BYTES, frozen + verification._BASELINE_RESERVE))
         self.assertLess(path.stat().st_size, sum(map(verification._record_bytes, record["results"])) + seen["beside"])
+        # The signatures of app.py, and nothing else of the static analysis (verification.kept_snapshot).
+        self.assertEqual((list(record["snapshot"]["contracts"]), record["snapshot"]["analysis"]), (["app.py"], {}))
 
     def test_which_report_gives_its_cases_up_and_what_a_candidates_run_is_told(self):
         import copy
