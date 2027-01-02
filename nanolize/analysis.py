@@ -12,16 +12,18 @@ from .repository import collect_snapshot, note_lines
 
 
 def _cycles(snapshot):
-    modules = {}
+    names, modules = {}, {}
     for path in snapshot["analysis"]:
+        if path.endswith(".pyi") and path[:-1] in snapshot["analysis"]:
+            continue  # a stub beside its module: what runs is the module, and its imports are the ones that count
         name = path.removesuffix(".py").removesuffix(".pyi").replace("/", ".")
-        if name.startswith("src."):
-            name = name[4:]
         if name.endswith(".__init__"):
             name = name[:-9]
-        modules[name] = path
-    graph = {path: set() for path in modules.values()}
-    for module, path in modules.items():
+        names[path], modules[name] = name, path
+    # ``src`` is the directory the packages are in, or a package itself (``from src import x``): both names count.
+    modules.update({name[4:]: path for path, name in names.items() if name.startswith("src.")})
+    graph = {path: set() for path in names}
+    for path, module in names.items():
         context = module if Path(path).stem == "__init__" else module.rpartition(".")[0]
         for item in snapshot["analysis"][path]["imports"]:
             target = item["module"]
