@@ -59,7 +59,7 @@ from .design_static import usable_scenarios as _usable_scenarios
 from .knowledge import _text as knowledge_text
 from .leaf_assignment import DESIGNED_DIRECTORY, DESIGNED_TESTS
 from .leaf_coverage import awaiting_knockout, leaf_coverage
-from .check_executor import NO_GPU
+from .check_executor import NO_GPU, SESSIONS
 from .leaf_test_validity import (BREAKS_IMPORT, NOT_RUN, WITHHELD, kept_sources, requested_policy, selected_leaves,
                                  test_problems, validate_policy, withheld)
 from .leaf_test_validity import build_shells, leaf_languages, own_sources  # a leaf's own files and its language: said once, there
@@ -1833,7 +1833,7 @@ def design_tests(tree, base, plan, targets, policy, template, directory, identit
             def session(where, drafts):
                 def request():
                     """What the session is asked and the time it has, as the clock stands now."""
-                    config = _bounded(designer, cutoff)
+                    config = {**_bounded(designer, cutoff), SESSIONS: min(workers, len(units))}
                     return {**payload, "drafts": sorted(drafts), "session_seconds": int(config["run_timeout"])}, config
                 asked, config = request()
                 receipt = _run("test_designer", tree, prompt, asked,
@@ -3188,6 +3188,7 @@ def _review(tree, nodes, tests, directory, reviewer, end=math.inf, workers=None,
     batches = [group[start:start + REVIEW_BATCH] for _, group in sorted(kinds.items(), key=lambda item: item[0] or "")
                for start in range(0, len(group), REVIEW_BATCH)]
     notes, environments = notes or {}, environments or {}
+    reviewer = {**reviewer, SESSIONS: min(workers or WORKERS, len(batches))}
 
     def review(unit, until):
         where, batch = unit
@@ -3420,6 +3421,7 @@ def _review_exclusions(tree, nodes, left, directory, reviewer, end=math.inf, wor
     """
     units = [(leaf, chunk, len(items) > MAX_MIGRATIONS) for leaf, items in left.items()
              for chunk in [list(items.items())[start:start + MAX_MIGRATIONS] for start in range(0, len(items), MAX_MIGRATIONS)]]
+    reviewer = {**reviewer, SESSIONS: min(workers or WORKERS, len(units))}
 
     def review(unit):
         where, leaf, chunk = unit

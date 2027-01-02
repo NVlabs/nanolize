@@ -3611,6 +3611,26 @@
         ]
       ]
     },
+    "shared.processors": {
+      "roles": [
+        "author",
+        "controller",
+        "test_challenger",
+        "test_designer",
+        "test_reviewer"
+      ],
+      "title": "How many workers a session's tests and builds may have: what each of several sessions that run on one machine at the same time reads, an author after its prompt and every role nanolize launches through a runner after the isolation notice; before the notice about other processes, where there is one",
+      "slots": {
+        "workers": "the session's part of the processors: those the job may use, divided by the sessions that run at once"
+      },
+      "text": [
+        [
+          "Other sessions share this machine's processors with you, and your part of them is ${workers}.",
+          "Run one test run or build at a time and let it start no more workers than that, also through the project's own script: jest --maxWorkers=${workers}, pytest -n ${workers} with xdist, cargo test --jobs ${workers}, make -j${workers}.",
+          "A runner that is told nothing starts a worker for nearly every processor, and several sessions that do so at once can bring the machine down."
+        ]
+      ]
+    },
     "shared.trial": {
       "roles": [
         "test_designer"

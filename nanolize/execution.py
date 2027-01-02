@@ -4984,7 +4984,7 @@ def _run_runner(config, deadline, *, authoring=None, log_path=None, mode=None, s
         # What the job builds of the files its authors hand in, and what a save refuses for it (job_tools.authoring).
         build=build_note(config),
         # The authors of a job of a local pair are told to leave other processes alone, as its other sessions are.
-        beside=pairs.here(config),
+        beside=pairs.here(config), workers=_author_workers(config),
         # A product job that compares visually tells its authors so: they read the prompt of such a job.
         visual=compares_visually(config))
     protected_inputs = rewrite.control_snapshot(authoring)
@@ -5094,9 +5094,10 @@ def _run_author(config, deadline, authoring, log_path, paths, prompt, protected_
     neither the job's state nor the original repository nor the agents' saved sessions, and gets
     a temporary directory of its own beside the workspace, which goes when the call ends. A runner
     of nanolize's own is told what the harness names as private (codex_boundary.environment)."""
-    from . import codex_boundary
+    from . import check_executor, codex_boundary
     private = codex_boundary.private_paths(config)
-    environment = {**_worker_environment(scheduler=False), **codex_boundary.environment(private, argv)}
+    environment = {**_worker_environment(scheduler=False), **codex_boundary.environment(private, argv),
+                   **check_executor.worker_variables(_author_workers(config))}
     temporary = None
     if codex_boundary.mode(argv) == "workspace-write":
         # Codex lets a session write its TMPDIR, and that counts before a denied directory above it.
@@ -5120,6 +5121,14 @@ def _run_author(config, deadline, authoring, log_path, paths, prompt, protected_
     finally:
         if temporary is not None:
             shutil.rmtree(temporary, ignore_errors=True)  # the session wrote there: nothing in it is followed
+
+
+def _author_workers(config):
+    """How many workers the tests and builds of one author call may have (check_executor.session_workers):
+    its part of the processors where other authors of its batch (``config``'s check_executor.SESSIONS) or
+    the other job of a local pair run beside it, else None."""
+    from . import check_executor, pair
+    return check_executor.session_workers(config, jobs=2 if pair.here(config) else 1)
 
 
 def _isolated(config):

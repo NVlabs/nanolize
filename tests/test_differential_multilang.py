@@ -2224,13 +2224,14 @@ class MultiLanguageDifferentialAdapterTests(unittest.TestCase):
             job.mkdir()
             _write_tree(orig, {"pkg/a.py": "x = 1\n", "pkg/b.py": "y = 2\n"})
             _write_tree(cand, {"pkg/a.py": "x = 1\n", "pkg/b.py": "y = 3\n"})
-            captured_dirs: list[tuple[str, bool, bool]] = []
+            captured_dirs: list[tuple[str, bool, bool, int]] = []
 
             def _fake_run(role, ws, prompt, payload, schema, run_dir, runner_cfg):
                 captured_dirs.append((
                     run_dir.name,
                     (ws / "original" / "pkg" / "b.py").is_file(),
                     (ws / "candidate" / "pkg" / "b.py").is_file(),
+                    runner_cfg["sessions_at_once"],
                 ))
                 return {"status": "completed", "result": {"summary": "ok", "counterexamples": []}}
 
@@ -2248,6 +2249,8 @@ class MultiLanguageDifferentialAdapterTests(unittest.TestCase):
             self.assertTrue(captured_dirs[0][1] and captured_dirs[0][2])
             self.assertTrue(captured_dirs[1][0].startswith("r01-"))
             self.assertNotIn("-s", captured_dirs[1][0])
+            # A shard shares the processors with the shards beside it (check_executor.session_workers).
+            self.assertEqual([item[3] for item in captured_dirs], [differential.DEFAULT_MAX_CONCURRENT_SHARDS, 1])
 
     def test_stage_b_diversity_caps_and_two_pass_spillover_backfill(self):
         """Verify Layer 2 hard per-symbol cap (default 1), Pass 1 fair per-module cap

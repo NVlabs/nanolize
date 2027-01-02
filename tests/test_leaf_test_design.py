@@ -21,7 +21,7 @@ from unittest.mock import patch
 import test_execution as execution_fixture
 from test_leaf_test_validity import CASES, POLICY
 from nanolize import capability_verification as scoped
-from nanolize import design_static, effort_runner, leaf_test_design
+from nanolize import check_executor, design_static, effort_runner, leaf_test_design, prompts
 from nanolize.capabilities import plan_capabilities
 from nanolize.knowledge_operations import build_agent_knowledge
 from nanolize.leaf_test_design import _check, _sentence_reasons, _static_reasons, _test_terms, design_leaf_tests
@@ -862,6 +862,23 @@ class LeafTestDesignTests(unittest.TestCase):
         for wrong in (0, 33, 2.5, True, "4"):
             with self.assertRaisesRegex(ValueError, "runner_workers must be a number"):
                 validate_policy({"runner_workers": wrong})
+
+    def test_designers_that_run_at_once_are_told_their_part_of_the_processors_and_one_alone_is_not(self):
+        # A design starts a session for each of its leaves, and nothing bounded what each of them ran (#114): nine
+        # on 18 cores had 153 Jest workers. What is told is no part of what a session is asked (its payload).
+        line = prompts.render("shared.processors", workers="9") + "\n"
+        for targets, told in ((("core", "extra"), True), (("extra",), False)):
+            with patch.object(check_executor, "cpu_quota", return_value=18):
+                self.design("good", time.time() + 600, targets=targets)
+            for leaf in targets:
+                record = self.design_directory / "round-1" / leaf / "runner"
+                given = json.loads((record / "request.json").read_text()).get("environment", {})
+                self.assertEqual((record / "prompt.txt").read_text().endswith(line), told)
+                self.assertEqual([given.get(name) for name in check_executor.WORKER_VARIABLES], ["9" if told else None] * 4)
+        each = check_executor.session_workers
+        with patch.object(check_executor, "cpu_quota", return_value=18):
+            self.assertEqual([each({check_executor.SESSIONS: count}) for count in (1, 2, 9, 30)], [None, 9, 2, 1])
+            self.assertEqual((each({}), each(None), each({}, jobs=2)), (None, None, 9))  # a local pair's only session
 
     def test_a_design_says_where_it_is_and_a_listener_that_cannot_write_stops_nothing(self):
         # A design may take an hour: its caller is told when a round's sessions start, when their files run

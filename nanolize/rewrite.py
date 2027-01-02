@@ -1260,7 +1260,7 @@ def runner_paths(path):
 
 
 def runner_prompt(paths, *, controller=False, overlap=None, performance=False, session=False, beside=False, build=None,
-                  visual=False):
+                  visual=False, workers=None):
     """The author's instructions for the workspace at ``paths``; controller jobs add how to read the
     Controller's request (feedback.controller_request) and the handoff. ``overlap``: what a job that
     tells its authors about the comparison with the original says of it (original_overlap.prompt_note).
@@ -1270,6 +1270,7 @@ def runner_prompt(paths, *, controller=False, overlap=None, performance=False, s
     is one is its caller's word, never read from the workspace: the file is no frozen input, and
     one that an author left there told the next author that it writes one scope.
     ``beside``: the job is one of a local pair (author_prompt).
+    ``workers``: how many workers the author's tests and builds may have (author_prompt).
     ``build``: what the job builds of the files its authors hand in (author_prompt).
     ``visual``: the job is a product job that compares visually (author_prompt). Its caller's word,
     read from the contract the job sealed: the workspace's own contract is written before the
@@ -1281,7 +1282,7 @@ def runner_prompt(paths, *, controller=False, overlap=None, performance=False, s
         scoped=session,
         graph=_graph_workspace(paths["plan_path"]), ecosystem=_workspace_ecosystem(paths["plan_path"]), overlap=overlap,
         verifier_files=(Path(paths["worktree"]) / CONTROL / VERIFIER_FILES).is_file(), performance=performance,
-        beside=beside, build=build,
+        beside=beside, build=build, workers=workers,
         **({"prior_iterations": prior} if prior >= 1 else {}),
         **({"product": True, "space": _product_space(paths["plan_path"]), "visual": visual}
            if _product_workspace(paths["plan_path"]) else {}))
@@ -1405,7 +1406,7 @@ def query_command(python=None):
 
 def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, scoped=False, graph=False,
                   overlap=None, verifier_files=False, python=None, performance=False, beside=False, ecosystem=None,
-                  build=None, product=False, space=None, visual=False, prior_iterations=0):
+                  build=None, product=False, space=None, visual=False, prior_iterations=0, workers=None):
     """The author's whole prompt: its instructions with the policy's, the feedback
     file when there is one, a controller job's part and, when a fixed job's first implementation is
     written scope by scope (job_tools.authoring._sessions: ``scoped``), what this session writes.
@@ -1423,6 +1424,8 @@ def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, 
     sessions may see each other's processes where the machine gives a session no process space
     of its own. Its authors are told in one last line to leave processes they did not start alone
     (the line every other session of such a job reads: effort_runner.as_sent).
+    ``workers``: how many workers its tests and builds may have where other sessions run beside it
+    (check_executor.session_workers), said in the line before that one; None says nothing.
     ``build``: the lines of a job that builds something of the files its authors hand in, as the
     job gives them (job_tools.authoring.build_note says which line is said when), or None. Such a
     job holds an author's work to a rule that no other job has, and an author that reads of it
@@ -1442,7 +1445,7 @@ def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, 
     prompt above reaches it: no "write your own implementation", no word of lent files or of not
     running them, no policy, no line on the comparison with the original, on the verifier's files
     or on a build of the job's own (``overlap``, ``verifier_files``, ``build``, ``performance``,
-    ``controller``, ``scoped``, ``graph`` and ``ecosystem`` are not read). Every other job reads
+    ``controller``, ``scoped``, ``graph``, ``ecosystem`` and ``workers`` are not read). Every other job reads
     what it always did.
     ``space``: the parameter space the product declares (the contract's product.space), or None.
     The job compares the product at values of it that it drew and tells nobody, before a
@@ -1494,6 +1497,7 @@ def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, 
         # (The lines themselves where the job gives them: execution.timing_note. True: the designed benchmarks' line.)
         (performance if isinstance(performance, str) else prompts.text("author.prompt.performance")) + "\n"
         if performance else "") + (
+        prompts.render("shared.processors", workers=str(workers)) + "\n" if workers else "") + (
         prompts.text("shared.other_processes") + "\n" if beside else "")
 
 

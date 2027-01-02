@@ -26,7 +26,7 @@ import sys
 import time
 import uuid
 
-from . import codex_boundary, prompts
+from . import check_executor, codex_boundary, prompts
 from .execution_backends import (
     descendant_identities, process_identity, process_matches,
     save_record, terminate_owned_processes,
@@ -44,15 +44,18 @@ _ENVIRONMENT = set("PATH HOME CODEX_HOME USERPROFILE SystemRoot WINDIR COMSPEC P
 NO_ANSWER = "No answer was written"  # how an invalid_result's error begins when the run left no result to read
 
 
-def as_sent(prompt, beside=False):
+def as_sent(prompt, beside=False, workers=None):
     """A role's prompt as its runner receives it: the isolation notice follows the payload line.
     ``beside``: the call is one of a job of a local pair (codex_boundary.local_pair, asked of the
     call's record by run_agent), whose two jobs run on one machine. Its session is told in one
     more line, the last, to leave processes it did not start alone: where the machine gives a
     session no process space of its own that line is all that keeps it from them, and where it
     does the line costs nothing. Behind the isolation notice, so the payload stays where every
-    reader of a prompt looks for it."""
+    reader of a prompt looks for it.
+    ``workers``: how many workers its tests and builds may have, said in a line before that one
+    (check_executor.session_workers); None for a session that runs alone, which reads none."""
     return prompt + "\n" + prompts.text("shared.isolation") + "\n" + (
+        prompts.render("shared.processors", workers=str(workers)) + "\n" if workers else "") + (
         prompts.text("shared.other_processes") + "\n" if beside else "")
 
 
@@ -672,9 +675,11 @@ def run_agent(role, workspace, prompt, schema, run_dir, *, config=None, guard=No
     page's chat, a trial); a call whose record lies in a job's directory takes the job's
     (codex_boundary.of_run). A runner of nanolize's own is told them in its environment
     (codex_boundary.environment), and a Codex session that may write gets a temporary directory
-    of its own in the call's record, which goes when the call ends.
+    of its own in the call's record, which goes when the call ends. One of several sessions that run
+    at once (``config``'s check_executor.SESSIONS) is told how many workers it may start, in its
+    prompt and in its environment.
     """
-    config = normalize_runner_config(config)
+    started_with, config = config, normalize_runner_config(config)
     if role not in _ROLES:
         raise ValueError("Unknown task agent role")
     workspace = Path(workspace).expanduser().resolve(strict=True)
@@ -731,6 +736,8 @@ def run_agent(role, workspace, prompt, schema, run_dir, *, config=None, guard=No
     # A call of a job of a local pair: how the pair keeps its sessions' processes apart, or None. A call
     # whose record lies outside its job's directory (a job's trial of its runners) is told by its caller.
     beside = beside or codex_boundary.local_pair(directory)
+    workers = check_executor.session_workers(started_with, jobs=2 if beside else 1)
+    passed.update(check_executor.worker_variables(workers))
     argv = codex_boundary.launch(argv, workspace, [*private, *codex_boundary.withheld()],
                                  temporary=temporary, readable=readable, apart=beside == "isolated")
     request = {"schema_version": 1, "invocation_id": invocation, "role": role, "workspace": str(workspace),
@@ -743,7 +750,7 @@ def run_agent(role, workspace, prompt, schema, run_dir, *, config=None, guard=No
                   if beside is not None else {}),
                **({"environment": passed} if passed else {})}
     save_record(directory / "schema.json", given(schema))  # a form an API that enforces it takes; read back by answered
-    _private_text(directory / "prompt.txt", as_sent(prompt, beside=beside is not None))
+    _private_text(directory / "prompt.txt", as_sent(prompt, beside=beside is not None, workers=workers))
     save_record(directory / "request.json", request)
     started = time.monotonic()
     process = None

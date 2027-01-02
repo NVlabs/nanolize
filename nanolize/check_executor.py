@@ -831,6 +831,27 @@ def cpu_quota(cgroup="/sys/fs/cgroup/cpu.max"):
     return max(1, count)
 
 
+SESSIONS = "sessions_at_once"  # in the configuration an agent session is started with: how many run at the same time
+# The variables in which a test runner or a build finds how many workers it may start. Jest reads none, so a
+# session is told its number in words too (shared.processors).
+WORKER_VARIABLES = ("PYTEST_XDIST_AUTO_NUM_WORKERS", "VITEST_MAX_WORKERS", "CARGO_BUILD_JOBS", "CMAKE_BUILD_PARALLEL_LEVEL")
+
+
+def session_workers(config, jobs=1):
+    """How many workers the tests and builds of one agent session may have: its part of the processors
+    this process may use; None for a session that runs alone. ``config``: what the session is started
+    with (SESSIONS). ``jobs``: the jobs that share the machine, two for a local pair. A test runner
+    that is told nothing starts a worker for nearly every processor: nine sessions that each ran
+    their tests on 18 had 153 of Jest's."""
+    sessions = jobs * (config or {}).get(SESSIONS, 1)
+    return max(1, cpu_quota() // sessions) if sessions > 1 else None
+
+
+def worker_variables(workers):
+    """The environment that says ``workers`` (session_workers) to the tools that read it there."""
+    return dict.fromkeys(WORKER_VARIABLES, str(workers)) if workers else {}
+
+
 def filesystem(path, mounts="/proc/mounts"):
     """The type of the filesystem ``path`` is on (its longest mount point), or None when unknown."""
     try:
