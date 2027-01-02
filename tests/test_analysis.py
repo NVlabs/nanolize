@@ -780,6 +780,32 @@ class AnalysisTests(unittest.TestCase):
         group = next(c for c in report["candidates"] if c["kind"] == "import_cycle")
         self.assertEqual({x["path"] for x in group["locations"]}, {"pkg/a.py", "pkg/b.py"})
 
+    def import_cycles(self):
+        """The paths of each import cycle that an inspection of the repository reports."""
+        report = inspect_repository(self.root)
+        return [[x["path"] for x in c["locations"]] for c in report["candidates"] if c["kind"] == "import_cycle"]
+
+    def test_a_stub_beside_its_module_does_not_hide_the_imports_of_the_module(self):
+        self.write("pkg/__init__.py", "")
+        self.write("pkg/a.py", "from .b import b\ndef a():\n    return b()\n")
+        self.write("pkg/b.py", "from .a import a\ndef b():\n    return a()\n")
+        self.write("pkg/a.pyi", "def a() -> int: ...\n")
+        self.assertEqual(self.import_cycles(), [["pkg/a.py", "pkg/b.py"]])
+
+    def test_a_stub_without_its_module_still_counts(self):
+        # Such as the stub of a compiled extension.
+        self.write("pkg/__init__.py", "")
+        self.write("pkg/a.pyi", "from .b import B\ndef a() -> B: ...\n")
+        self.write("pkg/b.py", "from .a import a\nclass B:\n    pass\n")
+        self.assertEqual(self.import_cycles(), [["pkg/a.pyi", "pkg/b.py"]])
+
+    def test_imports_through_src_are_resolved_as_those_below_it_are(self):
+        for prefix in ("src.pkg", "pkg"):
+            with self.subTest(prefix=prefix):
+                self.write("src/pkg/a.py", f"from {prefix} import b\n")
+                self.write("src/pkg/b.py", f"import {prefix}.a\n")
+                self.assertEqual(self.import_cycles(), [["src/pkg/a.py", "src/pkg/b.py"]])
+
     def test_cli_inspection_is_real_json_and_matches_core(self):
         self.write("app.py", "def value():\n    return 0\n")
         completed = subprocess.run(
