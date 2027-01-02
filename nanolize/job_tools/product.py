@@ -418,6 +418,10 @@ def _units(graph, narrow, wide, root, plan):
     started from the narrow set counts the unit as their difference. Each is None where a file
     of it was not counted: its size is then not known, and is not said as less."""
     from .. import product_manifest, product_result, scopes
+    from ..iteration import ITERATION_MARKER, is_valid_marker_file
+    if is_valid_marker_file(Path(root) / ITERATION_MARKER):
+        wide = [name for name in wide if name != ITERATION_MARKER]
+        narrow = [name for name in narrow if name != ITERATION_MARKER]
     measured = {name: entry["tokens"] for name, entry in ((plan.get("size_measurement") or {}).get("inventory") or {}).items()
                 if isinstance(entry, dict) and type(entry.get("tokens")) is int}
     units = product_manifest.units(graph, wide, measured, narrow=set(narrow), limit=scopes.MAX_TOKENS, root=root)
@@ -441,7 +445,9 @@ def _private(config):
 
 
 def _tracked(root):
-    return sorted(filter(None, ex._git(root, "ls-files", "-z").stdout.decode("utf-8", "surrogateescape").split("\0")))
+    from ..iteration import ITERATION_MARKER, is_valid_marker_file
+    names = sorted(filter(None, ex._git(root, "ls-files", "-z").stdout.decode("utf-8", "surrogateescape").split("\0")))
+    return [name for name in names if not (name == ITERATION_MARKER and is_valid_marker_file(Path(root) / name))]
 
 
 def _need(graphs, root):

@@ -652,6 +652,8 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `author/contract.json[an install that holds releases of the project's own packages]` | 7490 | `b421952fd6a3` |
 | `author/contract.json[checks that Jest or vitest runs]` | 1476 | `3bc3007304de` |
 | `author/contract.json[checks that hold a designed file of a compiled language]` | 18584 | `6252576f0fad` |
+| `author/prompt[controller job, feedback, iteration 2 or later]` | 23626 | `782eb19f28d0` |
+| `author/contract.json[iteration 2 or later]` | 15649 | `cab94092bdb5` |
 | `author/rewrite_policy` | 9163 | `9b54884ade94` |
 | `author/reference.json[manifest bound to a structure index]` | 3950 | `f4003ab7947a` |
 | `author/feedback.json[what was found in a file that reaches a lent release]` | 2817 | `f9617c362edc` |
@@ -667,7 +669,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `author/feedback.json[a report that is not trusted]` | 2646 | `b979a1816c8b` |
 | `author/feedback.json[a candidate defect in a file of a compiled language]` | 3311 | `12a396c3ee76` |
 | `author/feedback.json[a candidate that was not built]` | 8821 | `69d5e4da2f0f` |
-| `author/selfcheck.py` | 44012 | `e751203fc127` |
+| `author/selfcheck.py` | 45795 | `e40be0e90307` |
 | `author/selfcheck.py for Node source` | 8375 | `e358c00d470d` |
 
 ### Entries of the catalog no view shows
@@ -745,7 +747,7 @@ author.feedback.test_coupled_internal_surface (252 characters, 87645e432bea): Co
 
 ### Texts in code
 
-244 texts the code itself gives this role. `nanolize prompts show author` names each one's line.
+248 texts the code itself gives this role. `nanolize prompts show author` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -1013,12 +1015,16 @@ knowledge.py build_knowledge[description] (69 characters, f83fdb4605ef, also rea
 knowledge.py build_knowledge (20 characters, b277408898df, also read by controller, host): knowledge enrichment
 ````
 
-**program** (3): a program handed over as a file.
+**program** (7): a program handed over as a file.
 
 ````text
 author_selfcheck.py UNDELIVERED (3329 characters, f72d12a32a1b): # The directories from which the save takes no file, by the names and the rule it reads them with. …
-author_selfcheck.py SCRIPT (40696 characters, 6429687a48de): """Check these drafts without running a test: python .nanolize-rewrite/selfcheck.py [--static] 1. …
+author_selfcheck.py SCRIPT (42479 characters, a141e278f262): """Check these drafts without running a test: python .nanolize-rewrite/selfcheck.py [--static] 1. …
 author_selfcheck.py SCRIPT_NODE (5059 characters, 16be8f43e9be): """Check these drafts' types without running a test: python .nanolize-rewrite/selfcheck.py Where this workspace holds a tsconfig.json at its top, an installed TypeScript (node_modules/typescript) and…
+author_selfcheck.py LINE_LENGTH_CHECK (10263 characters, 1a139a725fe1): SOURCE_EXTS = {".cu", ".cuh", ".cc", ".cxx", ".hxx", ".css", ".bash", ".py", ".pyi", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".go", ".rs", ".c", ".h", ".cpp", ".hpp", ".java", "…
+author_selfcheck.py render_script (41 characters, 21e6204fcae0): print(json.dumps(report, indent=2))
+author_selfcheck.py render_script (65 characters, 3f47b1491af8): LINE_LENGTH_WARNING_LIMIT = {limit}{LINE_LENGTH_CHECK}{def_main}
+author_selfcheck.py render_script (212 characters, 38d7231715c0): try: overlong = overlong_code_lines(LINE_LENGTH_WARNING_LIMIT) except Exception: overlong = None if overlong is not None: report["line_length_warnings"] = overlong{print_line}
 ````
 
 <a id="controller"></a>
@@ -3359,7 +3365,7 @@ shared.candidate_defect.checks_added_files (310 characters, 63111f06c0df): the d
 
 ### Texts in code
 
-1406 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
+1407 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -4341,7 +4347,7 @@ workflow.py _render_run_report[limitations] (58 characters, ebe457a42be7): Saved
 workflow.py _render_run_report[limitations] (80 characters, b3c35e72fa2b): Passing selected checks does not establish full upstream behavioral equivalence.
 ````
 
-**next step** (308): what to do next.
+**next step** (309): what to do next.
 
 ````text
 benchmark_idioms.json idioms[reason] (114 characters, 351c0a7f5429): a mode or an option of the program that is named for measuring (this line alone says so: read the program's usage)
@@ -4391,6 +4397,7 @@ doctor.py task_doctor[action] (82 characters, 0e96c0a44647): Install/configure t
 doctor.py task_doctor[action] (64 characters, 167765c1a421): Provide this explicitly required input or narrow the task scope.
 doctor.py task_doctor[action] (56 characters, bfb2d8fd4de3): Provide the required executable in the task environment.
 doctor.py task_doctor[detail] (46 characters, ecd4dc81391a): Review inventory warnings before freezing: {…}
+doctor.py task_doctor[action] (250 characters, 368893629399): Resolve any reported issues before rendering. …
 doctor.py task_doctor[action] (91 characters, c28f0207e5ba): Audit check scope and freeze the original before editing; coverage is not established here.
 evidence_store.py _content[next_step] (62 characters, 4ecd4fbac954): Inspect focused evidence; static facts do not verify behavior.
 execution.py CheckpointInvalid (69 characters, 2acac95dd401): the saved checkpoint or its frozen evidence changed; start a new run.
@@ -4842,7 +4849,7 @@ help, an event of a job's record, a job tool's summary or refusal) and otherwise
 in `nanolize/prompt_text_readers.py`: the file, the function or constant, where needed the dictionary key or
 the first words.
 
-Listed above are the 1796 texts a model is given to act on. Not listed, because no reader was traced for them
+Listed above are the 1801 texts a model is given to act on. Not listed, because no reader was traced for them
 one by one (and not counted here, so that this page changes only when a listed text does): texts that only report
 a state or an outcome (events, messages of results and records), messages of exceptions, what only a person reads
 (command-line help, pages, reports) and what is no reader's text (patterns, embedded programs, names). Models do

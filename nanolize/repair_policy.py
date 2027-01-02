@@ -106,7 +106,8 @@ MAX_DOTTED = 30
 _UNITTEST_HEADING = re.compile(r"(?:FAIL|ERROR): (?P<name>\S{1,300}) \((?P<dotted>[A-Za-z_]\w{0,99}(?:\.[A-Za-z_]\w{0,99}){0,%d})\)" % MAX_DOTTED)
 _UNITTEST_RULES = ("=" * 70, "-" * 70)  # before a heading, and after it and at the end of the list
 _TRACEBACK = "Traceback (most recent call last):"
-_UNITTEST_NOT_PASSED = re.compile(r"^(?:OK|FAILED) \((.*)\)$", re.M)
+# The status under "Ran N tests in 0.1s" and an empty line; a line like it that the program printed is none.
+_UNITTEST_NOT_PASSED = re.compile(r"^Ran \d+ tests? in \d+(?:\.\d+)?s\s+(?:OK|FAILED) \((.*)\)\r?$", re.M)
 
 
 def behavior_repair_limit(config) -> int | None:
@@ -154,6 +155,35 @@ def passed_tests(output) -> int | None:
     failed = len(named) if named else counted.get("failures", 0) + counted.get("errors", 0)
     ran = int(_UNITTEST_RAN.match(lines[runs[-1]]).group(1))
     return max(0, ran - failed - sum(number for name, number in counted.items() if name not in {"failures", "errors"}))
+
+
+def skipped_tests(output) -> int | None:
+    """How many skips the unittest summaries of an output say, which count a skipped test among the
+    tests that ran ("Ran 2 tests", then "OK (skipped=1)"); None without such a summary."""
+    text = _text(output)
+    if not _UNITTEST_RAN.search(text):
+        return None
+    return sum(int(number) for summary in _UNITTEST_NOT_PASSED.findall(text)
+               for number in re.findall(r"\bskipped=(\d{1,9})", summary))
+
+
+def fewer_tests(previous, current):
+    """How many tests a runner without case reports ran on the original and now, where it ran fewer;
+    None otherwise. Skipped tests are taken off only where both results say how many there were: a
+    baseline of an earlier version does not."""
+    before, now = previous.get("tests_ran"), current.get("tests_ran")
+    if type(before) is not int or type(now) is not int:
+        return None
+    lost = before - now
+    skipped = previous.get("tests_skipped"), current.get("tests_skipped")
+    if all(type(number) is int for number in skipped):
+        lost += skipped[1] - skipped[0]
+        # Skipped subtests and a class skipped as a whole are skips, but not in "Ran N tests". So there can be as many
+        # skips as tests: N itself is then told for the original. And tests lost together with such a skip are not
+        # seen: the totals are those of a candidate that lost only skipped tests.
+        if before > skipped[0]:
+            before -= skipped[0]
+    return (before, max(0, min(now, before - lost))) if before and lost > 0 else None
 
 
 def _unittest_blocks(lines):
@@ -648,9 +678,9 @@ def _discovered(plan, previous, current):
     those of the check's own. An object whose file belongs to no selected capability can be lent
     nothing: it is listed apart (``docstring_examples_unlendable``)."""
     found = {}
-    before, now = previous.get("tests_ran"), current.get("tests_ran")
-    if type(before) is int and type(now) is int and now < before:
-        found["cases_run"] = {"original": before, "candidate": now}
+    fewer = fewer_tests(previous, current)
+    if fewer:
+        found["cases_run"] = {"original": fewer[0], "candidate": fewer[1]}
     pinned, after = previous.get("docstring_examples"), current.get("case_status")
     if isinstance(pinned, dict) and isinstance(after, dict):
         inventory, kept, owners = set(plan.get("inventory") or ()), set(plan.get("selection", {}).get("kept", [])), {}

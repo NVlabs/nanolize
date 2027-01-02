@@ -465,6 +465,16 @@ A message needs the same authorization as a submit, and the public review page h
 
 Configure project preparation and source-environment smoke checks with `--prepare-checks prepare.json` and `--candidate-checks candidate.json`, each containing the same explicit check-list format used by `baseline`. Preparation cannot change original source or frozen inputs. A preparation step runs in the original's tree and again in every candidate's, whose author may rename files: aim it at the project's top-level build entry (`setup.py`, the build backend), never at an internal file name, or it passes on a candidate without building anything. Supply a different fixed runner through `--runner runner.json`, whose entire JSON value is one argv list. The runner receives its task through stdin; supported path placeholders include `{worktree}`, `{job_dir}`, `{plan_path}`, and `{baseline_path}`. Runner aliases resolve only to the authoring workspace and its sanitized contract/feedback, not the private original baseline or verifier worktree. Runner argv, check commands, private paths, and credentials remain server-side.
 
+**OpenCode as the author.** Save `["opencode", "run", "--format", "json"]` as
+`runner.json`. Use an OpenCode environment configured for non-interactive work
+with permission to write in the authoring workspace. The command receives the
+prompt on stdin. To try one real call before a review, run
+`nanolize runner-trial --strategy fixed --runner runner.json --allow-execution`.
+Then pass `--strategy fixed --runner runner.json` to `nanolize review`.
+The trial and the job count each completed step, including cached input and
+reasoning. This selects the author only. A separate controller needs its own
+runner in `--controller-policy`.
+
 For a Python nano edition, combine planning on the structure index with frozen behavior and
 installation gates. After reviewing the manifest (the bound one, where a structure
 index was built) and preparing the explicit installation recipe from section 8, start

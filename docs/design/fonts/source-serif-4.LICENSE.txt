@@ -1,4 +1,8 @@
-Google Inc.
+© 2014 - 2021 Adobe Systems Incorporated (http://www.adobe.com/), with Reserved Font Name ‘Source’.
+All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.
+Copyright 2014 The Source Serif 4 Project Authors (https://github.com/adobe-fonts/source-serif)
+
+The original bundled notice also listed “Google Inc.”
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

@@ -81,14 +81,16 @@ class PromptViewTests(unittest.TestCase):
         # performance (a designed benchmark is a criterion; numbers of the project's own benchmark
         # command are), and one for a job that builds what its authors hand in. Before: each of the
         # first eight twice, once for a job whose authors read no original file.
-        self.assertEqual(len(prompts), 14)
-        self.assertEqual(len({view["text"] for view in prompts}), 14)
+        self.assertEqual(len(prompts), 15)
+        self.assertEqual(len({view["text"] for view in prompts}), 15)
         self.assertEqual(sum(view["main"] for view in prompts), 1)
         # The module says how many there are, and of the one more for Node source: its number is this count.
-        self.assertIn("an author's prompt has fourteen for Python source and one for Node source",
+        self.assertIn("an author's prompt has fifteen for Python source and one for Node source",
                       " ".join(prompt_views.__doc__.split()))
         self.assertEqual(len([view for view in self.views if view["key"].startswith("author/prompt for Node source[")]), 1)
         for view in prompts:
+            self.assertEqual(catalog.text("author.policy.objective.iteration_2") in view["text"],
+                             "iteration 2" in view["key"], view["key"])
             # The two lines of a job that builds, as the job makes them, are read only in such a job.
             for line in ("author.prompt.build", "author.prompt.compiled_files"):
                 self.assertEqual(catalog.text(line) in view["text"], "a job that builds" in view["key"], view["key"])

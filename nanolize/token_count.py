@@ -72,7 +72,10 @@ def _files(root):
             path = base / name
             relative = path.relative_to(root).as_posix()
             # A snapshot skips a file named like a directory it skips too (repository.collect_snapshot).
-            if is_skipped_dir(name) or relative == REPORT_MAPPING or path.is_symlink() or not path.is_file():
+            from .iteration import ITERATION_MARKER, is_valid_marker_file
+            if (is_skipped_dir(name) or relative == REPORT_MAPPING
+                    or (relative == ITERATION_MARKER and is_valid_marker_file(path))
+                    or path.is_symlink() or not path.is_file()):
                 left_out.append(relative)
             else:
                 names.append(relative)

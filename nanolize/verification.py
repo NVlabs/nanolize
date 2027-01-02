@@ -33,8 +33,8 @@ import uuid
 
 from . import runtime_guard
 from .records import MAX_COMPARISON_BYTES, MAX_RECORD_BYTES, digest as _digest, read_json, write_json
-from .repair_policy import (CANDIDATE_NOT_BUILT, PREPARATION_LIMIT, TREE_DEPENDENT, differs_with_tree_alone,
-                            tree_dependent_streams, unstable_checks)
+from .repair_policy import (ANSI_SEQUENCE, CANDIDATE_NOT_BUILT, PREPARATION_LIMIT, TREE_DEPENDENT, differs_with_tree_alone,
+                            fewer_tests, skipped_tests, tree_dependent_streams, unstable_checks)
 from .repository import blocking, collect_snapshot, is_private_state, is_skipped_dir, node_packages, setup_test
 
 SCHEMA_VERSION = 1
@@ -1647,11 +1647,16 @@ def compare_result(
             else None
         )
     )
+    prev_skipped, cur_skipped = (
+        skipped_tests(result) if result.get("tests_ran") is None else result.get("tests_skipped")
+        for result in (previous, current)
+    )
     if type(cur_ran) is not int and not isinstance(expected, dict) and isinstance(current.get("cases"), dict):
         exec_cnt = current["cases"].get("executed")
         if type(exec_cnt) is int:
-            cur_ran = exec_cnt
-    if type(prev_ran) is int and type(cur_ran) is int and cur_ran < prev_ran:
+            cur_ran, cur_skipped = exec_cnt, 0  # the skipped cases are not among them
+    if fewer_tests({"tests_ran": prev_ran, "tests_skipped": prev_skipped},
+                   {"tests_ran": cur_ran, "tests_skipped": cur_skipped}):
         # Without case reports on the baseline: the runner or report says that it ran fewer tests than on the original.
         return "regressed", "baseline_cases_not_executed"
     if (
@@ -1857,15 +1862,15 @@ def _copy_tree(root: Path, target: Path) -> None:
     top) is not copied: it is no file of the tree, it may hold the whole build of a project, and
     what it says of how the tree is built (a knockout's marks) holds for that tree alone. A tree without
     one is copied by the one command it always was."""
+    from . import dependencies
+
     target.mkdir(parents=True, exist_ok=True)
     entries = None
     if os.path.lexists(Path(root) / COMPILED_RUNTIME):
         entries = [name for name in os.listdir(root) if name != COMPILED_RUNTIME]
     # Each entry by its whole path, which starts with the tree's: no name of a file reads as an option.
     sources = [str(root) + "/."] if entries is None else [os.path.join(str(root), name) for name in entries]
-    cloned = subprocess.run(["cp", "-a", "--reflink=auto", *sources, str(target)],
-                            capture_output=True, check=False) if sources else None
-    if cloned is not None and cloned.returncode:
+    if sources and not dependencies.copy_archive(sources, target):
         shutil.copytree(root, target, symlinks=True, dirs_exist_ok=True,
                         ignore=None if entries is None else _without_runtime(root))
 
@@ -3492,16 +3497,18 @@ def _kill_tree(process: subprocess.Popen) -> None:
         except (ProcessLookupError, PermissionError):
             pass
     else:
-        try:
-            subprocess.run(
-                ["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=5,
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            process.kill()
+        from .job_tools import background
+        with background.cleanup():
+            try:
+                subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                process.kill()
 
 
 def pytest_program(argv: list[str]) -> int | None:
@@ -3577,6 +3584,9 @@ def _run_check(root: Path, check: dict) -> dict:
         ran = _tests_ran(result, allow_swift=swift_candidate, allow_terraform=tf_candidate)
         if ran is not None:
             result["tests_ran"] = ran
+            skipped = skipped_tests(result)
+            if skipped is not None:
+                result["tests_skipped"] = skipped
         if swift_candidate:
             def_par, grp_par, net_par = _swift_parallel_xctest_dispatched(result)
             if net_par > 0:
@@ -3859,7 +3869,7 @@ def _tests_ran(result: dict, *, allow_swift: bool = True, allow_terraform: bool 
         return None
     raw_stdout = str(result.get("stdout") or "")
     joined = str(result.get("stderr") or "") + "\n" + raw_stdout
-    found = _RAN.findall(joined)
+    found = _RAN.findall(ANSI_SEQUENCE.sub("", joined))
     if found:
         return sum(map(int, found))
     if allow_terraform and '"test_summary"' in raw_stdout:

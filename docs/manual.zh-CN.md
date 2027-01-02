@@ -379,6 +379,8 @@ nanolize review /path/to/target-repo \
 
 项目准备使用 `--prepare-checks prepare.json`，源码环境中的业务 smoke 等候选检查使用 `--candidate-checks candidate.json`；文件采用与 `baseline` 相同的明确检查列表格式。准备步骤不能修改原始源码或被冻结的输入。准备步骤先在原版的目录里运行，之后在每个候选的目录里再运行，而候选的作者可以给文件改名：让它对准项目顶层的构建入口（`setup.py`、构建后端），不要写死某个内部文件名，否则它在候选上什么都不编译也会通过。可通过 `--runner runner.json` 指定其他固定 runner，JSON 顶层必须是一个 argv 数组。任务从 stdin 传给 runner，支持 `{worktree}`、`{job_dir}`、`{plan_path}`、`{baseline_path}` 路径占位符。所有新任务都将 runner 的路径别名限制到实现工作区和经过整理的功能契约/反馈，不暴露私有原始基线或验证 worktree。命令、私有路径和凭据保留在服务端。
 
+**用 OpenCode 编写候选代码。** 将 `["opencode", "run", "--format", "json"]` 保存为 `runner.json`。配置好可在实现工作区内写文件的非交互式 OpenCode 环境，提示词由标准输入传入。先用 `nanolize runner-trial --strategy fixed --runner runner.json --allow-execution` 做一次真实试运行，再给 `nanolize review` 加上 `--strategy fixed --runner runner.json`。试运行和正式任务都会逐步统计用量，包含缓存和推理 token。此设置只选择代码编写者，使用控制器时需通过 `--controller-policy` 单独指定它的 runner。
+
 Python 项目推荐把基于结构索引的规划与冻结行为、全新安装验证组合使用。Agent 审查 manifest（建了结构索引时用绑定后的那一份），并按第 8 节准备明确的安装命令后，用它启动：
 
 ```bash

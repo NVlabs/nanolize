@@ -620,6 +620,21 @@ class VerificationTests(unittest.TestCase):
         self.assertEqual(result["checks"][0]["status"], "unverified")
         self.assertEqual(result["checks"][0]["reason"], "case_report_missing")
 
+    def test_unittest_check_that_skips_a_test_the_original_ran_is_regressed(self):
+        # unittest counts a skipped test in "Ran N tests": both runs say 2, and the candidate's exits with success.
+        self.app.write_text("CODECS = ['zlib', 'gzip']\n")
+        (self.root / "tests/test_contract.py").write_text(
+            "import unittest\nimport app\n\nclass Contract(unittest.TestCase):\n"
+            "    def test_zlib(self):\n        self.assertIn('zlib', app.CODECS)\n\n"
+            "    @unittest.skipUnless('gzip' in app.CODECS, 'no gzip')\n"
+            "    def test_gzip(self):\n        self.assertIn('gzip', app.CODECS)\n")
+        baseline = self.baseline()
+        self.app.write_text("CODECS = ['zlib']\n")
+        result = self.verify(baseline)
+        check, = result["checks"]
+        self.assertEqual((check["baseline"]["tests_ran"], check["current"]["tests_ran"]), (2, 2))
+        self.assertEqual((result["status"], check.get("reason")), ("regressed", "baseline_cases_not_executed"))
+
     def test_narrow_scope_still_freezes_tests_and_dependency_inputs(self):
         (self.root / "requirements.txt").write_text("example==1\n")
         baseline = self.baseline(scope="app.py")

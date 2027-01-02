@@ -1390,6 +1390,19 @@
         ]
       ]
     },
+    "author.policy.objective.iteration_2": {
+      "roles": [
+        "author"
+      ],
+      "title": "The policy's objective on iteration 2 and later: structural simplification without token-saving shortcuts",
+      "text": [
+        [
+          "Do not pack multiple statements, multiline signatures or code blocks onto a single long line, or strip useful type annotations, to save tokens.",
+          "Merge duplicated logic and trivial wrappers freely, but do not collapse distinct responsibilities into one large monolithic function merely to save definition and call tokens.",
+          "When further reductions would require such shortcuts rather than genuine structural simplification, keep the clearer implementation even if the advisory token target remains unmet."
+        ]
+      ]
+    },
     "author.policy.advisory": {
       "roles": [
         "author"

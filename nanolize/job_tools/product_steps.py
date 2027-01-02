@@ -169,10 +169,14 @@ def candidate_files(root):
     from the drafts), not a file other tools run or obey, not the report mapping, and no link."""
     import hashlib
     from .. import rewrite
+    from ..iteration import ITERATION_MARKER, is_valid_marker_file
     root, found = Path(root), {}
     for path in stages._draft_entries(root)[0]:
         name = path.relative_to(root).as_posix()
-        if (path.is_symlink() or not path.is_file() or name == rewrite.REPORT_MAPPING or rewrite.acted_on(name)
+        if (path.is_symlink() or not path.is_file()
+                or name == rewrite.REPORT_MAPPING
+                or (name == ITERATION_MARKER and is_valid_marker_file(path))
+                or rewrite.acted_on(name)
                 or rewrite._directory_kind(root, Path(name).parts[:-1]) not in ("normal", "unmeasured")):
             continue
         found[name] = hashlib.sha256(path.read_bytes()).hexdigest()

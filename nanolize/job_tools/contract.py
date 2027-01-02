@@ -248,6 +248,9 @@ def _planned(config, source, manifest, requirements):
     # both are made from the same source.)
     if "file_imports" not in requirements:
         plan.pop("file_imports", None)
+    if "prior_iterations" not in requirements:
+        plan.pop("prior_iterations", None)
+        plan.pop("line_length_warning_limit", None)
     return plan
 
 

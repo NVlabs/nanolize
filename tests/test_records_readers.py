@@ -1,7 +1,8 @@
 # Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
 # SPDX-License-Identifier: Apache-2.0
 
-"""records.read_object and records.file_sha256: what the places that call them rely on, in rows."""
+"""records.read_object, records.file_sha256 and records.loads_strict: what the places that
+call them rely on, in rows."""
 
 import hashlib
 import tempfile
@@ -37,3 +38,14 @@ class SharedReaderTests(unittest.TestCase):
                 self.assertEqual(records.file_sha256(root / name), whole, name)
             self.assertRaises(FileNotFoundError, records.file_sha256, root / "absent")
             self.assertRaises(IsADirectoryError, records.file_sha256, root)
+
+    def test_loads_strict_refuses_numbers_that_overflow_to_infinity(self):
+        # 1e999 is a plain JSON number, but it is too large for a float and Python
+        # turns it into infinity; parse_constant never sees it, only the literals.
+        for data in (b'{"a": 1e999}', b'{"a": -1e999}', b'{"a": [1, {"b": 1e309}]}', b"2e308",
+                     b'{"a": Infinity}', b'{"a": NaN}', b'{"a": 1, "a": 2}'):
+            with self.assertRaises(ValueError, msg=data):
+                records.loads_strict(data)
+        self.assertEqual(records.loads_strict(b'{"a": 1e308}'), {"a": 1e308})
+        self.assertEqual(records.loads_strict(b'{"a": 1.5, "b": -0.25}'), {"a": 1.5, "b": -0.25})
+        self.assertEqual(records.loads_strict(b'{"a": 1e-999}'), {"a": 0.0})

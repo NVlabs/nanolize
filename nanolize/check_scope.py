@@ -124,7 +124,9 @@ def _modules(root: Path, plan: dict) -> dict[str, set[str]]:
             continue
         mappings = [("", source)]
         for name, directory in aliases.items():
-            prefix = Path(directory).as_posix().rstrip("/") + "/"
+            # The inventory spells a file at the repository root without a leading "./".
+            directory = Path(directory).as_posix()
+            prefix = "" if directory == "." else directory + "/"
             if source.startswith(prefix):
                 mappings.append((name, source[len(prefix) :]))
         for prefix, filename in mappings:

@@ -177,14 +177,30 @@ def task_doctor(path, manifest=None, requirements=None, execution_backend=None, 
                                   + by_hand(finding for finding in bare if not kept(finding))}
         capabilities = [{"id": cap["id"], "required": cap["required"],
                          "depends_on": cap["depends_on"]} for cap in plan["capabilities"]]
-        # The behavior checks: a count check (capabilities.count_checks) is no check of a capability.
-        declared = [check for check in plan["manifest"]["checks"] if check.get("count") is not True]
-        checked = {cap for check in declared for cap in check["capabilities"]}
-        items.append({"id": "declared_checks", "status": "ready" if checked else "incomplete",
-                      "detail": {"checks": len(declared),
-                                 "capabilities_without_direct_check": [c["id"] for c in capabilities
-                                                                        if c["id"] not in checked]},
-                      "action": "Audit check scope and freeze the original before editing; coverage is not established here."})
+        from . import product_contract
+        product = product_contract.declared(plan["manifest"])
+        if product is not None:
+            # Product manifests must leave checks empty. The render commands are the contract.
+            from . import product_trace
+            from .execution_readiness import audit_execution_readiness
+            audit = audit_execution_readiness(root, plan)
+            found = product_trace.strace_path() is not None
+            items.append({"id": "product_commands", "status": audit["status"],
+                          "detail": {"commands": len(product["commands"]), "strace_found": found,
+                                     "issues": audit["issues"]},
+                          "action": "Resolve any reported issues before rendering. No render or trace was run. " +
+                                    ("Finding strace does not establish that tracing works in the render environment."
+                                     if found else "No strace found here. Without a trace, the product manifest "
+                                     "considers all Git-tracked files.")})
+        else:
+            # The behavior checks: a count check (capabilities.count_checks) is no check of a capability.
+            declared = [check for check in plan["manifest"]["checks"] if check.get("count") is not True]
+            checked = {cap for check in declared for cap in check["capabilities"]}
+            items.append({"id": "declared_checks", "status": "ready" if checked else "incomplete",
+                          "detail": {"checks": len(declared),
+                                     "capabilities_without_direct_check": [c["id"] for c in capabilities
+                                                                            if c["id"] not in checked]},
+                          "action": "Audit check scope and freeze the original before editing; coverage is not established here."})
     try:
         version = importlib.metadata.version("nanolize")
     except importlib.metadata.PackageNotFoundError:

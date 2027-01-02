@@ -44,11 +44,21 @@
       <th scope="col" align="left">Length</th>
       <th scope="col" align="left">Agents</th>
       <th scope="col" align="left">Tokens<br>(M)</th>
-      <th scope="col" align="left">Model<br>cost</th>
+      <th scope="col" align="left">Model<br>cost (API)</th>
       <th scope="col" align="left">GPU<br>hours</th>
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <th scope="row" align="left">Apollo 11 Extended</th>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2136895197141401695">X</a></td>
+      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-apollo-11">Code</a></td>
+      <td align="left">422s</td>
+      <td align="left">14,458</td>
+      <td align="left">25,501</td>
+      <td align="left">$15,585.39</td>
+      <td align="left">715.43</td>
+    </tr>
     <tr>
       <th scope="row" align="left">Apollo 11 (<a href="https://nanolize.github.io/nano-apollo-11/">Blog</a>)</th>
       <td align="left"><a href="https://x.com/yukangchen_/status/2135771460216168536">X</a></td>
@@ -60,6 +70,36 @@
       <td align="left">500.43</td>
     </tr>
     <tr>
+      <th scope="row" align="left">Concorde Chases the Sun (<a href="https://nanolize.github.io/concorde/">Blog</a>)</th>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2137960652350337153">X</a></td>
+      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-concorde">Code</a></td>
+      <td align="left">199s</td>
+      <td align="left">9,799</td>
+      <td align="left">18,566</td>
+      <td align="left">$12,890.68</td>
+      <td align="left">494.32</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">The Rooftop Pear Tree</th>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2137594486599700972">X</a></td>
+      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-pear-tree">Code</a></td>
+      <td align="left">30s</td>
+      <td align="left">4,681</td>
+      <td align="left">13,913</td>
+      <td align="left">$8,534.10</td>
+      <td align="left">590.60</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Robot Badminton</th>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2137594486599700972">X</a></td>
+      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-robot-badminton">Code</a></td>
+      <td align="left">30s</td>
+      <td align="left">3,261</td>
+      <td align="left">8,176</td>
+      <td align="left">$5,169.18</td>
+      <td align="left">588.38</td>
+    </tr>
+    <tr>
       <th scope="row" align="left">Rally in the Rain (<a href="https://nanolize.github.io/nanolize-rally/">Blog</a>)</th>
       <td align="left"><a href="https://x.com/yukangchen_/status/2136144236978610311">X</a></td>
       <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-rally">Code</a></td>
@@ -68,6 +108,16 @@
       <td align="left">6,281</td>
       <td align="left">$4,518.60</td>
       <td align="left">731.30</td>
+    </tr>
+    <tr>
+      <th scope="row" align="left">Flight over the Pyramids</th>
+      <td align="left"><a href="https://x.com/yukangchen_/status/2137594486599700972">X</a></td>
+      <td align="left"><a href="https://github.com/NVlabs/nanolize/tree/code2video-pyramids">Code</a></td>
+      <td align="left">29s</td>
+      <td align="left">821</td>
+      <td align="left">3,214</td>
+      <td align="left">$2,013.30</td>
+      <td align="left">379.53</td>
     </tr>
     <tr>
       <th scope="row" align="left">Space Elevator</th>
@@ -270,6 +320,7 @@ mkdir -p ~/.local/bin && ln -sf ~/.local/share/nanolize/venv/bin/nanolize ~/.loc
 | [Docs Home](https://nvlabs.github.io/nanolize/doc) | Full documentation, concepts, verification model, FAQ, and other agents (e.g. `pi`) |
 | [Options & CLI](https://nvlabs.github.io/nanolize/doc/reference/options/) | Run flags (`scope`, `parallel`, `pair`, `carry`, `untested`, `performance`) and CLI reference |
 | [Guides](https://nvlabs.github.io/nanolize/doc/guides/run-page/) | Live run page, unattended runs, keeping code unchanged, and Slurm clusters |
+| [Frontend Page Example](https://nanolize.github.io/nanolize-frontend-page/tmp-project-page/) | Use the replay as a dry run to explore the capability tree, timeline, and verification results |
 | [nano code2video harness](nano-code2video/harness/docs/QUICKSTART.md) | Configure a cluster, run a smoke test and estimate the cost of a first scene |
 | [Product Mode (Code2Video)](docs/product-mode.md) | Video-verified rewrites (`product=video`), visual/exact acceptance, and trace-based need sets |
 

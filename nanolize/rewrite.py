@@ -296,7 +296,7 @@ def _carried_files(plan, wording):
             "note": " ".join([wording["carried_files_note"], *cut])}
 
 
-def contract_wording(graph=False, reports=False, compiled=False):
+def contract_wording(graph=False, reports=False, compiled=False, prior_iterations=0):
     """What every contract tells its author in words, by where it stands in contract.json; ``goal``
     and ``carried_files_note`` are there only for a selection that removes capabilities and for a
     manifest that carries files, ``external_contract_note`` only for a graph-contract manifest
@@ -316,7 +316,7 @@ def contract_wording(graph=False, reports=False, compiled=False):
         **({"external_contract_note": prompts.text("author.contract.external_contract")} if graph else {}),
         "instructions": prompts.text("author.contract.instructions").split("\n\n")
                         + ([prompts.text("author.contract.compiled_machinery")] if compiled else [])
-                        + policy_instructions(advisory=True, graph=graph),
+                        + policy_instructions(advisory=True, graph=graph, prior_iterations=prior_iterations),
         "limitations": limitations(reports),
     }
 
@@ -443,16 +443,20 @@ def contract(plan):
         raise ValueError("Selected knowledge needs explicit scope adaptation: "
                          + ", ".join(issue["code"] for issue in package["blocking_issues"]))
     ecosystem = selected_ecosystem(plan)
+    raw_prior = plan.get("prior_iterations", 0)
+    prior_iterations = raw_prior if type(raw_prior) is int and raw_prior >= 1 else 0
     from . import verification
     # Asked of the plan's checks as a comparison asks it of its baseline's: where one is a designed file of a
     # compiled language, the files of such languages are read for what they name of the verifier's machinery.
     wording = contract_wording(graph, _told_more(plan),
-                               compiled=verification._compiled_checks(plan["manifest"].get("checks")))
+                               compiled=verification._compiled_checks(plan["manifest"].get("checks")),
+                               prior_iterations=prior_iterations)
     released = own_releases_told(plan)
     return {
         "schema_version": 1, "mode": "rewrite",
         # Only for a selection whose source is all Node's: by it an author's prompt is worded (runner_prompt).
         **({"ecosystem": "node"} if ecosystem == "node" else {}),
+        **({"prior_iterations": prior_iterations} if prior_iterations >= 1 else {}),
         "name": _semantic_text(plan["manifest"]["name"], plan),
         "goal": wording["goal"] if removed else _semantic_text(plan["manifest"]["goal"], plan),
         "capabilities": nodes,
@@ -1270,6 +1274,7 @@ def runner_prompt(paths, *, controller=False, overlap=None, performance=False, s
     ``visual``: the job is a product job that compares visually (author_prompt). Its caller's word,
     read from the contract the job sealed: the workspace's own contract is written before the
     freeze settles it, and no file of the workspace says it for the prompt."""
+    prior = _workspace_prior_iterations(paths["plan_path"])
     return author_prompt(
         paths["worktree"], paths["plan_path"], controller=controller,
         feedback_path=paths["feedback_path"] if Path(paths["feedback_path"]).exists() else None,
@@ -1277,6 +1282,7 @@ def runner_prompt(paths, *, controller=False, overlap=None, performance=False, s
         graph=_graph_workspace(paths["plan_path"]), ecosystem=_workspace_ecosystem(paths["plan_path"]), overlap=overlap,
         verifier_files=(Path(paths["worktree"]) / CONTROL / VERIFIER_FILES).is_file(), performance=performance,
         beside=beside, build=build,
+        **({"prior_iterations": prior} if prior >= 1 else {}),
         **({"product": True, "space": _product_space(paths["plan_path"]), "visual": visual}
            if _product_workspace(paths["plan_path"]) else {}))
 
@@ -1327,6 +1333,13 @@ def _workspace_ecosystem(contract_path):
     """The ecosystem the contract at ``contract_path`` names for its selection ("node"), else None."""
     body = read_object(contract_path, None)
     return "node" if isinstance(body, dict) and body.get("ecosystem") == "node" else None
+
+
+def _workspace_prior_iterations(contract_path):
+    """The prior iteration count recorded in ``contract_path`` (>= 1), else 0."""
+    body = read_object(contract_path, None)
+    value = body.get("prior_iterations") if isinstance(body, dict) else 0
+    return value if type(value) is int and value >= 1 else 0
 
 
 def count_command(python=None):
@@ -1392,7 +1405,7 @@ def query_command(python=None):
 
 def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, scoped=False, graph=False,
                   overlap=None, verifier_files=False, python=None, performance=False, beside=False, ecosystem=None,
-                  build=None, product=False, space=None, visual=False):
+                  build=None, product=False, space=None, visual=False, prior_iterations=0):
     """The author's whole prompt: its instructions with the policy's, the feedback
     file when there is one, a controller job's part and, when a fixed job's first implementation is
     written scope by scope (job_tools.authoring._sessions: ``scoped``), what this session writes.
@@ -1459,7 +1472,8 @@ def author_prompt(worktree, plan_path, *, feedback_path=None, controller=False, 
         return text + "\n" + (prompts.text("shared.other_processes") + "\n" if beside else "")
     node = ecosystem == "node"
     text = prompts.render(
-        "author.prompt", policy_instructions="\n".join(policy_instructions(graph=graph)),
+        "author.prompt",
+        policy_instructions="\n".join(policy_instructions(graph=graph, prior_iterations=prior_iterations)),
         token_count=prompts.render("author.prompt.token_count", command=count_command(python)),
         knowledge_query=query_command(python),
         external_contract=" " + prompts.text("author.contract.external_contract") if graph else "",
@@ -2589,12 +2603,15 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
     # Frozen verifier inputs are kept byte-for-byte and never merged into; nor is a file that is the
     # verifier's whole (a Node project's package.json: its scripts are no section to restore).
     sections = {name: text for name, text in sections.items()
-                if name not in protected and not verification.verifier_file(name, declared)}
+                if name not in protected and name not in carried and not verification.verifier_file(name, declared)}
     shadow = _shadow_context(target, baseline)
     # The entries of the commit that are directories here, and stay. Git must say which: an empty answer
     # for want of one would have the directories removed and the drafts written into them.
     # (``submodules``: the answer, where the caller asked before it changed anything.)
     submodules = submodule_entries(target, strict=True) if submodules is None else submodules
+    from .iteration import ITERATION_MARKER, is_valid_marker_file, project_owns_marker
+    owns_marker = project_owns_marker(target, protected=protected, carried=carried, submodules=submodules,
+                                      original=original, product=product)
     dedicated = verification.TEST_RUNNER_FILES | {".gitignore"}
     configuration = verification.LAUNCHER_CONFIG_NAMES | verification.SHARED_RUNNER_FILES | dedicated
     generated, runtime, dropped, stripped, texts, tools = [], [], [], [], {}, []
@@ -2660,9 +2677,11 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
                     plain and _readable(path) and product["original"].same(item, path.read_bytes())):
                 problems["unmeasured"].append(item)  # (a product job's drafts hold the original's own files there)
                 continue
-            if (item == ".gitmodules" and submodules or not plain and (
-                    name in dedicated or item in owned or verification.verifier_file(item, declared)
-                    or (item in protected and name in configuration))):
+            if (((item == ITERATION_MARKER or item.startswith(ITERATION_MARKER + "/"))
+                 and (not owns_marker or (item == ITERATION_MARKER and is_valid_marker_file(path))))
+                    or (item == ".gitmodules" and submodules or not plain and (
+                        name in dedicated or item in owned or verification.verifier_file(item, declared)
+                        or (item in protected and name in configuration)))):
                 # Verifier-owned configuration stays in force; generated copies are
                 # left out and reported, never used.
                 dropped.append(item)
@@ -2750,7 +2769,7 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
             {"not_delivered": undelivered})
     # (A product job's own seal protects the files the job keeps and nothing else, and none of its configuration is
     # the verifier's: ``owned`` is empty there.)
-    keep = protected | owned
+    keep = protected | owned | carried
     files, directories, unmeasured = [], [], []
     for directory, dirs, names in os.walk(target):
         base = Path(directory)
@@ -2775,8 +2794,12 @@ def integrate(authoring, worktree, protected, *, baseline=None, carried=(), rest
             descend.append(name)
             directories.append(path)
         dirs[:] = descend
+        gen_under_marker = any(rel.parts and rel.parts[0] == ITERATION_MARKER for _, rel in generated)
+        keep_marker = (not owns_marker) or (not plain and not gen_under_marker)
         files.extend(base / name for name in names
                      if not _private_name(name) and PurePosixPath(*parts, name).as_posix() not in keep
+                     and not (keep_marker and PurePosixPath(*parts, name).as_posix() == ITERATION_MARKER
+                              and not (base / name).is_symlink())
                      and (plain or not verification.verifier_file(PurePosixPath(*parts, name).as_posix(), declared)))
     kinds = {} if original is None else {name: value.get("kind") for name, value in original["snapshot"]["files"].items()}
     known = set(kinds) if original is not None else keep | {path.relative_to(target).as_posix() for path in files}

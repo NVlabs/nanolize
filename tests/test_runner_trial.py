@@ -105,6 +105,20 @@ class TrialTests(unittest.TestCase):
             self.assertFalse(place.exists(), place)
             self.assertFalse(place.is_relative_to(self.base))
 
+    def test_opencode_author_reports_each_finished_step_once(self):
+        # opencode run --format json writes one step_finish per model call, including tool turns.
+        step = {"type": "step_finish", "part": {"type": "step-finish", "reason": "tool-calls",
+                "tokens": {"input": 3, "output": 5, "reasoning": 7, "cache": {"read": 11, "write": 13}}}}
+        last = {"type": "step_finish", "part": {"type": "step-finish", "reason": "stop",
+                "tokens": {"input": 2, "output": 4, "reasoning": 0, "cache": {"read": 0, "write": 0}}}}
+        events = [step, {"type": "text", "part": {"text": "done"}}, last]
+        program = AUTHOR.replace(USAGE, "".join(f"print({json.dumps(event)!r})\n" for event in events))
+        result = self.only(runner_argv=self.author(program))
+        self.assertEqual(result["status"], "passed", result)
+        self.assertEqual(result["runners"][0]["usage"], {
+            "status": "reported", "tokens": 45, "input_tokens": 5, "output_tokens": 16,
+            "reasoning_output_tokens": 7, "cache_read_input_tokens": 11, "cache_creation_input_tokens": 13})
+
     def test_an_author_that_exits_non_zero_is_a_failed_record_with_its_last_lines(self):
         broken = ("import sys\nsys.stdin.read()\nprint('starting session', flush=True)\n"
                   "print('\\x1b[31merror: API Error: 403 forbidden\\x1b[0m', file=sys.stderr)\nsys.exit(3)\n")

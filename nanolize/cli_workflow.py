@@ -544,6 +544,23 @@ def _trial_runs(identifier):
           "--trial-id " + identifier + " reads the same trial on", file=sys.stderr)
 
 
+def _trial_trace_warning(result):
+    """On stderr: a ready trial without a trace conservatively needs every tracked file."""
+    if result.get("status") != "ready" or result.get("trace") != "none":
+        return
+    import sys
+    count = (result.get("need") or {}).get("files")
+    warning = "nanolize: warning: reference renders could not be traced; need set includes all Git-tracked files"
+    if type(count) is int and count >= 0:
+        warning += f" ({count} files)"
+    warning += "."
+    reason = result.get("trace_reason")
+    if isinstance(reason, str) and reason:
+        # A reason may come from a trace on another node; keep control characters out of the terminal.
+        warning += " Reason: " + json.dumps(reason, ensure_ascii=True)
+    print(warning, file=sys.stderr)
+
+
 def dispatch(args):
     if args.command == "product-prepare":
         block = read_json(args.product)
@@ -555,6 +572,7 @@ def dispatch(args):
         result = prepare_product(args.path, block, args.state_root, executor=executor,
                                  allow_execution=args.allow_execution, trial_id=args.trial_id, output=args.output,
                                  wait=not args.no_wait, tell=_trial_runs)
+        _trial_trace_warning(result)
         # 0: the probe rendered and the manifest is written, or the trial still runs and was not waited for.
         return result, 0 if result.get("status") in {"ready", "running"} else 1
     if args.command == "knowledge-build":

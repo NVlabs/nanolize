@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -94,8 +95,17 @@ def loads_strict(data):
     def nonfinite(value):
         raise ValueError("Non-finite JSON number in untrusted input: " + value)
 
+    def finite_float(value):
+        # A number too large for a float (1e999) overflows to infinity without ever
+        # reaching parse_constant, which only sees the Infinity and NaN literals.
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError("Non-finite JSON number in untrusted input: " + value)
+        return number
+
     try:
-        return json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite)
+        return json.loads(data, object_pairs_hook=unique, parse_constant=nonfinite,
+                          parse_float=finite_float)
     except (UnicodeError, RecursionError, json.JSONDecodeError) as error:
         raise ValueError("Invalid untrusted JSON") from error
 

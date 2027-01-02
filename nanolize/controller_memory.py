@@ -88,7 +88,7 @@ def observed_code(binding):
 
 # What a comparison's verdict of a check reads of the original's run, beside the candidate's own run
 # (verification.compare_result): its outcome, its cases and the number of tests it ran.
-ORIGINAL_OBSERVED = ("status", "exit_code", "case_status", "tests_ran")
+ORIGINAL_OBSERVED = ("status", "exit_code", "case_status", "tests_ran", "tests_skipped")
 
 
 def compared_with(kind, result):

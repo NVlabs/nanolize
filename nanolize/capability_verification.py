@@ -333,6 +333,9 @@ def _current(root: Path, plan: dict) -> tuple[dict, str | None]:
         # is captured here, so such a plan is compared without it and stays current. A table the plan
         # carries is compared like the rest.
         expected.pop("file_imports", None)
+    if "prior_iterations" not in plan:
+        expected.pop("prior_iterations", None)
+        expected.pop("line_length_warning_limit", None)
     if plan != expected:
         raise ValueError(
             "Capability plan is stale or its selection was modified; replan before editing"

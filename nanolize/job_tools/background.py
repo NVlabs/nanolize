@@ -13,8 +13,9 @@ The processes an operation starts are tagged with it: those its own thread start
 helper thread starts while it is the only background operation of the process (a tool's thread
 pool). The main thread's processes (a controller round) never are. ``cancel`` ends only the tagged
 processes and their descendants. The operation's processes are also its cancellation points:
-once it is cancelled it cannot start another process, and waiting for or polling one of its
-processes raises execution.OperationCancelled in its thread. A cancel can come at any point of
+once it is cancelled it cannot start another process (outside ``cleanup``), and waiting for or
+polling one of its processes raises execution.OperationCancelled in its thread unless an exception
+is already unwinding or ``cleanup`` is active. A cancel can come at any point of
 the call, also while it seals what it did, so the job then returns to its last sealed checkpoint
 as a resume would (see settle): what the call sealed stays, what it had not sealed is undone, and
 the drafts stay where an author left them (a cancelled author call keeps its drafts).
@@ -25,15 +26,18 @@ stops (see job_runner). An operation whose process died is "interrupted" (see jo
 """
 from __future__ import annotations
 
+import subprocess
+import sys
+import threading
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-import subprocess
-import threading
 
 CANCEL_WAIT = 30.0  # seconds cancel waits for a cancelled operation's thread to end
 STOP_WAIT = 10.0  # the same when its job stops
 
 _GUARD = threading.Lock()  # guards the registries below
+_LOCAL = threading.local()  # per-thread cleanup depth (see cleanup)
 _LOCKS: dict[str, threading.RLock] = {}  # job directory -> its operation lock
 _RUNNING: dict[str, dict] = {}  # job directory -> {operation id: Operation}
 _THREADS: dict[int, "Operation"] = {}  # thread ident -> the operation it runs
@@ -176,6 +180,22 @@ def settle(config):
         execution._recover_checkpoint(config)
 
 
+@contextmanager
+def cleanup():
+    """Let a teardown block poll, wait for, or run untagged cleanup processes after cancellation."""
+    depth = getattr(_LOCAL, "cleaning", 0)
+    _LOCAL.cleaning = depth + 1
+    try:
+        yield
+    finally:
+        _LOCAL.cleaning = depth
+
+
+def _cleaning(*, existing=False):
+    """Whether this thread is in ``cleanup()`` or (for an already-started process) unwinding."""
+    return getattr(_LOCAL, "cleaning", 0) > 0 or (existing and sys.exc_info()[1] is not None)
+
+
 def _owner():
     """The operation a process started by this thread belongs to, or None (see the module docstring)."""
     with _GUARD:
@@ -183,13 +203,18 @@ def _owner():
         if operation is None and threading.current_thread() is not threading.main_thread():
             operations = [item for items in _RUNNING.values() for item in items.values()]
             operation = operations[0] if len(operations) == 1 else None
-        return None if operation is None or operation.settling else operation
+        if operation is None or operation.settling or _cleaning():
+            return None
+        return operation
 
 
-def _check(operation):
-    if operation is not None and operation.stopping and not operation.settling:
+def _check(operation, *, existing=False):
+    if (operation is not None and operation.stopping and not operation.settling
+            and not _cleaning(existing=existing)):
         from ..execution import OperationCancelled
-        raise OperationCancelled("The operation was " + operation.stopping + "; it starts and waits for no process")
+        raise OperationCancelled(
+            "The operation was " + operation.stopping + "; it starts and waits for no process"
+        )
 
 
 def _install():
@@ -217,11 +242,11 @@ def _install():
 
         def wait(self, timeout=None):
             code = super().wait(timeout)
-            _check(getattr(self, "_operation", None))
+            _check(getattr(self, "_operation", None), existing=True)
             return code
 
         def poll(self):
             code = super().poll()
-            _check(getattr(self, "_operation", None))
+            _check(getattr(self, "_operation", None), existing=True)
             return code
     subprocess.Popen = Popen

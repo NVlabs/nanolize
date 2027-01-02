@@ -107,8 +107,17 @@ def _product_files(snapshot, manifest):
         for name in (node.get("paths") or ()) if isinstance(node, dict) and isinstance(node.get("paths"), list) else ():
             if isinstance(name, str) and name:
                 selectors.add(os.path.normpath(name).replace(os.sep, "/"))
-    return sorted(name for name in snapshot["files"] if name not in carried and any(
-        selector == "." or name == selector or name.startswith(selector + "/") for selector in selectors))
+    from .iteration import ITERATION_MARKER, is_valid_marker_file
+    root_path = Path(snapshot["root"])
+    return sorted(
+        name for name in snapshot["files"]
+        if name not in carried
+        and not (
+            name == ITERATION_MARKER
+            and is_valid_marker_file(root_path / name, snapshot["files"].get(name))
+        )
+        and any(selector == "." or name == selector or name.startswith(selector + "/") for selector in selectors)
+    )
 
 
 def _product_inventory(measurement, snapshot, names):
@@ -1909,7 +1918,8 @@ def _require_current_policy(mode, scope_policy, size_target_policy):
 
 def plan_capabilities(path, manifest, retain_percent=50, locked=None, excluded=None,
                       mode="rewrite", scope_policy="explicit", scope_preset=None,
-                      _size_target_policy="advisory", _carry_follows_selection=True, _says_cut=True):
+                      _size_target_policy="advisory", _carry_follows_selection=True, _says_cut=True,
+                      _prior_iterations=None, _line_length_warning_limit=None):
     """Choose a functional scope for rewriting, independently of the source target.
 
     ``mode``, ``scope_policy`` and ``_size_target_policy`` accept only their
@@ -1923,6 +1933,7 @@ def plan_capabilities(path, manifest, retain_percent=50, locked=None, excluded=N
     which keeps that plan's rule and limit.
     """
     from .code_size import measure_code_size
+    from .iteration import detect_prior_iterations, line_length_warning_limit
     from .operations import operation_contract_digest
 
     _require_current_policy(mode, scope_policy, _size_target_policy)
@@ -1957,6 +1968,14 @@ def plan_capabilities(path, manifest, retain_percent=50, locked=None, excluded=N
         choices = scope_preset_choices(normalized, preset, locked)
         excluded = sorted(set(choices["excluded"]) | set([] if excluded is None else
                                                         _strings(excluded, "excluded")))
+    prior = (detect_prior_iterations(snapshot["root"], snapshot=snapshot)
+             if _prior_iterations is None else _prior_iterations)
+    prior = prior if type(prior) is int and prior >= 1 else 0
+    warning_limit = None
+    if prior >= 1:
+        warning_limit = (_line_length_warning_limit
+                         if type(_line_length_warning_limit) is int and _line_length_warning_limit >= 200
+                         else line_length_warning_limit(snapshot["root"], size_measurement))
     plan = _plan_from_inventory(
         snapshot["root"],
         manifest,
@@ -1973,6 +1992,8 @@ def plan_capabilities(path, manifest, retain_percent=50, locked=None, excluded=N
         file_imports=_file_imports(snapshot, inventory),
         carry_follows_selection=_carry_follows_selection,
         scopes=_cut(snapshot, inventory, _says_cut if isinstance(_says_cut, dict) else None) if _says_cut else None,
+        prior_iterations=prior,
+        line_length_warning_limit=warning_limit,
     )
     if "understanding" in plan["manifest"]:
         from .understanding import validate_understanding_source
@@ -2008,6 +2029,8 @@ def replan(plan, root=None, manifest=None, **frozen):
         "carry_follows_selection": carry_follows_selection(plan),
         # And how the scopes are cut: a plan saved before plans said so is recomputed without, and cut as it was.
         "scopes": plan.get("scopes"),
+        "prior_iterations": plan.get("prior_iterations", 0),
+        "line_length_warning_limit": plan.get("line_length_warning_limit"),
     }
     return _plan_from_inventory(plan["root"] if root is None else root,
                                 plan["manifest"] if manifest is None else manifest,
@@ -2058,6 +2081,8 @@ def _plan_from_inventory(
     file_imports=None,
     carry_follows_selection=True,
     scopes=None,
+    prior_iterations=0,
+    line_length_warning_limit=None,
 ):
     """Recompute an explicit rewrite scope from frozen source facts and token counts.
 
@@ -2269,6 +2294,11 @@ def _plan_from_inventory(
             "These capabilities build on each other in a circle (parent, depends_on; capabilities that share a "
             "file count as one), so the manifest's order decides which of them is written first: " + ", ".join(circle)
             for circle in circles(result))]))
+    if type(prior_iterations) is int and prior_iterations >= 1:
+        if type(line_length_warning_limit) is not int or line_length_warning_limit < 200:
+            raise ValueError("line_length_warning_limit must be an integer >= 200 when prior_iterations >= 1")
+        result["prior_iterations"] = prior_iterations
+        result["line_length_warning_limit"] = line_length_warning_limit
     if manifest.get(dependencies.FIELD):
         result["limitations"].append(
             "Every check finds what an install left outside the repository at its path of the tree it runs in ("

@@ -388,7 +388,7 @@ def brief(check, result, peak=None):
         # The same two runs, for what a comparison reads where no case decides (verification.compare_result): how
         # many tests the runner says it ran, and what a check that is compared by its output printed.
         if type(result.get("tests_ran")) is int:
-            item["scope_ran"] = result["tests_ran"]
+            item["scope_ran"] = {key: result.get(key) for key in ("tests_ran", "tests_skipped")}
         if check.get("compare") == "output" and not check.get("scenario") and not result.get("output_truncated"):
             item["scope_printed"] = _printed(result, check.get("_trees"))
     if check.get("_keep_output"):
@@ -1412,6 +1412,7 @@ def _scope(plan, made, items, there, shown):
     them: what a plan takes as ``locked`` to keep them (the shape of the scope check's
     ``closing``). It decides nothing and stops no submission."""
     from . import scope_baseline
+    from .repair_policy import fewer_tests
     found, report, project = made
     totals, original = report["totals"], {item["name"]: item for item in items if item["kind"] == "check"}
     rows, named = [], set()
@@ -1425,7 +1426,7 @@ def _scope(plan, made, items, there, shown):
         both = passed_before and item.get("status") == "passed"
         lost = (scope_baseline.lost_cases({"baseline": {"case_status": then.get("cases")}, "current": {"case_status": now}})
                 if both else None) or []
-        fewer = both and not lost and type(ran) is int and type(then.get("ran")) is int and ran < then["ran"]
+        fewer = fewer_tests(then.get("ran") or {}, ran or {}) if both and not lost else None
         steady = item.pop("scope_steady", None)
         streams = _streams(then.get("printed"), printed) if both and not lost and not fewer else []
         outcome = ("lost_cases" if lost else "fewer_tests" if fewer else "output_differs" if streams and steady
@@ -1436,7 +1437,7 @@ def _scope(plan, made, items, there, shown):
                **{key: item[key] for key in ("reason", "cause", "message", "duration_seconds", "exit_code")
                   if item.get(key) is not None and not (less and key == "reason")},
                **({"lost_cases": lost[:MAX_LISTED], "lost_cases_count": len(lost)} if lost else {}),
-               **({"tests_ran": {"on_original": then["ran"], "in_reduced_tree": ran}} if fewer else {}),
+               **({"tests_ran": {"on_original": fewer[0], "in_reduced_tree": fewer[1]}} if fewer else {}),
                **({"streams": streams} if streams else {}),
                # It printed something else there, and that is no finding: the original's own second run printed
                # something else too (the word of a job's comparison for such a check), or there was none to ask.

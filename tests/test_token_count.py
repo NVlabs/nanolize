@@ -447,7 +447,7 @@ class AuthorPromptTests(unittest.TestCase):
         # designed benchmarks, one whose criteria are numbers of the project's own benchmark command) and the two
         # of a job that compares what authors write with the original (one that sends no drafts back, one that does),
         # and the one of a job that builds what its authors hand in.
-        self.assertEqual(len(views), 14)
+        self.assertEqual(len(views), 15)
         for view in views:
             with self.subTest(view["key"]):
                 self.assertEqual(NAMED.search(view["text"]).group(1), rewrite.count_command(prompt_views.PYTHON))

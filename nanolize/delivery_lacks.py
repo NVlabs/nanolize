@@ -753,6 +753,15 @@ def _module_paths(sides, files_gone, moved, named, modules, imported):
     return rows, contract
 
 
+def _original_has_valid_marker(sides):
+    from .iteration import ITERATION_MARKER, MAX_MARKER_BYTES, is_valid_marker_bytes
+    entry = sides.before.get(ITERATION_MARKER)
+    if entry is None or type(entry[1]) is not int or entry[1] > MAX_MARKER_BYTES:
+        return False
+    raw = _texts(sides.repository, sides.before, [ITERATION_MARKER], sides.deadline).get(ITERATION_MARKER)
+    return isinstance(raw, str) and is_valid_marker_bytes(raw.encode("utf-8"))
+
+
 def _other_files(plan, sides, ignore):
     """(the original's other files that the delivery has no file for at the same path, sorted; how
     many of its other files are in the delivery and differ). Other files: what the original
@@ -761,10 +770,14 @@ def _other_files(plan, sides, ignore):
     none of them; for a plan without it, the files with a source suffix), no selected file (those
     are files_gone's), no test, not carried and not in ``ignore``. Compared by their object ids:
     nothing of them is read."""
+    from .iteration import ITERATION_MARKER
+    skip_marker = _original_has_valid_marker(sides)
     inventory = plan.get("inventory")
     source = set(inventory) if isinstance(inventory, dict) else {name for name in sides.before if classify(name) == "source"}
     selected = {name for name in (plan.get("selection") or {}).get("retained_files") or [] if isinstance(name, str)}
-    other = sorted(name for name in sides.before if name not in source and name not in selected
+    other = sorted(name for name in sides.before
+                   if not (skip_marker and name == ITERATION_MARKER)
+                   and name not in source and name not in selected
                    and name not in sides.carried and name not in ignore and classify(name) != "test")
     return ([name for name in other if name not in sides.after],
             sum(sides.before[name][0] != sides.after[name][0] for name in other if name in sides.after))

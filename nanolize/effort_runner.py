@@ -770,16 +770,19 @@ def run_agent(role, workspace, prompt, schema, run_dir, *, config=None, guard=No
                 time.sleep(.05)
     except BaseException as error:
         caught = error
+        raise
     finally:
-        if process is not None and process.poll() is None:
-            process.terminate()
-            try:
-                process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                if identity:
-                    terminate_owned_processes(identity)
-                process.kill()
-                process.wait(timeout=3)
+        from .job_tools import background
+        with background.cleanup():
+            if process is not None and process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    if identity:
+                        terminate_owned_processes(identity)
+                    process.kill()
+                    process.wait(timeout=3)
         try:
             supervisor = _read_json(directory / "supervisor.json")
         except (OSError, ValueError):
@@ -799,11 +802,17 @@ def run_agent(role, workspace, prompt, schema, run_dir, *, config=None, guard=No
             if pending:
                 supervisor["cleanup"] = {"state": "cleanup_pending", "remaining": len(pending)}
         if (supervisor.get("cleanup", {}).get("reason") == "missing_supervisor_receipt"
-                and supervisor["cleanup"].get("state") != "released"
-                and (process is None or process.poll() is not None) and not _leased_alive(directory)):
-            # The supervisor died before its own receipt, but none of the processes
-            # it leased survived: cleanup is complete rather than pending forever.
-            supervisor["cleanup"] = {"state": "released", "reason": "missing_supervisor_receipt", "remaining": 0}
+                and supervisor["cleanup"].get("state") != "released"):
+            with background.cleanup():
+                ended = process is None or process.poll() is not None
+            if ended and not _leased_alive(directory):
+                # The supervisor died before its own receipt, but none of the processes
+                # it leased survived: cleanup is complete rather than pending forever.
+                supervisor["cleanup"] = {
+                    "state": "released",
+                    "reason": "missing_supervisor_receipt",
+                    "remaining": 0,
+                }
         text = _read_events(directory, config["max_output_bytes"]) or ""
         status = "cancelled" if caught else supervisor.get("status", "failed")
         result, error_reason = None, None
@@ -837,8 +846,6 @@ def run_agent(role, workspace, prompt, schema, run_dir, *, config=None, guard=No
         save_record(directory / "run.json", receipt)
         if temporary is not None:
             shutil.rmtree(temporary, ignore_errors=True)  # the session wrote there: nothing in it is followed
-    if caught:
-        raise caught
     return receipt
 
 

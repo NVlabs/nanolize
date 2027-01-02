@@ -270,7 +270,8 @@ def _repair_report(root, report, *, auto_repair=True, allow_execution=False,
     # Includes the original ignore rules: input visibility is part of the frozen
     # test inventory, so ignored oracle fixtures never become discovered tests.
     from .capabilities import carried_paths
-    protected = rewrite.protected_files(root, frozen_original, plan["inventory"], carried=carried_paths(plan))
+    carried = carried_paths(plan)
+    protected = rewrite.protected_files(root, frozen_original, plan["inventory"], carried=carried)
     _clone_candidate(root, candidate, branch, extra_files=protected, plan=plan)
     boundary = rewrite.make_workspace(author, plan)
     boundary["candidate_source_copied_to_authoring"] = False
@@ -327,9 +328,17 @@ def _repair_report(root, report, *, auto_repair=True, allow_execution=False,
             _clone_candidate(candidate, next_candidate, next_branch, extra_files=protected, plan=plan)
             try:
                 # The candidate is its owner's own tree: nothing of it is put back to the original's commit.
+                from .iteration import project_owns_marker, stamp_iteration_marker
                 from .leaf_assignment import designed_places
+                owns_marker = project_owns_marker(
+                    next_candidate,
+                    protected=protected,
+                    carried=carried,
+                    baseline=frozen_original,
+                    plan=plan,
+                )
                 integrated = rewrite.integrate(author, next_candidate, protected, baseline=frozen_original,
-                                               restore=False, designed=designed_places(plan))
+                                               carried=carried, restore=False, designed=designed_places(plan))
             except rewrite.GeneratedOutputRejected as error:
                 # Rejected output is a failed attempt with feedback naming its own
                 # paths; drafts return to their state before this call.
@@ -359,6 +368,15 @@ def _repair_report(root, report, *, auto_repair=True, allow_execution=False,
             repair.pop("unresolved_configuration_references", None)
             if integrated.get("unresolved_configuration_references"):
                 repair["unresolved_configuration_references"] = integrated["unresolved_configuration_references"]
+            if not owns_marker:
+                stamp_iteration_marker(
+                    next_candidate,
+                    plan.get("prior_iterations", 0),
+                    protected=protected,
+                    carried=carried,
+                    baseline=frozen_original,
+                    plan=plan,
+                )
             execution._commit(next_candidate)
             before = workflow._identity(next_candidate)
             names = repair_check_names(plan, decision)

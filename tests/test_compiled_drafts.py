@@ -291,7 +291,7 @@ class SaveTests(unittest.TestCase):
             self.assertEqual("built" in words, shells is not None)
         self.assertEqual(trees[0], trees[1])
         self.assertEqual(answers[0], answers[1])
-        self.assertEqual(sorted(trees[0]), ["data/table.bin", "lib/core.c", "lib/core.h", "lib/more.c"])
+        self.assertEqual(sorted(trees[0]), [".nanolize.json", "data/table.bin", "lib/core.c", "lib/core.h", "lib/more.c"])
 
 
 if __name__ == "__main__":

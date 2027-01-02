@@ -84,8 +84,36 @@ def _target_names(node, names):
         _target_names(node.value, names)
 
 
+def type_checking_truth(test):
+    """What ``test`` evaluates to at import time from ``TYPE_CHECKING == False`` alone: ``True``,
+    ``False``, or ``None`` when other runtime conditions can still decide the branch. The author's
+    self-check holds a copy of this function (author_selfcheck.SCRIPT):
+    tests/test_author_selfcheck.py holds the copy to it."""
+    if isinstance(test, ast.Name) and test.id == "TYPE_CHECKING":
+        return False
+    if (isinstance(test, ast.Attribute) and isinstance(test.value, ast.Name)
+            and test.attr == "TYPE_CHECKING"):
+        return False
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        inner = type_checking_truth(test.operand)
+        return None if inner is None else not inner
+    if isinstance(test, ast.BoolOp):
+        parts = [type_checking_truth(value) for value in test.values]
+        if isinstance(test.op, ast.And):
+            if False in parts:
+                return False
+            return True if all(item is True for item in parts) else None
+        if isinstance(test.op, ast.Or):
+            if True in parts:
+                return True
+            return False if all(item is False for item in parts) else None
+    return None
+
+
 def _defined(tree):
-    """``(names, open)``: the names a module binds at its top level, and whether it may bind others."""
+    """``(names, open)``: the names a module binds at its top level when imported, and whether it
+    may bind others. Bare annotations (``x: T``) and ``TYPE_CHECKING``-only branches bind nothing
+    at runtime."""
     names, opened = set(), False
 
     def visit(nodes):
@@ -102,7 +130,10 @@ def _defined(tree):
             elif isinstance(node, ast.Assign):
                 for item in node.targets:
                     _target_names(item, names)
-            elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+            elif isinstance(node, ast.AnnAssign):
+                if node.value is not None:
+                    _target_names(node.target, names)
+            elif isinstance(node, (ast.AugAssign, ast.NamedExpr)):
                 _target_names(node.target, names)
             elif isinstance(node, TYPE_ALIAS):
                 names.add(node.name.id)
@@ -122,6 +153,14 @@ def _defined(tree):
                     if item.optional_vars is not None:
                         _target_names(item.optional_vars, names)
                 visit(node.body)
+            elif isinstance(node, ast.If):
+                branch = type_checking_truth(node.test)
+                if branch is False:
+                    visit(node.orelse)
+                elif branch is True:
+                    visit(node.body)
+                else:
+                    visit(node.body + node.orelse)
             else:
                 for field in ("body", "orelse", "finalbody"):
                     body = getattr(node, field, None)

@@ -406,10 +406,20 @@ def survey(root, graph=None, limit=None):
     A file is the repository's where Git holds it: a file that only lies in the tree (untracked) is in
     no export of the reviewed commit, so it is in no list here. A plain folder's files are all its own.
     """
+    from .iteration import ITERATION_MARKER, is_valid_marker_file
     root = Path(root).resolve(strict=True)
     snapshot = collect_snapshot(root)
-    held = _tracked(root)
-    files = {name: entry for name, entry in snapshot["files"].items() if held is None or name in held}
+    valid_marker = (
+        ITERATION_MARKER in snapshot["files"]
+        and is_valid_marker_file(root / ITERATION_MARKER, snapshot["files"][ITERATION_MARKER])
+    )
+    raw_held = _tracked(root)
+    held = None if raw_held is None else (raw_held - ({ITERATION_MARKER} if valid_marker else set()))
+    files = {
+        name: entry
+        for name, entry in snapshot["files"].items()
+        if (held is None or name in held) and not (valid_marker and name == ITERATION_MARKER)
+    }
     wide = product_trace.need(graph, files) if graph else sorted(files)
     need = product_trace.need(graph, files, listings=False) if graph else wide
     used = product_trace.need(graph, held) if graph and held is not None else held or ()
