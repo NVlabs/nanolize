@@ -337,7 +337,7 @@ OTHER = {
         "built_product_withheld", "dependency_directories", "gpu_not_had", "name_prefix",
         "max_age", "missing_file", "model_calls",
         "original_checks", "performance_claims", "performance_leaves", "performance_none", "python_files",
-        "python_functions", "retain_percent", "test_designer", "test_reviewer", "tests_and_scenarios",
+        "python_functions", "retain_percent", "sessions_at_once", "test_designer", "test_reviewer", "tests_and_scenarios",
         # Where a leaf's designed files stand (the place of a design, tried before any designer is asked, and
         # what a trial says of it before a job): how the run of the file with one passing test ended, and what a
         # trial's answer says of a place it did not try. No file is refused

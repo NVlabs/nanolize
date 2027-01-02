@@ -545,7 +545,9 @@ head's `records` until a journal line names it. Rejected output makes no candida
   before anything is spent): the call is for that scope's capabilities, its `controller_request`
   and `scope_brief` name the scope, and its author is told that other scopes are written at the
   same time, to write only that scope and to create or change no package-level file the scopes
-  share (the catalog's `author.scope.concurrent`, as `scope_brief.concurrent`). Where the
+  share (the catalog's `author.scope.concurrent`, as `scope_brief.concurrent`). Authors that run
+  at the same time are told their part of the processors, as designers are
+  ([the leaf tests](graph-rewrite.md)). Where the
   requests of one batch name scopes of more than one dependency layer (`scopes.across_layers`),
   each of those authors that writes a first draft (role `implement`) is told one sentence more
   (`author.scope.concurrent.layers`, as `scope_brief.concurrent_layers`): the index of the files

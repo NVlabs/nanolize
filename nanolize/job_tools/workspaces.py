@@ -37,6 +37,7 @@ import uuid
 from .. import execution as ex
 from .. import original_overlap, records, reviewer_report, rewrite
 from .. import rewrite_stages as stages
+from ..check_executor import SESSIONS
 from . import Refused, context, layering, ledger, operation_id, parallel_mode, read_state, tool
 from .authoring import (CANDIDATE_ID, DISCARD, PASSAGES, REASON, REQUEST, SCOPE, _drafts, _reason, authorable, clashes,
                         copy_parts, is_pure_differential_repair, keep_drafts, left, listed, merge_mappings,
@@ -255,8 +256,8 @@ def _beside(ctx, asked):
 def _batch(ctx, calls, parallel, message=None, codes=None):
     """Run the prepared author calls (workspace id, directory, mode, instruction, role), ``parallel`` at a
     time; the rest wait for one to end. ``message``: what the job's event says (a parallel group's), and
-    ``codes`` the codes of that event."""
-    config, job_dir = ctx.config, ctx.job_dir
+    ``codes`` the codes of that event. Each author is told its part of the processors (SESSIONS)."""
+    config, job_dir = {**ctx.config, SESSIONS: min(parallel, len(calls))}, ctx.job_dir
     ex._event(job_dir, "workspace_agents", message or str(len(calls)) + " author call" + ("s" if len(calls) > 1 else "")
               + " in implementation workspaces, " + str(parallel) + " at a time.", **({"event_codes": codes} if codes else {}))
     deadline, submitted = ex._work_deadline(config), []

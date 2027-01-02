@@ -71,6 +71,10 @@ def _json(value):
     return json.dumps(value, indent=2, ensure_ascii=False)
 
 
+# Where a role that nanolize launches through a runner reads how many workers its tests and builds may have.
+_PROCESSORS = ("the runner's standard input, a line after the isolation notice, on every call that runs beside other "
+               "sessions of the job, or of the other job of a local pair; here on a machine that gives each of them 4 "
+               "processors")
 # Where a role that nanolize launches through a runner reads the notice about other processes.
 _OTHER_PROCESSES = ("the last line of the runner's standard input, after the isolation notice, on every call of a job "
                     "of a local pair (two jobs on one machine, where a session may see the other job's processes)")
@@ -298,6 +302,12 @@ def _author():
                 "jobs on one machine, where a session may see the other job's processes)",
                 rewrite.author_prompt(WORKSPACE, CONTRACT, feedback_path=FEEDBACK, controller=True, python=PYTHON,
                                       beside=True)[len(plain):], main=False)
+    yield _view("author", "prompt: processors", "What the prompt adds where other sessions run beside the author",
+                "the last line of the runner's standard input (before the line on other processes, in a local pair) on "
+                "every author call of a batch or a group that runs several at once, and of a local pair; here on a "
+                "machine that gives each of them 4 processors",
+                rewrite.author_prompt(WORKSPACE, CONTRACT, feedback_path=FEEDBACK, controller=True, python=PYTHON,
+                                      workers=4)[len(plain):], main=False)
     yield _view("author", "contract.json[graph-contract manifest]", "The contract's wording for a graph-contract manifest",
                 ".nanolize-rewrite/contract.json: as the contract's wording, with external_contract.note; each "
                 "capability also has its surface and, when external, its interface entries", _json(wording), main=False)
@@ -785,6 +795,8 @@ def _controller():
                 effort_runner.as_sent(controller._prompt(parallel)), main=False)
     yield _view("controller", "other processes", "What follows the isolation notice in a job of a local pair",
                 _OTHER_PROCESSES, effort_runner.as_sent("", beside=True)[len(effort_runner.as_sent("")):], main=False)
+    yield _view("controller", "processors", "What follows the isolation notice where other sessions run beside it",
+                _PROCESSORS, effort_runner.as_sent("", workers=4)[len(effort_runner.as_sent("")):], main=False)
     yield _view("controller", "context.json[scope_references]",
                 "What the context adds when the original's files of two scopes of one layer refer to each other",
                 "scope_references in the round's context of a job whose manifest was bound to a structure index, once "
@@ -1129,6 +1141,8 @@ def _test_design():
     for role in ("test_designer", "test_reviewer", "test_challenger"):
         yield _view(role, "other processes", "What follows the isolation notice in a job of a local pair",
                     _OTHER_PROCESSES, effort_runner.as_sent("", beside=True)[len(effort_runner.as_sent("")):], main=False)
+        yield _view(role, "processors", "What follows the isolation notice where other sessions run beside it",
+                    _PROCESSORS, effort_runner.as_sent("", workers=4)[len(effort_runner.as_sent("")):], main=False)
     from . import differential_testing
     yield _view("test_challenger", "prompt", "The post-author differential test challenger's prompt",
                 "the runner's standard input for a post-author differential test challenger session: the instructions, "

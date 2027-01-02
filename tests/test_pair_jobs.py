@@ -1086,7 +1086,7 @@ class LocalPairTests(PairJobs, unittest.TestCase):
         self.machine()
         _, _, told, _ = self.local("told")
         prompt, request = called(told, plain, "a")
-        self.assertTrue(prompt.endswith(prompts.text("shared.isolation") + "\n" + notice + "\n"))
+        self.assertTrue(prompt.endswith(effort_runner.as_sent("", beside=True, workers=check_executor.session_workers({}, jobs=2))))
         self.assertEqual(request["process_space"], "as the runner makes it")
         # A Codex session of a pair that is kept apart by instruction: told, and started as it always was.
         prompt, request = called(told, codex, "b")

@@ -33,10 +33,10 @@ REVIEWS = {"report": REVIEW,
                {"capabilities": ["core"], "path": "core.py", "statement": "Wrong:\n```python\nreturn config.get(key) or default\n```"}]},
            "broken": "{\"summary\": "}
 # The author: the words of the controller's instructions are what it does (default: write good
-# code). Every call records its prompt and the feedback it saw; "barrier" waits until two calls
-# have started, so calls that pass it ran at the same time.
+# code). Every call records its prompt and the feedback it saw; "barrier" records its environment and
+# waits until two calls have started, so calls that pass it ran at the same time.
 RUNNER = """from pathlib import Path
-import json, shutil, sys, time
+import json, os, shutil, sys, time
 root, control = map(Path, sys.argv[1:3]); prompt = sys.stdin.read()
 counter = control / 'count'; n = int(counter.read_text()) + 1 if counter.exists() else 1
 counter.write_text(str(n)); (control / ('prompt-' + str(n))).write_text(prompt)
@@ -46,6 +46,7 @@ feedback = json.loads(path.read_text()) if path.exists() else {}
 actions = ((feedback.get('controller_request') or {}).get('instructions') or 'good').split()
 barrier = Path(BARRIER)
 if 'barrier' in actions:
+    (barrier / (root.parent.name + '.json')).write_text(json.dumps(dict(os.environ)))
     (barrier / (root.parent.name + '.start')).write_text(str(time.time()))
     deadline = time.monotonic() + 30
     while len(list(barrier.glob('*.start'))) < 2:

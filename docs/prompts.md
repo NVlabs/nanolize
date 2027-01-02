@@ -647,6 +647,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `author/prompt[controller job, feedback, performance of the project's own command]` | 23495 | `522fa27ec58f` |
 | `author/prompt[controller job, first call, a job that builds]` | 25238 | `dfd64383d120` |
 | `author/prompt: other processes` | 472 | `c44c7b0bdc57` |
+| `author/prompt: processors` | 422 | `997d72e52a13` |
 | `author/contract.json[graph-contract manifest]` | 21086 | `c6cb9454b233` |
 | `author/rewrite_policy[graph-contract manifest]` | 10058 | `06b3d316c6cd` |
 | `author/contract.json[an install that holds releases of the project's own packages]` | 7490 | `b421952fd6a3` |
@@ -1942,6 +1943,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `controller/installation without Python` | 416 | `d8d1203e22f0` |
 | `controller/prompt[parallel mode on]` | 93916 | `b26d8dc7a4a0` |
 | `controller/other processes` | 472 | `c44c7b0bdc57` |
+| `controller/processors` | 422 | `997d72e52a13` |
 | `controller/context.json[scope_references]` | 2087 | `164320f035cd` |
 | `controller/tools[performance]` | 63 | `263ea8a32634` |
 
@@ -2482,6 +2484,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | View | Characters | SHA-256 |
 | --- | --- | --- |
 | `test_challenger/other processes` | 472 | `c44c7b0bdc57` |
+| `test_challenger/processors` | 422 | `997d72e52a13` |
 | `test_challenger/prompt[with differential_fuzzing]` | 11116 | `025944a80e51` |
 
 ### Entries of the catalog no view shows
@@ -2644,6 +2647,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `test_designer/feedback after a knockout[vitest or Jest files]` | 1791 | `1a8525cfc231` |
 | `test_designer/trial` | 872 | `fd737683abe1` |
 | `test_designer/other processes` | 472 | `c44c7b0bdc57` |
+| `test_designer/processors` | 422 | `997d72e52a13` |
 
 ### Entries of the catalog no view shows
 
@@ -3056,6 +3060,7 @@ The same texts under other settings, and long texts that are rarely read. `nanol
 | `test_reviewer/exclusions` | 3366 | `d0b08d807a4e` |
 | `test_reviewer/exclusions[graph-contract manifest]` | 4380 | `9453e38c2a18` |
 | `test_reviewer/other processes` | 472 | `c44c7b0bdc57` |
+| `test_reviewer/processors` | 422 | `997d72e52a13` |
 
 ### Entries of the catalog no view shows
 

@@ -47,12 +47,12 @@
  },
  "entries": {
   "author": {
-   "entries": 250,
-   "sha256": "dde31de81e282762360c6c5daa8e2eed6db364457fbe261dea6f6368d48c0f41"
+   "entries": 251,
+   "sha256": "6c7397be5e94bc971e6bdf7bdc3975bcd8898f31713a6917f59b9b29ca06750e"
   },
   "controller": {
-   "entries": 12,
-   "sha256": "0ce009c6b6a72958ed6313a9b4555e51fba144be3de6677006927220526d19ed"
+   "entries": 13,
+   "sha256": "446262953cdd9098fa53a9972b53e43c3d0c1a4732739e107c3d03676951cb11"
   },
   "examiner": {
    "entries": 5,
@@ -67,16 +67,16 @@
    "sha256": "2b181ee1c28cceb2417b69f027bc8586c1561130329789600b8b85d5a774d2b6"
   },
   "test_challenger": {
-   "entries": 5,
-   "sha256": "251a16aaa0b9a11c7a84c964c50b0ba1ccea3f665afff4013f19bdf628216c61"
+   "entries": 6,
+   "sha256": "14704e2379b3fca2dbeceb145453433ac3ddc8c8586a6854f392a83c356e51f5"
   },
   "test_designer": {
-   "entries": 234,
-   "sha256": "5688a53d59eb562d4ccfbd8deab9a3d694e97982b73000e1d6ea0fa76501c045"
+   "entries": 235,
+   "sha256": "ff57881b3c3cf1a3ecb2b1679128f46041e2b21537a7d9746a37e9c36cd01b70"
   },
   "test_reviewer": {
-   "entries": 33,
-   "sha256": "958ca1e75bb67f08f403eb9907851827eadc8997d45304f942963b694998aac0"
+   "entries": 34,
+   "sha256": "012b448198ab6e05572d4b5a8652794485b9c6f93c2f15ac858297b2e55b26ce"
   },
   "review_chat": {
    "entries": 4,
@@ -87,8 +87,8 @@
    "sha256": "61c1f6b243440928be07f67bbd0da37af82a6aab27235a68c4bf735cabfedeeb"
   },
   "all": {
-   "entries": 519,
-   "sha256": "fdb831d6e889026950543e17517ebc7ab8fe5f219b12182d94bea5c576aeeb39"
+   "entries": 520,
+   "sha256": "e36576979e18e4df4dc03a263fad14fc5c913c86a8ce4dc80018846d47a45e9b"
   }
  }
 }

@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from test_next_candidates import BAD, GOOD, REVIEW, UTIL, NextJob, read
-from nanolize import execution, source_reference
+from nanolize import check_executor, execution, prompts, source_reference
 from nanolize.job_tools import ledger, read_journal
 
 
@@ -60,6 +60,23 @@ class WorkspaceTests(NextJob, unittest.TestCase):
         self.assertEqual(((self.job_dir / "worktree" / "core.py").read_text(),
                           (self.job_dir / "worktree" / "util.py").read_text()), (GOOD, UTIL))
         self.assert_original_unchanged()
+
+    def test_authors_that_run_at_once_are_told_their_part_of_the_processors_and_one_alone_is_not(self):
+        # Nothing said so before (#114): each session's Jest took every core but one, and a few sessions together
+        # brought a workstation down.
+        self.start(max_attempts=3)
+        ids = [self.create(), self.create(), self.create()]
+        with patch.object(check_executor, "cpu_quota", return_value=18):
+            self.batch(ids[:2], ["barrier good", "barrier util"], max_parallel=2)
+            self.batch(ids[2:], ["barrier good"])
+        for identity, workers in zip(ids, ("9", "9", None)):
+            prompt = read_text(self.workspace(identity) / "authoring" / ".nanolize-rewrite" / "prompt-1")
+            environment = read(self.barrier / (identity + ".json"))
+            self.assertEqual([environment.get(name) for name in check_executor.WORKER_VARIABLES], [workers] * 4)
+            if workers:
+                self.assertTrue(prompt.endswith(prompts.render("shared.processors", workers=workers) + "\n"))
+            else:
+                self.assertNotIn("share this machine's processors", prompt)
 
     def test_what_a_workspaces_author_was_lent_is_on_record_with_the_mode_of_its_call(self):
         # Before: the call was started without its mode, so the record of what it was lent said null.

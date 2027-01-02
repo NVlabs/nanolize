@@ -35,7 +35,7 @@ from .. import differential_testing
 from .. import execution as ex
 from .. import performance, performance_commands, performance_evidence, records
 from .. import rewrite_stages as stages
-from ..check_executor import EXCLUDED, NOT_RUN_HERE
+from ..check_executor import EXCLUDED, NOT_RUN_HERE, SESSIONS
 from ..rewrite_policy import size_target_allows_delivery
 from . import Refused, builds, freeze, layout, ledger, pipeline, tool
 
@@ -1448,7 +1448,8 @@ def _build_challenger_runner(ctx, original_root, candidate_root, policy, *, depe
                 payload,
                 schema,
                 run_dir,
-                eff_runner_cfg,
+                # Only the shards of a challenge run beside one another.
+                {**eff_runner_cfg, SESSIONS: cfg["max_concurrent_shards"] if (payload or {}).get("shard_id") else 1},
             )
             if isinstance(res, dict):
                 rt_hint = (payload or {}).get("target_python") or (payload or {}).get("target_runtime")

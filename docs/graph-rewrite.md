@@ -2932,7 +2932,13 @@ What changes for a job on such a manifest:
   machine's memory and the model account's rate limit allow, not its cores:
   with four at once, one detectron2 job's 18 designers took 102 minutes, and
   a designer that waits for a worker starts late, or not at all once the
-  time rounds start in is over. A designer's workspace holds the rules a
+  time rounds start in is over. The processors are divided among the sessions
+  instead: each of several that run at once is told how many workers its test
+  runs and builds may start (the processors the job may use, divided by the
+  sessions), in words (`shared.processors` of the catalog: Jest reads the
+  number nowhere else) and in the variables that pytest-xdist, vitest, cargo
+  and `cmake --build` read. It is an instruction and no limit: nothing stops a
+  session that starts more. A designer's workspace holds the rules a
   file obeys before it runs as a program (`.nanolize/check_design.py`,
   `nanolize/design_static.py`: the module the job itself applies), which it
   is told to run on its files before it answers. For a session that is asked
