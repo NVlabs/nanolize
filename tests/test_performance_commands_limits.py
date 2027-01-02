@@ -205,14 +205,19 @@ class StepTests(unittest.TestCase):
     def test_the_step_is_started_behind_the_limit_of_the_accounts_processes_now_and_its_own_more(self):
         import resource  # noqa: F401  (the child reads its limit with it)
         reads = check([sys.executable, "-c", "import resource; print(resource.getrlimit(resource.RLIMIT_NPROC)[0])"])
-        with patch.object(verification, "_tasks", return_value=1000):
-            result = verification._run_process(self.tree, verification.limited(reads, processes=500))
-        # The account's processes now and four times the step's number more; a limit the machine already has
-        # below that stays as it is (the shell line of the limit only ever lowers it).
+        # No scope, so the shell line of the limit is what decides on a host where a scope could be made too.
+        reads = {**reads, "_no_scope": True}
+        # The account's processes now and four times the step's number more; where the account's visible tasks
+        # are at ROOM_FLOOR or more, compiled steps' default floor keeps a shared-UID host's true count from
+        # refusing the first fork. A limit the machine already has below that stays as it is (the shell line
+        # of the limit only ever lowers it).
         own = resource.getrlimit(resource.RLIMIT_NPROC)[0]
-        expected = 1000 + verification.ACCOUNT_ROOM * 500
-        self.assertEqual((result["status"], result["stdout"].strip()),
-                         ("passed", str(expected if own == resource.RLIM_INFINITY else min(own, expected))))
+        for counted, processes, expected in ((40000, 2000, 48000), (1000, 500, 32768)):
+            with self.subTest(counted=counted, processes=processes), \
+                    patch.object(verification, "_tasks", return_value=counted):
+                result = verification._run_process(self.tree, verification.limited(reads, processes=processes))
+            self.assertEqual((result["status"], result["stdout"].strip()),
+                             ("passed", str(expected if own == resource.RLIM_INFINITY else min(own, expected))))
         # The form is the one the compiled toolkits start a program with, whatever shell /bin/sh is.
         from nanolize.compiled import common
         with patch.object(verification, "_tasks", return_value=7):

@@ -57,7 +57,11 @@ left, and writes what it found to the descriptor it was given, a line a fact, in
                              processes held between two looks is not in it, nor a page of a file (also one
                              of a memory file system, which holds memory), nor what a device holds for them
                              (a GPU's memory)
-    limit KIND ALLOWED SEEN  the step passed a limit (processes: threads; memory: megabytes) and was ended
+    limit KIND ALLOWED SEEN  the step passed a limit (processes: threads; memory: megabytes) and was ended.
+                             A memory limit that the step's control group reached is also said so when the
+                             settings ask for it (``oom=1``, under a cgroup MemoryMax): the launcher reads
+                             its control group's OOM kills before the command and after the step has ended,
+                             and reports the limit when that number grew and the command did not end cleanly
     left N                   processes that still held the step's output when their wait was over
     told 1                   the verifier asked for the end (its time limit, an interruption)
     late 1                   and the command itself had ended by then: what it left was still there
@@ -219,6 +223,61 @@ def holding(root):
     return count if mine else 0
 
 
+def _oom_fields(path, names):
+    """The first of ``names`` found in a key-value file of a control group, as an int; None where the
+    file or none of the names can be read."""
+    found = {}
+    try:
+        with open(path, "rb") as stream:
+            for line in stream:
+                name, _, rest = line.partition(b" ")
+                if name in names and rest.strip():
+                    try:
+                        found[name] = int(rest.split()[0])
+                    except ValueError:
+                        continue
+    except OSError:
+        return None
+    for name in names:
+        if name in found:
+            return found[name]
+    return None
+
+
+def oom_kill_count(own="/proc/self/cgroup", root="/sys/fs/cgroup"):
+    """How many OOM kills this process's memory control group records now (cgroup v2
+    ``memory.events``'s ``oom_kill``, else ``oom``; cgroup v1 ``memory.oom_control``'s ``oom_kill``),
+    or None where no control group of this process can be read."""
+    try:
+        with open(own, "rb") as stream:
+            lines = stream.read().splitlines()
+    except OSError:
+        return None
+    unified, legacy = [], []
+    for line in lines:
+        fields = line.split(b":", 2)
+        if len(fields) != 3:
+            continue
+        _, controllers, relative = fields
+        path = relative.decode("utf-8", "replace").lstrip("/")
+        if not controllers:  # cgroup v2
+            events = os.path.join(root, path, "memory.events") if path else os.path.join(root, "memory.events")
+            count = _oom_fields(events, (b"oom_kill", b"oom"))
+            if count is not None:
+                unified.append(count)
+        elif b"memory" in controllers.split(b","):
+            events = os.path.join(root, "memory", path, "memory.oom_control") if path \
+                else os.path.join(root, "memory", "memory.oom_control")
+            count = _oom_fields(events, (b"oom_kill",))
+            if count is not None:
+                legacy.append(count)
+    if unified:
+        return sum(unified)
+    if legacy:
+        return sum(legacy)
+    return None
+
+
 def held(pids):
     """The files of the memory file system (MEMORY_FILES) that the processes ``pids`` have open or mapped now,
     as the paths the system names (bytes). A file that was removed already is none."""
@@ -265,6 +324,7 @@ def main(arguments):
     most, allowed = int(settings.get("tasks") or 0), int(settings.get("bytes") or 0)
     every, grace = float(settings.get("watch") or 2.0), float(settings.get("grace") or 0.0)
     watching, whole = bool(most or allowed), settings.get("whole") == "1"
+    oom = settings.get("oom") == "1"
     me, said = os.getpid(), {}
     try:
         import ctypes
@@ -277,6 +337,11 @@ def main(arguments):
         # is the account's too, and what this process says of it must be this process's own words.
         system.prctl(DUMPABLE, 0, 0, 0, 0)
     except Exception:
+        pass
+    try:  # where permitted, the scope's OOM killer prefers the command (child sets +500) over this launcher
+        with open("/proc/self/oom_score_adj", "w") as score:
+            score.write("-500")
+    except OSError:
         pass
     waited = {signal.SIGCHLD, signal.SIGTERM}
     signal.signal(signal.SIGCHLD, lambda *_: None)  # so that the system keeps it for the wait below
@@ -298,6 +363,7 @@ def main(arguments):
 
     failed_read, failed_write = os.pipe()  # closed when the command is started: what is read then says that it was not
     begun = time.monotonic()
+    before_oom = oom_kill_count() if oom else None
     child = os.fork()
     if child == 0:
         try:
@@ -306,6 +372,11 @@ def main(arguments):
             for name in ("SIGPIPE", "SIGXFZ", "SIGXFSZ"):  # what an interpreter ignores for itself: the command's are its own
                 if hasattr(signal, name):
                     signal.signal(getattr(signal, name), signal.SIG_DFL)
+            try:  # the command, not this launcher, is the OOM killer's likeliest victim in its scope
+                with open("/proc/self/oom_score_adj", "w") as score:
+                    score.write("500")
+            except OSError:
+                pass
             os.environ.update(given)
             os.execvp(command[0], command)
         except BaseException as error:
@@ -357,8 +428,9 @@ def main(arguments):
         # process, which ends with the command and a moment after it: it is given that moment, so that a step
         # which left nothing is not looked at for it.
         wait(LINGER)
-    if used["status"] is not None and not state["told"] and reap():
-        # The command has ended and processes of the step are left. Looked at once more: a program that was
+    if used["status"] is not None and reap():
+        # The command has ended and processes of the step are left (also where the verifier asked for the
+        # end meanwhile, during the wait above). Looked at once more: a program that was
         # refused a further process may have ended for that, and its processes are still there. Then those
         # that hold the step's output have their short while, as a check's descendants have.
         limit = looked(me, most, allowed, None, peak) if watching else None
@@ -393,6 +465,17 @@ def main(arguments):
         wait(STEP)
         reap()
     status = used["status"]
+    if (limit is None and oom and allowed and before_oom is not None and status is not None
+            and not (os.WIFEXITED(status) and os.WEXITSTATUS(status) == 0)):
+        # The step's control group records an OOM kill that happened while it ran: its memory cap
+        # ended (at least one of) its processes between two of this launcher's looks.
+        after_oom = oom_kill_count()
+        if after_oom is not None and after_oom > before_oom:
+            allowed_mb = allowed // (KIB * KIB)
+            seen_mb = (peak[0] // (KIB * KIB)) if peak else 0
+            # The kernel ended the step at its cap; a look between two turns may have missed the
+            # high-water mark, but the record's seen is always above the allowed bytes.
+            limit = ("memory", allowed_mb, max(allowed_mb + 1, seen_mb))
     lines = ["reaper %d" % said["reaper"]]
     if failed:
         lines.append("error " + failed.decode("utf-8", "replace").replace("\n", " "))

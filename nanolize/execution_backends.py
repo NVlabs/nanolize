@@ -423,6 +423,9 @@ class LocalBackend:
             if path.exists():
                 return self._owned(read_record(path), owner)
             log_path = path.parent / "worker.log"
+            # A detached worker is not put in a transient user scope: it must outlive the session that
+            # submitted it (start_new_session), which a scope under user@<uid>.service does not where
+            # lingering is off. The checks it runs are scoped one by one instead (verification).
             with log_path.open("ab", buffering=0) as log:
                 os.chmod(log_path, 0o600)
                 process = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,

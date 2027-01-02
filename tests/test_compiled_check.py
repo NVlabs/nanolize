@@ -679,11 +679,11 @@ class LimitTests(Compiled):
             own = {"processes": 64, "memory_mb": 512}
             self.assertEqual(verification._run_check(self.root, verification.limited(designed_check(), **own))["status"], "passed")
             self.assertEqual([step.get("_limits") for step in steps], [own] * 3)
-            # Any other check is started as it was: it has no limits.
+            # Any other check has the default limits of a behavior check.
             steps.clear()
             plain = verification._checks([{"name": "plain", "argv": ["sh", "-c", "exit 0"], "timeout": 30}])[0]
             self.assertEqual(verification._run_check(self.root, plain)["status"], "passed")
-            self.assertTrue(steps and all("_limits" not in step for step in steps))
+            self.assertTrue(steps and all(step.get("_limits") == verification.behavior_limits() for step in steps))
 
     def test_a_program_of_the_build_that_is_ended_for_a_limit_is_a_build_that_could_not_be_made_here(self):
         limit, ran, process = {"kind": "memory", "allowed": 9000, "seen": 9500}, {}, verification._run_process
@@ -749,9 +749,12 @@ class LimitTests(Compiled):
         passed = verification._run_check(self.root, check)
         over = {**passed, "status": verification.OVER_LIMIT, "exit_code": None,
                 "limit": {"kind": "processes", "allowed": 3072, "seen": 3500}}
-        # Never a pass. On a candidate it is no failure the repair policy hands to an author and no pass: a gap.
+        # Never a pass. On a candidate it is a regression the repair policy hands to the author: the check
+        # exceeded its resource limit.
         self.assertEqual(verification.compare_result(check, passed, over), ("regressed", None))
-        self.assertEqual(classified(check, passed, over), ([], ["execution_evidence_incomplete"]))
+        failed, gaps = classified(check, passed, over)
+        self.assertEqual(([(item["failure_kind"], item["current_status"]) for item in failed], gaps),
+                         ([("limit_exceeded", verification.OVER_LIMIT)], []))
         # On the original it is no verdict that the check fails there: missing evidence, never set aside.
         self.assertEqual(classified(check, over, passed), ([], ["original_baseline_not_passed"]))
 

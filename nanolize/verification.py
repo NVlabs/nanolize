@@ -31,7 +31,7 @@ import time
 import tomllib
 import uuid
 
-from . import runtime_guard
+from . import runtime_guard, user_scope
 from .records import MAX_COMPARISON_BYTES, MAX_RECORD_BYTES, digest as _digest, read_json, write_json
 from .repair_policy import (ANSI_SEQUENCE, CANDIDATE_NOT_BUILT, PREPARATION_LIMIT, TREE_DEPENDENT, differs_with_tree_alone,
                             fewer_tests, skipped_tests, tree_dependent_streams, unstable_checks)
@@ -3951,6 +3951,12 @@ def as_candidate(checks: list[dict], baseline_results: list[dict]) -> list[dict]
 
 
 def _run_check_once(root: Path, check: dict, started: float | None = None, tracked=None) -> dict:
+    # A compiled check's programs keep the limits _step gives them (limited's defaults): its build
+    # steps are compilers, whose memory is not a behavior check's share divided by the workers.
+    if not isinstance(check.get("_limits"), dict) and not is_compiled(check):
+        # The default limits are not the caller's: the check keeps its environment as it was (no
+        # per-step marker variable), and the launcher's reaper and session still end what it leaves.
+        check = {**check, "_limits": behavior_limits(), "_limits_default": True}
     if check.get("scenario") and "_scenario_report" not in check:
         # The scenario's file run by nanolize's runner, which writes a private report of its cases.
         from . import scenarios
@@ -4201,7 +4207,7 @@ def _run_check_once(root: Path, check: dict, started: float | None = None, track
         except (OSError, ValueError):
             audit = {"status": "incomplete", "reason": "runtime_report_unavailable"}
         result["runtime"] = audit
-        if result["status"] not in {"timed_out", "output_limit_exceeded"}:
+        if result["status"] not in {"timed_out", "output_limit_exceeded", OVER_LIMIT}:
             if audit["status"] == "violated":
                 result["status"] = "runtime_violation"
             elif audit["status"] != "passed" or audit.get("complete") is not True:
@@ -4618,11 +4624,12 @@ def _process_exited(process: subprocess.Popen) -> bool:
     return process.poll() is not None
 
 
-# A step that runs under limits (``limited``): a build step and a run of a command claim, a designed benchmark's
-# run, a compiled check's build and run. What such a step starts is code of the project or of a candidate, built
-# and run on a node other jobs share. One temporary program of an author session once left a quarter of a
-# million processes on a node; the node was lost, and another experiment on it with it. No check of main had a
-# limit of processes or of memory, and a check without ``_limits`` has none now: nothing of it is changed.
+# A step that runs under limits (``limited``): regular behavior checks (behavior_limits, at _run_check_once),
+# a build step and a run of a command claim, a designed benchmark's run, a compiled check's build and run. What
+# such a step starts is code of the project or of a candidate, built and run on a node other jobs share. One
+# temporary program of an author session once left a quarter of a million processes on a node; the node was
+# lost, and another experiment on it with it. _run_process itself still starts a check without ``_limits`` as
+# it was: nothing of it is counted or changed.
 #
 # Such a step is started through a launcher (step_launcher.py: a small process of the verifier's own, which
 # starts the command as its child, is handed every process of the step whose parent ended, looks at the step's
@@ -4633,12 +4640,16 @@ WATCH_SHARE = 0.75    # of its limit of processes: a step whose own processes pa
 ACCOUNT_ROOM = 4      # times its limit of processes: what the account's limit leaves a step, beyond the account's processes now
 ROOM_FLOOR = 512      # and never less than this many, whatever a step's own limit: its first processes must start
 MEMORY_SHARE = 0.9    # of the memory this process may use (its batch's): a step whose processes hold more is ended
+# Headroom on a scope's cgroup MemoryMax above the step's allowance: the cgroup counts mapped file pages,
+# page cache and kernel memory that the launcher's own count (RssAnon + RssShmem) leaves out. The launcher's
+# look still ends the step at its allowance; the cgroup cap is the backstop.
+SCOPE_MEMORY_HEADROOM = 512 * 1024 ** 2
 END_SECONDS = 5.0     # how long a launcher that is told to end may take to end the processes of its step
 OVER_LIMIT = "limit_exceeded"  # the status of a step that was ended for a limit; its ``limit`` says which
 RECORD_BYTES = 65536  # more than a launcher's record ever is: what holds more is no record of a launcher
 MEMORY_FILES = "/dev/shm"  # the memory file system: what a step leaves there holds memory when the step is gone
 MEMORY_FILES_NAMED = 32    # files of it that a step's result names at most
-STEP = "NANOLIZE_LIMITED_STEP"  # in the environment of a step under limits: a word of this run's, by which its processes are found
+STEP = "NANOLIZE_LIMITED_STEP"  # in the environment of a caller-limited step: a word of this run's, by which its processes are found
 # In the result of a step under limits whose check asks for it (ASKS_PEAK: a render of a product command, and no
 # other step): the most megabytes its processes held together at one of the launcher's looks.
 MEMORY_PEAK = "memory_peak_mb"
@@ -4652,6 +4663,24 @@ def limited(check, processes=None, memory_mb=None):
     memory this process may use where the step runs. _run_process starts such a step through the
     launcher, behind the limit of processes."""
     return {**check, "_limits": {"processes": processes or LIMITS["processes"], **({"memory_mb": memory_mb} if memory_mb else {})}}
+
+
+def behavior_limits():
+    """The limits of a behavior check whose caller named none: LIMITS' processes, and MEMORY_SHARE of
+    the memory this process may use shared among the checks that run at once (pair.memory_gb,
+    check_executor.workers), with a floor under that share: the configured number of workers says how
+    many checks may run at once, not how many do, and a check alone on the machine keeps half the share
+    (at most four gibibytes of it) rather than a sixteenth of it. No memory limit where the machine's
+    memory cannot be read."""
+    limits = {"processes": LIMITS["processes"]}
+    from .pair import memory_gb
+    had = memory_gb()
+    if had:
+        from . import check_executor
+        share = int(MEMORY_SHARE * had * 2 ** 30)
+        allowed = share // max(1, check_executor.workers())
+        limits["memory_mb"] = max(1, max(allowed, min(share // 2, 4 * 2 ** 30)) // (1024 * 1024))
+    return limits
 
 
 def _tasks():
@@ -4676,15 +4705,16 @@ def _tasks():
 def _stray(session, marker):
     """The processes of a step whose launcher is gone, as far as they can still be found, sorted:
     those of the launcher's session (``session``: its id), those that carry the step's word in their
-    environment (``marker``: STEP's value), and what descends from one of them. A step's launcher
-    ends every process of its step itself; this is for a launcher that was killed outright, whose
-    processes then have no parent the verifier knows. [] where /proc cannot be read."""
+    environment (``marker``: STEP's value; None for a step whose caller named no limits and so got no
+    word), and what descends from one of them. A step's launcher ends every process of its step itself;
+    this is for a launcher that was killed outright, whose processes then have no parent the verifier
+    knows. [] where /proc cannot be read."""
     own, found, members = os.getuid() if hasattr(os, "getuid") else None, {}, set()
     try:
         names = [name for name in os.listdir("/proc") if name.isdigit()]
     except OSError:
         return []
-    word = (STEP + "=" + marker).encode()
+    word = (STEP + "=" + marker).encode() if marker else None
     for name in names:
         try:
             if os.stat("/proc/" + name).st_uid != own:
@@ -4694,9 +4724,10 @@ def _stray(session, marker):
             found[int(name)] = int(fields[1])  # its parent
             if int(fields[3]) == session:  # its session
                 members.add(int(name))
-            with open("/proc/" + name + "/environ", "rb") as stream:
-                if word in stream.read().split(b"\0"):
-                    members.add(int(name))
+            if word is not None:
+                with open("/proc/" + name + "/environ", "rb") as stream:
+                    if word in stream.read().split(b"\0"):
+                        members.add(int(name))
         except (OSError, ValueError, IndexError):
             continue  # it ended meanwhile
     grew = True
@@ -4718,6 +4749,19 @@ def _memory_allowed(limits):
     return int(MEMORY_SHARE * had * 2 ** 30) if had else None
 
 
+def _require_program(command, env=None, root=None):
+    """Raise OSError(ENOENT) where the program of ``command`` is not there, as the system says it of
+    a command that is started as it is (a step that could not be started). Behind a shell line or a
+    launcher it would be a status, which reads as a program that ran and failed."""
+    program = command[0]
+    if os.sep in program:
+        there = os.access(os.path.join(root or os.curdir, program), os.X_OK) and not os.path.isdir(os.path.join(root or os.curdir, program))
+    else:
+        there = shutil.which(program, path=(env or os.environ).get("PATH", os.defpath)) is not None
+    if not there:
+        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), program)
+
+
 def _under_limit(command, limits, env=None, root=None):
     """``command`` as a step under ``limits`` is started: behind the limit of processes
     (compiled.common.limited: a shell line that sets it and then is the command), which is the
@@ -4734,18 +4778,32 @@ def _under_limit(command, limits, env=None, root=None):
     started as it is (OSError: a step that could not be started). Behind the shell line it would
     be the shell's exit status, which reads as a program that ran and failed. ``env`` and
     ``root``: the environment and the directory the step is started with."""
-    program = command[0]
-    if os.sep in program:
-        there = os.access(os.path.join(root or os.curdir, program), os.X_OK) and not os.path.isdir(os.path.join(root or os.curdir, program))
-    else:
-        there = shutil.which(program, path=(env or os.environ).get("PATH", os.defpath)) is not None
-    if not there:
-        raise FileNotFoundError(errno.ENOENT, os.strerror(errno.ENOENT), program)
+    _require_program(command, env, root)
     counted = _tasks()
     if counted is None:
         return command
+    from .compiled.common import PROCESS_LIMIT
     from .compiled.common import limited as behind
-    return behind(command, counted + max(ACCOUNT_ROOM * limits["processes"], ROOM_FLOOR))
+    cap = counted + max(ACCOUNT_ROOM * limits["processes"], ROOM_FLOOR)
+    # On a shared-UID container host the kernel counts the account's tasks across every container
+    # sharing its numeric UID, where _tasks sees only this container's /proc: a cap under the host's
+    # true count refuses the step's first fork. When the account's visible tasks are at ROOM_FLOOR
+    # or more, keep compiled steps' default floor (32768, or here and PROCESS_LIMIT more) so that
+    # cannot happen; a smaller account count keeps the room formula (and its ROOM_FLOOR) as it was.
+    # A scope's TasksMax (user_scope) is the per-step limit where a scope can be made; this is the
+    # fallback where none can.
+    if counted >= ROOM_FLOOR:
+        cap = max(cap, 32768, counted + PROCESS_LIMIT)
+    if env is not None:
+        # /bin/sh gives its child PWD (the directory it starts in) or drops the one it inherited:
+        # a shell before the command puts back exactly the check's own PWD, or unsets one that was
+        # absent, so the step's environment stays what the check's own was.
+        if "PWD" in env:
+            command = ["/bin/sh", "-c", 'PWD=$1; export PWD; shift; exec "$@"',
+                       "nanolize-step", env["PWD"], *command]
+        else:
+            command = ["/bin/sh", "-c", 'unset PWD; exec "$@"', "nanolize-step", *command]
+    return behind(command, cap)
 
 
 _LAUNCHER = []  # the launcher's text, read once
@@ -4777,7 +4835,7 @@ def _launcher_text():
     return read
 
 
-def _launched(command, limits, allowed, descriptor, text=None, whole=False, given=(), most=False):
+def _launched(command, limits, allowed, descriptor, text=None, whole=False, given=(), most=False, oom=False):
     """The command line that starts ``command`` through the launcher (step_launcher.py): this
     process's own interpreter, which loads nothing of a tree, of the environment's Python variables
     or of a site (-I -S), with the launcher's text (read from the descriptor ``text``, _READS; on
@@ -4791,14 +4849,17 @@ def _launched(command, limits, allowed, descriptor, text=None, whole=False, give
     environment, which its own interpreter is started without (_INTERPRETERS). Without ``limits``
     (a run that only asks what the system counted for it, ``_usage``) it has no limit to look for.
     ``most``: the launcher is asked to say what the step's processes held together (its line ``most``;
-    ASKS_PEAK). The settings of a step that does not ask are what they were before there was such a line:
+    ASKS_PEAK). ``oom``: the step runs under a cgroup memory cap, and the launcher is asked to look at
+    its control group's OOM kills as well (its setting ``oom=1``, which also asks for the peak).
+    The settings of a step that does not ask are what they were before there was such a line:
     a launcher's text and a verifier of two versions (a process that was started before the package was
     replaced reads the text at its first step under limits) then still agree on every record."""
     if not _LAUNCHER:
         _LAUNCHER.append(Path(__file__).with_name("step_launcher.py").read_text(encoding="utf-8"))
     settings = "tasks=%d,bytes=%d,watch=%s,grace=%s,whole=%d" % (
         int(WATCH_SHARE * limits["processes"]) if limits else 0, allowed or 0,
-        (limits or {}).get("watch_seconds", WATCH_SECONDS), EXIT_GRACE_SECONDS, 1 if whole else 0) + (",most=1" if most else "")
+        (limits or {}).get("watch_seconds", WATCH_SECONDS), EXIT_GRACE_SECONDS, 1 if whole else 0) \
+        + (",most=1" if most else "") + (",oom=1" if oom else "")
     return [sys.executable, "-I", "-S", "-c", _READS % text if text is not None else _LAUNCHER[0],
             str(descriptor), settings, *given, "--", *command]
 
@@ -5027,19 +5088,72 @@ def _run_process(
         # socket and no pipe, because a pipe of the launcher can be opened by the step's command through /proc).
         limits = check.get("_limits") if os.name == "posix" else None
         through = os.name == "posix" and bool(sys.executable) and bool(limits or check.get("_usage"))
-        launched = _under_limit(command, limits, env, root) if limits else command
-        marker = uuid.uuid4().hex if limits else None
+        launched_scoped = False  # the step was started through a user scope (user_scope, below)
+        marker = uuid.uuid4().hex if limits and not check.get("_limits_default") else None
         heard = written = text = None
         if limits:
-            env = {**env, STEP: marker}
+            if marker is not None:
+                env = {**env, STEP: marker}
             shelved = _memory_files()  # what the memory file system holds before the step: what is new after it may be the step's
+        allowed = _memory_allowed(limits) if limits else None
+        # On Linux a step under limits runs in a transient user scope of its own (user_scope): an OOM
+        # kill in the step stays in that scope (OOMPolicy=continue), and its memory has MemoryMax beside
+        # the launcher's looks. The launcher is inside the scope, so both see the step's own processes.
+        # _no_scope: a started scoped step whose scope could not be made when it was started is started
+        # once more without one (below), never through a scope again in that run.
+        scoped = bool(limits) and not check.get("_no_scope") and user_scope.usable(command_env=env)
+        scope_memory = bool(scoped and allowed and user_scope.capabilities().get("memory_max"))
+        scope_bytes = allowed + SCOPE_MEMORY_HEADROOM if scope_memory else None
+        tasks_scoped = bool(scoped and user_scope.capabilities().get("tasks_max"))
+        # Where the scope carries TasksMax the scope's own room (ACCOUNT_ROOM times the step's limit of
+        # processes, ROOM_FLOOR at least) is the per-step limit, and no RLIMIT_NPROC shell line stands
+        # in front of it (that limit is the account's across the host, which a shared-UID container
+        # host cannot judge from its own /proc: _under_limit). The program that is not there is still
+        # said so here.
+        tasks_room = max(ACCOUNT_ROOM * limits["processes"], ROOM_FLOOR) if tasks_scoped else None
+        if limits and tasks_scoped:
+            _require_program(command, env, root)
+            base = command
+        else:
+            base = _under_limit(command, limits, env, root) if limits else command
+        launched = base
+        given = [name + "=" + env[name] for name in _INTERPRETERS if name in env]
         if through:
             heard, written = socket.socketpair()
             text = _launcher_text()
-            launched = _launched(launched, limits, _memory_allowed(limits) if limits else None, written.fileno(), text,
-                                 bool(check.get("_usage")), [name + "=" + env[name] for name in _INTERPRETERS if name in env],
-                                 bool(limits and check.get(ASKS_PEAK)))
             env = {name: value for name, value in env.items() if name not in _INTERPRETERS}
+        if through:
+            launched = _launched(base, limits, allowed, written.fileno(), text,
+                                 bool(check.get("_usage")), given,
+                                 bool(limits and check.get(ASKS_PEAK)), scope_memory)
+        if limits and scoped:
+            wrapped, applied_memory = user_scope.wrap(launched, memory_bytes=scope_bytes,
+                                                       tasks=tasks_room,
+                                                       unit_prefix="nanolize-check", command_env=env)
+            if wrapped is launched:
+                if through and scope_memory:
+                    # The probe said a scope could be made, but just now it could not: the launcher must
+                    # not read the OOM kills of a control group that is not the step's own.
+                    launched = _launched(base, limits, allowed, written.fileno(), text,
+                                         bool(check.get("_usage")), given,
+                                         bool(limits and check.get(ASKS_PEAK)), False)
+            elif through and scope_memory and not applied_memory:
+                # The scope was made without the memory cap that the probe had offered: tell the launcher
+                # not to read the control group's OOM kills, and keep the scope itself where it can be made.
+                rebuilt = _launched(base, limits, allowed, written.fileno(), text,
+                                    bool(check.get("_usage")), given,
+                                    bool(limits and check.get(ASKS_PEAK)), False)
+                again, _ = user_scope.wrap(rebuilt, memory_bytes=None,
+                                           tasks=tasks_room,
+                                           unit_prefix="nanolize-check", command_env=env)
+                if again is rebuilt:
+                    launched = rebuilt
+                else:
+                    launched, launched_scoped = again, True
+                    env = user_scope.launch_environment(env)
+            else:
+                launched, launched_scoped = wrapped, True
+                env = user_scope.launch_environment(env)
         started = time.monotonic()
         # A run that is confined to processors (``_cpus``: a command claim that declares them,
         # performance_commands.confined) is started from a thread that is confined to them for the start: the
@@ -5175,6 +5289,20 @@ def _run_process(
             ended = time.monotonic()
             done()  # with the processes gone: the check's own temporary directory
         result["exit_code"] = process.returncode
+        if (launched_scoped and said is None and process.returncode in (1, 127)
+                and result["status"] not in {"timed_out", "output_limit_exceeded"}
+                and result.get("error") != "interrupted"):
+            # systemd-run started and ended at once (status 1, or 127 from the env(1) that restores the
+            # command's variables), before the launcher: the scope could not be made just now (the user
+            # bus gone, or slow under a burst of checks), though the probe had said it could. Forget the
+            # probe, and start the step once more without a scope: a check is not failed for its scope,
+            # and no later check is failed for this one's. A step that timed out or was interrupted is
+            # not started over: its scope failing as it was ended says nothing of a bus.
+            user_scope.clear_cache()
+            if watch is not None:
+                watch.close()
+            return _run_process(root, {**check, "_no_scope": True}, output_limit=output_limit,
+                                stop_on_overflow=stop_on_overflow)
         if through and said is None and process.returncode is not None and process.returncode >= 0:
             # A launcher that ended by itself and left no record of its own (_launcher_said): nothing says how
             # the command ended, and the launcher's exit status alone is not taken for it.
