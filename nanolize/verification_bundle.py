@@ -495,14 +495,11 @@ def _stated_manifest(plan, root, runtimes=None, withheld=None):
 def _snapshot_projection(snapshot, plan):
     """What a bundle states of the original's snapshot, but for its warnings (stated by their digests)
     and its root."""
-    stated = {key: copy.deepcopy(snapshot[key]) for key in ("files", "contracts", "complete", "git_head", "scope")}
-    # Only the signatures a verification compares (capability_verification._contract_changes: the plan's
-    # production files). A test file's are its decorators and defaults as written, values the product
-    # handles among them (parametrize('C:\\Users', ...)): its content is frozen by its hash already.
-    stated["analysis"] = {name: {"contracts": copy.deepcopy(facts["contracts"])}
-                          for name, facts in snapshot.get("analysis", {}).items()
-                          if "contracts" in facts and name in plan["inventory"]}
-    return stated
+    # Only the signatures a verification compares (core.kept_snapshot: the plan's production files).
+    # A test file's are its decorators and defaults as written, values the product handles among them
+    # (parametrize('C:\\Users', ...)): its content is frozen by its hash already.
+    kept = core.kept_snapshot(snapshot, plan["inventory"])
+    return {key: copy.deepcopy(kept[key]) for key in ("files", "contracts", "analysis", "complete", "git_head", "scope")}
 
 
 EXPORT_FIELDS = 12  # the fields a review's receipt names of those the export would refuse

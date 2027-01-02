@@ -23,6 +23,7 @@ from nanolize import capability_verification as scoped
 from nanolize import verification as legacy
 from nanolize.capabilities import plan_capabilities as _plan_capabilities
 from nanolize.repair_policy import classify_verification_failures
+from nanolize.repository import collect_snapshot
 
 plan_capabilities = _plan_capabilities
 
@@ -261,6 +262,20 @@ class CapabilityVerificationTests(unittest.TestCase):
             "snapshot", "checks", "verification_inputs", "environment", "environment_variables", "scope_evidence", "code_size"))
         self.assertEqual((seen["limit"], seen["beside"]), (legacy.MAX_BASELINE_BYTES, held + legacy._BASELINE_RESERVE))
         self.assertLess(path.stat().st_size, sum(map(legacy._record_bytes, record["results"])) + seen["beside"])
+
+    def test_a_baseline_holds_each_signature_once_and_nothing_else_of_the_static_analysis(self):
+        # The analysis of every file was 28 MiB of the 45 of a large repository's record: no choice of checks
+        # brought that record under its bound. Of a generated file of types nearly all of it is signatures, which
+        # the record held twice: one that holds them twice is over this bound.
+        (self.root / "core.py").write_text("def run(value):\n    return value * 2\n" + "".join(
+            "\n\nclass Model%d:\n    first: dict[str, list[int]]\n    second: str | None = None\n" % number
+            for number in range(300)))
+        whole = json.loads(json.dumps(collect_snapshot(self.root)))
+        twice = {"contracts": whole["contracts"], "analysis": whole["contracts"]}
+        with patch.object(legacy, "MAX_BASELINE_BYTES", legacy._written_bytes(twice)):
+            baseline = self.baseline()
+            held = scoped.load_frozen_baseline(Path(baseline["baseline_path"]))[2]["snapshot"]
+        self.assertEqual(held, {**whole, "analysis": {}})
 
     def test_retained_behavior_regression_fails(self):
         baseline = self.baseline()

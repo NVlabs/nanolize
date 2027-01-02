@@ -5465,6 +5465,18 @@ def read_sealed(path: Path, label: str = "Baseline") -> dict:
     return record
 
 
+def kept_snapshot(snapshot: dict, inventory=()) -> dict:
+    """``snapshot`` as a baseline and a bundle hold it: of its static analysis only what a comparison
+    reads there (capability_verification._contract_changes), the signatures of the files of
+    ``inventory`` (a plan's production files) that its ``contracts`` lack because they are named like
+    tests. The whole of it, every symbol, function and import of every file and each signature once
+    more, was 28 MiB of the 45 of a large repository's baseline, which then could not be read again
+    (MAX_BASELINE_BYTES)."""
+    analysis = snapshot.get("analysis", {})
+    return {**snapshot, "analysis": {name: {"contracts": analysis[name]["contracts"]} for name in inventory
+                                     if name in analysis and name not in snapshot["contracts"]}}
+
+
 def observe_baseline(
     root: Path, checks: list[dict], selected: list[dict], before: dict, excluded=frozenset(),
     repeat_light: tuple[int, float] | None = None, beside=0, vary: bool = False,
@@ -5650,7 +5662,7 @@ def capture_baseline(
     selected = collect_snapshot(root, scope=scope, exclude_paths=excluded)
     requested_scope = selected["scope"]
     # Scope limits the proposed refactor, never the checks' frozen inputs.
-    before = selected if requested_scope == "." else collect_snapshot(root, exclude_paths=excluded)
+    before = kept_snapshot(selected if requested_scope == "." else collect_snapshot(root, exclude_paths=excluded))
     # Only digests are stored: settings may contain local paths.
     runner_config = test_runner_config(root, before)
     observed, _ = observe_baseline(root, checks, checks, before, excluded)

@@ -515,15 +515,14 @@ class VerificationBundleTests(unittest.TestCase):
         self.manifest["capabilities"][0]["paths"].append("pkg")
         captured, exported = self.bundle()
         bundle = json.loads(Path(exported["bundle_path"]).read_text())
-        self.assertEqual(sorted(bundle["baseline"]["snapshot"]["analysis"]),
-                         ["core.py", "optional.py", "pkg/__init__.py", "pkg/test_time_augmentation.py"])
+        self.assertEqual(list(bundle["baseline"]["snapshot"]["analysis"]), ["pkg/test_time_augmentation.py"])
         # The fixture's check reports no cases: a case id states a parameter as the runner wrote it (see
         # reliable-workflows.md), so this holds for the signature record only.
         self.assertNotIn("/var/lib/app/data", json.dumps(bundle))
         self.assertNotIn("parametrize", json.dumps(bundle))
         candidate = self.candidate()
         self.assertEqual(self.verify(candidate, exported)["status"], "checks_passed")
-        # Review: the signature of core.py is also in snapshot["contracts"]; this one only the analysis carries.
+        # Review: the signature of core.py is in snapshot["contracts"]; this one only the analysis carries.
         (candidate / "pkg/test_time_augmentation.py").write_text("def augment(image):\n    return image\n")
         self.assertIn("pkg/test_time_augmentation.py:augment", json.dumps(self.verify(candidate, exported)))
 
@@ -769,13 +768,12 @@ class VerificationBundleTests(unittest.TestCase):
         told = export_refusals(self.root, plan())
         self.assertEqual(len(told), 1)
         self.assertRegex(told[0], r"^A job of this review will not export its verification bundle: its portable "
-                                  r"metadata would hold absolute paths, or values shaped like them, in 2 fields "
-                                  r"\(baseline.snapshot.contracts.core.py.value; "
-                                  r"baseline.snapshot.analysis.core.py.contracts.value\)\.")
+                                  r"metadata would hold an absolute path, or a value shaped like one, in 1 field "
+                                  r"\(baseline.snapshot.contracts.core.py.value\)\.")
         # A field is named, never its value or a place of this machine.
         self.assertNotIn("get_worker_address", told[0])
         self.assertNotIn(str(self.base), told[0])
-        # The export refuses the same baseline, for the first of the fields.
+        # The export refuses the same baseline, for the same field.
         captured = self.capture()
         with self.assertRaisesRegex(ValueError, r"absolute path \(baseline.snapshot.contracts.core.py.value\)"):
             export_verification_bundle(self.root, captured["baseline_path"], self.base / "route.json")
