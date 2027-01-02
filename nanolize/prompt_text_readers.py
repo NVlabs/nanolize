@@ -53,6 +53,8 @@ READERS = {
         "stages:condition_zh": "people",
     },
     "author_selfcheck.py": {
+        # a part of both programs that author_selfcheck.py install writes for iteration 2 and later
+        "LINE_LENGTH_CHECK": "author program",
         # author_selfcheck.py install writes it as .nanolize-rewrite/selfcheck.py, which an author runs
         "SCRIPT": "author program",
         # author_selfcheck.py install writes it as .nanolize-rewrite/selfcheck.py of a Node selection, which an
@@ -60,6 +62,8 @@ READERS = {
         "SCRIPT_NODE": "author program",
         # a part of both programs that author_selfcheck.py install writes as .nanolize-rewrite/selfcheck.py
         "UNDELIVERED": "author program",
+        # author_selfcheck.py render_script inserts the iteration 2 line-length check into selfcheck.py
+        "render_script": "author program",
     },
     "benchmark_idioms.json": {
         "<file>:about": "code",  # the table's own description: performance_discovery.py _table does not read the key
@@ -214,6 +218,7 @@ READERS = {
         # what product-prepare prints on stderr, once, while it waits for a trial: the trial's id, for a caller that
         # is interrupted
         "_trial_runs": "people",
+        "_trial_trace_warning": "people",  # what product-prepare prints when the ready trial could not be traced
         # cli_workflow.py: next_step of the answer of the bind_understanding tool (mcp_server.bind_understanding
         # returns it)
         "bind_understanding_artifacts": "host next step",

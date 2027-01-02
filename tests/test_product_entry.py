@@ -1223,6 +1223,40 @@ class ProductPrepareCommandTests(unittest.TestCase):
             status, out, err = self.run_command("--allow-execution", "--no-wait", "--json")
         self.assertEqual(err, "")  # a command that does not wait prints the id in its answer
 
+    def test_an_untraced_ready_trial_warns_once_without_changing_its_json(self):
+        answer = {**READY, "trace": "none", "trace_reason": "no strace here", "need": {"files": 9}}
+        for answers, flags in (((answer,), ()), ((answer,), ("--no-wait",)),
+                               ((RUNNING, RUNNING, answer), ())):
+            with self.subTest(answers=len(answers), flags=flags), StandIn(*answers) as trial:
+                status, out, err = self.run_command("--json", *flags)
+                self.assertEqual((status, json.loads(out)), (0, answer))
+                self.assertEqual(len(trial.calls), len(answers))
+                warnings = [line for line in err.splitlines() if line.startswith("nanolize: warning:")]
+                self.assertEqual(len(warnings), 1)
+                self.assertIn("all Git-tracked files (9 files)", warnings[0])
+                self.assertIn("no strace here", warnings[0])
+
+    def test_no_trace_warning_before_a_ready_untraced_answer(self):
+        for answer in (READY, {**READY, "trace": "strace"},
+                       {**RUNNING, "trace": "none"},
+                       {"status": "failed", "trace": "none"}):
+            with self.subTest(answer=answer), StandIn(answer):
+                status, out, err = self.run_command("--no-wait", "--json")
+                self.assertEqual((status, json.loads(out)), (1 if answer["status"] == "failed" else 0, answer))
+                self.assertEqual(err, "")
+
+    def test_trace_warning_handles_zero_and_missing_counts_and_escapes_reason(self):
+        reason = "trace failed\n\x1b[31m"
+        for need, count in (({"files": 0}, " (0 files)"), ({}, "")):
+            answer = {**READY, "trace": "none", "trace_reason": reason, "need": need}
+            with self.subTest(need=need), StandIn(answer):
+                status, out, err = self.run_command("--json")
+                self.assertEqual((status, json.loads(out)), (0, answer))
+                self.assertIn("all Git-tracked files" + count + ".", err)
+                self.assertIn(json.dumps(reason), err)
+                self.assertEqual(len(err.splitlines()), 1)
+                self.assertNotIn("\x1b", err)
+
     def test_the_exit_status_says_whether_the_probe_rendered(self):
         for answer, expected in (({"status": "failed", "reason": "output_missing"}, 1), ({"status": "interrupted"}, 1),
                                  (READY, 0)):

@@ -12,7 +12,7 @@ holds the ones a reader starts from, and tests/prompt_views.json pins the digest
 
 A view is ``{"key", "role", "title", "where", "text", "main"}``. ``main`` views are the ones a
 reader starts from; the others are the same text under another setting (an author's prompt has
-fourteen for Python source and one for Node source), or long and rarely read. The sample data
+fifteen for Python source and one for Node source), or long and rarely read. The sample data
 stands where a job's data would: the views name no real repository, path or task.
 """
 
@@ -330,6 +330,16 @@ def _author():
                 "holds a designed file of a compiled language: one paragraph more, after the paragraphs of every "
                 "contract and before the policy's requirements",
                 _json(rewrite.contract_wording(compiled=True)["instructions"]), main=False)
+    yield _view("author", "prompt[controller job, feedback, iteration 2 or later]",
+                "The author's prompt on iteration 2 and later",
+                "the runner's standard input, on every author call of a job whose input repository has already "
+                "undergone at least one nanolize iteration (prior_iterations >= 1)",
+                rewrite.author_prompt(WORKSPACE, CONTRACT, feedback_path=FEEDBACK, controller=True, python=PYTHON,
+                                      prior_iterations=1), main=False)
+    yield _view("author", "contract.json[iteration 2 or later]",
+                "The contract's instructions on iteration 2 and later",
+                ".nanolize-rewrite/contract.json instructions, in place of the ones above, where prior_iterations >= 1",
+                _json(rewrite.contract_wording(prior_iterations=1)["instructions"]), main=False)
     yield _view("author", "rewrite_policy", "The rewrite policy",
                 "rewrite_policy in .nanolize-rewrite/contract.json and feedback.json, and in the knowledge index",
                 _json(policy), main=False)

@@ -215,7 +215,7 @@ class ExecutionTests(unittest.TestCase):
         self.assertEqual((worktree / "packages/demo/common/README.md").read_text(), "Package notes\n")
         self.assertEqual((worktree / "sibling.py").read_text(), "VALUE = 1\n")
         self.assertEqual(execution._text_git(worktree, "diff", "--name-only", self.original_head, "HEAD").splitlines(),
-                         ["packages/demo/core.py", "packages/demo/extra.py"])
+                         ["packages/demo/.nanolize.json", "packages/demo/core.py", "packages/demo/extra.py"])
         exported = Path(self.read(job, "export.json")["path"])
         self.assertEqual((exported / "packages/demo/core.py").read_text(), GOOD)
         self.assert_original_unchanged()

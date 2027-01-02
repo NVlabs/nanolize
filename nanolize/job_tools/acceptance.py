@@ -1178,6 +1178,7 @@ def product_measurement(config, plan, job_dir, worktree):
     original's files are the plan's names, every file Git tracks of the original, and, for an
     original Git does not list (a plain folder), each file the size is read from that it holds."""
     from ..code_size import TOKENIZER
+    from ..iteration import ITERATION_MARKER, is_valid_marker_file
     reduced = _reduced(job_dir)
     original = ex._project_path(config, Path(job_dir) / freeze.ORIGINAL)
     if not original.is_dir():  # a job that keeps no copy of the original: the reviewed tree itself
@@ -1186,9 +1187,13 @@ def product_measurement(config, plan, job_dir, worktree):
     held = [name for name in reduced or () if product_result._below(name)
             and ((original / name).is_symlink() or (original / name).exists())]
     before = {*(listed.get("excluded_files") or {}), *(listed.get("inventory") or {}), *(_tracked(original) or ()), *held}
+    if is_valid_marker_file(original / ITERATION_MARKER):
+        before.discard(ITERATION_MARKER)
     after = _tracked(worktree)
     if after is None:
         raise RuntimeError("The files of the candidate's tree could not be listed")
+    if is_valid_marker_file(Path(worktree) / ITERATION_MARKER):
+        after = [name for name in after if name != ITERATION_MARKER]
     return {"ruler": PRODUCT_RULER,
             "tokenizer": {key: TOKENIZER[key] for key in ("library", "version", "encoding", "ranks_sha256")},
             "original": product_result.count(original, before, reduced),

@@ -296,6 +296,83 @@ class SelfCheckTests(unittest.TestCase):
         self.assertEqual([item["names"] for item in missing], [["_", "local"]])
         self.assertEqual(self.run_check()[1]["missing_imports"], [{"module": "pkg.data", "names": ["_", "local"]}])
 
+    def test_bare_annotations_and_type_checking_blocks_bind_nothing_at_runtime(self):
+        present = (
+            "SET", "RUNTIME_ELSE", "MayRun", "RuntimeFlag", "GUARDED_RUNTIME", "NonLinuxFallback",
+        )
+        absent = ("CompoundStub", "ElseStub", "OnlyStub", "Phantom", "QualStub", "UNSET")
+        wanted = evidence(
+            ("pkg", True, False),
+            ("pkg.typed", True, False),
+            *(("pkg.typed." + name, False, False) for name in (*present, *absent)),
+        )
+        author_selfcheck.install(self.root, wanted)
+        self.knowledge((
+            "pkg/typed.py",
+            [
+                "live(x)", "ghost(x)", "compound_ghost(x)", "else_ghost(x)",
+                "Box.present(self)", "Box.stub_only(self)", "Box.ghost_attr(self)",
+            ],
+        ))
+        self.write("pkg/__init__.py")
+        self.write("pkg/typed.py", (
+            "import sys\n"
+            "import typing\n"
+            "from typing import TYPE_CHECKING\n"
+            "UNSET: int\n"
+            "SET: int = 1\n"
+            "def live(x): return x\n"
+            "if TYPE_CHECKING:\n"
+            "    from ._typing import *\n"
+            "    from ._typing import Phantom\n"
+            "    class OnlyStub: pass\n"
+            "    def ghost(x): return x\n"
+            "    def live(x, y): return x\n"
+            "else:\n"
+            "    RUNTIME_ELSE = 2\n"
+            "if typing.TYPE_CHECKING:\n"
+            "    QualStub = int\n"
+            "if TYPE_CHECKING and sys.version_info >= (3, 11):\n"
+            "    from ._typing import *\n"
+            "    CompoundStub = int\n"
+            "    def compound_ghost(x): return x\n"
+            "if TYPE_CHECKING or SPHINX:\n"
+            "    MayRun = 4\n"
+            "if load_flags().TYPE_CHECKING:\n"
+            "    RuntimeFlag = 5\n"
+            "if not TYPE_CHECKING:\n"
+            "    GUARDED_RUNTIME = 3\n"
+            "else:\n"
+            "    ElseStub = int\n"
+            "    def else_ghost(x): return x\n"
+            "if not TYPE_CHECKING and LINUX:\n"
+            "    LinuxOnly = 6\n"
+            "else:\n"
+            "    NonLinuxFallback = 7\n"
+            "class Box:\n"
+            "    if TYPE_CHECKING:\n"
+            "        ghost_attr = 1\n"
+            "        def stub_only(self): pass\n"
+            "    def present(self): return 1\n"
+        ))
+        code, report = self.run_check("--static")
+        self.assertEqual(code, 1)
+        self.assertEqual(
+            report["missing_imports"],
+            [{"module": "pkg.typed", "names": list(absent)}],
+        )
+        self.assertEqual(
+            report["interface_differences"]["missing_names"],
+            [
+                {"file": "pkg/typed.py", "name": "Box.ghost_attr"},
+                {"file": "pkg/typed.py", "name": "Box.stub_only"},
+                {"file": "pkg/typed.py", "name": "compound_ghost"},
+                {"file": "pkg/typed.py", "name": "else_ghost"},
+                {"file": "pkg/typed.py", "name": "ghost"},
+            ],
+        )
+        self.assertEqual(report["interface_differences"]["changed_parameters"], [])
+
     def test_a_src_layout_and_a_name_a_package_hands_out_count(self):
         author_selfcheck.install(self.root, evidence(("pkg", True, False), ("pkg.config", True, False)))
         self.write("src/pkg/__init__.py", "from ._merged import config\n")
@@ -718,7 +795,11 @@ class ExtensionModuleTests(unittest.TestCase):
                     node.body = node.body[1:]
             return ast.dump(found)
 
-        for module, name in ((carried_joins, "standin"), (static_imports, "declared_extensions")):
+        for module, name in (
+            (carried_joins, "standin"),
+            (static_imports, "declared_extensions"),
+            (static_imports, "type_checking_truth"),
+        ):
             with self.subTest(function=name):
                 self.assertEqual(statements(author_selfcheck.SCRIPT, name), statements(inspect.getsource(module), name))
         for name in ("pkg/core.so", "core.cpython-311-x86_64-linux-gnu.so", "a/b/core.abi3.so", "core.cp311-win_amd64.pyd",

@@ -135,6 +135,11 @@ def _category(name, snapshot, original, declared=()):
     snapshot's tree declares (verification.declared_ecosystems), which a caller that asks for
     many files works out once."""
     from .capabilities import _test_file
+    from .iteration import ITERATION_MARKER, is_valid_marker_file, original_owns_marker
+    if (name == ITERATION_MARKER
+            and not original_owns_marker(original)
+            and is_valid_marker_file(Path(snapshot["root"]) / name, snapshot["files"].get(name))):
+        return "verifier_configuration"
     path = Path(name)
     if original is not None:
         old = original["excluded_files"].get(name, {})
@@ -490,9 +495,15 @@ def measure_code_size(path, *, snapshot=None, original=None, carried=None, owned
     owned = None if owned is None or original is not None else set(owned)
     declared = declared_ecosystems(snapshot["files"])
     room = MAX_TOTAL_BYTES  # of the text held whole of files the snapshot only hashed
+    from .iteration import ITERATION_MARKER, is_valid_marker_file, original_owns_marker
+    orig_owns_marker = original_owns_marker(original)
     for name, entry in sorted(snapshot["files"].items()):
         if name in carried:
             excluded[name] = {"category": "carried", "sha256": entry["sha256"], "bytes": entry["size"]}
+            continue
+        if name == ITERATION_MARKER and not orig_owns_marker and is_valid_marker_file(root / name, entry):
+            excluded[name] = {"category": OUTSIDE if owned is not None else "verifier_configuration",
+                              "sha256": entry["sha256"], "bytes": entry["size"]}
             continue
         if owned is not None and name not in owned:
             excluded[name] = {"category": OUTSIDE, "sha256": entry["sha256"], "bytes": entry["size"]}

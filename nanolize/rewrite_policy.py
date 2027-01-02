@@ -38,10 +38,13 @@ def rewrite_policy(graph=False):
     return policy
 
 
-def policy_instructions(*, advisory=False, graph=False):
+def policy_instructions(*, advisory=False, graph=False, prior_iterations=0):
     target = [prompts.text("author.policy.advisory")] if advisory else []
+    objective = prompts.text("author.policy.objective")
+    if type(prior_iterations) is int and prior_iterations >= 1:
+        objective = objective + " " + prompts.text("author.policy.objective.iteration_2")
     return target + [
-        prompts.text("author.policy.objective"),
+        objective,
         *(item["requirement"] for item in rewrite_policy(graph=graph)["requirements"]),
     ]
 

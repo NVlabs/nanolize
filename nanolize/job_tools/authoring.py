@@ -1673,16 +1673,32 @@ def save(ctx, by, reason, progress=None, *, select=None, restore_drafts=False, c
         try:
             # The frozen original baseline gives integration the verifiers' own import-shadowing context.
             # And the plan the directories in which its designed tests stand: nothing of an author's lies there.
+            from ..iteration import project_owns_marker, stamp_iteration_marker
             from ..leaf_assignment import designed_places
             # Where the job builds a candidate from its source (a compiled leaf's designed files, a command claim
             # with a build), a compiled file among the drafts is a problem of the draft (rewrite.integrate).
-            built = built_from_source(config, ctx.read("plan.json"))
-            integrated = rewrite.integrate(authoring, worktree, ctx.read("rewrite-state.json")["protected_files"],
-                                           baseline=_baseline(ctx),
-                                           carried=carried_paths(ctx.read("plan.json")), submodules=submodules,
-                                           designed=designed_places(ctx.read("plan.json")), **({"built": True} if built else {}),
-                                           **(product := _product(ctx, authoring, call, by, copied,
-                                                                  bool(origin.get("group")))))
+            plan_record = ctx.read("plan.json")
+            protected_list = ctx.read("rewrite-state.json")["protected_files"]
+            carried_list = carried_paths(plan_record)
+            base_ref = _baseline(ctx)
+            product = _product(ctx, authoring, call, by, copied, bool(origin.get("group")))
+            owns_marker = project_owns_marker(
+                worktree,
+                protected=protected_list,
+                carried=carried_list,
+                submodules=submodules,
+                baseline=base_ref,
+                plan=plan_record,
+                product=product.get("product"),
+                base_commit=config.get("base_commit"),
+                subdir=config.get("project_subdir") or "",
+            )
+            built = built_from_source(config, plan_record)
+            integrated = rewrite.integrate(authoring, worktree, protected_list,
+                                           baseline=base_ref,
+                                           carried=carried_list, submodules=submodules,
+                                           designed=designed_places(plan_record), **({"built": True} if built else {}),
+                                           **product)
             if integrated.get("ignored_tool_files"):
                 # The owner reads it where the job's steps are told: nothing was refused, and nothing of it is delivered.
                 ex._event(ctx.job_dir, "refactoring", "The drafts held files that other tools run or obey (agent "
@@ -1694,6 +1710,19 @@ def save(ctx, by, reason, progress=None, *, select=None, restore_drafts=False, c
                 ex._event(ctx.job_dir, "refactoring",
                           rewrite.unresolved_event(integrated["unresolved_configuration_references"]),
                           event_codes=["configuration_references_unresolved"])
+            if not owns_marker:
+                stamp_iteration_marker(
+                    worktree,
+                    plan_record.get("prior_iterations", 0),
+                    protected=protected_list,
+                    carried=carried_list,
+                    submodules=submodules,
+                    baseline=base_ref,
+                    plan=plan_record,
+                    product=product.get("product"),
+                    base_commit=config.get("base_commit"),
+                    subdir=config.get("project_subdir") or "",
+                )
             ex._commit(worktree)
         except ValueError as error:
             if isinstance(error, ex.WORKER_STOPS):
@@ -1742,8 +1771,14 @@ def save(ctx, by, reason, progress=None, *, select=None, restore_drafts=False, c
     # A controller job's save of an author's drafts says whether it saved the code the job held already
     # (the same files as the current candidate, or the original before the first): a round whose only
     # change is such a save moved nothing (strategies.controller._unusable).
+    from ..iteration import ITERATION_MARKER
     held = (checkpoint.get("candidate_tree") or {}).get("files")
-    unchanged = ({"unchanged": held is not None and sealed["candidate_tree"]["files"] == held}
+    subdir_prefix = (config.get("project_subdir") or "").strip("/")
+    marker = (subdir_prefix + "/" + ITERATION_MARKER) if subdir_prefix else ITERATION_MARKER
+    ignore_marker = not owns_marker
+    unchanged = ({"unchanged": held is not None
+                  and {k: v for k, v in sealed["candidate_tree"]["files"].items() if not (ignore_marker and k == marker)}
+                  == {k: v for k, v in held.items() if not (ignore_marker and k == marker)}}
                  if by == "author" and ledger.enabled(config) else {})
     return {"outcome": "done", "candidate_id": candidate["id"], "attempt": attempt, "commit": head[:12], **unchanged,
             # Known without running a check: these obligations import what the candidate does not provide.

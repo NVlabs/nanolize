@@ -444,6 +444,29 @@ def remapped():
         return False
 
 
+def type_checking_truth(test):
+    """Runtime truth of ``test`` from ``TYPE_CHECKING == False`` alone, or ``None`` when unknown."""
+    if isinstance(test, ast.Name) and test.id == "TYPE_CHECKING":
+        return False
+    if (isinstance(test, ast.Attribute) and isinstance(test.value, ast.Name)
+            and test.attr == "TYPE_CHECKING"):
+        return False
+    if isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
+        inner = type_checking_truth(test.operand)
+        return None if inner is None else not inner
+    if isinstance(test, ast.BoolOp):
+        parts = [type_checking_truth(value) for value in test.values]
+        if isinstance(test.op, ast.And):
+            if False in parts:
+                return False
+            return True if all(item is True for item in parts) else None
+        if isinstance(test.op, ast.Or):
+            if True in parts:
+                return True
+            return False if all(item is False for item in parts) else None
+    return None
+
+
 def defined(tree):
     names, opened = set(), False
 
@@ -470,7 +493,10 @@ def defined(tree):
             elif isinstance(node, ast.Assign):
                 for item in node.targets:
                     target(item)
-            elif isinstance(node, (ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
+            elif isinstance(node, ast.AnnAssign):
+                if node.value is not None:
+                    target(node.target)
+            elif isinstance(node, (ast.AugAssign, ast.NamedExpr)):
                 target(node.target)
             elif isinstance(node, getattr(ast, "TypeAlias", ())):
                 names.add(node.name.id)
@@ -490,6 +516,14 @@ def defined(tree):
                     if item.optional_vars is not None:
                         target(item.optional_vars)
                 visit(node.body)
+            elif isinstance(node, ast.If):
+                branch = type_checking_truth(node.test)
+                if branch is False:
+                    visit(node.orelse)
+                elif branch is True:
+                    visit(node.body)
+                else:
+                    visit(node.body + node.orelse)
             else:
                 for field in ("body", "orelse", "finalbody"):
                     body = getattr(node, field, None)
@@ -538,7 +572,15 @@ def declared(tree):
             elif isinstance(node, ast.ClassDef):
                 found.setdefault(prefix + node.name, None)
                 visit(node.body, prefix + node.name + ".")
-            elif isinstance(node, (ast.If, ast.Try)):
+            elif isinstance(node, ast.If):
+                branch = type_checking_truth(node.test)
+                if branch is False:
+                    visit(node.orelse, prefix)
+                elif branch is True:
+                    visit(node.body, prefix)
+                else:
+                    visit(node.body + node.orelse, prefix)
+            elif isinstance(node, ast.Try):
                 visit(getattr(node, "body", []) + getattr(node, "orelse", []), prefix)
                 if prefix:  # a class body: what its handlers and its finally bind is the class's too
                     visit([item for handler in getattr(node, "handlers", []) for item in handler.body]
@@ -990,6 +1032,312 @@ if __name__ == "__main__":
 '''
 
 
+LINE_LENGTH_CHECK = r'''
+
+SOURCE_EXTS = {".cu", ".cuh", ".cc", ".cxx", ".hxx", ".css", ".bash", ".py", ".pyi", ".js", ".jsx", ".ts",
+               ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".go", ".rs", ".c", ".h", ".cpp", ".hpp", ".java",
+               ".kt", ".swift", ".tf", ".tf.json", ".tofu", ".tofu.json", ".hcl", ".rb", ".sh", ".metal"}
+HASH_COMMENT_EXTS = {".sh", ".bash", ".rb"}
+TRIPLE_QUOTE_EXTS = {".java", ".kt", ".swift"}
+
+
+def _pure_quoted_line(stripped):
+    i, n = 0, len(stripped)
+    if n < 2:
+        return False
+    saw_literal = False
+    while i < n:
+        while i < n and stripped[i].isspace():
+            i += 1
+        if i >= n:
+            break
+        if stripped[i] in "rRbBuUfF" and i + 1 < n and stripped[i + 1] in ("'", '"'):
+            i += 1
+        quote = stripped[i]
+        if quote not in ("'", '"', "`"):
+            return False
+        saw_literal = True
+        triple = stripped[i:i + 3] == quote * 3
+        step = 3 if triple else 1
+        i += step
+        closed = False
+        while i < n:
+            if stripped[i] == "\\":
+                i += 2
+                continue
+            if triple and stripped[i:i + 3] == quote * 3:
+                i += 3
+                closed = True
+                break
+            if not triple and stripped[i] == quote:
+                i += 1
+                closed = True
+                break
+            i += 1
+        if not closed:
+            return False
+    return saw_literal
+
+
+def _rust_raw_open(line, pos):
+    i, n = pos, len(line)
+    if i < n and line[i] == "b":
+        i += 1
+    if i >= n or line[i] != "r":
+        return None
+    i += 1
+    hashes = 0
+    while i < n and line[i] == "#":
+        hashes += 1
+        i += 1
+    if i < n and line[i] == '"':
+        return hashes, i + 1
+    return None
+
+
+def _rust_single_quote(line, pos):
+    n = len(line)
+    if pos + 2 < n and line[pos + 1] != "\\" and line[pos + 2] == "'":
+        return True, pos + 3
+    if pos + 3 < n and line[pos + 1] == "\\":
+        end = line.find("'", pos + 3, min(n, pos + 14))
+        if end != -1:
+            return True, end + 1
+    return False, pos + 1
+
+
+def code_line_lengths(text, suffix):
+    import io
+    import tokenize
+
+    suffix = suffix.lower()
+    lines = [raw.rstrip("\r\n") for raw in io.StringIO(text)]
+    if not lines:
+        return []
+    if suffix in {".py", ".pyi"}:
+        ignored = {tokenize.INDENT, tokenize.DEDENT, tokenize.NL, tokenize.NEWLINE, tokenize.COMMENT,
+                   tokenize.ENCODING, tokenize.ENDMARKER}
+        strings = {tok for tok in (tokenize.STRING, getattr(tokenize, "FSTRING_START", None),
+                                   getattr(tokenize, "FSTRING_MIDDLE", None), getattr(tokenize, "FSTRING_END", None))
+                   if tok is not None}
+        code_rows, last_row, failed = set(), 0, False
+        try:
+            for tok_type, _, (srow, _), (erow, _), _ in tokenize.generate_tokens(io.StringIO(text).readline):
+                last_row = max(last_row, erow)
+                if tok_type in ignored or tok_type in strings:
+                    continue
+                for row in range(srow, erow + 1):
+                    code_rows.add(row)
+        except (tokenize.TokenError, IndentationError, SyntaxError):
+            failed = True
+        if failed:
+            for lineno in range(max(1, last_row), len(lines) + 1):
+                stripped = lines[lineno - 1].strip()
+                if stripped and not stripped.startswith("#") and not _pure_quoted_line(stripped):
+                    code_rows.add(lineno)
+        return [(lineno, len(lines[lineno - 1])) for lineno in sorted(code_rows) if 1 <= lineno <= len(lines)]
+    if suffix in HASH_COMMENT_EXTS:
+        return [(lineno, len(line)) for lineno, line in enumerate(lines, 1)
+                if (stripped := line.strip()) and not stripped.startswith("#") and not _pure_quoted_line(stripped)]
+    line_comments = suffix != ".css"
+    hash_comments = suffix in {".tf", ".tofu", ".hcl"}
+    allow_backtick = suffix in {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".mts", ".cts", ".go"}
+    allow_triple = suffix in TRIPLE_QUOTE_EXTS
+    is_rust = suffix == ".rs"
+    in_block_comment = False
+    in_backtick = False
+    in_triple_double = False
+    in_rust_double = False
+    rust_raw_hashes = None
+    interp_depth = 0
+    result = []
+    for lineno, line in enumerate(lines, 1):
+        saw_code, i, n = False, 0, len(line)
+        while i < n:
+            if in_block_comment:
+                end = line.find("*/", i)
+                if end == -1:
+                    break
+                in_block_comment, i = False, end + 2
+                continue
+            if in_triple_double:
+                while i < n:
+                    if line[i] == "\\":
+                        i += 2
+                        continue
+                    if line[i:i + 3] == '"""':
+                        in_triple_double, i = False, i + 3
+                        break
+                    i += 1
+                continue
+            if rust_raw_hashes is not None:
+                closing = '"' + ("#" * rust_raw_hashes)
+                end = line.find(closing, i)
+                if end == -1:
+                    break
+                rust_raw_hashes, i = None, end + len(closing)
+                continue
+            if in_rust_double:
+                while i < n:
+                    if line[i] == "\\":
+                        i += 2
+                        continue
+                    if line[i] == '"':
+                        in_rust_double, i = False, i + 1
+                        break
+                    i += 1
+                continue
+            if in_backtick and interp_depth == 0:
+                if line[i] == "\\":
+                    i += 2
+                    continue
+                if line[i:i + 2] == "${" and suffix != ".go":
+                    interp_depth, saw_code, i = 1, True, i + 2
+                    continue
+                if line[i] == "`":
+                    in_backtick = False
+                i += 1
+                continue
+            ch = line[i]
+            if ch.isspace():
+                i += 1
+                continue
+            if line_comments and line[i:i + 2] == "//":
+                break
+            if hash_comments and ch == "#":
+                break
+            if line[i:i + 2] == "/*":
+                in_block_comment, i = True, i + 2
+                continue
+            if allow_triple and line[i:i + 3] == '"""':
+                in_triple_double, i = True, i + 3
+                continue
+            if is_rust:
+                raw_open = _rust_raw_open(line, i)
+                if raw_open is not None:
+                    rust_raw_hashes, i = raw_open
+                    continue
+                if ch == '"':
+                    in_rust_double, i = True, i + 1
+                    continue
+                if ch == "'":
+                    is_char, i = _rust_single_quote(line, i)
+                    if not is_char:
+                        saw_code = True
+                    continue
+            if ch in ("'", '"'):
+                i += 1
+                while i < n:
+                    if line[i] == "\\":
+                        i += 2
+                        continue
+                    if line[i] == ch:
+                        i += 1
+                        break
+                    i += 1
+                continue
+            if allow_backtick and ch == "`":
+                in_backtick, i = True, i + 1
+                continue
+            if in_backtick and interp_depth > 0:
+                if ch == "{":
+                    interp_depth += 1
+                elif ch == "}":
+                    interp_depth -= 1
+                    i += 1
+                    continue
+            saw_code, i = True, i + 1
+        if saw_code:
+            result.append((lineno, len(line)))
+    return result
+
+
+def overlong_code_lines(limit):
+    import io
+    import tokenize
+
+    overlong = []
+    for base, dirs, names in os.walk(ROOT):
+        parts = [] if base == ROOT else os.path.relpath(base, ROOT).split(os.sep)
+        dirs[:] = [name for name in sorted(dirs)
+                   if directory_kind(parts + [name]) == "normal"
+                   and not os.path.islink(os.path.join(base, name))]
+        if directory_kind(parts) != "normal":
+            continue
+        for name in sorted(names):
+            if private(name) or name in ("nanolize-report-mapping.json", ".nanolize.json"):
+                continue
+            low = name.lower()
+            ext = (".tf.json" if low.endswith(".tf.json")
+                   else (".tofu.json" if low.endswith(".tofu.json") else os.path.splitext(low)[1]))
+            if ext not in SOURCE_EXTS:
+                continue
+            full = os.path.join(base, name)
+            if os.path.islink(full) or not os.path.isfile(full):
+                continue
+            try:
+                with open(full, "rb") as stream:
+                    data = stream.read()
+                if b"\x00" in data:
+                    continue
+                if ext in {".py", ".pyi"}:
+                    encoding = tokenize.detect_encoding(io.BytesIO(data).readline)[0]
+                    text = data.decode(encoding)
+                else:
+                    text = data.decode("utf-8")
+            except (OSError, UnicodeError, SyntaxError, LookupError):
+                continue
+            rel = "/".join(parts + [name])
+            for lineno, length in code_line_lengths(text, ext):
+                if length > limit:
+                    overlong.append({"file": rel, "line": lineno, "length": length})
+    if not overlong:
+        return None
+    found = {
+        "limit": limit,
+        "count": len(overlong),
+        "lines": overlong[:LISTED],
+        "note": (
+            f"Advisory warning only (exit status unchanged): {len(overlong)} code "
+            f"{'line exceeds' if len(overlong) == 1 else 'lines exceed'} {limit} characters. "
+            "Split packed statements, long signatures or dense one-liners across readable lines "
+            "instead of compressing code onto single long lines to save tokens."
+        ),
+    }
+    if len(overlong) > LISTED:
+        found["lines_not_listed"] = len(overlong) - LISTED
+    return found
+'''
+
+
+def render_script(*, node=False, prior_iterations=0, line_length_warning_limit=200):
+    base = SCRIPT_NODE if node else SCRIPT
+    if not (type(prior_iterations) is int and prior_iterations >= 1):
+        return base
+    limit = (line_length_warning_limit
+             if type(line_length_warning_limit) is int and line_length_warning_limit >= 200
+             else 200)
+    def_main = "\n\ndef main():\n"
+    print_line = "\n    print(json.dumps(report, indent=2))\n"
+    if base.count(def_main) != 1 or base.count(print_line) != 1:
+        raise RuntimeError("selfcheck template anchor mismatch")
+    injected = base.replace(
+        def_main,
+        f"\nLINE_LENGTH_WARNING_LIMIT = {limit}" + LINE_LENGTH_CHECK + def_main,
+        1,
+    )
+    return injected.replace(
+        print_line,
+        "\n    try:\n"
+        "        overlong = overlong_code_lines(LINE_LENGTH_WARNING_LIMIT)\n"
+        "    except Exception:\n"
+        "        overlong = None\n"
+        "    if overlong is not None:\n"
+        "        report[\"line_length_warnings\"] = overlong" + print_line,
+        1,
+    )
+
+
 def install(authoring, scope_evidence, plan=None):
     """Put the self-check and what it checks against into ``authoring``'s control directory; returns
     how many modules the frozen checks import from the project. With ``plan``, only the checks that
@@ -1006,10 +1354,15 @@ def install(authoring, scope_evidence, plan=None):
     required = required_imports(scope_evidence, retained)
     records.write_bytes(control / REQUIRED, (json.dumps(required, indent=1) + "\n").encode("utf-8"))
     node = False
+    prior_iterations = 0
+    warning_limit = 200
     if plan is not None:
         from .rewrite import _node_selection
         node = _node_selection(plan)  # a plan that does not say what it selects gets the script every workspace got
-    records.write_bytes(control / SCRIPT_NAME, (SCRIPT_NODE if node else SCRIPT).encode("utf-8"))
+        prior_iterations = plan.get("prior_iterations", 0)
+        warning_limit = plan.get("line_length_warning_limit", 200)
+    script = render_script(node=node, prior_iterations=prior_iterations, line_length_warning_limit=warning_limit)
+    records.write_bytes(control / SCRIPT_NAME, script.encode("utf-8"))
     # Every Python file the job keeps as the original's, from the plan: what the script takes as provided.
     # Without a plan nothing says which they are, and a list an earlier installation left would be another
     # plan's: it goes, and the script reads what the contract names.

@@ -965,7 +965,7 @@ class PlacedJobTests(unittest.TestCase):
         def git(*argv):
             return subprocess.run(["git", *argv], cwd=self.root, capture_output=True, text=True, check=True).stdout
         self.assertEqual(git("ls-tree", "-r", "--name-only", branch).split(),
-                         ["package.json", "src/core.ts", path, "vitest.config.include"])
+                         [".nanolize.json", "package.json", "src/core.ts", path, "vitest.config.include"])
         self.assertEqual(git("show", branch + ":" + path), JOB_TEST)
 
 

@@ -676,6 +676,19 @@ class WithoutASandboxProgramTests(LendingTests):
         second()
         self.assertFalse((self.root / "node_modules").exists())
 
+    def test_tree_and_install_request_native_clones_and_fall_back_to_private_copies(self):
+        for system, command in (("darwin", ["/bin/cp", "-a", "-c"]), ("linux", ["cp", "-a", "--reflink=auto"])):
+            tree = self.top / system
+            with self.subTest(system=system), patch.object(sys, "platform", system), \
+                    patch.object(subprocess, "run", return_value=subprocess.CompletedProcess([], 1)) as run:
+                legacy._copy_tree(self.root, tree)
+                self.addCleanup(dependencies.copied(tree, [("node_modules", str(self.install))]))
+                self.assertEqual([call.args[0][:3] for call in run.call_args_list], [command, command])
+                for original, copy in ((self.root / "src/app.mjs", tree / "src/app.mjs"),
+                                       (self.install / "dep/index.js", tree / "node_modules/dep/index.js")):
+                    self.assertEqual(copy.read_bytes(), original.read_bytes())
+                    self.assertFalse(copy.samefile(original))
+
     def test_a_copy_that_fails_leaves_nothing_in_the_tree(self):
         # A part of an install left in the tree would be taken for the tree's own by every later check.
         def half(source, place, **options):

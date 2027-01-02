@@ -1,8 +1,8 @@
 {
  "texts": {
   "author": {
-   "texts": 244,
-   "sha256": "9a5c2de7f0064708464f5ae2daea542bfe77ece4270bed569a118618f5e792a8"
+   "texts": 248,
+   "sha256": "bdfc3f3d2b9153c797df4d7f350393c0dea2fb34e18733d036852efaeb4cca61"
   },
   "controller": {
    "texts": 327,
@@ -47,8 +47,8 @@
  },
  "entries": {
   "author": {
-   "entries": 249,
-   "sha256": "05b1be1565018d68390ef9d9fba8fafad2a7e8aeddcaf7ecf423e28804661f66"
+   "entries": 250,
+   "sha256": "dde31de81e282762360c6c5daa8e2eed6db364457fbe261dea6f6368d48c0f41"
   },
   "controller": {
    "entries": 12,
@@ -87,8 +87,8 @@
    "sha256": "61c1f6b243440928be07f67bbd0da37af82a6aab27235a68c4bf735cabfedeeb"
   },
   "all": {
-   "entries": 518,
-   "sha256": "cee323b009915047b4a3a1eb1f406a92311ae007bee50423f465e6f1db72534c"
+   "entries": 519,
+   "sha256": "fdb831d6e889026950543e17517ebc7ab8fe5f219b12182d94bea5c576aeeb39"
   }
  }
 }

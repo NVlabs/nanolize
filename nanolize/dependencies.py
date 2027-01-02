@@ -65,6 +65,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import threading
 import time
 from pathlib import Path, PurePosixPath
@@ -667,6 +668,13 @@ def mounts(lent, own):
     return binds
 
 
+def copy_archive(sources, target):
+    """Request copy-on-write for both a check's tree and the install it borrows.
+    On macOS the system cp takes -c and falls back to an ordinary copy where it cannot clone."""
+    command = ["/bin/cp", "-a", "-c"] if sys.platform == "darwin" else ["cp", "-a", "--reflink=auto"]
+    return subprocess.run([*command, *sources, str(target)], capture_output=True, check=False).returncode == 0
+
+
 def copied(root, found, kept=()):
     """Where no sandbox program can mount anything: the content of each entry of ``found`` that
     stands in the tree ``root`` (lendable, with what a sandbox would hide as ``kept``) is copied to
@@ -685,9 +693,7 @@ def copied(root, found, kept=()):
                 if key not in _COPIES:
                     try:
                         place.mkdir(exist_ok=True)
-                        cloned = subprocess.run(["cp", "-a", "--reflink=auto", str(source) + "/.", key],
-                                                capture_output=True, check=False)
-                        if cloned.returncode:
+                        if not copy_archive([str(source) + "/."], key):
                             shutil.rmtree(key, ignore_errors=True)
                             shutil.copytree(source, place, symlinks=True)
                         for name in SCRATCH:  # as where it is mounted: what the install holds there is not shown

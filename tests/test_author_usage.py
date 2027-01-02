@@ -3,9 +3,11 @@
 
 """What an author call reported it used is kept with the job, and the owner can bound the total."""
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import test_execution as fixture
 from nanolize import execution
@@ -19,6 +21,21 @@ CLAUDE = ('{"type":"assistant","message":{"usage":{"input_tokens":5,"output_toke
 
 
 class UsageTests(unittest.TestCase):
+    def test_author_inherits_system_root_for_opencode_startup(self):
+        with patch.dict(os.environ, {"SystemRoot": r"C:\Windows", "MOCK_API_KEY": "private"}, clear=True):
+            env = execution._worker_environment(scheduler=False)
+            self.assertEqual(env["SYSTEMROOT" if os.name == "nt" else "SystemRoot"], r"C:\Windows")
+            self.assertNotIn("MOCK_API_KEY", env)
+
+    def test_malformed_opencode_events_are_not_usage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            log = Path(directory) / "runner.log"
+            parts = [None, [], {"type": "step-finish", "tokens": "unknown"},
+                     {"type": "step-finish", "tokens": {"input": 1, "output": -1, "reasoning": True,
+                                                        "cache": {"read": 1, "write": 0}}}]
+            log.write_text("".join(json.dumps({"type": "step_finish", "part": part}) + "\n" for part in parts))
+            self.assertIsNone(execution._runner_usage(log, 0))
+
     def test_usage_is_read_from_the_events_that_end_a_call_and_only_after_the_offset(self):
         with tempfile.TemporaryDirectory() as directory:
             log = Path(directory) / "runner.log"

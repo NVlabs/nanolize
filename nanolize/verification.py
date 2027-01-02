@@ -1862,15 +1862,15 @@ def _copy_tree(root: Path, target: Path) -> None:
     top) is not copied: it is no file of the tree, it may hold the whole build of a project, and
     what it says of how the tree is built (a knockout's marks) holds for that tree alone. A tree without
     one is copied by the one command it always was."""
+    from . import dependencies
+
     target.mkdir(parents=True, exist_ok=True)
     entries = None
     if os.path.lexists(Path(root) / COMPILED_RUNTIME):
         entries = [name for name in os.listdir(root) if name != COMPILED_RUNTIME]
     # Each entry by its whole path, which starts with the tree's: no name of a file reads as an option.
     sources = [str(root) + "/."] if entries is None else [os.path.join(str(root), name) for name in entries]
-    cloned = subprocess.run(["cp", "-a", "--reflink=auto", *sources, str(target)],
-                            capture_output=True, check=False) if sources else None
-    if cloned is not None and cloned.returncode:
+    if sources and not dependencies.copy_archive(sources, target):
         shutil.copytree(root, target, symlinks=True, dirs_exist_ok=True,
                         ignore=None if entries is None else _without_runtime(root))
 
@@ -3497,16 +3497,18 @@ def _kill_tree(process: subprocess.Popen) -> None:
         except (ProcessLookupError, PermissionError):
             pass
     else:
-        try:
-            subprocess.run(
-                ["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                timeout=5,
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            process.kill()
+        from .job_tools import background
+        with background.cleanup():
+            try:
+                subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                    check=False,
+                )
+            except (OSError, subprocess.TimeoutExpired):
+                process.kill()
 
 
 def pytest_program(argv: list[str]) -> int | None:

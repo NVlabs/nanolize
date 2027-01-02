@@ -20,7 +20,15 @@ import test_execution as fixture
 from controller_fixture import ControllerAgent
 from test_job_protocol import bare_job
 
-from nanolize import execution, execution_backends, job_runner, job_tools, strategies
+from nanolize import (
+    effort_runner,
+    execution,
+    execution_backends,
+    job_runner,
+    job_tools,
+    strategies,
+    verification,
+)
 from nanolize.execution_backends import process_identity, process_matches
 from nanolize.job_tools import background, freeze, invoke, ledger, manage, read_journal, read_state
 
@@ -294,6 +302,209 @@ class CancellationPointTests(unittest.TestCase):
         self.assertEqual(background.cancel(directory.name, "op-1"), {"signalled": 1, "stopped": True, "ended": True})
         self.assertEqual(seen, ["cancelled", "cancelled", "cancelled"])
         self.assertEqual(background.running(directory.name), [])
+
+    def test_a_cancelled_operation_finishes_its_finally_cleanup_and_starts_no_new_process(self):
+        directory = tempfile.TemporaryDirectory(prefix="nanolize-cancel-cleanup-")
+        self.addCleanup(directory.cleanup)
+        ready = threading.Event()
+        state = {
+            "teardown": False,
+            "except_popen_blocked": False,
+            "finally_done": False,
+            "ordinary_blocked": False,
+            "ordinary_finally_done": False,
+        }
+
+        def body(started):
+            started("op-cleanup")
+            with background.cleanup():
+                helper = subprocess.Popen(
+                    [sys.executable, "-c", "import time; time.sleep(120)"],
+                    start_new_session=True,
+                )
+            read_fd, write_fd = os.pipe()
+            first = subprocess.Popen(
+                [sys.executable, "-c", "import time; time.sleep(120)"],
+                start_new_session=True,
+            )
+            second = subprocess.Popen.__mro__[1](
+                [sys.executable, "-c", "import time; time.sleep(120)"],
+                start_new_session=True,
+            )
+            state.update(helper=helper, first=first, second=second, fds=(read_fd, write_fd))
+            try:
+                ready.set()
+                first.wait()
+            except Exception:  # catches OperationCancelled (subclass of JobStopped -> Exception)
+                try:
+                    subprocess.Popen([sys.executable, "-c", "pass"])
+                except execution.OperationCancelled:
+                    state["except_popen_blocked"] = True
+                with background.cleanup():
+                    marker = Path(directory.name) / "teardown-ran"
+                    code = "import pathlib, sys; pathlib.Path(sys.argv[1]).write_text('ok')"
+                    subprocess.run([sys.executable, "-c", code, str(marker)], check=True)
+                    state["teardown"] = marker.read_text() == "ok"
+                raise
+            finally:
+                for proc in (first, second):
+                    if proc.poll() is None:
+                        proc.kill()
+                    proc.wait()
+                os.close(read_fd)
+                os.close(write_fd)
+                state["finally_done"] = True
+
+        self.assertEqual(background.start(directory.name, body), ("op-cleanup", None))
+        self.assertTrue(ready.wait(WAIT))
+        self.addCleanup(reaped, state["helper"])
+        self.addCleanup(reaped, state["second"])
+        cancelled = background.cancel(directory.name, "op-cleanup")
+        self.assertEqual(cancelled, {"signalled": 1, "stopped": True, "ended": True})
+        self.assertIsNone(state["helper"].poll())
+        reaped(state["helper"])
+        self.assertIsNone(background.failure(directory.name))
+        self.assertTrue(state["except_popen_blocked"])
+        self.assertTrue(state["teardown"])
+        self.assertTrue(state["finally_done"])
+        self.assertIsNotNone(state["first"].returncode)
+        self.assertIsNotNone(state["second"].returncode)
+        for fd in state["fds"]:
+            with self.assertRaises(OSError):
+                os.fstat(fd)
+
+        # Handling an ordinary exception after cancellation still cannot start a new work process,
+        # while unwinding an ordinary exception through finally can still poll and reap children.
+        ready_ordinary = threading.Event()
+
+        def ordinary_handler(started):
+            started("op-ordinary")
+            proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+            sibling = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+            ready_ordinary.set()
+            try:
+                proc.wait()
+            except execution.OperationCancelled:
+                pass
+            try:
+                try:
+                    raise FileNotFoundError("cache miss")
+                finally:
+                    if sibling.poll() is None:
+                        sibling.kill()
+                    sibling.wait()
+                    state["ordinary_finally_done"] = True
+            except FileNotFoundError:
+                try:
+                    subprocess.Popen([sys.executable, "-c", "pass"])
+                except execution.OperationCancelled:
+                    state["ordinary_blocked"] = True
+            return {}
+
+        self.assertEqual(background.start(directory.name, ordinary_handler), ("op-ordinary", None))
+        self.assertTrue(ready_ordinary.wait(WAIT))
+        self.assertTrue(background.cancel(directory.name, "op-ordinary")["ended"])
+        self.assertIsNone(background.failure(directory.name))
+        self.assertTrue(state["ordinary_finally_done"])
+        self.assertTrue(state["ordinary_blocked"])
+
+    def test_cancelling_a_background_effort_runner_saves_its_receipt_and_reaps_children(self):
+        directory = tempfile.TemporaryDirectory(prefix="nanolize-cancel-agent-")
+        self.addCleanup(directory.cleanup)
+        base = Path(directory.name)
+        workspace = base / "workspace"
+        workspace.mkdir()
+        gate = base / "gate"
+        gate.mkdir()
+        script = base / "runner.py"
+        script.write_text(
+            "import json, os, pathlib, subprocess, sys, time\n"
+            "sys.stdin.read()\n"
+            "child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(120)'],\n"
+            "                         start_new_session=True)\n"
+            "print(json.dumps({'type': 'turn.completed',\n"
+            "                  'usage': {'input_tokens': 42, 'output_tokens': 7}}), flush=True)\n"
+            "gate = pathlib.Path(sys.argv[2])\n"
+            "assert pathlib.Path(os.environ['TMPDIR']).is_dir()\n"
+            "(pathlib.Path(os.environ['TMPDIR']) / 'scratch').write_text('temp')\n"
+            "(gate / 'child.pid').write_text(str(child.pid))\n"
+            "(gate / 'ready').write_text(str(os.getpid()))\n"
+            "time.sleep(120)\n"
+        )
+        run_dir = base / "run"
+        schema = {
+            "type": "object",
+            "required": ["answer"],
+            "additionalProperties": False,
+            "properties": {"answer": {"type": "string"}},
+        }
+        options = {
+            "runner_argv": [sys.executable, str(script), "{result_path}", str(gate)],
+            "synthetic": True,
+            "run_timeout": 60,
+        }
+
+        def body(started):
+            started("op-agent")
+            with patch.object(
+                effort_runner.codex_boundary, "mode", return_value="workspace-write"
+            ), patch.object(
+                effort_runner.codex_boundary, "launch", side_effect=lambda argv, *_, **__: argv
+            ):
+                return effort_runner.run_agent(
+                    "solver", workspace, "Solve", schema, run_dir, config=options,
+                )
+
+        self.assertEqual(background.start(base / "job", body), ("op-agent", None))
+        await_true(self, lambda: (gate / "ready").exists(), "runner to start")
+        self.assertTrue((run_dir / "tmp" / "scratch").is_file())
+        runner_id = process_identity(int((gate / "ready").read_text()))
+        child_id = process_identity(int((gate / "child.pid").read_text()))
+        cancelled = background.cancel(base / "job", "op-agent")
+        self.assertTrue(cancelled["ended"])
+        self.assertIsNone(background.failure(base / "job"))
+        self.assertFalse(process_matches(runner_id))
+        if sys.platform.startswith("linux"):
+            self.assertFalse(process_matches(child_id))
+        self.assertFalse((run_dir / "tmp").exists())
+        saved = json.loads((run_dir / "run.json").read_text())
+        self.assertEqual(saved["status"], "cancelled")
+        self.assertEqual(saved["cleanup"]["state"], "released")
+        self.assertEqual(
+            (saved["usage"]["status"], saved["usage"]["total_tokens"]),
+            ("partial", 49),
+        )
+
+    def test_kill_tree_can_still_run_taskkill_after_an_operation_is_cancelled(self):
+        directory = tempfile.TemporaryDirectory(prefix="nanolize-cancel-taskkill-")
+        self.addCleanup(directory.cleanup)
+        ready = threading.Event()
+        called = []
+
+        def fake_run(argv, **kwargs):
+            subprocess.Popen([sys.executable, "-c", "pass"]).wait()
+            called.append(argv)
+            return SimpleNamespace(returncode=0)
+
+        def body(started):
+            started("op-kill-tree")
+            proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"])
+            ready.set()
+            try:
+                proc.wait()
+            except execution.OperationCancelled:
+                with patch.object(verification, "os", SimpleNamespace(name="nt")), patch.object(
+                    verification.subprocess, "run", side_effect=fake_run
+                ):
+                    verification._kill_tree(proc)
+                raise
+
+        self.assertEqual(background.start(directory.name, body), ("op-kill-tree", None))
+        self.assertTrue(ready.wait(WAIT))
+        self.assertTrue(background.cancel(directory.name, "op-kill-tree")["ended"])
+        self.assertIsNone(background.failure(directory.name))
+        self.assertEqual(len(called), 1)
+        self.assertEqual(called[0][:2], ["taskkill", "/PID"])
 
 
 class JournalTests(unittest.TestCase):

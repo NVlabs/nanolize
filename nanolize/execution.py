@@ -81,7 +81,7 @@ SYSTEM_ENV = {
     "PATH",
     "HOME",
     "USERPROFILE",
-    "SystemRoot",
+    "SYSTEMROOT" if os.name == "nt" else "SystemRoot",  # os.environ uppercases keys on Windows
     "WINDIR",
     "COMSPEC",
     "PATHEXT",
@@ -5254,10 +5254,28 @@ _USAGE_KEYS = ("input_tokens", "cached_input_tokens", "cache_read_input_tokens",
 _USAGE_LOCK = threading.Lock()
 
 
+def _opencode_step_usage(part):
+    """OpenCode reports disjoint counts on each step_finish, including intermediate tool steps."""
+    if not isinstance(part, dict) or part.get("type") != "step-finish":
+        return None
+    tokens = part.get("tokens")
+    if not isinstance(tokens, dict) or not isinstance(tokens.get("cache"), dict):
+        return None
+    cache = tokens["cache"]
+    counts = (tokens.get("input"), tokens.get("output"), tokens.get("reasoning"),
+              cache.get("read"), cache.get("write"))
+    if not all(type(n) is int and n >= 0 for n in counts):
+        return None
+    # The job's reasoning_output_tokens is a breakdown of output_tokens, not an extra charge.
+    return {"input_tokens": tokens["input"], "output_tokens": tokens["output"] + tokens["reasoning"],
+            "reasoning_output_tokens": tokens["reasoning"], "cache_read_input_tokens": cache["read"],
+            "cache_creation_input_tokens": cache["write"]}
+
+
 def _runner_usage(log_path, offset):
     """What an author call's own output says it used, from the JSON events it wrote after ``offset``
-    (codex's turn.completed, Claude's result); None when the runner reported none. ``tokens`` is
-    what the call was billed for reading and writing: input, output and cache tokens."""
+    (codex's turn.completed, Claude's result, OpenCode's step_finish). None when the runner
+    reported none. ``tokens`` includes input, output and cache tokens."""
     totals, found = dict.fromkeys(_USAGE_KEYS, 0), False
     try:
         with Path(log_path).open("rb") as log:
@@ -5269,8 +5287,12 @@ def _runner_usage(log_path, offset):
                     event = json.loads(raw)
                 except ValueError:
                     continue
-                usage = event.get("usage") if (isinstance(event, dict) and isinstance(event.get("type"), str)
-                                               and event["type"] in _USAGE_EVENTS) else None
+                if not isinstance(event, dict) or not isinstance(event.get("type"), str):
+                    continue
+                if event["type"] == "step_finish":
+                    usage = _opencode_step_usage(event.get("part"))
+                else:
+                    usage = event.get("usage") if event["type"] in _USAGE_EVENTS else None
                 if isinstance(usage, dict):
                     for key in _USAGE_KEYS:
                         if type(usage.get(key)) is int and usage[key] >= 0:
@@ -8743,7 +8765,8 @@ def _replan(config, worktree, manifest, like=None):
                              _carry_follows_selection=like is None or carry_follows_selection(like),
                              # And its cut: the scopes the job's authors wrote keep their files. A later plan
                              # states the rule and the limit of the plan in force, not this version's.
-                             _says_cut=True if like is None else like.get("scopes") or False)
+                             _says_cut=True if like is None else like.get("scopes") or False,
+                             _prior_iterations=None if like is None else like.get("prior_iterations", 0))
 
 
 TEMPLATE_FORM = ('{"test_template": {"argv": ["python", "-m", "pytest", "{test_file}", "--junitxml={junit_path}"], '

@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 """A candidate learns which imports of the frozen checks it cannot satisfy before any check runs."""
+import hashlib
 import os
 import sys
 import tempfile
@@ -9,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from nanolize import static_imports
+from nanolize import rewrite, static_imports
 
 
 def evidence(*imports, name="unit", status="inspected"):
@@ -58,6 +59,71 @@ class StaticImportTests(unittest.TestCase):
         self.write("pkg/boxes.py", "import os\nclass Boxes: pass\nMODE, = (1,)\ntry:\n    fast = 1\nexcept ImportError:\n    fast = None\n")
         wanted = [("pkg.boxes", True, False)] + [("pkg.boxes." + name, False, False) for name in ("Boxes", "MODE", "fast", "os", "pairwise_iou")]
         self.assertEqual(self.missing(evidence(*wanted))[0], [{"module": "pkg.boxes", "names": ["pairwise_iou"], "checks": ["unit"]}])
+
+    def test_bare_annotations_and_type_checking_blocks_bind_nothing_at_runtime(self):
+        source = (
+            "import sys\n"
+            "import typing\n"
+            "from typing import TYPE_CHECKING\n"
+            "UNSET: int\n"
+            "SET: int = 1\n"
+            "if TYPE_CHECKING:\n"
+            "    from ._typing import *\n"
+            "    from ._typing import Phantom\n"
+            "    class OnlyStub: pass\n"
+            "else:\n"
+            "    RUNTIME_ELSE = 2\n"
+            "if typing.TYPE_CHECKING:\n"
+            "    QualStub = int\n"
+            "if TYPE_CHECKING and sys.version_info >= (3, 11):\n"
+            "    from ._typing import *\n"
+            "    CompoundStub = int\n"
+            "if TYPE_CHECKING or SPHINX:\n"
+            "    MayRun = 4\n"
+            "if load_flags().TYPE_CHECKING:\n"
+            "    RuntimeFlag = 5\n"
+            "if not TYPE_CHECKING:\n"
+            "    GUARDED_RUNTIME = 3\n"
+            "else:\n"
+            "    ElseStub = int\n"
+            "if not TYPE_CHECKING and LINUX:\n"
+            "    LinuxOnly = 6\n"
+            "else:\n"
+            "    NonLinuxFallback = 7\n"
+        )
+        self.write("pkg/__init__.py")
+        path = self.root / "pkg" / "typed.py"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(source.encode("utf-8"))
+        present = (
+            "SET", "RUNTIME_ELSE", "MayRun", "RuntimeFlag",
+            "GUARDED_RUNTIME", "LinuxOnly", "NonLinuxFallback",
+        )
+        absent = ("CompoundStub", "ElseStub", "OnlyStub", "Phantom", "QualStub", "UNSET")
+        wanted = [("pkg.typed", True, False)] + [
+            ("pkg.typed." + name, False, False) for name in (*present, *absent)
+        ]
+        self.assertEqual(
+            self.missing(evidence(*wanted))[0],
+            [{"module": "pkg.typed", "names": list(absent), "checks": ["unit"]}],
+        )
+        # Carried-file symbol tables in contract.json read static_imports._defined too.
+        plan = {
+            "root": str(self.root),
+            "manifest": {"carry": ["pkg/typed.py"]},
+            "selection": {},
+            "size_measurement": {
+                "excluded_files": {
+                    "pkg/typed.py": {"sha256": hashlib.sha256(source.encode("utf-8")).hexdigest()}
+                }
+            },
+        }
+        carried, unlisted = rewrite._carried_names(plan)
+        self.assertEqual(unlisted, 0)
+        self.assertEqual(
+            carried["pkg/typed.py"],
+            sorted([*present, "TYPE_CHECKING", "sys", "typing"]),
+        )
 
     @unittest.skipUnless(sys.version_info >= (3, 12), "the type statement needs Python 3.12")
     def test_a_type_statement_binds_its_name(self):
