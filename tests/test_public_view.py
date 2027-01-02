@@ -523,6 +523,25 @@ class PublicViewTests(unittest.TestCase):
         size = sum(measured[name]["bytes"] for name in ("data.json", "table.py"))
         self.assertEqual(published["carried_files"], {"files": 2, "bytes": size})
 
+    def test_a_file_with_a_colon_in_its_name_is_published(self):
+        # Before: "Invalid code token inventory" for a tracked docs/snapshot-01:18:03.json, so the review
+        # service did not start. A colon in the first part of a path is still refused: a drive or a scheme.
+        from nanolize import public_view
+        from nanolize.capabilities import plan_capabilities
+        self.carried_plan()
+        name, repository = "docs/snapshot-01:18:03.json", self.root / "repository"
+        (repository / "docs").mkdir()
+        (repository / name).write_text("{}\n")
+        plan = plan_capabilities(repository, {
+            "schema_version": 1, "name": "Snapshot", "goal": "Keep the value", "checks": [],
+            "capabilities": [{"id": "core", "label": "Core", "required": True, "paths": ["core.py"]}]})
+        self.generate(plan)
+        published = embedded_payload(render_public_preview(self.path, EXPIRY))["plan"]
+        self.assertIn(name, published["size_measurement"]["inventory"])
+        for refused in ("C:/x", "notes:draft.md", "https://private.example/key"):
+            with self.subTest(refused=refused):
+                self.assertFalse(public_view._relative_path(refused))
+
     def test_the_view_says_how_many_tokens_the_carried_files_leave_uncounted(self):
         # Carried by default, a data table is no longer the owner's deliberate choice: the review and public
         # pages' data says how many files are carried and how many tokens the size comparison leaves out.

@@ -22,6 +22,7 @@ from nanolize.repository import collect_snapshot
 from nanolize.understanding import (
     NEXT_STEPS,
     TOOL,
+    _path,
     bind_understanding,
     bindable,
     earlier_block,
@@ -1595,6 +1596,19 @@ class SourceBindingTests(Project):
             {"source": a, "target": b, "kind": "related", "evidence": "extracted", "counts": counts,
              "from_init": from_init, "modules": modules}
             for (a, b), (counts, from_init, modules) in sorted(shapes.RELATIONS.items())])
+
+    def test_a_tracked_file_with_a_colon_in_its_name_is_bound(self):
+        # Before: "Unsafe or noncanonical repository-relative path", so one data file stopped the bind. A colon in
+        # the first part of a path is still refused: a drive or a scheme.
+        name = "docs/snapshot-01:18:03.json"
+        self.write(name, "{}\n")
+        self.commit()
+        metadata = self.block()
+        self.assertIn(name, metadata["source"]["files"])
+        self.assertEqual(validate_understanding_source(self.root, metadata)["status"], "current")
+        for refused in ("C:/x", "notes:draft.md"):
+            with self.subTest(refused=refused), self.assertRaisesRegex(ValueError, "Unsafe or noncanonical"):
+                _path(refused)
 
     def test_tracked_internal_documentation_links_are_bound(self):
         (self.root / "docs").mkdir()

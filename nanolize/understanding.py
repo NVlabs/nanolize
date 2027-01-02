@@ -166,7 +166,7 @@ def _list(value, label, limit):
 def _path(value):
     value = _text(value, "repository-relative path", 1000)
     p = PurePosixPath(value)
-    if ("\\" in value or ":" in value or any(ord(c) < 32 for c in value)
+    if ("\\" in value or ":" in value.split("/")[0] or any(ord(c) < 32 for c in value)
             or p.is_absolute() or ".." in p.parts or value != p.as_posix()
             or value == "." or any(is_skipped_dir(part) for part in p.parts)):
         raise ValueError("Unsafe or noncanonical repository-relative path: " + value)

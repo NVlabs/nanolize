@@ -123,7 +123,7 @@ def _text(value):
 
 
 def _relative_path(value, *, allow_root=False):
-    if not isinstance(value, str) or not value or "\\" in value or ":" in value:
+    if not isinstance(value, str) or not value or "\\" in value or ":" in value.split("/")[0]:
         return False
     if value == ".":
         return allow_root
