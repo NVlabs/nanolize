@@ -583,40 +583,43 @@ def _goes(option, why):
 
 
 def refusal(options):
-    """The option of a review that cannot go with a product manifest, as one sentence that names
+    """The options of a review that cannot go with a product manifest, a sentence for each that names
     it; None where every one can. ``options``: what the review is made with, by the names the
     review and its controller take them (execution.ExecutionController). An option nobody named
     (None, or the value that says "the default") is refused for nothing."""
-    given = options.get
+    return ". ".join(_refused(options.get)) or None
+
+
+def _refused(given):
+    """The sentences of ``refusal``, in the order the options are asked after."""
     if given("strategy") not in (None, "controller", STRATEGY):
-        return _goes("strategy " + str(given("strategy")), "its job has the strategy " + STRATEGY + ", the fixed order "
-                     "of a product job (freeze the renders, reduce the original in place, compare)")
+        yield _goes("strategy " + str(given("strategy")), "its job has the strategy " + STRATEGY + ", the fixed order "
+                    "of a product job (freeze the renders, reduce the original in place, compare)")
     policy = given("controller_policy")
     if policy and (not isinstance(policy, dict) or set(policy) - {"parallel"}):
         named = sorted(str(key) for key in set(policy) - {"parallel"}) if isinstance(policy, dict) else []
-        return _goes("controller_policy" + (" " + ", ".join(named) if named else ""), "a product job has no controller "
-                     "agent, and takes of that policy only parallel")
+        yield _goes("controller_policy" + (" " + ", ".join(named) if named else ""), "a product job has no controller "
+                    "agent, and takes of that policy only parallel")
     from .performance import normalize as performance
     if performance(given("performance")) is not None:
-        return _goes("performance", "a product job measures no speed; its commands are held to what they render")
+        yield _goes("performance", "a product job measures no speed; its commands are held to what they render")
     if given("pair") == "on":
-        return _goes("pair on", "a product job reduces the original in its one workspace and imports no draft")
+        yield _goes("pair on", "a product job reduces the original in its one workspace and imports no draft")
     if given("carry"):
-        return _goes("carry", "a product job's candidate holds the files its renders read, of which the manifest's own "
-                     "carry names those that are no text, and nothing is kept at an owner's word")
+        yield _goes("carry", "a product job's candidate holds the files its renders read, of which the manifest's own "
+                    "carry names those that are no text, and nothing is kept at an owner's word")
     if given("check_validation") not in (None, False, {}):
-        return _goes("check_validation", "no test is designed for a product job and nothing is knocked out; its commands "
-                     "are the contract")
+        yield _goes("check_validation", "no test is designed for a product job and nothing is knocked out; its commands "
+                    "are the contract")
     for name in ("prepare_checks", "candidate_checks", "installation_checks"):
         if given(name):
-            return _goes(name, "a product job has no checks of an owner's; its commands build and run every candidate "
-                         "in a fresh export")
+            yield _goes(name, "a product job has no checks of an owner's; its commands build and run every candidate "
+                        "in a fresh export")
     if given("known_unstable_checks"):
-        return _goes("known_unstable_checks", "a product manifest has no checks")
+        yield _goes("known_unstable_checks", "a product manifest has no checks")
     overlap = given("original_overlap")
     if overlap is not None and overlap is not False:
         from .original_overlap import normalize as overlap_setting
         if overlap_setting(overlap)["mode"] != "off":
-            return _goes("original_overlap", "a product job's candidate starts as the original and is reduced in place, "
-                         "so its source is the original's by design")
-    return None
+            yield _goes("original_overlap", "a product job's candidate starts as the original and is reduced in place, "
+                        "so its source is the original's by design")

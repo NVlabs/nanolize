@@ -593,6 +593,12 @@ class RefusalTests(unittest.TestCase):
                 self.assertTrue(sentence.startswith(words), sentence)
                 self.assertNotIn("\n", sentence)
 
+    def test_every_option_that_does_not_go_is_named_at_once(self):
+        # Only the first was: whoever took it out learned of the next one from the next refusal (#104).
+        given = {"pair": "on", "performance": True, "carry": ["assets/font.ttf"], "strategy": "controller"}
+        said = [product_contract.refusal({name: given[name]}) for name in ("performance", "pair", "carry")]
+        self.assertEqual(product_contract.refusal(given), ". ".join(said))
+
     def test_a_malformed_option_is_refused_in_its_own_words(self):
         with self.assertRaisesRegex(ValueError, "^performance is true, false"):
             product_contract.refusal({"performance": "fast"})
