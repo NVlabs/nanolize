@@ -139,7 +139,7 @@ class BehaviorLimitsTests(unittest.TestCase):
 
         self.assertEqual(cap(7, 16), 7 + verification.ROOM_FLOOR)
         self.assertEqual(cap(7, 1000), 7 + 4 * 1000)
-        self.assertEqual(cap(1000, 500), 1000 + 4 * 500)
+        self.assertEqual(cap(1000, 500), 32768)
         self.assertEqual(cap(4100, 4096), 32768)
         self.assertEqual(cap(30000, 4096), 30000 + 4 * 4096)
 

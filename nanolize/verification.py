@@ -4777,12 +4777,12 @@ def _under_limit(command, limits, env=None, root=None):
     cap = counted + max(ACCOUNT_ROOM * limits["processes"], ROOM_FLOOR)
     # On a shared-UID container host the kernel counts the account's tasks across every container
     # sharing its numeric UID, where _tasks sees only this container's /proc: a cap under the host's
-    # true count refuses the step's first fork. When the account's visible tasks are already at a
-    # compiled step's own process limit, keep compiled steps' default floor (32768, or here and
-    # PROCESS_LIMIT more) so that cannot happen; a smaller account count keeps the room formula
-    # (and its ROOM_FLOOR) as it was. A scope's TasksMax (user_scope) is the per-step limit where a
-    # scope can be made; this is the fallback where none can.
-    if counted >= PROCESS_LIMIT:
+    # true count refuses the step's first fork. When the account's visible tasks are at ROOM_FLOOR
+    # or more, keep compiled steps' default floor (32768, or here and PROCESS_LIMIT more) so that
+    # cannot happen; a smaller account count keeps the room formula (and its ROOM_FLOOR) as it was.
+    # A scope's TasksMax (user_scope) is the per-step limit where a scope can be made; this is the
+    # fallback where none can.
+    if counted >= ROOM_FLOOR:
         cap = max(cap, 32768, counted + PROCESS_LIMIT)
     if env is not None:
         # /bin/sh gives its child PWD (the directory it starts in) or drops the one it inherited:
