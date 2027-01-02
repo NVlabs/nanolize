@@ -3365,7 +3365,7 @@ shared.candidate_defect.checks_added_files (310 characters, 63111f06c0df): the d
 
 ### Texts in code
 
-1406 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
+1407 texts the code itself gives this role. `nanolize prompts show host` names each one's line.
 
 **prompt part** (7): words the code adds to a prompt or a payload.
 
@@ -3798,7 +3798,7 @@ understanding.py _prepared (27 characters, 2c4b4eef04cd): The manifest has no ch
 understanding.py bind_understanding (53 characters, 31387ff94cfe): The index relates more than %d pairs of capabilities.
 ````
 
-**note** (543): a remark given with a payload or a result: how to read it, what to mind.
+**note** (544): a remark given with a payload or a result: how to read it, what to mind.
 
 ````text
 analysis.py coverage_limitations (205 characters, 0b25e79228b5): TypeScript and JavaScript source of a Node package (a package.json above it) is read for its imports alone (static_evidence.imports, import_risks); no symbol, registration or entrypoint of it is foun…
@@ -4238,6 +4238,7 @@ repository.py collect_snapshot[populated] (177 characters, ab98649cf11f): Git su
 repository.py collect_snapshot[missing] (50 characters, 9a8c275df8a6): The directory of a Git submodule is missing: {rel}
 repository.py collect_snapshot[replaced] (67 characters, c8116ae32d94): A file or a link lies where the commit holds a Git submodule: {rel}
 repository.py collect_snapshot[unreadable] (51 characters, aae42cc8bbbc): Cannot list the directory of a Git submodule: {rel}
+repository.py collect_snapshot (80 characters, 705a2712a990): File limit reached (%d tracked files below directories that are never inspected)
 repository.py collect_snapshot (113 characters, 248d5b35125a): File limit reached (%d source, test and dependency files, %d files in all); narrow --scope to complete inspection
 repository.py collect_snapshot (25 characters, 0954d8970e51): Cannot resolve {rel}: {…}
 repository.py collect_snapshot (37 characters, 8151477db817): Skipped external symbolic link: {rel}
@@ -4848,7 +4849,7 @@ help, an event of a job's record, a job tool's summary or refusal) and otherwise
 in `nanolize/prompt_text_readers.py`: the file, the function or constant, where needed the dictionary key or
 the first words.
 
-Listed above are the 1800 texts a model is given to act on. Not listed, because no reader was traced for them
+Listed above are the 1801 texts a model is given to act on. Not listed, because no reader was traced for them
 one by one (and not counted here, so that this page changes only when a listed text does): texts that only report
 a state or an outcome (events, messages of results and records), messages of exceptions, what only a person reads
 (command-line help, pages, reports) and what is no reader's text (patterns, embedded programs, names). Models do

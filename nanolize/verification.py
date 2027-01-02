@@ -5275,8 +5275,16 @@ def _run_process(
     return result
 
 
+def _compared(before: dict, after: dict) -> tuple[dict, dict]:
+    """The files of two snapshots, with the tracked files below directories no snapshot reads where both
+    hashed those (collect_snapshot's ``left_out``): a baseline of an earlier release did not."""
+    if "left_out" not in before or "left_out" not in after:
+        return before["files"], after["files"]
+    return {**before["files"], **before["left_out"]}, {**after["files"], **after["left_out"]}
+
+
 def _changed_files(before: dict, after: dict, monitored: bool = False) -> list[str]:
-    old, new = before["files"], after["files"]
+    old, new = _compared(before, after)
     changed = []
     for path in sorted(set(old) | set(new)):
         if monitored and not any(
@@ -5293,7 +5301,7 @@ def _held_changes(before: dict, after: dict) -> list[str]:
     comparison, the files of the candidate that differ from the original's or that the original
     does not hold, which is what its authors wrote (repair_policy._written). A file of the original
     that the candidate lacks is among ``files`` and not here."""
-    old, new = before["files"], after["files"]
+    old, new = _compared(before, after)
     return sorted(path for path in new if old.get(path, {}).get("sha256") != new[path].get("sha256"))
 
 
@@ -5315,6 +5323,7 @@ def _issue(code: str, detail: str, paths: list[str] | None = None) -> dict:
 
 
 def _scope_violations(before: dict, after: dict, scope: str) -> list[str]:
+    from .rewrite import TOP_LEVEL_OUTPUT_DIRS
     if scope == ".":
         return []
     violations = []
@@ -5323,7 +5332,10 @@ def _scope_violations(before: dict, after: dict, scope: str) -> list[str]:
         added_test = (
             path not in before["files"] and after["files"].get(path, {}).get("kind") == "test"
         )
-        if not inside and not added_test:
+        # A check may rebuild tracked output (dist/), which changes with the source in scope. The outermost
+        # skipped directory says what a file is: vendor/lib/dist/ is vendored source, not this project's output.
+        skipped = next(filter(is_skipped_dir, PurePosixPath(path).parts[:-1]), None)
+        if not inside and not added_test and skipped not in TOP_LEVEL_OUTPUT_DIRS:
             violations.append(path)
     return violations
 
@@ -5647,10 +5659,10 @@ def capture_baseline(
     excluded = (
         {destination.relative_to(root).as_posix()} if destination.is_relative_to(root) else set()
     )
-    selected = collect_snapshot(root, scope=scope, exclude_paths=excluded)
+    selected = collect_snapshot(root, scope=scope, exclude_paths=excluded, left_out=True)
     requested_scope = selected["scope"]
     # Scope limits the proposed refactor, never the checks' frozen inputs.
-    before = selected if requested_scope == "." else collect_snapshot(root, exclude_paths=excluded)
+    before = selected if requested_scope == "." else collect_snapshot(root, exclude_paths=excluded, left_out=True)
     # Only digests are stored: settings may contain local paths.
     runner_config = test_runner_config(root, before)
     observed, _ = observe_baseline(root, checks, checks, before, excluded)
@@ -5721,7 +5733,7 @@ def verify_repository(
         if baseline_file.is_relative_to(root)
         else set()
     )
-    before = collect_snapshot(root, exclude_paths=excluded)
+    before = collect_snapshot(root, exclude_paths=excluded, left_out=True)
     if before["repository_id"] != old["repository_id"]:
         raise ValueError("Baseline belongs to a different repository")
     environment = _environment(root, checks)
@@ -5740,7 +5752,7 @@ def verify_repository(
             _for_side(as_candidate(checks, baseline["results"]), "candidate") as sided:
         results = _run_checks(root, sided, inputs, blocked)
     shadowed.update(import_shadowing(root, shadow))
-    after = collect_snapshot(root, exclude_paths=excluded)
+    after = collect_snapshot(root, exclude_paths=excluded, left_out=True)
     runner_observations.append(test_runner_config(root, after, baseline["test_runner_config"]))
     # An output that differs with the tree it is printed in (TREE_DEPENDENT) is no oracle for a candidate in
     # another tree. This comparison may be made in the very tree the baseline was captured in (a checkout
