@@ -2542,7 +2542,9 @@ sys.exit(0 if ok else 3)
         # captured and never loaded. With case reports of up to 100,000 cases such a record is in reach, so
         # it is refused where it is written, and the error names the checks that report the most cases.
         plan = plan_capabilities(self.root, self.manifest, excluded=[])
-        with patch.object(legacy, "MAX_BASELINE_BYTES", 4000):
+        # Leave room for the snapshot, checks and scope evidence so the capture reaches the
+        # writer. The complete record with the check results must still exceed the limit.
+        with patch.object(legacy, "MAX_BASELINE_BYTES", 12 * 1024):
             with self.assertRaisesRegex(ValueError, r"Baseline record is \d+\.\d MiB, more than the \S+ MiB a baseline "
                                                     r"is read with; it was not written\. The checks that report the "
                                                     r"most test cases: core-cases \(2\)\. Split such a check"):

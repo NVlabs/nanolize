@@ -11,6 +11,7 @@ here for the narrower, separately reported contract.
 from __future__ import annotations
 
 import copy
+import json
 import os
 import uuid
 from datetime import datetime, timezone
@@ -395,6 +396,27 @@ def capture_capability_baseline(
                             _prepared=_prepared, _built=_built))
 
 
+def _check_baseline_size(snapshot, checks, scope_evidence):
+    """Refuse a capture whose fixed fields alone exceed the read limit.
+
+    The case evidence budget includes a reserve and can overestimate. Here even one byte
+    matters. Count the indented UTF-8 JSON and trailing newline as records.write_json does,
+    without holding a second copy of the snapshot. Sorting the keys does not change the size.
+    """
+    encoder = json.JSONEncoder(ensure_ascii=False, indent=2)
+
+    def size(value):
+        return sum(len(part.encode("utf-8")) for part in encoder.iterencode(value)) + 1
+
+    fields = {"snapshot": snapshot, "checks": checks, "scope_evidence": scope_evidence}
+    minimum = size(fields)
+    if minimum > legacy.MAX_BASELINE_BYTES:
+        sizes = sorted(((name, size(value)) for name, value in fields.items()), key=lambda item: -item[1])
+        raise ValueError("Baseline record needs at least %d bytes before results, more than the limit of %d bytes. "
+                         "The fields measured separately: %s. No baseline checks were run."
+                         % (minimum, legacy.MAX_BASELINE_BYTES, ", ".join("%s %d" % item for item in sizes)))
+
+
 def _beside(scope_evidence: dict, plan: dict) -> int:
     """The bytes a baseline of ``plan`` holds beside its results and what is frozen there: the scope
     evidence and the code's size (verification.keep_records_readable is given them)."""
@@ -448,6 +470,7 @@ def _observe(root: Path, plan: dict, policy: dict | None, *, _deadline: float | 
     # where it declares nothing: a baseline without the record says nothing of it.
     from .failure_digest import declared_requirements
     scope_evidence["declared_requirements"] = declared_requirements(root)
+    _check_baseline_size(snapshot, checks, scope_evidence)
     # pytest checks run with a case report; the frozen definitions stay as reviewed.
     runnable = {check["name"]: legacy.with_case_report(check) for check in checks}
     observed, after = legacy.observe_baseline(
